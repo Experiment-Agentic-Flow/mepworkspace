@@ -11,9 +11,7 @@ import { StoreModule} from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromContentData from './+state/content-data.reducer';
 import { ContentDataEffects } from './+state/content-data.effects';
-import { ContentDataFacade } from './+state/content-data.facade';
 import { DataPersistence } from '@nrwl/angular';
-import { ContentDataService } from './services/content-data.service';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -21,8 +19,6 @@ import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentDataConfig } from './config/content-data.config';
-import { TicksheetService } from './services/ticksheet.service';
-import { contentDataReducer, initialState, CONTENTDATA_FEATURE_KEY } from './+state/content-data.reducer';
 
 export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthenticateGuard] }];
 

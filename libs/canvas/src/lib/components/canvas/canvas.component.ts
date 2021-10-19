@@ -18,7 +18,8 @@ import {
   CANVAS_CALLBACK_TYPE,
   PolarSettings, LinePatternType, linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -33,13 +34,14 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   private useCopyPasteAnnotationsFeature = false;
   private isAlive = true;
 
-  // tslint:disable-next-line:no-shadowed-variable
   foregroundCanvasVisible: boolean;
+
   constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
-    private stateService: StateService,
-    private translocoService: TranslocoService,
-    private annotationClipboard: AnnotationClipboard
+    stateService: StateService,
+    private translocoService: TranslocoService
   ) {
     stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -113,6 +115,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     };
 
     this.canvasManager.init(this.options);
+
+    this.annotationReverter.annotationsReverted$.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
+      this.MEPCanvas.clearSelection();
+      this.MEPCanvas.bindConnectedObjects();
+      this.MEPCanvas.bindObjectDecorations();
+    });
 
     if(this.activeAnnotations){
       this.processAnnotationsChange();
@@ -201,9 +209,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
               this.currentRotation = 0;
               this.processAnnotationsChange();
-              this.canvasManager.changeMode({ name: 'Select' });
-            }
-            else {
+              this.canvasManager.changeMode({ name: MODES.select });
+            } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
               if (changedProp.previousValue.objects.length > changedProp.currentValue.objects.length) {
@@ -236,7 +243,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (command !== null && command.type !== null) {
       switch (command.type) {
         case TOOL_TYPE.mode:
-          this.canvasManager.changeMode(command);
+          this.canvasManager.changeMode({ name: MODES[command.name] });
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
