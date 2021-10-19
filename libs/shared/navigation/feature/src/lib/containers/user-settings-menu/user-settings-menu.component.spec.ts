@@ -69,6 +69,17 @@ fdescribe('UserSettingsMenuComponent', () => {
     expect(component.clickedInside).toBeFalsy();
   });
 
+  it('should set clickedInside to false when clickoutInFrame() is called', () => {
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+    component.clickedInside = true;
+
+    fixture.detectChanges();
+    component.clickoutInIframe();
+
+    expect(component.clickedInside).toBeFalsy();
+  });
+
   it('should set clickedInside and userSettingsPopupVisible when clickout() is called and clickedInside is false', () => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);
     const component = fixture.componentInstance;
