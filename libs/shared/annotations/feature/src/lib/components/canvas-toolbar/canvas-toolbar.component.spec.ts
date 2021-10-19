@@ -125,37 +125,6 @@ describe('CanvasToolbarComponent', () => {
     expect(component._selectedScaleId).toEqual('test-scale-2');
   });
 
-  it('should set _selectedStyle for the input selectedStyle', () => {
-    component._selectedStyleId = null;
-    component.styles = [];
-    component.selectedStyle = 'test-style';
-
-    fixture.detectChanges();
-
-    expect(component._selectedStyleId).toEqual('test-style');
-  });
-
-  it('should set _selectedStyle for the input selectedStyle is empty', () => {
-    component._selectedStyleId = null;
-    component.styles = [];
-    component.selectedStyle = null;
-
-    fixture.detectChanges();
-
-    expect(component._selectedStyleId).toEqual('');
-  });
-
-  it('should set _selectedStyle and previous scale when the input selectedStyle is changed', () => {
-    component._selectedStyleId = 'style-1';
-    component.styles = [{ id: 'style-1' }, { id: 'style-2' }];
-    component.selectedStyle = 'style-2';
-
-    fixture.detectChanges();
-
-    expect(component._selectedStyleId).toEqual('style-2');
-  });
-
-
   it('should emit toolSelected event when onToolSelected() is called', () => {
     const toolsSelectedSpy = spyOn(component.toolSelected, 'emit');
     component.onToolSelected(null);
@@ -172,16 +141,6 @@ describe('CanvasToolbarComponent', () => {
 
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
-
-
-  it('should emit styleChanged event when onStyleChanged() is called', () => {
-    const styleChangedSpy = spyOn(component.styleChanged, 'emit');
-    component.onStyleChanged(null);
-    fixture.detectChanges();
-
-    expect(styleChangedSpy).toHaveBeenCalled();
-  });
-
 
   it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
     component._selectedScaleId = '';

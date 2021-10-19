@@ -64,7 +64,7 @@ describe('SharedAnnotationStateService', () => {
   const licenseFacadeStub = <any>{
     featureFlagData$: of()
   }
-  const stylesFacadeStub = {};
+
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -80,7 +80,6 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
       ],
     });
   });

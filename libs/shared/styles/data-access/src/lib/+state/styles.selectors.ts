@@ -7,7 +7,7 @@ const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => st
 const isPopupVisible = createSelector(getStylesState, (state) => state.popupVisible);
 const isStyleSaving = createSelector(getStylesState, (state: StylesState) => state.isStyleSaving);
 const getSelectedStyle = createSelector(getStylesState, (state) => {
-  return state.styles.find(x => x.id === state.selectedStyle) || state.styles.find(x => x.id === 'default');
+  return state.styles.find(x => x.id === state.selectedStyle) || state.styles.find(x => x.id === 'default') || null;
 });
 const getSelectedStyleId = createSelector(getSelectedStyle, style => style.id);
 

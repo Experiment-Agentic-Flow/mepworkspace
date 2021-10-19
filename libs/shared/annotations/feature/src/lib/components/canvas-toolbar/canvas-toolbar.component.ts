@@ -19,8 +19,6 @@ import { StateService } from '../../application-services/state.service';
 export class CanvasToolbarComponent implements OnInit {
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
   _selectedScaleId: string = '';
-  _selectedStyleId: string;
-  selectedOrDefaultStyle;
   keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
@@ -34,16 +32,11 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() set selectedScale(scale: any) {
     this._selectedScaleId = scale?.id || '';
   }
-
-  @Input() set selectedStyle(styleId: any) {
-    this._selectedStyleId = styleId || '';
-  }
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;
   @Input() styles: any;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
-  @Output() styleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
@@ -68,9 +61,9 @@ export class CanvasToolbarComponent implements OnInit {
     });
   }
 
-  onStyleChanged(style: Style){
-    this.styleChanged.emit(style);
-  }
+  // onStyleChanged(style: Style){
+  //   this.styleChanged.emit(style);
+  // }
 
   onCalibrateClicked($event) {
     this.scaleSelector.close();

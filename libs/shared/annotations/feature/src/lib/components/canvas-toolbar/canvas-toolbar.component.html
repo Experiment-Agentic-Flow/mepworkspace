@@ -31,23 +31,7 @@
   </div>
   <div class="control-section" *ngIf="(this.stateService.featureStyles$ | async)">
     <div class="inner-container right-separator styles-container">
-      <ng-select
-          #styleSelector
-          id="style-selector"
-          [clearable]="false"
-          [searchable]="false"
-          [items]="styles"
-          [(ngModel)]="_selectedStyleId"
-          (change)="onStyleChanged($event)"
-          bindLabel="name"
-          bindValue="id"
-          [loading]="true"
-          [closeOnSelect]="true"
-      >
-        <ng-template ng-loadingspinner-tmp>
-          <span></span>
-        </ng-template>
-      </ng-select>
+      <mep-style-selector></mep-style-selector>
     </div>
   </div>
   <div class="control-section" *ngIf="workspaceTools.length > 0">

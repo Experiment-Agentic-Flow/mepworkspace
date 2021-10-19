@@ -120,5 +120,16 @@ describe('Styles Selectors', () => {
       const result = stylesQuery.getSelectedStyle(storeState);
       expect(result).toEqual(mockStyles[0]);
     });
+
+    it('getSelectedStyle should return null when no styles are present',() => {
+      storeState = {
+        styles:{
+          styles: [],
+          selectedStyle: 'default',
+        }
+      };
+      const result = stylesQuery.getSelectedStyle(storeState);
+      expect(result).toEqual(null);
+    });
   });
 });
