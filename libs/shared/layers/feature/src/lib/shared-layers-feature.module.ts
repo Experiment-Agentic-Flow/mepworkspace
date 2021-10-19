@@ -5,6 +5,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { AnnotationLayerComponent } from './components/annotation-layer/annotation-layer.component';
+import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
+import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 
 @NgModule({
   imports: [
@@ -12,9 +15,11 @@ import { AnnotationLayerComponent } from './components/annotation-layer/annotati
     TranslocoModule,
     FormsModule,
     ReactiveFormsModule,
-    NgSelectModule
+    NgSelectModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepGridModule
   ],
-  declarations: [AnnotationLayerComponent],
+  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent],
   exports: [AnnotationLayerComponent],
   providers: [
     {
