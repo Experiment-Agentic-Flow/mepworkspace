@@ -27,7 +27,7 @@ export class RequestConnectionDialogComponent implements OnInit {
   }
 
   public get isSendRequestConnectionDisabled() {
-    return this.activeAccountControl.value.key === 'yes' && this.accountNumberControl.value.trim() === '';
+    return this.activeAccountControl.value.key === 'yes' && (this.accountNumberControl.value ?? '').trim() === '';
   }
 
   constructor(
