@@ -724,7 +724,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateGlobalFactorsModelUsingLineItem');
-            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -745,7 +745,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateDrawingsBreakdownsModelUsingLineItem');
-            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -765,7 +765,7 @@ export class CloseoutEffects {
           ]),
           catchError((error) => {
             this.apiErrorRaise(error, 'updateWbsBreakdownsModelUsingLineItem');
-            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -805,7 +805,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'createGeneralExpensePayloadModelUsingLineItem');
-            return of(CloseoutActions.createGeneralExpensePayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createGeneralExpensePayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -958,7 +958,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateGeneralExpensePricingModelUsingLineItem');
-            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -978,7 +978,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateSubContractorsPricingModelUsingLineItem');
-            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -999,7 +999,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateTotalsUsingLineItem');
-            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -1033,7 +1033,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'StartLaborUsingLineItem');
-            return of(CloseoutActions.startLaborUsingLineItemFailure(error));
+            return of(CloseoutActions.startLaborUsingLineItemFailure({ error }));
           })
         );
       })
