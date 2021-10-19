@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
@@ -33,7 +34,7 @@ describe('CursorEventsProcessor', () => {
     } as MouseEvent;
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    ActiveMode.mode.name = '';
+    ActiveMode.mode.name = MODES.select;
 
     spyOn(CallbackHandler, 'invoke');
 
