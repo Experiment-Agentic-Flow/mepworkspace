@@ -47,7 +47,7 @@ export class LicenseEffects {
             return LicenseActions.InitialFeatureFlagSuccess({ payload: featureData });
           }),
           catchError((error) => {
-            return of(LicenseActions.CheckoutLicenseFailure(error));
+            return of(LicenseActions.FeatureFlagError());
           })
         );
       })
