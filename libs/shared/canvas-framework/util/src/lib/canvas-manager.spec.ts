@@ -44,6 +44,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
+import { PolarUtils } from './core/utilities.polar';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -231,6 +232,16 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
       ]);
+    });
+
+    it('should set PolarUtils.polarCountEnabled', () => {
+      [null, undefined, '', false, true].forEach((testCase) => {
+        canvasManager.init({
+          polarCountEnabled: testCase,
+        });
+
+        expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
+      });
     });
   });
 

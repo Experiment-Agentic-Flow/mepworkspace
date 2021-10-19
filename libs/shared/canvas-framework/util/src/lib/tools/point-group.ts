@@ -72,7 +72,7 @@ export default class PointGroupTool extends AnnotationTool {
 
       let pCoords: { x: number; y: number };
 
-      if (this.objectsToSave.length > 0) {
+      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
         const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
         pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
       } else {
