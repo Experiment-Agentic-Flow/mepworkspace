@@ -3,21 +3,12 @@ import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { RegionalSettingsService } from './regional-settings.service';
 import { USSettings, CASettings, Region, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
-import { AppSettingsStateService } from '../application-services/state.service';
 
 describe('RegionalSettingsService', () => {
   beforeEach(() => {
-    const appSettingsstateServiceStub: AppSettingsStateService = <any>{
-      createLuckinsCustomer: () => {},
-      selectedCustomer$: of(<any>{ accountId: '123', accountName: 'name' }),
-    };
-
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
-      providers: [
-        RegionalSettingsService,
-        { provide: AppSettingsStateService, useFactory: () => appSettingsstateServiceStub },
-      ],
+      providers: [RegionalSettingsService],
     });
   });
 
