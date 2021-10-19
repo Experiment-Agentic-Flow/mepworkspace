@@ -54,7 +54,7 @@ describe('DrawingTabComponent', () => {
 
   describe('onSelectedDrawingChanged()', ()=>{
     it('should emit the selectedDrawing if it is in the filtered list of drawings', () => {
-      component.drawingsAndScales = [ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
+      component.drawingsAndScales = <any>[ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "id2", name: "abc" };
@@ -64,7 +64,7 @@ describe('DrawingTabComponent', () => {
     });
 
     it('should NOT emit the selectedDrawing if it is not in the filtered list of drawings', () => {
-      component.drawingsAndScales = [ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
+      component.drawingsAndScales = <any>[ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "notadrawing", name: "not a drawing" };
