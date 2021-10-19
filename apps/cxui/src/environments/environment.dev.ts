@@ -18,4 +18,5 @@ export const environment: IEnvironment = {
   showToasts: true,
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
 };

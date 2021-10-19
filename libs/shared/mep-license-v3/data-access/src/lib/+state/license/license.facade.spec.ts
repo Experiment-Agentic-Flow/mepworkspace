@@ -19,6 +19,10 @@ describe('LicenseFacade', () => {
       error: ERROR_MSG,
       license: null,
       licenseId: '',
+      customerClaimAcquired: false,
+      flagsLoaded: false,
+      flagsByGroupLoaded: false,
+      featureData: null,
     };
 
     TestBed.configureTestingModule({
