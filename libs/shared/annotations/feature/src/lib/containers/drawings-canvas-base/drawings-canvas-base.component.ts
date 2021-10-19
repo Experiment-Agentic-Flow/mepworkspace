@@ -69,6 +69,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
   annotationFilterState: AnnotationFilterState;
+  drawingChanged = false;
   
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -76,6 +77,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -185,7 +187,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true);
+        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.activeDrawing = drawing;
 
         this.resetAnnotations(drawing.id);
@@ -213,16 +215,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-    this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-      this.annotationGroups = annotationGroups;
-
-      this.updateAnnotationFilterCategories();
-
-      const objects = annotationGroups
-        .map((group) => this.annotationSerializer.ungroup(group))
-        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-      this.activeAnnotations = { objects };
-    });
+      this.annotationsFacade.annotationGroups$
+      .pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+        this.annotationGroups = annotationGroups;
+        this.updateAnnotationFilterCategories();
+        if (this.drawingChanged) {
+          this.setDefaultAnnotationFilterState();
+        }
+        this.onAnnotationFilterChange({state: this.annotationFilterState});
+      });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
@@ -293,9 +294,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
+    this.drawingChanged = true;
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
-    this.resetAnnotations(selectedDrawing.id);
     this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
@@ -309,7 +310,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   private resetAnnotations(drawingId: string) {
-    this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
@@ -740,11 +740,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
-    this.updateAnnotationFilterCategories();
+
   }
 
   updateAnnotationFilterCategories() {
-    if (this.annotationGroups?.length > 0) {
+    if (this.annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
       const newStateUsers = {};
       this.annotationGroups.forEach(group => {
@@ -776,28 +776,23 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     .map((group) => this.annotationSerializer.ungroup(group))
     .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
-    // These changes will be "batched" together in canvas change detection (canvasRefreshEnabled will be reset from there)
-    this.canvasRefreshEnabled = false;
+    // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
+    // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
+    this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
+    this.drawingChanged = false;
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
     const groupClone:AnnotationGroup[] = _.cloneDeep(this.annotationGroups);
 
-    for (let i = groupClone.length - 1; i >= 0; i --) {
+    for (let i = groupClone.length - 1; i >= 0; i--) {
       const group = groupClone[i];
-      switch (filterChangeEvent.category) {
-        case AnnotationFilterCategory.User:
-          // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
-          const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
-          const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
-          if (!matchesSelectedUser && !matchesUnknownUser) {
-            groupClone.splice(i,1);
-          }
-          break;
-        case AnnotationFilterCategory.AnnotationType:
-
-          break;
+      // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
+      const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
+      const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
+      if (!matchesSelectedUser && !matchesUnknownUser) {
+        groupClone.splice(i,1);
       }
     }
     return groupClone;

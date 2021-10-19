@@ -6,7 +6,7 @@ export class AnnotationFilterState {
 }
 
 export interface AnnotationFilterChangeEvent {
-  category: AnnotationFilterCategory;
+  category?: AnnotationFilterCategory;
   state: AnnotationFilterState;
 }
 
