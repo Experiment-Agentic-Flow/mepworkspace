@@ -12,8 +12,6 @@ import {
   loadItemListSuccess,
   setBreadCrumbs,
   setHeader,
-  openCreateCustomItemModal,
-  closeCreateCustomItemModal,
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
@@ -57,7 +55,7 @@ export interface ItemManagerState  //get response object
   breadCrumbs: BreadCrumb[];
   header: string;
   favoriteListsLoaded: boolean;
-  createCustomItemModalOpen: boolean
+  // createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
   materialsList: string[];
   itemTypesList: string[];
@@ -89,7 +87,7 @@ export const initialState: ItemManagerState = {
   breadCrumbs: null,
   header: null,
   favoriteListsLoaded: false,
-  createCustomItemModalOpen: false,
+  // createCustomItemModalOpen: false,
   createCustomItemFormState: [],
   materialsList: [],
   itemTypesList: [],
@@ -203,21 +201,21 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
 
     // Note: item manager state code related to openCreateCustomItemModal, closeCreateCustomItemModal, and createCustomItemModalOpen
     // should be removed as noted in https://jira.trimble.tools/browse/HON-1105656
-    case openCreateCustomItemModal.type: {
-      state = {
-        ...state,
-        createCustomItemModalOpen: true
-      };
-      break;
-    }
+    // case openCreateCustomItemModal.type: {
+    //   state = {
+    //     ...state,
+    //     createCustomItemModalOpen: true
+    //   };
+    //   break;
+    // }
 
-    case closeCreateCustomItemModal.type: {
-      state = {
-        ...state,
-        createCustomItemModalOpen: false
-      };
-      break;
-    }
+    // case closeCreateCustomItemModal.type: {
+    //   state = {
+    //     ...state,
+    //     createCustomItemModalOpen: false
+    //   };
+    //   break;
+    // }
 
     case updateCreateItemFormState.type: {
       const excluded = state.createCustomItemFormState.filter(x => x.itemListId !== action.payload.itemList);
