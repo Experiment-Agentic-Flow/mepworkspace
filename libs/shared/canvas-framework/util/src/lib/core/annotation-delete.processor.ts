@@ -1,6 +1,6 @@
 import _ from 'lodash';
 import { Injectable } from '@angular/core';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CallbackHandler from './callback-handler';
@@ -15,6 +15,12 @@ const { GROUP_TYPE } = AnnotationsConstants;
   providedIn: 'root',
 })
 export class AnnotationDeleteProcessor {
+  constructor(
+    private annotationReverter: AnnotationReverter,
+    private connection: Connection,
+    private dataSerializer: DataSerializer
+  ) {}
+
   deleteActiveObjects(removeGroup = false) {
     const objects = ActiveCanvas.canvas.getActiveObjects();
     if (objects.length < 1) {
@@ -83,7 +89,7 @@ export class AnnotationDeleteProcessor {
     });
 
     if (!canDelete) {
-      // TODO: this.annotationReverter.revert();
+      this.annotationReverter.revert();
       return false;
     }
 
@@ -91,7 +97,7 @@ export class AnnotationDeleteProcessor {
 
     const updatedGroup = Selector.getObjectGroup(objects[0].groupId);
     if (updatedGroup.length > 0) {
-      DataSerializer.saveObjects(updatedGroup, {
+      this.dataSerializer.saveObjects(updatedGroup, {
         isNew: false,
         unCount: false,
         notify: true,
@@ -100,12 +106,12 @@ export class AnnotationDeleteProcessor {
       });
     } else {
       if (objects[0]?.takeoffId) {
-        // TODO: this.annotationReverter.revert();
+        this.annotationReverter.revert();
       }
       CallbackHandler.invokeDeleteAnnotationCallBack(objects[0]);
     }
 
-    // TODO: this.annotationReverter.clearObjectsToRevert();
+    this.annotationReverter.clearObjectsToRevert();
 
     return true;
   }
@@ -136,7 +142,7 @@ export class AnnotationDeleteProcessor {
 
     if (removeGroup === true) {
       connectedObjects.forEach((obj) => {
-        // TODO: this.annotationReverter.registerObjectToRevert(obj);
+        this.annotationReverter.registerObjectToRevert(obj);
         objectsToDelete.push(obj);
         ObjectUtils.destroy(obj);
       });
@@ -189,7 +195,7 @@ export class AnnotationDeleteProcessor {
       }
     }
 
-    // TODO: this.annotationReverter.registerObjectToRevert(object);
+    this.annotationReverter.registerObjectToRevert(object);
     objectsToDelete.push(object);
     ObjectUtils.destroy(object);
 
@@ -294,18 +300,18 @@ export class AnnotationDeleteProcessor {
     if (!obj) {
       return;
     }
-    // TODO: this.annotationReverter.registerObjectToRevert(obj);
+    this.annotationReverter.registerObjectToRevert(obj);
 
     const line1obj = context.connectedObjects.find((o) => o.type === 'line' && o.id === newId);
     if (!line1obj) {
       return;
     }
-    // TODO: this.annotationReverter.registerObjectToRevert(line1obj);
+    this.annotationReverter.registerObjectToRevert(line1obj);
 
     this.deleteLine(context, oldId);
 
     const connection1: ObjectConnection = { attach: 'end', line: line1obj };
-    Connection.connect(obj, [connection1]);
+    this.connection.connect(obj, [connection1]);
 
     if (line1obj.counted !== counted) {
       line1obj.counted = counted;
@@ -319,10 +325,11 @@ export class AnnotationDeleteProcessor {
   private deleteLine(context: DeletionContext, lineId: string) {
     context.connectedObjects.forEach((obj) => {
       if (obj.type === 'line' && obj.id === lineId) {
-        // TODO: this.annotationReverter.registerObjectToRevert(obj);
+        this.annotationReverter.registerObjectToRevert(obj);
         context.objectsToDelete.push(obj);
         ObjectUtils.destroy(obj);
       } else if (obj.type === 'circle') {
+        this.annotationReverter.registerObjectToRevert(obj);
         const result = Connection.disconnect(obj, lineId);
         if (result) {
           context.objectsToSave.push(obj);
