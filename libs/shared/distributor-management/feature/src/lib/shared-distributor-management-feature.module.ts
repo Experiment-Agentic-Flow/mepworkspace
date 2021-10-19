@@ -15,8 +15,6 @@ import { AddDistributorComponent } from './components/add-distributor/add-distri
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
 import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
-import { NoDistributorsComponent } from './components/no-distributors/no-distributors.component';
-import { BeginYourSearchComponent } from './components/begin-your-search/begin-your-search.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
 
 export const distributorsFeatureRoutes: Route[] = [
@@ -61,9 +59,7 @@ export const distributorsFeatureRoutes: Route[] = [
     DistributorManagementComponent,
     DistributorsGridComponent,
     DistributorStatusCellTemplateComponent,
-    NoDistributorsComponent,
     AddDistributorComponent,
-    BeginYourSearchComponent,
     RequestConnectionDialogComponent
   ],
   providers: [

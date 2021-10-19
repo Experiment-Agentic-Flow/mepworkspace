@@ -1,0 +1,36 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep .no-data-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 80%;
+  width: 100%;
+  user-select: none;
+  .no-data-div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 400px;
+    height: 230px;
+    background-color: $col_gray_light;
+    border-radius: 32px;
+  }
+  .no-data-img {
+    width: 500px;
+    height: 96px;
+  }
+  .no-data-text {
+    text-align: center;
+    padding-top: 7px;
+
+    .no-data-text-message {
+      font-weight: 550;
+      font-size: 14px;
+      line-height: 21px;
+      min-width: 192px;
+      max-width: 345px;
+    }
+  }
+}
