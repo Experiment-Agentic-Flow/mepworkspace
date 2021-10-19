@@ -9,7 +9,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class PaintBrushTool {
-  static bindToolBrush() {
+  static bindToolBrush(dataSerializer: DataSerializer) {
     const TYPE_BRUSH = 'brush';
 
     const options = {
@@ -67,7 +67,7 @@ export default class PaintBrushTool {
     }
 
     function endRun() {
-      DataSerializer.saveObjects(objectsToSave, {
+      dataSerializer.saveObjects(objectsToSave, {
         isNew: true,
         unCount: false,
         notify: false,

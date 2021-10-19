@@ -34,7 +34,7 @@ describe('ObjectEventsHandler', () => {
     }).inject(ObjectEventsHandler);
   });
 
-  describe('bindEvents', () => {
+  describe('bindObjectEvents()', () => {
     it('should bind new object added', () => {
       handler.bindObjectEvents();
       expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, jasmine.anything());
@@ -103,56 +103,69 @@ describe('ObjectEventsHandler', () => {
 
       expect(processor.onObjectAdded).toHaveBeenCalledWith(fabricEvent);
     });
-  });
 
-  it('should bind on object selected', () => {
-    handler.bindObjectEvents();
-    expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('selection:updated', jasmine.anything());
-    const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls
-      .all()
-      .find((call) => call.args[0] === 'selection:updated').args[1];
-    expect(callback).toBeDefined();
+    it('should bind on object selected', () => {
+      handler.bindObjectEvents();
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('selection:updated', jasmine.anything());
+      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls
+        .all()
+        .find((call) => call.args[0] === 'selection:updated').args[1];
+      expect(callback).toBeDefined();
 
-    callback(fabricEvent);
+      callback(fabricEvent);
 
-    expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent);
-  });
+      expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent);
+    });
 
-  it('should bind on selection cleared', () => {
-    handler.bindObjectEvents();
-    expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('selection:cleared', jasmine.anything());
-    const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls
-      .all()
-      .find((call) => call.args[0] === 'selection:cleared').args[1];
-    expect(callback).toBeDefined();
+    it('should bind on selection cleared', () => {
+      handler.bindObjectEvents();
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('selection:cleared', jasmine.anything());
+      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls
+        .all()
+        .find((call) => call.args[0] === 'selection:cleared').args[1];
+      expect(callback).toBeDefined();
 
-    callback(fabricEvent);
+      callback(fabricEvent);
 
-    expect(processor.onSelectionCleared).toHaveBeenCalled();
-  });
+      expect(processor.onSelectionCleared).toHaveBeenCalled();
+    });
 
-  it('should bind on selection created', () => {
-    handler.bindObjectEvents();
-    expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('selection:created', jasmine.anything());
-    const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls
-      .all()
-      .find((call) => call.args[0] === 'selection:created').args[1];
-    expect(callback).toBeDefined();
+    it('should bind on selection created', () => {
+      handler.bindObjectEvents();
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('selection:created', jasmine.anything());
+      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls
+        .all()
+        .find((call) => call.args[0] === 'selection:created').args[1];
+      expect(callback).toBeDefined();
 
-    callback(fabricEvent);
+      callback(fabricEvent);
 
-    expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent);
-  });
+      expect(processor.onObjectSelected).toHaveBeenCalledWith(fabricEvent);
+    });
 
-  it('should bind on mouse down', () => {
-    handler.bindObjectEvents();
-    expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:down', jasmine.anything());
-    const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:down')
-      .args[1];
-    expect(callback).toBeDefined();
+    it('should bind on mouse down', () => {
+      handler.bindObjectEvents();
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:down', jasmine.anything());
+      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls.all().find((call) => call.args[0] === 'mouse:down')
+        .args[1];
+      expect(callback).toBeDefined();
 
-    callback(fabricEvent);
+      callback(fabricEvent);
 
-    expect(processor.onMouseDown).toHaveBeenCalledWith(fabricEvent);
+      expect(processor.onMouseDown).toHaveBeenCalledWith(fabricEvent);
+    });
+
+    it('should bind on mouse double click', () => {
+      handler.bindObjectEvents();
+      expect(ActiveCanvas.canvas.on).toHaveBeenCalledWith('mouse:dblclick', jasmine.anything());
+      const callback = (ActiveCanvas.canvas.on as jasmine.Spy).calls
+        .all()
+        .find((call) => call.args[0] === 'mouse:dblclick').args[1];
+      expect(callback).toBeDefined();
+
+      callback(fabricEvent);
+
+      expect(processor.onMouseDoubleClick).toHaveBeenCalledWith(fabricEvent);
+    });
   });
 });

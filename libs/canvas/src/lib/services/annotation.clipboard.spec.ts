@@ -45,10 +45,10 @@ describe('AnnotationClipboard', () => {
 
   let annotationObjectInfo: AnnotationObjectInfo;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let fabricExtensionsService:FabricExtensionsService;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
-    FabricExtensionsService.initialize();
     canvasManagerStub = MockService(CanvasManager);
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -68,6 +68,9 @@ describe('AnnotationClipboard', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     });
+
+    fabricExtensionsService = TestBed.inject(FabricExtensionsService);
+    fabricExtensionsService.initialize();
 
     ruleResultFactory = TestBed.inject(RuleResultFactory);
 
@@ -140,8 +143,9 @@ describe('AnnotationClipboard', () => {
       discardActiveObject: jasmine.createSpy('fabricCanvas.discardActiveObject'),
       fire: jasmine.createSpy('fabricCanvas.fire'),
       getActiveObject: jasmine.createSpy('fabricCanvas.getActiveObject').and.callFake(() => spyResult.activeObject),
-      setActiveObject: jasmine.createSpy('fabricCanvas.setActiveObject'),
+      getActiveObjects: jasmine.createSpy('fabricCanvas.getActiveObjects'),
       requestRenderAll: jasmine.createSpy('fabricCanvas.requestRenderAll'),
+      setActiveObject: jasmine.createSpy('fabricCanvas.setActiveObject'),
     };
 
     (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 34, top: 56 });
