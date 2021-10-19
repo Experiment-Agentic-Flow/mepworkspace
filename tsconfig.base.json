@@ -180,7 +180,8 @@
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
       "@hcworkspace/shared/layers/feature": ["libs/shared/layers/feature/src/index.ts"],
-      "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"]
+      "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"],
+      "@hcworkspace/shared/styles/ui": ["libs/shared/styles/ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
