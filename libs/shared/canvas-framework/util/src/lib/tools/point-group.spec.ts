@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -15,10 +16,16 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import PointGroupTool from './point-group';
 
 describe('PointGroupTool', () => {
-  let pointGroupTool: PointGroupTool, spyResults: any;
+  let dataSerializer: DataSerializer;
+  let pointGroupTool: PointGroupTool;
+
+  let spyResults: any;
 
   beforeEach(() => {
-    pointGroupTool = new PointGroupTool();
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    pointGroupTool = new PointGroupTool(dataSerializer);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -38,8 +45,7 @@ describe('PointGroupTool', () => {
     CallbackHandler.invoke = () => {};
     spyOnAllFunctions(CallbackHandler);
 
-    spyOn(DataSerializer, 'saveObjects');
-    spyOn(DataSerializer, 'serializeAllObjects').and.callFake(() => [{ id: 'serialized_object_Id' }]);
+    (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
     spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
       Object.assign(
@@ -432,7 +438,7 @@ describe('PointGroupTool', () => {
     it('should not call saveObjects if these are not set', () => {
       pointGroupTool.endRun();
 
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid run', () => {
@@ -442,7 +448,7 @@ describe('PointGroupTool', () => {
 
       pointGroupTool.endRun({ runEndedFromCanvas: true });
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
         unCount: false,
         notify: true,
