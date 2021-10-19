@@ -1,0 +1,113 @@
+import { Injectable } from '@angular/core';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { IObjectOptions } from 'fabric/fabric-impl';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class FabricExtensionsActiveSelection {
+  private base: {
+    initialize?: Function;
+    addWithUpdate?: Function;
+  } = {};
+
+  constructor(private toastService: ToastService, private translocoService: TranslocoService) {}
+
+  initializeExtension() {
+    const base = this.base;
+    const toastService = this.toastService;
+    const translocoService = this.translocoService;
+
+    this.tryRegister(initialize, 'initialize');
+    this.tryRegister(addWithUpdate, 'addWithUpdate');
+
+    return;
+
+    function initialize(objects: any[], options: IObjectOptions) {
+      const objectsToSelect = filterObjectsToSelect(objects, options.canvas);
+      options = initializeOptions(options);
+
+      base.initialize.call(this, objectsToSelect, options);
+    }
+
+    function filterObjectsToSelect(objects: any[], canvas?: fabric.Canvas) {
+      let warning = null;
+
+      const selectableObjects = filterSelectableObjects(objects);
+
+      // filter existing because it can be a valid single-selection, but not a valid multi-selection (e.g. line)
+      const existing = filterSelectableObjects(canvas?.getActiveObjects());
+      canvas?.discardActiveObject();
+
+      let groupId;
+      if (existing[0] && existing[0].groupId) {
+        groupId = existing[0].groupId;
+      } else {
+        groupId = selectableObjects.length && selectableObjects[selectableObjects.length - 1].groupId;
+      }
+
+      const newObjectsToSelect = selectableObjects.filter((obj) => {
+        if (obj.groupId !== groupId) {
+          warning = translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
+          return false;
+        }
+
+        return true;
+      });
+
+      if (warning) {
+        toastService.warning(warning);
+      }
+
+      const distinctObjectsToSelect = [...new Set([...existing, ...newObjectsToSelect])];
+      return distinctObjectsToSelect;
+    }
+
+    function filterSelectableObjects(objects: any[]) {
+      if (!Array.isArray(objects)) {
+        return [];
+      }
+
+      return objects.filter((obj) => {
+        return obj?.selectable && obj.visible && obj.type !== 'line';
+      });
+    }
+
+    /**
+     * @returns overridden options
+     */
+    function initializeOptions(options: IObjectOptions) {
+      return Object.assign(options, {
+        hasBorders: false,
+        hasControls: false,
+      });
+    }
+
+    function addWithUpdate(object) {
+      const groupId = this._objects[0].groupId;
+
+      let warning = null;
+      if (object.groupId !== groupId) {
+        warning = translocoService.translate('canvas.selection.onlyPointsFromSameGroup');
+      } else if (object.type === 'line') {
+        warning = translocoService.translate('canvas.selection.onlyPoints');
+      }
+
+      if (warning) {
+        toastService.warning(warning);
+        return;
+      }
+
+      base.addWithUpdate.call(this, object);
+    }
+  }
+
+  private tryRegister(func: Function, funcName: string) {
+    const proto = fabric.ActiveSelection.prototype;
+    if (proto[funcName] !== func) {
+      this.base[funcName] = proto[funcName];
+      proto[funcName] = func;
+    }
+  }
+}
