@@ -78,6 +78,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
+
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
   }
@@ -186,7 +187,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         filter((drawing) => !!drawing)
       )
       .subscribe((drawing) => {
-        this.annotationsFacade.toggleCanvasRefresh(true);
+        this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
         this.activeDrawing = drawing;
 
         this.resetAnnotations(drawing.id);
