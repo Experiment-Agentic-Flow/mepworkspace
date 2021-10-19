@@ -148,8 +148,8 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
-  
- 
+
+
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
@@ -157,11 +157,10 @@
     [isFooterHidden]="false"
     [isHeaderHidden]="false"
     [isOpen]="isFilterPanelOpen"
-    (open)="onOpen()"
     [panelHeight]="'calc(100% + 45px)'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
-    [showCloseBtn]="false"    
+    [showCloseBtn]="false"
   >
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
