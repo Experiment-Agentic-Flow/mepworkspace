@@ -63,7 +63,6 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (!ActiveRun.inProgress) {
-
       let tooltipInfo = {};
       if (target?.selectable && target.supportHover) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);

@@ -158,9 +158,9 @@ describe('CursorEventsProcessor', () => {
       });
     });
 
-    it('should return fabric pointer from window.event if available', ()=>{
+    it('should return fabric pointer from window.event if available', () => {
       spyOnProperty(window, 'event').and.returnValue(windowEvent);
-      
+
       (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake((e) => ({
         x: 3000 + e.offsetX,
         y: 4000 + e.offsetY,
@@ -172,7 +172,7 @@ describe('CursorEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
       expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
-    })
+    });
   });
 
   describe('getMostRecentPointer()', () => {
