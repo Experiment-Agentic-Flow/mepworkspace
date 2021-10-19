@@ -75,7 +75,6 @@ export class NewDrawingListComponent implements OnInit {
         }
         return drawing;    
       });
-      this.gridOptions.dataSource =  this.drawings;
       this.mepGrid.dxGrid?.instance?.option('dataSource',  this.drawings);
     });
 

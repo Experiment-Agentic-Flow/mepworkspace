@@ -2,9 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angul
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -13,7 +13,7 @@ import { take } from 'rxjs/operators';
 })
 export class DrawingTabComponent implements OnInit{
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
-  @Input() drawingsAndScales: any[] =[]
+  @Input() drawingsAndScales: Drawing[];
   @Input() drawingsAndConversions: any[];
   @Input() uploadHeaders;
   @Input() uploadUrl;
@@ -31,7 +31,7 @@ export class DrawingTabComponent implements OnInit{
   enableNewScales$ = this.stateService.enableNewScales$;
   enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
 
-  constructor( private translocoService: TranslocoService, private stateService: StateService){
+  constructor(private stateService: StateService){
   }
 
   ngOnInit() {

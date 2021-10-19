@@ -45,8 +45,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
-    @Input() drawings: any[];
-    @Input() allScales: any[] = [];
     @Input() selectedDrawing: any;
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
@@ -1686,7 +1684,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
    
     }));
-    
+
     it('should set isScaleSet  to false when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
       const selectedDrawing = {
         id: 'mockDrawingId1',
