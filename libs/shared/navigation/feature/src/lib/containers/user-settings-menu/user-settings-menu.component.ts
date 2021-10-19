@@ -47,6 +47,14 @@ export class UserSettingsMenuComponent {
     this.clickedInside = false;
   }
 
+  @HostListener('window:blur', ['$event'])
+  clickoutInIframe() {
+    if (!this.clickedInside) {
+      this.closeAllPopups();
+    }
+    this.clickedInside = false;
+  }
+
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
     private router: Router,
