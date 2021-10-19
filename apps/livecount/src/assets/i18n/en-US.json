@@ -407,7 +407,10 @@
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
-      "length": "Length"
+      "length": "Length",
+      "autoCount":"Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode"
     },
     "drawingScale": {
       "noScale": "No Scale",

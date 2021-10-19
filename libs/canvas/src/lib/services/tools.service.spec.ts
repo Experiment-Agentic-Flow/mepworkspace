@@ -29,6 +29,7 @@ describe('ToolsService', () => {
     enableLengthTool$: of(true),
     enableAutoCountTool$: of(true),  
     polarSettings$: of(),  
+    enablePolarModeTool$: of(true),
   };
 
   let toolsProvider: ToolsProvider;
@@ -352,11 +353,20 @@ describe('ToolsService', () => {
         },
       });
     });
+  });
 
-    it('should include polar tool', () => {      
+  describe('getModeTools()', () => {
+    it('should include polar tool', () => { 
+      stateService.enablePolarModeTool$ = of(true);     
       const tools = TestBed.inject(ToolsService).getModeTools();
       expect(tools).toContain(toolsProvider.polar);
     });
 
+    it('should not include polar tool', () => { 
+      stateService.enablePolarModeTool$ = of(false);     
+      const tools = TestBed.inject(ToolsService).getModeTools();
+      expect(tools).not.toContain(toolsProvider.polar);
+    });
   });
+
 });
