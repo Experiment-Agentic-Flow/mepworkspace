@@ -35,7 +35,8 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-
+import { MepfeatureModule } from '@hcworkspace/mepfeature';
+import { mepFeatureConfig } from './module-configs/mep-feature.config';
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
   imports: [
@@ -60,13 +61,15 @@ import { ApplicationSettingsStateService } from './module-services/application-s
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+
     //SharedApplicationSettingsFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
-    SharedUiModule
+    SharedUiModule,
+    MepfeatureModule.forRoot(mepFeatureConfig)
   ],
   providers: [
     {
