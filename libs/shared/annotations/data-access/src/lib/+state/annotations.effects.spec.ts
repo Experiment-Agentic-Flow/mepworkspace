@@ -5,7 +5,6 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { hot } from '@nrwl/angular/testing';
@@ -37,9 +36,8 @@ describe('AnnotationEffects', () => {
     getDrawingsWithAnnotations(estimateId) {}
   };
 
-  const annotationsFacade = {
-    currentAnnotation$: of(<AnnotationGroup> { }),
-    annotationGroups$: of(<AnnotationGroup[]>[])
+  let annotationsFacade = {
+    currentAnnotation$: of(<AnnotationGroup> { })
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -81,10 +79,6 @@ describe('AnnotationEffects', () => {
     enabled: true
   };
 
-  const stylesFacadeStub = {
-    selectedStyleId$: of('default')
-  };
-
   beforeEach(() => {
     const stateServiceStub = {
       userId$: of(''),
@@ -100,7 +94,6 @@ describe('AnnotationEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: ToolsService, useValue: mockToolsService },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -158,13 +151,12 @@ describe('AnnotationEffects', () => {
 
   describe('loadAnnotationsForDrawing$', () => {
     it('should call loadAnnotationsForDrawing and dispatch loadDrawingAnnotationsSuccess() action when service result is valid', () => {
-      const annotationGroup: AnnotationGroup[] = <any>[{
+      const annotationGroup: AnnotationGroup[] = [{
         id: 'id',
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         estimateLineItemId: 'line-item-id',
         measureType: 'count',
-        styleId: 'default',
         annotations:[ <any>{
           id: 'id',
             linePattern: 'pattern',
@@ -200,7 +192,6 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: 'line-item-id',
         measureType: 'count',
-        styleId: 'default',
         annotations:[ {
           id: 'id',
             linePattern: 'pattern',
@@ -261,8 +252,7 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        annotations:[<any>{id: "test"}],
-        styleId: 'default'
+        annotations:[<any>{id: "test"}]
       };
 
       const expected = {
@@ -287,7 +277,6 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        styleId: 'default',
         annotations:[<any>{id: "test"}]
       };
 
@@ -302,9 +291,6 @@ describe('AnnotationEffects', () => {
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.userId$ = of('abc42');
       stateServiceStub.userName$ = of('weasley');
-
-      const annotationFacade = TestBed.inject(AnnotationsFacade);
-      annotationFacade.annotationGroups$ = of(<any>[]);
 
       actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -323,7 +309,6 @@ describe('AnnotationEffects', () => {
         estimateLineItemId: null,
         measureType: null,
         annotations:[<any>{id: "test"}],
-        styleId: 'default',
         user: {
           id: 'def43',
           name: 'potter'
@@ -424,7 +409,6 @@ describe('AnnotationEffects', () => {
         estimateLineItemId: null,
         measureType: null,
         annotations:<any>[{id: "test"}],
-        styleId: 'default',
       };
 
       const expected = {
@@ -449,7 +433,6 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        styleId: 'default',
         annotations:[<any>{id: "test"}]
       };
 
@@ -481,7 +464,6 @@ describe('AnnotationEffects', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         measureType: null,
-        styleId: 'default',
         annotations:[<any>{id: "test"}],
         user: {
           id: 'def43',

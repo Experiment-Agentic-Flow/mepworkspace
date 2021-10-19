@@ -5,7 +5,7 @@ import {
   CanvasCallback,
   CanvasCommand,
   COMMAND,
-  KEY_BINDING_ACTION,
+  KEY_BINDING_ACTION, Style,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation, defaultKnownLength } from '@hcworkspace/shared/annotations/model';
@@ -258,7 +258,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
-    //For the style menu
     this.stateService.styles$.pipe(takeWhile(() => this.alive)).subscribe(
     styles => {
         this.stylesMenuData = styles.map(({id, name}) => {
@@ -398,9 +397,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isScaleSet = true;
   };
 
-  onStyleChanged(style) {
-    this.stateService.setSelectedStyle(style.id);
-  }
+  onStyleChanged = (style: Style) =>  this.stateService.setSelectedStyle(style.id);
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {

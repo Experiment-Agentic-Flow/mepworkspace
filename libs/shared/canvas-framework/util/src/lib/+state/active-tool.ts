@@ -57,7 +57,6 @@ export default class ActiveTool {
   };
 
   static changeProperties(properties) {
-
     const props = Object.assign({}, properties);
     if (props.hasOwnProperty('fill')) {
       ActiveTool.properties.baseFill = ActiveTool.properties.fill = props.fill;
@@ -103,7 +102,7 @@ export default class ActiveTool {
       takeoffId: '',
       takeoffItem: null,
     });
-    
+
     this.properties.label = '';
   }
 }

@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { combineLatest, Observable } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { StateService } from '@hcworkspace/canvas';
+import { LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { combineLatest , Observable} from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -66,13 +66,6 @@ export class CanvasStateService extends StateService {
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.selectedStyle$]).pipe(
       map(([stylesEnabled,style]) => {
         if(stylesEnabled) {
-          //Todo: Set the value at the source and remove the mapping. This is unnecessary but should be done separately.
-          const linePatternMap = {
-            [LinePatternType.Solid]: {name: 'Solid', strokeDashArray: null },
-            [LinePatternType.Dashed]: {name: 'Dashed', strokeDashArray: [10, 3]},
-            [LinePatternType.DashDot]: {name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3]},
-            [LinePatternType.Dotted]: {name: 'Dotted', strokeDashArray: [3, 3]},
-          };
           return  {
             fill: style.fillColor,
             stroke: style.lineColor,
@@ -80,7 +73,7 @@ export class CanvasStateService extends StateService {
             vertexStroke: style.lineColor,
             highlighterColor: style.highlighterColor,
             highlighterWidth: style.highlighterWidth,
-            linePattern: linePatternMap[style.linePattern]
+            linePattern: style.linePattern
           };
         }
         return  {
@@ -88,6 +81,7 @@ export class CanvasStateService extends StateService {
           strokeWidth: 3,
           vertexStroke: '#084a91',
           fill: '#084a91',
+          linePattern: LinePatternType.Solid
         };
       }
     ));

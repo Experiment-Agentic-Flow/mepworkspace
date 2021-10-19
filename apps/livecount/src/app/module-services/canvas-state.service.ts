@@ -64,31 +64,25 @@ export class CanvasStateService extends StateService {
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.selectedStyle$]).pipe(
       map(([stylesEnabled,style]) => {
-              if(stylesEnabled) {
-                //Todo: Set the value at the source and remove the mapping. This is unnecessary but should be done separately.
-                const linePatternMap = {
-                  [LinePatternType.Solid]: {name: 'Solid', strokeDashArray: null },
-                  [LinePatternType.Dashed]: {name: 'Dashed', strokeDashArray: [10, 3]},
-                  [LinePatternType.DashDot]: {name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3]},
-                  [LinePatternType.Dotted]: {name: 'Dotted', strokeDashArray: [3, 3]},
-                };
-                return  {
-                  fill: style.fillColor,
-                  stroke: style.lineColor,
-                  strokeWidth: style.strokeWidth,
-                  vertexStroke: style.lineColor,
-                  highlighterColor: style.highlighterColor,
-                  highlighterWidth: style.highlighterWidth,
-                  linePattern: linePatternMap[style.linePattern]
-                };
-              }
-              return  {
-                stroke: '#084a91',
-                strokeWidth: 3,
-                vertexStroke: '#084a91',
-                fill: '#084a91',
-              };
-            }
+        if(stylesEnabled) {
+          return  {
+            fill: style.fillColor,
+            stroke: style.lineColor,
+            strokeWidth: style.strokeWidth,
+            vertexStroke: style.lineColor,
+            highlighterColor: style.highlighterColor,
+            highlighterWidth: style.highlighterWidth,
+            linePattern: style.linePattern
+          };
+        }
+        return  {
+          stroke: '#084a91',
+          strokeWidth: 3,
+          vertexStroke: '#084a91',
+          fill: '#084a91',
+          linePattern: LinePatternType.Solid
+        };
+      }
     ));
   }
 }

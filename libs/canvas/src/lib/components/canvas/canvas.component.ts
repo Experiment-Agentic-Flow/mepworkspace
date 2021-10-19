@@ -16,7 +16,7 @@ import {
   TOOL_TYPE,
   COMMAND,
   CANVAS_CALLBACK_TYPE,
-  PolarSettings,
+  PolarSettings, LinePatternType, linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -120,11 +120,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     this.canvasManager.changeMode({ name: 'Select' });
 
-    //inject the selected style observable and subscribe here
-    //call the canvas Manager's change props when the above emits a value
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedStyle => this.canvasManager.changeToolProperties(selectedStyle));
-
+      selectedStyle => {
+          selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
+          this.canvasManager.changeToolProperties(selectedStyle)
+      });
   }
 
   private getSnapAngles(interval) {

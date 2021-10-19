@@ -160,20 +160,13 @@ export class AnnotationsEffects {
 
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.updateAnnotationGroup),
-    withLatestFrom(this.stateService.userId$,
-        this.stateService.userName$,
-        this.annotationsFacade.currentAnnotation$,
-        this.stylesFacade.selectedStyleId$),
-    concatMap(([action, userId, userName, currentAnnotation, styleId]) => {
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
       if (!action.payload.user) {
         action.payload.user = {
           id: userId,
           name: userName
         }
-      }
-
-      if(!currentAnnotation?.styleId){
-        action.payload.styleId = styleId;
       }
 
       return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
@@ -191,20 +184,13 @@ export class AnnotationsEffects {
 
   saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
-    withLatestFrom(
-        this.stateService.userId$,
-        this.stateService.userName$,
-        this.annotationsFacade.annotationGroups$,
-        this.stylesFacade.selectedStyleId$),
-    concatMap(([action, userId, userName, annotationGroups, styleId]) => {
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
       if (!action.payload.user) {
         action.payload.user = {
           id: userId,
           name: userName
         }
-      }
-      if(!annotationGroups.find(a => a.id === action.payload.id)?.styleId){
-        action.payload.styleId = styleId;
       }
 
       return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
