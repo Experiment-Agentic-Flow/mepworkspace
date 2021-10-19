@@ -48,6 +48,7 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,
+    width: 400,
   });
 
   status = createColumnOptions({
