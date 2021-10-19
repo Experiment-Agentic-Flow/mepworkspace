@@ -12,7 +12,7 @@
           <ng-select (change)="onRegionChanged($event)" (click)="onSelectClicked($event)" [clearable]="false"
             [searchable]="false" [disabled]="isRegionSaved" bindLabel="localisedRegion" bindValue="region"
             placeholder="{{ t('regionSelectBoxText') }}" name="region-select-input" id="region-select-input"
-            [(ngModel)]="companySettingsModel.region">
+            [(ngModel)]="applicationSettingsModel.region">
             <!-- The below is a workaround to allow for test automation -->
             <ng-option [value]="region.region" *ngFor="let region of regions">
               <span id="{{region.region.toLowerCase()}}">
@@ -28,7 +28,7 @@
             <ng-select (change)="onIndustryChanged($event)" (click)="onSelectClicked($event)" [clearable]="false"
               [searchable]="false" [disabled]="!isEditOrReset && isIndustrySaved" bindLabel="localisedIndustry"
               bindValue="industry" placeholder="{{ t('industrySelectBoxText') }}" name="industry-select-input"
-              id="industry-select-input" [(ngModel)]="companySettingsModel.industry">
+              id="industry-select-input" [(ngModel)]="applicationSettingsModel.industry">
               <ng-option [value]="industry.industry" *ngFor="let industry of industries">
                 <span id="{{industry.industry.toLowerCase()}}">
                   {{industry.localisedIndustry}}

@@ -1,14 +1,15 @@
-import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { take, takeWhile } from 'rxjs/operators';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
+import { filter, take } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
-import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings, DiscriminatorIndustry, RegionRecord } from '@hcworkspace/shared/application-settings/model';
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { StateService } from '../application-services/state.service';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+import { scopeName } from '../transloco.scope';
 
 @Component({
   selector: 'mep-region-selection',
@@ -16,7 +17,7 @@ import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
   styleUrls: ['./region-selection.component.scss']
 })
 export class RegionSelectionComponent implements OnInit, OnDestroy {
-  companySettingsModel: ApplicationSettings = {
+  applicationSettingsModel: ApplicationSettings = {
     region: null,
     industry: null,
     tenant: null,
@@ -27,25 +28,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   mousedownEvent = new Event('mousedown');
 
   industryRegions = ['UK', 'US', 'CA', 'CH'];
-
-  // regionsRecord: RegionRecord = {
-  //   UK: this.translocoService.translate('region.UK'),
-  //   US: this.translocoService.translate('region.US'),
-  //   CA: this.translocoService.translate('region.CA'),
-  //   CH: this.translocoService.translate('region.CH'),
-  // };
-
-  regionsRecord: RegionRecord = {
-    UK: 'region.UK',
-    US: 'region.US',
-    CA: 'region.CA',
-    CH: 'region.CH',
-  };
-
-  regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
-    return { region: regionKey, localisedRegion: regionValue };
-  });
-
   industries = [];
   isRegionSaved = false;
   isIndustrySaved = false;
@@ -55,43 +37,49 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   isApplicationSettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
-  isAlive = true;
   //skuRegionMappings: Product[] = [];
   userHome: string;
+  regions: { region: string; localisedRegion: string; }[];
+  translationsLoaded$: any;
+  private readonly unsubscribe = new Subject();
 
   constructor(
-    @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
     private appSettingsStateService: StateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
-    //private translocoService: TranslocoService
+    private translocoService: TranslocoService
   ) {
+
     this.isEditOrReset = this.router.url === '/companysettings';
     this.isApplicationSettingsPending$ = this.appSettingsFacade.isApplicationSettingsPending$;
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        take(1))
+      .subscribe((_) => this.initRegions());
   }
 
   ngOnInit() {
-    for (const industry in DiscriminatorIndustry) {
-      if (!DiscriminatorIndustry.hasOwnProperty(industry)) {
-        continue;
-      }
+    this.appSettingsStateService.selectedCustomer$
+      .pipe(
+        take(1)
+      )
+      .subscribe((customer: Customer) => {
+        if (customer && customer.id) {
+          this.applicationSettingsModel.tenant = customer.id;
+        }
+      });
 
-      // const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
-      //this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
-    }
-
-    this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
-      if (customer && customer.id) {
-        this.companySettingsModel.tenant = customer.id;
-      }
-    });
-
-    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((companySettings: ApplicationSettings) => {
-      this.companySettingsModel.industry = companySettings.industry;
-      this.companySettingsModel.region = companySettings.region;
-      this.isRegionSaved = !!companySettings.region;
-      this.isIndustrySaved = !!companySettings.industry;
-    });
+    this.appSettingsFacade.applicationSettings$
+      .pipe(
+        take(1)
+      )
+      .subscribe((applicationSettings: ApplicationSettings) => {
+        this.applicationSettingsModel.industry = applicationSettings.industry;
+        this.applicationSettingsModel.region = applicationSettings.region;
+        this.isRegionSaved = !!applicationSettings.region;
+        this.isIndustrySaved = !!applicationSettings.industry;
+      });
 
     // this.appSettingsStateService.featureProjects$.pipe(take(1)).subscribe(featureProjects => {
     //   this.userHome = featureProjects ? 'projects' : 'estimates';
@@ -129,6 +117,25 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     // });
   }
 
+  initRegions() {
+    const regionsRecord: RegionRecord = {
+      UK: this.translocoService.translate(`${scopeName}.UK`),
+      US: this.translocoService.translate(`${scopeName}.US`),
+      CA: this.translocoService.translate(`${scopeName}.CA`),
+      CH: this.translocoService.translate(`${scopeName}.CH`),
+    };
+
+    this.regions = Object.entries(regionsRecord).map(([regionKey, regionValue]) => {
+      return { region: regionKey, localisedRegion: regionValue };
+    });
+
+    // tslint:disable-next-line: forin
+    for (const industry in DiscriminatorIndustry) {
+      const localised = this.translocoService.translate(`${scopeName}.${industry.toLowerCase()}`);
+      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+    }
+  }
+
   // Added to simplify testing by providing a means of opening the select elements
   onSelectClicked(e) {
     if (e.target.localName === 'ng-select') {
@@ -140,31 +147,31 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.isSubmitEnabled = false;
     this.isIndustryEnabled = false;
 
-    const selectedRegion = this.companySettingsModel.region;
+    const selectedRegion = this.applicationSettingsModel.region;
     if (this.industryRegions.indexOf(selectedRegion) !== -1) {
       this.isIndustryEnabled = true;
       this.onIndustryChanged(e);
     } else {
-      this.companySettingsModel.industry = DiscriminatorIndustry.Mechanical;
+      this.applicationSettingsModel.industry = DiscriminatorIndustry.Mechanical;
       this.isSubmitEnabled = true;
     }
   }
 
   onIndustryChanged(e) {
-    this.isSubmitEnabled = !!this.companySettingsModel.industry;
+    this.isSubmitEnabled = !!this.applicationSettingsModel.industry;
   }
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
-    this.companySettingsModel.isEditMode = this.isEditOrReset;
-    this.appSettingsFacade.buildApplicationSettingsByRegion(this.companySettingsModel);
+    this.applicationSettingsModel.isEditMode = this.isEditOrReset;
+    this.appSettingsFacade.buildApplicationSettingsByRegion(this.applicationSettingsModel);
   }
 
-  goToHome() {
-    this.router.navigate([this.userHome]);
-  }
+  // goToHome() {
+  //   this.router.navigate([this.userHome]);
+  // }
 
   ngOnDestroy(): void {
-    this.isAlive = false;
+    this.unsubscribe.next();
   }
 }
