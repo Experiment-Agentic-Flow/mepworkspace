@@ -37,7 +37,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   isApplicationSettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
-  //skuRegionMappings: Product[] = [];
   userHome: string;
   regions: { region: string; localisedRegion: string; }[];
   translationsLoaded$: any;
@@ -81,40 +80,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
         this.isIndustrySaved = !!applicationSettings.industry;
       });
 
-    // this.appSettingsStateService.featureProjects$.pipe(take(1)).subscribe(featureProjects => {
-    //   this.userHome = featureProjects ? 'projects' : 'estimates';
-    // });
-
-    // this.skuRegionMappings = [...this.settingsConfig.productSkus, ...this.settingsConfig.trialProductSkus];
-
-    // // Filter region options by SKU
-    // this.appSettingsStateService.license$.pipe(take(1)).subscribe((license) => {
-    //   this.productSKU = license.productSku;
-    //   // Restrict region options by product SKU
-    //   const regionsMatched = this.skuRegionMappings.find(s => s.sku === this.productSKU)?.regions;
-    //   if (regionsMatched) {
-    //     this.allowedRegions = regionsMatched;
-
-    //     // If a region is already selected outside of the "allowed" regions, let it appear in the list of options
-    //     if (
-    //       this.companySettingsModel &&
-    //       this.companySettingsModel.region &&
-    //       this.allowedRegions.indexOf(this.companySettingsModel.region) < 0
-    //     ) {
-    //       this.allowedRegions.push(this.companySettingsModel.region);
-    //     }
-
-    //     this.regions = Object.entries(this.regionsRecord)
-    //       .filter((key) => regionsMatched.indexOf(key[0]) >= 0)
-    //       .map(([regionKey, regionValue]) => {
-    //         return { region: regionKey, localisedRegion: regionValue };
-    //       });
-    //   } else {
-    //     this.regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
-    //       return { region: regionKey, localisedRegion: regionValue };
-    //     });
-    //   }
-    // });
   }
 
   initRegions() {
