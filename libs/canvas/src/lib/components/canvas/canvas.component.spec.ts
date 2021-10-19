@@ -114,10 +114,7 @@ describe('CanvasComponent', () => {
     spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
 
     TestBed.configureTestingModule({
-      declarations: [
-        CanvasComponent,
-        ContextMenuComponentStubComponent,        
-      ],
+      declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: CanvasManager, useValue: MEPCanvasStub },
@@ -636,21 +633,23 @@ describe('CanvasComponent', () => {
     expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
   });
 
-  it('should process a toggle polar command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.togglePolar,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      cssIcon: 'far fa-meh',
-      tool: null,
-    };
+  [true, false].forEach((value) => {
+    it('should process a toggle polar command', () => {
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.commands,
+        state: value,
+        name: 'mockymock',
+        cssIcon: 'far fa-meh',
+        tool: null,
+      };
 
-    component.processCommand(mockModeCommand);
+      component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.setPolarMode).toHaveBeenCalled();
+      expect(component.MEPCanvas.setPolarMode).toHaveBeenCalledWith(!value);
+    });
   });
 
   it('should log to console if command type is not handled', () => {
@@ -831,9 +830,9 @@ describe('CanvasComponent', () => {
   });
 
   it('should generate snap angles', () => {
-    component.polarSettings.angleInterval = 45 ;
+    component.polarSettings.angleInterval = 45;
     component.ngOnInit();
-  
+
     expect(component.options.snapAngles.length).toBe(9);
     expect(component.options.snapAngles[0]).toBe(0);
     expect(component.options.snapAngles[8]).toBe(360);

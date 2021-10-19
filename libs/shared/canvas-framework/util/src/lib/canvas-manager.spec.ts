@@ -232,6 +232,19 @@ describe('CanvasManager', () => {
         jasmine.any(HighlighterTool),
       ]);
     });
+
+    it('should reset polar mode', () => {
+      spyOn(canvasManager, 'setPolarMode');
+
+      canvasManager.init({
+        keybindings: Config.keybindings,
+        snapAngles: Config.snapAngles,
+        callback: CallbackHandler.invoke,
+        canvasId: 'annotationCanvas',
+      });
+
+      expect(canvasManager.setPolarMode).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('bindConnectedObjects', () => {
@@ -825,6 +838,20 @@ describe('CanvasManager', () => {
     it('should invoke CallbackHandler with toggleAutoCountResults', () => {
       canvasManager.toggleAutoCountResults();
       expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAutoCountResultsCallback);
+    });
+  });
+
+  describe('setPolarMode', () => {
+    beforeEach(() => {
+      ActiveCanvas.polarMode = false;
+    });
+    [true, false].forEach((value) => {
+      it('should activate/inactivate polar mode',() => {
+        canvasManager.setPolarMode(value);
+
+        expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
+        expect(ActiveCanvas.polarMode).toEqual(value);
+      });
     });
   });
 });

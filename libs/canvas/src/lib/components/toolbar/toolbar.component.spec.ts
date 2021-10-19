@@ -22,12 +22,14 @@ describe('ToolbarComponent', () => {
   let panTool;
   let annotationTool;
   let autoCountTool;
+  let polarModeTool;
 
   beforeEach(
     waitForAsync(() => {
       activeCanvasService = MockService(ActiveCanvasService);
       activeCanvasService.annotationMode = new BehaviorSubject('select');
       activeCanvasService.activeTool = new BehaviorSubject('');
+      activeCanvasService.polarMode = new BehaviorSubject(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
         imports: [DxTooltipModule, HotkeyModule],
@@ -118,6 +120,17 @@ describe('ToolbarComponent', () => {
         enabled: true,
         active: false,
       },
+      {
+        id: '5',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'polarMode',
+        state: false,
+        enabled: true,
+        active: false,
+      },
     ];
 
     component.isAutoCountResultsEnabled = false;
@@ -125,6 +138,7 @@ describe('ToolbarComponent', () => {
     panTool = component.tools[1];
     annotationTool = component.tools[2];
     autoCountTool = component.tools[3];
+    polarModeTool = component.tools[4];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -139,17 +153,17 @@ describe('ToolbarComponent', () => {
 
   it('should change orientation if input stackVertical is true', () => {
     component.stackVertical = true;
-    
+
     component.ngOnInit();
-    
+
     expect(component.orientationClass).toBe('btn-group-vertical');
   });
 
   it('should change orientation to be btn-group if input stackVertical is false', () => {
     component.stackVertical = false;
-    
+
     component.ngOnInit();
-    
+
     expect(component.orientationClass).toBe('btn-group');
   });
 
@@ -190,6 +204,13 @@ describe('ToolbarComponent', () => {
 
       expect(selectTool.state).toBeTruthy();
       expect(annotationTool.state).toBeFalsy();
+    });
+
+    [true, false].forEach((value) => {
+      it('should set polar mode state value depending on value )', () => {
+        activeCanvasService.polarMode.next(value);
+        expect(polarModeTool.state).toEqual(value);
+      });
     });
   });
 
