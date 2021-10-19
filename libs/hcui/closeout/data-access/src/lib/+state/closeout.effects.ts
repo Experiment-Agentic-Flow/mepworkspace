@@ -831,7 +831,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateSubPayloadModelUsingLineItem');
-            return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -858,7 +858,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateQuoteSubPayloadModelUsingLineItem');
-            return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -898,7 +898,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateMaterialPricingModelUsingLineItem');
-            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -918,7 +918,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateLaborPricingModelUsingLineItem');
-            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -938,7 +938,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'updateRentalEquipmentPricingModelUsingLineItem');
-            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
