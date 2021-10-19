@@ -8,9 +8,9 @@ export class UserSettingsPage {
   EventHandler: EventHandler;
 
   //element locators
-  PolarAnglesRadioButton = element.all(by.className('angle-interval ng-valid ng-pristine ng-touched'))
+  PolarAnglesRadioButton = element.all(by.css('[class="radio"]'))
 
-  public async ClickContextMenuOption(polarAngleIndex) {
+  public async ClickPolarAnglesRadioButton(polarAngleIndex) {
     await this.EventHandler.Click(this.PolarAnglesRadioButton, polarAngleIndex)
   };
 
