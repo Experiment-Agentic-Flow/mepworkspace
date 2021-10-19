@@ -111,6 +111,7 @@ describe('CanvasManager', () => {
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -238,6 +239,9 @@ describe('CanvasManager', () => {
       [null, undefined, '', false, true].forEach((testCase) => {
         canvasManager.init({
           polarCountEnabled: testCase,
+          keybindings: Config.keybindings,
+          snapAngles: Config.snapAngles,
+          callback: CallbackHandler.invoke,
         });
 
         expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));

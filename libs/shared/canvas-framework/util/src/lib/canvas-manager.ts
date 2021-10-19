@@ -265,7 +265,7 @@ export class CanvasManager {
     ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation;
     PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
-    
+
     //text
     Config.showSegmentLength = options.showSegmentLength !== false;
     Config.perimeter = options.perimeter;

@@ -4,6 +4,7 @@ import DataSerializer from './data-serializer';
 
 describe('DataSerializer', () => {
   beforeEach(() => {
+    CallbackHandler.invoke = () => {};
     spyOnAllFunctions(CallbackHandler);
   });
 

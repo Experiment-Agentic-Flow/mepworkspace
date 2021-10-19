@@ -15,6 +15,7 @@ import HighlighterLineTool from './highlighter-line';
 describe('HighlighterLineTool', () => {
   let subject: HighlighterLineTool;
   let canvas: Canvas;
+
   beforeEach(() => {
     canvas = {
       add: jasmine.createSpy('canvas.add'),
@@ -23,6 +24,7 @@ describe('HighlighterLineTool', () => {
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
     } as any;
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(Connection, 'connect').and.callFake((obj) => {
