@@ -33,12 +33,12 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  fetchFlags$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActionTypes.RequestInitialFeatureFlags())
-    )
-  );
+  // fetchFlags$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(MepAuthenticateActionTypes.SessionAcquired),
+  //     map(() => LicenseActionTypes.RequestInitialFeatureFlags())
+  //   )
+  // );
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
