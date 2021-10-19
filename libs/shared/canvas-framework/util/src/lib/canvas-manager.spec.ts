@@ -9,7 +9,7 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants from './config/constants';
+import Constants, { CURSORS, MODES } from './config/constants';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -45,40 +45,74 @@ import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import { PolarUtils } from './core/utilities.polar';
+import Decoration from './core/decoration';
+import DataSerializer from './core/data-serializer';
+import { TestBed } from '@angular/core/testing';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let connection: Connection;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let dataSerializer: DataSerializer;
+  let decoration: Decoration;
+  let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
+
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     cursorEventsHandler = MockService(CursorEventsHandler);
     spyOnAllFunctions(cursorEventsHandler);
+
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
+    fabricExtensionsService = MockService(FabricExtensionsService);
+    spyOnAllFunctions(fabricExtensionsService);
+
     keyboardEventsHandler = MockService(KeyboardEventsHandler);
     spyOnAllFunctions(keyboardEventsHandler);
+
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
     canvasManager = new CanvasManager(
       activeCanvasService,
       annotationDeleteProcessor,
+      connection,
       cursorEventsHandler,
       cursorEventsProcessor,
+      dataSerializer,
+      decoration,
+      fabricExtensionsService,
       keyboardEventsHandler,
       objectEventsHandler,
+      utilities,
       workspaceUtil
     );
 
@@ -119,8 +153,6 @@ describe('CanvasManager', () => {
     spyOn(CircleTool, 'bindToolCircle');
     spyOn(CrosshairMode, 'bindCrosshairMode');
 
-    spyOn(FabricExtensionsService, 'initialize');
-
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PanMode, 'bindPanMode');
@@ -130,6 +162,7 @@ describe('CanvasManager', () => {
     spyOn(SearchResultsTool, 'bindToolSearchResult');
     spyOn(StickyNoteTool, 'bindToolStickyNote');
 
+    spyOn(Utilities, 'resetCursorForActiveMode');
     spyOn(Utilities, 'setCursors');
   });
 
@@ -142,9 +175,6 @@ describe('CanvasManager', () => {
         getGroupByObject: [],
       },
     };
-
-    spyOn(Connection, 'bindConnectedObjects');
-    spyOn(Connection, 'connect');
 
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
     spyOn(Selector, 'getObjectGroup');
@@ -188,17 +218,22 @@ describe('CanvasManager', () => {
 
   describe('constructor', () => {
     it('should initialize fabric extensions', () => {
-      (FabricExtensionsService.initialize as jasmine.Spy).calls.reset();
+      (fabricExtensionsService.initialize as jasmine.Spy).calls.reset();
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
+        connection,
         cursorEventsHandler,
         cursorEventsProcessor,
+        dataSerializer,
+        decoration,
+        fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
+        utilities,
         workspaceUtil
       );
-      expect(FabricExtensionsService.initialize).toHaveBeenCalledWith();
+      expect(fabricExtensionsService.initialize).toHaveBeenCalledWith();
     });
 
     it('should initialize ActiveTool.setToolCallback', () => {
@@ -206,10 +241,15 @@ describe('CanvasManager', () => {
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
+        connection,
         cursorEventsHandler,
         cursorEventsProcessor,
+        dataSerializer,
+        decoration,
+        fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
+        utilities,
         workspaceUtil
       );
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -217,12 +257,17 @@ describe('CanvasManager', () => {
   });
 
   describe('init', () => {
-    it('should bind tools', () => {
-      canvasManager.init({
+    let initOptions;
+    beforeEach(() => {
+      initOptions = {
         keybindings: Config.keybindings,
         snapAngles: Config.snapAngles,
         callback: CallbackHandler.invoke,
-      });
+      };
+    });
+
+    it('should bind tools', () => {
+      canvasManager.init(initOptions);
 
       expect(AnnotationToolsHandler.prototype.bindTools).toHaveBeenCalledWith(ActiveCanvas.foregroundCanvas, [
         jasmine.any(DimensionLineTool),
@@ -247,6 +292,12 @@ describe('CanvasManager', () => {
         expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
       });
     });
+
+    it('should reset cursor', () => {
+      canvasManager.init(initOptions);
+
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+    });
   });
 
   describe('bindConnectedObjects', () => {
@@ -256,7 +307,7 @@ describe('CanvasManager', () => {
 
       canvasManager.bindConnectedObjects();
 
-      expect(Connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
     });
   });
 
@@ -269,8 +320,9 @@ describe('CanvasManager', () => {
     });
 
     it('should change active mode with new value', () => {
-      const mode = { name: 'select' };
-      ActiveMode.mode.name = 'pan';
+      const mode = { name: MODES.select };
+      ActiveMode.mode.name = MODES.pan;
+      ActiveRun.inProgress = false;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.showAnnotations).toHaveBeenCalled();
@@ -279,38 +331,56 @@ describe('CanvasManager', () => {
     });
 
     it('should change active mode to select when the same mode is called', () => {
-      const mode = { name: 'pan' };
-      ActiveMode.mode.name = 'pan';
+      const mode = { name: MODES.pan };
+      ActiveMode.mode.name = MODES.pan;
+      ActiveRun.inProgress = false;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.showAnnotations).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
-      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
+      expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
     it('should set cursor to active tool when active run is in progress', () => {
-      const mode = { name: 'select' };
-      ActiveMode.mode.name = 'pan';
+      const mode = { name: MODES.select };
+      ActiveMode.mode.name = MODES.pan;
       ActiveRun.inProgress = true;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.showAnnotations).toHaveBeenCalled();
-      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(Constants.MODES.select);
-      expect(ActiveMode.mode.name).toEqual(Constants.MODES.select);
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(MODES.select);
+      expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
     it('should call filter search results when mode is Auto Count', () => {
-      const mode = { name: 'Auto Count' };
-      ActiveMode.mode.name = 'select';
+      const mode = { name: MODES.autoCount };
+      ActiveMode.mode.name = MODES.select;
+      ActiveRun.inProgress = false;
 
       canvasManager.changeMode(mode);
       expect(canvasManager.filterSearchResults).toHaveBeenCalled();
       expect(canvasManager.disableAll).toHaveBeenCalled();
-      expect(Utilities.setCursors).toHaveBeenCalledWith(Constants.CURSORS.default, Constants.CURSORS.default);
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
       expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
       expect(ActiveMode.mode.name).toEqual('Auto Count');
     });
+
+    [MODES.select].forEach((mode) =>
+      it(`should enable selection if mode is "${mode}"`, () => {
+        ActiveMode.mode.name = ('not' + mode) as any;
+        canvasManager.changeMode({ name: mode });
+        expect(ActiveCanvas.canvas.selection).toBe(true);
+      })
+    );
+
+    [MODES.pan, MODES.autoCount].forEach((mode) =>
+      it(`should disable selection if mode is "${mode}"`, () => {
+        ActiveMode.mode.name = ('not' + mode) as any;
+        canvasManager.changeMode({ name: mode });
+        expect(ActiveCanvas.canvas.selection).toBe(false);
+      })
+    );
   });
 
   describe('changeTool', () => {
@@ -366,6 +436,11 @@ describe('CanvasManager', () => {
       expect(ActiveTool.setDefaultTool).toHaveBeenCalled();
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
       expect(activeCanvasService.setActiveTool).toHaveBeenCalledWith('something');
+    });
+
+    it('should reset cursor', () => {
+      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
+      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
   });
 
@@ -775,7 +850,7 @@ describe('CanvasManager', () => {
       ];
 
       canvasManager.connectObject(annotation, connections);
-      expect(Connection.connect).toHaveBeenCalledWith(annotation, connections);
+      expect(connection.connect).toHaveBeenCalledWith(annotation, connections);
     });
   });
 
