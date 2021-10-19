@@ -8,7 +8,8 @@ import Constants from '../config/constants';
 export class ActiveCanvasService {
   public annotationMode = new BehaviorSubject(Constants.MODES.select);
   public activeTool = new BehaviorSubject(Constants.MODES.select);
-  public polarMode = new BehaviorSubject(false);
+  private polarModeSubject = new BehaviorSubject(false);
+  polarMode$ = this.polarModeSubject.asObservable();
 
   setAnnotationMode(mode: string) {
     this.annotationMode.next(mode.toLowerCase());
@@ -19,6 +20,6 @@ export class ActiveCanvasService {
   }
 
   setPolarMode(state: boolean) {
-    this.polarMode.next(state);
+    this.polarModeSubject.next(state);
   }
 }

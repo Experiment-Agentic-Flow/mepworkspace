@@ -52,7 +52,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       });
     });
 
-    this.activeCanvasService.polarMode.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+    this.activeCanvasService.polarMode$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.tools.forEach((tool) => {
         if (tool.command === COMMAND.togglePolar) {
           tool.state = value;
