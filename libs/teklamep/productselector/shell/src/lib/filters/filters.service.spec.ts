@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import { FiltersService } from './filters.service';
