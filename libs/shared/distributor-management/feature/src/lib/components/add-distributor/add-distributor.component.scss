@@ -43,7 +43,7 @@
   border: 1px solid $col_gray_2;
 }
 
-:host ::ng-deep #searchPlaceholder {
+:host ::ng-deep #noDataPlaceholder {
   position: relative;
   height: 50%;
 }
