@@ -395,7 +395,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should add old scale to drawing when its having ScaleId', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.allScales$ = of(<any>[{ id: "123", scale: null }]);
+      stateService.allScales$ = of(<any>[{ id: "123", scale: null, drawingUoM: {} }]);
       const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -410,7 +410,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should return drawing when its having scale and scaleId ', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.allScales$ = of(<any>[{ id: "123" }]);
+      stateService.allScales$ = of(<any>[{ id: "123", drawingUoM: {} }]);
       stateService.allDrawings$ = of(<any>[
         { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }])
       const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
