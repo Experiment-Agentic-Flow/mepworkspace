@@ -703,7 +703,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'createBreakdownPayloadModelUsingLineItem');
-            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -785,7 +785,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'createEquipmentPayloadModelUsingLineItemData');
-            return of(CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
@@ -878,7 +878,7 @@ export class CloseoutEffects {
           catchError((error) => {
             console.error('Error', error);
             this.apiErrorRaise(error, 'createLaborPayloadModelUsingLineItem');
-            return of(CloseoutActions.createLaborPayloadModelUsingLineItemFailure(error));
+            return of(CloseoutActions.createLaborPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })
