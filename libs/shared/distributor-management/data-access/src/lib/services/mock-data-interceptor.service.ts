@@ -37,7 +37,7 @@ export class MockDataInterceptService implements HttpInterceptor {
   private applySearchQuery(responseBody: any[], paramsString: string) {
     const searchParams = new URLSearchParams(paramsString);
     const zipCode = searchParams.get('zipCode');
-    const distance = Number.parseInt(searchParams.get('distance'));
+    const distance = Number.parseInt(searchParams.get('distance'), 10);
     const industry = searchParams.get('industry');
 
     return responseBody

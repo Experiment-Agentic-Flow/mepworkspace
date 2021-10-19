@@ -66,14 +66,10 @@ export class DistributorStatusCellTemplateComponent {
   public getColor = (cellValue: string) => {
     switch (cellValue) {
       case DistributorStatus.Approved:
-        return 'white';
-
       case DistributorStatus.Rejected:
         return 'white';
 
       case DistributorStatus.Submitted:
-        return 'black';
-
       case DistributorStatus.Available:
         return 'black';
     }
