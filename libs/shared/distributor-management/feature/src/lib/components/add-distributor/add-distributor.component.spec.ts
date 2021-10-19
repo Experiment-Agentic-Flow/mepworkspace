@@ -12,8 +12,8 @@ import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep
 
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
-import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
+import { NoDataPlaceholderComponent } from 'libs/shared/ui/src/lib/components/no-data-placeholder/no-data-placeholder.component';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -52,7 +52,7 @@ describe('AddDistributorComponent', () => {
           FormGroupStubDirective,
           AddDistributorComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(BeginYourSearchComponent),
+          MockComponent(NoDataPlaceholderComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -82,6 +82,28 @@ describe('AddDistributorComponent', () => {
     it('should not allow grid editing', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+    });
+
+    it('should show info graphic when there is no data in the grid', () => {
+      fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement
+        .query(By.directive(NoDataPlaceholderComponent))
+        .injector.get(NoDataPlaceholderComponent);
+      expect(noDataPlaceholder).toBeDefined();
+      expect(noDataPlaceholder.title).toEqual('en.distributorManagement.addDistributors.beginYourSearchTextTitle');
+      expect(noDataPlaceholder.message).toEqual('en.distributorManagement.addDistributors.beginYourSearchTextMessage');
+    });
+
+    it('should not show info graphic when data exists in the grid', () => {
+      fixture = TestBed.createComponent(AddDistributorComponent);
+      component = fixture.componentInstance;
+      component.hasDistributors = true;
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement.query(By.directive(NoDataPlaceholderComponent));
+      expect(noDataPlaceholder).toBeNull();
     });
   });
 

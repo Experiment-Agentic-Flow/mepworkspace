@@ -8,11 +8,11 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
-import { NoDistributorsComponent } from '../no-distributors/no-distributors.component';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
 import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
+import { NoDataPlaceholderComponent } from 'libs/shared/ui/src/lib/components/no-data-placeholder/no-data-placeholder.component';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -51,7 +51,7 @@ describe('DistributorsGridComponent', () => {
         declarations: [
           DistributorsGridComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(NoDistributorsComponent),
+          MockComponent(NoDataPlaceholderComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -106,12 +106,12 @@ describe('DistributorsGridComponent', () => {
       fixture = TestBed.createComponent(DistributorsGridComponent);
       fixture.detectChanges();
 
-      const noDistributors = fixture.debugElement
-        .query(By.directive(NoDistributorsComponent))
-        .injector.get(NoDistributorsComponent);
-      expect(noDistributors).toBeDefined();
-      expect(noDistributors.title).toEqual('en.distributorManagement.noDistributorConnections.title');
-      expect(noDistributors.message).toEqual('en.distributorManagement.noDistributorConnections.message');
+      const noDataPlaceholder = fixture.debugElement
+        .query(By.directive(NoDataPlaceholderComponent))
+        .injector.get(NoDataPlaceholderComponent);
+      expect(noDataPlaceholder).toBeDefined();
+      expect(noDataPlaceholder.title).toEqual('en.distributorManagement.noDistributorConnections.title');
+      expect(noDataPlaceholder.message).toEqual('en.distributorManagement.noDistributorConnections.message');
     });
 
     it('should not show info graphic when data exists in the grid', () => {
@@ -121,8 +121,8 @@ describe('DistributorsGridComponent', () => {
       fixture = TestBed.createComponent(DistributorsGridComponent);
       fixture.detectChanges();
 
-      const noDistributors = fixture.debugElement.query(By.directive(NoDistributorsComponent));
-      expect(noDistributors).toBeNull();
+      const noDataPlaceholder = fixture.debugElement.query(By.directive(NoDataPlaceholderComponent));
+      expect(noDataPlaceholder).toBeNull();
     });
   });
 
