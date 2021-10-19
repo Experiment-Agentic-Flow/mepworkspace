@@ -75,6 +75,7 @@ export class NewStyleComponent implements OnInit {
       pointColor: [this.styleViewModel?.pointColor ?? '#002D5B'],
       fillColor: [this.styleViewModel?.fillColor ?? '#009AD9']
     });
+    this.transparencyValue = this.styleViewModel?.transparency ?? 0;
     this.styles$ = this.stylesFacade.styles$;
   }
 
