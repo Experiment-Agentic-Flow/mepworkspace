@@ -12,60 +12,24 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { NEVER, of, Subject } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { StateService } from '../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let canvasManagerStub: CanvasManager;
-  let canvas: CanvasManager;
-  let initSpy: any;
-  let resizeSpy: any;
+  let MEPCanvasStub: CanvasManager;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
   const polarSettings: PolarSettings = {
     angleInterval: 45,
     polarCountEnabled: false,
-  };
-
-  canvasManagerStub = <any>{
-    clearSelection: () => null,
-    init: (options: any) => true,
-    teardown() {},
-    setViewport: (viewport: any) => null,
-    setActiveRevisionId: (id: string) => null,
-    setActiveRevisionName: (name: string) => null,
-    setDrawingDPI: (dpi: number) => null,
-    setDrawingScale: (scale: any) => null,
-    setPosition: (position: any) => null,
-    changeMode: (mode: any) => null,
-    changeTool: (mode: any) => null,
-    drawTestShape: (testShapes: any) => undefined,
-    setBackgroundImage: (imageUrl: string) => null,
-    loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => null,
-    loadAnnotationsWithoutRefresh: (annotations: any, defaultSelectedId: string) => null,
-    toggleShadows: (state: boolean) => null,
-    setPolarMode: (state: boolean) => null,
-    hideAnnotations: () => null,
-    showAnnotations: () => null,
-    cancelRun: (externalRequest: boolean) => null,
-    clearAnnotations: () => null,
-    rotateDrawing: (rotation: any) => null,
-    loadDrawing: (drawing: any) => null,
-    endRun: (externalRequest: boolean) => null,
-    setRunValid: (valid: boolean) => null,
-    svgExport: () => null,
-    getActiveCanvas: () => null,
-    getActiveDrawingScale: () => null,
-    bindObjectDecorations: () => null,
-    saveObjects: () => null,
-    getLastCanvasPointer: () => {},
-    changeToolProperties: () => {}
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -79,10 +43,9 @@ describe('CanvasComponent', () => {
     langChanges$: of(),
   };
 
-  const annotationClipboardStub: AnnotationClipboard = <any>{
-    copy: () => {},
-    paste: () => {},
-  };
+  let annotationClipboardStub: AnnotationClipboard;
+
+  let annotationReverter: AnnotationReverter;
 
   const stateServiceStub: StateService = <any>{
     get enableCopyPasteAnnotations$() {
@@ -109,6 +72,16 @@ describe('CanvasComponent', () => {
       },
     };
 
+    annotationClipboardStub = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboardStub);
+
+    annotationReverter = MockService(AnnotationReverter);
+    spyOnAllFunctions(annotationReverter);
+    annotationReverter.annotationsReverted$ = NEVER;
+
+    MEPCanvasStub = MockService(CanvasManager);
+    spyOnAllFunctions(MEPCanvasStub);
+
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
     );
@@ -125,6 +98,7 @@ describe('CanvasComponent', () => {
         { provide: CanvasManager, useValue: canvasManagerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationClipboard, useFactory: () => annotationClipboardStub },
+        { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -184,9 +158,6 @@ describe('CanvasComponent', () => {
     component.currentViewport = {};
     component.masterContainerElement = {};
 
-    canvas = TestBed.inject(CanvasManager);
-    initSpy = spyOn(canvas, 'init').and.returnValue(true);
-    resizeSpy = spyOn(canvas, 'setViewport');
     canvasResizedSpy = spyOn(component, 'canvasResized');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
@@ -199,22 +170,7 @@ describe('CanvasComponent', () => {
     spyOn(component, 'processStateChange').and.callThrough();
     spyOn(component, 'processAnnotationsChange').and.callThrough();
     spyOn(component, 'processDrawingChange').and.callThrough();
-    spyOn(component.canvasManager, 'loadDrawing');
-    spyOn(component.canvasManager, 'changeMode');
-    spyOn(component.canvasManager, 'changeTool');
-    spyOn(component.canvasManager, 'clearSelection');
-    spyOn(component.canvasManager, 'cancelRun');
-    spyOn(component.canvasManager, 'hideAnnotations');
-    spyOn(component.canvasManager, 'showAnnotations');
-    spyOn(component.canvasManager, 'loadAnnotations');
-    spyOn(component.canvasManager, 'loadAnnotationsWithoutRefresh');
-    spyOn(component.canvasManager, 'clearAnnotations');
-    spyOn(component.canvasManager, 'toggleShadows');
-    spyOn(component.canvasManager, 'setPolarMode');
-    spyOn(component.canvasManager, 'setRunValid');
     spyOn(window.console, 'log');
-    spyOn(annotationClipboardStub, 'copy');
-    spyOn(annotationClipboardStub, 'paste');
 
     fixture.detectChanges();
   });
@@ -224,7 +180,7 @@ describe('CanvasComponent', () => {
   });
 
   it('should initialize the canvas with some default values', () => {
-    expect(initSpy).toHaveBeenCalled();
+    expect(MEPCanvasStub.init).toHaveBeenCalled();
   });
 
   it('should handle canvas command changes', () => {
@@ -421,6 +377,25 @@ describe('CanvasComponent', () => {
       component1.ngOnInit();
 
       expect(processSpy).not.toHaveBeenCalled();
+    });
+
+    it('should clear selection and bind objects when annotations are reverted', () => {
+      const annotationsRevertedSubject = new Subject<void>();
+      annotationReverter.annotationsReverted$ = annotationsRevertedSubject;
+      const fixture1 = TestBed.createComponent(CanvasComponent);
+      const component1 = fixture1.componentInstance;
+
+      component1.ngOnInit();
+
+      expect(MEPCanvasStub.clearSelection).not.toHaveBeenCalled();
+      expect(MEPCanvasStub.bindConnectedObjects).not.toHaveBeenCalled();
+      expect(MEPCanvasStub.bindObjectDecorations).not.toHaveBeenCalled();
+
+      annotationsRevertedSubject.next();
+
+      expect(MEPCanvasStub.clearSelection).toHaveBeenCalled();
+      expect(MEPCanvasStub.bindConnectedObjects).toHaveBeenCalled();
+      expect(MEPCanvasStub.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 

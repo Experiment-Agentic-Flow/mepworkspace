@@ -10,7 +10,7 @@ import {
   CanvasCommand,
 } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange } from '@angular/core';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 
@@ -26,7 +26,7 @@ describe('ToolbarComponent', () => {
   beforeEach(
     waitForAsync(() => {
       activeCanvasService = MockService(ActiveCanvasService);
-      activeCanvasService.annotationMode = new BehaviorSubject('select');
+      activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
       activeCanvasService.activeTool = new BehaviorSubject('');
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
@@ -165,7 +165,7 @@ describe('ToolbarComponent', () => {
 
   describe('onInit', () => {
     it('should set tool state value depending on active annotation mode (pan)', () => {
-      activeCanvasService.annotationMode.next('pan');
+      activeCanvasService.annotationMode.next(MODES.pan);
 
       expect(selectTool.state).toBeFalsy();
       expect(panTool.state).toBeTruthy();
@@ -173,7 +173,7 @@ describe('ToolbarComponent', () => {
     });
 
     it('should set tool state value depending on active annotation mode (select)', () => {
-      activeCanvasService.annotationMode.next('select');
+      activeCanvasService.annotationMode.next(MODES.select);
 
       expect(selectTool.state).toBeTruthy();
       expect(panTool.state).toBeFalsy();

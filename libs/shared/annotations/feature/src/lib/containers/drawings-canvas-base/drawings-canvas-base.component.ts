@@ -709,10 +709,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   hideDeleteTakeoffDialog() {
-    if (this.takeoffIdToDelete) {
-      this.resetAnnotations(this.activeDrawing.id);
-      this.takeoffIdToDelete = null;
-    }
+    this.takeoffIdToDelete = null;
     this.isDeleteTakeoffDialogVisible = false;
   }
 
