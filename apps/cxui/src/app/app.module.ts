@@ -18,7 +18,6 @@ import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-a
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
-import { SharedApplicationSettingsFeatureModule } from '@hcworkspace/shared/application-settings/feature';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { LoggerModule } from '@hcworkspace/logger';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
@@ -61,8 +60,6 @@ import { mepFeatureConfig } from './module-configs/mep-feature.config';
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-
-    //SharedApplicationSettingsFeatureModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
