@@ -53,7 +53,7 @@ export class StylesEffects {
             return StylesActions.editStyleError();
           }
         }),
-        catchError((error) => {
+        catchError(() => {
           return of(StylesActions.editStyleError());
         })
       );
