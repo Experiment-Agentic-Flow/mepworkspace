@@ -3,6 +3,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
 
 describe('RequestConnectionDialogComponent', () => {
@@ -83,14 +84,19 @@ describe('RequestConnectionDialogComponent', () => {
   });
 
   describe('isSendRequestConnectionDisabled()', () => {
-    it('should not allow sending request connection when the user has active account without account number', () => {
-      component.activeAccountControl.setValue({ key: 'yes', value: 'Yes' });
-      component.accountNumberControl.setValue('');
+    using
+      .cases([null, undefined, '', ' '])
+      .it(
+        'should not allow sending request connection when the user has active account without account number',
+        (accountNumber) => {
+          component.activeAccountControl.setValue({ key: 'yes', value: 'Yes' });
+          component.accountNumberControl.setValue(accountNumber);
 
-      fixture.detectChanges();
+          fixture.detectChanges();
 
-      expect(component.isSendRequestConnectionDisabled).toBeTruthy();
-    });
+          expect(component.isSendRequestConnectionDisabled).toBeTruthy();
+        }
+      );
 
     it('should allow sending request connection when the user has active account with account number', () => {
       component.activeAccountControl.setValue({ key: 'yes', value: 'Yes' });
