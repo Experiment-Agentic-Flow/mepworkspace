@@ -13,8 +13,7 @@ import { take } from 'rxjs/operators';
 })
 export class DrawingTabComponent implements OnInit{
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
-  @Input() allScales: any[] = [];
-  @Input() drawings: any[];
+  @Input() drawingsAndScales: any[] =[]
   @Input() drawingsAndConversions: any[];
   @Input() uploadHeaders;
   @Input() uploadUrl;
@@ -41,14 +40,6 @@ export class DrawingTabComponent implements OnInit{
     });
   }
 
-  getScaleStringById(scaleId){
-    const foundScale = this.allScales.find(x => x.id === scaleId);
-    if (foundScale) {
-      return foundScale.name;
-    }
-    return this.translocoService.translate('takeoff.drawingScale.noScale');
-  }
-
     onDeleteClicked(item, $event){
     const drawing : DrawingListModel = item;
     this.deleteDrawing.emit(drawing);
@@ -61,7 +52,7 @@ export class DrawingTabComponent implements OnInit{
 
     // And because it's possible for a user to filter the list to where the currently selected drawing is removed from the list
     // we should always check if the newly selected drawing is in the current filtered list before we emit the selection action
-    if (this.drawings.some(drawing => drawing.id === newSelection.id)) {
+    if (this.drawingsAndScales.some(drawing => drawing.id === newSelection.id)) {
       this.selectedDrawingChanged.emit(newSelection);
     }
   }
