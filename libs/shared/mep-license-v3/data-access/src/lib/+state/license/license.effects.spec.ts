@@ -64,7 +64,7 @@ describe('LicenseEffects', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
-        { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
+        //{ provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
       ],
     });
 
@@ -104,33 +104,33 @@ describe('LicenseEffects', () => {
     });
   });
 
-  describe('requestFlagsWithoutGroup$', () => {
-    it('should return a InitialFeatureFlagSuccess action with the featureData result from the flags service', () => {
-      const mepFeatureService = TestBed.inject(MepFeatureService);
-      const initialFlags = <any>['TruestEventLog'];
-      const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
+  // describe('requestFlagsWithoutGroup$', () => {
+  //   it('should return a InitialFeatureFlagSuccess action with the featureData result from the flags service', () => {
+  //     const mepFeatureService = TestBed.inject(MepFeatureService);
+  //     const initialFlags = <any>['TruestEventLog'];
+  //     const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
 
-      const expectedFlags: FeatureToggleData = initialFeatureData;
-      initialFlags.forEach(function (item) {
-        expectedFlags[item] = true;
-      });
+  //     const expectedFlags: FeatureToggleData = initialFeatureData;
+  //     initialFlags.forEach(function (item) {
+  //       expectedFlags[item] = true;
+  //     });
 
-      actions$ = of(LicenseActions.RequestInitialFeatureFlags());
+  //     actions$ = of(LicenseActions.RequestInitialFeatureFlags());
 
-      let resultFlags: any = null;
-      effects.requestFlagsWithoutGroup$.subscribe((d) => (resultFlags = d));
+  //     let resultFlags: any = null;
+  //     effects.requestFlagsWithoutGroup$.subscribe((d) => (resultFlags = d));
 
-      expect(resultFlags).toEqual(LicenseActions.InitialFeatureFlagSuccess({ payload: expectedFlags }));
-      expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
-    });
+  //     expect(resultFlags).toEqual(LicenseActions.InitialFeatureFlagSuccess({ payload: expectedFlags }));
+  //     expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
+  //   });
 
-    it('should emit a FeatureFlagError when an error happens', () => {
-      actions$ = hot('a', { a: LicenseActions.RequestInitialFeatureFlags() });
+  //   it('should emit a FeatureFlagError when an error happens', () => {
+  //     actions$ = hot('a', { a: LicenseActions.RequestInitialFeatureFlags() });
 
-      const mepFeatureService = TestBed.inject(MepFeatureService);
-      const error = 'error!';
-      spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, error));
-      expect(effects.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: LicenseActions.FeatureFlagError() }));
-    });
-  });
+  //     const mepFeatureService = TestBed.inject(MepFeatureService);
+  //     const error = 'error!';
+  //     spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, error));
+  //     expect(effects.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: LicenseActions.FeatureFlagError() }));
+  //   });
+  // });
 });

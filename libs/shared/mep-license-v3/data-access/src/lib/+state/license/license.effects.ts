@@ -34,30 +34,30 @@ export class LicenseEffects {
     )
   );
 
-  requestFlagsWithoutGroup$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LicenseActions.RequestInitialFeatureFlags),
-      concatMap((action) => {
-        return this.mepFeatureService.requestFeatureFlags().pipe(
-          map((data) => {
-            const featureData: FeatureToggleData = initialFeatureData;
-            data.forEach(function (item) {
-              featureData[item] = true;
-            });
-            return LicenseActions.InitialFeatureFlagSuccess({ payload: featureData });
-          }),
-          catchError((error) => {
-            return of(LicenseActions.FeatureFlagError());
-          })
-        );
-      })
-    )
-  );
+  // requestFlagsWithoutGroup$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(LicenseActions.RequestInitialFeatureFlags),
+  //     concatMap((action) => {
+  //       return this.mepFeatureService.requestFeatureFlags().pipe(
+  //         map((data) => {
+  //           const featureData: FeatureToggleData = initialFeatureData;
+  //           data.forEach(function (item) {
+  //             featureData[item] = true;
+  //           });
+  //           return LicenseActions.InitialFeatureFlagSuccess({ payload: featureData });
+  //         }),
+  //         catchError((error) => {
+  //           return of(LicenseActions.FeatureFlagError());
+  //         })
+  //       );
+  //     })
+  //   )
+  // );
 
   constructor(
     private actions$: Actions,
     private licenseService: LicenseService,
-    private mepFeatureService: MepFeatureService,
+    //private mepFeatureService: MepFeatureService,
     @Inject(MepLicenseConfig) private config: MepLicenseConfig
   ) {}
 }
