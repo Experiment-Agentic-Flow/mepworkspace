@@ -1598,14 +1598,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
     });
 
-    it('should reset annotations if takeoff id to delete is set', () => {
-      component.activeDrawing.id = 'test-drawing-id';
+    it('should reset the takeoff id to delete', () => {
       component.takeoffIdToDelete = 'test-takeoff-id';
-      spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
-
       component.hideDeleteTakeoffDialog();
-
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('test-drawing-id');
       expect(component.takeoffIdToDelete).toBeFalsy();
     });
   });

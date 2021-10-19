@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { of } from 'rxjs/internal/observable/of';
 import { ScalesSettingsComponent } from './scales-settings.component';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScalesSettingsGridConfig } from './configuration/scales-settings-grid.config';
@@ -8,6 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { StateService } from '../../application-services/state.service';
 
