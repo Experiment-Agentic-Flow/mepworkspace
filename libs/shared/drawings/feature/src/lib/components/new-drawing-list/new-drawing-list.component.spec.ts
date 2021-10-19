@@ -366,12 +366,12 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
-          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scaleId : scaleId, hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-1', scaleId : 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-3', scaleId : 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId : 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -382,8 +382,8 @@ describe('NewDrawingListComponent', () => {
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId : 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId : 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });

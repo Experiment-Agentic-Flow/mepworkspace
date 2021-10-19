@@ -66,14 +66,17 @@ export class NewDrawingListComponent implements OnInit {
     );
 
     this.drawings$.pipe(takeWhile(() => this.alive)).subscribe((allDrawings) => {
-      allDrawings.find((item) => {
-        if (!item.scale) {
-          item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
-        }
-      });
       this.drawings = allDrawings;
-      this.gridOptions.dataSource = allDrawings;
-      this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
+      this.drawings = allDrawings.map((drawing) => {
+        if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
+          return {
+            ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected')
+          }
+        }
+        return drawing;    
+      });
+      this.gridOptions.dataSource =  this.drawings;
+      this.mepGrid.dxGrid?.instance?.option('dataSource',  this.drawings);
     });
 
     this.scalesService.scales$.subscribe((scaleData) => {
