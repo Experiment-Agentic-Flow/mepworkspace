@@ -755,19 +755,21 @@ describe('CloseoutEffects', () => {
       );
     });
 
-    it('should update subcontractors', () => {
-      const response = <any>{};
-      const closeoutService = TestBed.inject(CloseoutService);
-      spyOn(closeoutService, 'saveSub').and.returnValue(of(response));
+    [{ id: 2 }, { id: 5 }].forEach((testData) => {
+      it('should update subcontractors', () => {
+        const response = <any>{};
+        const closeoutService = TestBed.inject(CloseoutService);
+        spyOn(closeoutService, 'saveSub').and.returnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.UpdateSubPayloadModel(<any>{}) });
+        actions = hot('-a', { a: new CloseoutActions.UpdateSubPayloadModel(<any>{ id: testData.id }) });
 
-      expect(effects.updateSub$).toBeObservable(
-        hot('-(ab)', {
-          a: new CloseoutActions.CreateSubPayloadModelSaved(<any>{}),
-          b: new CloseoutActions.LoadFinalPricing(),
-        })
-      );
+        expect(effects.updateSub$).toBeObservable(
+          hot('-(ab)', {
+            a: new CloseoutActions.CreateSubPayloadModelSaved(<any>{}),
+            b: new CloseoutActions.LoadFinalPricing(),
+          })
+        );
+      });
     });
 
     it('should handle update subcontractors error', () => {
@@ -869,16 +871,18 @@ describe('CloseoutEffects', () => {
       );
     });
 
-    it('should update final pricing', () => {
-      const response = <any>{};
-      const closeoutService = TestBed.inject(CloseoutService);
-      spyOn(closeoutService, 'saveFinalPricing').and.returnValue(of(response));
+    [{ id: 2 }, { id: 5 }].forEach((testData) => {
+      it('should update final pricing', () => {
+        const response = <any>{};
+        const closeoutService = TestBed.inject(CloseoutService);
+        spyOn(closeoutService, 'saveFinalPricing').and.returnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.CreateFinalPricingPayloadModel(<any>{}) });
+        actions = hot('-a', { a: new CloseoutActions.CreateFinalPricingPayloadModel(<any>{ id: testData.id }) });
 
-      expect(effects.updateFinalPricing$).toBeObservable(
-        hot('-(a)', { a: new CloseoutActions.CreateFinalPricingPayloadModelSaved(<any>{}) })
-      );
+        expect(effects.updateFinalPricing$).toBeObservable(
+          hot('-(a)', { a: new CloseoutActions.CreateFinalPricingPayloadModelSaved(<any>{}) })
+        );
+      });
     });
 
     it('should handle update finaly pricing error', () => {
