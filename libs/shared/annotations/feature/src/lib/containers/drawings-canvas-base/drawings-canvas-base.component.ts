@@ -215,13 +215,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-      this.annotationsFacade.annotationGroups$
-      .pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
         this.annotationGroups = annotationGroups;
         this.updateAnnotationFilterCategories();
-        if (this.drawingChanged) {
-          this.setDefaultAnnotationFilterState();
-        }
         this.onAnnotationFilterChange({state: this.annotationFilterState});
       });
 
@@ -739,10 +735,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 
-  onOpen() {
-
-  }
-
   updateAnnotationFilterCategories() {
     if (this.annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
@@ -755,7 +747,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           newStateUsers[tempUser.id] = true;
         }
       });
-      this.annotationFilterState.users = {...newStateUsers, ...this.annotationFilterState.users};
+      const existingStateUsers = this.annotationFilterState.users;
+      Object.keys(existingStateUsers).forEach(user => {
+        if (!newStateUsers[user]) {
+          delete existingStateUsers[user];
+        }
+      });
+      this.annotationFilterState.users = {...newStateUsers, ...existingStateUsers};
       this.annotationUsers = foundUsers;
     }
   }
