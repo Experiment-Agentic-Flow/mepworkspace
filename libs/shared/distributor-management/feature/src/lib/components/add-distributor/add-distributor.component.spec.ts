@@ -13,7 +13,7 @@ import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
-import { NoDataPlaceholderComponent } from 'libs/shared/ui/src/lib/components/no-data-placeholder/no-data-placeholder.component';
+import { NoDataPlaceholderComponent } from '@hcworkspace/shared/ui';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
