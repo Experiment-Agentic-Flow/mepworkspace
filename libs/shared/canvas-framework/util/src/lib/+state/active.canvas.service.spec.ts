@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { MODES } from '../config/constants';
 import { ActiveCanvasService } from './active.canvas.service';
 
 describe('ActiveCanvasService', () => {
@@ -20,13 +21,13 @@ describe('ActiveCanvasService', () => {
   });
 
   describe('setAnnotationMode()', () => {
-    ['', '__TEST__'].forEach((value) => {
+    [MODES.autoCount, MODES.crosshair, MODES.pan, MODES.reviewOnDrawing, MODES.select].forEach((value) => {
       it(`should set the annotation mode to ${value}`, () => {
         spyOn(activeCanvasService.annotationMode, 'next');
 
         activeCanvasService.setAnnotationMode(value);
 
-        expect(activeCanvasService.annotationMode.next).toHaveBeenCalledWith(value.toLowerCase());
+        expect(activeCanvasService.annotationMode.next).toHaveBeenCalledWith(value);
       });
     });
   });

@@ -283,7 +283,6 @@ describe('CanvasManager', () => {
 
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
-  });
 
     it('should reset polar mode', () => {
       spyOn(canvasManager, 'setPolarMode');
@@ -922,7 +921,7 @@ describe('CanvasManager', () => {
       ActiveCanvas.polarMode = false;
     });
     [true, false].forEach((value) => {
-      it('should activate/inactivate polar mode',() => {
+      it('should activate/inactivate polar mode', () => {
         canvasManager.setPolarMode(value);
 
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
