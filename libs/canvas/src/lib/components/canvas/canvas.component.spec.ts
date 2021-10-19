@@ -16,15 +16,14 @@ import { of } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { StateService } from '../../application-services/state.service';
+import { MockService } from 'ng-mocks';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let MEPCanvasStub: CanvasManager;
-  let canvas: CanvasManager;
-  let initSpy: any;
-  let resizeSpy: any;
+  let annotationClipboard: AnnotationClipboard;
+  let CanvasManagerStub: CanvasManager;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
@@ -33,11 +32,11 @@ describe('CanvasComponent', () => {
     polarCountEnabled: false,
   };
 
-  MEPCanvasStub = <any>{
+  CanvasManagerStub = <any>{
     clearSelection: () => null,
-    init: (options: any) => true,
+    init: jasmine.createSpy('CanvasManager.init').and.returnValue(true),
     teardown() {},
-    setViewport: (viewport: any) => null,
+    setViewport: jasmine.createSpy('CanvasManager.setViewport'),
     setActiveRevisionId: (id: string) => null,
     setActiveRevisionName: (name: string) => null,
     setDrawingDPI: (dpi: number) => null,
@@ -78,11 +77,6 @@ describe('CanvasComponent', () => {
     langChanges$: of(),
   };
 
-  const annotationClipboardStub: AnnotationClipboard = <any>{
-    copy: () => {},
-    paste: () => {},
-  };
-
   const stateServiceStub: StateService = <any>{
     get enableCopyPasteAnnotations$() {
       return of(true);
@@ -107,6 +101,9 @@ describe('CanvasComponent', () => {
       },
     };
 
+    annotationClipboard = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboard);
+
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
     );
@@ -114,15 +111,12 @@ describe('CanvasComponent', () => {
     spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
 
     TestBed.configureTestingModule({
-      declarations: [
-        CanvasComponent,
-        ContextMenuComponentStubComponent,        
-      ],
+      declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
       providers: [
-        { provide: CanvasManager, useValue: MEPCanvasStub },
+        { provide: CanvasManager, useValue: CanvasManagerStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AnnotationClipboard, useFactory: () => annotationClipboardStub },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -182,9 +176,6 @@ describe('CanvasComponent', () => {
     component.currentViewport = {};
     component.masterContainerElement = {};
 
-    canvas = TestBed.inject(CanvasManager);
-    initSpy = spyOn(canvas, 'init').and.returnValue(true);
-    resizeSpy = spyOn(canvas, 'setViewport');
     canvasResizedSpy = spyOn(component, 'canvasResized');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
@@ -211,8 +202,6 @@ describe('CanvasComponent', () => {
     spyOn(component.MEPCanvas, 'setPolarMode');
     spyOn(component.MEPCanvas, 'setRunValid');
     spyOn(window.console, 'log');
-    spyOn(annotationClipboardStub, 'copy');
-    spyOn(annotationClipboardStub, 'paste');
 
     fixture.detectChanges();
   });
@@ -222,7 +211,11 @@ describe('CanvasComponent', () => {
   });
 
   it('should initialize the canvas with some default values', () => {
-    expect(initSpy).toHaveBeenCalled();
+    expect(CanvasManagerStub.init).toHaveBeenCalled();
+
+    const options = (CanvasManagerStub.init as jasmine.Spy).calls.mostRecent().args[0];
+
+    expect(options.polarCountEnabled).toEqual(false);
   });
 
   it('should handle canvas command changes', () => {
@@ -754,8 +747,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
@@ -772,8 +765,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
@@ -785,8 +778,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).toHaveBeenCalledWith();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).toHaveBeenCalledWith();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
@@ -798,8 +791,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.paste).toHaveBeenCalledWith();
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).toHaveBeenCalledWith();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
   });
 
   it('should enable the foreground canvas', () => {
@@ -831,9 +824,9 @@ describe('CanvasComponent', () => {
   });
 
   it('should generate snap angles', () => {
-    component.polarSettings.angleInterval = 45 ;
+    component.polarSettings.angleInterval = 45;
     component.ngOnInit();
-  
+
     expect(component.options.snapAngles.length).toBe(9);
     expect(component.options.snapAngles[0]).toBe(0);
     expect(component.options.snapAngles[8]).toBe(360);
