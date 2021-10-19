@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from './annotations.facade';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
@@ -23,7 +22,6 @@ export class AnnotationsEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
-    private stylesFacade: StylesFacade
   ) {}
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(

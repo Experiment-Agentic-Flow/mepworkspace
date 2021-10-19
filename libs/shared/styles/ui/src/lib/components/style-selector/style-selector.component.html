@@ -1,0 +1,22 @@
+<ng-select
+  id="style-selector"
+  [clearable]="false"
+  [searchable]="false"
+  [items]="this.stylesFacade.styles$ | async"
+  [(ngModel)]="_selectedStyleId"
+  (change)="onStyleSelectionChanged($event)"
+  bindLabel="name"
+  bindValue="id"
+  [loading]="true"
+  [closeOnSelect]="true"
+>
+  <ng-template ng-loadingspinner-tmp>
+    <span></span>
+  </ng-template>
+  <ng-template ng-footer-tmp>
+    <button id="btnCalibrateDrawingButton" class="t-button ghost-button">
+      <i class="ticons ticons-create small-icon"></i>
+      <span>{{manageStylesText}}</span>
+    </button>
+  </ng-template>
+</ng-select>

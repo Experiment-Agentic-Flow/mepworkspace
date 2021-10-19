@@ -23,8 +23,6 @@
     [activeDrawing]="activeDrawing"
     [availableScales]="scales$ | async"
     [selectedScale]="selectedScale$ | async"
-    [selectedStyle]="this.stateService.selectedStyleId$ | async"
-    [styles]="this.stateService.styles$ | async"
     [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
@@ -32,7 +30,6 @@
     [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
-    (styleChanged)="onStyleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
@@ -151,8 +148,8 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
-  
- 
+
+
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
@@ -163,7 +160,7 @@
     [panelHeight]="'calc(100% + 45px)'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
-    [showCloseBtn]="false"    
+    [showCloseBtn]="false"
   >
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
@@ -173,17 +170,17 @@
        [users]="users">
     </mep-annotation-filters-panel>
     </ng-template>
-  
+
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
-    [activeDrawing]="activeDrawing"   
+    [activeDrawing]="activeDrawing"
     [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"   
+    (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
   ></mep-drawing-view-toolbar>
 
@@ -205,13 +202,13 @@
   </mep-canvas>
 </div>
 
-<mep-annotation-properties 
+<mep-annotation-properties
   *ngIf="isAnnotationPanelEnabled$ | async"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 
-<mep-autocount-side-panel 
+<mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   >

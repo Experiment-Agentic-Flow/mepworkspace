@@ -11,6 +11,14 @@ module.exports = function (config) {
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../coverage/libs/shared/styles/ui'),
+      thresholds: {
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        }
+      }
     },
   });
 };

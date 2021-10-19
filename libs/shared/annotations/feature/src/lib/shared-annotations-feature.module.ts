@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SharedStylesUiModule } from '@hcworkspace/shared/styles/ui';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
@@ -35,7 +36,8 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
-    SharedAutocountFeatureModule
+    SharedAutocountFeatureModule,
+    SharedStylesUiModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -43,7 +45,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
-    AnnotationPropertiesComponent,   
+    AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
   ],
   exports: [
@@ -62,7 +64,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     },
   ],
 })
-export class SharedAnnotationsFeatureModule { 
+export class SharedAnnotationsFeatureModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
   }

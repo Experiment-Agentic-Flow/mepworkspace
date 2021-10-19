@@ -37,7 +37,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
   scales$ = this.scalesService.scales$;
-  stylesMenuData = [];
 
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
@@ -257,14 +256,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           featureAnnotationProperties || featureLayer || featureStyles
       )
     );
-
-    this.stateService.styles$.pipe(takeWhile(() => this.alive)).subscribe(
-    styles => {
-        this.stylesMenuData = styles.map(({id, name}) => {
-          return {id, name};
-        });
-      }
-    );
   }
 
   streamActiveScale() {
@@ -396,8 +387,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
     this.isScaleSet = true;
   };
-
-  onStyleChanged = (style: Style) =>  this.stateService.setSelectedStyle(style.id);
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {

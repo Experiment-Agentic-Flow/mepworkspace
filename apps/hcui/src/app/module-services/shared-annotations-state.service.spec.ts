@@ -10,7 +10,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { DrawingsStateService } from './drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -66,7 +65,6 @@ describe('SharedAnnotationStateService', () => {
   const scalesFacadeStub = {
     scales$: of()
   }
-  const stylesFacadeStub = {};
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -80,8 +78,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsStateService, useValue: {} },
-        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: ScalesFacade, useFactory: () => scalesFacadeStub }
       ],
     });
   });

@@ -454,15 +454,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isMetric).toBeFalsy();
     });
 
-    it('styles$ sets the stylesMenuData',() => {
-      const mockStyles = [<any>{id:'1', name:'One'}, <any>{id:'2', name:'Two'}];
-      const stateService = TestBed.inject(StateService);
-      stateService.styles$ = of(mockStyles);
-      component.stylesMenuData = null;
-      component.ngOnInit();
-      fixture.detectChanges();
-      expect(component.stylesMenuData).toEqual(mockStyles);
-    })
   });
 
   describe('list of drawings in dropdown', () => {
@@ -1785,14 +1776,5 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
     })
-  });
-
-  it('styleChanged() should call setSelectedStyle on the state service', () => {
-    const stateService = TestBed.inject(StateService);
-    const dummyStyle = <any> {id:'style1', name: 'style1'};
-    spyOn(stateService, 'setSelectedStyle');
-    component.onStyleChanged(dummyStyle);
-    fixture.detectChanges();
-    expect(stateService.setSelectedStyle).toHaveBeenCalledWith(dummyStyle.id);
   });
 });
