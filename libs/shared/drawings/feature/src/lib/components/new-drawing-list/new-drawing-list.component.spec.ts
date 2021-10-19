@@ -1,7 +1,6 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { DxContextMenuDoubleComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
-import { of } from 'rxjs/internal/observable/of';
 import { NewDrawingListComponent } from './new-drawing-list.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
@@ -12,6 +11,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';

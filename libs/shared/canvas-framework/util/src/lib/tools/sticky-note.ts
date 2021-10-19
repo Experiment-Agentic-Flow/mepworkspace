@@ -2,7 +2,7 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
@@ -26,14 +26,13 @@ export default class StickyNoteTool {
     };
 
     var isStickyNote = function () {
-      return ActiveTool.tool && 'stickyNote' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
+      return ActiveTool.tool && 'stickyNote' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
 
     ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
       if (isStickyNote()) {
         mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.foregroundCanvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         sticky = ObjectFactory.buildStickyNote(options, mouseStartCoord.y, mouseStartCoord.x, 300, 500);
         sticky.setCoords();

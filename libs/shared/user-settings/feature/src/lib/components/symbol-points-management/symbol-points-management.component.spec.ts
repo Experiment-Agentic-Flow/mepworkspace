@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { SymbolPointsManagementComponent } from './symbol-points-management.component';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DxSelectBoxModule, DxListModule } from 'devextreme-angular';
 import { NO_ERRORS_SCHEMA } from '@angular/core';

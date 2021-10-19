@@ -723,7 +723,6 @@
       "lock": "Sperren",
       "unlock": "Entriegeln",
       "addToRun": "Zum Ausführen hinzufügen",
-      "paste": "Einfügen",
       "undoInRun": "Rückgängig machen",
       "deleteAnnotation": "Löschen",
       "copy": "Kopieren",
@@ -1209,6 +1208,10 @@
     "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
+    "selection": {
+      "onlyPoints": "[Only points can be selected]",
+      "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "Sie sollten mindestens 2 Punkte auswählen",
