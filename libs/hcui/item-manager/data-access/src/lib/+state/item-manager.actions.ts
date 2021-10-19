@@ -351,8 +351,6 @@ const allItemManagerActions = union({
   addFavoriteList,
   addFavoriteListSuccess,
   addFavoriteListFailed,
-  // openCreateCustomItemModal,
-  // closeCreateCustomItemModal,
   updateCreateItemFormState,
   createCustomItem,
   createCustomItemSuccess,
