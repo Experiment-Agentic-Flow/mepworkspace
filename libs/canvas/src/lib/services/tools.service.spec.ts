@@ -352,5 +352,11 @@ describe('ToolsService', () => {
         },
       });
     });
+
+    it('should include polar tool', () => {      
+      const tools = TestBed.inject(ToolsService).getModeTools();
+      expect(tools).toContain(toolsProvider.polar);
+    });
+
   });
 });
