@@ -1595,30 +1595,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState});
     });
-
-    // Note: this test should probably be moved to the code for onAnnotationFilterChange
-    it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.annotationGroups$ = of([{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[]);
-  
-      let i = 0;
-      (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
-        // pretend that any given group has 2 annotations to deserialize
-        return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
-      });
-  
-      component.ngOnInit();
-      fixture.detectChanges();
-  
-      expect(component.activeAnnotations).toEqual({
-        objects: [
-          { groupId: 'gid0', id: '0' },
-          { groupId: 'gid0', id: '1' },
-          { groupId: 'gid1', id: '2' },
-          { groupId: 'gid1', id: '3' },
-        ]
-      });
-    });
   });
 
   describe('delete button clicked', () => {
@@ -1739,7 +1715,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
     }));
 
-    // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being 
+    // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
     // and fire the canvas drawing changed event.
     describe('canvasDrawingChanged', () => {
@@ -1864,6 +1840,29 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
         expect(component.drawingChanged).toBe(false);
       });
+
+      it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
+        const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
+        spyOn(component, "doAnnotationFiltering").and.returnValue(group);
+
+        let i = 0;
+        (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
+          // pretend that any given group has 2 annotations to deserialize
+          return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
+        });
+
+        component.onAnnotationFilterChange(null);
+        fixture.detectChanges();
+
+        expect(component.activeAnnotations).toEqual({
+          objects: [
+            { groupId: 'gid0', id: '0' },
+            { groupId: 'gid0', id: '1' },
+            { groupId: 'gid1', id: '2' },
+            { groupId: 'gid1', id: '3' },
+          ]
+        });
+      });
     });
 
     describe('updateAnnotationFilterCategories', () => {
@@ -1932,13 +1931,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       beforeEach(() => {
         component.annotationGroups = [
-          { id: '1', user: { id: 'a1', name: 'Binky'} },
-          { id: '2', user: { id: 'b2', name: 'Pinky'} },
-          { id: '3', user: { id: 'c3', name: 'Inky'} },
-          { id: '4' } // Unknown user
+          { id: '1', user: { id: 'a1', name: 'Binky'}, type: AnnotationType.NonTakeoff },
+          { id: '2', user: { id: 'b2', name: 'Pinky'}, type: AnnotationType.NonTakeoff },
+          { id: '3', user: { id: 'c3', name: 'Inky'}, type: AnnotationType.NonTakeoff },
+          { id: '4', type: AnnotationType.NonTakeoff } // Unknown user
         ] as AnnotationGroup[];
         state = {
-          users: { 'a1': true, 'b2': true, 'c3': true, 'Unknown': true }, 
+          users: { 'a1': true, 'b2': true, 'c3': true, 'Unknown': true },
           showNonTakeoff: true,
           showUnlinked:  true,
           showLinked:  true
