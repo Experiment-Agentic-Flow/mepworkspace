@@ -9,6 +9,7 @@ import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@ang
 import '@angular/localize/init';
 
 declare const require: any;
+(window as any).process = { env: { DEBUG: undefined } };
 
 // First, initialize the Angular testing environment.
 getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
