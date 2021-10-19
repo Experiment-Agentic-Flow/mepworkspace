@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationType, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -30,6 +30,7 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -302,7 +303,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
-        MockComponent(SliderPanelComponent)
+        MockComponent(SliderPanelComponent),
+        MockComponent(AutocountSidePanelComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -1321,6 +1323,7 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: mockCanvasObjects,
+            type: AnnotationType.NonTakeoff
           });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
@@ -1347,12 +1350,12 @@ describe('DrawingsCanvasBaseComponent', () => {
             estimateLineItemId: null,
             annotations: [],
             user: { id: 'asdf1', name: 'pirithous' }
-          } 
-          component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
+          }
+          component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0'}];
 
           component.onDataChanged(fakeEvent);
 
-          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({ ...existingGroup, annotations: mockCanvasObjects});
+          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({ ...existingGroup, type: AnnotationType.NonTakeoff, annotations: mockCanvasObjects});
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
       });
@@ -1414,6 +1417,7 @@ describe('DrawingsCanvasBaseComponent', () => {
                 { id: '2', takeoffId },
                 { id: '3', takeoffId },
               ],
+              type: AnnotationType.NonTakeoff
             },
             quantity: 456.25,
           });
@@ -1502,6 +1506,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               { id: '2', takeoffId },
               { id: '3', takeoffId },
             ],
+            type: AnnotationType.NonTakeoff
           };
 
           const fakeEvent = {
@@ -1552,9 +1557,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationGroups$ = of([{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[]);
+  it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {
+    const group = [{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[];
+    spyOn(component, "doAnnotationFiltering").and.returnValue(group);
 
     let i = 0;
     (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
@@ -1562,7 +1567,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
     });
 
-    component.ngOnInit();
+    component.onAnnotationFilterChange(null);
     fixture.detectChanges();
 
     expect(component.activeAnnotations).toEqual({
@@ -1654,7 +1659,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       fixture.detectChanges();
 
       const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
-      
+
       expect(sidePanel.classes["filter-panel-open"]).toEqual(true);
     })
 
@@ -1664,41 +1669,13 @@ describe('DrawingsCanvasBaseComponent', () => {
       fixture.detectChanges();
 
       const sidePanel = fixture.debugElement.query(By.css("#sidePanelToolbar"))
-      
+
       expect(sidePanel.classes["filter-panel-open"]).toBeUndefined();
     })
   });
 
   describe('onSelectedDrawingChanged', () => {
-    it('should call resetPreviousScale() when onSelectedDrawingChanged() is triggered', fakeAsync(() => {
-      const selectedDrawing = {
-        id: 'mockDrawingId1',
-        name: 'MockSVGDrawing',
-        scale: {
-          id: 'Not Set'
-        },
-        scaleId: null,
-      };
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'selectDrawing');
-      spyOn(stateService, 'loadAllScales');
-
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
-
-      spyOn(component.canvasToolbar, 'openScaleSelector');
-
-
-      component.onSelectedDrawingChanged(selectedDrawing);
-      flush();
-
-      expect(stateService.selectDrawing).toHaveBeenCalled();
-      expect(stateService.loadAllScales).toHaveBeenCalled();
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
-      expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
-    }));
-
-    // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being 
+    // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
     // and fire the canvas drawing changed event.
     describe('canvasDrawingChanged', () => {
@@ -1719,7 +1696,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(emits[0]).toEqual(jasmine.objectContaining({ drawingId: 'drawing-id', isDigitalDrawing: true, drawingName: 'drawing-name' }));
       });
 
-      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state 
+      // This test is to ignore activeDrawing firing null. This cannot happen internally but due to the event being tied to external state
       // change we are getting temporarily receiving null values. That underlying issue needs to be addressed but will require re-thinking of how we load drawings.
       it('should not emit the canvas drawing has changed when the selected drawing is not defined', () => {
         const activeDrawingState = new ReplaySubject<Drawing>(1);
@@ -1767,10 +1744,168 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('onAutoCountPanelCancelled', () => {
       it('should set isAutoCountPanelOpen to false on panel cancelled', () => {
-        
+
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
     })
+  });
+
+  describe('doAnnotationFiltering', () => {
+    it('should update group with updateAnnotationGroupType if group has no type', () => {
+      spyOn(component, 'updateAnnotationGroupType').and.returnValue({id: '1', type: AnnotationType.NonTakeoff} as AnnotationGroup);
+      component.annotationGroups = [{id: '1'}] as AnnotationGroup[];
+      const state = {users: {[UNKNOWN_USER]: true}, showNonTakeoff: true} as AnnotationFilterState;
+      const event = {state: state} as AnnotationFilterChangeEvent;
+
+      const result = component.doAnnotationFiltering(event);
+
+      expect(component.updateAnnotationGroupType).toHaveBeenCalled();
+    });
+
+    it('should not update group with updateAnnotationGroupType if group has type', () => {
+      spyOn(component, 'updateAnnotationGroupType');
+      component.annotationGroups = [{id: '1', type: AnnotationType.Linked}] as AnnotationGroup[];
+      const state = {users: {[UNKNOWN_USER]: true}, showNonTakeoff: true} as AnnotationFilterState;
+      const event = {state: state} as AnnotationFilterChangeEvent;
+
+      component.doAnnotationFiltering(event);
+
+      expect(component.updateAnnotationGroupType).not.toHaveBeenCalled();
+    });
+
+    it('should filter out NonTakeoff annotations if filterChangeEvent state has showNonTakeoff as false', () => {
+      component.annotationGroups = [{id: '1', type: AnnotationType.Linked}, {id: '2', type: AnnotationType.NonTakeoff}] as AnnotationGroup[];
+      const state = {users: {[UNKNOWN_USER]: true}, showNonTakeoff: false, showLinked: true} as AnnotationFilterState;
+      const event = {state: state} as AnnotationFilterChangeEvent;
+
+      const result = component.doAnnotationFiltering(event);
+
+      expect(result.length).toBe(1);
+      expect(result[0].id).toBe('1');
+    });
+
+    it('should filter out Linked annotations if filterChangeEvent state has showLinked as false', () => {
+      component.annotationGroups = [{id: '1', type: AnnotationType.Linked}, {id: '2', type: AnnotationType.NonTakeoff}] as AnnotationGroup[];
+      const state = {users: {[UNKNOWN_USER]: true}, showNonTakeoff: true, showLinked: false} as AnnotationFilterState;
+      const event = {state: state} as AnnotationFilterChangeEvent;
+
+      const result = component.doAnnotationFiltering(event);
+
+      expect(result.length).toBe(1);
+      expect(result[0].id).toBe('2');
+    });
+
+    it('should filter out Unlinked annotations if filterChangeEvent state has showUnlinked as false', () => {
+      component.annotationGroups = [{id: '1', type: AnnotationType.Linked}, {id: '2', type: AnnotationType.Unlinked}] as AnnotationGroup[];
+      const state = {users: {[UNKNOWN_USER]: true}, showUnlinked: false, showLinked: true} as AnnotationFilterState;
+      const event = {state: state} as AnnotationFilterChangeEvent;
+
+      const result = component.doAnnotationFiltering(event);
+
+      expect(result.length).toBe(1);
+      expect(result[0].id).toBe('1');
+    });
+  });
+
+  describe('updateAnnotationGroupType', () => {
+    let group: AnnotationGroup;
+
+    beforeEach(() => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      spyOn(annotationsFacade, 'updateAnnotationGroup');
+      group = {annotations: [{takeoffId: null}] as Annotation[]} as AnnotationGroup;
+    });
+
+    it('should set the type to Workspace if isWorkspace is true', () => {
+      spyOn(component, 'isWorkspace').and.returnValue(true);
+
+      const result = component.updateAnnotationGroupType(group);
+
+      expect(result).toEqual({...group, type: AnnotationType.Workspace});
+    });
+
+    it('should set the type to NonTakeoff if isWorkspace is false and isTakeoff is false', () => {
+      spyOn(component, 'isWorkspace').and.returnValue(false);
+      spyOn(component, 'isTakeoff').and.returnValue(false);
+
+      const result = component.updateAnnotationGroupType(group);
+
+      expect(result).toEqual({...group, type: AnnotationType.NonTakeoff});
+    });
+
+    it('should set the type to Linked if isTakeoff is true and annotation has takeoffId', () => {
+      spyOn(component, 'isTakeoff').and.returnValue(true);
+      group.annotations = [{takeoffId: 'takeoffId'}] as Annotation[];
+
+      const result = component.updateAnnotationGroupType(group);
+
+      expect(result).toEqual({...group, type: AnnotationType.Linked});
+    });
+
+    it('should set the type to Unlinked if isTakeoff is true and annotation does not have takeoffId', () => {
+      spyOn(component, 'isTakeoff').and.returnValue(true);
+      group.annotations = [{takeoffId: null}] as Annotation[];
+
+      const result = component.updateAnnotationGroupType(group);
+
+      expect(result).toEqual({...group, type: AnnotationType.Unlinked});
+    });
+  })
+
+  describe('isTakeoff', () => {
+    [
+      { expected: true, groupType: 'connectedLine' },
+      { expected: true, groupType: 'pointGroup' },
+
+      { expected: false, groupType: null },
+      { expected: false, groupType: undefined },
+      { expected: false, groupType: '' },
+      { expected: false, groupType: 'nothing' },
+      { expected: false, groupType: 'connectedPolygon' },
+      { expected: false, groupType: 'dimensionLine' },
+      { expected: false, groupType: 'highlighter' },
+      { expected: false, groupType: 'highlighterLine' },
+      { expected: false, groupType: 'linkedView' },
+      { expected: false, groupType: 'rectangle' },
+      { expected: false, groupType: 'rectangleWorkspace' },
+      { expected: false, groupType: 'polygonWorkspace' },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's group type: ${testCase.groupType}`, function () {
+        const testObject = { groupType: testCase.groupType };
+
+        const result = component.isTakeoff(testObject);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
+
+    it(`should return false if given null`, function () {
+      const result = component.isTakeoff(null);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('isWorkspace()', () => {
+    [
+      { expected: true, type: 'rectangleWorkspace' },
+      { expected: true, type: 'polygonWorkspace' },
+
+      { expected: false, type: 'circle' },
+      { expected: false, type: 'line' },
+      { expected: false, type: 'rectangle' },
+      { expected: false, type: null },
+      { expected: false, type: undefined },
+      { expected: false, type: '' },
+      { expected: false, type: 'nothing' },
+    ].forEach((testCase) =>
+      it(`should return ${testCase.expected} for object's type: ${testCase.type}`, function () {
+        const testObject = { groupType: testCase.type };
+
+        const result = component.isWorkspace(testObject);
+
+        expect(result).toBe(testCase.expected);
+      })
+    );
   });
 });
