@@ -24,7 +24,7 @@ describe('CanvasComponent', () => {
   let fixture: ComponentFixture<CanvasComponent>;
 
   let annotationClipboard: AnnotationClipboard;
-  let CanvasManagerStub: CanvasManager;
+  let canvasManager: CanvasManager;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
@@ -77,8 +77,8 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
-    CanvasManagerStub = MockService(CanvasManager);
-    spyOnAllFunctions(CanvasManagerStub);
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
 
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
@@ -90,7 +90,7 @@ describe('CanvasComponent', () => {
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
       providers: [
-        { provide: CanvasManager, useValue: CanvasManagerStub },
+        { provide: CanvasManager, useValue: canvasManager },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
@@ -175,9 +175,9 @@ describe('CanvasComponent', () => {
   });
 
   it('should initialize the canvas with some default values', () => {
-    expect(CanvasManagerStub.init).toHaveBeenCalled();
+    expect(canvasManager.init).toHaveBeenCalled();
 
-    const options = (CanvasManagerStub.init as jasmine.Spy).calls.mostRecent().args[0];
+    const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
 
     expect(options.polarCountEnabled).toEqual(false);
   });
@@ -386,15 +386,15 @@ describe('CanvasComponent', () => {
 
       component1.ngOnInit();
 
-      expect(MEPCanvasStub.clearSelection).not.toHaveBeenCalled();
-      expect(MEPCanvasStub.bindConnectedObjects).not.toHaveBeenCalled();
-      expect(MEPCanvasStub.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(canvasManager.clearSelection).not.toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
 
       annotationsRevertedSubject.next();
 
-      expect(MEPCanvasStub.clearSelection).toHaveBeenCalled();
-      expect(MEPCanvasStub.bindConnectedObjects).toHaveBeenCalled();
-      expect(MEPCanvasStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.clearSelection).toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 
