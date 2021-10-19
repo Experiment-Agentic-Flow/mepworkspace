@@ -12,14 +12,14 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 class AppStubComponent {
   @Input() topBarElements: TopBarElements;
 }
-@Component({ selector: 'mep-new-layout', template: '' })
-class NewLayoutStubComponent { }
+@Component({ selector: 'mep-layout', template: '' })
+class NewLayoutStubComponent {}
 @Component({ template: '' })
-class StubComponent { }
+class StubComponent {}
 
 describe('WrapperAppComponent', () => {
   let routes: Routes;
-  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings','/apiError'];
+  const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings', '/apiError'];
   const routesWithMarginTop = ['/systems'];
 
   beforeEach(() => {
