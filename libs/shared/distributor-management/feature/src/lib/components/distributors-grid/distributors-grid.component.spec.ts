@@ -12,7 +12,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
-import { NoDataPlaceholderComponent } from 'libs/shared/ui/src/lib/components/no-data-placeholder/no-data-placeholder.component';
+import { NoDataPlaceholderComponent } from '@hcworkspace/shared/ui';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
