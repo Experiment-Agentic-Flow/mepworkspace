@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 
-import { WrapperAppComponent } from './wrapper-app.component';
+import { AppComponent } from './app.component';
 import { Component, Input } from '@angular/core';
 import { ActivatedRoute, Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -17,7 +17,7 @@ class NewLayoutStubComponent {}
 @Component({ template: '' })
 class StubComponent {}
 
-describe('WrapperAppComponent', () => {
+describe('AppComponent', () => {
   let routes: Routes;
   const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings', '/apiError'];
   const routesWithMarginTop = ['/systems'];
@@ -91,7 +91,7 @@ describe('WrapperAppComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes)],
-      declarations: [WrapperAppComponent, AppStubComponent, NewLayoutStubComponent],
+      declarations: [AppComponent, AppStubComponent, NewLayoutStubComponent],
       providers: [
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
@@ -100,7 +100,7 @@ describe('WrapperAppComponent', () => {
   });
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
@@ -110,7 +110,7 @@ describe('WrapperAppComponent', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
     spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -124,7 +124,7 @@ describe('WrapperAppComponent', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(false));
     spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -138,7 +138,7 @@ describe('WrapperAppComponent', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
-      const fixture = TestBed.createComponent(WrapperAppComponent);
+      const fixture = TestBed.createComponent(AppComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -154,7 +154,7 @@ describe('WrapperAppComponent', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
-      const fixture = TestBed.createComponent(WrapperAppComponent);
+      const fixture = TestBed.createComponent(AppComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -169,7 +169,7 @@ describe('WrapperAppComponent', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
     spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -188,7 +188,7 @@ describe('WrapperAppComponent', () => {
       isMenuIconAndEstimateNameHidden: true,
     });
     spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'menuType').and.returnValue(MenuType.Home);
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -207,7 +207,7 @@ describe('WrapperAppComponent', () => {
     const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
     (activatedRoute as any).firstChild.firstChild.snapshot.data = undefined;
 
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -222,7 +222,7 @@ describe('WrapperAppComponent', () => {
     const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
     (activatedRoute as any).firstChild = undefined;
 
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -233,7 +233,7 @@ describe('WrapperAppComponent', () => {
   }));
 
   it('ngOnDestroy() should set isAlive to false', () => {
-    const fixture = TestBed.createComponent(WrapperAppComponent);
+    const fixture = TestBed.createComponent(AppComponent);
     const component = fixture.componentInstance;
 
     expect(component.isAlive).toBeTruthy();
