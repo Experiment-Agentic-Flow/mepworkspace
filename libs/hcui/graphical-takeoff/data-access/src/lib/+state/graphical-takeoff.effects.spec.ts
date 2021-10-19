@@ -1,11 +1,10 @@
-import { TestBed, waitForAsync, flush, fakeAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
-import { BehaviorSubject, EMPTY, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
+import { NxModule } from '@nrwl/angular';
 import { hot } from '@nrwl/angular/testing';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
@@ -15,7 +14,7 @@ import {
   AnnotationsFacade,
   AnnotationsService,
 } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationType } from '@hcworkspace/shared/annotations/model';
 import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -114,7 +113,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       const expected = <any>{
-        annotations: [{ id: 'annotation-id-1' }], 
+        annotations: [{ id: 'annotation-id-1' }],
         user: { id: '', name: '' }
       }
 
@@ -145,7 +144,7 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
 
       const expected = <any>{
-        annotations: [{ id: 'annotation-id-1' }], 
+        annotations: [{ id: 'annotation-id-1' }],
         user: { id: 'abc42', name: 'weasley' }
       }
 
@@ -182,17 +181,98 @@ describe('GraphicalTakeoffEffects', () => {
 
       estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
       estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
-      annotationsFacade.currentAnnotation$ = of(<any>{ 
-        annotations: [{ id: 'annotation-id-1' }], 
-        user: { 
+      annotationsFacade.currentAnnotation$ = of(<any>{
+        annotations: [{ id: 'annotation-id-1' }],
+        user: {
           id: 'def43',
           name: 'potter'
         }
       });
 
       const expected = <any>{
-        annotations: [{ id: 'annotation-id-1' }], 
+        annotations: [{ id: 'annotation-id-1' }],
         user: { id: 'def43', name: 'potter' }
+      }
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      spyOn(annotationsFacade, 'persistAnnotation');
+      spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
+        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
+      );
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveAnnotations(),
+      });
+
+      expect(effects.saveAnnotations$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.saveAnnotationsSuccess({
+            data: true,
+          }),
+        })
+      );
+
+      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
+      expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
+    });
+
+    it('should add Linked annotation type if annotation has takeoffId', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const annotationsService = TestBed.inject(AnnotationsService);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
+      annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1', takeoffId: 'takeoff-id' }], user: {} });
+
+      const expected = <any>{
+        annotations: [{ id: 'annotation-id-1', takeoffId: 'takeoff-id'}],
+        user: {},
+        type: AnnotationType.Linked
+      }
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      spyOn(annotationsFacade, 'persistAnnotation');
+      spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
+        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
+      );
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.saveAnnotations(),
+      });
+
+      expect(effects.saveAnnotations$).toBeObservable(
+        hot('a', {
+          a: GraphicalTakeoffActions.saveAnnotationsSuccess({
+            data: true,
+          }),
+        })
+      );
+
+      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
+      expect(annotationsFacade.persistAnnotation).toHaveBeenCalledWith(expected);
+    });
+
+    it('should NOT add Linked annotation type if annotation does NOT have takeoffId', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      const annotationsService = TestBed.inject(AnnotationsService);
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
+      estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
+      annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1'}], user: {} });
+
+      const expected = <any>{
+        annotations: [{ id: 'annotation-id-1'}],
+        user: {},
       }
 
       const stateServiceStub = TestBed.inject(StateService);
@@ -276,7 +356,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(mockAnnotationsService.saveAnnotationGroup).not.toHaveBeenCalled();
       expect(annotationsFacade.persistAnnotation).not.toHaveBeenCalled();
-      
+
     });
 
     it('should return a failure if annotationsFacade throws an error', () => {

@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, AnnotationFilterCategory, UNKNOWN_USER, AnnotationType } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, UNKNOWN_USER, AnnotationType } from '@hcworkspace/shared/annotations/model';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -735,9 +735,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 
-  onOpen() {
-  }
-
   updateAnnotationFilterCategories() {
     if (this.annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
@@ -837,20 +834,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   updateAnnotationGroupType(group: AnnotationGroup): AnnotationGroup {
     // Workspace
-    if(group.annotations.some(annotation => this.isWorkspace(annotation))) {
+    if(!group.type && group.annotations.some(annotation => this.isWorkspace(annotation))) {
       group.type = AnnotationType.Workspace;
     }
     // NonTakeoff
-    else if(group.annotations.some(annotation => !this.isTakeoff(annotation))) {
+    else if(!group.type && group.annotations.some(annotation => !this.isTakeoff(annotation))) {
       group.type = AnnotationType.NonTakeoff;
     }
 
     // Linked
-    if(group.annotations.some(annotation => this.isTakeoff(annotation) && !!annotation.takeoffId)) {
+    if(!group.type && group.annotations.some(annotation => this.isTakeoff(annotation) && !!annotation.takeoffId)) {
       group.type = AnnotationType.Linked;
     }
     // Unlinked
-    if(group.annotations.some(annotation => this.isTakeoff(annotation) && !annotation.takeoffId)) {
+    if(!group.type && group.annotations.some(annotation => this.isTakeoff(annotation) && !annotation.takeoffId)) {
       group.type = AnnotationType.Unlinked;
     }
 

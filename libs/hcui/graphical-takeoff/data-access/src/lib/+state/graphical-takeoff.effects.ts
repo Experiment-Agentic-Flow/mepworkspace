@@ -60,11 +60,11 @@ export class GraphicalTakeoffEffects {
                   id: userId,
                   name: userName
                 }
+              }
 
-                // Linked Takeoff annotation type
-                if(item.annotations.some(annotation => !!annotation.takeoffId)) {
-                  item.type = AnnotationType.Linked;
-                }
+              // Linked Takeoff annotation type
+              if(item.annotations.some(annotation => !!annotation.takeoffId)) {
+                item.type = AnnotationType.Linked;
               }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
                 tap((x) => {
