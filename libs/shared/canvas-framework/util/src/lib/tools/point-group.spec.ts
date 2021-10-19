@@ -35,6 +35,7 @@ describe('PointGroupTool', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
+    CallbackHandler.invoke = () => {};
     spyOnAllFunctions(CallbackHandler);
 
     spyOn(DataSerializer, 'saveObjects');
