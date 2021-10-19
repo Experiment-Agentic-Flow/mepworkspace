@@ -145,10 +145,10 @@ describe('styles Reducer', () => {
       const state = {
         styles: [
           { id: 'Test12', name: 'style' },
-          { id: 'Test123', name: 'style2' },
-        ],
+          { id: 'Test123', name: 'style2' }
+        ]
       };
-      const mockPayload: Style = <any>{ id: 132557, name: 'Test' };
+      const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
       const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: mockPayload }));
 
       expect(result).toBeDefined();

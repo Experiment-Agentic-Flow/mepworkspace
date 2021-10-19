@@ -44,10 +44,14 @@ export class StylesEffects {
 
   editStyle$ = createEffect(() => this.actions$.pipe(
     ofType(StylesActionTypes.editStyle),
-    switchMap((style) => {
+    switchMap((style: Style) => {
       return this.stylesService.updateStyle(style).pipe(
-        map((style: Style) => {
-          return StylesActions.editStyleSuccess({ style });
+        map((isSucceed: boolean) => {
+          if (isSucceed) {
+            return StylesActions.editStyleSuccess({ style });
+          } else {
+            return StylesActions.editStyleError();
+          }
         }),
         catchError((error) => {
           return of(StylesActions.editStyleError());

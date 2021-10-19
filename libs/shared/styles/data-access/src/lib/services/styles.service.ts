@@ -18,7 +18,7 @@ export class StylesService {
     return this.http.post(`${this.env.annotationsStylesURI}/styles`, style.style);
   }
 
-  updateStyle(style): Observable<Style> {
-    return this.http.put<Style>(`${this.env.annotationsStylesURI}/styles`, style.style);
+  updateStyle(style): Observable<boolean> {
+    return this.http.put<boolean>(`${this.env.annotationsStylesURI}/styles`, style.style);
   }
 }
