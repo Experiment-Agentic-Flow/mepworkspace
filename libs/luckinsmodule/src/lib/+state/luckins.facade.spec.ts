@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs/internal/observable/of';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { LuckinsState, LuckinsPartialState } from './luckins.reducer';
 import { LuckinsFacade } from './luckins.facade';
 import { luckinsQuery } from './luckins.selector';

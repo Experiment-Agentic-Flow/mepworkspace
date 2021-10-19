@@ -16,9 +16,8 @@ import {
   UnloadPricing
 } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
-import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { LuckinsItemPriceViewModel, LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { ContentDataService } from '../services/content-data.service';
 import { contentDataQuery } from './content-data.selectors';

@@ -168,9 +168,6 @@ export class AnnotationClipboard {
 
       canvas.requestRenderAll();
 
-      // temporary, until set coords on saving annotation(s)
-      canvas.discardActiveObject();
-
       this.canvasManager.saveObjects(clonedObjects, { isNew: true });
     });
   }
