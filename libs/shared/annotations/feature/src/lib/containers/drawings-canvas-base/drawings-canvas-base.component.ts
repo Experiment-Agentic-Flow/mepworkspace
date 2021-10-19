@@ -40,6 +40,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
+  drawingChanged = false;
   isActiveTakeoff: boolean;
 
   selectedEstimateId = null;
@@ -215,13 +216,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
-
       this.updateAnnotationFilterCategories();
-
-      const objects = annotationGroups
-        .map((group) => this.annotationSerializer.ungroup(group))
-        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-      this.activeAnnotations = { objects };
+      this.onAnnotationFilterChange({state: this.annotationFilterState});
     });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
@@ -293,9 +289,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
+    this.drawingChanged = true;
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
-    this.resetAnnotations(selectedDrawing.id);
     this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
@@ -309,7 +305,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   private resetAnnotations(drawingId: string) {
-    this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
@@ -740,11 +735,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
-    this.updateAnnotationFilterCategories();
   }
 
   updateAnnotationFilterCategories() {
-    if (this.annotationGroups?.length > 0) {
+    if (this.annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
       const newStateUsers = {};
       this.annotationGroups.forEach(group => {
@@ -776,15 +770,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     .map((group) => this.annotationSerializer.ungroup(group))
     .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
-    // These changes will be "batched" together in canvas change detection (canvasRefreshEnabled will be reset from there)
-    this.canvasRefreshEnabled = false;
+    // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
+    // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
+    this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
+    this.drawingChanged = false;
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
     const groupClone:AnnotationGroup[] = _.cloneDeep(this.annotationGroups);
 
-    for (let i = groupClone.length - 1; i >= 0; i --) {
+    for (let i = groupClone.length - 1; i >= 0; i--) {
       // Users
       let group = groupClone[i];
       // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
@@ -799,12 +795,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         group = this.updateAnnotationGroupType(group);
       }
 
-      const matchesNonTakeoff = group.type == AnnotationType.NonTakeoff && filterChangeEvent.state.showNonTakeoff;
+      const matchesNonTakeoff = (group.type == AnnotationType.NonTakeoff || group.type == AnnotationType.Workspace) && filterChangeEvent.state.showNonTakeoff;
       const matchesLinkedTakeoff = group.type == AnnotationType.Linked && filterChangeEvent.state.showLinked;
       const matchesUnlinkedTakeoff = group.type == AnnotationType.Unlinked && filterChangeEvent.state.showUnlinked;
-      const matchesWorkspace = group.type == AnnotationType.Workspace;
 
-      if(!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff && !matchesWorkspace) {
+      if(!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
         groupClone.splice(i,1);
       }
     }
