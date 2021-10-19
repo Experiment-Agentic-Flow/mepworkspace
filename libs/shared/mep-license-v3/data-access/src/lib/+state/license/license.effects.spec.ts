@@ -17,6 +17,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CheckoutLicense } from './license.actions';
 import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { MepLicenseConfig } from '../../config/mep-license.config';
+import { MepFeatureService } from '@hcworkspace/mepfeature';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
@@ -42,6 +44,15 @@ describe('LicenseEffects', () => {
       },
     };
 
+    const mepFeatureServiceStub: MepFeatureService = <any>{
+      requestFeatureFlags() {
+        return of(['FlagNr1Labor', 'FlagNr2EventLog', 'FlagNr3MCAA']);
+      },
+      getFeatureFlagsByGroup() {
+        return of();
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [
@@ -53,6 +64,7 @@ describe('LicenseEffects', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
+        { provide: MepFeatureService, useFactory: () => mepFeatureServiceStub },
       ],
     });
 
@@ -89,6 +101,36 @@ describe('LicenseEffects', () => {
       expect(effects.checkoutLicense$).toBeObservable(
         hot('a', { a: LicenseActions.CheckoutLicenseFailure({ error: error }) })
       );
+    });
+  });
+
+  describe('requestFlagsWithoutGroup$', () => {
+    it('should return a InitialFeatureFlagSuccess action with the featureData result from the flags service', () => {
+      const mepFeatureService = TestBed.inject(MepFeatureService);
+      const initialFlags = <any>['TruestEventLog'];
+      const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
+
+      const expectedFlags: FeatureToggleData = initialFeatureData;
+      initialFlags.forEach(function (item) {
+        expectedFlags[item] = true;
+      });
+
+      actions$ = of(LicenseActions.RequestInitialFeatureFlags());
+
+      let resultFlags: any = null;
+      effects.requestFlagsWithoutGroup$.subscribe((d) => (resultFlags = d));
+
+      expect(resultFlags).toEqual(LicenseActions.InitialFeatureFlagSuccess({ payload: expectedFlags }));
+      expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit a FeatureFlagError when an error happens', () => {
+      actions$ = hot('a', { a: LicenseActions.RequestInitialFeatureFlags() });
+
+      const mepFeatureService = TestBed.inject(MepFeatureService);
+      const error = 'error!';
+      spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, error));
+      expect(effects.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: LicenseActions.FeatureFlagError() }));
     });
   });
 });

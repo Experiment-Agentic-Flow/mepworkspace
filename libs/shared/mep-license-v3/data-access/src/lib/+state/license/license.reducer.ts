@@ -25,10 +25,10 @@ export const initialState: LicenseState = {
   loaded: false,
   license: null,
   licenseId: '',
-  customerClaimAcquired:false,
-  flagsLoaded:false,
-  flagsByGroupLoaded :false,
-  featureData :null
+  customerClaimAcquired: false,
+  flagsLoaded: false,
+  flagsByGroupLoaded: false,
+  featureData: null,
 };
 
 const licenseReducer = createReducer(
@@ -40,19 +40,12 @@ const licenseReducer = createReducer(
   on(LicenseActions.NewCustomerSelection, (state) => ({ ...state, loaded: false, license: null })),
   on(LicenseActions.ClearLicenseState, (state) => ({ ...state, loaded: false, license: null })),
   on(LicenseActions.CustomerClaimAdded, (state, { payload }) => ({ ...state, customerClaimAcquired: true })),
-  on(LicenseActions.InitialFeatureFlagSuccess, (state, { payload }) => ({ ...state, featureData: payload, flagsLoaded: true }))
+  on(LicenseActions.InitialFeatureFlagSuccess, (state, { payload }) => ({
+    ...state,
+    featureData: payload,
+    flagsLoaded: true,
+  }))
 );
-
-
-// case LicenseActionTypes.InitialFeatureFlagSuccess: {
-//   state = {
-//     ...state,
-//     flagsLoaded: true,
-//     featureData: { ...action.payload },
-//     hasNewApplicationNavigation: action.payload.TruEst_NewApplicationNavigation
-//   };
-//   break;
-// }
 
 export function reducer(state: LicenseState | undefined, action: Action) {
   return licenseReducer(state, action);

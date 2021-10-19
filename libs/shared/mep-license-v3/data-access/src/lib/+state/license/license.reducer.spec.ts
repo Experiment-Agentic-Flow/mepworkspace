@@ -1,3 +1,4 @@
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import * as LicenseActions from './license.actions';
 import { LicenseState, reducer, initialState } from './license.reducer';
@@ -105,6 +106,10 @@ describe('License Reducer', () => {
         loaded: true,
         license: testLicense,
         licenseId: '',
+        customerClaimAcquired: false,
+        flagsLoaded: false,
+        flagsByGroupLoaded: false,
+        featureData: null,
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -126,6 +131,10 @@ describe('License Reducer', () => {
         loaded: true,
         license: testLicense,
         licenseId: '',
+        customerClaimAcquired: false,
+        flagsLoaded: false,
+        flagsByGroupLoaded: false,
+        featureData: null,
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -142,6 +151,36 @@ describe('License Reducer', () => {
 
       expect(newState).toBeDefined();
       expect(newState.licenseId).toEqual('test');
+    });
+  });
+  describe('CustomerClaimAdded action ', () => {
+    it('should set the customer claim aquired to true', () => {
+      const action = LicenseActions.CustomerClaimAdded({ payload: true });
+      const result: LicenseState = reducer(storeState, action);
+
+      expect(result).toBeDefined();
+      expect(result.customerClaimAcquired).toBe(true);
+    });
+  });
+
+  describe('on InitialFeatureFlagSuccess action', () => {
+    it('should populate featureData from payload and set flagsLoaded true', () => {
+      const expectedFlags: FeatureToggleData = <any>{
+        IndirectLabor: false,
+        TruestEventLog: true,
+      };
+
+      const action = LicenseActions.InitialFeatureFlagSuccess({ payload: expectedFlags });
+      const initialState = <any>{
+        flagsLoaded: false,
+        featureData: null,
+      };
+
+      const result: LicenseState = reducer(initialState, action);
+
+      expect(result.flagsLoaded).toBeTruthy();
+      expect(result.featureData).toBeDefined();
+      expect(result.featureData).toEqual(expectedFlags);
     });
   });
 
