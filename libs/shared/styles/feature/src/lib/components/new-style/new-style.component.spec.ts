@@ -1,10 +1,11 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxScrollViewModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { of } from 'rxjs';
@@ -15,6 +16,16 @@ class FormGroupStubDirective {
   @Input() formGroup;
 }
 
+@Directive({ selector: '[uniqueItemName]' })
+class UniqueItemNameStubDirective {
+  @Input('uniqueItemName') originalName;
+  @Input('sourceListToCompare') sourceList$;
+
+  validate() {
+    return true;
+  }
+}
+
 describe('NewStyleComponent', () => {
   let component: NewStyleComponent;
   let fixture: ComponentFixture<NewStyleComponent>;
@@ -23,17 +34,20 @@ describe('NewStyleComponent', () => {
   const stylesFacadeStub = {
     createStyle: () => {},
     toggleCreateStyleDialog() {},
-    styles$: of()
+    styles$: of(),
+    editStyle:() => {}
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, MockModule(NgSelectModule), MockModule(ColorPickerModule)],
-      declarations: [NewStyleComponent,FormGroupStubDirective],
+      imports: [TranslocoTestingModule, MockModule(NgSelectModule), MockModule(ColorPickerModule), DxScrollViewModule, FormsModule, ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),],
+      declarations: [NewStyleComponent, FormGroupStubDirective, UniqueItemNameStubDirective],
       providers: [FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub },]
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     })
       .compileComponents();
   });
@@ -41,11 +55,33 @@ describe('NewStyleComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(NewStyleComponent);
     component = fixture.componentInstance;
+    component.styleViewModel = null;
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call ngOnInit', () => {
+    const style = {
+      id: '',
+      name: 'test',
+      pointStyle: 1,
+      strokeWidth: 2,
+      highlighterWidth: 20,
+      linePattern: LinePatternType.Solid,
+      pointSize: 3,
+      pointText: 'test',
+      transparency: 0,
+      highlighterColor: '',
+      lineColor: '',
+      pointColor: '',
+      fillColor: ''
+    }
+    component.styleViewModel = style;
+    component.ngOnInit();
+    expect(component.styleViewModel).toEqual(style);
   });
 
   describe('onClose', () => {
@@ -100,10 +136,12 @@ describe('NewStyleComponent', () => {
         linePattern: 'solid',
         pointSize: 3,
         pointText: 'test',
-        transparency: 0
+        transparency: 0,
+        lineColor: '#002D5B'
       };
 
       component.createStyleForm.patchValue(style);
+      component.isNewStyle = true;
       spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
       const expectedSpy = spyOn(stylesFacade, 'createStyle');
@@ -111,6 +149,33 @@ describe('NewStyleComponent', () => {
       fixture.detectChanges();
       component.onCreateStyle();
       expect(component.createStyleForm.invalid).toEqual(false);
+      expect(expectedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('editStyle', () => {
+    it('should submitted true and call editStyle() on style facade if form is valid', () => {
+      const style: Style = <any>{
+        id: 'test123',
+        name: 'TestData',
+        pointStyle: 1,
+        strokeWidth: 2,
+        highlighterWidth: 20,
+        linePattern: 'solid',
+        pointSize: 3,
+        pointText: 'test',
+        transparency: 0,
+        lineColor: '#002D5B'
+      };
+
+      component.createStyleForm.patchValue(style);
+      component.styleViewModel = style;
+      component.isNewStyle = false;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'editStyle');
+      fixture.detectChanges();
+
+      component.onCreateStyle();
       expect(expectedSpy).toHaveBeenCalled();
     });
   });

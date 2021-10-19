@@ -41,4 +41,18 @@ export class StylesEffects {
       )
     })
   ));
+
+  editStyle$ = createEffect(() => this.actions$.pipe(
+    ofType(StylesActionTypes.editStyle),
+    switchMap((style) => {
+      return this.stylesService.updateStyle(style).pipe(
+        map((style: Style) => {
+          return StylesActions.editStyleSuccess({ style });
+        }),
+        catchError((error) => {
+          return of(StylesActions.editStyleError());
+        })
+      );
+    })
+  ));
 }
