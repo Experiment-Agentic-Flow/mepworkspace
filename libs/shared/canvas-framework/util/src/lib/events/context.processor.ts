@@ -123,7 +123,7 @@ export class ContextProcessor {
     if (!contextInfo) {
       return false;
     }
-    
+
     const { selectedObject } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject);

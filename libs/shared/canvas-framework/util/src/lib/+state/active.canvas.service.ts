@@ -3,10 +3,9 @@ import { BehaviorSubject } from 'rxjs';
 import { MODES } from '../config/constants';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ActiveCanvasService {
-
   public annotationMode = new BehaviorSubject(MODES.select);
   public activeTool = new BehaviorSubject('');
 
