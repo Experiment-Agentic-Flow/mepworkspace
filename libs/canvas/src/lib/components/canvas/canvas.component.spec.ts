@@ -23,7 +23,7 @@ describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let MEPCanvasStub: CanvasManager;
+  let canvasManagerStub: CanvasManager;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
@@ -79,8 +79,8 @@ describe('CanvasComponent', () => {
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
-    MEPCanvasStub = MockService(CanvasManager);
-    spyOnAllFunctions(MEPCanvasStub);
+    canvasManagerStub = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManagerStub);
 
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
@@ -180,7 +180,7 @@ describe('CanvasComponent', () => {
   });
 
   it('should initialize the canvas with some default values', () => {
-    expect(MEPCanvasStub.init).toHaveBeenCalled();
+    expect(canvasManagerStub.init).toHaveBeenCalled();
   });
 
   it('should handle canvas command changes', () => {
@@ -387,15 +387,15 @@ describe('CanvasComponent', () => {
 
       component1.ngOnInit();
 
-      expect(MEPCanvasStub.clearSelection).not.toHaveBeenCalled();
-      expect(MEPCanvasStub.bindConnectedObjects).not.toHaveBeenCalled();
-      expect(MEPCanvasStub.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(canvasManagerStub.clearSelection).not.toHaveBeenCalled();
+      expect(canvasManagerStub.bindConnectedObjects).not.toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).not.toHaveBeenCalled();
 
       annotationsRevertedSubject.next();
 
-      expect(MEPCanvasStub.clearSelection).toHaveBeenCalled();
-      expect(MEPCanvasStub.bindConnectedObjects).toHaveBeenCalled();
-      expect(MEPCanvasStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManagerStub.clearSelection).toHaveBeenCalled();
+      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 
@@ -818,7 +818,6 @@ describe('CanvasComponent', () => {
 
   it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
     const stateService = TestBed.inject(StateService);
-    spyOn(component.canvasManager, 'changeToolProperties');
     stateService.selectedOrDefaultStyle$ = of(<any>{id:'test'});
 
     component.ngOnInit();
