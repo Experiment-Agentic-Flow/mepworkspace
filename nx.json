@@ -496,9 +496,6 @@
     },
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]
-    },
-    "shared-styles-ui": {
-      "tags": []
     }
   }
 }

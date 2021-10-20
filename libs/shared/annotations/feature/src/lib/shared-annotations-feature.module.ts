@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { SharedStylesUiModule } from '@hcworkspace/shared/styles/ui';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
@@ -37,7 +37,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
-    SharedStylesUiModule
+    SharedStylesFeatureModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
