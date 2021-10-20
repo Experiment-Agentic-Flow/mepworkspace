@@ -9,9 +9,9 @@ import { StateService } from '../../application-services/state.service';
 })
 export class AnnotationDetailsComponent {
 
-  enableStyleFeature$: Observable<boolean>;
+  enableAnnotationPropertiesFeature$: Observable<boolean>;
 
   constructor(public stateService: StateService) {
-    this.enableStyleFeature$ = this.stateService.featureStyles$;
+    this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
   }
 }
