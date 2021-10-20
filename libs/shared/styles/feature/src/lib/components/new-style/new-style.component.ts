@@ -11,8 +11,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./new-style.component.scss']
 })
 export class NewStyleComponent implements OnInit {
-  @Input() isNewStyle: boolean;
-  @Input() styleViewModel: Style;
+  @Input() style: Style;
 
   createStyleForm: FormGroup;
   submitted = false;
@@ -62,20 +61,20 @@ export class NewStyleComponent implements OnInit {
 
   ngOnInit(): void {
     this.createStyleForm = this.formBuilder.group({
-      name: [this.styleViewModel?.name ?? '', Validators.required],
-      pointStyle: [this.styleViewModel?.pointStyle ?? null, Validators.required],
-      linePattern: [this.styleViewModel?.linePattern ?? null, [Validators.required]],
-      pointSize: [this.styleViewModel?.pointSize ?? 10, [Validators.required, Validators.min(1), Validators.max(200)]],
-      strokeWidth: [this.styleViewModel?.strokeWidth ?? 7, [Validators.required, Validators.min(1), Validators.max(50)]],
-      pointText: [this.styleViewModel?.pointText ?? ''],
-      highlighterWidth: [this.styleViewModel?.highlighterWidth ?? 20, [Validators.required, Validators.min(1), Validators.max(50)]],
-      transparency: [this.styleViewModel?.transparency ?? 0, [Validators.required, Validators.min(0), Validators.max(80)]],
-      lineColor: [this.styleViewModel?.lineColor ?? '#002D5B', Validators.required],
-      highlighterColor: [this.styleViewModel?.highlighterColor ?? '#FFD200'],
-      pointColor: [this.styleViewModel?.pointColor ?? '#002D5B'],
-      fillColor: [this.styleViewModel?.fillColor ?? '#009AD9']
+      name: [this.style?.name ?? '', Validators.required],
+      pointStyle: [this.style?.pointStyle ?? null, Validators.required],
+      linePattern: [this.style?.linePattern ?? null, [Validators.required]],
+      pointSize: [this.style?.pointSize ?? 10, [Validators.required, Validators.min(1), Validators.max(200)]],
+      strokeWidth: [this.style?.strokeWidth ?? 7, [Validators.required, Validators.min(1), Validators.max(50)]],
+      pointText: [this.style?.pointText ?? ''],
+      highlighterWidth: [this.style?.highlighterWidth ?? 20, [Validators.required, Validators.min(1), Validators.max(50)]],
+      transparency: [this.style?.transparency ?? 0, [Validators.required, Validators.min(0), Validators.max(80)]],
+      lineColor: [this.style?.lineColor ?? '#002D5B', Validators.required],
+      highlighterColor: [this.style?.highlighterColor ?? '#FFD200'],
+      pointColor: [this.style?.pointColor ?? '#002D5B'],
+      fillColor: [this.style?.fillColor ?? '#009AD9']
     });
-    this.transparencyValue = this.styleViewModel?.transparency ?? 0;
+    this.transparencyValue = this.style?.transparency ?? 0;
     this.styles$ = this.stylesFacade.styles$;
   }
 
@@ -88,12 +87,12 @@ export class NewStyleComponent implements OnInit {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
-  onCreateStyle() {
+  onCreateOrEditStyle() {
     this.submitted = true;
     if (this.createStyleForm.invalid) {
       return;
     }
-    if (this.isNewStyle) {
+    if (!this.style) {
       const createdStyle: Style = {
         id: null,
         ...this.createStyleForm.value
@@ -101,7 +100,7 @@ export class NewStyleComponent implements OnInit {
       this.stylesFacade.createStyle(createdStyle);
     } else {
       const editStyle: Style = {
-        id: this.styleViewModel.id,
+        id: this.style.id,
         ...this.createStyleForm.value
       };
       this.stylesFacade.editStyle(editStyle);

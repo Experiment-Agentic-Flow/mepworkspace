@@ -55,7 +55,7 @@ describe('NewStyleComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(NewStyleComponent);
     component = fixture.componentInstance;
-    component.styleViewModel = null;
+    component.style = null;
     fixture.detectChanges();
   });
 
@@ -79,9 +79,9 @@ describe('NewStyleComponent', () => {
       pointColor: '',
       fillColor: ''
     }
-    component.styleViewModel = style;
+    component.style = style;
     component.ngOnInit();
-    expect(component.styleViewModel).toEqual(style);
+    expect(component.style).toEqual(style);
   });
 
   describe('onClose', () => {
@@ -101,8 +101,8 @@ describe('NewStyleComponent', () => {
     expect(component.transparencyValue).toBe(30);
   });
 
-  describe('onCreateStyle', () => {
-    it('should return if form is invalid on onCreateStyle', () => {
+  describe('onCreateOrEditStyle', () => {
+    it('should return if form is invalid on onCreateOrEditStyle', () => {
       const style: Style = {
         id: '',
         name: '',
@@ -122,7 +122,7 @@ describe('NewStyleComponent', () => {
       component.createStyleForm.patchValue(style);
       fixture.detectChanges();
 
-      component.onCreateStyle();
+      component.onCreateOrEditStyle();
       expect(component.submitted).toBeTruthy();
       expect(component.createStyleForm.invalid).toEqual(true);
     });
@@ -141,13 +141,13 @@ describe('NewStyleComponent', () => {
       };
 
       component.createStyleForm.patchValue(style);
-      component.isNewStyle = true;
+      component.style = null;
       spyOnProperty(component.createStyleForm, 'invalid').and.returnValue(false);
       const stylesFacade = TestBed.inject(StylesFacade);
       const expectedSpy = spyOn(stylesFacade, 'createStyle');
 
       fixture.detectChanges();
-      component.onCreateStyle();
+      component.onCreateOrEditStyle();
       expect(component.createStyleForm.invalid).toEqual(false);
       expect(expectedSpy).toHaveBeenCalled();
     });
@@ -169,13 +169,12 @@ describe('NewStyleComponent', () => {
       };
 
       component.createStyleForm.patchValue(style);
-      component.styleViewModel = style;
-      component.isNewStyle = false;
+      component.style = style;
       const stylesFacade = TestBed.inject(StylesFacade);
       const expectedSpy = spyOn(stylesFacade, 'editStyle');
       fixture.detectChanges();
 
-      component.onCreateStyle();
+      component.onCreateOrEditStyle();
       expect(expectedSpy).toHaveBeenCalled();
     });
   });

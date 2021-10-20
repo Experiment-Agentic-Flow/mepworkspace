@@ -111,7 +111,7 @@ describe('StylesEffects', () => {
   describe('editStyle$', () => {
     it('should call editStyle() and dispatch the action editStyleSuccess', () => {
       const stylesService = TestBed.inject(StylesService);
-      const mockStyle = <any>{ style: { name: 'test' }, type: '[Styles] Edit Style' };
+      const mockStyle = <any>{ style: { name: 'test' } };
       actions$ = hot('a', { a: StylesActions.editStyle(mockStyle) });
       const serviceSpy = spyOn(stylesService, 'updateStyle').and.returnValue(<any>of(true));
       effects = TestBed.inject(StylesEffects);
@@ -119,7 +119,7 @@ describe('StylesEffects', () => {
       expect(effects.editStyle$).toBeObservable(
         hot('a', {
           a: StylesActions.editStyleSuccess({
-            style: mockStyle
+            style: mockStyle.style
           })
         })
       );

@@ -20,11 +20,10 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
   isStyleSaving$: Observable<boolean>;
-  isNewStyle: boolean;
 
   menuItemDisabled$: Observable<boolean>;
   selectionChangedRaised = false;
-  styleViewModel: Style;
+  style: Style;
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -104,14 +103,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
   }
   
   createStyle() {
-    this.isNewStyle = true;
-    this.styleViewModel = null;
+    this.style = null;
     this.stylesFacade.toggleCreateStyleDialog(true);
   }
 
   editStyle() {
-    this.isNewStyle = false;
-    this.styleViewModel = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
+    this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
     this.stylesFacade.toggleCreateStyleDialog(true);
   }
 
