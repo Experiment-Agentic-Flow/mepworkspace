@@ -22,7 +22,7 @@ export class AnnotationLayerComponent {
     this.isManageLayerVisible.next(true);
   }
 
-  onManageLayerCancelled() {
+  onManageLayerClosed() {
     this.isManageLayerVisible.next(false);
   }
 }
