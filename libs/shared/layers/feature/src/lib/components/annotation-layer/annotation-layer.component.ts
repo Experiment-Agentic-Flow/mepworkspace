@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -24,7 +24,7 @@ export class AnnotationLayerComponent implements OnInit {
     this.layersFacade.toggleManageLayerSlider(true);
   }
 
-  onManageLayerCancelled() {
+  onManageLayerClosed() {
     this.layersFacade.toggleManageLayerSlider(false);
   }
 }

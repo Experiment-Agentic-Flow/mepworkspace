@@ -9,10 +9,17 @@ import Decoration from './decoration';
 import ActiveCanvas from '../+state/active-canvas';
 import Selector from './selector';
 import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import Constants from '../config/constants';
+import Constants, { CURSORS, MODES } from '../config/constants';
 import ActiveRun from '../+state/active-run';
+import { Injectable } from '@angular/core';
+import ActiveMode from '../+state/active-mode';
 
+@Injectable({
+  providedIn: 'root',
+})
 export default class Utilities {
+  constructor(private connection: Connection, private decoration: Decoration) {}
+
   /**
    * Helper function to set a group of objects selection behavior
    * @param {objects} the objects to define selection behavior of.
@@ -153,7 +160,7 @@ export default class Utilities {
    * Selects a group of objects by id, setting them active, displaying shadows and decorations
    * @param {groupId} id.
    */
-  static selectObjectsByGroup(groupId: string) {
+  selectObjectsByGroup(groupId: string) {
     if (!groupId) {
       return;
     }
@@ -164,14 +171,14 @@ export default class Utilities {
     group.forEach((obj) => {
       obj.set('active', true);
 
-      Utilities.updateSelectedObjectDecorations(obj);
+      this.updateSelectedObjectDecorations(obj);
 
       obj.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.SELECT_SHADOW)));
     });
     return group;
   }
 
-  private static updateSelectedObjectDecorations(obj) {
+  private updateSelectedObjectDecorations(obj) {
     if (obj.type === 'line' && obj.isIsometric && obj.decorations && obj.decorations.length > 0) {
       obj.showDecorations(false);
       obj.decorations = null;
@@ -188,7 +195,7 @@ export default class Utilities {
         if (!obj.decorations) {
           const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
           const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
-          Decoration.attach(obj, lengthTextObj, isDimensionLine);
+          this.decoration.attach(obj, lengthTextObj, isDimensionLine);
         }
 
         showDecorations = true;
@@ -233,7 +240,7 @@ export default class Utilities {
     }
   }
 
-  static selectObjectsByTakeoff(takeoffId: string) {
+  selectObjectsByTakeoff(takeoffId: string) {
     var group = Selector.getObjectsByTakeoffId(takeoffId);
 
     for (var item in group) {
@@ -247,11 +254,9 @@ export default class Utilities {
   static resetActiveTool() {
     ActiveTool.setDefaultTool();
     CallbackHandler.invokeToggleForegroundCanvasCallback(false);
-    ActiveCanvas.canvas.defaultCursor = 'grab';
-    ActiveCanvas.canvas.hoverCursor = 'move';
-    ActiveCanvas.foregroundCanvas.defaultCursor = 'grab';
-    ActiveCanvas.foregroundCanvas.hoverCursor = 'move';
     ActiveRun.inProgress = false;
+
+    Utilities.resetCursorForActiveMode();
 
     if (ActiveCanvas.canvas.isDrawingMode === true) {
       ActiveCanvas.canvas.isDrawingMode = false;
@@ -266,9 +271,7 @@ export default class Utilities {
   }
 
   static enableAll() {
-    ActiveCanvas.canvas.selection = true;
     ActiveCanvas.readOnly = false;
-    ActiveCanvas.selection = false;
     var objects = ActiveCanvas.canvas.getObjects();
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -279,7 +282,6 @@ export default class Utilities {
   }
 
   static clearSelection() {
-    ActiveCanvas.canvas.selection = false;
     ActiveCanvas.canvas.discardActiveObject();
     this.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     ActiveCanvas.canvas.requestRenderAll();
@@ -301,7 +303,22 @@ export default class Utilities {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  static setCursors(defaultCursor: string, hoverCursor: string) {
+  static resetCursorForActiveMode() {
+    let cursor, hoverCursor;
+    if (ActiveMode.mode.name === MODES.pan) {
+      cursor = CURSORS.pan;
+      hoverCursor = CURSORS.pan;
+    } else if (ActiveRun.inProgress) {
+      cursor = CURSORS.activeTool;
+      hoverCursor = CURSORS.activeTool;
+    } else {
+      cursor = CURSORS.default;
+      hoverCursor = CURSORS.hover;
+    }
+    Utilities.setCursors(cursor, hoverCursor);
+  }
+
+  static setCursors(defaultCursor: CURSORS, hoverCursor: CURSORS) {
     ActiveCanvas.canvas.defaultCursor = defaultCursor;
     ActiveCanvas.foregroundCanvas.defaultCursor = defaultCursor;
     ActiveCanvas.canvas.hoverCursor = hoverCursor;
@@ -640,13 +657,13 @@ export default class Utilities {
     }
   }
 
-  static connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
+  connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
     // move inc line from object to next vertex in connectedObjects
 
     for (var obj in connectedObjects) {
       if (connectedObjects.hasOwnProperty(obj)) {
         if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].ordinal === ordinal) {
-          Connection.connect(connectedObjects[obj], connections);
+          this.connection.connect(connectedObjects[obj], connections);
           connectedObjects[obj].updateConnections();
         }
       }

@@ -13,7 +13,7 @@ import { takeWhile } from 'rxjs/operators';
 })
 export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   @Input() isSliderOpened: boolean;
-  @Output() sliderCancelled = new EventEmitter();
+  @Output() sliderClosed = new EventEmitter();
 
   alive = true;
 
@@ -47,8 +47,8 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.gridOptions.editing.allowUpdating = false;
     this.isPopupVisible$ = this.layersFacade.isPopupVisible$;
-    this.isLayerSaving$= this.layersFacade.isLayerSaveInProgress$;
-    
+    this.isLayerSaving$ = this.layersFacade.isLayerSaveInProgress$;
+
     this.layersFacade.layers$.pipe(takeWhile(() => this.alive)).subscribe(allLayers => {
       this.gridOptions.dataSource = allLayers
     });
@@ -58,7 +58,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
         template: 'addAction',
         tooltipText: this.translocoService.translate('layersFeature.manageLayer.createLayer'),
       }
-    ] as MEPToolbarItem[];       
+    ] as MEPToolbarItem[];
   }
 
   onActionItemClicked(action: string) {
@@ -79,14 +79,14 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   onCreateLayerCanceled() {
     this.layersFacade.toggleCreateLayerDialog(false);
   }
-  onCancel() {
-    this.sliderCancelled.emit();
+  onClose() {
+    this.sliderClosed.emit();
   }
 
-  onShowing(e){
+  onShowing(e) {
     //different approach to handle overlay styles
     //https://supportcenter.devexpress.com/ticket/details/t684542/customize-dx-overlay-content-css/
-    e.component._$content[0].style.overflow = 'visible';  
+    e.component._$content[0].style.overflow = 'visible';
   }
 
   ngOnDestroy() {
