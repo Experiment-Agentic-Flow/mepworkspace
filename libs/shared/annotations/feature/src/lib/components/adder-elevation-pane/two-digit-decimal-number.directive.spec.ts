@@ -22,7 +22,7 @@ describe('TwoDigitDecimalNumberDirective', () => {
 
   describe('onKeyDown', () => {
     using
-     .cases(['Backspace'], ['Tab'], ['End'], ['Home'], ['-'], ['ArrowLeft'], ['ArrowRight'], ['Del'], ['Delete'],[','])
+     .cases(['Backspace'], ['Tab'], ['End'], ['Home'], ['ArrowLeft'], ['ArrowRight'], ['Del'], ['Delete'],[','])
       .it('should allow for special keys to be pressed', (specialKey) => {
         const subject = new TwoDigitDecimalNumberDirective(elementRef);
         const event = {
@@ -67,20 +67,6 @@ describe('TwoDigitDecimalNumberDirective', () => {
       expect(event.preventDefault).not.toHaveBeenCalled();
     });
 
-    it('should not allow a decimal point at the start', () => {  
-      elementRef.nativeElement.value = ""; 
-      const subject = new TwoDigitDecimalNumberDirective(elementRef);
-      const event = {
-        preventDefault(){},
-        key: "."
-      }
-      spyOn(event, 'preventDefault');
-
-      subject.onKeyDown(<any>event);
-
-      expect(event.preventDefault).toHaveBeenCalled();
-    });
-
     it('should only allow one decimal point', () => {
       elementRef.nativeElement.value = "1.";
       const subject = new TwoDigitDecimalNumberDirective(elementRef);
@@ -102,6 +88,51 @@ describe('TwoDigitDecimalNumberDirective', () => {
       const event = {
         preventDefault(){},
         key: "1"
+      }
+      spyOn(event, 'preventDefault');
+
+      subject.onKeyDown(<any>event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should allow a negative number if the allowNegativeNumbers property is set to true', () => {
+      elementRef.nativeElement.value = "";
+      const subject = new TwoDigitDecimalNumberDirective(elementRef);
+      subject.allowNegativeValues = "true";
+      const event = {
+        preventDefault(){},
+        key: "-"
+      }
+      spyOn(event, 'preventDefault');
+
+      subject.onKeyDown(<any>event);
+
+      expect(event.preventDefault).not.toHaveBeenCalled();
+    });
+
+    it('should not allow a negative number if the allowNegativeNumbers property is set to false', () => {
+      elementRef.nativeElement.value = "";
+      const subject = new TwoDigitDecimalNumberDirective(elementRef);
+      subject.allowNegativeValues = "false";
+      const event = {
+        preventDefault(){},
+        key: "-"
+      }
+      spyOn(event, 'preventDefault');
+
+      subject.onKeyDown(<any>event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should only allow a - at the start', () => {
+      elementRef.nativeElement.value = "-15";
+      const subject = new TwoDigitDecimalNumberDirective(elementRef);
+      subject.allowNegativeValues = "true";
+      const event = {
+        preventDefault(){},
+        key: "-"
       }
       spyOn(event, 'preventDefault');
 
