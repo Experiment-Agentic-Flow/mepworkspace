@@ -6,5 +6,8 @@
     "nonTakeoff": "Non saisie",
     "linked": "Associé",
     "unlinked": "Dissocié"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Propriétés des annotations"
   }
 }
