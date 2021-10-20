@@ -19,6 +19,7 @@ import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
+import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 
 @NgModule({
   imports: [
@@ -45,6 +46,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,   
     AnnotationFiltersPanelComponent,
+    AnnotationDetailsComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
