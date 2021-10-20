@@ -12,7 +12,7 @@ import {
 import { SimpleChange } from '@angular/core';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
@@ -29,7 +29,7 @@ describe('ToolbarComponent', () => {
       activeCanvasService = MockService(ActiveCanvasService);
       activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
       activeCanvasService.activeTool = new BehaviorSubject('');
-      activeCanvasService.polarMode$ = new BehaviorSubject(false).asObservable();
+      activeCanvasService.polarMode$ = of(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
         imports: [DxTooltipModule, HotkeyModule],
@@ -206,12 +206,15 @@ describe('ToolbarComponent', () => {
       expect(annotationTool.state).toBeFalsy();
     });
 
-    // [true, false].forEach((value) => {
-    //   fit('should set polar mode state value depending on value )',() => {
-    //     activeCanvasService.setPolarMode(value);
-    //     expect(polarModeTool.state).toEqual(value);
-    //   });
-    // });
+    it('should change the state for polarModeTool )', () => {
+      const polarModeSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.polarMode$ = polarModeSubject.asObservable();
+      component.ngOnInit();
+      expect(polarModeTool.state).toEqual(false);
+
+      polarModeSubject.next(true);
+      expect(polarModeTool.state).toEqual(true);
+    });
   });
 
   describe('activateTool()', () => {
