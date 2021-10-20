@@ -12,7 +12,7 @@ export class StylesFacade {
   isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
   menuItemDisabled$ = this.store.select(stylesQuery.menuItemDisabled);
-  activeStyleId$ = this.store.select(stylesQuery.getSelectedStyleId);
+  activeStyleId$ = this.store.select(stylesQuery.getActiveStyleId);
   selectedStyleId$ = this.store.select(stylesQuery.getSelectedStyleId);
   activeStyle$ = this.store.select(stylesQuery.getActiveStyle);
 
