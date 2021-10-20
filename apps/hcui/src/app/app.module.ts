@@ -136,7 +136,6 @@ import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworks
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { StateService as SharedContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
-import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
@@ -220,13 +219,21 @@ import { layersConfig } from './module-configs/layers.config';
 import { LayersStateService as layersStateServiceInterface } from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedNavigationFeatureModule,
+  StateService as NavigationStateServiceInterface,
+} from '@hcworkspace/shared/navigation/feature';
+import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
+
+import { NavigationStateService } from './module-services/navigation-state.service';
+
 @NgModule({
   declarations: [
     AppComponent,
     ParentnavComponent,
     ApierrorComponent,
     EstimateSetupComponent,
-    SettingsMenuComponent,
     NewLayoutComponent,
     WrapperAppComponent,
     TopNavigationComponent,
@@ -320,6 +327,10 @@ import { LayersStateApiService } from './module-services/layers-state.service';
       provide: layersStateServiceInterface,
       useExisting: LayersStateApiService,
     },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -407,6 +418,8 @@ import { LayersStateApiService } from './module-services/layers-state.service';
     SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedUiModule,
     SharedLoginOrchestrationDataAccessModule,
+    SharedNavigationDataAccessModule,
+    SharedNavigationFeatureModule,
   ],
   bootstrap: [WrapperAppComponent],
 })

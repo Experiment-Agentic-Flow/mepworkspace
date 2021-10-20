@@ -47,10 +47,11 @@ describe('ManageAnnotationLayerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit sliderCancelled when user clicks on cancel', () => {
-    spyOn(component.sliderCancelled, 'emit');
-    component.onCancel();
+
+  it('should emit sliderClosed when user clicks on close', () => {
+    spyOn(component.sliderClosed, 'emit');
+    component.onClose();
     fixture.detectChanges();
-    expect(component.sliderCancelled.emit).toHaveBeenCalled();
+    expect(component.sliderClosed.emit).toHaveBeenCalled();
   })
 });

@@ -5,9 +5,9 @@ export class HeaderPage {
 
     estimateName = element(by.css('[data-test="selected-estimate-name"]'));
     companyName = element(by.css('[class="company-name"]'));
-    userName = element(by.css('[class="user-name"]'));    
+    userName = element(by.css('[class="user-name"]'));
     userSettings = element(by.id('userSettings'));
-    signOutButton = element(by.id('settingsLogout'));
+    signOutButton = element(by.id('signOut'));
     signOutPopupButton = element(by.css('[aria-label="Sign Out"]'));
     menuOnTakeoffScreenButton = element(by.id('verticalMenuOpen'));
     closeoutLinkOnMenuOnTakeoffScreen = element(by.css('[data-test="closeout-link"]'));
@@ -18,7 +18,7 @@ export class HeaderPage {
 
         const browserWaitHelper = new BrowserWaitHelper();
         await browserWaitHelper.browserWaitUntilPresenceOf(HeaderPage.timeout, this.estimateName);
-        
+
         let result = await this.estimateName.getText();
 
         return result;
@@ -91,5 +91,5 @@ export class HeaderPage {
         await this.closeoutLinkOnMenuOnTakeoffScreen.click();
 
     };
-    
+
 }; // end HeaderPage

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { catchError } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { TranslocoService } from '@ngneat/transloco';
