@@ -1,22 +1,23 @@
 import {
-  Component,
-  OnInit,
-  OnChanges,
-  SimpleChange,
-  Input,
-  Output,
-  EventEmitter,
   AfterViewInit,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
   OnDestroy,
+  OnInit,
+  Output,
+  SimpleChange,
 } from '@angular/core';
 import {
+  CANVAS_CALLBACK,
+  CANVAS_CALLBACK_TYPE,
   CanvasCallback,
   CanvasCommand,
-  CANVAS_CALLBACK,
-  TOOL_TYPE,
   COMMAND,
-  CANVAS_CALLBACK_TYPE,
-  PolarSettings, LinePatternType, linePatternMap,
+  linePatternMap,
+  PolarSettings,
+  TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
@@ -40,7 +41,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     private annotationClipboard: AnnotationClipboard,
     private annotationReverter: AnnotationReverter,
     public canvasManager: CanvasManager,
-    stateService: StateService,
+    private stateService: StateService,
     private translocoService: TranslocoService
   ) {
     stateService.enableCopyPasteAnnotations$
@@ -117,16 +118,16 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     this.canvasManager.init(this.options);
 
     this.annotationReverter.annotationsReverted$.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
-      this.MEPCanvas.clearSelection();
-      this.MEPCanvas.bindConnectedObjects();
-      this.MEPCanvas.bindObjectDecorations();
+      this.canvasManager.clearSelection();
+      this.canvasManager.bindConnectedObjects();
+      this.canvasManager.bindObjectDecorations();
     });
 
     if(this.activeAnnotations){
       this.processAnnotationsChange();
     }
 
-    this.canvasManager.changeMode({ name: 'Select' });
+    this.canvasManager.changeMode({ name: MODES.select });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
       selectedStyle => {
