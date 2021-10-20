@@ -39,7 +39,6 @@ const licenseReducer = createReducer(
   on(LicenseActions.LicenseSelected, (state, { licenseId }) => ({ ...state, licenseId: licenseId, loaded: true })),
   on(LicenseActions.NewCustomerSelection, (state) => ({ ...state, loaded: false, license: null })),
   on(LicenseActions.ClearLicenseState, (state) => ({ ...state, loaded: false, license: null })),
-  on(LicenseActions.CustomerClaimAdded, (state, { payload }) => ({ ...state, customerClaimAcquired: true })),
   on(LicenseActions.InitialFeatureFlagSuccess, (state, { payload }) => ({
     ...state,
     featureData: payload,

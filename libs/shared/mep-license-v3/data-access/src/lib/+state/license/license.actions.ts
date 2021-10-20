@@ -13,7 +13,6 @@ export const NewCustomerSelection = createAction('[License] New Customer Selecti
 export const SameCustomerSelection = createAction('[License] Same Customer Selection');
 export const ClearLicenseState = createAction('[License] Clear License State');
 
-export const CustomerClaimAdded = createAction('[License] Customer Claim Added', props<{ payload: boolean }>());
 export const RequestInitialFeatureFlags = createAction('[License] Request Initial FeatureFlags');
 export const InitialFeatureFlagSuccess = createAction(
   '[License] Initial FeatureFlagSuccess)',

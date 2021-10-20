@@ -153,15 +153,6 @@ describe('License Reducer', () => {
       expect(newState.licenseId).toEqual('test');
     });
   });
-  describe('CustomerClaimAdded action ', () => {
-    it('should set the customer claim aquired to true', () => {
-      const action = LicenseActions.CustomerClaimAdded({ payload: true });
-      const result: LicenseState = reducer(storeState, action);
-
-      expect(result).toBeDefined();
-      expect(result.customerClaimAcquired).toBe(true);
-    });
-  });
 
   describe('on InitialFeatureFlagSuccess action', () => {
     it('should populate featureData from payload and set flagsLoaded true', () => {
