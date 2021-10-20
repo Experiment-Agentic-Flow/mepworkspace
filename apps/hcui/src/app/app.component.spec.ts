@@ -29,7 +29,7 @@ class MepParentNavStubComponent {
   @Input() showTopNav;
 }
 
-@Component({ selector: 'mep-settings-menu', template: '' })
+@Component({ selector: 'mep-user-settings-menu', template: '' })
 class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;

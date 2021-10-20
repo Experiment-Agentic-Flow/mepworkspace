@@ -28,7 +28,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 
-@Component({ selector: 'mep-settings-menu', template: '' })
+@Component({ selector: 'mep-user-settings-menu', template: '' })
 class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;
