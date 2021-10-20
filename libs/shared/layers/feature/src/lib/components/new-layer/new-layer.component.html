@@ -6,24 +6,27 @@
                     <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
                     <input type="text" class="theme-input" 
                       placeholder="{{t('enterName')}}" 
-                      formControlName="name"
-                      [uniqueItemName]="nodeName" 
-                      [sourceListToCompare]="layers$">
+                      formControlName="name">
                     <label class="theme-input-error-message"
                         *ngIf="this.submitted && this.formControls.name.errors?.required">
                         {{t('nameRequired')}}
-                    </label>
-                    <label class="theme-input-error-message"
-                        *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
-                        {{t('duplicateName')}}
                     </label>
                 </div>
             </div>
             <div class="row">
                 <div class="form-group col">
                     <label class="theme-input-label">{{t('defaultStyle')}}</label>
-                    <ng-select [items]="styles$ | async" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="layerDefaultStyle"
-                        [clearable]="false" placeholder="{{t('selectStyle')}}" [searchable]="false" bindValue="id" bindLabel="name">
+                    <ng-select [items]="styles$ | async" 
+                        class="style-select" 
+                        [addTag]="true" 
+                        [selectOnTab]="true"
+                        formControlName="layerDefaultStyle" 
+                        [clearable]="false" 
+                        placeholder="{{t('selectStyle')}}" 
+                        [searchable]="false"
+                        bindValue="id" 
+                        bindLabel="name"
+                        >
                         <ng-template ng-option-tmp let-item="item">
                             <span> {{item.name}} </span>
                         </ng-template>

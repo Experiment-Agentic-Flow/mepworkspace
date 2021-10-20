@@ -44,8 +44,9 @@
 <div *transloco="let t; read: 'layersFeature.manageLayer'">
   <dx-popup
     *ngIf="isPopupVisible$ | async"
-    [width]="450"
-    [height]="290"
+    class="graphical-takeoff-dialog"
+    [width]="420"
+    [height]="260"
     [showTitle]="true"
     title="{{t('createLayer')}}"
     [dragEnabled]="false"
@@ -55,6 +56,7 @@
     [visible]="isPopupVisible$ | async"
     [mepSpinner]="isLayerSaving$ | async"
     mepSpinnerSize="large"
+    (onShowing)="onShowing($event)"
   >
     <mep-new-layer></mep-new-layer>    
   </dx-popup>

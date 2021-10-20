@@ -36,7 +36,7 @@ export class LayersEffects {
           return LayersActions.initializeLayersForestSuccess({ forestId: customerLayersForestId });
         },
         onError: (action, error) => {
-          console.error('Error', error);
+          this.logsFacade.saveLog(`${error.message}`, 'error');
           return LayersActions.initializeLayersForestFailure({ error });
         },
       })
@@ -53,7 +53,7 @@ export class LayersEffects {
           return LayersActions.initializeEstimateTreeSuccess({ treeId: estimateTreeId });
         },
         onError: (action, error) => {
-          console.error('Error', error);
+          this.logsFacade.saveLog(`${error.message}`, 'error');
           return LayersActions.initializeEstimateTreeFailure({ error });
         },
       })
@@ -64,14 +64,8 @@ export class LayersEffects {
     this.actions$.pipe(
       ofType(LayersActions.initializeEstimateTreeSuccess),
       withLatestFrom(this.layersFacade.activeForestId$),
-      fetch({
-        run: (action, forestId) => {
-          return LayersActions.checkAndCreateLayersTree({ forestId: forestId, treeId: action.treeId });
-        },
-        onError: (action, error) => {
-          console.error('Error', error);
-          return LayersActions.initializeEstimateTreeFailure({ error });
-        },
+      switchMap(([action, forestId]) => {
+        return of(LayersActions.checkAndCreateLayersTree({ forestId: forestId, treeId: action.treeId }));
       })
     )
   );
@@ -80,42 +74,32 @@ export class LayersEffects {
     this.actions$.pipe(
       ofType(LayersActions.checkAndCreateLayersTree),
       withLatestFrom(this.stateService.customerId$),
-      fetch({
-        run: (action, customeId) => {
-          return this.organizerService.getTree(action.forestId, action.treeId)
-            .pipe(
-              map((result) => {
-                if (result?.data?.forestId !== null && result?.data?.forestId === action.forestId) {
-                  return LayersActions.checkAndCreateLayersTreeSuccess({
-                    treeDetail: result.data
-                  });
-                }
-                return LayersActions.createLayerTree({
-                  forestId: action.forestId,
-                  treeId: action.treeId,
-                  customerId: customeId
-                });
-              }),
-              catchError((error) => {
-                if (error.response.status === 404) {
-                  return of(LayersActions.createLayerTree({
-                    forestId: action.forestId,
-                    treeId: action.treeId,
-                    customerId: customeId
-                  }));
-                }
-                return of(
-                  LayersActions.checkAndCreateLayersTreeFailure({
-                    error,
-                  })
-                )
-              })
-            );
-        },
-        onError: (action, error) => {
-          console.error('Error', error);
-          return LayersActions.initializeLayersForestFailure({ error });
-        },
+      switchMap(([action, customeId]) => {
+        return this.organizerService.getTree(action.forestId, action.treeId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              return LayersActions.checkAndCreateLayersTreeSuccess({
+                treeDetail: result.data
+              });
+            }
+            return LayersActions.createLayerTree({
+              forestId: action.forestId,
+              treeId: action.treeId,
+              customerId: customeId
+            });
+          }),
+          catchError((error) => {
+            if (error.response?.status === 404) {
+              return of(LayersActions.createLayerTree({
+                forestId: action.forestId,
+                treeId: action.treeId,
+                customerId: customeId
+              }));
+            }
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.checkAndCreateLayersTreeFailure({ error }));
+          })
+        );
       })
     )
   );
@@ -123,36 +107,25 @@ export class LayersEffects {
   createLayerTree$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.createLayerTree),
-      fetch({
-        run: (action) => {
-          const treeToCreate: LayerTreeToCreate = {
-            forestId: action.forestId,
-            id: action.treeId,
-            treeName: `${this.LAYERS_TREE_KEY}_${action.treeId}`,
-            accountPolicyClaim: action.customerId,
-          };
+      switchMap((action) => {
+        const treeToCreate: LayerTreeToCreate = {
+          forestId: action.forestId,
+          id: action.treeId,
+          treeName: `${this.LAYERS_TREE_KEY}_${action.treeId}`,
+          accountPolicyClaim: action.customerId,
+        };
 
-          return this.organizerService.createTreeWithRetry(treeToCreate)
-            .pipe(
-              map((result) => {
-                if (result?.data?.forestId !== null && result?.data?.forestId === action.forestId) {
-                  return LayersActions.createLayerTreeSuccess({
-                    treeDetail: result.data
-                  });
-                }
-              }),
-              catchError((error) =>
-                of(
-                  LayersActions.createLayerTreeFailure({
-                    error,
-                  })
-                ))
-            );
-        },
-        onError: (action, error) => {
-          this.logsFacade.saveLog(`${error.message}`, 'error');
-          return LayersActions.initializeLayersForestFailure({ error });
-        },
+        return this.organizerService.createTreeWithRetry(treeToCreate).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              return LayersActions.createLayerTreeSuccess({
+                treeDetail: result.data
+              });
+            }
+            return LayersActions.createLayerTreeFailure({ error: result.response.statusText })
+          }),
+          catchError((error) => of(LayersActions.createLayerTreeFailure({ error })))
+        );
       })
     )
   );
@@ -200,10 +173,19 @@ export class LayersEffects {
       })
     )
   );
+  
+  checkAndCreateLayersTreeSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.checkAndCreateLayersTreeSuccess),
+      switchMap((action) => {
+        return of(LayersActions.loadLayerNodes());
+      })
+    )
+  );
 
   loadLayerNodes$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.loadLayerNodes, LayersActions.checkAndCreateLayersTreeSuccess),
+      ofType(LayersActions.loadLayerNodes),
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([action, forestId, treeId]) => {
 

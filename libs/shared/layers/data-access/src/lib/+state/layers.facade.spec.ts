@@ -41,7 +41,10 @@ describe('LayersFacade', () => {
       }
     ],
     treeLoaded: true,
-    nodesLoaded: true
+    nodesLoaded: true,
+    createLayerPopupVisible: false,
+    isLayerSaveInProgress: false,
+    manageLayersVisible: false
   };
   let store: MockStore<LayersPartialState>;
 
@@ -57,4 +60,41 @@ describe('LayersFacade', () => {
     const subject = TestBed.inject(LayersFacade);
     expect(subject).toBeTruthy();
   });
+
+  describe('createLayer', () => {
+    it('should dispatch a addLayerNode action with layer & style id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.createLayer('layer-name', 'style-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.addLayerNode({ layerName: 'layer-name', styleId: 'style-id' }));
+    });
+  });
+
+  describe('toggleCreateLayerDialog ', () => {
+    it('should dispatch a toggleCreateLayerDialog action with layer & style id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.toggleCreateLayerDialog(false);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.toggleCreateLayerDialog({ state: false }));
+    });
+  });
+
+  describe('toggleManageLayerSlider  ', () => {
+    it('should dispatch a toggleManageLayerSlider  action with layer & style id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.toggleManageLayerSlider(false);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.toggleManageLayerSlider({ state: false }));
+    });
+  });
+
 });

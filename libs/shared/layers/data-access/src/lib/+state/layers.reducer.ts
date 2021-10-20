@@ -55,12 +55,17 @@ const layersReducer = createReducer(
   on(LayersActions.checkAndCreateLayersTree, (state, action) => ({
     ...state,
     treeLoaded: false,
-    currentTree: null
+    currentTree: null,
+    layers: [],
+    isLayerSaveInProgress: false,
+    createLayerPopupVisible: false,
+    manageLayersVisible: false
   })),
   on(LayersActions.checkAndCreateLayersTreeSuccess, (state, action) => ({
     ...state,
     treeLoaded: true,
-    currentTree: action.treeDetail
+    currentTree: action.treeDetail,
+    createLayerPopupVisible: false
   })),
   on(LayersActions.createLayerTreeSuccess, (state, action) => ({
     ...state,
@@ -70,7 +75,6 @@ const layersReducer = createReducer(
   })),
   on(LayersActions.loadLayerNodes, (state, action) => ({
     ...state,
-    layers: [],
     nodesLoaded: false
   })),
   on(LayersActions.loadLayerNodesSuccess, (state, action) => ({
