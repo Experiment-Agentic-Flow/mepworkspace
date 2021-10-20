@@ -95,11 +95,11 @@ const stylesReducer = createReducer(
   })),
 
   on(stylesActions.editStyleSuccess, (state, action) => {
-    const targetStyleIndex = state.styles.findIndex((x) => x.id === action.style['style'].id);
+    const targetStyleIndex = state.styles.findIndex((x) => x.id === action.style.id);
     const style = state.styles[targetStyleIndex];
     const updatedStyle = {
       ...style,
-      ...action.style['style']
+      ...action.style
     };
 
     const stylesList  = [...state.styles];
