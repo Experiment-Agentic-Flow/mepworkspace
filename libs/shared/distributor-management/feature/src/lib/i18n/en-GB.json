@@ -24,6 +24,21 @@
     "addConnection": "Add Connection",
     "addConnectionDisabledTooltip": "To add a connection, select a row first"
   },
+  "requestDistributorConnectionDialog": {
+    "title": "Request Distributor Connection",
+    "activeAccount": "Active Account",
+    "activeAccountOptions": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "accountNumber": "Account Number",
+    "distributorMessage": "Message To Distributors",
+    "distributorMessagePlaceholder": "Type to write message",
+    "generalMessage": "The distributor will review your request",
+    "noActiveAccountMessage": "If you do not have an account with the distributor there can be a delay in processing time.",
+    "cancel": "Cancel",
+    "send": "Send"
+  },
   "noDistributorConnections": {
     "title": "Let's get started!",
     "message": "Click \"Add Distributor\" to find & add distributors."

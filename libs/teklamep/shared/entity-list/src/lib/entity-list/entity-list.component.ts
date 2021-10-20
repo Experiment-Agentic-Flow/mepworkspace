@@ -165,7 +165,7 @@ export class EntityListComponent implements OnInit {
 
   async setInfiniteScrollDataSource() {
     if (this.dataGrid && this.dataGrid.instance) {
-      this.dataGrid.instance.getScrollable().scrollTo(0);
+      this.dataGrid.instance.getScrollable()?.scrollTo(0);
     }
     this.setCustomStore(
       this.loadEntitiesCallback,
@@ -203,7 +203,7 @@ export class EntityListComponent implements OnInit {
           let index = -1;
           while (index < 0 && validationLoadData.isNextPage) {
             const result = await scrollBarLoadFunction();
-            if (!result.entitiesResulted) {
+            if (!result || !result.entitiesResulted) {
               entities = [];
               shouldLoadPage = false;
               resetPage = false;
@@ -227,7 +227,7 @@ export class EntityListComponent implements OnInit {
         if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await scrollBarLoadFunction();
 
-          entities = !result.entitiesResulted ? [] : entities.concat(result.entitiesResulted);
+          entities = !result || !result.entitiesResulted ? [] : entities.concat(result.entitiesResulted);
           validationLoadData.isNextPage = result.isNextPage;
           resetPage = false;
         }

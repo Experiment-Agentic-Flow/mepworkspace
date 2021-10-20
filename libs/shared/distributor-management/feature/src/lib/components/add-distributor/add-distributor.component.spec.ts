@@ -104,7 +104,11 @@ describe('AddDistributorComponent', () => {
       const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
       component.gridOptions.toolbarOptions.items[0].itemClicked(null);
 
-      expect(dialogSpy).toHaveBeenCalledWith(RequestConnectionDialogComponent);
+      expect(dialogSpy).toHaveBeenCalledWith(RequestConnectionDialogComponent, {
+        width: 353,
+        closeButton: false,
+        enableClose: false,
+      });
     });
   });
 });

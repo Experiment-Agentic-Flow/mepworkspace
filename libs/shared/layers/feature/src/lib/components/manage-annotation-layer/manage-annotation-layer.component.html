@@ -1,0 +1,32 @@
+<mep-slider-panel
+  id="manageLayerSlider"
+  direction="right"
+  [canTrapFocus]="true"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [isOpen]="isSliderOpened"
+  [panelHeight]="'calc(100% - 85px)'"
+  [panelTopPosition]="'39px'"
+  [panelWidth]="'100%'"
+  [panelWidth]="382"
+  [showCloseBtn]="true"
+  (close)="onClose()"
+>
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'layersFeature.layerSection'">
+    <h2 class="title">
+      {{ t('manageLayer') }}
+    </h2>
+  </ng-template>
+
+  <ng-template #panelContent>
+    <div class="manage-layer-grid-container mep-grid mep-grid-compact">
+      <mep-grid id="manageLayerGrid" [gridOptions]="gridOptions"> </mep-grid>
+    </div>
+  </ng-template>
+
+  <ng-template #panelFooter *transloco="let t">
+    <button id="btnCloseManageLayer" type="button" class="btn btn-secondary --small" (click)="onClose()">
+      {{ t('close') }}
+    </button>
+  </ng-template>
+</mep-slider-panel>
