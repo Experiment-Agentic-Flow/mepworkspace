@@ -237,11 +237,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       ?.pipe(takeWhile(() => this.alive))
       .subscribe((scale) => (this.currentScale = scale));
 
-      this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
-        this.annotationGroups = annotationGroups;
-        this.updateAnnotationFilterCategories();
-        this.onAnnotationFilterChange({state: this.annotationFilterState});
-      });
+    this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
+      this.updateAnnotationFilterCategories();
+      if (this.drawingChanged) {
+        this.setDefaultAnnotationFilterState();
+      }
+      this.onAnnotationFilterChange({state: this.annotationFilterState});
+    });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
       .pipe(takeWhile(() => this.alive))
@@ -769,7 +772,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const foundUsers: AnnotationUser[] = [];
       const newStateUsers = {};
       this.annotationGroups.forEach(group => {
-        const tempUser = group.user ?? { id: UNKNOWN_USER, name: UNKNOWN_USER};
+        // if unknown user, i18n value for name will be set in filter panel component
+        const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
         const seen = foundUsers.some(user => user.id === tempUser.id);
         if (!seen) {
           foundUsers.push(tempUser);
@@ -805,17 +809,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
-    const groupClone:AnnotationGroup[] = _.cloneDeep(this.annotationGroups);
-
-    for (let i = groupClone.length - 1; i >= 0; i--) {
-      const group = groupClone[i];
+    const filteredGroups = this.annotationGroups.filter(group => {
+      let shouldInclude = true;
       // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
       const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
       const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
       if (!matchesSelectedUser && !matchesUnknownUser) {
-        groupClone.splice(i,1);
+        shouldInclude = false;
       }
-    }
-    return groupClone;
+      return shouldInclude;
+    });
+    return filteredGroups;
   }
 }
