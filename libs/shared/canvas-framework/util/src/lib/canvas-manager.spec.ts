@@ -44,6 +44,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
+import { PolarUtils } from './core/utilities.polar';
 import Decoration from './core/decoration';
 import DataSerializer from './core/data-serializer';
 import { TestBed } from '@angular/core/testing';
@@ -144,6 +145,7 @@ describe('CanvasManager', () => {
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -276,6 +278,19 @@ describe('CanvasManager', () => {
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
       ]);
+    });
+
+    it('should set PolarUtils.polarCountEnabled', () => {
+      [null, undefined, '', false, true].forEach((testCase) => {
+        canvasManager.init({
+          polarCountEnabled: testCase,
+          keybindings: Config.keybindings,
+          snapAngles: Config.snapAngles,
+          callback: CallbackHandler.invoke,
+        });
+
+        expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
+      });
     });
 
     it('should reset cursor', () => {
