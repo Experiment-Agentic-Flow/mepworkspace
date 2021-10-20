@@ -9,7 +9,7 @@ describe('AnnotationDetailsComponent', () => {
   let fixture: ComponentFixture<AnnotationDetailsComponent>;
 
   const stateServiceStub = {
-    featureStyles$: of(),
+    featureAnnotationProperties$: of(),
   };
 
   beforeEach(async () => {
