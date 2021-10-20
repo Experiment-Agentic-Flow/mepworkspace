@@ -7,7 +7,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand, Style, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
 
@@ -60,10 +60,6 @@ export class CanvasToolbarComponent implements OnInit {
       previousScale: this.activeDrawing.scale
     });
   }
-
-  // onStyleChanged(style: Style){
-  //   this.styleChanged.emit(style);
-  // }
 
   onCalibrateClicked($event) {
     this.scaleSelector.close();
