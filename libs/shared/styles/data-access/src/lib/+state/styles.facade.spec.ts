@@ -110,4 +110,28 @@ describe('StylesFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('setActiveStyle', () => {
+    it('should dispatch the action setActiveStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = StylesActions.setActiveStyle({ styleId: 'test' });
+      const subject = TestBed.inject(StylesFacade);
+      subject.setActiveStyle('test');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('resetActiveStyle', () => {
+    it('should dispatch the action resetActiveStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = StylesActions.resetActiveStyle();
+      const subject = TestBed.inject(StylesFacade);
+      subject.resetActiveStyle();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });

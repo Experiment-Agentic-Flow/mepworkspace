@@ -12,8 +12,8 @@ describe('StyleSelectorComponent', () => {
 
   beforeEach(async () => {
     const styleFacadeStub = {
-      selectedStyleId$: of(),
-      setSelectedStyle(styleId){}
+      activeStyleId$: of(),
+      setActiveStyle(styleId){}
     };
     await TestBed.configureTestingModule({
       imports: [NgSelectModule, FormsModule],
@@ -37,7 +37,7 @@ describe('StyleSelectorComponent', () => {
 
   it('should set the selected style when the selectedStyleId$ emits a value', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.selectedStyleId$ = of('style1');
+    stylesFacade.activeStyleId$ = of('style1');
     component._selectedStyleId = '';
     component.ngOnInit();
     fixture.detectChanges();
