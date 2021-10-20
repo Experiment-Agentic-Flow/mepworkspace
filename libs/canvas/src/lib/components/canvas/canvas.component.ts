@@ -1,23 +1,23 @@
 import {
-  AfterViewInit,
   Component,
-  EventEmitter,
-  Input,
-  OnChanges,
-  OnDestroy,
   OnInit,
-  Output,
+  OnChanges,
   SimpleChange,
+  Input,
+  Output,
+  EventEmitter,
+  AfterViewInit,
+  OnDestroy,
 } from '@angular/core';
 import {
-  CANVAS_CALLBACK,
-  CANVAS_CALLBACK_TYPE,
   CanvasCallback,
   CanvasCommand,
+  CANVAS_CALLBACK,
+  TOOL_TYPE,
   COMMAND,
+  CANVAS_CALLBACK_TYPE,
   linePatternMap,
   PolarSettings,
-  TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
@@ -101,6 +101,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       keybindings: this.userSettings ? this.userSettings.keybindings : '',
+      polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
       adderValue: 0,
       showAdderAndElevation: true,
@@ -264,22 +265,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  toggleTool(tool) {
-    switch (tool.command) {
+  toggleTool(canvasCommand: CanvasCommand) {
+    switch (canvasCommand.command) {
       case COMMAND.toggleAnnotations:
-        this.toggleAnnotations(tool.state);
+        this.toggleAnnotations(canvasCommand.state);
         break;
       case COMMAND.toggleShadows:
-        this.canvasManager.toggleShadows(tool.state);
+        this.canvasManager.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.canvasManager.changeMode(tool.tool);
+        this.canvasManager.changeMode(canvasCommand.tool);
         break;
       case COMMAND.togglePolar:
-        this.canvasManager.setPolarMode(tool.state);
+        this.canvasManager.setPolarMode(canvasCommand.state);
         break;
       default:
-        console.log('No handler for toggle tool.command: ' + tool.command);
+        console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;
     }
   }

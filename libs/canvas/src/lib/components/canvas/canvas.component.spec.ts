@@ -23,7 +23,8 @@ describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let canvasManagerStub: CanvasManager;
+  let annotationClipboard: AnnotationClipboard;
+  let canvasManager: CanvasManager;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
@@ -42,8 +43,6 @@ describe('CanvasComponent', () => {
     getActiveLang() {},
     langChanges$: of(),
   };
-
-  let annotationClipboardStub: AnnotationClipboard;
 
   let annotationReverter: AnnotationReverter;
 
@@ -72,15 +71,15 @@ describe('CanvasComponent', () => {
       },
     };
 
-    annotationClipboardStub = MockService(AnnotationClipboard);
-    spyOnAllFunctions(annotationClipboardStub);
+    annotationClipboard = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboard);
 
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
     annotationReverter.annotationsReverted$ = NEVER;
 
-    canvasManagerStub = MockService(CanvasManager);
-    spyOnAllFunctions(canvasManagerStub);
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
 
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
@@ -89,15 +88,12 @@ describe('CanvasComponent', () => {
     spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
 
     TestBed.configureTestingModule({
-      declarations: [
-        CanvasComponent,
-        ContextMenuComponentStubComponent,
-      ],
+      declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
       providers: [
-        { provide: CanvasManager, useValue: canvasManagerStub },
+        { provide: CanvasManager, useValue: canvasManager },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AnnotationClipboard, useFactory: () => annotationClipboardStub },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -180,7 +176,11 @@ describe('CanvasComponent', () => {
   });
 
   it('should initialize the canvas with some default values', () => {
-    expect(canvasManagerStub.init).toHaveBeenCalled();
+    expect(canvasManager.init).toHaveBeenCalled();
+
+    const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
+
+    expect(options.polarCountEnabled).toEqual(false);
   });
 
   it('should handle canvas command changes', () => {
@@ -387,15 +387,15 @@ describe('CanvasComponent', () => {
 
       component1.ngOnInit();
 
-      expect(canvasManagerStub.clearSelection).not.toHaveBeenCalled();
-      expect(canvasManagerStub.bindConnectedObjects).not.toHaveBeenCalled();
-      expect(canvasManagerStub.bindObjectDecorations).not.toHaveBeenCalled();
+      expect(canvasManager.clearSelection).not.toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
 
       annotationsRevertedSubject.next();
 
-      expect(canvasManagerStub.clearSelection).toHaveBeenCalled();
-      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalled();
-      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(canvasManager.clearSelection).toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 
@@ -613,21 +613,23 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.changeMode).toHaveBeenCalled();
   });
 
-  it('should process a toggle polar command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.togglePolar,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      cssIcon: 'far fa-meh',
-      tool: null,
-    };
+  [true, false].forEach((value) => {
+    it('should process a toggle polar command', () => {
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.commands,
+        state: value,
+        name: 'mockymock',
+        cssIcon: 'far fa-meh',
+        tool: null,
+      };
 
-    component.processCommand(mockModeCommand);
+      component.processCommand(mockModeCommand);
 
-    expect(component.canvasManager.setPolarMode).toHaveBeenCalled();
+      expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
+    });
   });
 
   it('should log to console if command type is not handled', () => {
@@ -731,8 +733,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
@@ -749,8 +751,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
@@ -762,8 +764,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).toHaveBeenCalledWith();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).toHaveBeenCalledWith();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
@@ -775,8 +777,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.paste).toHaveBeenCalledWith();
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).toHaveBeenCalledWith();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
   });
 
   it('should enable the foreground canvas', () => {
@@ -808,7 +810,7 @@ describe('CanvasComponent', () => {
   });
 
   it('should generate snap angles', () => {
-    component.polarSettings.angleInterval = 45 ;
+    component.polarSettings.angleInterval = 45;
     component.ngOnInit();
 
     expect(component.options.snapAngles.length).toBe(9);

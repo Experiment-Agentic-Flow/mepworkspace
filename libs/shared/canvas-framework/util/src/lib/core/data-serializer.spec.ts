@@ -13,6 +13,7 @@ describe('DataSerializer', () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(ObjectUtils, 'generateGuid');
