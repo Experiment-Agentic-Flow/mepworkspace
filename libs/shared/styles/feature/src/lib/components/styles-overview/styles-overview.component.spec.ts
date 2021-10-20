@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { StylesOverviewComponent } from './styles-overview.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';

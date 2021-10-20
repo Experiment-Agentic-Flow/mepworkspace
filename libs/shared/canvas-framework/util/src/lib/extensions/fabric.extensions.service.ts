@@ -1,3 +1,5 @@
+import { Injectable } from '@angular/core';
+import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
 import { FabricExtensionsObject } from './fabric.extensions.object';
@@ -6,8 +8,14 @@ import { FabricExtensionsPolygonWorkspace } from './fabric.extensions.polygon-wo
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
 import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
+@Injectable({
+  providedIn: 'root',
+})
 export class FabricExtensionsService {
-  static initialize() {
+  constructor(private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection) {}
+
+  initialize() {
+    this.fabricExtensionsActiveSelection.initializeExtension();
     FabricExtensionsAmorphousVertex.initialize();
     FabricExtensionsAnnotationCanvas.initialize();
     FabricExtensionsObject.initialize();
@@ -24,7 +32,7 @@ declare global {
       callSuper<T extends keyof this>(methodName: T, ...params: any[]);
     }
     interface IUtilAnimation {
-      cancelAnimFrame(animFrameId),
+      cancelAnimFrame(animFrameId);
       requestAnimFrame(callback: FrameRequestCallback): number;
     }
   }

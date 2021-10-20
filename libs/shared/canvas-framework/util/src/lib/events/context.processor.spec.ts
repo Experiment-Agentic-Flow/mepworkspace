@@ -6,7 +6,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
 describe('ContextProcessor', () => {
@@ -24,19 +24,19 @@ describe('ContextProcessor', () => {
 
   describe('buildContextInfo', () => {
     it('should return nothing if active mode is pan', () => {
-      ActiveMode.mode.name = Constants.MODES.pan;
+      ActiveMode.mode.name = MODES.pan;
       const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
     it('should return nothing if active mode is auto count', () => {
-      ActiveMode.mode.name = 'Auto Count';
+      ActiveMode.mode.name = MODES.autoCount;
       const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
     it('should return nothing if active mode is review on drawing', () => {
-      ActiveMode.mode.name = 'reviewOnDrawing';
+      ActiveMode.mode.name = MODES.reviewOnDrawing;
       const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
@@ -44,7 +44,7 @@ describe('ContextProcessor', () => {
     describe('context info', () => {
       beforeEach(() => {
         // ensure context info is populated
-        ActiveMode.mode.name = '';
+        ActiveMode.mode.name = MODES.select;
         ActiveRun.inProgress = false;
         ActiveRun.run.length = 0;
       });

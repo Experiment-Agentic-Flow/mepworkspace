@@ -1,12 +1,12 @@
 import _ from 'lodash';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
-import ActiveMode from './+state/active-mode';
+import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool, { CanvasTool } from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
-import Constants from './config/constants';
+import Constants, { CURSORS, MODES } from './config/constants';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
@@ -59,23 +59,30 @@ export class CanvasManager {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private dataSerializer: DataSerializer,
+    private decoration: Decoration,
+    fabricExtensionsService: FabricExtensionsService,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {
-    // TODO: extensions only need to be initialized once; investigate if we can leverage angular di and use FabricExtensionsService as a singleton
-    FabricExtensionsService.initialize();
+    fabricExtensionsService.initialize();
+
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
 
   bindConnectedObjects() {
     const objects = ActiveCanvas.canvas.getObjects();
-    Connection.bindConnectedObjects(objects);
+    this.connection.bindConnectedObjects(objects);
   }
 
   bindObjectDecorations(objectsToBind: Array<any> = null) {
+    const _this = this;
+
     var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
     objects = _.sortBy(objects, ['groupId', 'ordinal']);
     for (var obj in objects) {
@@ -142,14 +149,14 @@ export class CanvasManager {
           var indicatorStyle =
             objects[obj].elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
           crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-          Decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
-          Decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
+          _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
+          _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
           var elevationText = Decoration.drawElevationText(
             objects[obj].elevation,
             Config.DRAWINGSCALE.drawingUoM.abbreviation,
             null
           );
-          Decoration.attach(bindInfo.bindObj, elevationText, true);
+          _this.decoration.attach(bindInfo.bindObj, elevationText, true);
         }
 
         if (bindInfo.bindObj.decorations) {
@@ -162,14 +169,14 @@ export class CanvasManager {
     function bindDecoration(object: any) {
       if (object.type === 'circle' && object.adder && object.adder > 0) {
         var adderText = Decoration.drawAdderText(object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
-        Decoration.attach(object, adderText, true);
+        _this.decoration.attach(object, adderText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
 
       if (object.type === 'line' && object.groupType === 'dimensionLine') {
         var lengthText = Decoration.drawLengthText(object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
-        Decoration.attach(object, lengthText, true);
+        _this.decoration.attach(object, lengthText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
@@ -180,7 +187,7 @@ export class CanvasManager {
         var linkText = Decoration.drawLink(character, {
           position: position,
         });
-        Decoration.attach(object, linkText, true);
+        _this.decoration.attach(object, linkText, true);
         object.updateDecorations(false);
         object.showDecorations(false);
       }
@@ -203,7 +210,7 @@ export class CanvasManager {
     }
 
     if (objectsToUpdate.length > 0)
-      DataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
+      this.dataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
 
     function updateToCurrentVersion(object: any) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -227,15 +234,15 @@ export class CanvasManager {
       return;
     }
 
-    const canvasOptions = {
+    const canvasOptions: fabric.ICanvasOptions = {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
       skipOffscreen: true,
-      // objectCaching: true, moved to object level
-      defaultCursor: 'default',
       centeredRotation: true,
       fireRightClick: true,
       fireMiddleClick: true,
+      selection: true,
+      selectionKey: 'ctrlKey',
     };
 
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
@@ -291,7 +298,6 @@ export class CanvasManager {
     Config.showStaticContextMenu = options.showStaticContextMenu;
 
     ActiveCanvas.canvas.stateful = false;
-    ActiveCanvas.canvas.selection = false;
 
     //events
     this.objectEventsHandler.bindObjectEvents();
@@ -299,25 +305,31 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
-    PolygonTool.bindTool(this.workspaceUtil);
-    CalibrateScaleTool.bindToolCalibrateScale();
-    ArrowLineTool.bindToolArrowLine();
+    PolygonTool.bindTool(this.dataSerializer, this.workspaceUtil);
+    CalibrateScaleTool.bindToolCalibrateScale(this.connection);
+    ArrowLineTool.bindToolArrowLine(this.connection, this.dataSerializer);
     RectangleTool.bindToolRectangle(this.workspaceUtil);
     CircleTool.bindToolCircle(this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
-    SearchResultsTool.bindToolSearchResult();
-    LinkedViewTool.bindToolLinkedView();
-    PaintBrushTool.bindToolBrush();
+    SearchResultsTool.bindToolSearchResult(this.dataSerializer);
+    LinkedViewTool.bindToolLinkedView(this.dataSerializer);
+    PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     const toolsHandler = new AnnotationToolsHandler();
     toolsHandler.bindTools(ActiveCanvas.foregroundCanvas, [
-      new DimensionLineTool(this.workspaceUtil),
-      new HighlighterLineTool(),
+      new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
+      new HighlighterLineTool(this.connection, this.dataSerializer),
       new RectangleWorkspaceTool(),
-      new PointGroupTool(),
-      new ConnectedLineTool(this.cursorEventsProcessor, this.workspaceUtil),
+      new PointGroupTool(this.dataSerializer),
+      new ConnectedLineTool(
+        this.connection,
+        this.cursorEventsProcessor,
+        this.dataSerializer,
+        this.decoration,
+        this.workspaceUtil
+      ),
       new PolygonWorkspaceTool(this.workspaceUtil),
-      new HighlighterTool(),
+      new HighlighterTool(this.dataSerializer),
     ]);
 
     //modes
@@ -325,7 +337,7 @@ export class CanvasManager {
     PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 
-    Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
+    Utilities.resetCursorForActiveMode();
     this.endRun(false);
 
     return true;
@@ -667,7 +679,7 @@ export class CanvasManager {
 
   changeTool(command: CanvasCommand) {
     const tool = command.tool;
-    this.changeMode({ name: Constants.MODES.select });
+    this.changeMode({ name: MODES.select });
 
     if (tool.style) {
       this.changeToolProperties(tool.style);
@@ -699,14 +711,14 @@ export class CanvasManager {
     }
     if (ActiveTool.tool.name !== '') {
       ActiveCanvas.canvas.isDrawingMode = false;
-      Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
       ActiveRun.inProgress = true;
       this.disableAll();
     } else {
-      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
       ActiveRun.inProgress = false;
       this.enableAll();
     }
+
+    Utilities.resetCursorForActiveMode();
 
     if (ActiveRun.inProgress) {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
@@ -715,37 +727,34 @@ export class CanvasManager {
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
-  changeMode(mode: any) {
+  changeMode(mode: CanvasMode) {
     ActiveCanvas.canvas.fire(Constants.EVENTS.toggleCrosshair);
 
     ActiveCanvas.canvas.fire('pan:cancelled');
 
     if (ActiveMode.mode.name === mode.name) {
-      ActiveMode.mode.name = Constants.MODES.select;
+      ActiveMode.mode.name = MODES.select;
     } else {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === 'Auto Count' || ActiveMode.mode.name.toLowerCase() === 'reviewondrawing') {
+    if (ActiveMode.mode.name === MODES.autoCount || ActiveMode.mode.name === MODES.reviewOnDrawing) {
       this.filterSearchResults();
     } else {
       this.showAnnotations();
     }
 
-    if (
-      ActiveMode.mode.name === Constants.MODES.pan ||
-      ActiveMode.mode.name === 'Align' ||
-      ActiveMode.mode.name === 'Auto Count'
-    ) {
+    if (ActiveMode.mode.name === MODES.pan || ActiveMode.mode.name === MODES.autoCount) {
       this.disableAll();
-      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
-    } else if (ActiveMode.mode.name === Constants.MODES.select && ActiveRun.inProgress) {
-      Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
     } else {
       this.enableAll();
     }
 
+    Utilities.resetCursorForActiveMode();
+
     this.activeCanvasService.setAnnotationMode(ActiveMode.mode.name);
+
+    ActiveCanvas.canvas.selection = ActiveMode.mode.name === MODES.select;
   }
 
   changeToolProperties(properties: any) {
@@ -812,7 +821,7 @@ export class CanvasManager {
       objectsToSave.push(object);
     }
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -838,7 +847,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -863,7 +872,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -896,7 +905,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -924,7 +933,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -952,7 +961,7 @@ export class CanvasManager {
     }
 
     ActiveCanvas.canvas.requestRenderAll();
-    DataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -1058,7 +1067,7 @@ export class CanvasManager {
         }
       }
     }
-    DataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(resultsToSave, { isNew: false, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -1114,9 +1123,7 @@ export class CanvasManager {
   }
 
   disableAll() {
-    ActiveCanvas.canvas.selection = false;
     ActiveCanvas.readOnly = true;
-    ActiveCanvas.selection = false;
     var objects = ActiveCanvas.canvas.getObjects();
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1180,7 +1187,6 @@ export class CanvasManager {
   }
 
   disableAllExcept(groupId: string) {
-    ActiveCanvas.selection = false;
     var objects = ActiveCanvas.canvas.getObjects() as any;
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
@@ -1283,7 +1289,7 @@ export class CanvasManager {
   }
 
   endRun(continueRun: boolean) {
-    this.changeMode({ name: 'Select' });
+    this.changeMode({ name: MODES.select });
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun, runEndedFromCanvas: true });
   }
@@ -1362,7 +1368,7 @@ export class CanvasManager {
 
   selectObjectsByGroupId(groupId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
-    var group = Utilities.selectObjectsByGroup(groupId);
+    const group = this.utilities.selectObjectsByGroup(groupId);
 
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
@@ -1374,7 +1380,7 @@ export class CanvasManager {
 
   selectObjectsByTakeoffId(takeoffId: string, isExternal: boolean) {
     ActiveCanvas.canvas.discardActiveObject();
-    var group = Utilities.selectObjectsByTakeoff(takeoffId);
+    const group = this.utilities.selectObjectsByTakeoff(takeoffId);
 
     ActiveCanvas.canvas.requestRenderAll();
     CallbackHandler.invoke({
@@ -1388,7 +1394,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.discardActiveObject();
     var allTakeoff: any[] = [];
     for (var i = 0; i < takeoffIds.length; i++) {
-      var group = Utilities.selectObjectsByTakeoff(takeoffIds[i]);
+      const group = this.utilities.selectObjectsByTakeoff(takeoffIds[i]);
 
       allTakeoff = allTakeoff.concat(group);
     }
@@ -1496,7 +1502,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0)
-      DataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
+      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
 
     resultsToSave.length = 0;
 
@@ -1609,7 +1615,7 @@ export class CanvasManager {
   }
 
   saveObjects(objectsToSave: any[], options: any) {
-    DataSerializer.saveObjects(objectsToSave, options);
+    this.dataSerializer.saveObjects(objectsToSave, options);
   }
 
   toggleAnnotationLock(obj) {
@@ -1621,7 +1627,7 @@ export class CanvasManager {
   }
 
   connectObject(object: any, connections: ObjectConnection[]) {
-    Connection.connect(object, connections);
+    this.connection.connect(object, connections);
   }
 
   toggleAutoCountResults() {
