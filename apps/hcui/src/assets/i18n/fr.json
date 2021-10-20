@@ -434,12 +434,15 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation": "Gérer mon compte Trimble",
+    "manageMyTrimbleAccount": "Gérer mon compte Trimble",
+    "setMcaaToken": "Ajouter le token MCAA",
+    "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
-      "profile": "Profil"
+      "profile": "Profil",
+      "mcaaTokenExpired": "Le token MCAA est expiré"
     }
   },
   "systems": {
