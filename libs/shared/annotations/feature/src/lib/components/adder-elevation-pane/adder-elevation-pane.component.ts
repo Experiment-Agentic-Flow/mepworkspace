@@ -15,7 +15,6 @@ export class AdderElevationPaneComponent implements OnInit {
   @Output() valueSubmitted = new EventEmitter();
 
   adderElevationForm!: FormGroup;
-  adderElevationValue: number;    
   
   constructor() { }
 
@@ -31,7 +30,7 @@ export class AdderElevationPaneComponent implements OnInit {
 
   onSubmit(){
     this.paneOpen = false;
-    this.valueSubmitted.emit(this.adderElevationForm.get('adderElevationValue'));
+    this.valueSubmitted.emit(this.adderElevationForm.get('adderElevationValue').value);
   }
 
 }

@@ -1,6 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { using } from 'jasmine-test-cases';
+import { By } from '@angular/platform-browser';
+
 
 describe('AdderElevationPaneComponent', () => {
   let component: AdderElevationPaneComponent;
@@ -8,6 +13,13 @@ describe('AdderElevationPaneComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule, 
+        FormsModule, 
+        ReactiveFormsModule, 
+        DxTooltipModule,
+        DxTemplateModule
+      ],
       declarations: [ AdderElevationPaneComponent ]
     })
     .compileComponents();
@@ -22,4 +34,89 @@ describe('AdderElevationPaneComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  
+  describe('ngOnInit()', () => {
+    it('should initialise form value for adderElevation form group', () => {     
+      const adderElevationFormGroup = component.adderElevationForm;
+      
+      expect(adderElevationFormGroup.value).toEqual({ adderElevationValue: 0 });
+    });
+  });
+
+  describe('form validators', () => {
+    it('should error if no value entered', () => {      
+      const formElement: HTMLInputElement = fixture.debugElement.nativeElement.
+                                              querySelector('#adderInput');
+      formElement.value = "";
+      formElement.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+
+      fixture.whenStable().then(() => {
+        const adderElevationFormGroup = component.adderElevationForm.get('adderElevationValue');    
+
+        expect(adderElevationFormGroup.errors).not.toBeNull();
+        expect(adderElevationFormGroup.errors.required).toBeTruthy();         
+      });
+    });
+    
+
+
+    using
+    .cases([0.00], [-12.32])
+      .it('should cause validation errors if an invalid value is entered and disable the commit button', (inputValue) => {      
+        const formElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#adderInput');
+        const commitButton: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
+
+        formElement.value = inputValue;
+        formElement.dispatchEvent(new Event('input'));
+       
+        fixture.whenStable().then(() => {
+          expect(commitButton.disabled).toEqual(true);
+          expect(component.adderElevationForm.valid).toEqual(false);         
+        });
+      });
+
+      using
+      .cases([0.01], [15.45])
+        .it('should not cause validation errors if a valid value is entered and enable the commit button', (inputValue) => {      
+          const formElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#adderInput');
+          const commitButton: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
+
+          formElement.value = inputValue;
+          formElement.dispatchEvent(new Event('input'));
+        
+          fixture.whenStable().then(() => {
+            expect(commitButton.disabled).toEqual(true);
+            expect(component.adderElevationForm.valid).toEqual(true);         
+          });
+        });
+   });
+
+  describe('onSubmit()', () => {
+    it('should set the paneOpen to false and emit valueSubmitted with the value of the adder input control', () => {      
+      spyOn(component.valueSubmitted, 'emit');
+      component.paneOpen = true;
+      const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
+      adderValueFormControl.setValue(25.06);
+      component.onSubmit();
+
+      expect(component.paneOpen).toEqual(false);
+      expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);
+    });
+  });
+
+  describe('Commit Button', () => {
+    it('should call onSubmit() when clicked', waitForAsync(() => {
+      spyOn(component, 'onSubmit');
+      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
+  
+      buttonElement.triggerEventHandler('click', null);
+      fixture.detectChanges();
+  
+      fixture.whenStable().then(() => {
+        expect(component.onSubmit).toHaveBeenCalled();
+      });
+    }));
+  });
+
 });
