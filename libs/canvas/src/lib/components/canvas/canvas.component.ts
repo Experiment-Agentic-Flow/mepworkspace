@@ -100,6 +100,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       keybindings: this.userSettings ? this.userSettings.keybindings : '',
+      polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
       adderValue: 0,
       showAdderAndElevation: true,
@@ -257,22 +258,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  toggleTool(tool) {
-    switch (tool.command) {
+  toggleTool(canvasCommand: CanvasCommand) {
+    switch (canvasCommand.command) {
       case COMMAND.toggleAnnotations:
-        this.toggleAnnotations(tool.state);
+        this.toggleAnnotations(canvasCommand.state);
         break;
       case COMMAND.toggleShadows:
-        this.MEPCanvas.toggleShadows(tool.state);
+        this.MEPCanvas.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.MEPCanvas.changeMode(tool.tool);
+        this.MEPCanvas.changeMode(canvasCommand.tool);
         break;
       case COMMAND.togglePolar:
-        this.MEPCanvas.setPolarMode(tool.state);
+        this.MEPCanvas.setPolarMode(!canvasCommand.state);
         break;
       default:
-        console.log('No handler for toggle tool.command: ' + tool.command);
+        console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;
     }
   }
