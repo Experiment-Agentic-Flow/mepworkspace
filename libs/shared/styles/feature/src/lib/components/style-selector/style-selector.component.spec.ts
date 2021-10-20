@@ -43,10 +43,10 @@ describe('StyleSelectorComponent', () => {
     fixture.detectChanges();
     expect(component._selectedStyleId).toEqual('style1');
   })
-  it('onStyleSelectionChanged should call stylesFacade setSelectedStyle method', () => {
+  it('onStyleSelectionChanged should call stylesFacade setActiveStyle method', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    spyOn(stylesFacade, 'setSelectedStyle');
+    spyOn(stylesFacade, 'setActiveStyle');
     component.onStyleSelectionChanged(<any>{id: 'style1'});
-    expect(stylesFacade.setSelectedStyle).toHaveBeenCalledWith('style1');
+    expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('style1');
   });
 });

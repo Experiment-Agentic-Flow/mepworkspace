@@ -25,7 +25,7 @@ describe('Estimates Resolver Service', () => {
     };
 
     const stylesFacadeStub = {
-      setSelectedStyle() {}
+      resetActiveStyle() {}
     };
 
     TestBed.configureTestingModule({
@@ -62,9 +62,9 @@ describe('Estimates Resolver Service', () => {
 
   it('should reset the selected style to default', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    const stylesFacadeSpy = spyOn(stylesFacade, 'setSelectedStyle');
+    const stylesFacadeSpy = spyOn(stylesFacade, 'resetActiveStyle');
     subject.resolve(<any>{}, <any>{});
-    expect(stylesFacadeSpy).toHaveBeenCalledWith('default');
+    expect(stylesFacadeSpy).toHaveBeenCalled();
   });
 
   it('should emit an error if there is an error loading estimates', () => {
