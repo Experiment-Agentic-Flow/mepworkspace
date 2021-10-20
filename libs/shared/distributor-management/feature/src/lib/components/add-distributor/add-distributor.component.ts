@@ -72,6 +72,14 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
           );
         }
       });
+
+    this.distributorManagementFacade.isSubmitConnectionRequestSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((flag) => {
+        if (flag) {
+          this.searchPerformed = true;
+        }
+      });
   }
 
   onFormSubmit() {

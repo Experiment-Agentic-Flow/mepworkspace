@@ -1,14 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subject } from 'rxjs';
+import { filter, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { ToastService } from '@hcworkspace/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
+import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
 
 @Component({
   selector: 'mep-request-connection-dialog',
   templateUrl: './request-connection-dialog.component.html',
   styleUrls: ['./request-connection-dialog.component.scss'],
 })
-export class RequestConnectionDialogComponent implements OnInit {
+export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
+  private unsubscribe = new Subject();
   requestDistributorConnectionForm: FormGroup;
   activeAccountOptions: { key: string; value: any }[];
   currentActiveAccountOption: string;
@@ -33,7 +38,9 @@ export class RequestConnectionDialogComponent implements OnInit {
   constructor(
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
-    private dialogRef: DialogRef
+    private toastService: ToastService,
+    private dialogRef: DialogRef,
+    private distributorManagementFacade: DistributorManagementFacade
   ) {}
 
   ngOnInit(): void {
@@ -48,6 +55,7 @@ export class RequestConnectionDialogComponent implements OnInit {
       }))
       .reverse();
     this.setupRequestDistributorConnectionForm();
+    this.setupSubmitRequestStream();
   }
 
   setupRequestDistributorConnectionForm() {
@@ -63,10 +71,44 @@ export class RequestConnectionDialogComponent implements OnInit {
   }
 
   onSubmitForm() {
-    // submit logic here
+    this.distributorManagementFacade.submitConnectionRequest(
+      this.accountNumberControl.value,
+      this.distributorMessageControl.value
+    );
   }
 
   onCancelForm() {
     this.dialogRef.close();
+  }
+
+  private setupSubmitRequestStream() {
+    this.distributorManagementFacade.isSubmitConnectionRequestSuccess$
+      .pipe(
+        filter((success) => success),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((_) => {
+        this.distributorManagementFacade.resetSubmitConnectionRequestFlags();
+        this.dialogRef.close();
+        this.toastService.success(
+          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestSuccess')
+        );
+      });
+
+    this.distributorManagementFacade.isSubmitConnectionRequestFailed$
+      .pipe(
+        filter((failed) => failed),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe((_) => {
+        this.distributorManagementFacade.resetSubmitConnectionRequestFlags();
+        this.toastService.error(
+          this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
+        );
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }
