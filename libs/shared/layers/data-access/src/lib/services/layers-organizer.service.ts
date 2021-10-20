@@ -15,7 +15,6 @@ import {
   UpdateNodeRequest,
 } from 'trimble-connect-sdk';
 import * as TC from 'trimble-connect-sdk';
-import { TranslocoService } from '@ngneat/transloco';
 import { switchMap, catchError, concatMap } from 'rxjs/operators';
 import { OrganizerClient } from './organizer.client';
 import { LayersConfig } from '../config/layersConfig';
@@ -33,14 +32,12 @@ export class LayersOrganizerService {
     @Inject(LayersConfig) private layersConfig: LayersConfig,
     private organizerClient: OrganizerClient,
     private logsFacade: LogsFacade,
-    private translocoService: TranslocoService,
     private httpClient: HttpClient
   ) { }
 
   //creates a tree using the account claim policy set with customer id in order to allow read/write operations only for users who are part of that customer
   createTree(treeToCreate: LayerTreeToCreate): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     this.validateConfiguration();
-    this.validateWbsReferenceTreeId(treeToCreate.id);
 
     const treeRequest: TC.CreateTreeRequest = {
       id: treeToCreate.id,
@@ -118,19 +115,9 @@ export class LayersOrganizerService {
 
   private validateConfiguration() {
     if (this.organizerClient.config.credentials?.token == null) {
-      const errorMessage = this.translocoService.translate(
-        'TODO:workBreakdownStructure.workBreakdownData.requestAuthenticateWithWorkBreakdownFailed'
-      );
+      const errorMessage = 'requestAuthenticateWithLayersFailed'
       this.logsFacade.saveLog(errorMessage, 'error');
       throw new Error(errorMessage);
-    }
-  }
-
-  private validateWbsReferenceTreeId(treeId) {
-    if (!treeId) {
-      throw new Error(
-        this.translocoService.translate('TODO:workBreakdownStructure.workBreakdownData.referenceDataCategory')
-      );
     }
   }
 }

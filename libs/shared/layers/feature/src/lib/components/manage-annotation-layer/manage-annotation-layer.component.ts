@@ -3,7 +3,7 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { createColumnOptions, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -58,7 +58,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
         template: 'addAction',
         tooltipText: this.translocoService.translate('layersFeature.manageLayer.createLayer'),
       }
-    ] as MEPToolbarItem[];
+    ] as MEPToolbarItem[];       
   }
 
   onActionItemClicked(action: string) {
@@ -82,6 +82,13 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   onCancel() {
     this.sliderCancelled.emit();
   }
+
+  onShowing(e){
+    //different approach to handle overlay styles
+    //https://supportcenter.devexpress.com/ticket/details/t684542/customize-dx-overlay-content-css/
+    e.component._$content[0].style.overflow = 'visible';  
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }

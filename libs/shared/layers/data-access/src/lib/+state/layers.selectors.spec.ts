@@ -28,7 +28,10 @@ describe('Layers Selectors', () => {
           }
         ],
         treeLoaded: true,
-        nodesLoaded: true
+        nodesLoaded: true,
+        createLayerPopupVisible: false,
+        manageLayersVisible: false,
+        isLayerSaveInProgress: false
       }
     };
   });
@@ -52,6 +55,36 @@ describe('Layers Selectors', () => {
         name: "tree-name"
       };
       expect(result).toEqual(expected);
+    });
+
+    it('getLayers() should return list of layers available in state', () => {
+      const result = layersQuery.getLayers(storeState);
+      const expected = <LayerNode[]>[
+        <LayerNode>{
+          forestId: "f-id",
+          treeId: "t-id",
+          nodeName: "node-1",
+          metadata: <LayerMetadata>{
+            styleReferenceId: "style-ref-id"
+          }
+        }
+      ];
+      expect(result).toEqual(expected);
+    });
+
+    it('isPopupVisible() should return current state of create layer popup dialog', () => {
+      const result = layersQuery.isPopupVisible(storeState);
+      expect(result).toEqual(false);
+    });
+
+    it('isManageLayersVisible() should return current state of manage layers slider', () => {
+      const result = layersQuery.isManageLayersVisible(storeState);
+      expect(result).toEqual(false);
+    });
+
+    it('isLayerSaveInProgress() should return current state layer save', () => {
+      const result = layersQuery.isLayerSaveInProgress(storeState);
+      expect(result).toEqual(false);
     });
   });
 });
