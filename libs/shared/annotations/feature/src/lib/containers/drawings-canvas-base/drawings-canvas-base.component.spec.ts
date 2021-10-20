@@ -1897,13 +1897,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.annotationFilterState = new AnnotationFilterState();
         component.annotationFilterState.users = {
-          'a1': true, // users' annotation groups were deleted, should be removed
-          'b2': false,
+          'b2': true,
           'Unknown': false
         }
 
         const expected = {
-          'b2': false,
+          'b2': true,
           'Unknown': false,
           'c3': true,
           'd4': true
