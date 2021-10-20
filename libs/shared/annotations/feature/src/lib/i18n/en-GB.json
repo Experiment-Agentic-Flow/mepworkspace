@@ -6,5 +6,8 @@
     "nonTakeoff": "Non Takeoff",
     "linked": "Linked",
     "unlinked": "Unlinked"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Annotation Properties"
   }
 }

@@ -6,5 +6,8 @@
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Eigenschaften von Anmerkungen"
   }
 }
