@@ -26,7 +26,7 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
 
   beforeAll(async () => {
     await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, 'endRun');
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
     await browser.sleep(500);
   });
 
