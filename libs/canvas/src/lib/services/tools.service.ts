@@ -26,6 +26,7 @@ export class ToolsService implements OnDestroy {
   private enableManualCountTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
+  private enablePolarMode = false;
   alive = true;
 
   constructor(
@@ -57,6 +58,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
+    });
+    stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
+      this.enablePolarMode = enablePolarMode;
     });
   }
 
@@ -617,4 +621,13 @@ export class ToolsService implements OnDestroy {
 
     return tool;
   }
+
+  getModeTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+    if (this.enablePolarMode) {
+      tools.push(this.toolsProvider.polar);
+    }    
+    return tools;
+  }
+
 }

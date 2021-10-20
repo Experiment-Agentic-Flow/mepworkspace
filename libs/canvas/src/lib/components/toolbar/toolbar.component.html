@@ -9,7 +9,7 @@
         active: tool.state && tool.type == 'toggle'
       }"
       class="btn btn-light"
-      title="{{ tool.name }}"
+      title="{{tool.state && tool.onName ? tool.onName : tool.name }}"
       [disabled]="!tool.enabled || readOnly"
       (keyup)="$event.preventDefault(); $event.stopPropagation()"
       (click)="activateTool(tool, $event)"
