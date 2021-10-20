@@ -48,8 +48,8 @@ describe('AnnotationLayerComponent', () => {
     expect(results[0]).toEqual(true);
   });
 
-  it('should set isManageLayerVisible false value on onManageLayerCancelled()', () => {
-    component.onManageLayerCancelled();
+  it('should set isManageLayerVisible false value on onManageLayerClosed()', () => {
+    component.onManageLayerClosed();
     fixture.detectChanges();
 
     const results = [];

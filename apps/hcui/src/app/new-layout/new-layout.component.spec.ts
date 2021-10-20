@@ -27,9 +27,8 @@ import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
-import { addFavoriteListSuccess } from '@hcworkspace/hcui/item-manager/data-access';
 
-@Component({ selector: 'mep-settings-menu', template: '' })
+@Component({ selector: 'mep-user-settings-menu', template: '' })
 class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;
@@ -165,7 +164,7 @@ describe('NewLayoutComponent', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     }).compileComponents();
   });
