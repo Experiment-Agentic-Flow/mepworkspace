@@ -1,7 +1,7 @@
 <div class="drawing-tab" *transloco="let t; read:'graphicalTakeoff'">
     <ng-select
       #drawingsDropDown
-      [items]="drawings"
+      [items]="drawingsAndScales"
       bindLabel="name"
       [multiple]="false"
       [clearable]="false"
@@ -40,22 +40,11 @@
                       {{item.name}}
                   </div>
                   <div class="drawing-option-scale">
-                      {{t('footer.scale')}}:
-                    <ng-container *ngIf="(enableNewScales$ | async); then newScale; else oldScale">
-                    </ng-container>
-                    <ng-template #newScale >
-                      <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
-                        {{ item?.scale?.name ||  t('drawingScale.noScale') }}
-                      </span>
-                    </ng-template>
-                    <ng-template #oldScale>
-                      <span *ngIf="item.scaleId && item.scaleId != 'Not Set'" class="drawing-option-scale-value">
-                        {{ getScaleStringById(item.scaleId) }}
-                      </span>
-                      <span *ngIf="!item.scaleId || item.scaleId == 'Not Set'" class="drawing-option-scale-value no-scale">
-                        {{t('drawingScale.noScaleSet')}}
-                      </span>
-                    </ng-template>
+                    {{t('footer.scale')}}:
+                    <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
+                  
+                      {{ item?.scale?.name || t('drawingScale.noScale') }}
+                    </span>
                   </div>
               </div>
               <div class="drawing-option-selected">
