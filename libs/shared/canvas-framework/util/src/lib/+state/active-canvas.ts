@@ -17,7 +17,6 @@ export default class ActiveCanvas {
   };
 
   static readOnly = false;
-  static selection = true;
   static isIsoMode = false;
   static polarMode = false;
   static detached = false;

@@ -4,13 +4,7 @@ import { Component, Renderer2, OnInit, OnDestroy, Inject, Input, ChangeDetectorR
 import { Store } from '@ngrx/store';
 
 import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
-import {
-  NavigationEnd,
-  Router,
-  NavigationCancel,
-  NavigationError,
-  ActivationStart,
-} from '@angular/router';
+import { NavigationEnd, Router, NavigationCancel, NavigationError, ActivationStart } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 
 import * as LogRocket from 'logrocket';
@@ -35,11 +29,11 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 @Component({
-  selector: 'mep-new-layout',
-  templateUrl: './new-layout.component.html',
-  styleUrls: ['./new-layout.component.scss'],
+  selector: 'mep-layout',
+  templateUrl: './layout.component.html',
+  styleUrls: ['./layout.component.scss'],
 })
-export class NewLayoutComponent implements OnInit, OnDestroy {
+export class LayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = '229px';
   isSidebarExpanded = true;
   title = '';
@@ -106,7 +100,7 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.licenseFacade.featureProjects$.pipe(take(1)).subscribe(featureProjects => {
+    this.licenseFacade.featureProjects$.pipe(take(1)).subscribe((featureProjects) => {
       this.userHome = featureProjects ? 'projects' : 'estimates';
     });
 
@@ -160,13 +154,11 @@ export class NewLayoutComponent implements OnInit, OnDestroy {
     });
 
     combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$, this.projectsFacade.selectedProject$])
-      .pipe(
-        takeWhile(() => this.alive)
-    ).subscribe(([selectedEstimate, menuType, selectedProject]) => {
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([selectedEstimate, menuType, selectedProject]) => {
         if (menuType === MenuType.Projects && selectedProject) {
           this.title = selectedProject.name;
-        }
-        else if (selectedEstimate && menuType === MenuType.Estimates) {
+        } else if (selectedEstimate && menuType === MenuType.Estimates) {
           this.title = selectedEstimate.name;
         } else {
           this.title = '';

@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { switchMap, map, withLatestFrom, catchError, flatMap } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 
 import { DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
