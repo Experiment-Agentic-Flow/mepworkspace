@@ -15,7 +15,7 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {},
+      navigate() { },
     };
     const customerFacadeStub = <any>{
       get customer$() {
@@ -97,15 +97,15 @@ describe('LoginOrchestrationEffects', () => {
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
 
-  it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: new SessionAcquired() });
-    expect(subject.fetchFlags$).toBeObservable(
-      hot('(a)', {
-        a: LicenseActionTypes.RequestInitialFeatureFlags(),
-      })
-    );
-  });
+  // it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
+  //   const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+  //   actions$ = hot('a', { a: new SessionAcquired() });
+  //   expect(subject.fetchFlags$).toBeObservable(
+  //     hot('(a)', {
+  //       a: LicenseActionTypes.RequestInitialFeatureFlags(),
+  //     })
+  //   );
+  // });
 
   it('should dispatch loadApplicationSettings on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
