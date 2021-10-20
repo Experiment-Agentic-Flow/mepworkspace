@@ -340,6 +340,7 @@ export class CanvasManager {
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
+    this.setPolarMode(false);
 
     return true;
   }
@@ -1281,10 +1282,11 @@ export class CanvasManager {
     ActiveCanvas.isIsoMode = isIsoMode;
   }
 
-  setPolarMode(active: boolean) {
+  setPolarMode(active: boolean) {        
+    this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
   getCurrentRun() {
     return ActiveRun.run;
   }

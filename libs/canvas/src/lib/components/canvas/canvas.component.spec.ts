@@ -612,21 +612,23 @@ describe('CanvasComponent', () => {
     expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
   });
 
-  it('should process a toggle polar command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.togglePolar,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      cssIcon: 'far fa-meh',
-      tool: null,
-    };
+  [true, false].forEach((value) => {
+    it('should process a toggle polar command', () => {
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.commands,
+        state: value,
+        name: 'mockymock',
+        cssIcon: 'far fa-meh',
+        tool: null,
+      };
 
-    component.processCommand(mockModeCommand);
+      component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.setPolarMode).toHaveBeenCalled();
+      expect(component.MEPCanvas.setPolarMode).toHaveBeenCalledWith(!value);
+    });
   });
 
   it('should log to console if command type is not handled', () => {
