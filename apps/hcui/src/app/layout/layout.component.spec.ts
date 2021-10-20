@@ -1,5 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
-import { Component, Input, Directive } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -20,16 +20,15 @@ import { DataPersistence } from '@nrwl/angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY } from 'rxjs';
 import * as specLocalization from 'devextreme/localization';
-import { NewLayoutComponent } from './new-layout.component';
+import { LayoutComponent } from './layout.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
-import { addFavoriteListSuccess } from '@hcworkspace/hcui/item-manager/data-access';
 
-@Component({ selector: 'mep-settings-menu', template: '' })
+@Component({ selector: 'mep-user-settings-menu', template: '' })
 class SettingsMenuStubComponent {
   @Input() isGainsightIconHidden;
   @Input() isSettingsCogHidden;
@@ -50,9 +49,9 @@ class TopNavigationStubComponent {
 @Component({ selector: 'mep-left-navigation', template: '' })
 class LeftNavigationStubComponent {}
 
-describe('NewLayoutComponent', () => {
-  let subject: NewLayoutComponent;
-  let fixture: ComponentFixture<NewLayoutComponent>;
+describe('LayoutComponent', () => {
+  let subject: LayoutComponent;
+  let fixture: ComponentFixture<LayoutComponent>;
   let routes: Routes;
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
@@ -146,7 +145,7 @@ describe('NewLayoutComponent', () => {
         TranslocoLocaleModule.init(),
       ],
       declarations: [
-        NewLayoutComponent,
+        LayoutComponent,
         TopNavigationStubComponent,
         LeftNavigationStubComponent,
         MockComponent(SpinnerDirective),
@@ -165,13 +164,13 @@ describe('NewLayoutComponent', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, 
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -180,7 +179,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should create the app', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     expect(subject).toBeTruthy();
   });
@@ -193,7 +192,7 @@ describe('NewLayoutComponent', () => {
       const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
 
-      fixture = TestBed.createComponent(NewLayoutComponent);
+      fixture = TestBed.createComponent(LayoutComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -209,7 +208,7 @@ describe('NewLayoutComponent', () => {
       const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
 
-      fixture = TestBed.createComponent(NewLayoutComponent);
+      fixture = TestBed.createComponent(LayoutComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -218,7 +217,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should check loadDxMessage', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -249,7 +248,7 @@ describe('NewLayoutComponent', () => {
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -263,7 +262,7 @@ describe('NewLayoutComponent', () => {
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -271,7 +270,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should toggle the isSidebarExpanded values and the sidebarWidth when hamburgerClickEventHandler occurs', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -291,7 +290,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should set the title to estimate name when menuType is Estimates', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -300,7 +299,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should set the title to empty when menuType is not Estimates', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -309,7 +308,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should set the title to project name when menuType is Projects and there is a selected project', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -318,7 +317,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should set the title to empty when menuType is Home and there is a selected project', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -327,7 +326,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should call store.dispatch() from renderer.listen()', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent)
+    fixture = TestBed.createComponent(LayoutComponent)
     subject = fixture.componentInstance;
     fixture.detectChanges();
     const storeStub = TestBed.inject(Store);
@@ -342,7 +341,7 @@ describe('NewLayoutComponent', () => {
     const licenseFacadeStub = TestBed.inject(LicenseFacade);
     licenseFacadeStub.featureProjects$ = of(true);
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -358,7 +357,7 @@ describe('NewLayoutComponent', () => {
     const licenseFacadeStub = TestBed.inject(LicenseFacade);
     licenseFacadeStub.featureProjects$ = of(false);
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 

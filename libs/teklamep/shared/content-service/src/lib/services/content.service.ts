@@ -396,7 +396,7 @@ export class ContentService implements IContentService {
   private batchGet(params: any): Observable<any> {
     return this.getOnePage(params).pipe(
       concatMap((result: any) => {
-        if (!result.nextParams || !result.nextParams.pageToken) {
+        if (!result || !result.nextParams || !result.nextParams.pageToken) {
           return of(result);
         } else {
           return this.batchGet(result.nextParams).pipe(startWith(result));
@@ -428,6 +428,9 @@ export class ContentService implements IContentService {
 
     return this.httpGet(url, bodyParameters).pipe(
       map((data: any) => {
+        if (!data) {
+          data = { items: [], totalPages: pageNumber };
+        }
         ++pageNumber;
         return {
           data: data.items,
