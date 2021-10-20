@@ -747,13 +747,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           newStateUsers[tempUser.id] = true;
         }
       });
-      const existingStateUsers = this.annotationFilterState.users;
-      Object.keys(existingStateUsers).forEach(user => {
-        if (!newStateUsers[user]) {
-          delete existingStateUsers[user];
-        }
-      });
-      this.annotationFilterState.users = {...newStateUsers, ...existingStateUsers};
+      this.annotationFilterState.users = {...newStateUsers, ...this.annotationFilterState.users};
       this.annotationUsers = foundUsers;
     }
   }
