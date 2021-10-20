@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
-import {combineLatest, Observable, of} from 'rxjs';
+import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { combineLatest, Observable, of} from 'rxjs';
 import { StateService } from '@hcworkspace/canvas';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
@@ -24,6 +24,7 @@ export class CanvasStateService extends StateService {
   enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
+  enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade) {
@@ -56,9 +57,8 @@ export class CanvasStateService extends StateService {
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
     this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
-
-    this.enableStyles$ = featureFlagData$.pipe(
-        map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
+    this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
 

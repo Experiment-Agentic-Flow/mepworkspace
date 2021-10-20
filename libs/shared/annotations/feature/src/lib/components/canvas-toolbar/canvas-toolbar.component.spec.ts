@@ -1,10 +1,10 @@
 import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent, ToolsService } from '@hcworkspace/canvas';
-import {StateService} from '@hcworkspace/shared/annotations/feature';
+import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
-import { UiCommonModule } from "@hcworkspace/ui-common";
+import { UiCommonModule } from '@hcworkspace/ui-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
@@ -20,7 +20,7 @@ describe('CanvasToolbarComponent', () => {
   const stateServiceStub = {};
   const drawingFacadeStub = <any>{
     loaded$: of([]),
-    loadAll() { },
+    loadAll() {},
     allDrawingScales$: of([]),
     activeDrawingScale$: of({}),
     selectedDrawing$: of({
@@ -36,54 +36,62 @@ describe('CanvasToolbarComponent', () => {
           id: '5786b056abcf3357ba547080',
           name: 'Inches',
           abbreviation: 'In',
-          isMetric: false
+          isMetric: false,
         },
         drawingLength: 10.0,
         drawingUoM: {
           id: '57868145abcf3357ba547073',
           name: 'Feet',
           abbreviation: 'ft',
-          isMetric: false
+          isMetric: false,
         },
-        order: 200
-      }
+        order: 200,
+      },
     }),
     selectedScale$: of({}),
     suggestedScale$: of({}),
     allDrawings$: of(),
-    loadAllScales() { },
-    editDrawingScale() { }
+    loadAllScales() {},
+    editDrawingScale() {},
   };
   const translocoServceStub = {
-    translateObject() { },
+    translateObject() {},
     config: {
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
-  let toolsService:ToolsService;
+  let toolsService: ToolsService;
   beforeEach(waitForAsync(() => {
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-    toolsService.getNavigationTools = () => [];
-    toolsService.getWorkspaceTools = () => [];
-    toolsService.getTakeoffTools = () => [];
-    toolsService.getNonTakeoffTools = () => [];
+      toolsService = MockService(ToolsService);
+      spyOnAllFunctions(toolsService);
+      toolsService.getNavigationTools = () => [];
+      toolsService.getWorkspaceTools = () => [];
+      toolsService.getTakeoffTools = () => [];
+      toolsService.getNonTakeoffTools = () => [];
+      toolsService.getModeTools = () => [];
 
-    TestBed.configureTestingModule({
-      imports: [CanvasModule, FormsModule, NgSelectModule, UiCommonModule, TranslocoLocaleModule, TranslocoTestingModule],
-      declarations: [CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent],
-      providers: [
-        { provide: ToolsService, useValue: toolsService },
-        { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
-        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
-      ]
+      TestBed.configureTestingModule({
+        imports: [
+          CanvasModule,
+          FormsModule,
+          NgSelectModule,
+          UiCommonModule,
+          TranslocoLocaleModule,
+          TranslocoTestingModule,
+        ],
+        declarations: [CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent],
+        providers: [
+          { provide: ToolsService, useValue: toolsService },
+          { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
+          { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+          { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+          { provide: TranslocoService, useFactory: () => translocoServceStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
+        ],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);
@@ -135,7 +143,7 @@ describe('CanvasToolbarComponent', () => {
 
   it('should emit scaleChanged event when onScaleChanged() is called', () => {
     const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
-    component.activeDrawing = {scale: {}};
+    component.activeDrawing = { scale: {} };
     component.onScaleChanged(null);
     fixture.detectChanges();
 
@@ -187,5 +195,4 @@ describe('CanvasToolbarComponent', () => {
 
     expect(component.isScaleSelectorDisabled).toBe(true);
   });
-
 });

@@ -10,12 +10,15 @@ const getSelectedStyle = createSelector(getStylesState, (state) => {
   return state.styles.find(x => x.id === state.selectedStyle) || state.styles.find(x => x.id === 'default') || null;
 });
 const getSelectedStyleId = createSelector(getSelectedStyle, style => style.id);
+//const getSelectedStyleId = createSelector(getStylesState, (state) => state.selectedStyleId);
+const menuItemDisabled = createSelector(getSelectedStyleId, (selectedStyleId) => selectedStyleId === null);
 
 export const stylesQuery = {
     getStyles,
     isStylesLoaded,
     isPopupVisible,
     isStyleSaving,
-    getSelectedStyle,
-    getSelectedStyleId
+    getSelectedStyleId,
+    menuItemDisabled,
+    getSelectedStyle
 };

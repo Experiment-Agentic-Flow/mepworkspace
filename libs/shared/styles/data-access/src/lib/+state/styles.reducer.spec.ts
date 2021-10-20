@@ -111,6 +111,63 @@ describe('styles Reducer', () => {
     });
   });
 
+  describe('setSelectedStyle', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.setSelectedStyle({ styleId: 'id-123' });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.selectedStyleId).toEqual('id-123');
+    });
+  });
+
+  describe('clearSelectedStyle', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.clearSelectedStyle();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.selectedStyleId).toBeNull();
+    });
+  });
+
+  describe('editStyle', () => {
+    it('should set isStyleSaving to true', () => {
+      const mockPayload: Style = <any>{ id: 'Test12', name: 'Test' };
+      const action = stylesActions.editStyle({ style: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isStyleSaving).toBeTruthy();
+    });
+  });
+
+  describe('editStyleSuccess', () => {
+    it('should set styles payload and isStyleSaving to true', () => {
+      const state = {
+        styles: [
+          { id: 'Test12', name: 'style' },
+          { id: 'Test123', name: 'style2' }
+        ]
+      };
+      const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
+      const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: mockPayload }));
+
+      expect(result).toBeDefined();
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('editStylesError', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.editStyleError();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual([]);
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
   it('setSelectedStyle should set the selected style id', () => {
     const action = stylesActions.setSelectedStyle({ styleId: '1' });
     const result: StylesState = reducer(initialState, action);

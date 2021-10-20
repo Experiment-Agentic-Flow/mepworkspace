@@ -132,4 +132,25 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(null);
     });
   });
+
+  it('getSelectedStyleId() should return selected style id', () => {
+    storeState = {
+      styles: {
+        selectedStyleId: '123',
+      },
+    };
+    const result = stylesQuery.getSelectedStyleId(storeState);
+    expect(result).toEqual('123');
+  });
+
+  it('menuItemDisabled() should return the true when selectedStyleId is null', () => {
+    storeState = {
+      styles: {
+        selectedStyleId: null,
+      },
+    };
+    const result = stylesQuery.menuItemDisabled(storeState);
+    expect(result).toEqual(true);
+  });
+  
 });
