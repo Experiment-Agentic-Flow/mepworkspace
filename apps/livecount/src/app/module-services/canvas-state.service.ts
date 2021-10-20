@@ -62,7 +62,7 @@ export class CanvasStateService extends StateService {
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.selectedStyle$]).pipe(
+    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
       map(([stylesEnabled,style]) => {
         if(stylesEnabled) {
           return  {
