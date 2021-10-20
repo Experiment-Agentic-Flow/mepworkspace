@@ -69,6 +69,13 @@ exports.config = {
     // './specs/copyPaste/copyPasteFreehandHighlighter.e2e-spec.ts',
     // './specs/copyPaste/copyPasteNoteAnnotation.e2e-spec.ts',
     // './specs/copyPaste/copyPasteDimensionAnnotation.e2e-spec.ts',
+    // './specs/length/deleteLengthVerifyGreenToaster.e2e-spec.ts',
+    // './specs/lineHighlighter/deleteLineHighlighterVerifyGreenToaster.e2e-spec.ts',
+    // './specs/freehandHighlighter/deleteFreehandHighlighterVerifyGreenToaster.e2e-spec.ts',
+    // './specs/manualCount/deleteManualCountVerifyGreenToaster.e2e-spec.ts',
+    // './specs/polygon/deletePolygonVerifyGreenToaster.e2e-spec.ts',
+    // './specs/polygonWorkspace/deletePolygonWorkspaceVerifyGreenToaster.e2e-spec.ts',
+    // './specs/rectangularWorkspace/deleteRectangularWorkspaceVerifyGreenToaster.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

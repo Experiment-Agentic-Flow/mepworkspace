@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
 import Constants from '../config/constants';
@@ -19,7 +20,7 @@ import { PolarUtils } from '../core/utilities.polar';
  *          CALLBACK.presentCalibratedScaleCallBack
  */
 export default class CalibrateScaleTool {
-  static bindToolCalibrateScale() {
+  static bindToolCalibrateScale(_connection: Connection) {
     var line: any;
     var circle: any;
     var circle2: any;
@@ -36,8 +37,6 @@ export default class CalibrateScaleTool {
       if (ActiveCanvas.calibratingScale && o.e.button === 0) {
         mouseDown = false;
 
-        ActiveCanvas.canvas.selection = false; //this prevents the selection box while dragging
-        ActiveCanvas.selection = false;
         var pointer = ActiveCanvas.canvas.getPointer(o.e);
 
         if (line === null || line === undefined) {
@@ -47,7 +46,7 @@ export default class CalibrateScaleTool {
 
           var connection: ObjectConnection[] = [{ attach: 'start', line: line }];
           circle = ObjectFactory.buildCircle(options, line.x1, line.y1);
-          Connection.connect(circle, connection);
+          _connection.connect(circle, connection);
           ActiveCanvas.canvas.add(circle);
           ActiveCanvas.canvas.add(line);
         } else if (runStarted === true) {
@@ -56,7 +55,7 @@ export default class CalibrateScaleTool {
           var connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
 
           circle2 = ObjectFactory.buildCircle(options, line.x2, line.y2);
-          Connection.connect(circle2, connections2);
+          _connection.connect(circle2, connections2);
           runStarted = false;
           ActiveCanvas.canvas.add(circle2);
           ActiveCanvas.canvas.requestRenderAll();
@@ -145,6 +144,7 @@ export default class CalibrateScaleTool {
         screenUoM: ActiveCanvas.knownLength.uom,
         drawingLength: +simplifiedScaleLength.toFixed(2),
         drawingUoM: ActiveCanvas.knownLength.uom,
+        scaleType: ScaleType.Calibrated,
       };
 
       ActiveCanvas.canvas.requestRenderAll();

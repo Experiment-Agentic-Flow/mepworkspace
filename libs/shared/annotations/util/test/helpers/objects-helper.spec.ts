@@ -1,11 +1,13 @@
+import { Scale, ScaleType } from "@hcworkspace/data-models/estimate-models";
+
 export default class ObjectsHelper {
   static getOldScale() {
-    let oldScale = this.createScaleObject('old', 'Architectural', false);
+    const oldScale = this.createScaleObject('old', ScaleType.Metric, false);
     return oldScale;
   }
 
   static getScale() {
-    let newScale = this.createScaleObject('new', 'Architectural', false);
+    const newScale = this.createScaleObject('new', ScaleType.Metric, false);
 
     return newScale;
   }
@@ -16,12 +18,12 @@ export default class ObjectsHelper {
     return isoScale;
   }
 
-  private static createScaleObject(prefixName: string, scaleType: string, isMetric: boolean) {
-    let scale = {
+  private static createScaleObject(prefixName: string, scaleType: ScaleType | 'NoScale', isMetric: boolean) {
+    const scale: Scale = {
       id: prefixName + 'ScaleId',
       name: prefixName + 'ScaleName',
-      drawingLength: '5',
-      screenLength: '5',
+      drawingLength: 5,
+      screenLength: 5,
       scaleType: scaleType,
       drawingUoM: this.createUoMObject(true, isMetric),
       screenUoM: this.createUoMObject(false, isMetric),

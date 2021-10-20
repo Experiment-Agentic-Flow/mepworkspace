@@ -17,7 +17,6 @@ export default class ActiveCanvas {
   };
 
   static readOnly = false;
-  static selection = true;
   static isIsoMode = false;
   static polarMode = false;
   static detached = false;
@@ -53,8 +52,6 @@ export default class ActiveCanvas {
   static activeSelectionGroupId: string;
 
   static stickyNoteText: string;
-
-  static notifyOnDelete = false;
 
   // TODO convert these to use the decorations class
   // TEMPORARY until ts refactor is complete.

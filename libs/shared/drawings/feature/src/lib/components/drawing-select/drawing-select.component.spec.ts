@@ -5,7 +5,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingSelectComponent } from './drawing-select.component';
-import { By } from '@angular/platform-browser';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { MockModule } from 'ng-mocks';
+import { FormsModule } from '@angular/forms';
 
 describe('DrawingSelectComponent', () => {
   let component: DrawingSelectComponent;
@@ -37,7 +39,7 @@ describe('DrawingSelectComponent', () => {
       allScales$: of([]),
     };
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [FormsModule, MockModule(NgSelectModule), TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [DrawingSelectComponent],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },

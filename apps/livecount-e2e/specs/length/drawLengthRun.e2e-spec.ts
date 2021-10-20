@@ -7,12 +7,14 @@ import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordi
 
 describe('Draw Length annotation and verify annotation properties', () => {
     const _stateHandler = new StateHandler();
+    
     const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
+    const projectName = 'LCC Automation'
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/8" = 1\'';
   
     beforeAll(async () => {
-      await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+      await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     });
   
     afterAll(async () => {

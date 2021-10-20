@@ -158,42 +158,21 @@ export class EstimateLineItemService {
     );
   }
 
-  createEstimateLineItemFromCatalog(estimateLineItemCreationConfig: EstimateLineItemCreationConfig) {
-    this.estimateTakeoffFacade.clearSelectedLineItem();
-
-    estimateLineItemCreationConfig.contentProvider
-      .getContentDetails(estimateLineItemCreationConfig.itemId)
-      .pipe(
-        map((contentItem) => {
-          const estimateLineItem = this.mapToEstimateLine(
-            estimateLineItemCreationConfig.estimateId,
-            contentItem,
-            estimateLineItemCreationConfig.drawingId,
-            estimateLineItemCreationConfig.drawingName
-          );
-          estimateLineItem.children = contentItem.children?.map((component) =>
-            this.mapToEstimateLine(
-              estimateLineItemCreationConfig.estimateId,
-              component,
-              estimateLineItemCreationConfig.drawingId,
-              estimateLineItemCreationConfig.drawingName
-            )
-          );
-          return { estimateLineItem, availableSizes: contentItem.availableSizes || [] };
-        })
-      )
-      .subscribe(({ estimateLineItem, availableSizes }) => {
-        this.estimateTakeoffFacade.setAvailableLineItemSizes(availableSizes);
-        this.estimateTakeoffFacade.setSelectedLineItem(estimateLineItem);
-      });
-  }
-
   customItemExists(itemId: string, estimateId: string, itemDescription: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
       `${this.takeoffConfig.estimateLineItemURI}/customlineitem/records/exists` +
         `?itemId=${itemId}` +
         `&estimateId=${estimateId}` +
+        `&itemDescription=${encodedDescription}`
+    );
+  }
+
+  assemblyItemExists(estimateId: string, itemDescription: string) {
+    const encodedDescription = encodeURIComponent(itemDescription);
+    return this.httpClient.get(
+      `${this.takeoffConfig.estimateLineItemURI}/assemblylineitem/records/exists` +
+        `?estimateId=${estimateId}` +
         `&itemDescription=${encodedDescription}`
     );
   }

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveRun from '../+state/active-run';
-import Constants from '../config/constants';
+import Constants, { CURSORS } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import Utilities from '../core/utilities';
 
@@ -74,7 +74,7 @@ export class KeyboardEventsProcessor {
     ActiveKeys.keys.ctrl = e.ctrlKey;
     ActiveKeys.keys.alt = e.altKey;
     if (ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar) {
-      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
+      Utilities.resetCursorForActiveMode();
     }
   }
 
@@ -96,7 +96,7 @@ export class KeyboardEventsProcessor {
     ActiveKeys.keys.ctrl = false;
     ActiveKeys.keys.alt = false;
     if (ActiveRun.inProgress) {
-      Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
+      Utilities.setCursors(CURSORS.activeTool, CURSORS.activeTool);
     }
   }
 }

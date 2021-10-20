@@ -396,13 +396,14 @@ describe('SummaryGridColumnDefinition', () => {
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
     });
 
-    it('should set workBreakdown column allowGrouping:false when isFeatureProWbsEnabled$ is true', () => {
+    it('should set workBreakdown column allowGrouping:false and different dataField name when isFeatureProWbsEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
 
       const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
-      expect(definitions.workBreakdown.allowGrouping).toBeFalsy();
+      expect(definitions.workBreakdown.allowGrouping).toBeFalsy();      
+      expect(definitions.workBreakdown.dataField).toEqual('wbsProNotUsedColumn');
     });
 
     it('should set workBreakdown column allowGrouping:true when isFeatureProWbsEnabled$ is false', () => {
