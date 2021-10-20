@@ -41,7 +41,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
   isActiveTakeoff: boolean;
-
+  drawingAndScale$:Observable<Drawing>;
   selectedEstimateId = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
@@ -172,6 +172,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.selectedScale$ = this.scalesService.selectedScale$;
+    this.drawingAndScale$ = combineLatest([
+      this.drawings$,
+      this.stateService.allScales$,
+    ]).pipe(
+      map(([drawings, oldScales]) => {
+        return drawings.map(drawing => {
+          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
+            return { ...drawing, scale: oldScale }
+          }
+          return drawing
+         
+        })
+      })
+    );
   }
 
   startSubscriptions() {
@@ -194,7 +209,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.resetAnnotations(drawing.id);
 
-        this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
+        this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
 
         this.canvasDrawingChanged.emit({
           drawingId: drawing.id,
@@ -301,7 +316,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
-    this.isScaleSet = !!selectedDrawing.scaleId && !!selectedDrawing.scale;
+    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
       setTimeout(() => {

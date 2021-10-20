@@ -98,7 +98,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         id: 'addConnection',
         tooltipText: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         itemClicked: (e) => {
-          this.dialog.open(RequestConnectionDialogComponent, { width: 353, closeButton: false });
+          this.dialog.open(RequestConnectionDialogComponent, { width: 353, closeButton: false, enableClose: false });
         },
       },
     ];
