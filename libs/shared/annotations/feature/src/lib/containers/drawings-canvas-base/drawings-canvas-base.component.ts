@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, UNKNOWN_USER, AnnotationType } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,7 +20,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 
@@ -218,6 +218,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
       this.updateAnnotationFilterCategories();
+      if (this.drawingChanged) {
+        this.setDefaultAnnotationFilterState();
+      }
       this.onAnnotationFilterChange({state: this.annotationFilterState});
     });
 
@@ -611,7 +614,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const partialGroup = this.updateAnnotationGroupType(this.annotationSerializer.groupObjects(objects) as AnnotationGroup);
+    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
     const existingGroup = this.annotationGroups.find(g => g.id === objects[0].groupId);
     let annotationGroup;
 
@@ -646,7 +649,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     const groupClone = _.cloneDeep(existingGroup);
-    const partialGroup = this.updateAnnotationGroupType(this.annotationSerializer.groupObjects(objects) as AnnotationGroup);
+    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
     const annotationGroup = {
       ...groupClone,
       ...partialGroup,
@@ -776,84 +779,46 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
-    const groupClone:AnnotationGroup[] = _.cloneDeep(this.annotationGroups);
+    const filteredGroups = this.annotationGroups.filter(group => {
+      let shouldInclude = true;
 
-    for (let i = groupClone.length - 1; i >= 0; i--) {
-      // Users
-      let group = groupClone[i];
+      //Users
       // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
       const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
       const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
-      if (!matchesSelectedUser && !matchesUnknownUser) {
-        groupClone.splice(i,1);
+
+      if(!matchesSelectedUser && !matchesUnknownUser) {
+        shouldInclude = false;
       }
 
       // Annotation Type
-      if(!group.type) {
-        group = this.updateAnnotationGroupType(group);
-      }
-
-      const matchesNonTakeoff = (group.type == AnnotationType.NonTakeoff || group.type == AnnotationType.Workspace) && filterChangeEvent.state.showNonTakeoff;
-      const matchesLinkedTakeoff = group.type == AnnotationType.Linked && filterChangeEvent.state.showLinked;
-      const matchesUnlinkedTakeoff = group.type == AnnotationType.Unlinked && filterChangeEvent.state.showUnlinked;
+      const matchesNonTakeoff = (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
+      const matchesLinkedTakeoff = this.isLinked(group) && !!filterChangeEvent.state.showLinked;
+      const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!filterChangeEvent.state.showUnlinked;
 
       if(!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
-        groupClone.splice(i,1);
+        shouldInclude = false;
       }
-    }
-    return groupClone;
+
+      return shouldInclude;
+    });
+
+    return filteredGroups;
   }
 
-  isTakeoff(obj: { groupType?: string }) {
-    if (!obj?.groupType) {
-      return false;
-    }
-
-    switch (obj.groupType) {
-      case 'connectedLine':
-      case 'pointGroup':
-        return true;
-      default:
-        return false;
-    }
+  private isLinked(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId);
   }
 
-  isWorkspace(obj: { groupType: string }) {
-    if (!obj || !obj.groupType) {
-      return false;
-    }
-
-    switch (obj.groupType.toLowerCase()) {
-      case AnnotationsConstants.GROUP_TYPE.rectangleWorkspace.toLowerCase():
-      case AnnotationsConstants.GROUP_TYPE.polygonWorkspace.toLowerCase():
-        return true;
-      default:
-        return false;
-    }
+  private isUnlinked(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId);
   }
 
-  updateAnnotationGroupType(group: AnnotationGroup): AnnotationGroup {
-    // Workspace
-    if(!group.type && group.annotations.some(annotation => this.isWorkspace(annotation))) {
-      group.type = AnnotationType.Workspace;
-    }
-    // NonTakeoff
-    else if(!group.type && group.annotations.some(annotation => !this.isTakeoff(annotation))) {
-      group.type = AnnotationType.NonTakeoff;
-    }
-
-    // Linked
-    if(!group.type && group.annotations.some(annotation => this.isTakeoff(annotation) && !!annotation.takeoffId)) {
-      group.type = AnnotationType.Linked;
-    }
-    // Unlinked
-    if(!group.type && group.annotations.some(annotation => this.isTakeoff(annotation) && !annotation.takeoffId)) {
-      group.type = AnnotationType.Unlinked;
-    }
-
-    this.annotationsFacade.updateAnnotationGroup(group);
-
-    return group;
+  private isNonTakeoff(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation));
   }
 
+  private isWorkspace(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => AnnotationObjectInfo.isWorkspace(annotation));
+  }
 }
