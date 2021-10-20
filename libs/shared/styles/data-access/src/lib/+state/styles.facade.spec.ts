@@ -77,4 +77,40 @@ describe('StylesFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('editStyle', () => {
+    it('should dispatch the action editStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const mockStyle = <any>{ name: 'test' };
+      const action = StylesActions.editStyle({ style: mockStyle });
+      const subject = TestBed.inject(StylesFacade);
+      subject.editStyle(mockStyle);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('clearSelectedStyle', () => {
+    it('should dispatch the action clearSelectedStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = StylesActions.clearSelectedStyle();
+      const subject = TestBed.inject(StylesFacade);
+      subject.clearSelectedStyle();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('setSelectedStyle', () => {
+    it('should dispatch the action setSelectedStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = StylesActions.setSelectedStyle({ styleId: 'test' });
+      const subject = TestBed.inject(StylesFacade);
+      subject.setSelectedStyle('test');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });
