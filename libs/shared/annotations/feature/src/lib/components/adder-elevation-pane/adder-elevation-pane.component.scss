@@ -56,13 +56,17 @@
     border-bottom: 1px solid $col_gray_6 ;
 }
 
+#commitButtonDiv {
+    margin-top: 8px;
+    display: flex;
+}
+
 #commitButton{
     width: 62px;
     height: 0px;
     font-size: 12px;
     padding: 1.5px;
-    margin-left: 35px;
-    margin-top: 8px;
+    margin-left: auto;
     visibility: hidden;
 }
 

@@ -54,7 +54,7 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('form validators', () => {
-    it('should error if no value entered', () => {      
+    it('should error if no value entered', async () => {      
       const formElement: HTMLInputElement = fixture.debugElement.nativeElement.
                                               querySelector('#adderInput');
       formElement.value = "";
@@ -71,7 +71,7 @@ describe('AdderElevationPaneComponent', () => {
 
     using
     .cases([0.00], [-12.32])
-      .it('should cause validation errors if an invalid value is entered and disable the commit button', (inputValue) => {      
+      .it('should cause validation errors if an invalid value is entered and disable the commit button', async (inputValue) => {      
         const formElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#adderInput');
         const commitButton: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
 
@@ -86,7 +86,7 @@ describe('AdderElevationPaneComponent', () => {
 
       using
       .cases([0.01], [15.45])
-        .it('should not cause validation errors if a valid value is entered and enable the commit button', (inputValue) => {      
+        .it('should not cause validation errors if a valid value is entered and enable the commit button', async (inputValue) => {      
           const formElement: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#adderInput');
           const commitButton: HTMLInputElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
 
