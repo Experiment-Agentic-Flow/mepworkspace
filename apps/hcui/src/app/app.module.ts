@@ -173,8 +173,8 @@ import { StateService as ContentProvidersMyContentDataAccessStateServiceInterfac
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { NewLayoutComponent } from './new-layout/new-layout.component';
-import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
+import { LayoutComponent } from './layout/layout.component';
+import { AppComponent as WrapperAppComponent} from './wrapper-app/app.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { TopNavigationComponent } from './top-navigation/top-navigation.component';
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
@@ -219,7 +219,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     ApierrorComponent,
     EstimateSetupComponent,
     SettingsMenuComponent,
-    NewLayoutComponent,
+    LayoutComponent,
     WrapperAppComponent,
     TopNavigationComponent,
     LeftNavigationComponent,
