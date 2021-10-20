@@ -87,7 +87,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
     this.wbsFacade.isNodeCreated$.pipe(takeUntil(this.unsubscribe)).subscribe((isNodeCreated) => {
       if(isNodeCreated) {
-        //this.updateDataSource();
+        this.updateDataSource();
       }
     })
 
@@ -112,14 +112,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.grouping.autoExpandAll = true;
     this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = this.onEditorPreparing;
-    
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event) => this.onRowValidating(event);
-    
     this.gridOptions.onSaving = (event) => this.onSavingWbs(event);
-    //this.configureDataGrid();
-    
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
@@ -144,7 +140,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     );
     tagNameColumn.validationRules = this.validationRules;
 
-    //this.configureDataGrid();
     this.updateDataSource();
   }
 
@@ -189,7 +184,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
           newNode.deleted = false;
 
           this.wbsFacade.bulkUpdateNodes([nodeForReactivation], this.customerForestId, nodeForReactivation.treeId);
-          
+
         } else {
           newNode = {
             id: null,
@@ -312,32 +307,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.selectedRowId.next(null);
   }
 
-  private configureDataGrid() {
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.editing.allowUpdating = true;
-    this.gridOptions.paging.enabled = true;
-    this.gridOptions.grouping.autoExpandAll = true;
-    this.gridOptions.onEditorPreparing = this.onEditorPreparing;
-    this.gridOptions.onEditingStart = (e) => this.onEditingStart(e);
-    this.gridOptions.onRowValidating = (e) => this.onRowValidating(e);
-    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
-    this.gridOptions.onSaving = (e) => this.onSavingWbs(e);
-    this.gridOptions.onRowClick = this.onRowClick;    
-  }
-
   private createNode(node: WbsNode) {
     this.wbsFacade.createNode(node);
-    this.reloadDataSource(node);
-  }
-
-  private reloadDataSource(node: WbsNode) {
-    this.dataSource
-      .store()
-      .insert(node)
-      .then(() => {
-        this.dataSource.reload();
-      });
-    this.selectedRowId.next(null);
   }
 }
