@@ -1,8 +1,7 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     *ngFor="let tab of tabs"
-    [allScales]="scales$ | async"
-    [drawings]="drawings$ | async"
+    [drawingsAndScales]="drawingAndScale$ | async"
     [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
     [uploadHeaders]="headers$ | async"
