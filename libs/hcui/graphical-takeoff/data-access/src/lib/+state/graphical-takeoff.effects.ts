@@ -19,7 +19,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, concat, forkJoin, of, race, throwError } from 'rxjs';
 import { ToolsService } from '@hcworkspace/canvas';
 import { StateService } from '../application-services/state.service';
-import { AnnotationType } from '@hcworkspace/shared/annotations/model';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -60,11 +59,6 @@ export class GraphicalTakeoffEffects {
                   id: userId,
                   name: userName
                 }
-              }
-
-              // Linked Takeoff annotation type
-              if(item.annotations.some(annotation => !!annotation.takeoffId)) {
-                item.type = AnnotationType.Linked;
               }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
                 tap((x) => {
