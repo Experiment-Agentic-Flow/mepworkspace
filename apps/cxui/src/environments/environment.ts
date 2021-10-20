@@ -1,4 +1,4 @@
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {

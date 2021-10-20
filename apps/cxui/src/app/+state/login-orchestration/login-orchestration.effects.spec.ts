@@ -1,14 +1,17 @@
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
+
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import { CustomerSelected, CheckoutLicense, CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { GetSession, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
+
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -96,17 +99,6 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
-
-  // it('should dispatch RequestInitialFeatureFlags on SessionAcquired action', () => {
-  //   const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-  //   actions$ = hot('a', { a: new SessionAcquired() });
-  //   expect(subject.fetchFlags$).toBeObservable(
-  //     hot('(a)', {
-  //       a: LicenseActionTypes.RequestInitialFeatureFlags(),
-  //     })
-  //   );
-  // });
-
   it('should dispatch loadApplicationSettings on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: new SessionAcquired() });

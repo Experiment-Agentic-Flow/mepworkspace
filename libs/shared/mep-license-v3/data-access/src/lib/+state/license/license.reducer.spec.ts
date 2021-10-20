@@ -1,7 +1,6 @@
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import * as LicenseActions from './license.actions';
-import { LicenseState, reducer, initialState } from './license.reducer';
+import { initialState, LicenseState, reducer } from './license.reducer';
 
 describe('License Reducer', () => {
   let storeState;
@@ -151,27 +150,6 @@ describe('License Reducer', () => {
 
       expect(newState).toBeDefined();
       expect(newState.licenseId).toEqual('test');
-    });
-  });
-
-  describe('on InitialFeatureFlagSuccess action', () => {
-    it('should populate featureData from payload and set flagsLoaded true', () => {
-      const expectedFlags: FeatureToggleData = <any>{
-        IndirectLabor: false,
-        TruestEventLog: true,
-      };
-
-      const action = LicenseActions.InitialFeatureFlagSuccess({ payload: expectedFlags });
-      const initialState = <any>{
-        flagsLoaded: false,
-        featureData: null,
-      };
-
-      const result: LicenseState = reducer(initialState, action);
-
-      expect(result.flagsLoaded).toBeTruthy();
-      expect(result.featureData).toBeDefined();
-      expect(result.featureData).toEqual(expectedFlags);
     });
   });
 

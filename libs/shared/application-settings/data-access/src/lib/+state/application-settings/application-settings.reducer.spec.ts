@@ -1,7 +1,7 @@
 import { USSettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as ApplicationSettingsActions from './application-settings.actions';
-import { initialState, reducer, ApplicationSettingsState } from './application-settings.reducer';
+import { ApplicationSettingsState, initialState, reducer } from './application-settings.reducer';
 
 describe('ApplicationSettings Reducer', () => {
   describe('valid ApplicationSettings actions', () => {

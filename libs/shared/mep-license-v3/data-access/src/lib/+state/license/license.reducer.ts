@@ -2,7 +2,6 @@ import { Action, createReducer, on } from '@ngrx/store';
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 import * as LicenseActions from './license.actions';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 export const LICENSE_FEATURE_KEY = 'license';
 
@@ -15,20 +14,16 @@ export interface LicenseState {
   error?: any; // last none error (if any)
   license: TrimbleLicense;
   licenseId: string;
-  customerClaimAcquired: boolean;
   flagsLoaded: boolean;
   flagsByGroupLoaded: boolean;
-  featureData: FeatureToggleData;
 }
 
 export const initialState: LicenseState = {
   loaded: false,
   license: null,
   licenseId: '',
-  customerClaimAcquired: false,
   flagsLoaded: false,
   flagsByGroupLoaded: false,
-  featureData: null,
 };
 
 const licenseReducer = createReducer(
@@ -39,11 +34,6 @@ const licenseReducer = createReducer(
   on(LicenseActions.LicenseSelected, (state, { licenseId }) => ({ ...state, licenseId: licenseId, loaded: true })),
   on(LicenseActions.NewCustomerSelection, (state) => ({ ...state, loaded: false, license: null })),
   on(LicenseActions.ClearLicenseState, (state) => ({ ...state, loaded: false, license: null })),
-  on(LicenseActions.InitialFeatureFlagSuccess, (state, { payload }) => ({
-    ...state,
-    featureData: payload,
-    flagsLoaded: true,
-  }))
 );
 
 export function reducer(state: LicenseState | undefined, action: Action) {

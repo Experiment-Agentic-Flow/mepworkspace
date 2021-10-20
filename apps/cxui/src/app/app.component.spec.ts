@@ -1,15 +1,17 @@
+import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AppComponent } from './app.component';
+import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { of } from 'rxjs';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
+
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { AppComponent } from './app.component';
+
 
 describe('AppComponent', () => {
   let subject: AppComponent;
@@ -67,7 +69,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });

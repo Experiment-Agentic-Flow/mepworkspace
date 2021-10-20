@@ -1,5 +1,4 @@
-import { USSettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, DiscriminatorIndustry, RegionalSettings } from '@hcworkspace/shared/application-settings/model';
 import { applicationSettingsQuery } from './application-settings.selectors';
 
 describe('ApplicationSettings Selectors', () => {
@@ -10,7 +9,7 @@ describe('ApplicationSettings Selectors', () => {
     region: 'UK',
     industry: DiscriminatorIndustry.Mechanical,
     tenant: '9999',
-    regionSettings: <USSettings>{},
+    regionSettings: <RegionalSettings>{},
     isEditMode: false,
   };
 
@@ -42,7 +41,7 @@ describe('ApplicationSettings Selectors', () => {
 
     it('getRegionSettings should return the region settings object', () => {
       const result = applicationSettingsQuery.getRegionSettings(storeState);
-      expect(result).toEqual(<USSettings>{});
+      expect(result).toEqual(<RegionalSettings>{});
     });
 
     //Application

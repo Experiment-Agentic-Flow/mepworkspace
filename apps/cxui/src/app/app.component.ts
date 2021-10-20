@@ -38,7 +38,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.showBusy$ = routeStarted$.pipe(switchMapTo(routeBusy$));
   }
 
-  logout(){
+  logout() {
     this.mepAuthenticateFacade.logout();
   }
 

@@ -14,11 +14,11 @@ import { RegionalSettingsService } from '../../services/regional-settings.servic
 
 @Injectable()
 export class ApplicationSettingsEffects {
-  
+
   loadApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.loadApplicationSettings),
-      concatMap((action) =>
+      concatMap(() =>
         this.applicationSettingsService.getApplicationSettings().pipe(
           map((applicationSettings) => {
             if (!applicationSettings.region) {
@@ -98,5 +98,5 @@ export class ApplicationSettingsEffects {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade
-  ) {}
+  ) { }
 }
