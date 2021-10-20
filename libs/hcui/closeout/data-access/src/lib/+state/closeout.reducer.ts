@@ -565,6 +565,8 @@ export function closeoutReducer(
       };
       break;
     }
+    default:
+      return reducer(state, action);
   }
   return state;
 }
