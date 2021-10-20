@@ -21,6 +21,15 @@ const getIsDeleteDistributorSuccess = createSelector(
 );
 const getIsDeleteDistributorFailed = createSelector(getMyDistributorsState, (state) => state.isDeleteDistributorFailed);
 
+const getIsSubmitConnectionRequestSuccess = createSelector(
+  getMyDistributorsState,
+  (state) => state.isSubmitConnectionRequestSuccess
+);
+const getIsSubmitConnectionRequestFailed = createSelector(
+  getMyDistributorsState,
+  (state) => state.isSubmitConnectionRequestFailed
+);
+
 export const myDistributorsQuery = {
   getMyDistributors,
   getSearchedDistributors,
@@ -28,4 +37,6 @@ export const myDistributorsQuery = {
   getIsSearchDistributorFailed,
   getIsDeleteDistributorSuccess,
   getIsDeleteDistributorFailed,
+  getIsSubmitConnectionRequestSuccess,
+  getIsSubmitConnectionRequestFailed,
 };

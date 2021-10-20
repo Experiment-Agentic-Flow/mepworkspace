@@ -16,6 +16,9 @@ export class DistributorManagementFacade {
   isDeleteDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorSuccess);
   isDeleteDistributorFailed$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorFailed);
 
+  isSubmitConnectionRequestSuccess$ = this.store.select(myDistributorsQuery.getIsSubmitConnectionRequestSuccess);
+  isSubmitConnectionRequestFailed$ = this.store.select(myDistributorsQuery.getIsSubmitConnectionRequestFailed);
+
   constructor(private store: Store<DistributorManagementPartialState>) {}
 
   loadMyDistributors() {
@@ -32,5 +35,17 @@ export class DistributorManagementFacade {
         payload: { zipCode: zipCode, distance: distance, industry: industry },
       })
     );
+  }
+
+  submitConnectionRequest(accountNumber: string, distributorMessage: string) {
+    this.store.dispatch(
+      DistributorManagementActions.submitConnectionRequest({
+        payload: { accountNumber: accountNumber, distributorMessage: distributorMessage },
+      })
+    );
+  }
+
+  resetSubmitConnectionRequestFlags() {
+    this.store.dispatch(DistributorManagementActions.resetSubmitConnectionRequestFlags());
   }
 }

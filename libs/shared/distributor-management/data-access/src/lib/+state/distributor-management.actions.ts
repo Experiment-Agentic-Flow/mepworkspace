@@ -13,6 +13,11 @@ export enum MyDistributorsActionTypes {
   SearchDistributors = '[DistributorManagement] Search Distributors',
   SearchDistributorsSuccess = '[DistributorManagement] Search Distributors Success',
   SearchDistributorsFailure = '[DistributorManagement] Search Distributors Failure',
+
+  SubmitConnectionRequest = '[DistributorManagement] Submit Connection Request',
+  SubmitConnectionRequestSuccess = '[DistributorManagement] Submit Connection Request Success',
+  SubmitConnectionRequestFailure = '[DistributorManagement] Submit Connection Request Failure',
+  ResetSubmitConnectionRequestFlags = '[DistributorManagement] Reset Submit Connection Request Flags',
 }
 
 export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors);
@@ -47,3 +52,19 @@ export const searchDistributorsSuccess = createAction(
 );
 
 export const searchDistributorsFailure = createAction(MyDistributorsActionTypes.SearchDistributorsFailure);
+
+export const submitConnectionRequest = createAction(
+  MyDistributorsActionTypes.SubmitConnectionRequest,
+  props<{ payload: { accountNumber: string; distributorMessage: string } }>()
+);
+
+export const submitConnectionRequestSuccess = createAction(
+  MyDistributorsActionTypes.SubmitConnectionRequestSuccess,
+  props<{ payload: Distributor }>()
+);
+
+export const submitConnectionRequestFailure = createAction(MyDistributorsActionTypes.SubmitConnectionRequestFailure);
+
+export const resetSubmitConnectionRequestFlags = createAction(
+  MyDistributorsActionTypes.ResetSubmitConnectionRequestFlags
+);
