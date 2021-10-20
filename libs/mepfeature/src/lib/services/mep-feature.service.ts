@@ -1,9 +1,8 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { MepFeatureConfigService } from '../config/MepFeatureConfigService';
 import { MepFeatureConfig } from '../config/MepFeatureConfig';
-import { throwError, of } from 'rxjs';
+import { throwError, of, Observable } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 

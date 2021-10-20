@@ -15,7 +15,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
 
 export default class PolygonTool {
   
-  static bindTool(workspaceUtil: WorkspaceUtil) {
+  static bindTool(dataSerializer: DataSerializer, workspaceUtil: WorkspaceUtil) {
     const utilitiesWorkspace = workspaceUtil;
     const options = resetOptions();
 
@@ -164,7 +164,7 @@ export default class PolygonTool {
 
       const notify = (polygon as any).groupType === 'areaAnnotation';
 
-      DataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify });
+      dataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify });
 
       resetToolState();
       canvas.requestRenderAll();

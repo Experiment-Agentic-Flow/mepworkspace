@@ -135,7 +135,6 @@ import { StateService as SharedDrawingsStateServiceInterface } from '@hcworkspac
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
-import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
@@ -211,6 +210,14 @@ import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/di
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedNavigationFeatureModule,
+  StateService as NavigationStateServiceInterface,
+} from '@hcworkspace/shared/navigation/feature';
+import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
+
+import { NavigationStateService } from './module-services/navigation-state.service';
 
 @NgModule({
   declarations: [
@@ -218,7 +225,6 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     ParentnavComponent,
     ApierrorComponent,
     EstimateSetupComponent,
-    SettingsMenuComponent,
     LayoutComponent,
     WrapperAppComponent,
     TopNavigationComponent,
@@ -306,6 +312,10 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
     },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -392,6 +402,8 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedUiModule,
     SharedLoginOrchestrationDataAccessModule,
+    SharedNavigationDataAccessModule,
+    SharedNavigationFeatureModule,
   ],
   bootstrap: [WrapperAppComponent],
 })

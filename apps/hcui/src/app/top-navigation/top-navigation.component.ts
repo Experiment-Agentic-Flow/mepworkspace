@@ -1,7 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { Router } from '@angular/router';
-import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
+
+import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
+
 import { NavigationService } from '../services/navigation.service';
 import { ProductSetupService } from '../services/product-setup.service';
 
@@ -25,7 +26,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   };
   currentTopBarElements: TopBarElements;
   alive = true;
-  menuItems$: Observable<{ text: string; link: string; dataTest: string }[]>;
+  menuItems$ = this.navigationService.menuItems$;
   userName$: Observable<string>;
   headerIcon: string;
 
@@ -35,14 +36,8 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   @Output()
   homeButtonClicked: EventEmitter<any> = new EventEmitter();
 
-  constructor(
-    private router: Router,
-    private productSetup: ProductSetupService,
-    public navigationService: NavigationService
-  ) {
+  constructor(private productSetup: ProductSetupService, public navigationService: NavigationService) {
     this.topBarElements = this.defaultTopBarElements;
-
-    this.menuItems$ = navigationService.menuItems$;
   }
 
   ngOnInit(): void {
