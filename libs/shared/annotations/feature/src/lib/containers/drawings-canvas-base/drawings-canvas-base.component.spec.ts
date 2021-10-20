@@ -45,12 +45,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
-    @Input() drawings: any[];
-    @Input() allScales: any[] = [];
     @Input() selectedDrawing: any;
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
     @Input() drawingsAndConversions: [];
+    @Input() drawingsAndScales: [];
     @Input() isDisabled;
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
@@ -396,6 +395,37 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    it('should add old scale to drawing when its having ScaleId', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allScales$ = of(<any>[{ id: "123", scale: null, drawingUoM: {} }]);
+      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.drawings$ = of(<any>[{ scaleId: "123", scale: null }]);
+      const emits = []
+      component.drawingAndScale$.subscribe((combined) => {
+        emits.push(combined);
+
+      });
+      expect(emits.length).toEqual(1);
+    });
+
+    it('should return drawing when its having scale and scaleId ', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allScales$ = of(<any>[{ id: "123", drawingUoM: {} }]);
+      stateService.allDrawings$ = of(<any>[
+        { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }])
+      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.drawings$ = of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
+      const emits = []
+      component.drawingAndScale$.subscribe((combined) => {
+        emits.push(combined);
+      });
+      expect(emits[0]).toEqual([{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
+    });
+
     it('should not break if allDrawings$ emits null', () => {
       const stateService = TestBed.inject(StateService);
 
@@ -453,7 +483,6 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.isMetric).toBeFalsy();
     });
-
   });
 
   describe('list of drawings in dropdown', () => {
@@ -1349,7 +1378,6 @@ describe('DrawingsCanvasBaseComponent', () => {
             measureType: null,
             estimateLineItemId: null,
             annotations: [],
-            styleId: 'default',
             user: { id: 'asdf1', name: 'pirithous' }
           }
           component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
@@ -1695,8 +1723,22 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.loadAllScales).toHaveBeenCalled();
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+
     }));
 
+    it('should set isScaleSet  to false when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
+      const selectedDrawing = {
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        scale: {
+          id: '1222'
+        },
+        scaleId: '1222',
+      };
+      component.onSelectedDrawingChanged(selectedDrawing);
+      flush();
+      expect(component.isScaleSet).toBeFalsy;
+    }));
     // I have added the folliwng two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
     // and fire the canvas drawing changed event.
