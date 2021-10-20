@@ -12,5 +12,8 @@
     "commit": "Verpflichten",
     "confirmAdderValue": "Addiererwert bestätigen",
     "changeAdderValue": "Addiererwert ändern"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Eigenschaften von Anmerkungen"
   }
 }

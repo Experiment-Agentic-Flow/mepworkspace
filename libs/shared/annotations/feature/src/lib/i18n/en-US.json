@@ -12,5 +12,8 @@
     "commit": "Commit",
     "confirmAdderValue": "Confirm adder value",
     "changeAdderValue": "Change adder value"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Annotation Properties"
   }
 }
