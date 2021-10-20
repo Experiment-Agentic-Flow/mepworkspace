@@ -1,10 +1,13 @@
 import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { MockDirective } from 'ng-mocks';
+import { TwoDigitDecimalNumberDirective } from './two-digit-decimal-number.directive';
 
 
 describe('AdderElevationPaneComponent', () => {
@@ -14,13 +17,20 @@ describe('AdderElevationPaneComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        TranslocoTestingModule, 
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         FormsModule, 
         ReactiveFormsModule, 
         DxTooltipModule,
         DxTemplateModule
       ],
-      declarations: [ AdderElevationPaneComponent ]
+      declarations: [ 
+        AdderElevationPaneComponent,
+        MockDirective(TwoDigitDecimalNumberDirective)
+       ],
+       providers:[
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+       ]
     })
     .compileComponents();
   });
@@ -58,8 +68,6 @@ describe('AdderElevationPaneComponent', () => {
         expect(adderElevationFormGroup.errors.required).toBeTruthy();         
       });
     });
-    
-
 
     using
     .cases([0.00], [-12.32])
