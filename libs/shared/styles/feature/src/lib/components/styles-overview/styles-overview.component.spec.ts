@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { StylesOverviewComponent } from './styles-overview.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
@@ -7,53 +7,55 @@ import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { LinePatternType, PointStyleType } from '@hcworkspace/data-models/estimate-models';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
-  
+
   const stylesFacadeStub = {
-    loadStyles: () => { },
+    loadStyles: () => {},
     styles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
-    toggleCreateStyleDialog() { }
+    toggleCreateStyleDialog() {},
+    isStyleSaving$: of(),
   };
 
   const stylesGridConfigMock = {
     getGridOptions() {
       return {
         sorting: {
-          mode: ""
+          mode: '',
         },
         editing: {
-          mode: ""
+          mode: '',
         },
         scrolling: {
-          showScrollbar: "",
+          showScrollbar: '',
         },
         remoteOperations: false,
         dataSource: {
-          data: [{ id: "test" }]
+          data: [{ id: 'test' }],
         },
         wordWrapEnabled: false,
         hoverStateEnabled: false,
-      }
-    }
-  }
+      };
+    },
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent)],
+      declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: TranslocoService },
-      ]
-    })
-      .compileComponents();
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -70,43 +72,61 @@ describe('StylesOverviewComponent', () => {
     it('should configure the grid options', () => {
       fixture.detectChanges();
 
-      expect(component.gridOptions).toEqual(jasmine.objectContaining({
-        sorting: {
-          mode: "single"
-        },
-        editing: {
-          mode: "cell"
-        },
-        scrolling: {
-          showScrollbar: "onHover",
-        },
-        wordWrapEnabled: false,
-        hoverStateEnabled: true,
-      }));
-
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          sorting: {
+            mode: 'single',
+          },
+          editing: {
+            mode: 'cell',
+          },
+          scrolling: {
+            showScrollbar: 'onHover',
+          },
+          wordWrapEnabled: false,
+          hoverStateEnabled: true,
+        })
+      );
     });
   });
-  
+
   it('should assign observables from the stylesFacade on ngOnInit()', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.isStylesLoaded$ = of(false);
+    stylesFacade.isStyleSaving$ = of(false);
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.isStylesLoaded$).toEqual(stylesFacade.isStylesLoaded$);
+    expect(component.isStyleSaving$).toEqual(stylesFacade.isStyleSaving$);
   });
 
   it('should assign styles data to gridOptions dataSource', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.styles$ = of([{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }])
+    stylesFacade.styles$ = of([
+      {
+        id: '132556',
+        name: 'CUSTOM RANK',
+        pointStyle: PointStyleType.Circle,
+        strokeWidth: 25,
+        highlighterWidth: 8,
+        linePattern: LinePatternType.Dotted,
+        pointSize: 15,
+        lineColor: '',
+        highlighterColor: '',
+        transparency: 20,
+        pointColor: '',
+        fillColor: '',
+      },
+    ]);
 
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    stylesFacade.styles$.subscribe(data => {
+    stylesFacade.styles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
-  
+
   describe('onToolbarPreparing', () => {
     it('should add the search panel to the beginning of the toolbar', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
@@ -116,7 +136,19 @@ describe('StylesOverviewComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }],
+          data: [
+            {
+              id: 132556,
+              name: 'CUSTOM RANK',
+              pointStyle: '',
+              strokeWidth: 25,
+              highlighterWidth: 8,
+              linePattern: 'Solid',
+              pointSize: 15,
+              lineColor: '',
+              highlighterColor: '',
+            },
+          ],
         },
       });
       fixture.detectChanges();
@@ -130,14 +162,20 @@ describe('StylesOverviewComponent', () => {
     });
 
     it('should call createStyle when create button is clicked', () => {
-
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const createSpy = spyOn(component, 'createStyle');
 
-      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }, { location: 'after', name: 'createAction' }] } };
+      const args = <any>{
+        toolbarOptions: {
+          items: [
+            { location: 'before', name: 'searchPanel' },
+            { location: 'after', name: 'createAction' },
+          ],
+        },
+      };
       component.onToolbarPreparing(args);
       fixture.detectChanges();
 
@@ -174,5 +212,4 @@ describe('StylesOverviewComponent', () => {
       expect(expectedSpy).toHaveBeenCalled();
     });
   });
-
 });

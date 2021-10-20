@@ -1,11 +1,9 @@
-import { Injectable, Inject } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Injectable } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProductSetupService {
-
   constructor() {}
 
   getHeaderIcon(isMenuHidden: boolean): string {

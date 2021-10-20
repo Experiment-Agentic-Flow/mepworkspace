@@ -1,0 +1,10 @@
+{
+  "filters": {
+    "annotationFilters": "Filtres d'annotation",
+    "users": "Utilisateurs",
+    "annotationType": "Type d'annotation",
+    "nonTakeoff": "Non saisie",
+    "linked": "Associé",
+    "unlinked": "Dissocié"
+  }
+}

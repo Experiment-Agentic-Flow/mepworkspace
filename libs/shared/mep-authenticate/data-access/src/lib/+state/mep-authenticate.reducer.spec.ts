@@ -1,5 +1,5 @@
 import { SessionToken } from '../models/session-token.model';
-import { ClearSession, ClearToken, SessionAcquired, SetToken, TokenRefreshSuccess } from './mep-authenticate.actions';
+import { ClearSession, ClearToken, SessionAcquired, SetToken, TokenRefreshFailed, TokenRefreshSuccess } from './mep-authenticate.actions';
 import { mepAuthenticateInitialState, mepAuthenticateReducer, MepAuthenticateState } from './mep-authenticate.reducer';
 
 describe('MepAuthenticateReducer', () => {
@@ -43,6 +43,17 @@ describe('MepAuthenticateReducer', () => {
 
       const result = mepAuthenticateReducer(initial, refreshTokenAction);
       expect(result.token).toEqual(refreshedToken);
+    });
+
+    it('should clear the authenticated flag on refresh token failure', () => {
+      const initial = mepAuthenticateInitialState;
+      initial.authenticated = true;
+      const sessionToken = new FakeToken();
+      sessionToken.name = 'refreshed-token';
+      const refreshTokenAction = new TokenRefreshFailed(sessionToken);
+
+      const result = mepAuthenticateReducer(initial, refreshTokenAction);
+      expect(result.authenticated).toBeFalsy();
     });
 
     it('should set the authenticated flag true', () => {

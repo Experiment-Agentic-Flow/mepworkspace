@@ -6,7 +6,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -57,7 +57,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.pan'),
-      tool: { name: 'pan' },
+      tool: { name: MODES.pan },
       state: false,
       cssIcon: 'ticons ticons-hand',
       enabled: true,
@@ -76,7 +76,7 @@ export class ToolsProvider {
       category: TOOL_CATEGORY.views,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.select'),
-      tool: { name: 'select' },
+      tool: { name: MODES.select },
       state: false,
       cssIcon: 'ticons ticons-select_single',
       enabled: true,
@@ -310,17 +310,11 @@ export class ToolsProvider {
   get autoCount() {
     return {
       id: 'canvasToolAutoCount',
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.drawAnnotation,
+      type: TOOL_TYPE.simple,
+      command: COMMAND.toggleAutoCountResults,
       category: TOOL_CATEGORY.annotations,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.autoCount'),
-      tool: {
-        //name: CANVAS_OBJECT_GROUP_TYPE.autoCount, //TODO:should be added
-        isAddition: false,
-        groupId: '',
-        hoverCursor: 'default',
-      },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
       active: false,      

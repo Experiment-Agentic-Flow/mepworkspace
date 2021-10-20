@@ -154,8 +154,7 @@
     "estimatesWithoutProject": "Offres sans projet",
     "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
     "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
-    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet",
-    "createDisabledTooltip": "Créez des projets illimitées. Obtenez un abonnement annuel à Estimation MEP!"
+    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet"
   },
   "menu": {
     "drawings": "Dessins",
@@ -435,12 +434,15 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation": "Gérer mon compte Trimble",
+    "manageMyTrimbleAccount": "Gérer mon compte Trimble",
+    "setMcaaToken": "Ajouter le token MCAA",
+    "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
-      "profile": "Profil"
+      "profile": "Profil",
+      "mcaaTokenExpired": "Le token MCAA est expiré"
     }
   },
   "systems": {
@@ -768,6 +770,11 @@
       "annotation": "Annotation",
       "apply": "Appliquer",
       "cancel": "Annuler"
+    },
+    "autoCountPanel": {
+      "autoCount": "Comptage automatique",
+      "newSearch":"Nouvelle recherche",
+      "repeatSearch":"Répéter la recherche"
     }
   },
   "estimateTakeoff": {
@@ -1201,6 +1208,10 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "selection": {
+      "onlyPoints": "[Only points can be selected]",
+      "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "Vous devez sélectionner au moins 2 points",
@@ -1393,12 +1404,15 @@
   "workBreakdownStructure": {
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
+    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "deleteTagEnabled": "Supprimer l'article",
     "tagName": "Nom de l'étiquette",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Zone"
+      "WorkBreakdown4": "Zone",
+      "emptyCategory": "[Please add a tag to this category]"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",

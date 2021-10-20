@@ -66,3 +66,31 @@
   background-color: white;
   position: relative;
 }
+
+:host ::ng-deep .filter-panel-open .side-bar {
+  left:225px;
+ 
+}
+
+:host ::ng-deep .side-panel.side-panel-left {
+  position:absolute;
+  z-index: 2000;
+  transition: width 0.3s;
+}
+
+:host ::ng-deep #filterAnnotationsPanel {
+  #sidePanel .title {
+    font-size: 14px;
+    color: $col_gray_8;
+    padding: 8px;
+    margin: 4px 0 0 0;
+  }
+
+  .header {
+    background-color: $col_gray_light;
+    height: 38px;
+  }
+
+ 
+
+}

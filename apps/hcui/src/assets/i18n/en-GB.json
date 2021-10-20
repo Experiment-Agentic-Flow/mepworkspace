@@ -154,8 +154,7 @@
     "estimatesWithoutProject": "Estimates Without A Project",
     "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
     "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
-    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project",
-    "createDisabledTooltip": "Create unlimited projects. Buy a Estimation MEP subscription now!"
+    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
   },
   "menu": {
     "drawings": "Drawings",
@@ -434,12 +433,15 @@
     "graphicalTakeoffSettings": "Graphical Takeoff Settings",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation": "Manage MyTrimble Account",
+    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "setMcaaToken": "Set MCAA Token",
+    "updateMcaaToken": "Update MCAA Token",
     "tooltip": {
       "mainMenu": "Main menu",
       "home": "Home",
       "help": "Help",
-      "profile": "Profile"
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
     }
   },
   "systems": {
@@ -767,6 +769,11 @@
       "annotation": "Annotation",
       "apply":"Apply",
       "cancel":"Cancel"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
     }
   },
   "estimateTakeoff": {
@@ -968,7 +975,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count"
+      "autoCount":"Auto Count"   
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
@@ -1201,6 +1208,10 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "You should select minimum 2 points.",
@@ -1393,12 +1404,15 @@
   "workBreakdownStructure": {
     "addTag": "Add Tag",
     "deleteTag": "Delete Tag",
+    "deleteTagDisabled": "To delete an item, select a row first",
+    "deleteTagEnabled": "Delete Item",
     "tagName": "Tag Name",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Area"
+      "WorkBreakdown4": "Area",
+      "emptyCategory": "Please add a tag to this category"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Work Breakdown",

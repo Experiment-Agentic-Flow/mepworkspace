@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 import { MepLicenseConfigService } from '../config/mep-license-config-service';
 import { Customer } from '../models/customer.model';
 import { Entitlement } from '../models/entitlement.model';

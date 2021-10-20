@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -11,11 +11,12 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './styles-overview.component.html',
   styleUrls: ['./styles-overview.component.scss']
 })
-export class StylesOverviewComponent implements OnInit {
+export class StylesOverviewComponent implements OnInit, OnDestroy {
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
+  isStyleSaving$: Observable<boolean>;
 
   constructor(
     private stylesFacade: StylesFacade,
@@ -27,6 +28,7 @@ export class StylesOverviewComponent implements OnInit {
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
+    this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.stylesFacade.loadStyles();
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
@@ -74,5 +76,4 @@ export class StylesOverviewComponent implements OnInit {
   ngOnDestroy() {
     this.alive = false;
   }
-
 }
