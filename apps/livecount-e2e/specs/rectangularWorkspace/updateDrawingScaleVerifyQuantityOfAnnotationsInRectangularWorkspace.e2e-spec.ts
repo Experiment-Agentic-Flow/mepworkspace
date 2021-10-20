@@ -16,13 +16,14 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
   const workspaceAnnotationId = _stateHandler.GetAnnotationPropertyValue('id', 0, 0);
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation';
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/4" = 1\'';
 
     const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord1000];
     const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord1000];
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
     await _workspaceHelper.DefineWorkspaceOnCreation('default');
     await browser.sleep(1500);

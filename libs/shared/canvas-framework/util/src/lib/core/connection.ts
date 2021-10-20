@@ -1,3 +1,5 @@
+import { Injectable } from '@angular/core';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import Calculate from './calculate';
 
 /** The Connection class enables the user to connect one or more objects together
@@ -44,8 +46,13 @@ export interface ObjectConnectionIds {
   mirrorObjId?: string;
 }
 
+@Injectable({
+  providedIn: 'root',
+})
 export default class Connection {
-  static connect(object: any, connections: ObjectConnection[]) {
+  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+
+  connect(object: any, connections: ObjectConnection[]) {
     object.connections = object.connections || [];
     object.connectionIds = object.connectionIds || [];
 
@@ -72,47 +79,50 @@ export default class Connection {
     }
 
     object.updateConnections ||= (ignoreLength: boolean) => {
-      //ignore length calculations
-      for (let idx in object.connections) {
-        const left = object.left;
-        const top = object.top;
-
-        if (object.connections[idx].attach === 'end') {
-          object.connections[idx].line.set({ x2: left, y2: top });
-        } else {
-          object.connections[idx].line.set({ x1: left, y1: top });
-        }
-
-        object.connections[idx].line.setCoords();
-
-        if (!ignoreLength) {
-          const lineLengths = Calculate.getScaledLineLengths(object.connections[idx].line);
-          object.connections[idx].line.length = lineLengths.length;
-          object.connections[idx].line.rawLength = lineLengths.rawLength;
-        }
-
-        if (object.connections[idx].mirrorObj) {
-          const line = object.connections[idx].line;
-          const mirrorObj = object.connections[idx].mirrorObj;
-          const angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
-
-          const angleAdj = object.type === 'triangle' || mirrorObj.type === 'triangle' ? 90 : 0;
-          object.angle = angle + angleAdj;
-          mirrorObj.angle = object.angle;
-        }
-
-        if (object.connections[idx].line.decorations) {
-          object.connections[idx].line.updateDecorations(true);
-          object.connections[idx].line.showDecorations(true);
-        }
-      }
+      this.updateConnections(object, ignoreLength);
     };
 
     object.removeConnection ||= (lineId: string) => {
-      this.disconnect(object, lineId);
+      Connection.disconnect(object, lineId);
     };
 
     object.updateConnections();
+  }
+
+  private updateConnections(object, ignoreLength) {
+    const { left, top } = this.annotationObjectInfo.getAbsoluteCoords(object);
+
+    const connections = object.connections as ObjectConnection[];
+    connections.forEach((connection) => {
+      if (connection.attach === 'end') {
+        connection.line.set({ x2: left, y2: top });
+      } else {
+        connection.line.set({ x1: left, y1: top });
+      }
+
+      connection.line.setCoords();
+
+      if (!ignoreLength) {
+        const lineLengths = Calculate.getScaledLineLengths(connection.line);
+        connection.line.length = lineLengths.length;
+        connection.line.rawLength = lineLengths.rawLength;
+      }
+
+      if (connection.mirrorObj) {
+        const line = connection.line;
+        const mirrorObj = connection.mirrorObj;
+        const angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
+
+        const angleAdj = object.type === 'triangle' || mirrorObj.type === 'triangle' ? 90 : 0;
+        object.angle = angle + angleAdj;
+        mirrorObj.angle = object.angle;
+      }
+
+      if (connection.line.decorations) {
+        connection.line.updateDecorations(true);
+        connection.line.showDecorations(true);
+      }
+    });
   }
 
   /**
@@ -162,7 +172,7 @@ export default class Connection {
    * @param objects Array of potentially connected objects (should contain both the
    * objects to be connected and the objects to connect to).
    */
-  static bindConnectedObjects(objects: any[]) {
+  bindConnectedObjects(objects: any[]) {
     objects.forEach((obj) => {
       if (!Array.isArray(obj.connectionIds)) {
         return;
@@ -181,7 +191,7 @@ export default class Connection {
           line,
           mirrorObj,
         };
-        Connection.connect(obj, [connection]);
+        this.connect(obj, [connection]);
         obj.updateConnections(true);
       });
     });

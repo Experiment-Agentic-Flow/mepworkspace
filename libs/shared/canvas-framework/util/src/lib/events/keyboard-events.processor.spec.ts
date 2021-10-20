@@ -13,6 +13,8 @@ describe('KeyboardEventsProcessor', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
+    CallbackHandler.invoke = () => {};
+    
     spyOn(CallbackHandler, 'invoke');
     spyOn(CallbackHandler, 'invokeNotify');
     spyOn(Utilities, 'setCursors');

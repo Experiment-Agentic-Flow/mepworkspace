@@ -1,6 +1,8 @@
 import ObjectValidator from './object.validator';
 import ObjectsHelper from './../../test/helpers/objects-helper.spec';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsConstants } from './config/annotation-constants';
+const { OBJECT_CONSTANTS } = AnnotationsConstants;
 
 describe('ObjectValidator', () => {
   it('should create an instance', () => {
@@ -15,12 +17,12 @@ describe('ObjectValidator', () => {
     });
 
     [ScaleType.Metric, ScaleType.Imperial, ScaleType.Custom, ScaleType.Calibrated].forEach(function (value) {
-      it(`should valid scale for scaleTyle = ${value}`, function () {         
+      it(`should valid scale for scaleTyle = ${value}`, function () {
         scale.scaleType = value;
         expect(ObjectValidator.isValidScale(scale)).toEqual(true);
       });
     });
-    
+
     it("should valid scale for scaleTyle = 'NoScale'", function () {
       scale.scaleType = 'NoScale';
       scale.screenLength = 0;
@@ -76,6 +78,26 @@ describe('ObjectValidator', () => {
 
         expect(ObjectValidator.isValidUoM(uom)).toEqual(false);
       });
+    });
+  });
+
+  describe('ensureIsValid()', function () {
+    it('should ensure a circle has valid radius', function () {
+      let obj: any = { type: 'circle' };
+      ObjectValidator.objectEnsureIsValid(obj);
+      expect(obj.radius).toEqual(OBJECT_CONSTANTS.DEFAULT.RADIUS);
+
+      obj = { type: 'circle', radius: OBJECT_CONSTANTS.MIN.RADIUS - 1 };
+      ObjectValidator.objectEnsureIsValid(obj);
+      expect(obj.radius).toEqual(OBJECT_CONSTANTS.DEFAULT.RADIUS);
+
+      obj = { type: 'circle', radius: OBJECT_CONSTANTS.MIN.RADIUS + 1 };
+      ObjectValidator.objectEnsureIsValid(obj);
+      expect(obj.radius).toEqual(OBJECT_CONSTANTS.MIN.RADIUS + 1);
+
+      obj = { type: 'line' };
+      ObjectValidator.objectEnsureIsValid(obj);
+      expect(obj.radius).not.toBeDefined();
     });
   });
 });

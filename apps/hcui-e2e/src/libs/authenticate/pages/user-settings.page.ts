@@ -3,8 +3,7 @@ import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.ut
 
 export class UserSettingsPage {
   mcaaTokenButton = browser.element(by.id('mcaaTokenButton'));
-  mcaaLinkDate = browser.element(by.id('mcaaLinkDate'));
-  signOutButton = browser.element(by.id('settingsLogout'));
+  signOutButton = browser.element(by.id('signOut'));
   signOutPromptButton = browser.element.all(by.css('.dx-button-content')).last();
   customerName = browser.element(by.css('.company-name'));
 
@@ -17,9 +16,9 @@ export class UserSettingsPage {
     const today = new Date();
 
     const options = {
-      year: '2-digit',
-      month: 'numeric',
-      day: 'numeric',
+      year: <any>'2-digit',
+      month: <any>'numeric',
+      day: <any>'numeric',
     };
 
     const formattedToday = today.toLocaleDateString('en', options);

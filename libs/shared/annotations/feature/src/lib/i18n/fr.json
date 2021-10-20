@@ -12,5 +12,8 @@
     "commit": "Valider",
     "confirmAdderValue": "Confirmer la valeur de l'additionneur",
     "changeAdderValue": "Changer la valeur de l'additionneur"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Propriétés des annotations"
   }
 }

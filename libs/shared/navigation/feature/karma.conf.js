@@ -15,14 +15,14 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/shared-navigation-feature'),
+      dir: join(__dirname, '../../../../testreports/shared-navigation-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 100,
-          branches: 100,
-          functions: 100,
-          lines: 100,
+          statements: 95,
+          branches: 90,
+          functions: 89,
+          lines: 95,
         }
       }
     },
