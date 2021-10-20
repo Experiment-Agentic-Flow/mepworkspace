@@ -628,7 +628,7 @@ describe('CanvasComponent', () => {
 
       component.processCommand(mockModeCommand);
 
-      expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
+      expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(value);
     });
   });
 
