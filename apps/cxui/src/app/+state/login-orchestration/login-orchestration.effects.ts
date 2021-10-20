@@ -1,14 +1,16 @@
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Router } from '@angular/router';
 import { map, tap, withLatestFrom } from 'rxjs/operators';
 import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
-import { Injectable, Type } from '@angular/core';
+import { Injectable } from '@angular/core';
+
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateActionTypes, GetSession } from '@hcworkspace/shared/mep-authenticate/data-access';
+
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) {}
+  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) { }
 
   sameCustomerSelection$ = createEffect(
     () =>
@@ -33,12 +35,12 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  fetchFlags$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.SessionAcquired),
-      map(() => LicenseActionTypes.RequestInitialFeatureFlags())
-    )
-  );
+  // fetchFlags$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(MepAuthenticateActionTypes.SessionAcquired),
+  //     map(() => LicenseActionTypes.RequestInitialFeatureFlags())
+  //   )
+  // );
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
