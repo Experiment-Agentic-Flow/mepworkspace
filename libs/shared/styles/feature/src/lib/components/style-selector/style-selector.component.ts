@@ -16,12 +16,12 @@ export class StyleSelectorComponent implements OnInit, OnDestroy{
   constructor(public stylesFacade: StylesFacade) {}
 
   public ngOnInit(): void{
-    this.stylesFacade.selectedStyleId$.pipe(takeWhile(_ => this.isAlive))
-        .subscribe( styleId => this._selectedStyleId = styleId);
+    this.stylesFacade.activeStyleId$.pipe(takeWhile(_ => this.isAlive))
+        .subscribe( activeStyleId => this._selectedStyleId = activeStyleId);
   }
 
   public onStyleSelectionChanged(style: Style){
-    this.stylesFacade.setSelectedStyle(style.id);
+    this.stylesFacade.setActiveStyle(style.id);
   }
 
   public ngOnDestroy(): void{

@@ -9,8 +9,8 @@ export interface StylesState {
   error: boolean;
   popupVisible: boolean;
   isStyleSaving: boolean,
-  selectedStyle: string,
-  selectedStyleId: string;
+  selectedStyleId: string,
+  activeStyleId: string;
 }
 
 export const initialState: StylesState = {
@@ -19,8 +19,8 @@ export const initialState: StylesState = {
   error: false,
   popupVisible: false,
   isStyleSaving: false,
-  selectedStyle: 'default',
-  selectedStyleId: null
+  selectedStyleId: null,
+  activeStyleId: 'default'
 };
 
 export interface StylesPartialState {
@@ -90,10 +90,24 @@ const stylesReducer = createReducer(
     };
   }),
 
+  on(stylesActions.setActiveStyle, (state, action) => {
+    return {
+      ...state,
+      activeStyleId: action.styleId
+    };
+  }),
+
+    on(stylesActions.resetActiveStyle, (state) => {
+      return {
+        ...state,
+        activeStyleId: 'default'
+      };
+    }),
+
   on(stylesActions.setSelectedStyle, (state, action) => {
     return {
       ...state,
-      selectedStyle: action.styleId
+      selectedStyleId: action.styleId
     };
   }),
 

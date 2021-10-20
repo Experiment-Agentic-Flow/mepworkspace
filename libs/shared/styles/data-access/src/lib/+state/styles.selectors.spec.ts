@@ -15,6 +15,7 @@ describe('Styles Selectors', () => {
     fillColor: '#084a91',
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
+    pointText: '',
     transparency: 0
   };
   const mockStyles = [
@@ -88,47 +89,47 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('getSelectedStyleId() should return the selected style id',() => {
+    it('getActiveStyleId() should return the selected style id',() => {
       storeState = {
         styles: {
           styles: [...storeState.styles],
-          selectedStyle: '1'
+          activeStyleId: '1'
         }
       };
-      const result = stylesQuery.getSelectedStyleId(storeState);
+      const result = stylesQuery.getActiveStyleId(storeState);
       expect(result).toEqual('1');
     });
 
-    it('getSelectedStyle() should return the default style object',() => {
+    it('getActiveStyle() should return the default style object',() => {
       storeState = {
        styles: {
          styles: [...storeState.styles],
-         selectedStyle: '2',
+         activeStyleId: '2',
        }
       };
-      const result = stylesQuery.getSelectedStyle(storeState);
+      const result = stylesQuery.getActiveStyle(storeState);
       expect(result).toEqual(defaultStyle);
     });
 
-    it('getSelectedStyle should return the selected style object',() => {
+    it('getActiveStyle should return the selected style object',() => {
       storeState = {
         styles:{
           styles: [...storeState.styles],
-          selectedStyle: '1',
+          activeStyleId: '1',
         }
       };
-      const result = stylesQuery.getSelectedStyle(storeState);
+      const result = stylesQuery.getActiveStyle(storeState);
       expect(result).toEqual(mockStyles[0]);
     });
 
-    it('getSelectedStyle should return null when no styles are present',() => {
+    it('getActiveStyle should return null when no styles are present',() => {
       storeState = {
         styles:{
           styles: [],
-          selectedStyle: 'default',
+          activeStyleId: 'default',
         }
       };
-      const result = stylesQuery.getSelectedStyle(storeState);
+      const result = stylesQuery.getActiveStyle(storeState);
       expect(result).toEqual(null);
     });
   });
@@ -152,5 +153,5 @@ describe('Styles Selectors', () => {
     const result = stylesQuery.menuItemDisabled(storeState);
     expect(result).toEqual(true);
   });
-  
+
 });

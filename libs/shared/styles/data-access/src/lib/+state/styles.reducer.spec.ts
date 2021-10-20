@@ -173,6 +173,22 @@ describe('styles Reducer', () => {
     const result: StylesState = reducer(initialState, action);
 
     expect(result).toBeDefined();
-    expect(result.selectedStyle).toEqual('1');
+    expect(result.selectedStyleId).toEqual('1');
   })
+
+  it('setActiveStyle should set the activeStyleId', () => {
+    const action = stylesActions.setActiveStyle({ styleId: '1' });
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeStyleId).toEqual('1');
+  });
+
+  it('resetActiveStyle should set the activeStyleId', () => {
+    const action = stylesActions.resetActiveStyle();
+    const result: StylesState = reducer(initialState, action);
+
+    expect(result).toBeDefined();
+    expect(result.activeStyleId).toEqual('default');
+  });
 });

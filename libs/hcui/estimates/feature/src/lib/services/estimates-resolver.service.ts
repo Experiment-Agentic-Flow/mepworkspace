@@ -14,7 +14,7 @@ export class EstimatesResolverService implements Resolve<boolean> {
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot,) {
     this.estimatesFacade.loadAll();
-    this.stylesFacade.setSelectedStyle('default');
+    this.stylesFacade.resetActiveStyle();
 
     const success$ = this.actions$.pipe(
       ofType(EstimateActions.loadEstimatesSuccess),
