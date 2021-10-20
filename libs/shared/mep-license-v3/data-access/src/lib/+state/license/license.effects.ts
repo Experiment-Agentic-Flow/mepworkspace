@@ -1,14 +1,12 @@
-import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { LicenseService } from './../../services/license.service';
 import { Inject, Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-
-import * as LicenseActions from './license.actions';
-import { catchError, concatMap, map } from 'rxjs/operators';
 import { License } from '@hcworkspace/shared/mep-license-v3/model';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
+import { catchError, concatMap, map } from 'rxjs/operators';
 import { MepLicenseConfig } from '../../config/mep-license.config';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { LicenseService } from './../../services/license.service';
+import * as LicenseActions from './license.actions';
+
 
 @Injectable()
 export class LicenseEffects {
@@ -34,30 +32,9 @@ export class LicenseEffects {
     )
   );
 
-  // requestFlagsWithoutGroup$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(LicenseActions.RequestInitialFeatureFlags),
-  //     concatMap((action) => {
-  //       return this.mepFeatureService.requestFeatureFlags().pipe(
-  //         map((data) => {
-  //           const featureData: FeatureToggleData = initialFeatureData;
-  //           data.forEach(function (item) {
-  //             featureData[item] = true;
-  //           });
-  //           return LicenseActions.InitialFeatureFlagSuccess({ payload: featureData });
-  //         }),
-  //         catchError((error) => {
-  //           return of(LicenseActions.FeatureFlagError());
-  //         })
-  //       );
-  //     })
-  //   )
-  // );
-
   constructor(
     private actions$: Actions,
     private licenseService: LicenseService,
-    //private mepFeatureService: MepFeatureService,
     @Inject(MepLicenseConfig) private config: MepLicenseConfig
-  ) {}
+  ) { }
 }

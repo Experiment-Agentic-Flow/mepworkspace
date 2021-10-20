@@ -84,8 +84,8 @@ describe('ApplicationSettingsEffects', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('loadCompanySettings$', () => {
-    it('should return CompanySettingsLoaded action with the payload result from the service when region is not null and industry is set', () => {
+  describe('loadApplicationSettings$', () => {
+    it('should return ApplicationSettingsLoaded action with the payload result from the service when region is not null and industry is set', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -103,7 +103,7 @@ describe('ApplicationSettingsEffects', () => {
       );
     });
 
-    it('should return SelectRegionForCompanySettings action when the result from service has no region', () => {
+    it('should return SelectRegionForApplicationSettings action when the result from service has no region', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const toReturnData: ApplicationSettings = <any>{ region: null };
@@ -246,9 +246,9 @@ describe('ApplicationSettingsEffects', () => {
   });
 
   describe('buildApplicationSettings$', () => {
-    it('should return SaveCompanySettings action with a CompanySettings payload', () => {
+    it('should return SaveApplicationSettings action with a ApplicationSettings payload', () => {
       const euSettings: USSettings = {};
-      const companySettings: ApplicationSettings = <any>{
+      const applicationSettings: ApplicationSettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
@@ -258,16 +258,16 @@ describe('ApplicationSettingsEffects', () => {
 
       const regionalSettingsService = TestBed.inject(RegionalSettingsService);
       const serviceSpy = spyOn(regionalSettingsService, 'buildSettings').and.returnValue(
-        of(companySettings.regionSettings)
+        of(applicationSettings.regionSettings)
       );
 
-      actions$ = of(ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: companySettings }));
+      actions$ = of(ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings }));
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultData = [];
       subject.buildCompanySettings$.subscribe((d) => resultData.push(d));
 
       expect(resultData[0]).toEqual(
-        ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: companySettings })
+        ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: applicationSettings })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
