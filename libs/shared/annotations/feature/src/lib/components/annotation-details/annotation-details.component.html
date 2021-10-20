@@ -1,0 +1,7 @@
+<div *ngIf="enableStyleFeature$ | async">
+    <div class="annotation-section" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
+        <div class="annotation-header">
+            <h3 class="annotation-title">{{ t('annotationProperties') }}</h3>
+        </div>
+    </div>
+</div>
