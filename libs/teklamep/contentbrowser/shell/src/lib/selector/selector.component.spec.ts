@@ -10,7 +10,9 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TreeViewState } from '../+state/content-browser.reducer';
 import { RouterTestingModule } from '@angular/router/testing';
 import { using } from 'jasmine-test-cases';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
+import { GridSelectionListComponent } from '../grid-selection-list/grid-selection-list.component';
 
 describe('SelectorComponent', () => {
   let component: SelectorComponent;
@@ -119,8 +121,8 @@ describe('SelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectorComponent],
-      imports: [RouterTestingModule],
+      declarations: [SelectorComponent, GridSelectionListComponent],
+      imports: [RouterTestingModule, SharedContentSearchUiModule],
       providers: [provideMockStore({ initialState: mockedState })],
     }).compileComponents();
     store = TestBed.inject<Store<{ TreeView: TreeViewState; Error: ErrorState }>>(Store) as MockStore<{
@@ -220,8 +222,13 @@ describe('SelectorComponent', () => {
       expect(component.disableUiInteractions).toHaveBeenCalledTimes(expectedDisableCalls);
     });
 
-  it('change senection index', () => {
-    // TODO: write test when disableUiInteractions function is written;
+  it('disableUiInteractions', () => {
+    component.filterCategories = [{ filterHeading: 'heading', filterKey: 'key', hasChildren: true }];
+    component.showLoadingScreenOnTreeView = false;
+
     component.disableUiInteractions();
+
+    expect(component.filterCategories).toEqual([]);
+    expect(component.showLoadingScreenOnTreeView).toEqual(true);
   });
 });

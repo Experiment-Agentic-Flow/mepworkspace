@@ -24,7 +24,6 @@ export class SelectorComponent implements OnInit {
   showLoadingScreenOnTreeView = true;
 
   constructor(
-    private readonly treeViewStore: Store<TreeViewState>,
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private router: Router
@@ -87,6 +86,7 @@ export class SelectorComponent implements OnInit {
   }
 
   disableUiInteractions() {
-    //in the future it will be added the loading screens and the logic will be added then
+    this.showLoadingScreenOnTreeView = true;
+    this.filterCategories = [];
   }
 }
