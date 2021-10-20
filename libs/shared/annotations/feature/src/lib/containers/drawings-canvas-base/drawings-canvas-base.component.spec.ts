@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsService } from '@hcworkspace/canvas';
+import { AutoCountComponent, ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -30,6 +30,8 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
+import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -302,7 +304,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
-        MockComponent(SliderPanelComponent)
+        MockComponent(SliderPanelComponent),
+        MockComponent(AutocountSidePanelComponent),
+        MockComponent(AdderElevationPaneComponent)
       ],
       imports: [
         TranslocoTestingModule],
