@@ -68,6 +68,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isAdderPaneOpen = false;
+  isAddersAndElevationsEnabled = false;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -109,9 +111,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+    
+   
   }
 
   ngOnInit(): void {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+      this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;   
+    });
     //Hardcoded, example stil to be implemented
     this.users = [
       { name: 'User 1', value: '' },
@@ -579,6 +586,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK.toggleAdderMode:
+        if (this.isAddersAndElevationsEnabled){
+          this.toggleAdderPane();
+        }
+        
+        break;  
     }
   }
 
@@ -751,5 +764,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAutoCountPanel(): void {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  toggleAdderPane(): void {
+    this.isAdderPaneOpen = !this.isAdderPaneOpen;
   }
 }

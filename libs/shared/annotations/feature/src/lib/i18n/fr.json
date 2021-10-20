@@ -7,6 +7,12 @@
     "linked": "Associé",
     "unlinked": "Dissocié"
   },
+  "adderElevationPane": {
+    "adder": "Additionneur",
+    "commit": "Valider",
+    "confirmAdderValue": "Confirmer la valeur de l'additionneur",
+    "changeAdderValue": "Changer la valeur de l'additionneur"
+  },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations"
   }
