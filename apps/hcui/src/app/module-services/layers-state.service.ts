@@ -3,7 +3,7 @@ import { LayersStateService } from '@hcworkspace/shared/layers/data-access';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
