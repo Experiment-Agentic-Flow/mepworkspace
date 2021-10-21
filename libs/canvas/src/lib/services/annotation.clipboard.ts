@@ -55,7 +55,8 @@ export class AnnotationClipboard {
     });
   }
 
-  canCopy(activeObject: any) {
+  canCopy() {
+    let activeObject = this.canvasManager.getActiveCanvas().getActiveObject();
     if (!activeObject) {
       return false;
     }
@@ -163,7 +164,7 @@ export class AnnotationClipboard {
       canvas.fire('object:modified', { target, skipSave: true });
 
       // updateValuesOnClonedObjects() should be called after canvas events
-      // on the 'object:modified' canvas event are set the coords of the polygon workspace points 
+      // on the 'object:modified' canvas event are set the coords of the polygon workspace points
       this.updateValuesOnClonedObjects(clonedObjects);
 
       canvas.requestRenderAll();
@@ -217,11 +218,11 @@ export class AnnotationClipboard {
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        //TODO: get start and end circle and set connection (see dimensionLine )  
-        //TODO: use for each to get all circles and lines 
+        //TODO: get start and end circle and set connection (see dimensionLine )
+        //TODO: use for each to get all circles and lines
         clonedObjects.forEach((obj: any) => {
           console.log(obj.type);
-        });        
+        });
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {

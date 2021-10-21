@@ -24,6 +24,7 @@ export class ClipboardRulesService {
     switch (objects[0].groupType) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
+        //Group_TYPE and type have same values or require another enum ?
         const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
 
         if (!canCopy) {
@@ -32,7 +33,7 @@ export class ClipboardRulesService {
           );
         }
 
-        const hasMultiLink = objects.some((a: { multiDrawingLink: any; }) => a.multiDrawingLink);
+        const hasMultiLink = objects.some((a: { multiDrawingLink: any }) => a.multiDrawingLink);
 
         if (hasMultiLink) {
           return this.ruleResultFactory.failed(
@@ -97,7 +98,9 @@ export class ClipboardRulesService {
           return false;
         }
       } else if (obj.isIsometric) {
-        reason = this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing');
+        reason = this.translocoService.translate(
+          'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
+        );
         return false;
       }
       return true;
