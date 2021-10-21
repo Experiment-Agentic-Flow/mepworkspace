@@ -1904,19 +1904,22 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('checkFiltersInUse', () => {
       [
-        { userChecked: true, othersChecked: true, expected: false },
-        { userChecked: true, othersChecked: false, expected: true },
-        { userChecked: false, othersChecked: true, expected: true },
-        { userChecked: false, othersChecked: false, expected: true },
+        { userChecked: true, othersChecked: true, groups: <any>[{},{}], expected: false },
+        { userChecked: true, othersChecked: false, groups: <any>[{},{}], expected: true },
+        { userChecked: false, othersChecked: true, groups: <any>[{},{}], expected: true },
+        { userChecked: false, othersChecked: false, groups: <any>[{},{}], expected: true },
+        { userChecked: false, othersChecked: false, groups: <any>[], expected: false },
+        { userChecked: false, othersChecked: false, groups: undefined, expected: false },
       ]
-      .forEach(({userChecked, othersChecked, expected}) => {
-        it(`should return ${expected} if user ${userChecked ? 'is' : 'is not'} checked and other options ${othersChecked ? 'are' : 'are not'} checked`, ()=>{
+      .forEach(({userChecked, othersChecked, groups, expected}) => {
+        it(`should return ${expected} if user checked is ${userChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, ()=>{
           component.annotationFilterState = {
             users: { 'abc123': userChecked },
             showNonTakeoff: othersChecked,
             showUnlinked: othersChecked,
             showLinked: othersChecked
           };
+          component.annotationGroups = groups;
 
           const result = component.checkFiltersInUse();
 
