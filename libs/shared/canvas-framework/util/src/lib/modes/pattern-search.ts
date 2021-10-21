@@ -1,6 +1,6 @@
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveMode from '../+state/active-mode';
+import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
@@ -14,7 +14,7 @@ export default class PatternSearchMode {
     var mouseStartCoord: any;
 
     var isPatternSearch = function () {
-      return MODES.autoCount === ActiveMode.mode.name;
+      return MODES.autoCount === ActiveTool.tool.name;
     };
 
     var options = {
@@ -25,23 +25,23 @@ export default class PatternSearchMode {
       baseStrokeDashArray: [4, 4],
       strokeWidth: 2,
     };
-    ActiveCanvas.canvas.on('mouse:down', function (event) {
+    ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
       if (isPatternSearch() && event.button !== 2) {
-        ActiveCanvas.canvas.remove(rectangle);
-        mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
+        ActiveCanvas.foregroundCanvas.remove(rectangle);
+        mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
         Utilities.setObjectSpecialStyle(rectangle);
         rectangle.setCoords();
-        ActiveCanvas.canvas.add(rectangle);
+        ActiveCanvas.foregroundCanvas.add(rectangle);
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:move', function (event: any) {
+    ActiveCanvas.foregroundCanvas.on('mouse:move', function (event: any) {
       if (isPatternSearch() && mouseState === 'down') {
         // Resize object as mouse moves
-        var coords = ActiveCanvas.canvas.getPointer(event.e);
+        var coords = ActiveCanvas.foregroundCanvas.getPointer(event.e);
 
         var width = coords.x - mouseStartCoord.x;
         var height = coords.y - mouseStartCoord.y;
@@ -59,11 +59,11 @@ export default class PatternSearchMode {
         Calculate.setRectangleDimensions(rectangle, Math.abs(width), Math.abs(height));
         rectangle.set('left', centerX).set('top', centerY);
         rectangle.setCoords();
-        ActiveCanvas.canvas.requestRenderAll();
+        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
 
-    ActiveCanvas.canvas.on('mouse:up', function (event: any) {
+    ActiveCanvas.foregroundCanvas.on('mouse:up', function (event: any) {
       if (isPatternSearch() && event.button !== 2) {
         Utilities.clearSelection();
 
@@ -73,7 +73,7 @@ export default class PatternSearchMode {
         object.clickPoint = clickPoint;
 
         mouseState = 'up';
-        ActiveCanvas.canvas.forEachObject(function (obj) {
+        ActiveCanvas.foregroundCanvas.forEachObject(function (obj) {
           if (!objectFound && obj.containsPoint(clickPoint)) {
             objectFound = true;
             object = obj;
@@ -93,6 +93,9 @@ export default class PatternSearchMode {
           type: 'notify',
           data: { object: object },
         });
+
+        ActiveCanvas.foregroundCanvas.clear();
+        Utilities.resetActiveTool();
       }
     });
   }
