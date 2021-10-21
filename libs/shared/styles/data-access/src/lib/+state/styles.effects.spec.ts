@@ -173,22 +173,22 @@ describe('StylesEffects', () => {
       expect(stylesServiceSpy).toHaveBeenCalled();
     });
     
-    it('should fire a deleteStyleFailed action with deleteStyle returns false', () => {
+    it('should fire a deleteStyleError action with deleteStyle returns false', () => {
       const stylesService = TestBed.inject(StylesService);
       actions$ = hot('a', { a: StylesActions.deleteStyle() });
 
       spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(false));
       effects = TestBed.inject(StylesEffects);
-      expect(effects.deleteStyle$).toBeObservable(hot('a', { a: StylesActions.deleteStyleFailed() }));
+      expect(effects.deleteStyle$).toBeObservable(hot('a', { a: StylesActions.deleteStyleError() }));
     });
 
-    it('should fire a deleteStyleFailed action with deleteStyle error', () => {
+    it('should fire a deleteStyleError action with deleteStyle error', () => {
       const stylesService = TestBed.inject(StylesService);
       actions$ = hot('a', { a: StylesActions.deleteStyle() });
 
       spyOn(stylesService, 'deleteStyle').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
-      expect(effects.deleteStyle$).toBeObservable(hot('a', { a: StylesActions.deleteStyleFailed() }));
+      expect(effects.deleteStyle$).toBeObservable(hot('a', { a: StylesActions.deleteStyleError() }));
     });
   });
 });
