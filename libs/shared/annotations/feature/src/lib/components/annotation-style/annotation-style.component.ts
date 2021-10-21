@@ -1,4 +1,5 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { StateService } from '../../application-services/state.service';
 import { Observable } from 'rxjs';
 
@@ -12,7 +13,7 @@ export class AnnotationStyleComponent implements OnInit {
 
   enableStyles$: Observable<Boolean>;
 
-  constructor(private stateService: StateService) {
+  constructor(private stateService: StateService,  public annotationsFacade: AnnotationsFacade,) {
     this.enableStyles$ = stateService.featureStyles$;
   }
 
