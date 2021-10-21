@@ -72,6 +72,10 @@ export class CanvasToolbarComponent implements OnInit {
     }
   }
 
+  get isNoScale(): boolean {
+    return this.activeDrawing?.scaleId === "Not Set";
+  }
+
   public ngOnInit(): void {
     //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
     setTimeout(() => {
