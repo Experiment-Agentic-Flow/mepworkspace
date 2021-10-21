@@ -15,6 +15,8 @@ describe('DistributorManagement Reducer', () => {
       isLoadMyDistributorsFailed: false,
       isSearchDistributorsSuccess: false,
       isSearchDistributorsFailed: false,
+      isSubmitConnectionRequestSuccess: false,
+      isSubmitConnectionRequestFailed: false,
     };
   });
 
@@ -30,6 +32,8 @@ describe('DistributorManagement Reducer', () => {
           isLoadMyDistributorsSuccess: true,
           isSearchDistributorsSuccess: true,
           isSearchDistributorsFailed: true,
+          isSubmitConnectionRequestSuccess: false,
+          isSubmitConnectionRequestFailed: false,
         },
         DistributorManagementActions.loadMyDistributors()
       );
