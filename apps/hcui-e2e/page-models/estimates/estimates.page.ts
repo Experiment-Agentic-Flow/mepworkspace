@@ -51,8 +51,10 @@ get gridSwiss(): EstimatesGrid {
 //  FilterEstimatesTextbox = element(by.id('estimate-filter-box')).element(by.css('[class="dx-texteditor-input"]'));
   FilterEstimatesTextbox = element(by.css('[class="dx-texteditor-input"]'));
   createEstimateTrimbleButton = element(by.id('main-content')).element(by.css('trimble-button[class="btn btn-primary"]'));
+  EstimateNameHeader = element(by.css('[class="title text-truncate"]'));
   getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
   
+
   public async ClickCreateEstimateButton() {
     await this.EventHandler.Click(this.CreateEstimateButton);
   }
@@ -121,5 +123,9 @@ get gridSwiss(): EstimatesGrid {
 
   public async GetEstimateNameText() {
     return await this.EventHandler.GetElementText(this.EstimateName);
+  }
+
+  public async GetEstimateNameHeaderText() {
+    return await this.EventHandler.GetElementText(this.EstimateNameHeader);
   }
 } // end AllEstimatesPage

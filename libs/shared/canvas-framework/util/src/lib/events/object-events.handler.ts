@@ -45,5 +45,8 @@ export default class ObjectEventsHandler {
     ActiveCanvas.canvas.on('mouse:down', function (e) {
       processor.onMouseDown(e);
     });
+    ActiveCanvas.canvas.on('mouse:dblclick', function (e) {
+      processor.onMouseDoubleClick(e);
+    });
   }
 }
