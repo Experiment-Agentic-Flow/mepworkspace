@@ -8,6 +8,7 @@
     "unlinked": "Dissocié"
   },
   "annotationDetails": {
-    "annotationProperties": "Propriétés des annotations"
+    "annotationProperties": "Propriétés des annotations",
+    "style": "Style"
   }
 }
