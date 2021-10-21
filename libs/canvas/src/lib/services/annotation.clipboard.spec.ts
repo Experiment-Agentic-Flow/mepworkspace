@@ -749,7 +749,8 @@ describe('AnnotationClipboard', () => {
 
   describe('canCopy()', () => {
     it('should return false if not active object', () => {
-      expect(annotationClipboard.canCopy(null)).toBeFalsy();
+      spyResult.activeObject = null;
+      expect(annotationClipboard.canCopy()).toBeFalsy();
     });
 
     describe('active object', () => {
@@ -757,20 +758,21 @@ describe('AnnotationClipboard', () => {
 
       beforeEach(() => {
         activeObject = {};
+        spyResult.activeObject = activeObject;
       });
 
       it("should return false if active object groupType don't allow copy", () => {
         spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy = ruleResultFactory.failed;
-        expect(annotationClipboard.canCopy(activeObject)).toBeFalsy();
+        expect(annotationClipboard.canCopy()).toBeFalsy();
       });
 
       it("should return false if active object don't allow copy", () => {
         spyResult.clipboardRulesServiceStub.objectsAllowCopy = ruleResultFactory.failed;
-        expect(annotationClipboard.canCopy(activeObject)).toBeFalsy();
+        expect(annotationClipboard.canCopy()).toBeFalsy();
       });
 
       it('should return true if active object allow copy', () => {
-        expect(annotationClipboard.canCopy(activeObject)).toBeTruthy();
+        expect(annotationClipboard.canCopy()).toBeTruthy();
       });
     });
   });
