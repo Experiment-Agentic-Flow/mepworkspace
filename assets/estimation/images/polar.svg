@@ -1,0 +1,9 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path style="fill: var(--fill);" d="M6.25 4.25V6.25H4.25V4.25H6.25ZM7.25 3.25H3.25V7.25H7.25V3.25Z" fill="#6A6976"/>
+<path style="fill: var(--fill);" d="M6.25 10.25V12.25H4.25V10.25H6.25ZM7.25 9.25H3.25V13.25H7.25V9.25Z" fill="#6A6976"/>
+<path style="fill: var(--fill);" d="M19.75 10.25V12.25H17.75V10.25H19.75ZM20.75 9.25H16.75V13.25H20.75V9.25Z" fill="#6A6976"/>
+<path style="fill: var(--fill);" d="M19.75 17.75V19.75H17.75V17.75H19.75ZM20.75 16.75H16.75V20.75H20.75V16.75Z" fill="#6A6976"/>
+<path style="stroke: var(--stroke);" d="M5.25 10.25V7.25" stroke="#6A6976" stroke-width="1.5" stroke-miterlimit="10"/>
+<path style="stroke: var(--stroke);" d="M6.75 11.25H17.75" stroke="#6A6976" stroke-width="1.5" stroke-miterlimit="10"/>
+<path style="stroke: var(--stroke);" d="M18.75 12.75V17.75" stroke="#6A6976" stroke-width="1.5" stroke-miterlimit="10"/>
+</svg>

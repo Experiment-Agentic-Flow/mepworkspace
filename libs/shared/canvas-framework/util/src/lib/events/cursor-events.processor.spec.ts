@@ -36,6 +36,8 @@ describe('CursorEventsProcessor', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveMode.mode.name = MODES.select;
 
+    CallbackHandler.invoke = () => {};
+
     spyOn(CallbackHandler, 'invoke');
 
     subject = TestBed.configureTestingModule({

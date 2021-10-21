@@ -5,8 +5,6 @@
 import { Component, OnInit, ViewChild, ElementRef, Input } from '@angular/core';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { take, map } from 'rxjs/operators';
 
 // this is the short-term solution to use the 3D viewer
 // after the new version is integrated (when the usage of npmrc is possible for developers)
@@ -27,7 +25,8 @@ export class EntityDetailsComponent implements OnInit {
   @Input() noSelectionText: string;
   @Input() label: string;
   @Input() set trimbimAndImage(value: { trimbimUrl: string; image: string }) {
-    this.entity = { ...this._entity, trimbimUrl: value.trimbimUrl, image: value.image };
+    this._entity.trimbimUrl = value.trimbimUrl;
+    this._entity.image = value.image;
   }
   @Input() set propertiesToShow(value: DetailProperty[]) {
     this.properties = [value];
@@ -145,11 +144,9 @@ export class EntityDetailsComponent implements OnInit {
       // we take our trimbim file and load it into plugin
       this.viewerParent.nativeElement.appendChild(this.viewer);
     }
-    this.getGeometryAsFile(this._entity.trimbimUrl)
-      .pipe(take(1))
-      .subscribe(async (file) => {
-        await this.viewer.load(file, { fitToView: true });
-      });
+    this.getGeometryAsFile(this._entity.trimbimUrl).then(async (file) => {
+      await this.viewer.load(file, { fitToView: true });
+    });
   }
 
   /**
@@ -189,18 +186,16 @@ export class EntityDetailsComponent implements OnInit {
    * @param url url
    * @returns geometry
    */
-  private getGeometryAsFile(url: string): Observable<File> {
-    return this.geoViewerBlob(url).pipe(map((trimBimBlob) => new File([trimBimBlob], this.trimBimName)));
+  private getGeometryAsFile(url: string): Promise<File> {
+    return this.geoViewerBlob(url).then((trimBimBlob) => new File([trimBimBlob], this.trimBimName));
   }
 
   /**
-   * Geos viewer blob
+   * Gets viewer blob
    * @param trimBimUrl url
    * @returns viewer blob
    */
-  private geoViewerBlob(trimBimUrl: string): Observable<Blob> {
-    return this.httpClient.get(trimBimUrl, {
-      responseType: this.blobType,
-    });
+  private geoViewerBlob(trimBimUrl: string): Promise<Blob> {
+    return fetch(trimBimUrl).then((response) => response.blob());
   }
 }

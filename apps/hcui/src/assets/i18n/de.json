@@ -434,12 +434,15 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "acountManagementNewNavigation": "MyTrimble-Konto verwalten",
+    "manageMyTrimbleAccount": "MyTrimble-Konto verwalten",
+    "setMcaaToken": "MCAA-Token hinzufügen",
+    "updateMcaaToken": "MCAA-Token aktualisieren",
     "tooltip": {
       "mainMenu": "Hauptmenü",
       "home": "Startseite",
       "help": "Hilfe",
-      "profile": "Profil"
+      "profile": "Profil",
+      "mcaaTokenExpired": "MCAA-Token abgelaufen"
     }
   },
   "systems": {
@@ -972,7 +975,9 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]"
+      "autoCount": "[Auto Count]",
+      "activatePolarMode": "Polar-Modus aktivieren",
+      "deactivatePolarMode": "Polar-Modus deaktivieren"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
