@@ -10,13 +10,9 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
   providedIn: 'root'
 })
 export class ApplicationSettingsStateService extends StateService {
-  featureFlagsLoaded$: Observable<boolean>;
   selectedCustomer$: Observable<Customer>;
+  featureFlagsLoaded$: Observable<boolean>;
   license$: Observable<TrimbleLicense>;
-  isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
-  isSwissRegion$: Observable<boolean>;
-  featureProjects$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,

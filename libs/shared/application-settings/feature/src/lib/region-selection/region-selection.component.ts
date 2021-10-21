@@ -1,10 +1,10 @@
 import { Router } from '@angular/router';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings, DiscriminatorIndustry, RegionRecord } from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
@@ -37,12 +37,12 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   isApplicationSettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
-  userHome: string;
   regions: { region: string; localisedRegion: string; }[];
   translationsLoaded$: any;
   private readonly unsubscribe = new Subject();
 
   constructor(
+    @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
     private appSettingsStateService: StateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
@@ -132,9 +132,9 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.appSettingsFacade.buildApplicationSettingsByRegion(this.applicationSettingsModel);
   }
 
-  // goToHome() {
-  //   this.router.navigate([this.userHome]);
-  // }
+  goToHome() {
+    this.router.navigate([this.settingsConfig.applicationHome]);
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();

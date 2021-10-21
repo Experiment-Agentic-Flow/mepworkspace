@@ -34,7 +34,7 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-import { MepfeatureModule } from '@hcworkspace/mepfeature';
+
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
   imports: [
