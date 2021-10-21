@@ -3,6 +3,7 @@ import { AnnotationDetailsComponent } from './annotation-details.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -12,12 +13,17 @@ describe('AnnotationDetailsComponent', () => {
     featureAnnotationProperties$: of(),
   };
 
+  const annotationsFacadeStub: AnnotationsFacade = <any>{
+    annotationDetails$: of()
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [AnnotationDetailsComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
       .compileComponents();
@@ -31,5 +37,20 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should get annotationDetails on ngOnInit()', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.annotationDetails$ = of(
+      <any>{
+        id: '123',
+        user: { id: 'id', name: 'test' }
+      })
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    annotationsFacade.annotationDetails$.subscribe((data) => {
+      expect(component.annotationDetails).toEqual(data);
+    });
   });
 });
