@@ -20,7 +20,7 @@ export enum StylesActionTypes {
 
   deleteStyle = '[Style] Delete Style',
   deleteStyleSuccess = '[Style] Delete Style Success',
-  deleteStyleError = '[Style] Delete Style Failed'
+  deleteStyleError = '[Style] Delete Style Failure'
 }
 
 export const loadStyles = createAction(
