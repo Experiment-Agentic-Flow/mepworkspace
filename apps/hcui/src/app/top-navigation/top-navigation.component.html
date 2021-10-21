@@ -8,13 +8,8 @@
         (click)="toggleSidebar()"
       />
 
-      <img
-        *ngIf="!currentTopBarElements.isEstimateIconLinkActive"
-        id="logoImg"
-        class="appIcon"
-        [src]="headerIcon"
-      />
-      <a id='goToHomeLink' *ngIf="currentTopBarElements.isEstimateIconLinkActive" (click)="goToHome($event)"
+      <img *ngIf="!currentTopBarElements.isEstimateIconLinkActive" id="logoImg" class="appIcon" [src]="headerIcon" />
+      <a id="goToHomeLink" *ngIf="currentTopBarElements.isEstimateIconLinkActive" (click)="goToHome($event)"
         ><img id="logo" class="appIcon" [src]="headerIcon"
       /></a>
       <ng-container *ngIf="!currentTopBarElements.isMenuIconAndEstimateNameHidden">
@@ -42,12 +37,10 @@
           <mep-logs></mep-logs>
         </div> -->
     <div class="col-2 text-right">
-      <mep-settings-menu
+      <mep-user-settings-menu
         [isGainsightIconHidden]="currentTopBarElements.isGainsightIconHidden"
-        [isSettingsCogHidden]="true"
         [isUserSettingsHidden]="currentTopBarElements.isUserSettingsHidden"
-      >
-      </mep-settings-menu>
+      ></mep-user-settings-menu>
     </div>
   </div>
 </header>

@@ -33,6 +33,7 @@ describe('HighlighterLineTool', () => {
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
     } as any;
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
     (connection.connect as jasmine.Spy).and.callFake((obj) => {

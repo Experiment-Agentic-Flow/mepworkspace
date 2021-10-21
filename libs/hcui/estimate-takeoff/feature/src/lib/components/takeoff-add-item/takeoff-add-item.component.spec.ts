@@ -21,7 +21,7 @@ import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -92,6 +92,7 @@ describe('TakeoffAddItemComponent', () => {
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
           MockComponent(ManageExtendedWbsComponent),
+          MockComponent(WbsExtendedSelectionComponent),
         ],
         providers: [
           { provide: TranslocoPipe, useFactory: () => translocoPipeStub },

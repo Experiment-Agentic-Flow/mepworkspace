@@ -25,6 +25,21 @@
     "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne",
     "noResultsText": "Aucun résultat trouvé"
   },
+  "requestDistributorConnectionDialog": {
+    "title": "Demander la connexion d'un distributeur",
+    "activeAccount": "Compte actif",
+    "activeAccountOptions": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "accountNumber": "Numéro de compte",
+    "distributorMessage": "Message aux distributeurs",
+    "distributorMessagePlaceholder": "Taper pour écrire un message",
+    "generalMessage": "Le distributeur examinera votre demande",
+    "noActiveAccountMessage": "Si vous n'avez pas de compte chez le distributeur, le traitement peut prendre du retard.",
+    "cancel": "Annuler",
+    "send": "Envoyer"
+  },
   "noDistributorConnections": {
     "title": "C'est parti!",
     "message": "Cliquez sur «Ajouter un distributeur» pour rechercher et ajouter des distributeurs."

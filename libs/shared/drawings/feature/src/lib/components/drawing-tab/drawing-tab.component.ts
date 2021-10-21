@@ -2,9 +2,9 @@ import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angul
 import { DrawingListModel} from '@hcworkspace/shared/drawings/feature';
 import { FileUploadedEvent, FileUploadErrorEvent} from '@hcworkspace/shared/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { Drawing } from 'libs/shared/drawings/data-access/src/lib/models/drawing-model';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -13,8 +13,7 @@ import { take } from 'rxjs/operators';
 })
 export class DrawingTabComponent implements OnInit{
   @ViewChild(NgSelectComponent) drawingsSelect: NgSelectComponent;
-  @Input() allScales: any[] = [];
-  @Input() drawings: any[];
+  @Input() drawingsAndScales: Drawing[];
   @Input() drawingsAndConversions: any[];
   @Input() uploadHeaders;
   @Input() uploadUrl;
@@ -32,21 +31,13 @@ export class DrawingTabComponent implements OnInit{
   enableNewScales$ = this.stateService.enableNewScales$;
   enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
 
-  constructor( private translocoService: TranslocoService, private stateService: StateService){
+  constructor(private stateService: StateService){
   }
 
   ngOnInit() {
     this.stateService.lcFeatures$.pipe(take(1)).subscribe((lcFeatures) => {
       this.showLiveCountFeatures = lcFeatures;
     });
-  }
-
-  getScaleStringById(scaleId){
-    const foundScale = this.allScales.find(x => x.id === scaleId);
-    if (foundScale) {
-      return foundScale.name;
-    }
-    return this.translocoService.translate('takeoff.drawingScale.noScale');
   }
 
     onDeleteClicked(item, $event){
@@ -61,7 +52,7 @@ export class DrawingTabComponent implements OnInit{
 
     // And because it's possible for a user to filter the list to where the currently selected drawing is removed from the list
     // we should always check if the newly selected drawing is in the current filtered list before we emit the selection action
-    if (this.drawings.some(drawing => drawing.id === newSelection.id)) {
+    if (this.drawingsAndScales.some(drawing => drawing.id === newSelection.id)) {
       this.selectedDrawingChanged.emit(newSelection);
     }
   }
