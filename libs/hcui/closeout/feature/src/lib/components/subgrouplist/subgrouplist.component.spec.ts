@@ -198,7 +198,7 @@ describe('SubgrouplistComponent', () => {
   });
 
   it('should call footerDataChange and updateSubUsingLineItemData from CloseoutFacade for v2 estimates', () => {
-    var mock = new SubContractorGroupMock();
+    const mock = new SubContractorGroupMock();
     mock.subContractors = new Array<SubContractor>();
     mock.subContractors.push( { id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
     component.isV2Estimate = true;
