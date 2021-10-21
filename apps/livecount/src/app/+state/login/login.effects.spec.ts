@@ -15,7 +15,6 @@ import { mepCredentialServiceStub } from 'apps/livecount/stubs/servicesStubs';
 import { LoginEffects } from './login.effects';
 import {
   ClearCustomerState,
-  ClearLicenseState,
   CustomerActionTypes,
   CustomerFacade,
   CustomerSelected,
@@ -78,10 +77,10 @@ describe('LoginEffects', () => {
     });
   });
 
-  it(`should dispatch a ${CustomerActionTypes.ClearCustomerState} and ${LicenseActionTypes.ClearLicenseState} actions after the token has been set`, () => {
+  it(`should dispatch a ${CustomerActionTypes.ClearCustomerState} action after the token has been set`, () => {
     actions$ = hot('a', { a: new SetToken(<any>{}) });
 
-    expect(effects.setToken$).toBeObservable(hot('(ab)', { a: new ClearCustomerState(), b: new ClearLicenseState() }));
+    expect(effects.setToken$).toBeObservable(hot('a', { a: new ClearCustomerState() }));
   });
 
   it('should dispatch CustomerSelected on NewCustomerSelection', () => {
