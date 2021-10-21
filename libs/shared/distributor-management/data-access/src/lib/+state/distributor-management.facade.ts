@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { DistributorManagementPartialState } from './distributor-management.reducer';
 import { myDistributorsQuery } from './distributor-management.selectors';
 import * as DistributorManagementActions from './distributor-management.actions';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 @Injectable()
 export class DistributorManagementFacade {
@@ -37,10 +38,10 @@ export class DistributorManagementFacade {
     );
   }
 
-  submitConnectionRequest(accountNumber: string, distributorMessage: string) {
+  submitConnectionRequest(distributor: Distributor, accountNumber: string, distributorMessage: string) {
     this.store.dispatch(
       DistributorManagementActions.submitConnectionRequest({
-        payload: { accountNumber: accountNumber, distributorMessage: distributorMessage },
+        payload: { distributor: distributor, accountNumber: accountNumber, distributorMessage: distributorMessage },
       })
     );
   }

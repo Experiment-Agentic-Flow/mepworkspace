@@ -1,7 +1,7 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor } from '@hcworkspace/shared/distributor-management/model';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
@@ -85,12 +85,25 @@ const reducer = createReducer(
     isSubmitConnectionRequestSuccess: false,
     isSubmitConnectionRequestFailed: false,
   })),
-  on(DistributorManagementActions.submitConnectionRequestSuccess, (state, action) => ({
-    ...state,
-    searchedDistributors:
-      state.searchedDistributors === undefined ? [action.payload] : [...state.searchedDistributors, action.payload],
-    isSubmitConnectionRequestSuccess: true,
-  })),
+  on(DistributorManagementActions.submitConnectionRequestSuccess, (state, action) => {
+    const newSearchedDistributors = [...state.searchedDistributors];
+    const index = state.searchedDistributors.findIndex(
+      (distributor) => distributor.distributorId === action.payload.distributor.distributorId
+    );
+    if (index >= 0) {
+      // Preserve row selection by using the existing distributor in searchedDistributors[]
+      const selectedDistributor = state.searchedDistributors.find(
+        (distributor) => distributor.distributorId === action.payload.distributor.distributorId
+      );
+      selectedDistributor.status = DistributorStatus.Submitted;
+      newSearchedDistributors[index] = selectedDistributor;
+    }
+    return {
+      ...state,
+      searchedDistributors: newSearchedDistributors,
+      isSubmitConnectionRequestSuccess: true,
+    };
+  }),
   on(DistributorManagementActions.submitConnectionRequestFailure, (state, action) => ({
     ...state,
     isSubmitConnectionRequestFailed: true,

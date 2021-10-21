@@ -55,12 +55,12 @@ export const searchDistributorsFailure = createAction(MyDistributorsActionTypes.
 
 export const submitConnectionRequest = createAction(
   MyDistributorsActionTypes.SubmitConnectionRequest,
-  props<{ payload: { accountNumber: string; distributorMessage: string } }>()
+  props<{ payload: { distributor: Distributor; accountNumber: string; distributorMessage: string } }>()
 );
 
 export const submitConnectionRequestSuccess = createAction(
   MyDistributorsActionTypes.SubmitConnectionRequestSuccess,
-  props<{ payload: Distributor }>()
+  props<{ payload: { distributor: Distributor; accountNumber: string } }>()
 );
 
 export const submitConnectionRequestFailure = createAction(MyDistributorsActionTypes.SubmitConnectionRequestFailure);

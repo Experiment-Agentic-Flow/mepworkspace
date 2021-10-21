@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, take, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
@@ -10,6 +10,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -21,6 +22,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private unsubscribe$ = new Subject();
+  private selectedRows$ = new BehaviorSubject<Distributor[]>([]);
   gridOptions: MEPGridOptions;
   showBusy = false;
   searchPerformed = false;
@@ -96,6 +98,9 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.loadPanel = { enabled: false };
+    options.onSelectionChanged = (e: { selectedRowsData: Distributor[] }) => {
+      this.selectedRows$.next(e.selectedRowsData);
+    };
     options.onToolbarPreparing = (e) =>
       (e.toolbarOptions.elementAttr = { id: 'distributorsGridToolbar', class: 'mep-toolbar' });
     options.toolbarOptions.visible = true;
@@ -105,8 +110,20 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         text: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         id: 'addConnection',
         tooltipText: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
+        disableItem$: this.selectedRows$.pipe(
+          map((rows) => {
+            return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
+          })
+        ),
         itemClicked: (e) => {
-          this.dialog.open(RequestConnectionDialogComponent, { width: 353, closeButton: false, enableClose: false });
+          this.selectedRows$.pipe(take(1)).subscribe((distributor) => {
+            this.dialog.open(RequestConnectionDialogComponent, {
+              width: 353,
+              closeButton: false,
+              enableClose: false,
+              data: { distributor: distributor[0] },
+            });
+          });
         },
       },
     ];
