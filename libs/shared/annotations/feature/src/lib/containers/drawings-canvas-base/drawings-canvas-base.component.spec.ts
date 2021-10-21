@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsService } from '@hcworkspace/canvas';
+import { AutoCountComponent, ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -30,7 +30,9 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -46,12 +48,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   @Component({ selector: 'mep-drawing-tab', template: '' })
   class MockDrawingTabComponent {
-    @Input() drawings: any[];
-    @Input() allScales: any[] = [];
     @Input() selectedDrawing: any;
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
     @Input() drawingsAndConversions: [];
+    @Input() drawingsAndScales: [];
     @Input() isDisabled;
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
@@ -74,6 +75,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
     public openScaleSelector() { };
     public resetPreviousScale() { };
+    @Input() isAutoCountResultsEnabled: boolean;
   }
   let annotationSerializer: AnnotationSerializer;
 
@@ -171,6 +173,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       },
     };
     stateService = <any>{
+      featureFlagData$: of(),
       accessToken$: of(),
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
@@ -304,7 +307,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(AutocountSidePanelComponent)
+        MockComponent(AutocountSidePanelComponent),
+        MockComponent(AdderElevationPaneComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -396,6 +400,37 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    it('should add old scale to drawing when its having ScaleId', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allScales$ = of(<any>[{ id: "123", scale: null, drawingUoM: {} }]);
+      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.drawings$ = of(<any>[{ scaleId: "123", scale: null }]);
+      const emits = []
+      component.drawingAndScale$.subscribe((combined) => {
+        emits.push(combined);
+
+      });
+      expect(emits.length).toEqual(1);
+    });
+
+    it('should return drawing when its having scale and scaleId ', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.allScales$ = of(<any>[{ id: "123", drawingUoM: {} }]);
+      stateService.allDrawings$ = of(<any>[
+        { name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }])
+      const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.drawings$ = of(<any>[{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
+      const emits = []
+      component.drawingAndScale$.subscribe((combined) => {
+        emits.push(combined);
+      });
+      expect(emits[0]).toEqual([{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
+    });
+   
     it('should not break if allDrawings$ emits null', () => {
       const stateService = TestBed.inject(StateService);
 
@@ -1161,6 +1196,49 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('toggleAdderMode', () => {
+      it('should toggle the adder pane if user has addder featureflag', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of(<any>{TruEst_LC_AddersElevation: true})
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        spyOn(component,'toggleAdderPane').and.returnValue();
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode};
+
+        component.onNotifyUser(event);
+
+        expect(component.toggleAdderPane).toHaveBeenCalled();
+      });
+
+      it('should not toggle the adder pane if user doesnt have the addder featureflag', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of(<any>{TruEst_LC_AddersElevation: false})
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        spyOn(component,'toggleAdderPane').and.returnValue();
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode};
+
+        component.onNotifyUser(event);
+
+        expect(component.toggleAdderPane).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('toggleAdderPane', () => {
+      it('should set isAdderOpen to the inverse of the current value of isAdderOpen', () => {
+        component.isAdderPaneOpen = false
+
+        component.toggleAdderPane();
+        
+        expect(component.isAdderPaneOpen).toEqual(true);
+      });
+    });
+
+
     describe('deleteAnnotationCallBack', () => {
       it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
@@ -1617,14 +1695,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isDeleteTakeoffDialogVisible).toBe(false);
     });
 
-    it('should reset annotations if takeoff id to delete is set', () => {
-      component.activeDrawing.id = 'test-drawing-id';
+    it('should reset the takeoff id to delete', () => {
       component.takeoffIdToDelete = 'test-takeoff-id';
-      spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
-
       component.hideDeleteTakeoffDialog();
-
-      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('test-drawing-id');
       expect(component.takeoffIdToDelete).toBeFalsy();
     });
   });
@@ -1710,8 +1783,22 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
+   
     }));
 
+    it('should set isScaleSet  to false when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
+      const selectedDrawing = {
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        scale: {
+          id: '1222'
+        },
+        scaleId: '1222',
+      };
+      component.onSelectedDrawingChanged(selectedDrawing);
+      flush();
+      expect(component.isScaleSet).toBeFalsy;
+    }));
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
     // and fire the canvas drawing changed event.

@@ -12,6 +12,8 @@
   },
   "style": {
     "createStyle": "Créer un style",
+    "editStyle": "Editer le style",
+    "edit": "Modifier",
     "name": "Nom",
     "enterName": "Entrer le nom",
     "nameRequired": "Le nom est requis",
@@ -54,6 +56,7 @@
     "highlighterColor": "Surligneur",
     "create": "Créer",
     "cancel": "Annuler",
+    "save": "Enregistrer",
     "duplicateName": "Veuillez entrer un nom de style unique"
   }
 }
