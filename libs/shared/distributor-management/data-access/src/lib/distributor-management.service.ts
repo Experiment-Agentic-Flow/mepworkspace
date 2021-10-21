@@ -49,8 +49,9 @@ export class DistributorManagementService {
     return this.httpClient.delete(`${this.distributorManagementURI}/${id}`, this.headers);
   }
 
-  submitConnectionRequest(accountNumber: string, distributorMessage: string) {
+  submitConnectionRequest(distributor: Distributor, accountNumber: string, distributorMessage: string) {
     const body = {
+      ...distributor,
       accountNumber: accountNumber,
       distributorMessage: distributorMessage,
     };

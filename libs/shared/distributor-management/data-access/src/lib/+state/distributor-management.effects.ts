@@ -64,10 +64,16 @@ export class DistributorManagementEffects {
       ofType(DistributorManagementActions.submitConnectionRequest),
       switchMap((action) =>
         this.distributorManagementService
-          .submitConnectionRequest(action.payload.accountNumber, action.payload.distributorMessage)
+          .submitConnectionRequest(
+            action.payload.distributor,
+            action.payload.accountNumber,
+            action.payload.distributorMessage
+          )
           .pipe(
             map((distributor: Distributor) =>
-              DistributorManagementActions.submitConnectionRequestSuccess({ payload: distributor })
+              DistributorManagementActions.submitConnectionRequestSuccess({
+                payload: { distributor: distributor, accountNumber: action.payload.accountNumber },
+              })
             ),
             catchError(() => {
               return of(DistributorManagementActions.submitConnectionRequestFailure());

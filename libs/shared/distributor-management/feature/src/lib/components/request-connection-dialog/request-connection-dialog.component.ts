@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormGroup } from '@angular/forms';
@@ -6,6 +6,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 @Component({
   selector: 'mep-request-connection-dialog',
@@ -14,6 +15,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject();
+  distributor: Distributor;
   requestDistributorConnectionForm: FormGroup;
   activeAccountOptions: { key: string; value: any }[];
   currentActiveAccountOption: string;
@@ -44,6 +46,8 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.distributor = this.dialogRef.data.distributor;
+
     this.activeAccountOptions = Object.entries(
       this.translocoService.translateObject(
         'distributorManagement.requestDistributorConnectionDialog.activeAccountOptions'
@@ -72,6 +76,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
 
   onSubmitForm() {
     this.distributorManagementFacade.submitConnectionRequest(
+      this.distributor,
       this.accountNumberControl.value,
       this.distributorMessageControl.value
     );
