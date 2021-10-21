@@ -16,11 +16,11 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() orientation: string;
   @Input() activeCommand: CanvasCommand;
   @Input() readOnly: boolean;
-  @Input() stackVertical: boolean
+  @Input() stackVertical: boolean;
   @Input() isAutoCountResultsEnabled: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
-  orientationClass = 'btn-group'; 
+  orientationClass = 'btn-group';
   alive = true;
 
   constructor(private hotkeysService: HotkeysService, private activeCanvasService: ActiveCanvasService) {}
@@ -31,7 +31,6 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     this.orientationClass = this.stackVertical ? 'btn-group-vertical' : 'btn-group';
-
 
     if (this.keybindings) {
       this.bindKeys(this.tools, this.keybindings);
@@ -49,6 +48,14 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       this.tools.forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
           tool.state = value === tool.tool?.name;
+        }
+      });
+    });
+
+    this.activeCanvasService.polarMode$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.tools.forEach((tool) => {
+        if (tool.command === COMMAND.togglePolar) {
+          tool.state = value;
         }
       });
     });

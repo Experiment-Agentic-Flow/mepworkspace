@@ -8,7 +8,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -26,7 +26,7 @@ describe('RectangleTool', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
-    ActiveMode.mode.name = Constants.MODES.select;
+    ActiveMode.mode.name = MODES.select;
 
     workspaceUtil = MockService(WorkspaceUtil);
 

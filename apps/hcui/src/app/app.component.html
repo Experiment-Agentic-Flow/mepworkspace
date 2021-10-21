@@ -42,10 +42,9 @@
           <mep-logs></mep-logs>
         </div> -->
     <div class="col-3 text-right">
-      <mep-settings-menu
-        [isGainsightIconHidden]="isGainsightIconHidden"
-        [isSettingsCogHidden]="isSettingsCogHidden">
-      </mep-settings-menu>
+      <mep-user-settings-menu
+        [isGainsightIconHidden]="isGainsightIconHidden">
+      </mep-user-settings-menu>
       <!-- <mep-eula></mep-eula> -->
     </div>
   </div>
@@ -67,11 +66,11 @@
         {{ t('myContent') }}
       </div>
     </div>
-    <mep-settings-menu
+    <mep-user-settings-menu
       class="account-menu"
       [isGainsightIconHidden]="isGainsightIconHidden"
       [isSettingsCogHidden]="isSettingsCogHidden">
-    </mep-settings-menu>
+    </mep-user-settings-menu>
   </div>
 
   <mep-parentnav [menuData$]="menuItems$" [showTopNav]="showTopNav" (currentRouteChanged)="onCurrentRouteChanged($event)"></mep-parentnav>
