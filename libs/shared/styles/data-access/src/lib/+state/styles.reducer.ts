@@ -8,7 +8,8 @@ export interface StylesState {
   stylesLoaded: boolean;
   error: boolean;
   popupVisible: boolean;
-  isStyleSaving: boolean,
+  isStyleSaving: boolean;
+  selectedStyleId: string;
 }
 
 export const initialState: StylesState = {
@@ -16,7 +17,8 @@ export const initialState: StylesState = {
   stylesLoaded: false,
   error: false,
   popupVisible: false,
-  isStyleSaving: false
+  isStyleSaving: false,
+  selectedStyleId: null
 };
 
 export interface StylesPartialState {
@@ -72,6 +74,49 @@ const stylesReducer = createReducer(
       isStyleSaving: false
     };
   }),
+
+  on(stylesActions.setSelectedStyle, (state, action) => {
+    return {
+      ...state,
+      selectedStyleId: action.styleId
+    };
+  }),
+
+  on(stylesActions.clearSelectedStyle, (state) => {
+    return {
+      ...state,
+      selectedStyleId: null
+    };
+  }),
+
+  on(stylesActions.editStyle, (state) => ({
+    ...state,
+    isStyleSaving: true
+  })),
+
+  on(stylesActions.editStyleSuccess, (state, action) => {
+    const targetStyleIndex = state.styles.findIndex((x) => x.id === action.style.id);
+    const style = state.styles[targetStyleIndex];
+    const updatedStyle = {
+      ...style,
+      ...action.style
+    };
+
+    const stylesList  = [...state.styles];
+    stylesList[targetStyleIndex] = updatedStyle;
+
+    return {
+      ...state,
+      styles: stylesList,
+      popupVisible: false,
+      isStyleSaving: false
+    };
+  }),
+
+  on(stylesActions.editStyleError, (state) => ({
+    ...state,
+    isStyleSaving: false
+  }))
 );
 
 export function reducer(state: StylesState | undefined, action: Action) {

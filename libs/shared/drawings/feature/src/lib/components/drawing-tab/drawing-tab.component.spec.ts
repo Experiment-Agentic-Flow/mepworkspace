@@ -51,51 +51,10 @@ describe('DrawingTabComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('getScaleStringById should return the scale name if the given string matches an id in the scales array', () => {
-    component.allScales = [
-      {
-        id: "scale-1",
-        name: "scale 1"
-      },
-      {
-        id: "scale-2",
-        name: "scale 2"
-      },
-      {
-        id: "scale-3",
-        name: "scale 3"
-      }
-    ];
-    expect(component.getScaleStringById('scale-1')).toEqual("scale 1");
-    expect(component.getScaleStringById('scale-2')).toEqual("scale 2");
-  });
-
-  it('getScaleStringById should return "No Scale" if the given string does not match any id in the scales array', () => {
-    component.allScales = [
-      {
-        id: "scale-1",
-        name: "scale 1"
-      },
-      {
-        id: "scale-2",
-        name: "scale 2"
-      },
-      {
-        id: "scale-3",
-        name: "scale 3"
-      }
-    ];
-    const translocoService = TestBed.inject(TranslocoService);
-    const translateSpy = spyOn(translocoService, 'translate');
-    translateSpy.withArgs('takeoff.drawingScale.noScale').and.returnValue('No Scale');
-    translateSpy.and.callThrough();
-
-    expect(component.getScaleStringById('fake scale')).toEqual("No Scale");
-  });
 
   describe('onSelectedDrawingChanged()', ()=>{
     it('should emit the selectedDrawing if it is in the filtered list of drawings', () => {
-      component.drawings = [ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
+      component.drawingsAndScales = <any>[ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "id2", name: "abc" };
@@ -105,7 +64,7 @@ describe('DrawingTabComponent', () => {
     });
 
     it('should NOT emit the selectedDrawing if it is not in the filtered list of drawings', () => {
-      component.drawings = [ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
+      component.drawingsAndScales = <any>[ { id: 'id1', name: 'ABC' }, { id: 'id2', name: 'abc' }, { id: 'id3', name: 'def' } ];
 
       const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
       const expected = { id: "notadrawing", name: "not a drawing" };
