@@ -69,6 +69,7 @@ describe('DimensionLineTool', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
+    CallbackHandler.invoke = () => {};
     spyOnAllFunctions(CallbackHandler);
 
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
