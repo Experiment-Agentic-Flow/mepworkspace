@@ -331,6 +331,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   private resetAnnotations(drawingId: string) {
+    // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+    this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 

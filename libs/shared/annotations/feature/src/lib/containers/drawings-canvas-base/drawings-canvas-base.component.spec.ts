@@ -2136,6 +2136,37 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result.length).toBe(1);
         expect(result[0].id).toBe('1');
       });
+
+      it('should filter out Unlinked and Linked annotations if filterChangeEvent state has showUnlinked as false and showLinked as false', () => {
+        component.annotationGroups = [{id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}]}, {id: '2', annotations: [{groupType: 'connectedLine'}]}] as AnnotationGroup[];
+        state.showUnlinked = false;
+        state.showLinked = false;
+        const event = {state: state} as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(0);
+      });
+
+      it('should not show Unlinked annotations if creating user is filtered but Unlinked annotations are not', () => {
+        component.annotationGroups = [
+          {id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}], user: { name: 'dayminustwo', id: 'Ereyesterday'}},
+          {id: '2', annotations: [{groupType: 'connectedLine'}], user: { name: 'dayplustwo', id: 'Overmorrow'},}
+        ] as AnnotationGroup[];
+        state = {
+          users: { 'Overmorrow': false, 'Ereyesterday': true },
+          showNonTakeoff: true,
+          showUnlinked:  true,
+          showLinked:  true
+        };
+
+        const event = {state: state} as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(1);
+        expect(result[0].id).toBe('1');
+      });
     });
   });
 });
