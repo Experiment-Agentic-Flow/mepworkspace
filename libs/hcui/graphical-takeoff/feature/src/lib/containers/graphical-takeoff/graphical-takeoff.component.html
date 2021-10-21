@@ -1,5 +1,5 @@
 <mep-drawings-canvas-base
-  [selectedItemId]="estimateLineItemId$ | async"
+  [selectedItemId]="estimateLineItemId"
   (scaleChanged)="onScaleChanged($event)"
   (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
   (canvasCallback)="onCanvasCallback($event)"
