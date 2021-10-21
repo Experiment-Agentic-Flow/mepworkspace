@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsService } from '@hcworkspace/canvas';
+import { AutoCountComponent, ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -30,6 +30,9 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
+import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -72,6 +75,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
     public openScaleSelector() { };
     public resetPreviousScale() { };
+    @Input() isAutoCountResultsEnabled: boolean;
   }
   let annotationSerializer: AnnotationSerializer;
 
@@ -169,6 +173,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       },
     };
     stateService = <any>{
+      featureFlagData$: of(),
       accessToken$: of(),
       selectedEstimateId$: of(),
       activeDrawingScale$: of(),
@@ -301,7 +306,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
-        MockComponent(SliderPanelComponent)
+        MockComponent(SliderPanelComponent),
+        MockComponent(AutocountSidePanelComponent),
+        MockComponent(AdderElevationPaneComponent)
       ],
       imports: [
         TranslocoTestingModule],
@@ -1188,6 +1195,49 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
       });
     });
+
+    describe('toggleAdderMode', () => {
+      it('should toggle the adder pane if user has addder featureflag', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of(<any>{TruEst_LC_AddersElevation: true})
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        spyOn(component,'toggleAdderPane').and.returnValue();
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode};
+
+        component.onNotifyUser(event);
+
+        expect(component.toggleAdderPane).toHaveBeenCalled();
+      });
+
+      it('should not toggle the adder pane if user doesnt have the addder featureflag', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of(<any>{TruEst_LC_AddersElevation: false})
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        spyOn(component,'toggleAdderPane').and.returnValue();
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode};
+
+        component.onNotifyUser(event);
+
+        expect(component.toggleAdderPane).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('toggleAdderPane', () => {
+      it('should set isAdderOpen to the inverse of the current value of isAdderOpen', () => {
+        component.isAdderPaneOpen = false
+
+        component.toggleAdderPane();
+        
+        expect(component.isAdderPaneOpen).toEqual(true);
+      });
+    });
+
 
     describe('deleteAnnotationCallBack', () => {
       it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {

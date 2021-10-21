@@ -1,85 +1,10 @@
-import { Component, OnDestroy } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { combineLatest } from 'rxjs';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'mep-app',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent implements OnDestroy {
-  isNewLayout = false;
-  isAlive = true;
-  isSidebarShown = false;
-  routesWithoutSidebar = [
-    '/customers',
-    '/eula/download',
-    '/eula',
-    '/companysettings',
-    '/region',
-    '/settings',
-    '/apiError',
-  ];
-  isMarginTopShown: boolean;
-  routesWithMarginTop = ['/systems'];
-  activeMenu: string;
-  activeMenuType: string;
-  topBarElements: TopBarElements;
-  defaultDataConfiguration = { topBarElements: undefined, menuType: undefined };
-
-  constructor(private licenseFacade: LicenseFacade, private router: Router, private activatedRoute: ActivatedRoute) {
-    this.router.events
-      .pipe(
-        filter((event) => event instanceof NavigationEnd),
-        map(() => {
-          let child = this.activatedRoute.firstChild;
-          while (child) {
-            if (child.firstChild) {
-              child = child.firstChild;
-            } else if (child.snapshot.data) {
-              const topBarElements = child.snapshot.data['topBarElements'];
-              const menuType = child.snapshot.data['menuType'];
-              return { topBarElements, menuType };
-            } else {
-              return this.defaultDataConfiguration;
-            }
-          }
-          return this.defaultDataConfiguration;
-        })
-      )
-      .subscribe((data: any) => {
-        this.topBarElements = data?.topBarElements;
-        this.activeMenuType = data?.menuType;
-      });
-
-    combineLatest([
-      this.licenseFacade.featureNewApplicationNavigation$,
-      this.licenseFacade.flagsLoaded$,
-      this.router.events,
-    ])
-      .pipe(
-        takeWhile(() => this.isAlive),
-        filter(
-          ([newApplicationNavigation, flagsLoaded, navEvent]) =>
-            flagsLoaded === true && newApplicationNavigation === true
-        )
-      )
-      .subscribe(([newApplicationNavigation, flagsLoaded, navEnd]) => {
-        if (navEnd instanceof NavigationEnd) {
-          if (navEnd.url !== 'customers') {
-            this.isNewLayout = newApplicationNavigation;
-            document.body.style.height = document.body.style.height = '100%';
-          }
-          this.isSidebarShown = !this.routesWithoutSidebar.some((route) => navEnd.url.includes(route));
-          this.isMarginTopShown = this.routesWithMarginTop.some((route) => navEnd.url.includes(route));
-          this.activeMenu = this.router.url.split('/').pop();
-        }
-      });
-  }
-  ngOnDestroy(): void {
-    this.isAlive = false;
-  }
+export class AppComponent {
+  constructor() {}
 }
