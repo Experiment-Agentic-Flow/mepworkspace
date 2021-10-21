@@ -171,7 +171,7 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { LayoutComponent } from './layout/layout.component';
-import { AppComponent as WrapperAppComponent} from './wrapper-app/app.component';
+import { AppComponent} from './app.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { TopNavigationComponent } from './top-navigation/top-navigation.component';
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
@@ -222,7 +222,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     ApierrorComponent,
     EstimateSetupComponent,
     LayoutComponent,
-    WrapperAppComponent,
+    AppComponent,
     TopNavigationComponent,
     LeftNavigationComponent,
     AppMenuComponent,
@@ -401,7 +401,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     SharedNavigationDataAccessModule,
     SharedNavigationFeatureModule,
   ],
-  bootstrap: [WrapperAppComponent],
+  bootstrap: [AppComponent],
 })
 export class AppModule {
   constructor() {}
