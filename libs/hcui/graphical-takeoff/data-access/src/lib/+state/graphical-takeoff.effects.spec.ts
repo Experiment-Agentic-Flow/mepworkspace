@@ -1,10 +1,11 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync, flush, fakeAsync } from '@angular/core/testing';
 
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of, throwError } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 
-import { NxModule } from '@nrwl/angular';
+import { NxModule, DataPersistence } from '@nrwl/angular';
 import { hot } from '@nrwl/angular/testing';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
@@ -43,7 +44,7 @@ describe('GraphicalTakeoffEffects', () => {
     };
 
     const annotationsFacadeStub = {
-      currentAnnotation$: of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123' }] }),
+      currentAnnotation$: of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] }),
       deleteAnnotationGroupByEstimateLineItemId(item) {},
       get flattenedAnnotations$() {
         return of({ objects: [{ id: '1234' }] });
@@ -109,7 +110,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       spyOn(annotationsFacade, 'persistAnnotation');
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
-        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123' }] })
+        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
 
       const expected = <any>{
@@ -154,7 +155,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       spyOn(annotationsFacade, 'persistAnnotation');
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
-        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123' }] })
+        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
 
       actions$ = hot('a', {
@@ -200,7 +201,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       spyOn(annotationsFacade, 'persistAnnotation');
       spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(
-        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123' }] })
+        of(<AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] })
       );
 
       actions$ = hot('a', {
