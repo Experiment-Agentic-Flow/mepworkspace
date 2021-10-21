@@ -21,7 +21,11 @@ import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import {
+  ManageExtendedWbsComponent,
+  ManageWorkBreakdownsComponent,
+  WbsExtendedSelectionComponent,
+} from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -685,7 +689,7 @@ describe('TakeoffAddItemComponent', () => {
       component.estimateLineItem = <any>{
         estimateId: 'estimateID',
         isAssembly: true,
-        catalog: Catalog.Custom
+        catalog: Catalog.Custom,
       };
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
@@ -705,7 +709,7 @@ describe('TakeoffAddItemComponent', () => {
       component.estimateLineItem = <any>{
         estimateId: 'estimateID',
         isAssembly: true,
-        catalog: Catalog.Custom
+        catalog: Catalog.Custom,
       };
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
@@ -739,7 +743,7 @@ describe('TakeoffAddItemComponent', () => {
       component.estimateLineItem = <any>{
         estimateId: 'estimateID',
         isAssembly: true,
-        catalog: Catalog.Assemblies
+        catalog: Catalog.Assemblies,
       };
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
@@ -758,7 +762,7 @@ describe('TakeoffAddItemComponent', () => {
       component.estimateLineItem = <any>{
         estimateId: 'estimateID',
         isAssembly: true,
-        catalog: Catalog.Custom
+        catalog: Catalog.Custom,
       };
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));

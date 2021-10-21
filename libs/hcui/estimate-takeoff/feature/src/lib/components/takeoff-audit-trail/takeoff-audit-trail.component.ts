@@ -33,6 +33,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   duplicateItem: EstimateLineItem;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
 
+  @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
   @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
 
