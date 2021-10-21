@@ -194,21 +194,4 @@ describe('CanvasToolbarComponent', () => {
 
     expect(component.isScaleSelectorDisabled).toBe(true);
   });
-
-  describe('isNoScale', () => {
-    it('should return true if active drawing scale is not set', () => {
-      component.activeDrawing = { scaleId: "Not Set" };
-      expect(component.isNoScale).toBeTruthy();
-    });
-
-    it('should return false if active drawing scale is set', () => {
-      component.activeDrawing = { scaleId: "123" };
-      expect(component.isNoScale).toBeFalsy();
-    });
-
-    it('should return false if active drawing is undefined', () => {
-      component.activeDrawing = undefined;
-      expect(component.isNoScale).toBeFalsy();
-    });
-  })
 });
