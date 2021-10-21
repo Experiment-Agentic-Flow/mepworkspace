@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
@@ -10,12 +10,25 @@ import DataSerializer from './data-serializer';
 import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import Selector from './selector';
 import Utilities from './utilities';
+import { MockService } from 'ng-mocks';
 
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationReverter: AnnotationReverter;
+  let connection: Connection;
+  let dataSerializer: DataSerializer;
 
   let spyResults;
   beforeEach(() => {
+    annotationReverter = MockService(AnnotationReverter);
+    spyOnAllFunctions(annotationReverter);
+
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveTool.setTool({ name: '' });
 
@@ -29,17 +42,29 @@ describe('AnnotationDeleteProcessor', () => {
     spyOn(CallbackHandler, 'invokeDeletePrevented');
 
     // TODO: test without connection call through
-    spyOn(Connection, 'connect').and.callThrough();
     spyOn(Connection, 'disconnect').and.callThrough();
 
-    spyOn(DataSerializer, 'saveObjects');
     spyOn(ObjectUtils, 'destroy');
-    spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
+    spyOn(Selector, 'getObjectGroup').and.callFake(() => [...spyResults.Selector.getObjectGroup]);
     spyOn(Utilities, 'clearCanvasTextObjects');
     spyOn(Utilities, 'setObjectSpecialStyle');
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
-      providers: [],
+      providers: [
+        {
+          provide: AnnotationReverter,
+          useValue: annotationReverter,
+        },
+        // TODO: test without connection call through
+        // {
+        //   provide: Connection,
+        //   useValue: connection,
+        // },
+        {
+          provide: DataSerializer,
+          useValue: dataSerializer,
+        },
+      ],
     }).inject(AnnotationDeleteProcessor);
   });
 
@@ -187,21 +212,30 @@ describe('AnnotationDeleteProcessor', () => {
             group.splice(index, 1);
           }
         });
-        // annotationReverter.registerObjectToRevert.and.callFake((obj) => {
-        //   // ASSERT at the time they are registered, they should only be modified after!
-        //   const expected = expectedToBeReverted[obj.id];
-        //   if (expected) {
-        //     expect(obj.canvas).toBeDefined();
-        //     expect(obj.line1).toBe(expected.line1);
-        //     expect(obj.line1Id).toBe(expected.line1Id);
-        //     expect(obj.line2).toBe(expected.line2);
-        //     expect(obj.line2Id).toBe(expected.line2Id);
-        //     delete expectedToBeReverted[obj.id];
-        //   }
-        // });
+        (annotationReverter.registerObjectToRevert as jasmine.Spy).and.callFake((obj) => {
+          // ASSERT at the time they are registered, they should only be modified after!
+          const expected = expectedToBeReverted[obj.id];
+          if (expected) {
+            expect(obj.canvas).toBeDefined();
+
+            const connectionIds = obj.connectionIds as ObjectConnectionIds[];
+            const connection1Id = connectionIds?.find((c) => c.attach === 'end');
+            expect(connection1Id?.lineId).toBe(expected.line1Id);
+            const connection2Id = connectionIds?.find((c) => c.attach === 'start');
+            expect(connection2Id?.lineId).toBe(expected.line2Id);
+
+            const connections = obj.connections as ObjectConnection[];
+            const connection1 = connections?.find((c) => c.attach === 'end');
+            expect(connection1?.line).toBe(expected.line1);
+            const connection2 = connections?.find((c) => c.attach === 'start');
+            expect(connection2?.line).toBe(expected.line2);
+
+            delete expectedToBeReverted[obj.id];
+          }
+        });
       });
 
-      xit('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
+      it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
         // see scenario of MEPLE-5162
         //
         // deleting these
@@ -211,8 +245,7 @@ describe('AnnotationDeleteProcessor', () => {
         //   should be prevented here
 
         // ARRANGE
-        /** @type {{id:string, line1Id:string, line2Id:string}[]} */
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4);
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4, 'test-gid');
 
         const objectsToDelete = [connectedLine[0], connectedLine[2], connectedLine[4]];
 
@@ -220,8 +253,6 @@ describe('AnnotationDeleteProcessor', () => {
 
         expectedToBeReverted = {
           [connectedLine[0].id]: {
-            line1: null,
-            line1Id: -1,
             line2: connectedLine[1],
             line2Id: connectedLine[1].id,
           },
@@ -239,16 +270,17 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
-        // expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
-        // expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(console.warn).toHaveBeenCalledWith(
-          'You cannot delete any more individual points, press Shift+DEL to delete the entire annotation.'
-        );
+        expect(annotationReverter.revert).toHaveBeenCalled();
+        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          reason: 'cannotDeleteAnyMoreIndividualPoints',
+        });
       });
 
-      xit('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
+      it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
         // see scenario of MEPLE-5162
         //
         //       deleting these
@@ -259,7 +291,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         // ARRANGE
         /** @type {{id:string, line1Id:string, line2Id:string}[]} */
-        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4);
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4, 'test-gid');
 
         const objectsToDelete = [connectedLine[2], connectedLine[4], connectedLine[6]];
 
@@ -286,13 +318,14 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
-        // expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
-        // expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(console.warn).toHaveBeenCalledWith(
-          'You cannot delete any more individual points, press Shift+DEL to delete the entire annotation.'
-        );
+        expect(annotationReverter.revert).toHaveBeenCalled();
+        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          reason: 'cannotDeleteAnyMoreIndividualPoints',
+        });
       });
 
       it('should remove group if removing every circle', () => {
@@ -312,20 +345,13 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
         expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
-        // expect(annotationReverter.revert).not.toHaveBeenCalled();
-        // expect(annotationReverter.clearObjectsToRevert).not.toHaveBeenCalled();
-        expect(CallbackHandler.invokeDeletePrevented).not.toHaveBeenCalled();
-
-        // // resolve async save/delete
-        // $rootScope.$apply();
-
-        // expect(annotationReverter.revert).not.toHaveBeenCalled();
-        // expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
+        expect(annotationReverter.revert).not.toHaveBeenCalled();
+        expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
 
-      xit('should clear objects registered to be reverted if delete is successful', () => {
+      it('should clear objects registered to be reverted', () => {
         //    deleting these
         //       v     v
         // o-----o-----o-----o
@@ -342,18 +368,9 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
         // ASSERT
-        expect(DataSerializer.saveObjects).toHaveBeenCalled();
-        expect(CallbackHandler.invokeDeleteAnnotationCallBack).not.toHaveBeenCalled(); // not yet, delete after save
-        // expect(annotationReverter.revert).not.toHaveBeenCalled();
-        // expect(annotationReverter.clearObjectsToRevert).not.toHaveBeenCalled();
-        expect(console.warn).not.toHaveBeenCalledWith();
-
-        // // resolve async save/delete
-        // $rootScope.$apply();
-
-        expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
-        // expect(annotationReverter.revert).not.toHaveBeenCalled();
-        // expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        expect(annotationReverter.revert).not.toHaveBeenCalled();
+        expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
     });
 
@@ -387,7 +404,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -431,7 +448,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -476,7 +493,7 @@ describe('AnnotationDeleteProcessor', () => {
           // delete next line
           expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           const nextCircle = connectedLine[6];
           expect(
             connectedLine.some(
@@ -534,7 +551,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -583,7 +600,7 @@ describe('AnnotationDeleteProcessor', () => {
           expect(updatedGroup[3].counted).toBe(false);
           expect(updatedGroup[5].counted).toBe(true);
           // reconnect previous line to next circle
-          expect(DataSerializer.saveObjects).toHaveBeenCalled();
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
           expect(
             connectedLine.some(
               (obj) =>
@@ -630,11 +647,13 @@ describe('AnnotationDeleteProcessor', () => {
         expect((ObjectUtils.destroy as jasmine.Spy).calls.count()).toBe(2);
         expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDelete);
         expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDeleteEndLine);
-        expect(DataSerializer.saveObjects).toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
         expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
           { attach: 'end', lineId: previousCircleEndLine.id },
         ]);
-        expect(previousCircle.connections as ObjectConnection[]).toEqual([{ attach: 'end', line: previousCircleEndLine }]);
+        expect(previousCircle.connections as ObjectConnection[]).toEqual([
+          { attach: 'end', line: previousCircleEndLine },
+        ]);
       });
     });
   });

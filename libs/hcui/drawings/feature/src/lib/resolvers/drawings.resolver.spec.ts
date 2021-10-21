@@ -1,8 +1,7 @@
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { of } from 'rxjs/internal/observable/of';
 import { DrawingsResolver } from './drawings.resolver';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { EMPTY, Observable } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError, DrawingScalesLoaded } from '@hcworkspace/shared/drawings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
