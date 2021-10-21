@@ -61,24 +61,10 @@ export class AnnotationDrawHelper {
     await this.LeftHandMenuPage.ClickTakeoffLink();
   }
 
-  public async ControlKeyState(keyState) {
-    switch (keyState) {
-      case 'keyDown':
-        await browser.actions().keyDown(protractor.Key.CONTROL).perform();
-        break;
-      case 'keyUp':
-        await browser.actions().keyUp(protractor.Key.CONTROL).perform();
-        break;
-      default:
-        console.log('keyState Type is invalid !!!' + keyState);
-    }
-  }
-
   public async DrawAnnotationWithPolarMode(annotationType, xArray, yArray, endRun?) {
+    await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar('polarMode');
     await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
-    await this.ControlKeyState('keyDown');
     await this.AnnotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
-    await this.ControlKeyState('keyUp');
     if (endRun != null) {
       await this.AnnotationHelper.endRun();
     } else {
