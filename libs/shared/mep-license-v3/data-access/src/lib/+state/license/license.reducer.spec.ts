@@ -101,14 +101,13 @@ describe('License Reducer', () => {
         Uuid: 'test',
         mepLicenseExpiry: new Date(),
       };
+
       const currentState = <any>{
         loaded: true,
         license: testLicense,
         licenseId: '',
-        customerClaimAcquired: false,
         flagsLoaded: false,
         flagsByGroupLoaded: false,
-        featureData: null,
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -126,14 +125,13 @@ describe('License Reducer', () => {
         Uuid: 'test',
         mepLicenseExpiry: new Date(),
       };
+
       const currentState = <any>{
         loaded: true,
         license: testLicense,
         licenseId: '',
-        customerClaimAcquired: false,
         flagsLoaded: false,
         flagsByGroupLoaded: false,
-        featureData: null,
       };
 
       const result: LicenseState = reducer(currentState, action);
