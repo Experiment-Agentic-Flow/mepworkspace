@@ -8,10 +8,10 @@ export class UserSettingsPage {
   EventHandler: EventHandler;
 
   //element locators
-  PolarAnglesRadioButton = element.all(by.css('[class="radio"]'))
+  PolarAnglesRadioButton = element.all(by.css("input[formControlname=angleInterval]"));
 
-  public async ClickPolarAnglesRadioButton(polarAngleIndex) {
-    await this.EventHandler.Click(this.PolarAnglesRadioButton, polarAngleIndex)
-  };
+   public async ClickPolarAnglesRadioButton(polarAngleIndex) {
+     await this.PolarAnglesRadioButton.get(polarAngleIndex).click();
+   };
 
 } // end UserSettingsPage
