@@ -72,7 +72,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   annotationFilterState: AnnotationFilterState;
   isAdderPaneOpen = false;
   isAddersAndElevationsEnabled = false;
-
+  annotationFiltersInUse = false;
+  
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -787,6 +788,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
+  checkFiltersInUse() {
+    const state = this.annotationFilterState;
+    const usersFiltered = Object.values(state.users).some(val => !val);
+    const othersFiltered = Object.values(state).some(val => typeof(val) === 'boolean' && !val);
+    return usersFiltered || othersFiltered;
+  }
+
   setDefaultAnnotationFilterState() {
     this.annotationFilterState = new AnnotationFilterState();
     if (this.annotationUsers?.length > 0) {
@@ -794,6 +802,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationFilterState.users[user.id] = true;
       });
     }
+    this.annotationFiltersInUse = false;
   }
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
@@ -808,6 +817,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
+    this.annotationFiltersInUse = this.checkFiltersInUse();
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
