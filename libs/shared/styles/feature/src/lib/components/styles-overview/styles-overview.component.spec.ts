@@ -326,8 +326,8 @@ describe('StylesOverviewComponent', () => {
   });
 
   describe('deleteStyle', () => {
-    let confirmationDialogStub;
-    let stylesFacadeStub;
+    let confirmationDialogStub: ConfirmationDialog;
+    let stylesFacadeStub: StylesFacade;
 
     beforeEach(() => {
       confirmationDialogStub = TestBed.inject(ConfirmationDialog);
@@ -378,7 +378,7 @@ describe('StylesOverviewComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const createSpy = spyOn(component, 'deleteStyle');
+      const deleteStyleSpy  = spyOn(component, 'deleteStyle');
 
       const args = <any>{
         toolbarOptions: {
@@ -395,7 +395,7 @@ describe('StylesOverviewComponent', () => {
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(createSpy).toHaveBeenCalled();
+      expect(deleteStyleSpy ).toHaveBeenCalled();
     })
   });
   
