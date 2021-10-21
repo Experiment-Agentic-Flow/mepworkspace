@@ -37,7 +37,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
   scales$ = this.scalesService.scales$;
-
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
@@ -69,6 +68,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isAdderPaneOpen = false;
+  isAddersAndElevationsEnabled = false;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -110,9 +111,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+
+
   }
 
   ngOnInit(): void {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+      this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;
+    });
     //Hardcoded, example stil to be implemented
     this.users = [
       { name: 'User 1', value: '' },
@@ -184,7 +190,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             return { ...drawing, scale: oldScale }
           }
           return drawing
-         
+
         })
       })
     );
@@ -575,10 +581,20 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
+        this.annotationsFacade.setSelectedAnnotation(event.data?.targetObject.groupId);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
+        break;
+      case CANVAS_CALLBACK.toggleAdderMode:
+        if (this.isAddersAndElevationsEnabled){
+          this.toggleAdderPane();
+        }
+
+        break;
+      case CANVAS_CALLBACK.selectionClearedCallBack:
+        this.annotationsFacade.clearSelectedAnnotation();
         break;
     }
   }
@@ -752,5 +768,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAutoCountPanel(): void {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  toggleAdderPane(): void {
+    this.isAdderPaneOpen = !this.isAdderPaneOpen;
   }
 }
