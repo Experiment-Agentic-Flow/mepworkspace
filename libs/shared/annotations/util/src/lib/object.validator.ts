@@ -1,4 +1,6 @@
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsConstants } from './config/annotation-constants';
+const { OBJECT_CONSTANTS } = AnnotationsConstants;
 
 export default class ObjectValidator {
   static isValidUoM(uom: any) {
@@ -8,13 +10,14 @@ export default class ObjectValidator {
 
     return false;
   }
+
   static isValidScale(scale: Scale): boolean {
     if (!scale || scale.scaleType === null || scale.scaleType === undefined) {
       return false;
     }
-   
-    if ( typeof scale.scaleType === 'string' && scale.scaleType.trim() !== 'NoScale' ) {
-      return false   
+
+    if (typeof scale.scaleType === 'string' && scale.scaleType.trim() !== 'NoScale') {
+      return false;
     }
 
     switch (scale.scaleType) {
@@ -31,6 +34,14 @@ export default class ObjectValidator {
             ObjectValidator.isValidUoM(scale.drawingUoM) &&
             ObjectValidator.isValidUoM(scale.screenUoM)
         );
+      }
+    }
+  }
+
+  static objectEnsureIsValid(obj) {
+    if (obj.type === 'circle') {
+      if ((obj.radius || 0) < OBJECT_CONSTANTS.MIN.RADIUS) {
+        obj.radius = OBJECT_CONSTANTS.DEFAULT.RADIUS;
       }
     }
   }

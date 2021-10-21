@@ -2,6 +2,10 @@ import Constants from '../config/constants';
 import CallbackHandler, { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from './callback-handler';
 
 describe('CallbackHandler', () => {
+  beforeEach(() => {
+    CallbackHandler.invoke = () => {};
+  });
+
   describe('invokeInput', () => {
     it('should invoke with type="input"', () => {
       spyOn(CallbackHandler, 'invoke');

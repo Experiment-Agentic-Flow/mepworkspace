@@ -1,8 +1,7 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     *ngFor="let tab of tabs"
-    [allScales]="scales$ | async"
-    [drawings]="drawings$ | async"
+    [drawingsAndScales]="drawingAndScale$ | async"
     [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
     [uploadHeaders]="headers$ | async"
@@ -33,7 +32,16 @@
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
+  <mep-adder-elevation-pane 
+    [paneOpen]="isAdderPaneOpen"
+    [inAdderMode]="true" 
+    [defaultValue]=10
+  >
+  </mep-adder-elevation-pane>
 </div>
+
+  
+
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
@@ -199,7 +207,9 @@
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
   >
+  
   </mep-canvas>
+  
 </div>
 
 <mep-annotation-properties 
@@ -213,3 +223,4 @@
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   >
 </mep-autocount-side-panel>
+
