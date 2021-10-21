@@ -277,7 +277,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         this.canvasManager.changeMode(canvasCommand.tool);
         break;
       case COMMAND.togglePolar:
-        this.canvasManager.setPolarMode(canvasCommand.state);
+        this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
       default:
         console.log('No handler for toggle tool.command: ' + canvasCommand.command);
