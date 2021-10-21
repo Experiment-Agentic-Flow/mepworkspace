@@ -792,7 +792,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const state = this.annotationFilterState;
     const usersFiltered = Object.values(state.users).some(val => !val);
     const othersFiltered = Object.values(state).some(val => typeof(val) === 'boolean' && !val);
-    return usersFiltered || othersFiltered;
+    if (this.annotationGroups?.length > 0) {
+      return usersFiltered || othersFiltered;
+    }
+    return false;
   }
 
   setDefaultAnnotationFilterState() {
