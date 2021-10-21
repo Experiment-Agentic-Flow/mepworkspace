@@ -36,6 +36,7 @@ describe('NewDrawingListComponent', () => {
   let fixture: ComponentFixture<NewDrawingListComponent>;
   const drawingsFacadeStub = {
     allDrawings$: of(),
+    allScales$: of(),
     convertingDrawings$: of(),
     editDrawingName: () => { },
     editDrawingScale: () => { },
@@ -366,12 +367,12 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
-          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scaleId : scaleId, hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-1', scaleId : 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-3', scaleId : 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId : 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -382,8 +383,8 @@ describe('NewDrawingListComponent', () => {
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId : 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId : 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });
@@ -572,6 +573,23 @@ describe('NewDrawingListComponent', () => {
     const expectedStorageKey = 'new-drawing-grid-user-state-user-id-1';
 
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
+  });
+
+  it('should push the old scale data into the scales list when drawings have old scales on them', () => {
+    const scaleService = TestBed.inject(ScalesService);
+    scaleService.scales$ = of([]);
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingsFacade.allScales$ = of(<any>[{id: 'oldscale1', name: 'oldScale'}]);
+    drawingsFacade.convertingDrawings$ = of([]);
+    drawingsFacade.allDrawings$ = of([<any>{id:'1', name: 'drawingId', scaleId: 'oldscale1', isDigitalDrawing:true}]);
+    spyOn(component.mepGrid.dxGrid.instance, 'option');
+    component.scalesData = [];
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.scalesData).toEqual([{id:'oldscale1', name: 'oldScale'}]);
+    expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
 
   describe('onEditorPreparing', () => {
