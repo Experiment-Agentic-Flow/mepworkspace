@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService, ToolsProvider } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCallback,
@@ -23,6 +23,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
+import { AutocountSearchModalComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-search-modal/autocount-search-modal.component';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -31,6 +32,7 @@ import { ScalesService } from '../../services/scales.service';
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
+  @ViewChild(AutocountSearchModalComponent) autoCountSerachModalComponent: AutocountSearchModalComponent;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
@@ -41,7 +43,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
   isActiveTakeoff: boolean;
-  drawingAndScale$:Observable<Drawing>;
+  drawingAndScale$: Observable<Drawing>;
   selectedEstimateId = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
@@ -106,7 +108,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
-    private scalesService: ScalesService
+    private scalesService: ScalesService,
+    private toolsProvider: ToolsProvider
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -118,7 +121,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       { name: 'User 2', value: '' },
       { name: 'User 3', value: '' },
       { name: 'User 4', value: '' },
-    ]
+    ];
     if (history.state.selectedDrawingId) {
       this.stateService.selectDrawing(history.state.selectedDrawingId);
     }
@@ -172,19 +175,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.selectedScale$ = this.scalesService.selectedScale$;
-    this.drawingAndScale$ = combineLatest([
-      this.drawings$,
-      this.stateService.allScales$,
-    ]).pipe(
+    this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
-        return drawings.map(drawing => {
+        return drawings.map((drawing) => {
           if (!drawing.scale && drawing.scaleId !== 'Not Set') {
-            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
-            return { ...drawing, scale: oldScale }
+            const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
+            return { ...drawing, scale: oldScale };
           }
-          return drawing
-         
-        })
+          return drawing;
+        });
       })
     );
   }
@@ -579,6 +578,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK.patternSearchAreaCallBack:
+        //todo display modal
+        break;
     }
   }
 
@@ -633,7 +635,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
     const partialGroup = this.annotationSerializer.groupObjects(objects);
-    const existingGroup = this.annotationGroups.find(g => g.id === objects[0].groupId);
+    const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
     let annotationGroup;
 
     if (existingGroup) {
@@ -642,8 +644,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ...groupClone,
         ...partialGroup,
       } as AnnotationGroup;
-    }
-    else {
+    } else {
       annotationGroup = {
         id: objects[0].groupId,
         drawingId: this.activeDrawing.id,
@@ -751,5 +752,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAutoCountPanel(): void {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  onAutoCountLaunchSearch(): void {
+    const autoCountTool = this.toolsProvider.autoCountSearchCommand;
+
+    this.setActiveCommand(autoCountTool);
   }
 }

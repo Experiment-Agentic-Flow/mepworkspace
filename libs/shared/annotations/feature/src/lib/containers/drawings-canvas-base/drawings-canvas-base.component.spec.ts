@@ -30,6 +30,7 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -301,7 +302,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CreateWorkspacePopupComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
-        MockComponent(SliderPanelComponent)
+        MockComponent(SliderPanelComponent),
+        MockComponent(AutocountSidePanelComponent)
       ],
       imports: [
         TranslocoTestingModule],
