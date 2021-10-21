@@ -14,6 +14,17 @@
     "changeAdderValue": "Addiererwert ändern"
   },
   "annotationDetails": {
-    "annotationProperties": "Eigenschaften von Anmerkungen"
+    "annotationProperties": "Eigenschaften von Anmerkungen",
+    "highlighter": "Freihand-Textmarker",
+    "highlighterLine": "Linienmarker",
+    "stickyNote": "Hinweis",
+    "rectangleWorkspace": "Rechteckiger Arbeitsbereich",
+    "polygonWorkspace": "Polygon-Arbeitsbereich",
+    "dimensionLine": "Abmessung",
+    "count": "Anzahl",
+    "length": "Länge",
+    "connectedPolygon": "Polygon",
+    "rectangle": "Rechteck",
+    "circle": "Zirkel"
   }
 }
