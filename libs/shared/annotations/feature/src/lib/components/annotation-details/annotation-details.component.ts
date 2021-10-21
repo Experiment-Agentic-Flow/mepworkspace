@@ -1,6 +1,8 @@
 import { Component } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { tap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -10,8 +12,10 @@ import { StateService } from '../../application-services/state.service';
 export class AnnotationDetailsComponent {
 
   enableAnnotationPropertiesFeature$: Observable<boolean>;
+  annotationType$: Observable<string>;
 
-  constructor(public stateService: StateService) {
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
+    this.annotationType$ = this.annotationsFacade.annotationType$;
   }
 }

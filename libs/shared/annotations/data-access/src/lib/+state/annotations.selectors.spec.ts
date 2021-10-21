@@ -5,21 +5,23 @@ import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models
 describe('Annotations Selectors', () => {
   let storeState;
   beforeEach(() => {
-    storeState = { annotations: {
-      annotationsTemplate: {test:"12345"},
-      isAnnotationGroupError: true,
-      isAnnotationGroupUpdated: true,
-      isAnnotationGroupDeleted: true,
-      isCanvasRefreshEnabled: true,
-      activeCommand: <any>{},
-      isAnnotationScaleUpdated: false
-     } };
+    storeState = {
+      annotations: {
+        annotationsTemplate: { test: "12345" },
+        isAnnotationGroupError: true,
+        isAnnotationGroupUpdated: true,
+        isAnnotationGroupDeleted: true,
+        isCanvasRefreshEnabled: true,
+        activeCommand: <any>{},
+        isAnnotationScaleUpdated: false
+      }
+    };
   });
 
   describe('Annotation Selectors', () => {
     it("getAnnotationsTemplate() should return the annotations template", () => {
       const result = annotationsQuery.getAnnotationsTemplate(storeState);
-      expect(result).toEqual({test:"12345"} );
+      expect(result).toEqual({ test: "12345" });
     });
 
     it("getIsAnnotationGroupUpdatedSuccess() should return isAnnotationGroupUpdated value", () => {
@@ -126,11 +128,11 @@ describe('Annotations Selectors', () => {
     });
 
     it('should return the current annotation', () => {
-      const mockCurrentAnnotation = <AnnotationGroup> {
+      const mockCurrentAnnotation = <AnnotationGroup>{
         measureType: 'length',
         annotations: [
           <Annotation>{ type: 'line', length: 25 },
-          <Annotation> { type: 'line', length: 75 }
+          <Annotation>{ type: 'line', length: 75 }
         ]
       };
 
@@ -149,19 +151,19 @@ describe('Annotations Selectors', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
-          annotationGroups: <AnnotationGroup[]> [{
+          annotationGroups: <AnnotationGroup[]>[{
             annotations: [
               <Annotation>{ type: 'line', length: 25 },
-              <Annotation> { type: 'line', length: 75 }
+              <Annotation>{ type: 'line', length: 75 }
             ]
-         }]
-       }
-     }
+          }]
+        }
+      }
 
-     const result = annotationsQuery.getAnnotationGroups(storeState);
+      const result = annotationsQuery.getAnnotationGroups(storeState);
 
-     expect(result).toBe(storeState.annotations.annotationGroups)
-     expect(result.length).toEqual(1);
+      expect(result).toBe(storeState.annotations.annotationGroups)
+      expect(result.length).toEqual(1);
     });
   });
 
@@ -188,23 +190,72 @@ describe('Annotations Selectors', () => {
   });
 
   it('getIsActiveTakeoff() should return false if the activeCommand is not add takeoff', () => {
-    const updatedState =  storeState;
+    const updatedState = storeState;
     updatedState.annotations.activeCommand = <CanvasCommand>{ command: COMMAND.changeTool, name: 'command: NOT ADD TAKEOFF' };
     const result = annotationsQuery.getIsTakeoffActive(updatedState);
     expect(result).toBe(false);
   });
 
   it('getIsActiveTakeoff() should return false if the activeCommand is not set', () => {
-    const updatedState =  storeState;
+    const updatedState = storeState;
     updatedState.annotations.activeCommand = null
     const result = annotationsQuery.getIsTakeoffActive(updatedState);
     expect(result).toBe(false);
   });
 
   it('getIsAnnotationScaleUpdated() should return false if the isAnnotationScaleUpdated is false', () => {
-    const updatedState =  storeState;
-    updatedState.isAnnotationScaleUpdated = false;    
+    const updatedState = storeState;
+    updatedState.isAnnotationScaleUpdated = false;
     const result = annotationsQuery.getIsAnnotationScaleUpdated(updatedState);
     expect(result).toBe(false);
+  });
+
+  describe('Selected Annotations', () => {
+    it('should return selected annotation type', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationId: 'id-2',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-1',
+            annotations: [
+              <Annotation>{ type: 'line', length: 25, groupType: 'rect' },
+              <Annotation>{ type: 'line', length: 75, groupType: 'rect' }
+            ]
+          },{
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ type: 'line', length: 25, groupType: 'circle' },
+              <Annotation>{ type: 'line', length: 75, groupType: 'circle' }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationType(storeState);
+
+      expect(result).toEqual('circle');
+    });
+
+    it('should return null when no groupType available', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationId: 'id-2',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ type: 'line', length: 25 },
+              <Annotation>{ type: 'line', length: 75 }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationType(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
   });
 });

@@ -14,6 +14,17 @@
     "changeAdderValue": "Changer la valeur de l'additionneur"
   },
   "annotationDetails": {
-    "annotationProperties": "Propriétés des annotations"
+    "annotationProperties": "Propriétés des annotations",
+    "highlighter": "Surligneur à main levée",
+    "highlighterLine": "Surligneur de ligne",
+    "stickyNote": "Note",
+    "rectangleWorkspace": "Espace de travail rectangulaire",
+    "polygonWorkspace": "Espace de travail polygone",
+    "dimensionLine": "Dimension",
+    "count": "Coût",
+    "length": "Longueur",
+    "connectedPolygon": "Polygone",
+    "rectangle": "Rectangle",
+    "circle": "Cercle"
   }
 }
