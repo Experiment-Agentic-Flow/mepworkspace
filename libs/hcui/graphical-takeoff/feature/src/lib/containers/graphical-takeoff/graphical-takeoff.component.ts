@@ -33,7 +33,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isScaleSet = false;
   selectedEstimateId = null;
   summaryRouterLink = '/summary';
-  estimateLineItemId$ = new BehaviorSubject(undefined);
+  estimateLineItemId: string;
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
@@ -202,7 +202,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onTakeoffItemOpenChange(isOpen) {
     if (!isOpen) {
-      this.estimateLineItemId$.next(undefined);
+      this.estimateLineItemId = undefined;
     }
 
     this.isTakeoffItemOpen$.next(isOpen);
@@ -220,9 +220,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffAddItemPanelApi = e.api;
 
-    //Remove expression changed error running from local changed it to behavior subject
-    this.estimateLineItemId$.next(e.estimateLineItem.id);
-    this.closeBottomPanel();
+    //Remove expression changed error running from local. 
+    //Need to revisit how we can avoid without setTimeout
+    //Cause is child event changing parent variable
+    setTimeout(() => {
+      this.estimateLineItemId = e.estimateLineItem.id;
+      this.closeBottomPanel();
+    }, 0);
 
     this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
 
