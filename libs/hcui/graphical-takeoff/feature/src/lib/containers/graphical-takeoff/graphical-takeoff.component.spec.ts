@@ -199,7 +199,6 @@ describe('GraphicalTakeoffComponent', () => {
         userId$: of(),
         lastUsedNode$: EMPTY,
         isSwissRegion$: of(false),
-        featureNewApplicationNavigation$: of(false),
         isFeatureProWbsEnabled$: of(false),
 
         addCanvasCommand(command: CanvasCommand) {},

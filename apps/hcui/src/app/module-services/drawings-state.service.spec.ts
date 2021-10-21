@@ -21,9 +21,6 @@ describe('DrawingStateService', () => {
   };
 
   const licenseFacadeStub = <any>{
-    get featureNewApplicationNavigation$() {
-      return EMPTY;
-    },
     featureFlagData$: of()
   };
 

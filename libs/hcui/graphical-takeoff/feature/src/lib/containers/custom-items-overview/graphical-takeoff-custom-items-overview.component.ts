@@ -27,7 +27,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isLineItemDescriptionUniqueError$: Observable<boolean>;
 
   @Input() takeoffMode: TakeoffMode;

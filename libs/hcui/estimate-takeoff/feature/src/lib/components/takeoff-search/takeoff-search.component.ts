@@ -20,7 +20,7 @@ import {
 export class TakeoffSearchComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 96px)';
+  @Input() panelHeight = 'calc(100vh - 86px)';
 
   @Output() takeoffItemComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffItemOpenChange = new EventEmitter<boolean>();

@@ -43,7 +43,6 @@ describe('GraphicalTakeoffCustomItemsOverviewComponent', () => {
     isManageWbsSliderOpened$: EMPTY,
     toggleManageWbsSlider() {},
     featureServerSideCalculations$: EMPTY,
-    featureNewApplicationNavigation$: of(false),
     isLineItemDescriptionUniqueError$: of(true),
     setIsLineItemDescriptionUniqueError(isExists: boolean) {},
   };
