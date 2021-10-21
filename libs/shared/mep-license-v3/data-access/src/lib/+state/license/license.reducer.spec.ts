@@ -112,6 +112,27 @@ describe('License Reducer', () => {
       expect(result).toEqual(initialState);
     });
 
+    it('should reset state on ClearLicenseState action', () => {
+      const action = LicenseActions.ClearLicenseState();
+      const testLicense: TrimbleLicense = {
+        id: 'test',
+        acountName: 'test',
+        features: [],
+        accountId: 'test',
+        Uuid: 'test',
+        mepLicenseExpiry: new Date(),
+      };
+      const currentState = <any>{
+        loaded: true,
+        license: testLicense,
+        licenseId: '',
+      };
+
+      const result: LicenseState = reducer(currentState, action);
+
+      expect(result).toEqual(initialState);
+    });
+
     it('LicenseSelected should set licenseId', () => {
       storeState.license.licenseId = '123';
 

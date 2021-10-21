@@ -19,7 +19,7 @@ export class LoginOrchestrationEffects {
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
-      mergeMap(() => [CustomerActions.ClearCustomerState()])
+      mergeMap(() => [CustomerActions.ClearCustomerState(), CustomerActions.ClearLicenseState()])
     )
   );
 
