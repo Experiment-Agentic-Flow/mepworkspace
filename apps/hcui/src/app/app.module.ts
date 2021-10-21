@@ -4,10 +4,8 @@ import { ProjectsFeatureStateService } from './module-services/projects-feature-
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
-import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -221,8 +219,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 
 @NgModule({
   declarations: [
-    AppComponent,
-    ParentnavComponent,
     ApierrorComponent,
     EstimateSetupComponent,
     LayoutComponent,
