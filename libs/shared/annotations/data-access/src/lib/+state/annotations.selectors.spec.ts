@@ -203,8 +203,25 @@ describe('Annotations Selectors', () => {
 
   it('getIsAnnotationScaleUpdated() should return false if the isAnnotationScaleUpdated is false', () => {
     const updatedState =  storeState;
-    updatedState.isAnnotationScaleUpdated = false;    
+    updatedState.isAnnotationScaleUpdated = false;
     const result = annotationsQuery.getIsAnnotationScaleUpdated(updatedState);
     expect(result).toBe(false);
+  });
+
+  it('getAnnotationDetails', () => {
+    const mockAnnotationGroup = <any> {
+      id:'123',
+      annotations: [<Annotation>{type: 'line', length: 25}]
+    } as AnnotationGroup;
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        annotationGroups: <AnnotationGroup[]>[<any>{mockAnnotationGroup}],
+        selectedAnnotationId: '123'
+      }
+    };
+
+    const result = annotationsQuery.getAnnotationDetails(storeState);
+    expect(result).toEqual(mockAnnotationGroup);
   });
 });

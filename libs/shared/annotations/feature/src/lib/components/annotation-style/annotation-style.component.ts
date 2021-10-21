@@ -13,11 +13,14 @@ export class AnnotationStyleComponent implements OnInit {
 
   enableStyles$: Observable<Boolean>;
 
-  constructor(private stateService: StateService,  public annotationsFacade: AnnotationsFacade,) {
+  constructor(
+      private stateService: StateService,
+      public annotationsFacade: AnnotationsFacade
+  ){
     this.enableStyles$ = stateService.featureStyles$;
   }
 
-  ngOnInit(): void {
+  ngOnInit(): void{
   }
 
 }
