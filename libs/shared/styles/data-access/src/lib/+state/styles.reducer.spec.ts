@@ -168,6 +168,28 @@ describe('styles Reducer', () => {
     });
   });
 
+  describe('deleteStyleSuccess', () => {
+    it('should clear the selected', () => {
+      const action = stylesActions.deleteStyleSuccess({ styleId: 'test-id' });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.selectedStyleId).toBeNull();
+      expect(result.styles).toEqual(result.styles.filter(x => x.id !== 'test-id'));
+    });
+
+    it('should remove a style id in the list of styles', () => {
+      const initialState: StylesState = <any>{
+        styles: [{ name: 'Style1', id: '1111' }, { name: 'Style2', id: '2222' }],
+      };
+      const initialAction = stylesActions.deleteStyleSuccess({ styleId: '1111' });
+      const newState: StylesState = reducer(initialState, initialAction);
+
+      expect(newState.styles.length).toBe(1);
+      expect(newState.selectedStyleId).toBeNull();
+    });
+  });
+
   it('setSelectedStyle should set the selected style id', () => {
     const action = stylesActions.setSelectedStyle({ styleId: '1' });
     const result: StylesState = reducer(initialState, action);

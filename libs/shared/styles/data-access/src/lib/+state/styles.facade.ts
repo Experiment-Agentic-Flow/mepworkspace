@@ -49,4 +49,7 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.editStyle({ style }));
   }
 
+  deleteStyle() {
+    this.store.dispatch(StylesActions.deleteStyle());
+  }
 }
