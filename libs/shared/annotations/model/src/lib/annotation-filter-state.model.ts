@@ -1,8 +1,8 @@
 export class AnnotationFilterState {
   users: { [key: string]: boolean; } = {};
-  showNonTakeoff: boolean = true;
-  showUnlinked: boolean = true;
-  showLinked: boolean = true;
+  showNonTakeoff = true;
+  showUnlinked = true;
+  showLinked = true;
 }
 
 export interface AnnotationFilterChangeEvent {
@@ -15,4 +15,4 @@ export enum AnnotationFilterCategory {
   AnnotationType = 'AnnotationType'
 }
 
-export const UNKNOWN_USER: string = 'Unknown';
+export const UNKNOWN_USER = 'Unknown';

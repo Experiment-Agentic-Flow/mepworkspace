@@ -10,7 +10,7 @@
           [(ngModel)]="filterState.users[data.id]"
           (change)="onCheckboxChange($event, 'User')"
         />
-        <span>{{ data.name }}</span>
+        <span>{{ data.name ? data.name : t('unknown') }}</span>
       </label>
     </div>
   </div>

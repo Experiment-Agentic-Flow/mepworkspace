@@ -5,7 +5,8 @@
     "annotationType": "Type d'annotation",
     "nonTakeoff": "Non saisie",
     "linked": "Associé",
-    "unlinked": "Dissocié"
+    "unlinked": "Dissocié",
+    "unknown": "Inconnu"
   },
   "adderElevationPane": {
     "adder": "Additionneur",

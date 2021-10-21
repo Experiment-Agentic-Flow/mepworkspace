@@ -1670,6 +1670,34 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(updateSpy).toHaveBeenCalled();
       expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState});
     });
+
+    it('should set default annotation filter state if a drawing change occurred', () => {
+      spyOn(component, 'updateAnnotationFilterCategories');
+      spyOn(component, 'onAnnotationFilterChange');
+      component.drawingChanged = true;
+      const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.annotationGroups$ = of(<any>[]);
+
+      // startSubscriptions() is called from ngOnInit, but that has its own call to setDefaultAnnotationFilterState
+      component.startSubscriptions();
+
+      expect(setSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT set default annotation filter state if there has been no drawing change', () => {
+      spyOn(component, 'updateAnnotationFilterCategories');
+      spyOn(component, 'onAnnotationFilterChange');
+      component.drawingChanged = false;
+      const setSpy = spyOn(component, 'setDefaultAnnotationFilterState');
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.annotationGroups$ = of(<any>[]);
+
+      // startSubscriptions() is called from ngOnInit, but that has its own call to setDefaultAnnotationFilterState
+      component.startSubscriptions();
+
+      expect(setSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('delete button clicked', () => {
