@@ -765,13 +765,27 @@
     },
     "sidebar": {
       "annotation": "Annotation",
-      "apply":"Apply",
-      "cancel":"Cancel"
+      "apply": "Apply",
+      "cancel": "Cancel"
     },
     "autoCountPanel": {
       "autoCount": "Auto Count",
-      "newSearch":"New Search",
-      "repeatSearch":"Repeat Search"
+      "newSearch": "New Search",
+      "repeatSearch": "Repeat Search"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Cancel",
+      "saveButton": "Save",
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "New Primary Search",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "confidenceLabel": "Confidence",
+      "rotationLabel": "Rotation",
+      "customRotationLabel": "Custom Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "End",
+      "customRotationIntervalLabel": "Interval"
     }
   },
   "estimateTakeoff": {
@@ -972,7 +986,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count"
+      "autoCount": "Auto Count"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Upload your drawings",
