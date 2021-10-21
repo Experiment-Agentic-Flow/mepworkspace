@@ -256,6 +256,21 @@ describe('Annotations Selectors', () => {
 
       expect(result).toBeUndefined();
     });
+  });
 
+  it('should return annotationDetails', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationId: '123',
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'}
+       }]
+     }
+   }
+
+   const result = annotationsQuery.getAnnotationDetails(storeState);
+   expect(result.user).toEqual(storeState.annotations.annotationGroups[0].user);
   });
 });
