@@ -251,6 +251,7 @@ describe('AnnotationsFacade', () => {
       expect(emits[0]).toEqual('test-type');
     });
   });
+  
   describe('annotationDetails$', () => {
     it('should return current annotation', () => {
       const groupDetail = <AnnotationGroup>{
@@ -275,4 +276,24 @@ describe('AnnotationsFacade', () => {
       expect(emits[0]).toBe(groupDetail);
     });
   });
+
+  describe('setSelectedAnnotation', () => {
+    it('should dispatch a setSelectedAnnotation action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.setSelectedAnnotation('123');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotation('123'));
+    })
+  });
+
+  describe('clearSelectedAnnotation', () => {
+    it('clearSelectedAnnotation should dispatch a clearSelectedAnnotation action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.clearSelectedAnnotation();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
+    })
+  })
 });
