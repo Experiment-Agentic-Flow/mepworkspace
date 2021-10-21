@@ -320,6 +320,15 @@ export class OrchestrationEffects {
     )
   );
 
+  createLineItemSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createLineItemSuccess),
+      map((action) => {
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item})
+      })
+    )
+  );
+
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });

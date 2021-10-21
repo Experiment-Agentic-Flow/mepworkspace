@@ -637,4 +637,22 @@ export class WbsEffects {
       })
     )
   );
+
+  setLastUsedWorkBreakdowns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.setLastUsedWorkBreakdowns),
+      withLatestFrom(this.wbsFacade.activeWbsNodes$),
+      map(([action, wbsNodes]) => {
+        const selectedNodes = [];
+        wbsNodes.filter((node) => {
+          for (let wbs in action.estimateLineItem.wbsMetadata) {
+            if(action.estimateLineItem.wbsMetadata[wbs]?.nodeId === node.id){
+              selectedNodes.push(node);
+            }
+          }
+        });
+        return WbsActions.setLastUsedWorkBreakdownsSuccess({ wbsNodes: selectedNodes });
+      })
+    )
+  );
 }
