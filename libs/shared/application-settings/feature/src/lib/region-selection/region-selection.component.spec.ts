@@ -9,7 +9,7 @@ import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
@@ -42,6 +42,8 @@ describe('RegionSelectionComponent', () => {
       navigate: () => { }
     };
 
+    const configStub: ApplicationSettingsConfig = <any>{};
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -72,9 +74,8 @@ describe('RegionSelectionComponent', () => {
           })
         },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
-        {
-          provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub)
-        }
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
+        { provide: ApplicationSettingsConfigService, useFactory: () => configStub },
       ]
     });
   });
@@ -232,6 +233,22 @@ describe('RegionSelectionComponent', () => {
       component.onRegionSelectionFormSubmit({ preventDefault() { } });
 
       expect(facadeSpy).toHaveBeenCalledWith(component.applicationSettingsModel);
+    });
+
+    it('goToHome() should navigate to /welcome when clicking on cancel button', () => {
+      const configService = TestBed.inject(ApplicationSettingsConfigService);
+      configService.applicationHome = 'welcome';
+
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      component.goToHome();
+
+      expect(routerSpy).toHaveBeenCalledWith(['welcome']);
     });
   });
 
