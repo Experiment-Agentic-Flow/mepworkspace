@@ -4,11 +4,13 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { dxPopupOptions } from 'devextreme/ui/popup';
 import { takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
+
 import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
@@ -43,6 +45,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
   isAlive = true;
+  dropDownOptions: dxPopupOptions;
 
   constructor(
     private translocoService: TranslocoService,
@@ -82,6 +85,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith'),
       },
       showAllText: '(' + this.translocoService.translate('allText') + ')',
+    };
+
+    this.dropDownOptions = {
+      onShowing: function (args) {
+        //add a specific css class to set padding to 0 for content element and parentElement - this is a devextreme property
+        args.component.content().parentElement.parentElement?.classList.add('wbs-overlay-class');
+      },
     };
   }
 
@@ -127,10 +137,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   onDropDownBoxOpened(e) {
-    //set padding to 0 for content element and parentElement - this is a devextreme property
-    const contentElement = e.component.content();
-    contentElement.style.padding = '0';
-    contentElement.parentElement.style.padding = 0;
     this.isDropDownOpened = true;
   }
 
@@ -180,7 +186,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     }
   };
 
-
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
@@ -192,7 +197,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   sortSelectedNodesExtended() {
-    return this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
+    return this.selectedNodesExtended.sort((a, b) =>
+      this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName))
+    );
   }
 
   onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
@@ -208,15 +215,15 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.removeWbsFormControls(removedNode);
   }
 
-  //set selected nodes from active nodes list 
+  //set selected nodes from active nodes list
   private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
     this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
     this.selectedNodesExtended = this.sortSelectedNodesExtended();
     this.selectedNodesKeys = this.getSelectedNodeKeys();
 
     //set wbs form controls for each selected nodes, when isSimpleMode is false
-    if(!this.isSimpleMode && this.selectedNodesExtended.length > 0 ){
-      this.selectedNodesExtended.forEach(selectItem => this.setWbsFormControls(selectItem));
+    if (!this.isSimpleMode && this.selectedNodesExtended.length > 0) {
+      this.selectedNodesExtended.forEach((selectItem) => this.setWbsFormControls(selectItem));
     }
   }
 
@@ -244,8 +251,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
     }
   }
-  
-  private getTranslatedTreeName(treeName: string){
+
+  private getTranslatedTreeName(treeName: string) {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
 }
