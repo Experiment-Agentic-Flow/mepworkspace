@@ -51,6 +51,7 @@ import { ActiveCanvasService } from './+state/active.canvas.service';
 import ObjectEventsHandler from './events/object-events.handler';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import WorkspaceUtil from './core/utilities.workspace';
+import { PolarUtils } from './core/utilities.polar';
 
 @Injectable({
   providedIn: 'root',
@@ -268,9 +269,9 @@ export class CanvasManager {
     ActiveCanvas.activeIndustry = options.activeIndustry;
     Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
-
     ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation;
+    PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
     Config.showSegmentLength = options.showSegmentLength !== false;
@@ -339,6 +340,7 @@ export class CanvasManager {
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
+    this.setPolarMode(false);
 
     return true;
   }
@@ -1280,10 +1282,11 @@ export class CanvasManager {
     ActiveCanvas.isIsoMode = isIsoMode;
   }
 
-  setPolarMode(active: boolean) {
+  setPolarMode(active: boolean) {        
+    this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
   getCurrentRun() {
     return ActiveRun.run;
   }
