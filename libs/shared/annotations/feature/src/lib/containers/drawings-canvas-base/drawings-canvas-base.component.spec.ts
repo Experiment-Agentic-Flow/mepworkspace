@@ -1205,7 +1205,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         spyOn(component,'toggleAdderPane').and.returnValue();
         const event = { name: CANVAS_CALLBACK.toggleAdderMode};
 
@@ -1220,7 +1220,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         spyOn(component,'toggleAdderPane').and.returnValue();
         const event = { name: CANVAS_CALLBACK.toggleAdderMode};
 
@@ -1235,7 +1235,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isAdderPaneOpen = false
 
         component.toggleAdderPane();
-        
+
         expect(component.isAdderPaneOpen).toEqual(true);
       });
     });
@@ -1307,7 +1307,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('objectsSelectedCallBack', () => {
       it('should set true to the isAnnotationPropertiesOpen on objectsSelectedCallBack', () => {
-        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { takeoffId: '123456' } };
+        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { takeoffId: '123456', targetObject: { groupId: '123'} } };
 
         component.onNotifyUser(event);
 
@@ -1317,6 +1317,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('selectionClearedCallBack', () => {
+      it('should set false to the isAnnotationPropertiesOpen on objectsSelectedCallBack and call clearSelectedAnnotation', () => {
+        const event = { name: CANVAS_CALLBACK.selectionClearedCallBack };
+        const annotationFacade = TestBed.inject(AnnotationsFacade);
+        spyOn(annotationFacade,'clearSelectedAnnotation');
+        component.onNotifyUser(event);
+
+        component.isAnnotationPropertiesOpen$.subscribe((value) => {
+          expect(value).toEqual(false);
+        });
+        expect(annotationFacade.clearSelectedAnnotation).toHaveBeenCalled();
+      });
+    });
     describe('toggleAutoCountResults', () => {
       it('should toggle isAnnotationPropertiesOpen on toggleAutoCountResults', () => {
         const event = { name: CANVAS_CALLBACK.toggleAutoCountResultsCallback };
@@ -1705,16 +1718,16 @@ describe('DrawingsCanvasBaseComponent', () => {
     it('should set activeAnnotations with data from drawingAnnotations$ on ngOnInit', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.annotationGroups$ = of([{ id: 'gid0' }, { id: 'gid1' }] as AnnotationGroup[]);
-  
+
       let i = 0;
       (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group) => {
         // pretend that any given group has 2 annotations to deserialize
         return [{ groupId: group.id, id: `${i++}` }, { groupId: group.id, id: `${i++}` }];
       });
-  
+
       component.ngOnInit();
       fixture.detectChanges();
-  
+
       expect(component.activeAnnotations).toEqual({
         objects: [
           { groupId: 'gid0', id: '0' },
@@ -2051,7 +2064,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           { id: '4' } // Unknown user
         ] as AnnotationGroup[];
         state = {
-          users: { 'a1': true, 'b2': true, 'c3': true, 'Unknown': true }, 
+          users: { 'a1': true, 'b2': true, 'c3': true, 'Unknown': true },
           showNonTakeoff: true,
           showUnlinked:  true,
           showLinked:  true

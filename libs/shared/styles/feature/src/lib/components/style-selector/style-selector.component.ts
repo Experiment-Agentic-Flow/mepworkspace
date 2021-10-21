@@ -1,4 +1,4 @@
-import {Component, Input, Output, EventEmitter} from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
 
@@ -12,7 +12,7 @@ export class StyleSelectorComponent {
   _selectedStyleId: string;
   manageStylesText = 'Manage Styles';
 
-  @Input() set selectedStyle(style: string){
+  @Input() set selectedStyle(style){
     this._selectedStyleId = style || 'default';
   };
 

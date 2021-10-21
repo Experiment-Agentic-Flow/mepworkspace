@@ -85,7 +85,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory:() => stylesFacadeStub}
+        { provide: StylesFacade, useFactory:() => stylesFacadeStub }
       ],
     });
   });
