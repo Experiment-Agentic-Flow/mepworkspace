@@ -10,6 +10,7 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
   const groupId = _stateHandler.GetAnnotationPropertyValue('groupId', 0, 0);
 
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const xArray = [
@@ -24,7 +25,7 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
   ];
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, 'endRun');
     await browser.sleep(500);
   });

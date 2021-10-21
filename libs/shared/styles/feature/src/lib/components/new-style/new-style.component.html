@@ -6,7 +6,7 @@
           <div class="form-group col">
             <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
             <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
-              [uniqueItemName]="name" [sourceListToCompare]="styles$">
+              [uniqueItemName]="createStyleForm.get('name').value" [sourceListToCompare]="styles$">
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{t('nameRequired')}}
             </label>
@@ -21,6 +21,11 @@
             <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
             <ng-select [items]="pointStyles" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="pointStyle"
               [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false" bindValue="name" bindLabel="label">
+              <ng-template ng-option-tmp let-item="item" >
+                <i class="{{item.iconClass}}"
+                  [ngClass]="item.iconClass === 'ticons ticons-draw_triangle' ? 'triangle-font' : 'fa-icons-font'"></i>
+                <span> {{item.label}} </span>
+              </ng-template>
             </ng-select>
             <label class="theme-input-error-message"
               *ngIf="this.submitted && this.formControls.pointStyle.errors?.required">
@@ -124,8 +129,8 @@
       <button class="btn btn-secondary" (click)="onClose()">
         {{t('cancel')}}
       </button>
-      <button class="btn btn-primary" (click)="onCreateStyle()">
-        {{t('create')}}
+      <button class="btn btn-primary" (click)="onCreateOrEditStyle()">
+        {{ !style ? t('create') : t('save') }}
       </button>
     </div>
 

@@ -1,6 +1,6 @@
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 
 /** This mode draws crosshairs centered on the cursor that extend to the height and width of the canvas.
  * set Active.mode.name = 'crosshair' to enable
@@ -12,7 +12,7 @@ export default class CrosshairMode {
     var horizontalLine: any;
     var verticalLine: any;
     var isCrosshair = function () {
-      return Constants.MODES.crosshair === ActiveMode.mode.name.toLowerCase();
+      return MODES.crosshair === ActiveMode.mode.name.toLowerCase();
     };
 
     ActiveCanvas.canvas.on('mouse:move', function (event) {
