@@ -72,10 +72,10 @@ export class StylesEffects {
           if (isStyleDeleted) {
             return StylesActions.deleteStyleSuccess({ styleId: selectedStyleId });
           } else {
-            return StylesActions.deleteStyleFailed();
+            return StylesActions.deleteStyleError();
           }
         }),
-        catchError(()  => of(StylesActions.deleteStyleFailed()))
+        catchError(()  => of(StylesActions.deleteStyleError()))
       );
     })
   ));

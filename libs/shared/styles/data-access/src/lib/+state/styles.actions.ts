@@ -20,7 +20,7 @@ export enum StylesActionTypes {
 
   deleteStyle = '[Style] Delete Style',
   deleteStyleSuccess = '[Style] Delete Style Success',
-  deleteStyleFailed = '[Style] Delete Style Failed'
+  deleteStyleError = '[Style] Delete Style Failed'
 }
 
 export const loadStyles = createAction(
@@ -87,6 +87,6 @@ export const deleteStyleSuccess = createAction(
   props<{ styleId: string }>()
 );
 
-export const deleteStyleFailed = createAction(
-  StylesActionTypes.deleteStyleFailed
+export const deleteStyleError = createAction(
+  StylesActionTypes.deleteStyleError
 );
