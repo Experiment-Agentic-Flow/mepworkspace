@@ -29,7 +29,8 @@ describe('HighlighterTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.highlighter;
-
+    
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
     spyOn(ObjectFactory, 'buildHighlighterPath').and.callFake((path, options) => Object.assign(path, options));
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');

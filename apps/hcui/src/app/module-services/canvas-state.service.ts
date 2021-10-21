@@ -22,6 +22,7 @@ export class CanvasStateService extends StateService {
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
+  enablePolarModeTool$: Observable<boolean>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade) {
     super();
@@ -53,8 +54,9 @@ export class CanvasStateService extends StateService {
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
-    this.enableFilters$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Filters || environmentFeatures.filters)
+    this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
+    this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
   }

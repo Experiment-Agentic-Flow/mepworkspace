@@ -41,7 +41,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
   isActiveTakeoff: boolean;
-
+  drawingAndScale$:Observable<Drawing>;
   selectedEstimateId = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
@@ -68,6 +68,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isAdderPaneOpen = false;
+  isAddersAndElevationsEnabled = false;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -109,9 +111,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+    
+   
   }
 
   ngOnInit(): void {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+      this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;   
+    });
     //Hardcoded, example stil to be implemented
     this.users = [
       { name: 'User 1', value: '' },
@@ -172,6 +179,21 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.selectedScale$ = this.scalesService.selectedScale$;
+    this.drawingAndScale$ = combineLatest([
+      this.drawings$,
+      this.stateService.allScales$,
+    ]).pipe(
+      map(([drawings, oldScales]) => {
+        return drawings.map(drawing => {
+          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
+            return { ...drawing, scale: oldScale }
+          }
+          return drawing
+         
+        })
+      })
+    );
   }
 
   startSubscriptions() {
@@ -194,7 +216,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
         this.resetAnnotations(drawing.id);
 
-        this.isScaleSet = !!drawing?.scaleId && !!drawing.scale;
+        this.isScaleSet = !!drawing?.scaleId && drawing.scaleId !== 'Not Set';
 
         this.canvasDrawingChanged.emit({
           drawingId: drawing.id,
@@ -301,7 +323,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAnnotationPropertiesOpen.next(false);
 
     this.stateService.loadAllScales();
-    this.isScaleSet = !!selectedDrawing.scaleId && !!selectedDrawing.scale;
+    this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== 'Not Set';
     //If the scale is not set on the drawing you have selected, then open the scale selector dropdown.
     if (!this.isScaleSet) {
       setTimeout(() => {
@@ -564,6 +586,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
+      case CANVAS_CALLBACK.toggleAdderMode:
+        if (this.isAddersAndElevationsEnabled){
+          this.toggleAdderPane();
+        }
+        
+        break;  
     }
   }
 
@@ -736,5 +764,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAutoCountPanel(): void {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  toggleAdderPane(): void {
+    this.isAdderPaneOpen = !this.isAdderPaneOpen;
   }
 }

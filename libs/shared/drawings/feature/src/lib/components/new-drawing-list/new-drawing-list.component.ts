@@ -65,19 +65,24 @@ export class NewDrawingListComponent implements OnInit {
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
 
-    this.drawings$.pipe(takeWhile(() => this.alive)).subscribe((allDrawings) => {
-      allDrawings.find((item) => {
-        if (!item.scale) {
-          item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
-        }
+    combineLatest([this.drawings$, this.drawingsFacade.allScales$]).pipe(takeWhile(() => this.alive))
+      .subscribe(([allDrawings, oldScales]) => {
+        this.drawings = allDrawings.map((drawing) => {
+          if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
+            return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected')}
+          }
+          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
+            this.scalesData.push(oldScale);
+          }
+          return drawing;
+        });
+        this.mepGrid.dxGrid?.instance?.option('dataSource',  this.drawings);
       });
-      this.drawings = allDrawings;
-      this.gridOptions.dataSource = allDrawings;
-      this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
-    });
 
-    this.scalesService.scales$.subscribe((scaleData) => {
-      this.scalesData = scaleData;
+    this.scalesService.scales$.pipe(takeWhile(() => this.alive)).subscribe((scaleData) => {
+      this.scalesData = [...this.scalesData, ...scaleData];
+
       this.scalesMenuData = scaleData.map(scale => {
         return {
           id: scale.id,
@@ -92,7 +97,6 @@ export class NewDrawingListComponent implements OnInit {
         .pipe(take(1))
         .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
-
 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
