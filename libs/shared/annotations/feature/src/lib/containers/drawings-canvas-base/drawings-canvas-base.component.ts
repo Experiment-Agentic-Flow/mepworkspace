@@ -72,7 +72,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   annotationFilterState: AnnotationFilterState;
   isAdderPaneOpen = false;
   isAddersAndElevationsEnabled = false;
-
+  annotationFilterState: AnnotationFilterState;
+  drawingChanged = false;
+  
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -772,7 +774,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const foundUsers: AnnotationUser[] = [];
       const newStateUsers = {};
       this.annotationGroups.forEach(group => {
-        const tempUser = group.user ?? { id: UNKNOWN_USER, name: UNKNOWN_USER};
+        // if unknown user, i18n value for name will be set in filter panel component
+        const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
         const seen = foundUsers.some(user => user.id === tempUser.id);
         if (!seen) {
           foundUsers.push(tempUser);
