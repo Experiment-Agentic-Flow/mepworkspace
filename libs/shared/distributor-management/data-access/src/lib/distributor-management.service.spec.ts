@@ -58,7 +58,7 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri);
+      const req = httpTestingController.expectOne(uri + '/v3');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors);
@@ -74,7 +74,7 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri);
+      const req = httpTestingController.expectOne(uri + '/v3');
       expect(req.request.method).toEqual('GET');
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
@@ -95,13 +95,13 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri);
+      const req = httpTestingController.expectOne(uri + '/v3');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri);
+      expect(req.request.url).toEqual(uri + '/v3');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -110,7 +110,7 @@ describe('DistributorManagementService', () => {
   });
 
   describe('Search Distributors', () => {
-    const searchUri = uri + '?zipCode=12345&distance=5&industry=Electrical';
+    const searchUri = uri + '/v3?zipCode=12345&distance=5&industry=Electrical';
 
     it('should search for and return an observable list of distributors', () => {
       const dummyDistributors: Distributor[] = <any>[
@@ -200,7 +200,7 @@ describe('DistributorManagementService', () => {
       );
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
-      const req = httpTestingController.expectOne(`${uri}/1`);
+      const req = httpTestingController.expectOne(`${uri}/v3/1`);
       req.flush({});
 
       httpTestingController.verify();
