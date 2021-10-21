@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   AppSettingsActionTypes,
@@ -22,14 +22,11 @@ import {
   MepCredentialService,
   MepAuthenticateActionTypes,
   GetSession,
-  LogoutSuccess,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
 import {
   CheckoutLicense,
-  ClearCustomerState,
-  ClearLicenseState,
   CustomerActionTypes,
   CustomerClaimAdded,
   CustomerFacade,

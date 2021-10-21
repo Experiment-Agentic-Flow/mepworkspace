@@ -1,6 +1,7 @@
-import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { TrimbleLicense } from '../models/trimble-license.model';
+import { LicenseAction, LicenseActionTypes } from './license.actions';
+
 
 export const LICENSE_FEATURE_KEY = 'license';
 
@@ -21,7 +22,6 @@ export interface LicenseState {
   flagsLoaded: boolean;
   flagsByGroupLoaded: boolean;
   featureData: FeatureToggleData;
-  hasNewApplicationNavigation: boolean;
 }
 
 export const initialStateLicense: LicenseState = {
@@ -35,7 +35,6 @@ export const initialStateLicense: LicenseState = {
   flagsLoaded: false,
   flagsByGroupLoaded: false,
   featureData: null,
-  hasNewApplicationNavigation: false
 };
 
 export function licenseReducer(
@@ -113,12 +112,8 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.NewCustomerSelection:
-    case LicenseActionTypes.ClearLicenseState: {
-
-      const initialLicense = { ...initialStateLicense }
-      initialLicense.hasNewApplicationNavigation = state.hasNewApplicationNavigation
-      state = { ...initialLicense };
+    case LicenseActionTypes.NewCustomerSelection: {
+      state = { ...initialStateLicense }
       break;
     }
 
@@ -126,8 +121,7 @@ export function licenseReducer(
       state = {
         ...state,
         flagsLoaded: true,
-        featureData: { ...action.payload },
-        hasNewApplicationNavigation: action.payload.TruEst_NewApplicationNavigation
+        featureData: { ...action.payload }
       };
       break;
     }
