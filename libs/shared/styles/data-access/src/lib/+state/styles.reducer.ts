@@ -118,6 +118,14 @@ const stylesReducer = createReducer(
     };
   }),
 
+  on(stylesActions.deleteStyleSuccess, (state, action) => {
+    return {
+      ...state,
+      styles: state.styles.filter((style) => style.id !== action.styleId),
+      selectedStyleId: null
+    };
+  }),
+  
   on(stylesActions.editStyle, (state) => ({
     ...state,
     isStyleSaving: true
