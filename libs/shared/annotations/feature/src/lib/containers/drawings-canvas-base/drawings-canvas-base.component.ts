@@ -581,6 +581,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
+        this.annotationsFacade.setSelectedAnnotation(event.data?.targetObject.groupId);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -591,6 +592,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.toggleAdderPane();
         }
         
+        break;
+      case CANVAS_CALLBACK.selectionClearedCallBack:
+        this.annotationsFacade.clearSelectedAnnotation();
         break;  
     }
   }
