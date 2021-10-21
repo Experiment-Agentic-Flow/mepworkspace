@@ -12,4 +12,5 @@ export abstract class StateService {
   abstract enableLengthTool$: Observable<boolean>;
   abstract enableAutoCountTool$: Observable<boolean>;
   abstract polarSettings$: Observable<PolarSettings>;
+  abstract enablePolarModeTool$: Observable<boolean>;
 }
