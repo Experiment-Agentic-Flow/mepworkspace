@@ -4,7 +4,6 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { dxPopupOptions } from 'devextreme/ui/popup';
 import { takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
@@ -45,7 +44,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
   isAlive = true;
-  dropDownOptions: dxPopupOptions;
+  isRepaint = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -85,13 +84,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         startsWith: this.translocoService.translate('estimateTakeoff.grid.options.startsWith'),
       },
       showAllText: '(' + this.translocoService.translate('allText') + ')',
-    };
-
-    this.dropDownOptions = {
-      onShowing: function (args) {
-        //add a specific css class to set padding to 0 for content element and parentElement - this is a devextreme property
-        args.component.content().parentElement.parentElement?.classList.add('wbs-overlay-class');
-      },
     };
   }
 
@@ -137,6 +129,14 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   onDropDownBoxOpened(e) {
+    //add a specific css class to set padding to 0 for content element and parentElement - this is a devextreme property
+    e.component.content().parentElement.parentElement?.classList.add('wbs-overlay-class');
+
+    if (!this.isRepaint) {
+      this.dxDropdownBox.instance.close();
+      this.dxDropdownBox.instance.open();
+      this.isRepaint = true;
+    }
     this.isDropDownOpened = true;
   }
 
