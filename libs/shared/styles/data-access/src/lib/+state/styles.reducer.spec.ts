@@ -179,7 +179,7 @@ describe('styles Reducer', () => {
     });
 
     it('should remove a style id in the list of styles', () => {
-      let initialState: StylesState = <any>{
+      const initialState: StylesState = <any>{
         styles: [{ name: 'Style1', id: '1111' }, { name: 'Style2', id: '2222' }],
       };
       const initialAction = stylesActions.deleteStyleSuccess({ styleId: '1111' });
