@@ -1902,32 +1902,66 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     })
 
+    describe('checkFiltersInUse', () => {
+      [
+        { userChecked: true, othersChecked: true, groups: <any>[{},{}], expected: false },
+        { userChecked: true, othersChecked: false, groups: <any>[{},{}], expected: true },
+        { userChecked: false, othersChecked: true, groups: <any>[{},{}], expected: true },
+        { userChecked: false, othersChecked: false, groups: <any>[{},{}], expected: true },
+        { userChecked: false, othersChecked: false, groups: <any>[], expected: false },
+        { userChecked: false, othersChecked: false, groups: undefined, expected: false },
+      ]
+      .forEach(({userChecked, othersChecked, groups, expected}) => {
+        it(`should return ${expected} if user checked is ${userChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, ()=>{
+          component.annotationFilterState = {
+            users: { 'abc123': userChecked },
+            showNonTakeoff: othersChecked,
+            showUnlinked: othersChecked,
+            showLinked: othersChecked
+          };
+          component.annotationGroups = groups;
+
+          const result = component.checkFiltersInUse();
+
+          expect(result).toBe(expected);
+        });
+      });
+    })
+
     describe('setDefaultAnnotationFilterState', () => {
-        it('should set filter state to a new object with default values', ()=>{
-          const expected = new AnnotationFilterState();
-          component.annotationUsers = null;
+      it('should set filter state to a new object with default values', ()=>{
+        const expected = new AnnotationFilterState();
+        component.annotationUsers = null;
 
-          component.setDefaultAnnotationFilterState();
+        component.setDefaultAnnotationFilterState();
 
-          expect(component.annotationFilterState).toEqual(expected);
-        });
+        expect(component.annotationFilterState).toEqual(expected);
+      });
 
-        it('should populate and enable the filter state users if there are known annotation users', ()=>{
-          component.annotationUsers = [{ id: 'a1', name: 'foo' }, { id: 'b2', name: 'bar' }];
-          const expected = { 'a1': true, 'b2': true };
+      it('should populate and enable the filter state users if there are known annotation users', ()=>{
+        component.annotationUsers = [{ id: 'a1', name: 'foo' }, { id: 'b2', name: 'bar' }];
+        const expected = { 'a1': true, 'b2': true };
 
-          component.setDefaultAnnotationFilterState();
+        component.setDefaultAnnotationFilterState();
 
-          expect(component.annotationFilterState.users).toEqual(expected);
-        });
+        expect(component.annotationFilterState.users).toEqual(expected);
+      });
 
-        it('should NOT populate the filter state users if there are no known annotation users', ()=>{
-          component.annotationUsers = [];
+      it('should NOT populate the filter state users if there are no known annotation users', ()=>{
+        component.annotationUsers = [];
 
-          component.setDefaultAnnotationFilterState();
+        component.setDefaultAnnotationFilterState();
 
-          expect(component.annotationFilterState.users).toEqual({});
-        });
+        expect(component.annotationFilterState.users).toEqual({});
+      });
+
+      it('should set value to indicate filters are not in use', ()=>{
+        component.annotationUsers = null;
+
+        component.setDefaultAnnotationFilterState();
+
+        expect(component.annotationFiltersInUse).toBe(false);
+      });
     });
 
     describe('onAnnotationFilterChange', () => {
@@ -1944,13 +1978,16 @@ describe('DrawingsCanvasBaseComponent', () => {
         const filterChangeEvent = <any>{ state: 'state', category: 'category' };
         annotationSerializer.ungroup = jasmine.createSpy('ungroup').and.returnValues([mockObject], [mockObject2]);
         const filterSpy = spyOn(component, 'doAnnotationFiltering').and.returnValue(mockAnnotationGroups);
+        const checkSpy = spyOn(component, 'checkFiltersInUse').and.returnValue(false);
         component.drawingChanged = true;
 
         component.onAnnotationFilterChange(filterChangeEvent);
 
         expect(filterSpy).toHaveBeenCalledWith(filterChangeEvent);
+        expect(checkSpy).toHaveBeenCalled();
         expect(component.activeAnnotations).toEqual({ objects: mockCanvasObjects });
         expect(component.drawingChanged).toBe(false);
+        expect(component.annotationFiltersInUse).toBe(false);
       });
 
       it('should set activeAnnotations with data from drawingAnnotations$ on onAnnotationFilterChange', () => {

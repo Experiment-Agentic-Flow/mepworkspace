@@ -188,7 +188,7 @@
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
     [activeDrawing]="activeDrawing"   
-    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"   
