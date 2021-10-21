@@ -592,6 +592,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.annotationsFacade.clearSelectedAnnotation();
+        this.isAnnotationPropertiesOpen.next(false);
         break;
     }
   }
