@@ -430,7 +430,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
       expect(emits[0]).toEqual([{ name: "drawing1", scale: { id: "test1" }, scaleId: "test1" }]);
     });
-   
+
     it('should not break if allDrawings$ emits null', () => {
       const stateService = TestBed.inject(StateService);
 
@@ -1203,7 +1203,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         spyOn(component,'toggleAdderPane').and.returnValue();
         const event = { name: CANVAS_CALLBACK.toggleAdderMode};
 
@@ -1218,7 +1218,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         spyOn(component,'toggleAdderPane').and.returnValue();
         const event = { name: CANVAS_CALLBACK.toggleAdderMode};
 
@@ -1233,7 +1233,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isAdderPaneOpen = false
 
         component.toggleAdderPane();
-        
+
         expect(component.isAdderPaneOpen).toEqual(true);
       });
     });
@@ -1811,7 +1811,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(stateService.selectDrawing).toHaveBeenCalled();
       expect(stateService.loadAllScales).toHaveBeenCalled();
       expect(component.canvasToolbar.openScaleSelector).toHaveBeenCalled();
-   
+
     }));
 
     it('should set isScaleSet  to false when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
@@ -1991,7 +1991,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const expected = [
           { id: 'a1', name: 'Stan' },
           { id: 'b2', name: 'Cartman' },
-          { id: 'Unknown', name: 'Unknown' }
+          { id: 'Unknown', name: '' }
         ];
 
         component.updateAnnotationFilterCategories();
