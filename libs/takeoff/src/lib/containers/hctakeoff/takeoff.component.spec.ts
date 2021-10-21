@@ -320,6 +320,7 @@ describe('TakeoffComponent', () => {
     lcFeatures$: of(true),
     enableAutoCountTool$: of(true),
     polarSettings$: of(polarSettings),
+    enablePolarModeTool$: of(true)
   };
 
   beforeEach(waitForAsync(() => {

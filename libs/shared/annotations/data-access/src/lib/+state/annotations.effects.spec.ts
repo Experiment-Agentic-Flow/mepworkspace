@@ -257,6 +257,31 @@ describe('AnnotationEffects', () => {
 
       const expected = {
         ...annotationGroup,
+        user: { id: '', name: '' }
+      }
+
+      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(expected) }));
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
+    });
+
+    it('should add current user info to the annotation data if no user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}]
+      };
+
+      const expected = {
+        ...annotationGroup,
         user: {
           id: 'abc42',
           name: 'weasley'
@@ -269,12 +294,38 @@ describe('AnnotationEffects', () => {
 
       actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+      spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(expected) }));
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+    });
+
+    it('should NOT add current user info to the annotation data if user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}],
+        user: {
+          id: 'def43',
+          name: 'potter'
+        }
+      };
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotations(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      spyOn(annotationsService, 'saveNonTakeoffAnnotationGroup').and.returnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.saveNonTakeoffAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.saveNonTakeoffAnnotationsSuccess(annotationGroup) }));
     });
 
     it('should call saveNonTakeoffAnnotationGroup() and dispatch saveNonTakeoffAnnotationsError when the service errors', () => {
@@ -362,6 +413,31 @@ describe('AnnotationEffects', () => {
 
       const expected = {
         ...annotationGroup,
+        user: { id: '', name: '' }
+      }
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(expected) }));
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
+    });
+
+    it('should add current user info to the annotation data if no user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}]
+      };
+
+      const expected = {
+        ...annotationGroup,
         user: {
           id: 'abc42',
           name: 'weasley'
@@ -373,14 +449,39 @@ describe('AnnotationEffects', () => {
       stateServiceStub.userName$ = of('weasley');
 
       actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
-
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(null));
+      spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(expected) }));
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+    });
+
+    it('should NOT add current user info to the annotation data if user info is present', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'id',
+        drawingId: 'drawingId',
+        estimateId: 'estimateId',
+        estimateLineItemId: null,
+        measureType: null,
+        annotations:[<any>{id: "test"}],
+        user: {
+          id: 'def43',
+          name: 'potter'
+        }
+      };
+
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.userId$ = of('abc42');
+      stateServiceStub.userName$ = of('weasley');
+
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      spyOn(annotationsService, 'saveAnnotationGroup').and.returnValue(of(null));
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+
+      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(annotationGroup) }));
     });
 
     it('should call saveAnnotationGroup() and dispatch annotationsError when the service errors', () => {

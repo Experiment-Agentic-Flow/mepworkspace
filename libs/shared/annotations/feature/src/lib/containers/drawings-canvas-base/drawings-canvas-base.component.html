@@ -1,8 +1,7 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     *ngFor="let tab of tabs"
-    [allScales]="scales$ | async"
-    [drawings]="drawings$ | async"
+    [drawingsAndScales]="drawingAndScale$ | async"
     [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
     [uploadHeaders]="headers$ | async"
@@ -33,7 +32,16 @@
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
+  <mep-adder-elevation-pane 
+    [paneOpen]="isAdderPaneOpen"
+    [inAdderMode]="true" 
+    [defaultValue]=10
+  >
+  </mep-adder-elevation-pane>
 </div>
+
+  
+
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
@@ -150,7 +158,7 @@
 
   
  
-  <mep-slider-panel *transloco="let t; read: 'takeoff.footer'"
+  <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
     [canTrapFocus]="true"
@@ -162,9 +170,18 @@
     [panelWidth]="225"
     [showCloseBtn]="false"    
   >
-  <ng-template #headerTitleTemplate>
-    <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
-  </ng-template>
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
+    </ng-template>
+    <ng-template #panelContent>
+      <mep-annotation-filters-panel
+        [users]="annotationUsers"
+        [filterState]="annotationFilterState"
+        (annotationFilterChange)="onAnnotationFilterChange($event)"
+       >
+      </mep-annotation-filters-panel>
+    </ng-template>
+  
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
@@ -193,7 +210,9 @@
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
   >
+  
   </mep-canvas>
+  
 </div>
 
 <mep-annotation-properties 
@@ -207,3 +226,4 @@
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   >
 </mep-autocount-side-panel>
+

@@ -51,7 +51,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
-    appSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
@@ -73,7 +72,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
-    this.companySettings$ = appSettingsFacade.companySettings$;
+    this.companySettings$ = applicationSettingsFacade.companySettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.regionLocales = appSettingsConfig.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
