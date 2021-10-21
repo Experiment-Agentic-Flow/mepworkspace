@@ -16,7 +16,11 @@ export enum StylesActionTypes {
 
   editStyle = '[Styles] Edit Style',
   editStyleSuccess = '[Styles] Edit Style Success',
-  editStyleError = '[Styles] Edit Style Failure'
+  editStyleError = '[Styles] Edit Style Failure',
+
+  deleteStyle = '[Style] Delete Style',
+  deleteStyleSuccess = '[Style] Delete Style Success',
+  deleteStyleFailed = '[Style] Delete Style Failed'
 }
 
 export const loadStyles = createAction(
@@ -72,4 +76,17 @@ export const editStyleSuccess = createAction(
 
 export const editStyleError = createAction(
   StylesActionTypes.editStyleError
+);
+
+export const deleteStyle = createAction(
+  StylesActionTypes.deleteStyle
+);
+
+export const deleteStyleSuccess = createAction(
+  StylesActionTypes.deleteStyleSuccess,
+  props<{ styleId: string }>()
+);
+
+export const deleteStyleFailed = createAction(
+  StylesActionTypes.deleteStyleFailed
 );
