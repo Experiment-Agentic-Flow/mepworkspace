@@ -59,7 +59,8 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
           ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         ),
-        map(() => ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ payload: true }))
+        map(() => ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ payload: true })),
+        tap(() => this.router.navigate(['welcome']))
       ),
     { dispatch: false }
   );

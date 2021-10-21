@@ -20,13 +20,13 @@ export class ApplicationSettingsEffects {
       ofType(ApplicationSettingsActions.loadApplicationSettings),
       concatMap(() =>
         this.applicationSettingsService.getApplicationSettings().pipe(
-          map((applicationSettings) => {
-            if (!applicationSettings.region) {
+          map((settings) => {
+            if (!settings.region) {
               return ApplicationActions.selectRegionForApplicationSettings();
-            } else if (applicationSettings.region && !applicationSettings.industry) {
-              return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: applicationSettings });
+            } else if (settings.region && !settings.industry) {
+              return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
             }
-            return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: applicationSettings });
+            return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
           }),
           catchError((error) => {
             return of(ApplicationActions.loadApplicationSettingsFailure({ error }));
@@ -69,7 +69,7 @@ export class ApplicationSettingsEffects {
             return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
           }),
           catchError((error) => {
-            this.handleError('Building the Company settings', error);
+            this.handleError('Building the Application settings', error);
             return of(ApplicationActions.applicationSettingsFailure({ error }));
           })
         );
@@ -86,6 +86,7 @@ export class ApplicationSettingsEffects {
       })
     )
   );
+
   private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }

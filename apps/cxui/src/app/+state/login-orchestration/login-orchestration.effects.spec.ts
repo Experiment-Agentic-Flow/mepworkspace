@@ -92,13 +92,14 @@ describe('LoginOrchestrationEffects', () => {
     );
   });
 
-  it('should dispatch GetSession on ClearCompanySettings action', () => {
+  it('should dispatch GetSession on clearApplicationSettings action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() });
 
     expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
   });
+
   it('should dispatch loadApplicationSettings on SessionAcquired action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: new SessionAcquired() });
@@ -121,6 +122,8 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch  updateApplicationSettingsLoading  on loadApplicationSettingsSuccess action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     const payload = 'UK';
@@ -131,5 +134,6 @@ describe('LoginOrchestrationEffects', () => {
         a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ payload: true }),
       })
     );
+    expect(routerSpy).toHaveBeenCalledWith(['welcome']);
   });
 });
