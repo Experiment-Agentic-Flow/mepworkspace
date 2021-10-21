@@ -1,7 +1,8 @@
-import { Action } from '@ngrx/store';
 import { FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
-import { License } from '../models/license.model';
+import { Action } from '@ngrx/store';
 import { Customer } from '../models/customer.model';
+import { License } from '../models/license.model';
+
 
 export enum LicenseActionTypes {
   LicenseLoaded = '[License] License Loaded',
@@ -24,7 +25,6 @@ export enum LicenseActionTypes {
   SameCustomerSelection = '[License] Same Customer Selection',
   NewCustomerSelection = '[License] New Customer Selection',
   LoadFeatureFlagsByGroup = '[License] Load Feature Flags By Group',
-  ClearLicenseState = '[License] Clear License State',
 }
 
 export class LicenseLoadError implements Action {
@@ -118,10 +118,6 @@ export class LoadFeatureFlagsByGroup implements Action {
   constructor(public payload: Region) {}
 }
 
-export class ClearLicenseState implements Action {
-  readonly type = LicenseActionTypes.ClearLicenseState;
-}
-
 export type LicenseAction =
   | LicenseLoaded
   | LicenseLoadError
@@ -141,8 +137,7 @@ export type LicenseAction =
   | FeatureFlagError
   | SameCustomerSelection
   | NewCustomerSelection
-  | LoadFeatureFlagsByGroup
-  | ClearLicenseState;
+  | LoadFeatureFlagsByGroup;
 
 export const fromLicenseActions = {
   LicenseLoaded,
@@ -165,5 +160,4 @@ export const fromLicenseActions = {
   NewCustomerSelection,
   LoadFeatureFlagsByGroup,
   FeatureFlagsByGroupSuccess,
-  ClearLicenseState,
 };
