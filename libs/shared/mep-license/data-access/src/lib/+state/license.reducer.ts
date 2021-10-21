@@ -112,7 +112,8 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.NewCustomerSelection: {
+    case LicenseActionTypes.NewCustomerSelection:
+    case LicenseActionTypes.ClearLicenseState: {
       state = { ...initialStateLicense }
       break;
     }

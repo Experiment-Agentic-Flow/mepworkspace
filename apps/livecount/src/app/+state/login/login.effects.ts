@@ -9,6 +9,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import {
   CheckoutLicense,
   ClearCustomerState,
+  ClearLicenseState,
   CustomerActionTypes,
   CustomerFacade,
   CustomerSelected,
@@ -49,7 +50,7 @@ export class LoginEffects {
   @Effect()
   setToken$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SetToken),
-    mergeMap(() => [new ClearCustomerState()])
+    mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
   );
 
   @Effect()
