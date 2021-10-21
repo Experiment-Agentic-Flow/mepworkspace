@@ -222,7 +222,7 @@ describe('Annotations Selectors', () => {
               <Annotation>{ type: 'line', length: 25, groupType: 'rect' },
               <Annotation>{ type: 'line', length: 75, groupType: 'rect' }
             ]
-          },{
+          }, {
             id: 'id-2',
             annotations: [
               <Annotation>{ type: 'line', length: 25, groupType: 'circle' },
@@ -233,7 +233,6 @@ describe('Annotations Selectors', () => {
       }
 
       const result = annotationsQuery.getAnnotationType(storeState);
-
       expect(result).toEqual('circle');
     });
 
@@ -256,6 +255,21 @@ describe('Annotations Selectors', () => {
 
       expect(result).toBeUndefined();
     });
+
+    it('should return null when no annotations available', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationId: 'id-2',
+          annotationGroups: undefined
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationType(storeState);
+
+      expect(result).toBeUndefined();
+    });
+
   });
 
   it('should return annotationDetails', () => {
@@ -263,14 +277,27 @@ describe('Annotations Selectors', () => {
       annotations: {
         ...storeState.annotations,
         selectedAnnotationId: '123',
-        annotationGroups: <AnnotationGroup[]> [{
+        annotationGroups: <AnnotationGroup[]>[{
           id: '123',
-          user: {id: 'id', name: 'test'}
-       }]
-     }
-   }
+          user: { id: 'id', name: 'test' }
+        }]
+      }
+    }
 
-   const result = annotationsQuery.getAnnotationDetails(storeState);
-   expect(result.user).toEqual(storeState.annotations.annotationGroups[0].user);
+    const result = annotationsQuery.getAnnotationDetails(storeState);
+    expect(result.user).toEqual(storeState.annotations.annotationGroups[0].user);
   });
+
+  it('should return null when no annotationDetails', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationId: '123',
+        annotationGroups: null
+      }
+    }
+    const result = annotationsQuery.getAnnotationDetails(storeState);
+    expect(result).toBeUndefined();
+  });
+
 });
