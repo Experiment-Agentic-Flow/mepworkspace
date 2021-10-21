@@ -52,6 +52,7 @@ describe('PolygonTool', () => {
       },
     };
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
     spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
 
