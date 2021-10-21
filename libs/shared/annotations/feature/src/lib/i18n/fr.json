@@ -14,6 +14,7 @@
     "changeAdderValue": "Changer la valeur de l'additionneur"
   },
   "annotationDetails": {
-    "annotationProperties": "Propriétés des annotations"
+    "annotationProperties": "Propriétés des annotations",
+    "user": "Utilisateur"
   }
 }
