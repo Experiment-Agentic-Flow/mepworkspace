@@ -9,7 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class ManageAnnotationLayerComponent implements OnInit {
   @Input() isSliderOpened: boolean;
-  @Output() sliderCancelled = new EventEmitter();
+  @Output() sliderClosed = new EventEmitter();
 
   name = createColumnOptions({
     dataField: 'name',
@@ -37,7 +37,7 @@ export class ManageAnnotationLayerComponent implements OnInit {
     this.gridOptions.editing.allowUpdating = false;
   }
 
-  onCancel() {
-    this.sliderCancelled.emit();
+  onClose() {
+    this.sliderClosed.emit();
   }
 }

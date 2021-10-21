@@ -5,12 +5,12 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   [isOpen]="isSliderOpened"
-  [panelHeight]="'calc(100% - 86px)'"
+  [panelHeight]="'calc(100% - 85px)'"
   [panelTopPosition]="'39px'"
   [panelWidth]="'100%'"
   [panelWidth]="382"
   [showCloseBtn]="true"
-  (close)="onCancel()"
+  (close)="onClose()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'layersFeature.layerSection'">
     <h2 class="title">
@@ -25,11 +25,8 @@
   </ng-template>
 
   <ng-template #panelFooter *transloco="let t">
-    <button id="btnCancelManageLayer" type="button" class="btn btn-secondary --small" (click)="onCancel()">
-      {{ t('cancel') }}
-    </button>
-    <button id="btnSaveManageLayer" type="button" class="btn btn-primary --small" disabled>
-      {{ t('save') }}
+    <button id="btnCloseManageLayer" type="button" class="btn btn-secondary --small" (click)="onClose()">
+      {{ t('close') }}
     </button>
   </ng-template>
 </mep-slider-panel>
