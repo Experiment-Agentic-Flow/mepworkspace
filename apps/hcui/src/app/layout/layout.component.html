@@ -12,7 +12,7 @@
     <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth"  [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : ''">
       <mep-left-navigation [menuType]="currentMenuType" [activeMenu]="activeMenu" [isSidebarExpanded]="isSidebarExpanded"></mep-left-navigation>
     </div>
-    <div fxFlex id="mainContent" [ngStyle]="{ 'margin-top': isMarginTopShown ? '24px' : '0px' }">
+    <div fxFlex id="mainContent">
       <router-outlet></router-outlet>
     </div>
   </div>
