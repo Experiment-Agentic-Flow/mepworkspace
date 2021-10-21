@@ -5,7 +5,14 @@
     "annotationType": "Anmerkungstyp",
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
-    "unlinked": "Unverknüpft"
+    "unlinked": "Unverknüpft",
+    "unknown": "Unbekannt"
+  },
+  "adderElevationPane": {
+    "adder": "Addierer",
+    "commit": "Verpflichten",
+    "confirmAdderValue": "Addiererwert bestätigen",
+    "changeAdderValue": "Addiererwert ändern"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen"
