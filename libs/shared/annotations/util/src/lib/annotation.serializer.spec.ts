@@ -1,12 +1,53 @@
 import { TestBed } from '@angular/core/testing';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { MockService } from 'ng-mocks';
 import { AnnotationSerializer } from './annotation.serializer';
+import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
 describe('AnnotationSerializer', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
   let annotationSerializer: AnnotationSerializer;
 
   beforeEach(() => {
-    annotationSerializer = TestBed.inject(AnnotationSerializer);
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    annotationSerializer = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
+      ],
+    }).inject(AnnotationSerializer);
+  });
+
+  describe('serializeObject()', () => {
+    it(`should include object's group coords offset`, function () {
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 23, top: 763 });
+      let result = annotationSerializer.ungroup(
+        annotationSerializer.groupRawShapes([
+          annotationSerializer.serializeObject({
+            left: 2,
+            top: 16,
+          }).rawShape,
+        ]) as AnnotationGroup
+      );
+      expect(result[0].left).toBe(23);
+      expect(result[0].top).toBe(763);
+
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 0, top: 0 });
+      result = annotationSerializer.ungroup(
+        annotationSerializer.groupRawShapes([
+          annotationSerializer.serializeObject({
+            left: 52,
+            top: 126,
+          }).rawShape,
+        ]) as AnnotationGroup
+      );
+      expect(result[0].left).toBe(0);
+      expect(result[0].top).toBe(0);
+    });
   });
 
   describe('groupObjects()', () => {

@@ -6,7 +6,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
@@ -19,6 +19,8 @@ import { ObjectEventsProcessor } from './object-events.processor';
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let dataSerializer: DataSerializer;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -37,9 +39,16 @@ describe('ObjectEventsProcessor', () => {
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
 
-    ActiveMode.mode.name = '';
+    ActiveMode.mode.name = MODES.select;
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
@@ -49,23 +58,33 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Calculate, 'setAndRenderPolygonArea');
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
-
-    spyOn(DataSerializer, 'saveObjects');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
     spyOn(Utilities, 'clearCanvasTextObjects');
     spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
-    spyOn(Utilities, 'selectObjectsByGroup');
-    spyOn(workspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
+    (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
     objectEventsProcessor = TestBed.configureTestingModule({
       providers: [
         {
           provide: AnnotationDeleteProcessor,
           useValue: annotationDeleteProcessor,
+        },
+        {
+          provide: DataSerializer,
+          useValue: dataSerializer,
+        },
+        {
+          provide: Utilities,
+          useValue: utilities,
+        },
+        {
+          provide: WorkspaceUtil,
+          useValue: workspaceUtil,
         },
       ],
     }).inject(ObjectEventsProcessor);
@@ -110,7 +129,7 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
           });
         }
       );
@@ -126,7 +145,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
         });
       });
 
@@ -147,7 +166,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
         });
       });
 
@@ -159,7 +178,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: circle };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
 
       it('should not save calibrationLine line', () => {
@@ -170,7 +189,7 @@ describe('ObjectEventsProcessor', () => {
         const args = { target: line };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
     });
   });
@@ -234,10 +253,10 @@ describe('ObjectEventsProcessor', () => {
         objectEventsProcessor.onObjectSelected(event);
 
         if (testCase.expected) {
-          expect(Utilities.selectObjectsByGroup).toHaveBeenCalled();
+          expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
           expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
         } else {
-          expect(Utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+          expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
           expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
         }
 
@@ -444,6 +463,75 @@ describe('ObjectEventsProcessor', () => {
 
       const firstCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+    });
+  });
+
+  describe('onMouseDoubleClick', () => {
+    const GROUP_ID = 'test-group-id';
+
+    const getGroup = (groupId) => spyResults.Selector.getObjectGroup[groupId];
+    beforeEach(function () {
+      spyOn(fabric, 'ActiveSelection').and.callFake(function (objects, args) {
+        Object.assign(this, args);
+        this.type = 'mockActiveSelection';
+        this._objects = [...objects];
+        this.getObjects = () => this._objects;
+      } as any);
+      spyResults.Selector.getObjectGroup[
+        GROUP_ID
+      ] = AnnotationsHelper.generateAnnotationObjects_connectedLine(3, GROUP_ID);
+    });
+
+    it('should multi select group of target object', () => {
+      const e = { target: getGroup(GROUP_ID)[3] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
+      expect(activeSelection.type).toBe('mockActiveSelection');
+      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
+      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
+    });
+
+    it('should multi select group of target object group', () => {
+      const e = { target: new fabric.ActiveSelection([getGroup(GROUP_ID)[2]]) };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
+      expect(activeSelection.type).toBe('mockActiveSelection');
+      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
+      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
+    });
+
+    it('should not multi select if target group only has 1 object', function () {
+      spyResults.Selector.getObjectGroup[
+        GROUP_ID
+      ] = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
+
+      const e = { target: getGroup(GROUP_ID)[0] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+
+    it('should not multi select if target group only has 0 objects', function () {
+      spyResults.Selector.getObjectGroup[GROUP_ID] = [];
+      const objects = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
+      const e = { target: objects[0] };
+
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+
+    it('should not multi select if target does not have group', function () {
+      const objects = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: null });
+
+      const e = { target: objects[0] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
     });
   });
 });

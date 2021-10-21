@@ -1,6 +1,7 @@
 import { AnnotationsConstants, ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { strict } from 'assert';
 import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -13,10 +14,14 @@ import Utilities from '../core/utilities';
 import HighlighterTool from './highlighter';
 
 describe('HighlighterTool', () => {
+  let dataSerializer: DataSerializer;
   let highlighterTool: HighlighterTool;
 
   beforeEach(() => {
-    highlighterTool = new HighlighterTool();
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    highlighterTool = new HighlighterTool(dataSerializer);
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
@@ -24,9 +29,9 @@ describe('HighlighterTool', () => {
 
     ActiveTool.setDefaultTool();
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.highlighter;
-
+    
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
-    spyOn(DataSerializer, 'saveObjects');
     spyOn(ObjectFactory, 'buildHighlighterPath').and.callFake((path, options) => Object.assign(path, options));
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
   });
@@ -95,7 +100,9 @@ describe('HighlighterTool', () => {
 
       expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledWith(...objectsToRemove);
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
-      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledBefore(ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy);
+      expect(ActiveCanvas.foregroundCanvas.remove).toHaveBeenCalledBefore(
+        ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy
+      );
 
       expect(CallbackHandler.invoke).toHaveBeenCalledWith({
         name: Constants.CALLBACK.cancelRunCallBack,
@@ -119,13 +126,15 @@ describe('HighlighterTool', () => {
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).toHaveBeenCalled();
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(objectsToSave, {
         isNew: true,
         unCount: false,
         notify: false,
         context: null,
       });
-      expect(DataSerializer.saveObjects).toHaveBeenCalledBefore(ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy);
+      expect(dataSerializer.saveObjects).toHaveBeenCalledBefore(
+        ActiveCanvas.foregroundCanvas.requestRenderAll as jasmine.Spy
+      );
     });
   });
 
