@@ -1,10 +1,10 @@
 <div *ngIf="enableAnnotationPropertiesFeature$ | async">
-    <div class="annotation-section" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
-        <div class="annotation-header">
-            <h3 class="annotation-title">{{ t('annotationProperties') }}</h3>
+    <div id="annotation-section" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
+        <div id="annotation-header">
+            <h3 id="annotation-title">{{ t('annotationProperties') }}</h3>
         </div>
-        <div class="row annotation-details">
-            <label>{{ t('user') }}: </label> <span class="user"> {{annotationDetails?.user?.name}} </span>
+        <div id="annotation-content">
+            <div class="annotation-details" *ngIf="annotationDetails"><label>{{ t('user') }}: </label> <span class="user"> {{annotationDetails?.user?.name}} </span></div>
         </div>
     </div>
 </div>

@@ -1,15 +1,16 @@
 @import "trimbleThemes/hcui/theme.scss";
 
-:host .annotation-section ::ng-deep .annotation-header {
+#annotation-section {
+  #annotation-header {
     display: flex;
     flex-direction: row;
     align-items: center;
     width: 100%;
     height: 40px;
     background-color: $col_gray_half;
-}
+    }
 
-:host .annotation-section ::ng-deep .annotation-title {
+  #annotation-title {
     margin: 9.5px 8px;
     font-family: Open Sans;
     font-style: normal;
@@ -17,13 +18,17 @@
     font-size: 14px;
     line-height: 21px;
     color: $col_gray_8;
-}
+    }
 
-.annotation-details {
-    margin: 10px;
+  #annotation-content .annotation-details {
+    margin: 9.5px 8px;
+    font-weight: 400;
     font-size: 12px;
-}
-.user {
+    color: $col_gray_8;
+    font-weight: bold;
+    }
+    
+  .user {
     padding-left: 5px;
-    line-height: 18px;
+    }
 }
