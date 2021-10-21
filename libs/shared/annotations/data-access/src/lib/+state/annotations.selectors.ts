@@ -57,6 +57,8 @@ const getAnnotationDetails = createSelector(getAnnotationsState, (state: Annotat
   return state.annotationGroups.find(x => x.id === state.selectedAnnotationId);
 });
 
+const getSelectedAnnotationStyleId = createSelector(getAnnotationDetails, (state) => state.annotations[0].styleId);
+
 export const annotationsQuery = {
   getAnnotationsTemplate,
   getCurrentAnnotationGroup,
@@ -69,5 +71,6 @@ export const annotationsQuery = {
   getActiveCanvasCommand,
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
-  getAnnotationDetails
+  getAnnotationDetails,
+  getSelectedAnnotationStyleId
 };
