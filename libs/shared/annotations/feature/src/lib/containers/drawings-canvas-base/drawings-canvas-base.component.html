@@ -1,8 +1,7 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     *ngFor="let tab of tabs"
-    [allScales]="scales$ | async"
-    [drawings]="drawings$ | async"
+    [drawingsAndScales]="drawingAndScale$ | async"
     [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
     [uploadHeaders]="headers$ | async"
@@ -147,8 +146,7 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-
-  
+  <mep-autocount-search-modal></mep-autocount-search-modal>
  
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
@@ -211,5 +209,6 @@
 <mep-autocount-side-panel 
   [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+  (autoCountLaunchSearch)="onAutoCountLaunchSearch()"
   >
 </mep-autocount-side-panel>

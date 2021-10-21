@@ -58,6 +58,7 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Calculate, 'setAndRenderPolygonArea');
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);

@@ -150,7 +150,8 @@ export enum CANVAS_CALLBACK {
   copyAnnotationsCallback = 'copyAnnotationsCallback',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
   foregroundCanvasCallback = 'foregroundCanvasCallback',
-  toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback'
+  toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
+  patternSearchAreaCallBack = 'patternSearchAreaCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

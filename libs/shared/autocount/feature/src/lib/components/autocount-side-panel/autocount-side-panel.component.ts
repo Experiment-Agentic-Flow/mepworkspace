@@ -9,6 +9,7 @@ export class AutocountSidePanelComponent {
   @Input() isOpen: boolean;
 
   @Output() autoCountPanelCancelled = new EventEmitter();
+  @Output() autoCountLaunchSearch = new EventEmitter();
 
   onPanelClosed() {
     this.cancelForm();
@@ -16,5 +17,9 @@ export class AutocountSidePanelComponent {
 
   private cancelForm() {
     this.autoCountPanelCancelled.emit();
+  }
+
+  onLaunchNewSerach() {
+    this.autoCountLaunchSearch.emit();
   }
 }
