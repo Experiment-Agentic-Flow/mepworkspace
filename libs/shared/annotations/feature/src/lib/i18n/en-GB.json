@@ -8,6 +8,7 @@
     "unlinked": "Unlinked"
   },
   "annotationDetails": {
-    "annotationProperties": "Annotation Properties"
+    "annotationProperties": "Annotation Properties",
+    "style": "Style"
   }
 }

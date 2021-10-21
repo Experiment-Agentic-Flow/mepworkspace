@@ -8,6 +8,7 @@
     "unlinked": "Unverknüpft"
   },
   "annotationDetails": {
-    "annotationProperties": "Eigenschaften von Anmerkungen"
+    "annotationProperties": "Eigenschaften von Anmerkungen",
+    "style": "Stil"
   }
 }
