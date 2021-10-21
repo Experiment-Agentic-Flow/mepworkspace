@@ -72,9 +72,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   annotationFilterState: AnnotationFilterState;
   isAdderPaneOpen = false;
   isAddersAndElevationsEnabled = false;
-  annotationFilterState: AnnotationFilterState;
-  drawingChanged = false;
-  
+
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -116,13 +114,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-    
-   
+
+
   }
 
   ngOnInit(): void {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
-      this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;   
+      this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;
     });
     if (history.state.selectedDrawingId) {
       this.stateService.selectDrawing(history.state.selectedDrawingId);
@@ -190,7 +188,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             return { ...drawing, scale: oldScale }
           }
           return drawing
-         
+
         })
       })
     );
@@ -589,8 +587,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         if (this.isAddersAndElevationsEnabled){
           this.toggleAdderPane();
         }
-        
-        break;  
+
+        break;
     }
   }
 
