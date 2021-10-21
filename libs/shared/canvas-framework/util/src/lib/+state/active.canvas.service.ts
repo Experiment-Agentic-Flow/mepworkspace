@@ -9,11 +9,18 @@ export class ActiveCanvasService {
   public annotationMode = new BehaviorSubject(MODES.select);
   public activeTool = new BehaviorSubject('');
 
+  private polarModeSubject = new BehaviorSubject<boolean>(false);
+  polarMode$ = this.polarModeSubject.asObservable();
+
   setAnnotationMode(mode: MODES) {
     this.annotationMode.next(mode);
   }
 
   setActiveTool(tool: string) {
     this.activeTool.next(tool);
+  }
+
+  setPolarMode(state: boolean) {
+    this.polarModeSubject.next(state);
   }
 }

@@ -1,16 +1,3 @@
 <div class="h-100">
-  <ng-container *ngIf="isNewLayout; else oldLayout" class="new-layout-container">
-    <mep-layout
-      [menuType]="activeMenuType"
-      [isSidebarShown]="isSidebarShown"
-      [activeMenu]="activeMenu"
-      [isMarginTopShown]="isMarginTopShown"
-      [topBarElements]="topBarElements"
-    ></mep-layout>
-  </ng-container>
-
-  <ng-template #oldLayout>
-    <div class="app-container">
-    </div>
-  </ng-template>
+  <mep-layout></mep-layout>
 </div>
