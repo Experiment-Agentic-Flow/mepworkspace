@@ -22,8 +22,8 @@
     "rectangleWorkspace": "Rechteckiger Arbeitsbereich",
     "polygonWorkspace": "Polygon-Arbeitsbereich",
     "dimensionLine": "Abmessung",
-    "count": "Anzahl",
-    "length": "Länge",
+    "pointGroup": "Anzahl",
+    "connectedLine": "Länge",
     "connectedPolygon": "Polygon",
     "rectangle": "Rechteck",
     "circle": "Zirkel"

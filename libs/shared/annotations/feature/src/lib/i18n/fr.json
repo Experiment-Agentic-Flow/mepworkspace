@@ -22,8 +22,8 @@
     "rectangleWorkspace": "Espace de travail rectangulaire",
     "polygonWorkspace": "Espace de travail polygone",
     "dimensionLine": "Dimension",
-    "count": "Coût",
-    "length": "Longueur",
+    "pointGroup": "Coût",
+    "connectedLine": "Longueur",
     "connectedPolygon": "Polygone",
     "rectangle": "Rectangle",
     "circle": "Cercle"
