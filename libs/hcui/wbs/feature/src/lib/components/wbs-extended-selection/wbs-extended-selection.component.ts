@@ -9,7 +9,6 @@ import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
-
 import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
