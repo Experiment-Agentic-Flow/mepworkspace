@@ -29,6 +29,11 @@
       </ng-select>
     </div>
   </div>
+  <div class="control-section" *ngIf="(this.stateService.featureStyles$ | async)">
+    <div class="inner-container right-separator styles-container">
+      <mep-style-selector></mep-style-selector>
+    </div>
+  </div>
   <div class="control-section" *ngIf="workspaceTools.length > 0">
     <div class="inner-container right-separator">
       <canvas-toolbar
@@ -76,4 +81,3 @@
   </div>
  </div>
 
- 
