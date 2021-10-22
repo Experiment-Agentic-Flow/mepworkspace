@@ -40,9 +40,9 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
-    DxTooltipModule,
     SharedAutocountFeatureModule,
-    SharedStylesFeatureModule
+    SharedStylesFeatureModule,
+    DxTooltipModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
