@@ -1,3 +1,4 @@
+import { MockService } from 'ng-mocks';
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError, EMPTY } from 'rxjs';
@@ -10,8 +11,7 @@ import { TranslocoService } from '@ngneat/transloco';
 
 import { ToastService } from '@hcworkspace/utils-common';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { USSettings } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettings, DiscriminatorIndustry, RegionalSettings } from '@hcworkspace/shared/application-settings/model';
 
 import { RegionalSettingsService } from '../../services/regional-settings.service';
 import { ApplicationSettingsService } from '../../services/application-settings.service';
@@ -51,10 +51,6 @@ describe('ApplicationSettingsEffects', () => {
       navigate() { },
     };
 
-    const appSettingsFacadeStub = <any>{
-      regionSettings$: EMPTY,
-    };
-
     const initialState = <any>{
       customer: <any>{
         customer: <Customer>{
@@ -67,7 +63,11 @@ describe('ApplicationSettingsEffects', () => {
     TestBed.configureTestingModule({
       providers: [
         ApplicationSettingsEffects,
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        {
+          provide: ApplicationSettingsFacade, useFactory: () => MockService(ApplicationSettingsFacade, {
+            regionSettings$: of({})
+          })
+        },
         { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -90,7 +90,13 @@ describe('ApplicationSettingsEffects', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = <any>{ region: 'UK', industry: 'Mechanical' };
+      const toReturnData: ApplicationSettings = {
+        region: 'UK',
+        industry: DiscriminatorIndustry.Mechanical,
+        tenant: '',
+        regionSettings: '',
+        isEditMode: false
+      };
       spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
@@ -107,7 +113,13 @@ describe('ApplicationSettingsEffects', () => {
     it('should return SelectRegionForApplicationSettings action when the result from service has no region', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = <any>{ region: null };
+      const toReturnData: ApplicationSettings = {
+        region: null,
+        industry: DiscriminatorIndustry.Mechanical,
+        tenant: '',
+        regionSettings: '',
+        isEditMode: false
+      };
       const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
@@ -122,7 +134,13 @@ describe('ApplicationSettingsEffects', () => {
       actions$ = of(ApplicationSettingsActions.loadApplicationSettings);
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
-      const toReturnData: ApplicationSettings = <any>{ region: 'US', industry: undefined };
+      const toReturnData: ApplicationSettings = {
+        region: 'US',
+        industry: undefined,
+        tenant: '',
+        regionSettings: '',
+        isEditMode: false
+      };
       const serviceSpy = spyOn(applicationSettingsService, 'getApplicationSettings').and.returnValue(of(toReturnData));
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
@@ -151,10 +169,10 @@ describe('ApplicationSettingsEffects', () => {
 
   describe('saveApplicationSettings$', () => {
     it('should return saveApplicationSettingsSuccess action', () => {
-      const euSettings: USSettings = {};
-      const settings: ApplicationSettings = <any>{
+      const euSettings: RegionalSettings = {};
+      const settings: ApplicationSettings = {
         region: 'UK',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: false,
@@ -167,7 +185,7 @@ describe('ApplicationSettingsEffects', () => {
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
-      subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
+      subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
 
       expect(resultActions.length).toEqual(1);
       expect(resultActions[0]).toEqual(
@@ -178,10 +196,10 @@ describe('ApplicationSettingsEffects', () => {
     });
 
     it('should call toast service when Industry is updated successfully', () => {
-      const euSettings: USSettings = {};
-      const settings: ApplicationSettings = <any>{
+      const euSettings: RegionalSettings = {};
+      const settings: ApplicationSettings = {
         region: 'UK',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: euSettings,
         isEditMode: true,
@@ -196,15 +214,15 @@ describe('ApplicationSettingsEffects', () => {
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
-      subject.saveCompanySettings$.subscribe((d) => resultActions.push(d));
+      subject.saveApplicationSettings$.subscribe((d) => resultActions.push(d));
 
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
@@ -216,15 +234,15 @@ describe('ApplicationSettingsEffects', () => {
       spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(cold('#', {}, error));
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
-      expect(subject.saveCompanySettings$).toBeObservable(
+      expect(subject.saveApplicationSettings$).toBeObservable(
         hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
       );
     });
 
     it('should emit ApplicationSettingsError and call toast service when setting is in edit mode and an error happens', () => {
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
@@ -239,7 +257,7 @@ describe('ApplicationSettingsEffects', () => {
       const toastServiceSpy = spyOn(toastService, 'error');
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
-      expect(subject.saveCompanySettings$).toBeObservable(
+      expect(subject.saveApplicationSettings$).toBeObservable(
         hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
       );
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
@@ -248,12 +266,14 @@ describe('ApplicationSettingsEffects', () => {
 
   describe('buildApplicationSettings$', () => {
     it('should return SaveApplicationSettings action with a ApplicationSettings payload', () => {
-      const euSettings: USSettings = {};
-      const applicationSettings: ApplicationSettings = <any>{
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      const regionalSettings: RegionalSettings = {};
+      const applicationSettings: ApplicationSettings = {
         region: 'UK',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
-        regionSettings: euSettings,
+        regionSettings: regionalSettings,
         isEditMode: false,
       };
 
@@ -262,21 +282,24 @@ describe('ApplicationSettingsEffects', () => {
         of(applicationSettings.regionSettings)
       );
 
-      actions$ = of(ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings }));
-      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
-      const resultData = [];
-      subject.buildCompanySettings$.subscribe((d) => resultData.push(d));
+      actions$ = hot('a', {
+        a: ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings }),
+      });
 
-      expect(resultData[0]).toEqual(
-        ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: applicationSettings })
+      const emits = [];
+      subject.buildApplicationSettings$.subscribe((d) => emits.push(d));
+
+      expect(subject.buildApplicationSettings$).toBeObservable(
+        hot('a', { a: ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: applicationSettings }) })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+
+      expect(serviceSpy).toHaveBeenCalled();
     });
 
     it('should emit ApplicationSettingsError when an error happens', () => {
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: {},
         isEditMode: true,
@@ -294,20 +317,21 @@ describe('ApplicationSettingsEffects', () => {
 
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
-      expect(subject.buildCompanySettings$).toBeObservable(
+      expect(subject.buildApplicationSettings$).toBeObservable(
         hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
       );
-      expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
+      expect(logsFacadeSpy).toHaveBeenCalled();
     });
   });
 
   describe('updateIndustrySettings$', () => {
     it('should return SaveApplicationSettings action with industry default to Mechanical', () => {
-      const settings: ApplicationSettings = <any>{
+      const settings: ApplicationSettings = {
         region: 'UK',
         industry: undefined,
         tenant: 'customer accountId',
         regionSettings: <any>{},
+        isEditMode: false
       };
       const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
@@ -315,11 +339,12 @@ describe('ApplicationSettingsEffects', () => {
       const resultActions = [];
       subject.updateIndustrySettings$.subscribe((d) => resultActions.push(d));
 
-      const expectedSettings: ApplicationSettings = <any>{
+      const expectedSettings: ApplicationSettings = {
         region: 'UK',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         tenant: 'customer accountId',
         regionSettings: <any>{},
+        isEditMode: false
       };
 
       expect(resultActions.length).toEqual(1);

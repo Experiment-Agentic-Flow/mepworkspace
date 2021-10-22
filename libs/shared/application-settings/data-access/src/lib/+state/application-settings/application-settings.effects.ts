@@ -38,7 +38,7 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  saveCompanySettings$ = createEffect(() =>
+  saveApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.saveApplicationSettings),
       switchMap((action) => {
@@ -60,7 +60,7 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  buildCompanySettings$ = createEffect(() =>
+  buildApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.buildApplicationSettings),
       withLatestFrom(this.applicationSettingsFacade.regionSettings$),
