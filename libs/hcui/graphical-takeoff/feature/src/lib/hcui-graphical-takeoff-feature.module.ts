@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { CanvasModule } from '@hcworkspace/canvas';
-import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -39,7 +38,6 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiEstimateTakeoffFeatureModule,
     HcuiEstimateTakeoffUiModule.forRoot(),
     UiCommonModule,
-    HcuiDrawingsFeatureModule,
     CanvasModule,
     TranslocoModule,
     NgSelectModule,

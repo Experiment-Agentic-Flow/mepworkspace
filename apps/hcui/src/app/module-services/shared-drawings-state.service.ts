@@ -9,7 +9,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -21,6 +22,16 @@ export class SharedDrawingsStateService extends StateService {
   userId$: Observable<string>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
+  physicalDrawings$: Observable<PhysicalDrawing[]>;
+  featureFlags$: Observable<any>;
+  featureScheduleItems$: Observable<boolean>;
+  featureServerlessConversion$: Observable<boolean>;
+  selectedEstimate$: Observable<Estimate>;
+  selectedEstimateLoaded$: Observable<boolean>;
+  isSelectedEstimateImperial$: Observable<boolean>;
+  selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
+  selectedPhysicalDrawingId$: Observable<string>;
+  featureNewApplicationNavigation$: Observable<boolean>;
   drawingsConvertURI = this.config.drawingsConvertURI;
 
   constructor(
@@ -40,6 +51,19 @@ export class SharedDrawingsStateService extends StateService {
     this.enableNewDrawingList$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
+    this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
+    this.accessToken$ = this.mepAuthenticateFacade.token$;
+    this.featureFlags$ = this.licenseFacade.featureFlagData$;
+    this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
+    this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
+    this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
+    this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
+    this.userId$ = this.mepAuthenticateFacade.userId$;
+    this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
+    this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
+    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
+    this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
@@ -57,5 +81,21 @@ export class SharedDrawingsStateService extends StateService {
 
   clearSession() {
     this.mepAuthenticateFacade.clearSession();
+  }
+
+  clearToken() {
+    this.mepAuthenticateFacade.clearToken();
+  }
+
+  saveEstimate(estimate: Estimate, featureScheduleItems: boolean) {
+    this.estimatesFacade.editEstimate(estimate, featureScheduleItems);
+  }
+
+  loadEstimate(id: string) {
+    this.estimatesFacade.loadEstimate(id);
+  }
+
+  selectPhysicalDrawing(drawingId: string) {
+    this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
 }
