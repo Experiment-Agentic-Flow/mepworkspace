@@ -301,8 +301,7 @@ export class ContentDataService {
   }
 
   private convertToFilterCategory(dataList: string[], hasChildren: boolean): SearchFilterCategory[] {
-    dataList = [...new Set(dataList)];
-    dataList.sort((a, b) => a.toString().localeCompare(b));
+    dataList = [...new Set(dataList)].sort();
     return dataList.map((value) => {
       const filterCategory: SearchFilterCategory = {
         filterHeading: value,
