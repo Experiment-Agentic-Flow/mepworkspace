@@ -5,7 +5,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   templateUrl: './autocount-side-panel.component.html',
   styleUrls: ['./autocount-side-panel.component.scss'],
 })
-export class AutocountSidePanelComponent {
+export class AutoCountSidePanelComponent {
   @Input() isOpen: boolean;
 
   @Output() autoCountPanelCancelled = new EventEmitter();

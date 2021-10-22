@@ -755,7 +755,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onAutoCountLaunchSearch(): void {
-    const autoCountTool = this.toolsProvider.autoCountSearchCommand;
+    const autoCountTool = this.toolsProvider.autoCountSearchTool;
 
     this.setActiveCommand(autoCountTool);
   }
