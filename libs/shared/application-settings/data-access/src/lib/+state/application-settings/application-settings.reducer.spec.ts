@@ -155,7 +155,7 @@ describe('ApplicationSettings Reducer', () => {
     });
 
     it('should set isApplicationSettingsPending to false on updateApplicationSettingsLoading', () => {
-      const action = ApplicationSettingsActions.updateApplicationSettingsLoading({ payload: false });
+      const action = ApplicationSettingsActions.updateApplicationSettingsLoading({ isApplicationSettingsPending: false });
       const initialState = <any>{
         applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: true,
