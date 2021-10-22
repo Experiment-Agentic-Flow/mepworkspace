@@ -110,20 +110,12 @@ export class LayoutComponent implements OnInit, OnDestroy {
         this.menuType$.next(data?.menuType);
       });
 
-    combineLatest([this.licenseFacade.flagsLoaded$, this.router.events])
-      .pipe(
-        takeUntil(this.unsubscribe),
-        filter(([flagsLoaded, navEvent]) => flagsLoaded === true)
-      )
-      .subscribe(([flagsLoaded, navEnd]) => {
-        if (navEnd instanceof NavigationEnd) {
-          if (navEnd.url !== 'customers') {
-            document.body.style.height = document.body.style.height = '100%';
-          }
-          this.isSidebarShown = !this.routesWithoutSidebar.some((route) => navEnd.url.includes(route));
-          this.activeMenu = this.router.url.split('/').pop();
-        }
-      });
+    this.router.events.pipe(takeUntil(this.unsubscribe)).subscribe((navEnd) => {
+      if (navEnd instanceof NavigationEnd) {
+        this.isSidebarShown = !this.routesWithoutSidebar.some((route) => navEnd.url.includes(route));
+        this.activeMenu = this.router.url.split('/').pop();
+      }
+    });
 
     this.ipAddressFacade.loadIpAddress();
 

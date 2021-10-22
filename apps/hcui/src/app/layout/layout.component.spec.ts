@@ -243,20 +243,6 @@ describe('LayoutComponent', () => {
       expect(localeSpy).toHaveBeenCalledWith('en-US');
     });
 
-    it('should set the body height to 100%', fakeAsync(() => {
-      const router: Router = TestBed.inject(Router);
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      router.navigate(['/takeoff']);
-      tick();
-      expect(component.isSidebarShown).toEqual(true);
-      expect(document.body.style.height).toEqual('100%');
-    }));
-
     it('should set topBarElements and menuType for specific route', fakeAsync(() => {
       const router: Router = TestBed.inject(Router);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
