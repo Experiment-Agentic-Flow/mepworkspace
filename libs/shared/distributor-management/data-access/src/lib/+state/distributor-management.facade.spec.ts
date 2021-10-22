@@ -151,7 +151,7 @@ describe('DistributorManagementFacade', () => {
   });
 
   describe('submitConnectionRequest', () => {
-    it('should dispatch an action to submit a new connection request', () => {
+    it('should dispatch an action to submit a connection request', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DistributorManagementFacade);

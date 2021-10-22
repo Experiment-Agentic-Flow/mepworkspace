@@ -1,6 +1,6 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor } from '@hcworkspace/shared/distributor-management/model';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -227,7 +227,7 @@ describe('DistributorManagement Reducer', () => {
       expect(newState.searchedDistributors).toEqual(dummyDistributors);
     });
 
-    it('should change load success status to true when distributors search was successful', () => {
+    it('should change search success status to true when distributors search was successful', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
           distributorId: '1',
@@ -249,13 +249,98 @@ describe('DistributorManagement Reducer', () => {
   });
 
   describe('searchDistributorsFailure', () => {
-    it('should change load failure status to true when distributors search failed', () => {
+    it('should change search failure status to true when distributors search failed', () => {
       const newState = distributorManagementReducer(
         initialState,
         DistributorManagementActions.searchDistributorsFailure()
       );
 
       expect(newState.isSearchDistributorsFailed).toBeTruthy();
+    });
+  });
+
+  describe('submitConnectionRequest', () => {
+    it('should reset submit connection success & failure states when submitting a connection request', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1' }],
+          isSubmitConnectionRequestSuccess: true,
+          isSubmitConnectionRequestFailed: true,
+        },
+        DistributorManagementActions.submitConnectionRequest({ payload: <any>{} })
+      );
+
+      expect(newState.searchedDistributors.length).toEqual(1);
+      expect(newState.isSubmitConnectionRequestSuccess).toBeFalsy();
+      expect(newState.isSubmitConnectionRequestFailed).toBeFalsy();
+    });
+  });
+
+  describe('submitConnectionRequestSuccess', () => {
+    it('should submit connection request successfully', () => {
+      const dummyDistributor: Distributor = <any>{
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      };
+      const payload = { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' };
+
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1', status: DistributorStatus.Available }],
+        },
+        DistributorManagementActions.submitConnectionRequest({ payload: payload })
+      );
+
+      expect(newState.searchedDistributors.length).toEqual(1);
+    });
+
+    it('should change submit connection request status to true when connection submission was successful', () => {
+      const dummyDistributor: Distributor = <any>{
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      };
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1', status: DistributorStatus.Available }],
+        },
+        DistributorManagementActions.submitConnectionRequestSuccess({
+          payload: { distributor: dummyDistributor, accountNumber: '123' },
+        })
+      );
+
+      expect(newState.isSubmitConnectionRequestSuccess).toBeTruthy();
+    });
+  });
+
+  describe('submitConnectionRequestFailure', () => {
+    it('should change submit connection request failure status to true when connection submission failed', () => {
+      const newState = distributorManagementReducer(
+        initialState,
+        DistributorManagementActions.submitConnectionRequestFailure()
+      );
+
+      expect(newState.isSubmitConnectionRequestFailed).toBeTruthy();
+    });
+  });
+
+  describe('resetSubmitConnectionRequestFlags', () => {
+    it('should reset submit connection success & failure states when resetting connection request flags', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1' }],
+          isSubmitConnectionRequestSuccess: true,
+          isSubmitConnectionRequestFailed: true,
+        },
+        DistributorManagementActions.resetSubmitConnectionRequestFlags()
+      );
+
+      expect(newState.searchedDistributors.length).toEqual(1);
+      expect(newState.isSubmitConnectionRequestSuccess).toBeFalsy();
+      expect(newState.isSubmitConnectionRequestFailed).toBeFalsy();
     });
   });
 });

@@ -232,7 +232,7 @@ describe('DistributorsGridComponent', () => {
       expect(emit).toBeFalsy();
     });
 
-    it('should remove selected distributon when delete button is clicked', () => {
+    it('should remove selected distributor when delete button is clicked', () => {
       const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
       spyOn(distributorManagementFacade, 'deleteDistributor');
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -265,7 +265,7 @@ describe('DistributorsGridComponent', () => {
       expect(toastService.success).toHaveBeenCalledWith('Successfully removed distributor');
     });
 
-    it('should show failure information when delete distributor is failed', () => {
+    it('should show failure information when delete distributor fails', () => {
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
