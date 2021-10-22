@@ -9,7 +9,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { LinePatternType, PointStyleType } from '@hcworkspace/data-models/estimate-models';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
@@ -24,7 +24,8 @@ describe('StylesOverviewComponent', () => {
     isStyleSaving$: of(),
     clearSelectedStyle: () => { },
     menuItemDisabled$: of(),
-    setSelectedStyle: () => { }
+    setSelectedStyle: () => { },
+    deleteStyle: () => { }
   };
 
   const stylesGridConfigMock = {
@@ -48,7 +49,10 @@ describe('StylesOverviewComponent', () => {
       };
     },
   };
-
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation() { }
+  };
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -57,7 +61,8 @@ describe('StylesOverviewComponent', () => {
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: TranslocoService },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub }
       ],
     }).compileComponents();
   });
@@ -162,7 +167,7 @@ describe('StylesOverviewComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[2]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[3]).toEqual({ location: 'before', name: 'searchPanel' });
     });
 
     it('should call createStyle when create button is clicked', () => {
@@ -320,4 +325,78 @@ describe('StylesOverviewComponent', () => {
     });
   });
 
+  describe('deleteStyle', () => {
+    let confirmationDialogStub: ConfirmationDialog;
+    let stylesFacadeStub: StylesFacade;
+
+    beforeEach(() => {
+      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      stylesFacadeStub = TestBed.inject(StylesFacade);
+      fixture = TestBed.createComponent(StylesOverviewComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
+    });
+
+    it('should call stylesFacade.deleteStyle if dialogResult is true', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+
+      component.deleteStyle();
+      fixture.detectChanges();
+
+      expect(deleteStyleSpy).toHaveBeenCalled();
+    });
+
+    it('should deselectAll if dialogResult is true', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { deselectAll() { } }
+        }
+      }
+      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+      component.deleteStyle();
+
+      expect(gridSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call stylesFacade.deleteStyle with the selectedStyleId if dialogResult is false', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+
+      component.deleteStyle();
+      fixture.detectChanges();
+
+      expect(deleteStyleSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call deleteStyle when create button is clicked', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const deleteStyleSpy  = spyOn(component, 'deleteStyle');
+
+      const args = <any>{
+        toolbarOptions: {
+          items: [
+            { location: 'before', name: 'searchPanel' },
+            { location: 'after', name: 'deleteAction' },
+          ],
+        },
+      };
+      component.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      const item = args.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(deleteStyleSpy ).toHaveBeenCalled();
+    })
+  });
+  
 });
