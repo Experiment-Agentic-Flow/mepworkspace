@@ -6,7 +6,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
-import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
+import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 @Component({
   selector: 'mep-request-connection-dialog',

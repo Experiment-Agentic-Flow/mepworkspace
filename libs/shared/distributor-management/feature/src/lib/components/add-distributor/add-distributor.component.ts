@@ -109,7 +109,15 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         id: 'addConnection',
-        tooltipText: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
+        tooltipText$: this.selectedRows$.pipe(
+          map((rows) =>
+            rows.length > 0
+              ? this.translocoService.translateObject('distributorManagement.addDistributors.addConnection')
+              : this.translocoService.translateObject(
+                  'distributorManagement.addDistributors.addConnectionDisabledTooltip'
+                )
+          )
+        ),
         disableItem$: this.selectedRows$.pipe(
           map((rows) => {
             return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
