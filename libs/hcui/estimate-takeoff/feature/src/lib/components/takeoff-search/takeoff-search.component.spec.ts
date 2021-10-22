@@ -58,7 +58,7 @@ describe('TakeoffSearchComponent', () => {
     fixture.detectChanges();
 
     const panel = fixture.debugElement.query(By.css('#contentSearchContainer')).nativeElement as HTMLDivElement;
-    expect(panel.style.height).toEqual('calc(100vh - 96px)');
+    expect(panel.style.height).toEqual('calc(100vh - 86px)');
   });
 
   describe('Library search configuration', () => {

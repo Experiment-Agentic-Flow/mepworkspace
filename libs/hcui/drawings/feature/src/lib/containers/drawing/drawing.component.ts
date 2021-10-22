@@ -59,7 +59,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   pendingConversions$ = this.drawingsFacade.pendingConversions$;
   conversionResults$ = this.drawingsFacade.conversionResults$;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private config: DrawingsDataAccessConfig,
