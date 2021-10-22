@@ -77,7 +77,8 @@ export default class Constants {
     calibrateWorkspaceCallback: 'calibrateWorkspaceCallback',
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
-    toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback'
+    toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
+    toggleAdderMode: 'toggleAdderMode'
   };
 
   static EVENTS = {

@@ -163,8 +163,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
               drawingId: this.activeDrawing.id,
               estimateId: this.selectedEstimateId,
               measureType: selectedItem.measureType,
-              estimateLineItemId: selectedItem.id,
-              systemColor: this.TRIMBLE_BLUE_COLOR,
+              estimateLineItemId: selectedItem.id
             });
           }
         }
@@ -346,7 +345,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           estimateId: this.selectedEstimateId,
           measureType,
           estimateLineItemId,
-          systemColor: this.TRIMBLE_BLUE_COLOR,
+
         });
       });
     }
@@ -543,8 +542,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         measureType: this.newCustomItem.measureType,
-        estimateLineItemId: this.newCustomItem.id,
-        systemColor: this.TRIMBLE_BLUE_COLOR,
+        estimateLineItemId: this.newCustomItem.id
       });
     }
     //}
@@ -729,9 +727,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         measureType,
-        estimateLineItemId,
-        systemColor: this.TRIMBLE_BLUE_COLOR,
-      });
+        estimateLineItemId});
     }
   }
 
