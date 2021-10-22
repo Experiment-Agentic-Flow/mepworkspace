@@ -41,7 +41,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
     const dataFields = [
-      'catalog',
       'catalogNumber',
       'itemDescription',
       'sizeString',
@@ -56,6 +55,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'priceLaborUnit',
       'priceTotal',
       'laborTotal',
+      'catalog',
     ];
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
 

@@ -8,7 +8,7 @@ import {
   KEY_BINDING_ACTION, Style,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, AnnotationFilterCategory, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, defaultKnownLength, AnnotationFilterState, AnnotationUser, AnnotationFilterChangeEvent, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,7 +20,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 
@@ -40,6 +40,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
+  drawingChanged = false;
   isActiveTakeoff: boolean;
   drawingAndScale$:Observable<Drawing>;
   selectedEstimateId = null;
@@ -68,10 +69,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  annotationFilterState: AnnotationFilterState;
   isAdderPaneOpen = false;
   isAddersAndElevationsEnabled = false;
-  annotationFilterState: AnnotationFilterState;
-  drawingChanged = false;
+  annotationFiltersInUse = false;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -331,6 +332,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   };
 
   private resetAnnotations(drawingId: string) {
+    // This is required to differentiate from the empty objects state and cause a canvas refresh on drawing change
+    this.activeAnnotations = null;
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   }
 
@@ -647,7 +650,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const partialGroup = this.annotationSerializer.groupObjects(objects);
+    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
     const existingGroup = this.annotationGroups.find(g => g.id === objects[0].groupId);
     let annotationGroup;
 
@@ -682,7 +685,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
 
     const groupClone = _.cloneDeep(existingGroup);
-    const partialGroup = this.annotationSerializer.groupObjects(objects);
+    const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
     const annotationGroup = {
       ...groupClone,
       ...partialGroup,
@@ -790,6 +793,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
+  checkFiltersInUse() {
+    const state = this.annotationFilterState;
+    const usersFiltered = Object.values(state.users).some(val => !val);
+    const othersFiltered = Object.values(state).some(val => typeof(val) === 'boolean' && !val);
+    if (this.annotationGroups?.length > 0) {
+      return usersFiltered || othersFiltered;
+    }
+    return false;
+  }
+
   setDefaultAnnotationFilterState() {
     this.annotationFilterState = new AnnotationFilterState();
     if (this.annotationUsers?.length > 0) {
@@ -797,6 +810,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationFilterState.users[user.id] = true;
       });
     }
+    this.annotationFiltersInUse = false;
   }
 
   onAnnotationFilterChange(changeEvent: AnnotationFilterChangeEvent) {
@@ -811,19 +825,50 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.canvasRefreshEnabled = this.drawingChanged;
     this.activeAnnotations = { objects };
     this.drawingChanged = false;
+    this.annotationFiltersInUse = this.checkFiltersInUse();
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
     const filteredGroups = this.annotationGroups.filter(group => {
       let shouldInclude = true;
+
+      //Users
       // Check if this annotation group user matches a selected user or selected 'Unknown' user in the list of filter state users
       const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
       const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
-      if (!matchesSelectedUser && !matchesUnknownUser) {
+
+      if(!matchesSelectedUser && !matchesUnknownUser) {
         shouldInclude = false;
       }
+
+      // Annotation Type
+      const matchesNonTakeoff = (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
+      const matchesLinkedTakeoff = this.isLinked(group) && !!filterChangeEvent.state.showLinked;
+      const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!filterChangeEvent.state.showUnlinked;
+
+      if(!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
+        shouldInclude = false;
+      }
+
       return shouldInclude;
     });
+
     return filteredGroups;
+  }
+
+  private isLinked(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId);
+  }
+
+  private isUnlinked(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId);
+  }
+
+  private isNonTakeoff(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation));
+  }
+
+  private isWorkspace(group: AnnotationGroup) {
+    return group.annotations?.some(annotation => AnnotationObjectInfo.isWorkspace(annotation));
   }
 }

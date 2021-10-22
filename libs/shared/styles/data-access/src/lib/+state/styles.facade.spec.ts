@@ -111,6 +111,17 @@ describe('StylesFacade', () => {
     });
   });
 
+  describe('deleteStyle', () => {
+    it('should dispatch the action deleteStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const subject = TestBed.inject(StylesFacade);
+      subject.deleteStyle();
+      const action = StylesActions.deleteStyle();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
   describe('setActiveStyle', () => {
     it('should dispatch the action setActiveStyle', () => {
       const mockStore = TestBed.inject(Store);
