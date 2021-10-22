@@ -22,8 +22,8 @@
     "rectangleWorkspace": "Rectangular Workspace",
     "polygonWorkspace": "Polygon Workspace",
     "dimensionLine": "Dimension",
-    "count": "Count",
-    "length": "Length",
+    "pointGroup": "Count",
+    "connectedLine": "Length",
     "connectedPolygon": "Polygon",
     "rectangle": "Rectangle",
     "circle": "Circle"
