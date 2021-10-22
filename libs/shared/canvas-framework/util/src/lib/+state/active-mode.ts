@@ -1,11 +1,11 @@
+import { MODES } from '../config/constants';
+
 export interface CanvasMode {
-  name: string;
+  name: MODES;
 }
 
 export default class ActiveMode {
   static mode: CanvasMode = {
-    name: 'Select',
+    name: MODES.select,
   };
-
-  static setMode(mode: any) {}
 }

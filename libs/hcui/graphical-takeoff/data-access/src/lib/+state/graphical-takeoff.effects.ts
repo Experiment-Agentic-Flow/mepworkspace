@@ -61,9 +61,7 @@ export class GraphicalTakeoffEffects {
                 }
               }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
-                tap((x) => {
-                  this.annotationsFacade.persistAnnotation(item);
-                }),
+                map(() => this.annotationsFacade.persistAnnotation(item)),
                 mapTo(true)
               );
             } else {

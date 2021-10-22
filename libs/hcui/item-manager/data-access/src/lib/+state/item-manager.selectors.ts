@@ -75,13 +75,6 @@ export const getHeader = createSelector(getItemManagerState, (state) => state.he
 export const getFavoriteListsLoaded = createSelector(getItemManagerState, (state) => state.favoriteListsLoaded);
 
 
-/* When you navigate away from Item Manager, say back to Estimates and the come back to Item Manager, the whole Item Manager state is reloaded.
-* So this is reset to false because that is what is its default value. This needs to be persisted*/
-export const getCreateCustomItemModalState = createSelector(getItemManagerState, (state) => {
-  return state.createCustomItemModalOpen
-});
-
-
 export const getPartListForSelectedItemList = createSelector(getItemManagerState, getId, (state, itemId) =>
     [...state.childFolders, ...state.parentFolders].find(x => x.id == itemId)?.partList);
 
@@ -115,7 +108,6 @@ export const itemManagerQuery = {
   getBreadcrumbs,
   getHeader,
   getFavoriteListsLoaded,
-  getCreateCustomItemModalState,
   getPartListForSelectedItemList,
   getMaterialsList,
   getItemTypesList,

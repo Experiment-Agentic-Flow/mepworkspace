@@ -10,13 +10,15 @@ import { ContentBrowserFacade } from './content-browser.facade';
 import * as contentBrowserActions from './content-browser.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { ContentDataService, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserEffects {
   constructor(
     private contentDataService: ContentDataService,
     private actions$: Actions,
-    private contentBrowserFacade: ContentBrowserFacade
+    private contentBrowserFacade: ContentBrowserFacade,
+    private router: Router
   ) {}
 
   loadFilterCategoriesSuccess$ = createEffect(() =>
@@ -109,10 +111,13 @@ export class ContentBrowserEffects {
     )
   );
 
-  resetDetailsFilters$ = createEffect(() =>
+  navigateToDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.changeSelectedProductType),
-      map((_) => contentBrowserActions.resetDetailsFilters())
+      map((_) => {
+        this.router.navigate(['/details']);
+        return contentBrowserActions.resetDetailsFilters();
+      })
     )
   );
 
