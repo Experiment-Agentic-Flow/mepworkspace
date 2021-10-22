@@ -31,7 +31,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AutoCountSidePanelComponent, AutocountSearchModalComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutoCountSidePanelComponent, AutoCountSearchModalComponent } from '@hcworkspace/shared/autocount/feature';
 import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -77,7 +77,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
     public openScaleSelector() { };
     public resetPreviousScale() { };
-    @Input() isAutoCountResultsEnabled: boolean;
   }
   let annotationSerializer: AnnotationSerializer;
 
@@ -311,8 +310,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(AutocountSidePanelComponent),
         MockComponent(AutoCountSidePanelComponent),
+        MockComponent(AutoCountSearchModalComponent),
         MockComponent(AdderElevationPaneComponent)
       ],
       imports: [

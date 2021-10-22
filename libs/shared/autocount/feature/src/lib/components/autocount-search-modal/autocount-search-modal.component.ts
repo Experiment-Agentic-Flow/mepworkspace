@@ -5,7 +5,7 @@ import { Component, OnInit } from '@angular/core';
   templateUrl: './autocount-search-modal.component.html',
   styleUrls: ['./autocount-search-modal.component.scss']
 })
-export class AutocountSearchModalComponent implements OnInit {
+export class AutoCountSearchModalComponent implements OnInit {
 
   constructor() { }
 
