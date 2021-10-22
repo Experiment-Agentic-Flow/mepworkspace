@@ -28,7 +28,6 @@ export class TakeoffAuditTrailGridSwissConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.source,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.workBreakdown,
@@ -43,6 +42,7 @@ export class TakeoffAuditTrailGridSwissConfig {
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
+      this.columnDefinitions.source,
     ];
   }
 
