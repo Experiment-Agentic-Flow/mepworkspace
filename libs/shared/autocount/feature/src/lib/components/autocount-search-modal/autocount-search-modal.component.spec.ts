@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AutocountSearchModalComponent } from './autocount-search-modal.component';
+import { AutoCountSearchModalComponent } from './autocount-search-modal.component';
 
 describe('AutocountSearchModalComponent', () => {
-  let component: AutocountSearchModalComponent;
-  let fixture: ComponentFixture<AutocountSearchModalComponent>;
+  let component: AutoCountSearchModalComponent;
+  let fixture: ComponentFixture<AutoCountSearchModalComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AutocountSearchModalComponent ]
+      declarations: [ AutoCountSearchModalComponent ]
     })
     .compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AutocountSearchModalComponent);
+    fixture = TestBed.createComponent(AutoCountSearchModalComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
