@@ -7131,7 +7131,8 @@
             "main": "libs/shared/autocount/data-access/src/test.ts",
             "tsConfig": "libs/shared/autocount/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/shared/autocount/data-access/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-autocount-data-access"]
         }
       },
       "schematics": {
