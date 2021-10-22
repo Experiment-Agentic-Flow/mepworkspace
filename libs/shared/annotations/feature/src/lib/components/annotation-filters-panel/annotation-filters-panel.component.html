@@ -20,7 +20,7 @@
     </div>
     <div *ngFor="let data of annotationTypes; let i = index" class="filter-item">
       <label>
-        <input type="checkbox" [value]="data.value" (change)="onCheckboxChange($event)" />
+        <input type="checkbox" [(ngModel)]="filterState[data.key]" (change)="onCheckboxChange($event, 'AnnotationType')" />
         <span>{{ data.name }}</span>
       </label>
     </div>

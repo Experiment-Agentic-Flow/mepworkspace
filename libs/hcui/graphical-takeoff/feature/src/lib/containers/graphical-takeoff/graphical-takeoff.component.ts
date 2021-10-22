@@ -282,9 +282,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         measureType,
-        estimateLineItemId,
-        systemColor: this.TRIMBLE_BLUE_COLOR,
-      });
+        estimateLineItemId});
     }
   }
 
