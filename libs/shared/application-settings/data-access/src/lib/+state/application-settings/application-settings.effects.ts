@@ -1,14 +1,16 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsService } from '../../services/application-settings.service';
 import * as ApplicationActions from './application-settings.actions';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
 
@@ -18,7 +20,7 @@ export class ApplicationSettingsEffects {
   loadApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ApplicationSettingsActions.loadApplicationSettings),
-      concatMap(() =>
+      switchMap(() =>
         this.applicationSettingsService.getApplicationSettings().pipe(
           map((settings) => {
             if (!settings.region) {
@@ -81,7 +83,7 @@ export class ApplicationSettingsEffects {
     this.actions$.pipe(
       ofType(ApplicationActions.setDefaultIndustrySettings),
       map((action) => {
-        action.applicationSettings.industry = 'Mechanical';
+        action.applicationSettings.industry = DiscriminatorIndustry.Mechanical;
         return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
       })
     )

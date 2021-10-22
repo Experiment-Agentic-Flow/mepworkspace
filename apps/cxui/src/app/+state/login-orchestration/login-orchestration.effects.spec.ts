@@ -1,5 +1,3 @@
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
-
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -12,6 +10,7 @@ import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model'
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { GetSession, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
 
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -131,7 +130,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(a)', {
-        a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ payload: true }),
+        a: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
     expect(routerSpy).toHaveBeenCalledWith(['welcome']);

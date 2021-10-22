@@ -1,58 +1,60 @@
+import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { Observable, of, throwError, EMPTY } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule, DataPersistence } from '@nrwl/angular';
 import { cold, hot } from '@nrwl/angular/testing';
-import { Router } from '@angular/router';
-import { ApplicationSettingsEffects } from './application-settings.effects';
-import * as ApplicationSettingsActions from './application-settings.actions';
+
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService } from '@ngneat/transloco';
+
 import { ToastService } from '@hcworkspace/utils-common';
-import { RegionalSettingsService } from '../../services/regional-settings.service';
-import { ApplicationSettingsService } from '../../services/application-settings.service';
-import { ApplicationSettingsFacade } from './application-settings.facade';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { USSettings } from '@hcworkspace/data-models/estimate-models';
+
+import { RegionalSettingsService } from '../../services/regional-settings.service';
+import { ApplicationSettingsService } from '../../services/application-settings.service';
+import { ApplicationSettingsFacade } from './application-settings.facade';
+import { ApplicationSettingsEffects } from './application-settings.effects';
+import * as ApplicationSettingsActions from './application-settings.actions';
 
 describe('ApplicationSettingsEffects', () => {
   let actions$: Observable<any>;
 
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
     const applicationSettingsServiceStub: ApplicationSettingsService = <any>{
-      getApplicationSettings(): any {},
-      saveApplicationSettings(): any {},
-      getUserAppData(): any {},
-      saveUserAppData: function () {},
+      getApplicationSettings() { },
+      saveApplicationSettings() { },
+      getUserAppData() { },
+      saveUserAppData() { },
     };
 
     const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-      buildSettings(): any {},
+      buildSettings() { },
     };
 
     const toastServiceStub: ToastService = <any>{
-      error(): any {},
-      success(): any {},
+      error() { },
+      success() { },
     };
 
     const transLocoServiceStub: TranslocoService = <any>{
-      translate(): any {},
+      translate() { },
     };
 
     const logsFacadeStub: LogsFacade = <any>{
-      saveLog(): any {},
+      saveLog() { },
     };
 
     const router: Router = <any>{
-      navigate() {},
+      navigate() { },
     };
 
-    const appSettingsFacadeStub = {
-      regionSettings$: of({}),
+    const appSettingsFacadeStub = <any>{
+      regionSettings$: EMPTY,
     };
+
     const initialState = <any>{
       customer: <any>{
         customer: <Customer>{
@@ -61,11 +63,10 @@ describe('ApplicationSettingsEffects', () => {
         },
       },
     };
+
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
       providers: [
         ApplicationSettingsEffects,
-        DataPersistence,
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ApplicationSettingsService, useFactory: () => applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },

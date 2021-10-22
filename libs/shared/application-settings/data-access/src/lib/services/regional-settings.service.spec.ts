@@ -1,13 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { StoreModule } from '@ngrx/store';
-import { of } from 'rxjs';
-import { RegionalSettingsService } from './regional-settings.service';
+
 import { USSettings, CASettings, Region, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
+
+import { RegionalSettingsService } from './regional-settings.service';
 
 describe('RegionalSettingsService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({})],
       providers: [RegionalSettingsService],
     });
   });

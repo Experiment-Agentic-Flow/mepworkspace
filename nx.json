@@ -42,7 +42,7 @@
       "tags": ["scope:shared", "type:util"]
     },
     "logger": {
-      "tags": ["scope:shared"]
+      "tags": ["scope:shared", "type:util"]
     },
     "luckinsmodule": {
       "tags": ["scope:legacy"]

@@ -1,13 +1,13 @@
 import { Router } from '@angular/router';
+import { Injectable } from '@angular/core';
 import { map, tap, withLatestFrom } from 'rxjs/operators';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Injectable } from '@angular/core';
 
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateActionTypes, GetSession } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -59,7 +59,7 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
           ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         ),
-        map(() => ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ payload: true })),
+        map(() => ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true })),
         tap(() => this.router.navigate(['welcome']))
       ),
     { dispatch: false }

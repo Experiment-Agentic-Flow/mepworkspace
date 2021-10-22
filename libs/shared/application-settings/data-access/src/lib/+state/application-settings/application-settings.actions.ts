@@ -37,7 +37,7 @@ export const clearApplicationSettings = createAction('[ApplicationSettings] Clea
 
 export const updateApplicationSettingsLoading = createAction(
   '[ApplicationSettings] Update ApplicationSettings Loading',
-  props<{ payload: boolean }>()
+  props<{ isApplicationSettingsPending: boolean }>()
 );
 
 export const selectRegionForApplicationSettings = createAction(
@@ -46,5 +46,5 @@ export const selectRegionForApplicationSettings = createAction(
 
 export const setDefaultIndustrySettings = createAction(
   '[ApplicationSettings] Set Default IndustrySettings',
-  props<{ applicationSettings: any }>()
+  props<{ applicationSettings: ApplicationSettings }>()
 );

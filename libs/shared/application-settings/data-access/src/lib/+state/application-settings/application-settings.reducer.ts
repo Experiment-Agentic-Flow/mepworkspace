@@ -1,5 +1,4 @@
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
-import { createEntityAdapter, EntityAdapter } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ApplicationSettingsActions from './application-settings.actions';
 export const APPLICATION_SETTINGS_FEATURE_KEY = 'applicationSettings';
@@ -14,16 +13,11 @@ export interface ApplicationSettingsPartialState {
   readonly [APPLICATION_SETTINGS_FEATURE_KEY]: ApplicationSettingsState;
 }
 
-export const applicationSettingsAdapter: EntityAdapter<ApplicationSettings> = createEntityAdapter<
-  ApplicationSettings
->();
-
-export const initialState: ApplicationSettingsState = applicationSettingsAdapter.getInitialState({
-  // set initial required properties
+export const initialState: ApplicationSettingsState = {
   applicationSettings: <ApplicationSettings>{ region: null },
   isApplicationSettingsPending: false,
   error: null,
-});
+};
 
 const applicationSettingsReducer = createReducer(
   initialState,
@@ -74,9 +68,9 @@ const applicationSettingsReducer = createReducer(
     applicationSettings: applicationSettings,
     isApplicationSettingsPending: false
   })),
-  on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { payload }) => ({
+  on(ApplicationSettingsActions.updateApplicationSettingsLoading, (state, { isApplicationSettingsPending }) => ({
     ...state,
-    isApplicationSettingsPending: payload,
+    isApplicationSettingsPending: isApplicationSettingsPending,
   }))
 );
 

@@ -24,9 +24,6 @@ describe('ApplicationSettingsFacade', () => {
     regionSettings: <USSettings>{},
   };
 
-  let store: MockStore<ApplicationSettingsPartialState>;
-  let facade: ApplicationSettingsFacade;
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
@@ -37,11 +34,12 @@ describe('ApplicationSettingsFacade', () => {
         }),
       ],
     });
-
-    store = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
   });
 
   it('applicationSettings$ should return the application settings provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getApplicationSettings) {
         return of(settings);
@@ -61,8 +59,11 @@ describe('ApplicationSettingsFacade', () => {
     expect(emits[0].regionSettings).toEqual(settings.regionSettings);
     expect(emits[0].tenant).toEqual(settings.tenant);
   });
+
   it('regionSettings$ should return the region settings provided by selector from store', () => {
     const mockRegionSettings: RegionalSettings = {};
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegionSettings) {
@@ -86,6 +87,9 @@ describe('ApplicationSettingsFacade', () => {
 
   it('isApplicationSettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
     const isWaitingForSettings = false;
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getApplicationSettingsPending) {
         return of(isWaitingForSettings);
@@ -106,6 +110,7 @@ describe('ApplicationSettingsFacade', () => {
   it('buildApplicationSettingsByRegion() should dispatch a buildApplicationSettings action', () => {
     const facade = TestBed.inject(ApplicationSettingsFacade);
     const store = TestBed.inject(Store);
+
     spyOn(store, 'dispatch');
     const applicationSettings: ApplicationSettings = {
       region: 'UK',
@@ -119,6 +124,7 @@ describe('ApplicationSettingsFacade', () => {
       ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings })
     );
   });
+
   it('loadApplicationSettings() should dispatch a loadApplicationSettings action', () => {
     const facade = TestBed.inject(ApplicationSettingsFacade);
     const store = TestBed.inject(Store);
@@ -127,7 +133,11 @@ describe('ApplicationSettingsFacade', () => {
     facade.loadApplicationSettings();
     expect(store.dispatch).toHaveBeenCalledWith(ApplicationSettingsActions.loadApplicationSettings());
   });
+
   it('region$ should return the region provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(settings.region);
@@ -147,6 +157,9 @@ describe('ApplicationSettingsFacade', () => {
   });
 
   it('isValidRegion$ should return true if the region is not null or undefined', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(settings.region);
@@ -169,6 +182,9 @@ describe('ApplicationSettingsFacade', () => {
   });
 
   it('isValidRegion$ should return false if the region is null or undefined', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
         return of(undefined);
@@ -191,6 +207,9 @@ describe('ApplicationSettingsFacade', () => {
   });
 
   it('industry$ should return the industry provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getIndustry) {
         return of(settings.industry);

@@ -1,6 +1,6 @@
 import { Router } from '@angular/router';
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Component, Inject, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -16,7 +16,7 @@ import { scopeName } from '../transloco.scope';
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss']
 })
-export class RegionSelectionComponent implements OnInit, OnDestroy {
+export class RegionSelectionComponent implements OnInit {
   applicationSettingsModel: ApplicationSettings = {
     region: null,
     industry: null,
@@ -34,12 +34,11 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   isIndustryEnabled = false;
   isSubmitEnabled = false;
   isEditOrReset = false;
-  isApplicationSettingsPending$: Observable<boolean>;
+  isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
   allowedRegions: string[] = null;
   regions: { region: string; localisedRegion: string; }[];
   translationsLoaded$: any;
-  private readonly unsubscribe = new Subject();
 
   constructor(
     @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
@@ -50,7 +49,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   ) {
 
     this.isEditOrReset = this.router.url === '/companysettings';
-    this.isApplicationSettingsPending$ = this.appSettingsFacade.isApplicationSettingsPending$;
+
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
@@ -97,7 +96,8 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     // tslint:disable-next-line: forin
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`${scopeName}.${industry.toLowerCase()}`);
-      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+
+      this.industries.push({ industry: industry, localisedIndustry: localised });
     }
   }
 
@@ -134,9 +134,5 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
 
   goToHome() {
     this.router.navigate([this.settingsConfig.applicationHome]);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
   }
 }
