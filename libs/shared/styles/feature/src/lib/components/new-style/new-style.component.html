@@ -6,7 +6,7 @@
           <div class="form-group col">
             <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
             <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
-              [uniqueItemName]="name" [sourceListToCompare]="styles$">
+              [uniqueItemName]="createStyleForm.get('name').value" [sourceListToCompare]="styles$">
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{t('nameRequired')}}
             </label>
@@ -129,8 +129,8 @@
       <button class="btn btn-secondary" (click)="onClose()">
         {{t('cancel')}}
       </button>
-      <button class="btn btn-primary" (click)="onCreateStyle()">
-        {{t('create')}}
+      <button class="btn btn-primary" (click)="onCreateOrEditStyle()">
+        {{ !style ? t('create') : t('save') }}
       </button>
     </div>
 

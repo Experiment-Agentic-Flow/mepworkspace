@@ -1457,8 +1457,7 @@ describe('GraphicalTakeoffComponent', () => {
         drawingId: 'drawing-id',
         estimateId: 'estimate-id',
         measureType: 'count',
-        estimateLineItemId: 'custom-item-id',
-        systemColor: '#084A91',
+        estimateLineItemId: 'custom-item-id'
       });
     });
 
@@ -1527,8 +1526,7 @@ describe('GraphicalTakeoffComponent', () => {
         drawingId: 'drawing-id',
         estimateId: 'estimate-id',
         measureType: 'count',
-        estimateLineItemId: 'custom-item-id',
-        systemColor: '#084A91',
+        estimateLineItemId: 'custom-item-id'
       });
     });
 
@@ -2164,8 +2162,7 @@ describe('GraphicalTakeoffComponent', () => {
           drawingId: 'Drawing-id-1',
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Count,
-          estimateLineItemId: 'Estimate-line-item-id-1',
-          systemColor: '#084A91',
+          estimateLineItemId: 'Estimate-line-item-id-1'
         });
       });
 
@@ -2179,8 +2176,7 @@ describe('GraphicalTakeoffComponent', () => {
           drawingId: 'Drawing-id-1',
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Length,
-          estimateLineItemId: 'Estimate-line-item-id-1',
-          systemColor: '#084A91',
+          estimateLineItemId: 'Estimate-line-item-id-1'
         });
       });
 
@@ -2205,8 +2201,7 @@ describe('GraphicalTakeoffComponent', () => {
           drawingId: 'Drawing-id-1',
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Length,
-          estimateLineItemId: 'Estimate-line-item-id-1',
-          systemColor: '#084A91',
+          estimateLineItemId: 'Estimate-line-item-id-1'
         });
       }));
 

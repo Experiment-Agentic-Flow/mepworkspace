@@ -127,14 +127,6 @@ export const setHeader = createAction(
   (payload: any) => ({payload})
 );
 
-export const openCreateCustomItemModal = createAction(
-    '[Item Manager] Open Create Custom Item Modal'
-);
-
-export const closeCreateCustomItemModal = createAction(
-    '[Item Manager] Close Create Custom Item Modal'
-);
-
 export const updateCreateItemFormState = createAction(
   '[Item Manager] Create Custom Item - Form Update',
   (payload: {form: CustomItemFormModel, itemList: string} ) => ({payload})
@@ -359,8 +351,6 @@ const allItemManagerActions = union({
   addFavoriteList,
   addFavoriteListSuccess,
   addFavoriteListFailed,
-  openCreateCustomItemModal,
-  closeCreateCustomItemModal,
   updateCreateItemFormState,
   createCustomItem,
   createCustomItemSuccess,
