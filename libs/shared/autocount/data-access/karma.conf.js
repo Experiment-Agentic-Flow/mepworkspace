@@ -8,9 +8,22 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/shared-autocount-data-access',
+      outputFile: 'shared-autocount-data-access.xml',
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/autocount/data-access'),
+      dir: join(__dirname, '../../../../testreports/shared-autocount-data-access/coverage'),
+      thresholds: {
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        },
+      },
     },
   });
 };
