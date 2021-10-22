@@ -212,7 +212,7 @@ describe('Annotations Selectors', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
-        selectedAnnotationId: '123',
+        selectedAnnotationGroupId: '123',
         annotationGroups: <AnnotationGroup[]> [{
           id: '123',
           user: {id: 'id', name: 'test'}
@@ -220,7 +220,7 @@ describe('Annotations Selectors', () => {
      }
    }
 
-   const result = annotationsQuery.getAnnotationDetails(storeState);
+   const result = annotationsQuery.getSelectedAnnotationGroup(storeState);
    expect(result.user).toEqual(storeState.annotations.annotationGroups[0].user);
   });
 });

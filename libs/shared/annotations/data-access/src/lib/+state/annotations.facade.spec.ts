@@ -239,7 +239,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      facade.setSelectedAnnotation('123');
+      facade.setSelectedAnnotationGroup('123');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotation('123'));
     })
   });
@@ -249,7 +249,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      facade.clearSelectedAnnotation();
+      facade.clearSelectedAnnotationGroup();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
     })
   })

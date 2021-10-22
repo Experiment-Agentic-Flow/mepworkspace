@@ -20,7 +20,7 @@ export class AnnotationsFacade {
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
-  annotationDetails$ = this.store.select(annotationsQuery.getAnnotationDetails);
+  selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -85,11 +85,11 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio ));
   }
 
-  setSelectedAnnotation(annotationId: string) {
+  setSelectedAnnotationGroup(annotationId: string) {
     this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationId));
   }
 
-  clearSelectedAnnotation() {
+  clearSelectedAnnotationGroup() {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
 }
