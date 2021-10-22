@@ -110,4 +110,83 @@ describe('styles Reducer', () => {
       expect(result.isStyleSaving).toBeFalsy();
     });
   });
+  
+  describe('setSelectedStyle', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.setSelectedStyle({ styleId: 'id-123' });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.selectedStyleId).toEqual('id-123');
+    });
+  });
+
+  describe('clearSelectedStyle', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.clearSelectedStyle();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result.selectedStyleId).toBeNull();
+    });
+  });
+
+  describe('editStyle', () => {
+    it('should set isStyleSaving to true', () => {
+      const mockPayload: Style = <any>{ id: 'Test12', name: 'Test' };
+      const action = stylesActions.editStyle({ style: mockPayload });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.isStyleSaving).toBeTruthy();
+    });
+  });
+
+  describe('editStyleSuccess', () => {
+    it('should set styles payload and isStyleSaving to true', () => {
+      const state = {
+        styles: [
+          { id: 'Test12', name: 'style' },
+          { id: 'Test123', name: 'style2' }
+        ]
+      };
+      const mockPayload: Style = <any>{ style: { id: 132557, name: 'Test' } };
+      const result = reducer(<any>state, stylesActions.editStyleSuccess({ style: mockPayload }));
+
+      expect(result).toBeDefined();
+      expect(result.popupVisible).toBeFalsy();
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('editStylesError', () => {
+    it('should set isStyleSaving to false', () => {
+      const action = stylesActions.editStyleError();
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.styles).toEqual([]);
+      expect(result.isStyleSaving).toBeFalsy();
+    });
+  });
+
+  describe('deleteStyleSuccess', () => {
+    it('should clear the selected', () => {
+      const action = stylesActions.deleteStyleSuccess({ styleId: 'test-id' });
+      const result: StylesState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.selectedStyleId).toBeNull();
+      expect(result.styles).toEqual(result.styles.filter(x => x.id !== 'test-id'));
+    });
+
+    it('should remove a style id in the list of styles', () => {
+      const initialState: StylesState = <any>{
+        styles: [{ name: 'Style1', id: '1111' }, { name: 'Style2', id: '2222' }],
+      };
+      const initialAction = stylesActions.deleteStyleSuccess({ styleId: '1111' });
+      const newState: StylesState = reducer(initialState, initialAction);
+
+      expect(newState.styles.length).toBe(1);
+      expect(newState.selectedStyleId).toBeNull();
+    });
+  });
 });

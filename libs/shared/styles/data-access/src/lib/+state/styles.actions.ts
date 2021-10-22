@@ -10,6 +10,17 @@ export enum StylesActionTypes {
   createStyle = '[Styles] Create Style',
   createStyleSuccess = '[Styles] Create Style Success',
   createStyleError = '[Styles] Create Style Failure',
+
+  setSelectedStyle = '[Styles] Set Selected Style',
+  clearSelectedStyle = '[Styles] Clear Selected Style',
+
+  editStyle = '[Styles] Edit Style',
+  editStyleSuccess = '[Styles] Edit Style Success',
+  editStyleError = '[Styles] Edit Style Failure',
+
+  deleteStyle = '[Style] Delete Style',
+  deleteStyleSuccess = '[Style] Delete Style Success',
+  deleteStyleError = '[Style] Delete Style Failure'
 }
 
 export const loadStyles = createAction(
@@ -42,4 +53,40 @@ export const createStyleSuccess = createAction(
 
 export const createStyleError = createAction(
   StylesActionTypes.createStyleError
+);
+
+export const setSelectedStyle = createAction(
+  StylesActionTypes.setSelectedStyle,
+  props<{ styleId: string }>()
+);
+
+export const clearSelectedStyle = createAction(
+  StylesActionTypes.clearSelectedStyle
+);
+
+export const editStyle = createAction(
+  StylesActionTypes.editStyle,
+  props<{ style: Style }>()
+);
+
+export const editStyleSuccess = createAction(
+  StylesActionTypes.editStyleSuccess,
+  props<{ style: Style }>()
+)
+
+export const editStyleError = createAction(
+  StylesActionTypes.editStyleError
+);
+
+export const deleteStyle = createAction(
+  StylesActionTypes.deleteStyle
+);
+
+export const deleteStyleSuccess = createAction(
+  StylesActionTypes.deleteStyleSuccess,
+  props<{ styleId: string }>()
+);
+
+export const deleteStyleError = createAction(
+  StylesActionTypes.deleteStyleError
 );
