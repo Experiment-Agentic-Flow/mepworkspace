@@ -16,6 +16,7 @@
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
-    "user": "Utilisateur"
+    "user": "Utilisateur",
+    "unknown": "Inconnu"
   }
 }

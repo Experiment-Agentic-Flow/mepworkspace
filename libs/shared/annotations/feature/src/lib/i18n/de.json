@@ -16,6 +16,7 @@
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
-    "user": "Benutzer"
+    "user": "Benutzer",
+    "unknown": "Unbekannt"
   }
 }

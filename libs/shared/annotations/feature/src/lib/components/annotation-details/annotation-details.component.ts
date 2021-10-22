@@ -13,7 +13,7 @@ import { StateService } from '../../application-services/state.service';
 export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
   alive = true;
-  annotationDetails: AnnotationGroup;
+  annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
 
   constructor(public stateService: StateService, private annotationsFacade: AnnotationsFacade) {
@@ -21,8 +21,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.annotationsFacade.annotationDetails$.pipe(takeWhile(() => this.alive)).subscribe(details => {
-      this.annotationDetails = details;
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
+      this.annotationGroupDetails = annotationGroup;
     });
   }
 

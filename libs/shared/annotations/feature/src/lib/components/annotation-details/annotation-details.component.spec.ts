@@ -14,7 +14,7 @@ describe('AnnotationDetailsComponent', () => {
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
-    annotationDetails$: of()
+    selectedAnnotationGroup$: of()
   }
 
   beforeEach(async () => {
@@ -41,7 +41,7 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should get annotationDetails on ngOnInit()', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationDetails$ = of(
+    annotationsFacade.selectedAnnotationGroup$ = of(
       <any>{
         id: '123',
         user: { id: 'id', name: 'test' }
@@ -49,8 +49,8 @@ describe('AnnotationDetailsComponent', () => {
 
     component.ngOnInit();
     fixture.detectChanges();
-    annotationsFacade.annotationDetails$.subscribe((data) => {
-      expect(component.annotationDetails).toEqual(data);
+    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+      expect(component.annotationGroupDetails).toEqual(data);
     });
   });
 });

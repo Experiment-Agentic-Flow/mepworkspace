@@ -1318,7 +1318,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('selectionClearedCallBack', () => {
       it('should clear selectedAnnotationId on selectionClearedCallBack', () => {
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        const annotationsFacadeSpy = spyOn(annotationsFacade, 'clearSelectedAnnotation');
+        const annotationsFacadeSpy = spyOn(annotationsFacade, 'clearSelectedAnnotationGroup');
         const event = { name: CANVAS_CALLBACK.selectionClearedCallBack, data: { takeoffId: '123456' } };
 
         component.onNotifyUser(event);
