@@ -32,15 +32,15 @@
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
-  <mep-adder-elevation-pane 
+  <mep-adder-elevation-pane
     [paneOpen]="isAdderPaneOpen"
-    [inAdderMode]="true" 
+    [inAdderMode]="true"
     [defaultValue]=10
   >
   </mep-adder-elevation-pane>
 </div>
 
-  
+
 
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
@@ -156,8 +156,6 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
 
-
-
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
@@ -188,7 +186,7 @@
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
     [activeDrawing]="activeDrawing"
-    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
     (toolSelected)="onToolSelected($event)"
@@ -210,9 +208,9 @@
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
   >
-  
+
   </mep-canvas>
-  
+
 </div>
 
 <mep-annotation-properties
