@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
+
 import { USSettings, CASettings, Region, RegionalSettings } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({

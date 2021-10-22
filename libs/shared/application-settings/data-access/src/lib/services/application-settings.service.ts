@@ -27,10 +27,8 @@ export class ApplicationSettingsService {
   }
 
   saveApplicationSettings(settings: ApplicationSettings): Observable<ApplicationSettings> {
-    const headers = settings.isEditMode ? { headers: { 'No-Toast-On-Error': 'true' } } : {};
-
     return this.httpClient
-      .post<ApplicationSettings>(this.serviceURI, settings, headers)
+      .post<ApplicationSettings>(this.serviceURI, settings)
       .pipe(catchError((error) => this.handleError('save Application Settings', error, !settings.isEditMode)));
   }
 

@@ -1,32 +1,33 @@
+import { MockService } from 'ng-mocks';
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsService } from './application-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { NxModule } from '@nrwl/angular';
-import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+
+import { ApplicationSettings, LocalesRecord } from '@hcworkspace/shared/application-settings/model';
+
+import { ApplicationSettingsService } from './application-settings.service';
 import { ApplicationSettingsConfig } from '../config/application-settings.config';
 import { ApplicationSettingsConfigService } from '../config/application-settings-config.service';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
-const config: ApplicationSettingsConfig = <any>{
-  applicationSettingsURI: 'https://applicationsettingsTest',
-};
-
-let logsFacade: LogsFacade = <any>{
-  saveLog() {},
-};
+let applicationServiceConfigStub: ApplicationSettingsConfig;
 
 describe('ApplicationSettingsService', () => {
-  beforeEach(() =>
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
+      imports: [HttpClientTestingModule],
       providers: [
         ApplicationSettingsService,
-        { provide: ApplicationSettingsConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: ApplicationSettingsConfigService, useFactory: () => applicationServiceConfigStub },
+        { provide: LogsFacade, useFactory: () => MockService(LogsFacade) },
       ],
-    })
-  );
+    });
+
+    applicationServiceConfigStub = {
+      applicationSettingsURI: 'https://applicationsettingsTest',
+      regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+      applicationHome: 'welcome'
+    };
+  });
 
   it('should be created', () => {
     const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -49,14 +50,14 @@ describe('ApplicationSettingsService', () => {
         luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565',
       };
 
-      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata');
+      const testRequest = httpTestingController.expectOne(applicationServiceConfigStub.applicationSettingsURI + '/companydata');
       testRequest.flush(resultToReturn);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(resultToReturn);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata');
+      expect(testRequest.request.url).toEqual(applicationServiceConfigStub.applicationSettingsURI + '/companydata');
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
@@ -65,9 +66,9 @@ describe('ApplicationSettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const appSettingsUri = config.applicationSettingsURI + '/companydata';
+      const appSettingsUri = applicationServiceConfigStub.applicationSettingsURI + '/companydata';
 
-      let errors = [];
+      const errors = [];
       service.getApplicationSettings().subscribe({
         error: (result) => {
           errors.push(result);
@@ -77,7 +78,7 @@ describe('ApplicationSettingsService', () => {
       const testRequest = httpTestingController.expectOne(appSettingsUri);
 
       const message = 'Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -105,7 +106,7 @@ describe('ApplicationSettingsService', () => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata', settings);
+      const testRequest = httpTestingController.expectOne(applicationServiceConfigStub.applicationSettingsURI + '/companydata', settings);
       testRequest.flush(settings);
 
       expect(results).toBeDefined();
@@ -115,7 +116,7 @@ describe('ApplicationSettingsService', () => {
       expect(results[0].luckinsIdentifier).toEqual(settings.luckinsIdentifier);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata', settings);
+      expect(testRequest.request.url).toEqual(applicationServiceConfigStub.applicationSettingsURI + '/companydata', settings);
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
@@ -124,7 +125,7 @@ describe('ApplicationSettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const appSettingsUri = config.applicationSettingsURI + '/companydata';
+      const appSettingsUri = applicationServiceConfigStub.applicationSettingsURI + '/companydata';
 
       const errors = [];
       service.saveApplicationSettings(<any>ApplicationSettings).subscribe({
@@ -136,7 +137,7 @@ describe('ApplicationSettingsService', () => {
       const testRequest = httpTestingController.expectOne(appSettingsUri);
 
       const message = 'Server Error';
-      const code: number = 500;
+      const code = 500;
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(errors.length).toEqual(1);
