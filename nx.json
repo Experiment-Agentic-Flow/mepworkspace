@@ -496,6 +496,9 @@
     },
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-autocount-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }
