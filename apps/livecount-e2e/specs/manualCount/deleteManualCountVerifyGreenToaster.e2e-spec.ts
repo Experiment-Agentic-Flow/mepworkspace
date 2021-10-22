@@ -31,7 +31,7 @@ describe('Delete Manual Count annotation and verify green toaster', () => {
       const xArray = CoordinatesResources.XCoord1000;
       const yArray = CoordinatesResources.YCoord85;
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray, yArray);
     });
     
@@ -45,7 +45,7 @@ describe('Delete Manual Count annotation and verify green toaster', () => {
       const xArray = CoordinatesResources.XCoord1000;
       const yArray = CoordinatesResources.YCoord150;
   
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray, yArray);
     });
     
@@ -59,7 +59,7 @@ describe('Delete Manual Count annotation and verify green toaster', () => {
       const xArray = CoordinatesResources.XCoord1000;
       const yArray = CoordinatesResources.YCoord300;
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray, yArray, 'delete');
     });
 
