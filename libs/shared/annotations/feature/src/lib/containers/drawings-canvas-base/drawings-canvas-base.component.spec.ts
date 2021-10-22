@@ -252,12 +252,14 @@ describe('DrawingsCanvasBaseComponent', () => {
       createAnnotationGroup(payload: any) { },
       loadAnnotationsForDrawing(drawingId: string) { },
       loadAllScales() { },
+      setSelectedStyle(style){},
       setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
       saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale'),
       toggleManageWbsSlider() { },
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
+      styles$:of()
     };
 
     scalesService = <any>{
