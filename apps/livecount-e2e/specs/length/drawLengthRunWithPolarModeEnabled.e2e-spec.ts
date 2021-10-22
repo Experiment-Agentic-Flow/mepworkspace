@@ -37,11 +37,11 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
       await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, 'endRun');
       await _annotationHelper.mouseMoveToXYCoordClick(200, 100);
-      await browser.sleep(300)
+      await browser.sleep(500)
     });
     
-    fit('should select end point of 7.5 degree polar run and verify Annotation Properties Side Panel is displayed', () => {
-      expect(_annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('123');
+    it('should select end point of 7.5 degree polar run and verify Annotation Properties Side Panel is displayed', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
     });
   });
 
@@ -57,8 +57,8 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
       await browser.sleep(300)
     });
     
-    it('should select end point of 15 degree polar run and verify Annotation Properties Side Panel is displayed', () => {
-      expect(_annotationSidePanelPage.GetTextAnnotationSidePanelHeader2()).toBe('123');
+    it('should select end point of 15 degree polar run and verify Annotation Properties Side Panel is displayed', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
     });
   });
 
@@ -74,8 +74,8 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
       await browser.sleep(300)
     });
     
-    it('should select end point of 22.5 degree polar run and verify Annotation Properties Side Panel is displayed', () => {
-      expect(_annotationSidePanelPage.GetTextAnnotationSidePanelHeader3()).toBe('123');
+    it('should select end point of 22.5 degree polar run and verify Annotation Properties Side Panel is displayed', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
     });
   });
 
@@ -90,8 +90,8 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
       await _annotationHelper.mouseMoveToXYCoordClick(350, 200);
     });
     
-    it('should select end point of 30 degree polar run and verify Annotation Properties Side Panel is displayed', () => {
-      expect(_annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe(true);
+    it('should select end point of 30 degree polar run and verify Annotation Properties Side Panel is displayed', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
     });
   });
 
@@ -106,8 +106,8 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
       await _annotationHelper.mouseMoveToXYCoordClick(200, 300);
     });
     
-    it('should select end point of 45 degree polar run and verify Annotation Properties Side Panel is displayed', () => {
-      expect(_annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe(true);
+    it('should select end point of 45 degree polar run and verify Annotation Properties Side Panel is displayed', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
     });
   });
 
@@ -122,9 +122,8 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
       await _annotationHelper.mouseMoveToXYCoordClick(350, 300);
     });
     
-    it('should select end point of 90 degree polar run and verify Annotation Properties Side Panel is displayed', () => {
-      expect(_annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe(true);
+    it('should select end point of 90 degree polar run and verify Annotation Properties Side Panel is displayed', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelHeader()).toBe('Annotation');
     });
   });
-
 });

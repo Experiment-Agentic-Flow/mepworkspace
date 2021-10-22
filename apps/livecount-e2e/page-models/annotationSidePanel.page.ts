@@ -8,29 +8,10 @@ export class AnnotationSidePanelPage {
   EventHandler: EventHandler;
 
   //element locators
-  annotationSidePanelHeader = element(by.xpath("//div[@class='side-panel side-panel-right open']/div[@class='panel-content']"))
-  //annotationSidePanelHeader = element(by.css('[".annotation-title"]'))
-  annotationSidePanelHeader2 = element(by.css('[class="side-panel side-panel-right open"]'))
+  annotationSidePanelHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="title"]'));
 
   public async GetTextAnnotationSidePanelHeader() {
-    await console.log('HERE 66 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ');
-    // await this.EventHandler.GetElementValue(this.annotationSidePanelHeader);
-    await browser.sleep(3000);
-    const test = await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
-    const test2 = await this.EventHandler.GetElementAttribute(this.annotationSidePanelHeader, 'title');
-    await console.log('HERE 77 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ', test, test2)
-   //return await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
-   return test
+    return await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
   };
-
-  public async GetTextAnnotationSidePanelHeader2() {
-    await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
-  };
-
-  public async GetTextAnnotationSidePanelHeader3() {
-    await this.EventHandler.GetElementAttribute(this.annotationSidePanelHeader, 'title');
-  };
-
-
 
 } // end AnnotationSidePanelPage
