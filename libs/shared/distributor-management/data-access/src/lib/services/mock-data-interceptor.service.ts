@@ -16,7 +16,7 @@ export class MockDataInterceptService implements HttpInterceptor {
     const distributorUrl = 'dev-topaz.mepdevelopment.net/distributor-relationship/v3';
     const index = request.url.indexOf(distributorUrl);
     if (index >= 0) {
-      let replaceUrl = 'api/distributors';
+      const replaceUrl = 'api/distributors';
       const queryString = request.url.slice(index + distributorUrl.length);
       if (queryString !== '') {
         if (finalRequest.method === 'GET') {
