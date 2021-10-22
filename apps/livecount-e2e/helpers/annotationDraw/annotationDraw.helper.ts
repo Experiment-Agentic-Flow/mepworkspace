@@ -17,7 +17,7 @@ export class AnnotationDrawHelper {
   MenuPage: MenuPage;
   LeftHandMenuPage: LeftHandMenuPage;
 
-  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun?) {
+  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun:boolean) {
     await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
     switch (drawType) {
       case 'click':
@@ -34,7 +34,7 @@ export class AnnotationDrawHelper {
       default:
         console.log('Draw Type is invalid !!!' + drawType);
     }
-    if (endRun != null) {
+    if (endRun){
       await this.AnnotationHelper.endRun();
     } else {
       await console.log('endRun value not defined');
