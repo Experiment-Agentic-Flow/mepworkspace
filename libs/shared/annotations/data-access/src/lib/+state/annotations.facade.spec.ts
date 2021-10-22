@@ -69,6 +69,14 @@ describe('AnnotationsFacade', () => {
       subject.createAnnotationGroup(null);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.createAnnotationGroup(null));
     });
+
+    it('should dispatch an action to create the annotation group with group id', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.createAnnotationGroup(<any>{ });
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('updateCurrentAnnotationGroup', () => {
@@ -251,7 +259,7 @@ describe('AnnotationsFacade', () => {
       expect(emits[0]).toEqual('test-type');
     });
   });
-  
+
   describe('annotationDetails$', () => {
     it('should return current annotation', () => {
       const groupDetail = <AnnotationGroup>{

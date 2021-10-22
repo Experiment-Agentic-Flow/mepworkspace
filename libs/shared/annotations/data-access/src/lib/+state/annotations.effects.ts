@@ -29,7 +29,8 @@ export class AnnotationsEffects {
          command: COMMAND.startRun,
          commandArgs: {
            type: action.payload.measureType,
-           systemColor: action.payload.systemColor
+           systemColor: action.payload.systemColor,
+           id: action.payload.id
           },
          message: ''
        };
