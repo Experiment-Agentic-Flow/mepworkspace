@@ -30,7 +30,7 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { AutocountSidePanelComponent, AutocountSearchModalComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutoCountSidePanelComponent, AutocountSearchModalComponent } from '@hcworkspace/shared/autocount/feature';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -305,7 +305,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(AutocountSidePanelComponent),
+        MockComponent(AutoCountSidePanelComponent),
         MockComponent(AutocountSearchModalComponent),
       ],
       imports: [
@@ -1822,7 +1822,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('onAutoCountLaunchSearch', () => {
       it('should call setActiveCommand with the Auto Count tool', () => {
         const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-        const autoCountSearchTool = toolsProvider.autoCountSearchCommand;
+        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
 
         component.onAutoCountLaunchSearch();
 

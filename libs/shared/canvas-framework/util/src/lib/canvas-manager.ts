@@ -21,7 +21,7 @@ import { PositionSettings } from './extensions/fabric.extensions.annotation-canv
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
-import PatternSearchMode from './modes/pattern-search';
+import PatternSearchTool from './tools/pattern-search';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -334,7 +334,7 @@ export class CanvasManager {
     ]);
 
     //modes
-    PatternSearchMode.bindModePatternSearch();
+    PatternSearchTool.bindModePatternSearch();
     PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 

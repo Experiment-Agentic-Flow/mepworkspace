@@ -7,7 +7,7 @@ import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
-export default class PatternSearchMode {
+export default class PatternSearchTool {
   static bindModePatternSearch() {
     var mouseState: any;
     var rectangle: any;

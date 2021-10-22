@@ -338,7 +338,7 @@ export class ToolsProvider {
     };
   }
 
-  get autoCountSearchCommand() {
+  get autoCountSearchTool() {
     return {
       id: 'canvasToolAutoCount',
       type: TOOL_TYPE.annotation,

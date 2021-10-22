@@ -25,7 +25,7 @@ import { FabricExtensionsAnnotationCanvas, PositionSettings } from './extensions
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
-import PatternSearchMode from './modes/pattern-search';
+import PatternSearchTool from './tools/pattern-search';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -156,7 +156,7 @@ describe('CanvasManager', () => {
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PanMode, 'bindPanMode');
-    spyOn(PatternSearchMode, 'bindModePatternSearch');
+    spyOn(PatternSearchTool, 'bindModePatternSearch');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
@@ -366,19 +366,6 @@ describe('CanvasManager', () => {
       expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
-    it('should call filter search results when mode is Auto Count', () => {
-      const mode = { name: MODES.autoCount };
-      ActiveMode.mode.name = MODES.select;
-      ActiveRun.inProgress = false;
-
-      canvasManager.changeMode(mode);
-      expect(canvasManager.filterSearchResults).toHaveBeenCalled();
-      expect(canvasManager.disableAll).toHaveBeenCalled();
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
-      expect(ActiveMode.mode.name).toEqual('Auto Count');
-    });
-
     [MODES.select].forEach((mode) =>
       it(`should enable selection if mode is "${mode}"`, () => {
         ActiveMode.mode.name = ('not' + mode) as any;
@@ -387,7 +374,7 @@ describe('CanvasManager', () => {
       })
     );
 
-    [MODES.pan, MODES.autoCount].forEach((mode) =>
+    [MODES.pan].forEach((mode) =>
       it(`should disable selection if mode is "${mode}"`, () => {
         ActiveMode.mode.name = ('not' + mode) as any;
         canvasManager.changeMode({ name: mode });
