@@ -52,6 +52,7 @@ describe('Wbs Selectors', () => {
         isManageWbsSliderOpened: false,
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
+        lastUsedWorkbreakdowns: [<any>{ nodeName: 'lastUsedNode' }]
       },
     };
   });
@@ -263,5 +264,10 @@ describe('Wbs Selectors', () => {
   it('getFilteredActiveNodes should return the active nodes from state by filtering the nodes that are default nodes copies marked as deleted', () => {
     const result = wbsQuery.getFilteredActiveNodes(storeState);
     expect(result).toEqual([<any>{ id: '1', nodeName: 'activeTestNode' }]);
+  });
+
+  it('getLastUsedWorkbreakdowns() should return the current lastUsedWorkbreakdowns', () => {
+    const result = wbsQuery.getLastUsedWorkbreakdowns(storeState);
+    expect(result).toEqual([<any>{ nodeName: 'lastUsedNode' }]);
   });
 });
