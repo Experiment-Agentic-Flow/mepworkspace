@@ -7,10 +7,20 @@ import {
   Output,
   EventEmitter,
   AfterViewInit,
-  OnDestroy
+  OnDestroy,
 } from '@angular/core';
-import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE } from '@hcworkspace/data-models/estimate-models';
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK,
+  TOOL_TYPE,
+  COMMAND,
+  CANVAS_CALLBACK_TYPE,
+  linePatternMap,
+  PolarSettings,
+} from '@hcworkspace/data-models/estimate-models';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -19,22 +29,29 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
 @Component({
   selector: 'mep-canvas',
   templateUrl: './canvas.component.html',
-  styleUrls: ['./canvas.component.css']
+  styleUrls: ['./canvas.component.css'],
 })
 export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private useCopyPasteAnnotationsFeature = false;
   private isAlive = true;
 
-  // tslint:disable-next-line:no-shadowed-variable
   foregroundCanvasVisible: boolean;
+
   constructor(
-    public MEPCanvas: CanvasManager,
-    stateService: StateService,
-    private translocoService: TranslocoService,
-    private annotationClipboard: AnnotationClipboard
+    private annotationClipboard: AnnotationClipboard,
+    private annotationReverter: AnnotationReverter,
+    public canvasManager: CanvasManager,
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {
-    stateService.enableCopyPasteAnnotations$.pipe(takeWhile(() => this.isAlive)).subscribe((enableCopyPasteAnnotations) => {
-      this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+    stateService.enableCopyPasteAnnotations$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((enableCopyPasteAnnotations) => {
+        this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+      });
+
+    stateService.polarSettings$.pipe(takeWhile(() => this.isAlive)).subscribe((polarSettings) => {
+      this.polarSettings = polarSettings;
     });
   }
 
@@ -60,6 +77,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   options = null;
   currentViewport = null;
   masterContainerElement;
+  polarSettings: PolarSettings;
 
   // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
   // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
@@ -83,7 +101,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
       activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
       keybindings: this.userSettings ? this.userSettings.keybindings : '',
-      snapAngles: this.userSettings ? this.userSettings.snapAngles: '',
+      polarCountEnabled: this.polarSettings.polarCountEnabled,
+      snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
       adderValue: 0,
       showAdderAndElevation: true,
       canvasLock: false,
@@ -97,13 +116,34 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
     };
 
-    this.MEPCanvas.init(this.options);
+    this.canvasManager.init(this.options);
+
+    this.annotationReverter.annotationsReverted$.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
+      this.canvasManager.clearSelection();
+      this.canvasManager.bindConnectedObjects();
+      this.canvasManager.bindObjectDecorations();
+    });
 
     if(this.activeAnnotations){
       this.processAnnotationsChange();
     }
 
-    this.MEPCanvas.changeMode({ name: 'Select' });
+    this.canvasManager.changeMode({ name: MODES.select });
+
+    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedStyle => {
+          selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
+          this.canvasManager.changeToolProperties(selectedStyle)
+      });
+  }
+
+  private getSnapAngles(interval) {
+    const snapAngles = [];
+    for (let i = 0; i <= 360; i += interval) {
+      snapAngles.push(i);
+    }
+
+    return snapAngles;
   }
 
   handleResize() {
@@ -117,7 +157,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   ngOnDestroy() {
     this.isAlive = false;
-    this.MEPCanvas.teardown();
+    this.canvasManager.teardown();
   }
 
   onCanvasResize(event: any) {
@@ -129,7 +169,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   canvasResized() {
     this.currentViewport = this.calculateCanvasSize();
-    this.MEPCanvas.setViewport(this.currentViewport, this.isListExpanded, true);
+    this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true);
   }
 
   calculateCanvasSize() {
@@ -166,23 +206,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         }
 
         if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
-          if (
-            JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)
-          ) {
-            if ( this.isCanvasRefreshEnabled ) {
+          if (JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)) {
+            if (this.isCanvasRefreshEnabled) {
               // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
               this.currentRotation = 0;
               this.processAnnotationsChange();
-              this.MEPCanvas.changeMode({ name: 'Select' });
-            }
-            else {
+              this.canvasManager.changeMode({ name: MODES.select });
+            } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
-              this.MEPCanvas.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
-              if ( changedProp.previousValue.objects.length > changedProp.currentValue.objects.length ) {
+              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
+              if (changedProp.previousValue.objects.length > changedProp.currentValue.objects.length) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
-                this.MEPCanvas.clearSelection();
+                this.canvasManager.clearSelection();
               }
-              setTimeout(() => { this.toggleCanvasRefresh.emit(); });
+              setTimeout(() => {
+                this.toggleCanvasRefresh.emit();
+              });
             }
           }
         }
@@ -192,8 +231,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.processDrawingChange(this.activeDrawing);
         }
 
-        if(propName === 'runValid'){
-          this.MEPCanvas.setRunValid(changedProp.currentValue);
+        if (propName === 'runValid') {
+          this.canvasManager.setRunValid(changedProp.currentValue);
         }
       }
     }
@@ -206,18 +245,18 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     if (command !== null && command.type !== null) {
       switch (command.type) {
         case TOOL_TYPE.mode:
-          this.MEPCanvas.changeMode(command);
+          this.canvasManager.changeMode({ name: MODES[command.name] });
           break;
         case TOOL_TYPE.annotation:
         case TOOL_TYPE.annotationList:
-          this.MEPCanvas.changeTool(command);
+          this.canvasManager.changeTool(command);
           break;
         case TOOL_TYPE.toggle:
           this.toggleTool(command);
           break;
         case TOOL_TYPE.simple:
-          // executes command.command string on the MEPCanvas object, js treats it like a function call
-          this.MEPCanvas[command.command](command.commandArgs);
+          // executes command.command string on the canvasManager object, js treats it like a function call
+          this.canvasManager[command.command](command.commandArgs);
           break;
         default:
           console.log('No handler for tool.type: ' + command.type);
@@ -226,40 +265,40 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  toggleTool(tool) {
-    switch (tool.command) {
+  toggleTool(canvasCommand: CanvasCommand) {
+    switch (canvasCommand.command) {
       case COMMAND.toggleAnnotations:
-        this.toggleAnnotations(tool.state);
+        this.toggleAnnotations(canvasCommand.state);
         break;
       case COMMAND.toggleShadows:
-        this.MEPCanvas.toggleShadows(tool.state);
+        this.canvasManager.toggleShadows(canvasCommand.state);
         break;
       case COMMAND.toggleMode:
-        this.MEPCanvas.changeMode(tool.tool);
+        this.canvasManager.changeMode(canvasCommand.tool);
         break;
       case COMMAND.togglePolar:
-        this.MEPCanvas.setPolarMode(tool.state);
+        this.canvasManager.setPolarMode(!canvasCommand.state);
         break;
       default:
-        console.log('No handler for toggle tool.command: ' + tool.command);
+        console.log('No handler for toggle tool.command: ' + canvasCommand.command);
         break;
     }
   }
 
   toggleAnnotations(state) {
     if (state) {
-      this.MEPCanvas.hideAnnotations();
+      this.canvasManager.hideAnnotations();
     } else {
-      this.MEPCanvas.showAnnotations();
+      this.canvasManager.showAnnotations();
     }
   }
 
   clearAnnotations() {
-    this.MEPCanvas.clearAnnotations();
+    this.canvasManager.clearAnnotations();
   }
 
   loadAnnotations(annotations) {
-    this.MEPCanvas.loadAnnotations(annotations, null, null);
+    this.canvasManager.loadAnnotations(annotations, null, null);
   }
 
   processAnnotationsChange() {
@@ -297,10 +336,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.loadAnnotations(this.activeAnnotations);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
-            this.MEPCanvas.loadDrawing(this.activeDrawing);
+            this.canvasManager.loadDrawing(this.activeDrawing);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
-            this.MEPCanvas.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
+            this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:

@@ -88,7 +88,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.selection.showRowSelector = true;
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event: { isValid: boolean }) => this.onRowValidating(event);
     this.gridOptions.onSaving = (event: { changes?: any[] }) => this.onSavingWbs(event);
@@ -224,7 +224,7 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
   onSave() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     if (dxGridInstance.hasEditData()) {
-      dxGridInstance.saveEditData().then((result) => {
+      dxGridInstance.saveEditData().then(() => {
         this.sendBulkUpdates();
       });
     } else {
@@ -271,18 +271,6 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     }
   }
 
-  onSelectionChanged(event) {
-    if (event?.selectedRowKeys?.length > 0) {
-      this.selectedItemKeys = event.selectedRowKeys;
-      this.isDeleteButtonEnabledSource.next(true);
-
-      const dxGridInstance = this.mepGrid.dxGrid.instance;
-      if (dxGridInstance.hasEditData()) {
-        dxGridInstance.cancelEditData();
-      }
-    }
-  }
-
   updateDataSource() {
     this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe((customerWbsNodes) => {
       this.activeWbsNodes = cloneDeep(customerWbsNodes);
@@ -313,6 +301,25 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
     return true;
   }
 
+  onRowClick = (event) => {
+    if (event?.data?.id) {
+      const dxGridInstance = this.mepGrid.dxGrid.instance;
+      const isRowSelected = this.selectedItemKeys.indexOf(event.data.id);
+
+      if (isRowSelected !== -1) {
+        this.isDeleteButtonEnabledSource.next(false);
+        this.selectedItemKeys.splice(isRowSelected, 1);
+        dxGridInstance.clearSelection();
+      } else {
+        this.isDeleteButtonEnabledSource.next(true);
+        this.selectedItemKeys.push(event.data.id);
+      }
+      if (dxGridInstance.hasEditData()) {
+        dxGridInstance.cancelEditData();
+      }
+    }
+  };
+
   private resetNodesList() {
     this.nodesToBeDeleted = [];
     this.nodesToBeAdded = [];
@@ -331,8 +338,10 @@ export class ManageWorkBreakdownsComponent implements OnInit, OnChanges, OnDestr
       }
       this.wbsFacade.bulkUpdateNodes(this.nodesToBeUpdated, this.customerForestId, this.regionIndustryReferenceTreeId);
       this.resetNodesList();
+      this.wbsFacade.toggleManageWbsSlider(false);
     }
   }
+
   ngOnDestroy() {
     this.isAlive = false;
     this.wbsFacade.toggleManageWbsSlider(false);

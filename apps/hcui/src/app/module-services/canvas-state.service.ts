@@ -1,9 +1,12 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/canvas';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +22,15 @@ export class CanvasStateService extends StateService {
   enableLengthTool$: Observable<boolean>;
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
+  enableStyles$: Observable<boolean>;
+  polarSettings$: Observable<PolarSettings>;
+  enablePolarModeTool$: Observable<boolean>;
+  selectedOrDefaultStyle$: Observable<any>;
 
-  constructor(private licenseFacade: LicenseFacade) {
+  constructor(
+      private licenseFacade: LicenseFacade,
+      private sharedUserSettingsFacade: SharedUserSettingsFacade,
+      private stylesFacade: StylesFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -50,8 +60,36 @@ export class CanvasStateService extends StateService {
     this.enableAutoCountTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );
-    this.enableFilters$ = featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Filters || environmentFeatures.filters)
+    this.enableFilters$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Filters || environmentFeatures.filters));
+    this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
+    this.enableStyles$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
+    );
+    this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
+
+    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
+      map(([stylesEnabled,style]) => {
+        if(stylesEnabled) {
+          return  {
+            fill: style.fillColor,
+            stroke: style.lineColor,
+            strokeWidth: style.strokeWidth,
+            vertexStroke: style.lineColor,
+            highlighterColor: style.highlighterColor,
+            highlighterWidth: style.highlighterWidth,
+            linePattern: style.linePattern
+          };
+        }
+        return  {
+          stroke: '#084a91',
+          strokeWidth: 3,
+          vertexStroke: '#084a91',
+          fill: '#084a91',
+          linePattern: LinePatternType.Solid
+        };
+      }
+    ));
   }
 }

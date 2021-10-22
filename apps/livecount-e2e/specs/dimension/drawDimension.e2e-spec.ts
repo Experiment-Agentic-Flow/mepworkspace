@@ -9,13 +9,14 @@ describe('Draw Dimension annotation and verify annotation properties', () => {
   const _stateHandler = new StateHandler();
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
 
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const xArray = [CoordinatesResources.XCoord495, CoordinatesResources.XCoord500];
   const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord595];
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
     await browser.sleep(500);
   });

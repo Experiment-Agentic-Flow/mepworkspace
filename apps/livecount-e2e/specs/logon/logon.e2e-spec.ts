@@ -16,7 +16,7 @@ describe('Logon to LC Next and verify Estimates page is displayed', () => {
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
       await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     };
-    await _estimateHelper.DeleteAllEstimates();
+    //await _estimateHelper.DeleteAllEstimates();
     await _honeycombIndexPage.clickUserSettingsButton();
   });
 

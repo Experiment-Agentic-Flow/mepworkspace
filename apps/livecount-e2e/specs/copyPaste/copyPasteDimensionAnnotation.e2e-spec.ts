@@ -15,11 +15,12 @@ describe('Copy Paste Dimension Annotation and verify annotation properties', () 
   const _copyPasteHelper = new CopyPasteHelper();
   const _stateHandler = new StateHandler();
 
+  const projectName = 'LCC Automation'
   const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {

@@ -1,0 +1,12 @@
+{
+  "layerSection": {
+    "layer": "Layer",
+    "manageLayer": "Manage Layers",
+    "selectLayer": "Select layer",
+    "noItemsFound": "No items found"
+  },
+  "manageLayer": {
+    "name": "Name",
+    "defaultStyle": "Default Style"
+  }
+}

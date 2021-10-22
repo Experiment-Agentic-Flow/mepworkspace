@@ -12,6 +12,7 @@ import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from "devextreme/ui/scroll_view"
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-new-drawing-list',
@@ -64,19 +65,24 @@ export class NewDrawingListComponent implements OnInit {
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
 
-    this.drawings$.pipe(takeWhile(() => this.alive)).subscribe((allDrawings) => {
-      allDrawings.find((item) => {
-        if (!item.scale) {
-          item.scaleId = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
-        }
+    combineLatest([this.drawings$, this.drawingsFacade.allScales$]).pipe(takeWhile(() => this.alive))
+      .subscribe(([allDrawings, oldScales]) => {
+        this.drawings = allDrawings.map((drawing) => {
+          if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
+            return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected')}
+          }
+          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
+            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
+            this.scalesData.push(oldScale);
+          }
+          return drawing;
+        });
+        this.mepGrid.dxGrid?.instance?.option('dataSource',  this.drawings);
       });
-      this.drawings = allDrawings;
-      this.gridOptions.dataSource = allDrawings;
-      this.mepGrid.dxGrid?.instance?.option('dataSource', allDrawings);
-    });
 
-    this.scalesService.scales$.subscribe((scaleData) => {
-      this.scalesData = scaleData;
+    this.scalesService.scales$.pipe(takeWhile(() => this.alive)).subscribe((scaleData) => {
+      this.scalesData = [...this.scalesData, ...scaleData];
+
       this.scalesMenuData = scaleData.map(scale => {
         return {
           id: scale.id,
@@ -85,15 +91,12 @@ export class NewDrawingListComponent implements OnInit {
         };
       })
       this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
-      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.displayExpr', 'name');
-      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.valueExpr', 'id');
     });
 
     this.stateService.selectedEstimateId$
         .pipe(take(1))
         .subscribe((selectedEstimateId) => (this.selectedEstimateId = selectedEstimateId));
   }
-
 
   private configureGridOptions() {
     this.gridOptions = this.newDrawingsListGridConfig.getGridOptions();
@@ -217,17 +220,21 @@ export class NewDrawingListComponent implements OnInit {
     }
   }
 
-  private onEditorPreparing(e: any) {
-    if (e.parentType === "dataRow" && e.row.data?.isConverting) {
-      e.editorOptions.disabled = true;
+  private onEditorPreparing({parentType, editorOptions, row, dataField}: any) {
+  
+    if (parentType === "dataRow" && row.data?.isConverting) {
+      editorOptions.disabled = true;
     }
-    if (e.parentType === "dataRow" && e.dataField === "status") {
-      e.editorOptions.searchEnabled = false;
-      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
+    if (parentType === "dataRow" && dataField === "status") {
+      editorOptions.searchEnabled = false;
+      editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none')
     }
-    else if (e.parentType === "dataRow" && e.dataField === "scaleId") {
-      e.editorOptions.searchEnabled = false;
-      e.editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
+    else if (parentType === "dataRow" && dataField === "scaleId") {
+      editorOptions.searchEnabled = false;
+      if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
+          editorOptions.dataSource = [ ...this.scalesData, row.data?.scale]
+        }
+      editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
   }
 

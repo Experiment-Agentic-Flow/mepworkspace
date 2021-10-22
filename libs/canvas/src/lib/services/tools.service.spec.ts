@@ -10,7 +10,7 @@ import {
   TOOL_CATEGORY,
 } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+
 import { ToolsProvider } from './tools.provider';
 
 describe('ToolsService', () => {
@@ -28,6 +28,10 @@ describe('ToolsService', () => {
     enableManualCountTool$: of(true),
     enableLengthTool$: of(true),
     enableAutoCountTool$: of(true),
+    polarSettings$: of(),
+    enablePolarModeTool$: of(true),
+    enableStyles$: of(),
+    selectedOrDefaultStyle$: of(),
   };
 
   let toolsProvider: ToolsProvider;
@@ -164,17 +168,16 @@ describe('ToolsService', () => {
       systemId: 'eee',
       isAddition: true,
     };
-    const fakeStyle = 'fff';
+
     const expected = {
       takeoffId: 'bbb',
       groupId: 'aaa',
       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
-      style: 'fff',
     };
 
-    const result = toolsService.createTakeoffArgs(fakeData, fakeStyle);
+    const result = toolsService.createTakeoffArgs(fakeData);
 
     expect(result).toEqual({ ...expected });
   });
@@ -352,4 +355,19 @@ describe('ToolsService', () => {
       });
     });
   });
+
+  describe('getModeTools()', () => {
+    it('should include polar tool', () => {
+      stateService.enablePolarModeTool$ = of(true);
+      const tools = TestBed.inject(ToolsService).getModeTools();
+      expect(tools).toContain(toolsProvider.polar);
+    });
+
+    it('should not include polar tool', () => {
+      stateService.enablePolarModeTool$ = of(false);
+      const tools = TestBed.inject(ToolsService).getModeTools();
+      expect(tools).not.toContain(toolsProvider.polar);
+    });
+  });
+
 });
