@@ -1,3 +1,4 @@
+import dxDataGrid from 'devextreme/ui/data_grid';
 import { Component, Input } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -20,28 +21,43 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     return groupingInfo.displayValue;
   };
 
-  addRow(groupingInfo) {
-    const gridInstance = groupingInfo.component;
-    gridInstance.beginUpdate();
+  onAddRowClick(groupingInfo) {
+    const gridInstance: dxDataGrid = groupingInfo.component;
+    let existingCategoryItem: WbsNode;
 
+    if (groupingInfo.row.isExpanded) {
+      existingCategoryItem = groupingInfo.data.items[0];
+      this.addRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
+    } else {
+      existingCategoryItem = groupingInfo.data.collapsedItems[0];
+      groupingInfo.component.expandRow([groupingInfo.data.key]).then(() => {
+        this.addRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
+      });
+    }
+  }
+
+  addRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNode, key: string) {
     const id = Guid.create().toString();
-    const existingCategoryItem: WbsNode = groupingInfo.data.items[0];
-
     const newItem = {
       id: id,
       treeId: existingCategoryItem.treeId,
-      treeName: groupingInfo.data.key,
+      treeName: key,
       forestId: existingCategoryItem.forestId,
-      isNewNode: true
-    }
+      isNewNode: true,
+    };
 
-    const items = gridInstance.getDataSource().items();
-    const category = items.filter((item) => item.key === newItem.treeName);
-    category[0].items = [...category[0].items, newItem];
+    gridInstance.beginUpdate();
+
+    const dataSource = gridInstance.getDataSource();
+    dataSource.store().push([{ type: 'insert', data: newItem, key: id }]);
+
+    gridInstance.refresh(true).then(() => {
+      const rowIndex = gridInstance.getRowIndexByKey(id);
+
+      gridInstance.getCellElement(rowIndex, 'nodeName').click();
+      gridInstance.editRow(rowIndex);
+    });
 
     gridInstance.endUpdate();
-    gridInstance.saveEditData();
-
-    gridInstance.getCellElement(gridInstance.getRowIndexByKey(id),'nodeName').click();
   }
 }

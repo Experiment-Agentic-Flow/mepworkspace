@@ -106,7 +106,7 @@ export class WbsOrganizerService {
 
   createNode(wbsNode: WbsNode): Observable<TC.ServiceResponse<NodeResponse>> {
     const nodeRequest: CreateNodeRequest = {
-      id: null,
+      id: wbsNode.id != null ? wbsNode.id : null,
       name: wbsNode.nodeName,
     };
     return from(this.organizerClient.createNode(wbsNode.forestId, wbsNode.treeId, nodeRequest));

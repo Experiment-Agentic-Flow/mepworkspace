@@ -7,7 +7,7 @@
   <div *transloco="let t; read: 'workBreakdownStructure'">
     <div class="tree-name">
       {{ getTreeName(groupingInfo) }}
-      <i id="addTag" class="ticons ticons-solid_plus" (click)="addRow(groupingInfo)"></i>
+      <i id="addTag" class="ticons ticons-solid_plus" (click)="onAddRowClick(groupingInfo)"></i>
     </div>
 
     <dx-tooltip target="#addTag" showEvent="dxhoverstart" hideEvent="dxhoverend">
