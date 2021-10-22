@@ -23,7 +23,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
-import { AutocountSearchModalComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-search-modal/autocount-search-modal.component';
+import { AutoCountSearchModalComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-search-modal/autocount-search-modal.component';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -32,7 +32,7 @@ import { AutocountSearchModalComponent } from 'libs/shared/autocount/feature/src
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-  @ViewChild(AutocountSearchModalComponent) autoCountSerachModalComponent: AutocountSearchModalComponent;
+  @ViewChild(AutoCountSearchModalComponent) autoCountSerachModalComponent: AutoCountSearchModalComponent;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
