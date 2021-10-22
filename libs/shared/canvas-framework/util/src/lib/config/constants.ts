@@ -1,9 +1,12 @@
 export enum MODES {
-  autoCount = 'Auto Count',
   crosshair = 'crosshair',
   pan = 'pan',
   reviewOnDrawing = 'reviewondrawing',
   select = 'select',
+}
+
+export enum TOOLS {
+  autoCount = 'Auto Count',
 }
 
 export enum CURSORS {
