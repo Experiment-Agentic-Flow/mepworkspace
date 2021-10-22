@@ -41,7 +41,6 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for Swiss', () => {
     const dataFields = [
-      'catalog',
       'catalogNumber',
       'itemDescription',
       'workBreakdown1',
@@ -55,6 +54,7 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       'priceLaborUnit',
       'priceTotal',
       'laborTotal',
+      'catalog',
     ];
     const config = TestBed.inject(TakeoffAuditTrailGridSwissConfig);
 
