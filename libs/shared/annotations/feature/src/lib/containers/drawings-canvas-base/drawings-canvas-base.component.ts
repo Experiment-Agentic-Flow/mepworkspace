@@ -591,7 +591,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         if (this.isAddersAndElevationsEnabled){
           this.toggleAdderPane();
         }
-
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.annotationsFacade.clearSelectedAnnotation();
