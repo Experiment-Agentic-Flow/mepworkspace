@@ -22,7 +22,7 @@ describe('StylesEffects', () => {
   };
 
   const stylesFacade: StylesFacade = <any>{
-    getSelectedStyleId$: of('1234'),
+    selectedStyleId$: of('1234'),
   }
 
   beforeEach(() => {
