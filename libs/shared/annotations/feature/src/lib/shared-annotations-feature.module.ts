@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule  } from 'devextreme-angular';
@@ -47,8 +48,8 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
-    AnnotationPropertiesComponent,   
-    AnnotationFiltersPanelComponent, 
+    AnnotationPropertiesComponent,
+    AnnotationFiltersPanelComponent,
     AdderElevationPaneComponent,
     TwoDigitDecimalNumberDirective,
     AnnotationDetailsComponent
@@ -69,7 +70,7 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
     },
   ],
 })
-export class SharedAnnotationsFeatureModule { 
+export class SharedAnnotationsFeatureModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
   }
