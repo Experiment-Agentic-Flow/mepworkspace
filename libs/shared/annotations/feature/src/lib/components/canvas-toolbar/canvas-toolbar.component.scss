@@ -91,7 +91,7 @@
       display: flex !important;
     }
   }
-  #scale-selector {
+  #scale-selector, #style-selector {
     min-width: 160px;
     padding-top: 4px;
   }
@@ -109,18 +109,30 @@
     height: 25px;
     min-height: 25px;
     padding-top: 3px;
-
-    background-image: url('/assets/estimation/images/icon-scale.svg');
-    background-size: 18px;
-    background-repeat: no-repeat;
-    background-position: 2px;
   }
+
+  .scale-container ::ng-deep{
+    > .ng-select.ng-select-single .ng-select-container {
+      background-image: url('/assets/estimation/images/icon-scale.svg');
+      background-size: 18px;
+      background-repeat: no-repeat;
+      background-position: 2px;
+    }
+  }
+
+  //.styles-container ::ng-deep{
+  //  > .ng-select.ng-select-single .ng-select-container {
+  //    background-image: url('/assets/estimation/images/highlighterFreehand.svg');
+  //    background-size: 18px;
+  //    background-repeat: no-repeat;
+  //    background-position: 2px;
+  //  }
+  //}
 
   .ng-arrow-wrapper {
     padding-top: 0;
   }
-
-  .ng-placeholder, .ng-value {
+ .ng-placeholder, .ng-value {
     padding-left: 15px;
   }
 

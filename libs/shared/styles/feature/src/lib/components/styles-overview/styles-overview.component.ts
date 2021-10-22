@@ -15,7 +15,7 @@ import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 })
 export class StylesOverviewComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
+
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
@@ -41,8 +41,6 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
     this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
-
-    this.stylesFacade.loadStyles();
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
       this.gridOptions.dataSource = allStyles
     });
@@ -110,7 +108,7 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
       this.stylesFacade.clearSelectedStyle();
     }
   }
-  
+
   createStyle() {
     this.style = null;
     this.stylesFacade.toggleCreateStyleDialog(true);
