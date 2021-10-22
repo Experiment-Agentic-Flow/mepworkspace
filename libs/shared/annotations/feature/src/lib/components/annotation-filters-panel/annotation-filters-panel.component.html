@@ -1,0 +1,28 @@
+<div *transloco="let t; read: 'sharedAnnotations.filters'" class="filters-panel">
+  <div class="filter">
+    <div class="filter-header">
+      {{ t('users') }}
+    </div>
+    <div *ngFor="let data of users; let i = index" class="filter-item">
+      <label>
+        <input
+          type="checkbox"
+          [(ngModel)]="filterState.users[data.id]"
+          (change)="onCheckboxChange($event, 'User')"
+        />
+        <span>{{ data.name ? data.name : t('unknown') }}</span>
+      </label>
+    </div>
+  </div>
+  <div class="filter">
+    <div class="filter-header">
+      {{ t('annotationType') }}
+    </div>
+    <div *ngFor="let data of annotationTypes; let i = index" class="filter-item">
+      <label>
+        <input type="checkbox" [(ngModel)]="filterState[data.key]" (change)="onCheckboxChange($event, 'AnnotationType')" />
+        <span>{{ data.name }}</span>
+      </label>
+    </div>
+  </div>
+</div>

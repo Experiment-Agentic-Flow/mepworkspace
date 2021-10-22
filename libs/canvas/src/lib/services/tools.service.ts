@@ -26,6 +26,7 @@ export class ToolsService implements OnDestroy {
   private enableManualCountTool = false;
   private enableLengthTool = false;
   private enableAutoCountTool = false;
+  private enablePolarMode = false;
   alive = true;
 
   constructor(
@@ -57,6 +58,9 @@ export class ToolsService implements OnDestroy {
     });
     stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
+    });
+    stateService.enablePolarModeTool$.pipe(takeWhile(() => this.alive)).subscribe((enablePolarMode) => {
+      this.enablePolarMode = enablePolarMode;
     });
   }
 
@@ -131,10 +135,9 @@ export class ToolsService implements OnDestroy {
     return command;
   }
 
-  buildAddTakeoffCommand(data) {
-    const styleArgs = this.createStyleArgs(data);
+  buildAddTakeoffCommand(commandArgs) {
     const toolArgs = {
-      tool: this.createTakeoffArgs(data, styleArgs),
+      tool: this.createTakeoffArgs(commandArgs),
       command: COMMAND.drawAnnotation,
     };
     const command = this.buildSimpleCommand(COMMAND.changeTool, toolArgs, {
@@ -177,25 +180,14 @@ export class ToolsService implements OnDestroy {
     return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
   }
 
-  createTakeoffArgs(data, style) {
-    const args = {
+  createTakeoffArgs(data) {
+    return {
       takeoffId: data.takeoffId ? data.takeoffId : Guid.create().toString(),
       groupId: data.id ? data.id : Guid.create().toString(),
       name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
-      isAddition: data.isAddition ? true : false,
+      isAddition: !!data.isAddition,
       takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
-      style: style,
     };
-    return args;
-  }
-
-  createStyleArgs(data) {
-    const args = {
-      fill: data.systemColor,
-      stroke: data.systemColor,
-      vertexStroke: data.systemColor,
-    };
-    return args;
   }
 
   public getStyleEditableObjectTypes() {
@@ -617,4 +609,13 @@ export class ToolsService implements OnDestroy {
 
     return tool;
   }
+
+  getModeTools(): CanvasCommand[] {
+    const tools: CanvasCommand[] = [];
+    if (this.enablePolarMode) {
+      tools.push(this.toolsProvider.polar);
+    }    
+    return tools;
+  }
+
 }

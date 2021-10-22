@@ -22,6 +22,7 @@ describe('PolygonTool', () => {
   ];
 
   let addedPolygonOnCanvas;
+  let dataSerializer: DataSerializer;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -29,14 +30,17 @@ describe('PolygonTool', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedPolygon';
 
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     workspaceUtil = MockService(WorkspaceUtil);
 
-    PolygonTool.bindTool(workspaceUtil);
+    PolygonTool.bindTool(dataSerializer, workspaceUtil);
 
     addedPolygonOnCanvas = null;
   });
 
-  let spyResults, spies;
+  let spyResults;
 
   beforeEach(() => {
     spyResults = {
@@ -48,6 +52,7 @@ describe('PolygonTool', () => {
       },
     };
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
     spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
 
@@ -66,12 +71,6 @@ describe('PolygonTool', () => {
 
     spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
-
-    spies = {
-      DataSerializer: {
-        saveObjects: spyOn(DataSerializer, 'saveObjects'),
-      },
-    };
   });
 
   describe(' Events ', () => {
@@ -85,7 +84,7 @@ describe('PolygonTool', () => {
         });
 
         it(`should build connectedPolygon`, function (done) {
-          spies.DataSerializer.saveObjects.and.callFake((polygons) => {
+          (dataSerializer.saveObjects as jasmine.Spy).and.callFake((polygons) => {
             addedPolygonOnCanvas = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.mostRecent().args[0];
             expect(addedPolygonOnCanvas).toEqual(polygons[0]);
             done();
@@ -125,7 +124,7 @@ describe('PolygonTool', () => {
               ? CanvasMocks.fireKeyDownEnter(ActiveCanvas.foregroundCanvas)
               : CanvasMocks.fireEndRun(ActiveCanvas.foregroundCanvas);
 
-            expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+            expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
             expect(Calculate.setAndRenderPolygonPerimeter).not.toHaveBeenCalled();
             expect(Calculate.setAndRenderPolygonArea).not.toHaveBeenCalled();
             expect(Utilities.resetActiveTool).not.toHaveBeenCalled();

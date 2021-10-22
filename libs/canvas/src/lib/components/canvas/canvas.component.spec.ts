@@ -8,58 +8,29 @@ import {
   TOOL_TYPE,
   COMMAND,
   TOOL_CATEGORY,
+  PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
-import { SimpleChange } from '@angular/core';
+import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { NEVER, of, Subject } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { StateService } from '../../application-services/state.service';
+import { MockService } from 'ng-mocks';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;
   let fixture: ComponentFixture<CanvasComponent>;
 
-  let MEPCanvasStub: CanvasManager;
-  let canvas: CanvasManager;
-  let initSpy: any;
-  let resizeSpy: any;
+  let annotationClipboard: AnnotationClipboard;
+  let canvasManager: CanvasManager;
   let calcCanvasSizeSpy: any;
   let canvasResizedSpy: any;
   let clearAnnotationsSpy: any;
-
-  MEPCanvasStub = <any>{
-    clearSelection: () => null,
-    init: (options: any) => true,
-    teardown(){},
-    setViewport: (viewport: any) => null,
-    setActiveRevisionId: (id: string) => null,
-    setActiveRevisionName: (name: string) => null,
-    setDrawingDPI: (dpi: number) => null,
-    setDrawingScale: (scale: any) => null,
-    setPosition: (position: any) => null,
-    changeMode: (mode: any) => null,
-    changeTool: (mode: any) => null,
-    drawTestShape: (testShapes: any) => undefined,
-    setBackgroundImage: (imageUrl: string) => null,
-    loadAnnotations: (annotations: any, notify: boolean, defaultSelectedId: string) => null,
-    loadAnnotationsWithoutRefresh: (annotations: any, defaultSelectedId: string) => null,
-    toggleShadows: (state: boolean) => null,
-    setPolarMode: (state: boolean) => null,
-    hideAnnotations: () => null,
-    showAnnotations: () => null,
-    cancelRun: (externalRequest: boolean) => null,
-    clearAnnotations: () => null,
-    rotateDrawing: (rotation: any) => null,
-    loadDrawing: (drawing: any) => null,
-    endRun: (externalRequest: boolean) => null,
-    setRunValid: (valid: boolean) => null,
-    svgExport: () => null,
-    getActiveCanvas: () => null,
-    getActiveDrawingScale: () => null,
-    bindObjectDecorations: () => null,
-    saveObjects: () => null,
-    getLastCanvasPointer: () => {},
+  const polarSettings: PolarSettings = {
+    angleInterval: 45,
+    polarCountEnabled: false,
   };
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -67,43 +38,63 @@ describe('CanvasComponent', () => {
     config: {
       availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
     getActiveLang() {},
-    langChanges$: of()
+    langChanges$: of(),
   };
 
-  const annotationClipboardStub: AnnotationClipboard = <any>{
-    copy: () => {},
-    paste: () => {},
-  };
+  let annotationReverter: AnnotationReverter;
 
   const stateServiceStub: StateService = <any>{
     get enableCopyPasteAnnotations$() {
-      return of(true)
-    }
-  }
+      return of(true);
+    },
+    get polarSettings$() {
+      return of(polarSettings);
+    },
+    selectedOrDefaultStyle$: of(),
+  };
 
   let spyResult: any;
+
+  @Component({ selector: 'mep-canvas-context-menu', template: '' })
+  class ContextMenuComponentStubComponent {
+    @Input() target;
+  }
 
   beforeEach(() => {
     spyResult = {
       StateService: {
         enableCopyPasteAnnotations$: of(true),
+        polarSettings$: of(polarSettings),
       },
     };
+
+    annotationClipboard = MockService(AnnotationClipboard);
+    spyOnAllFunctions(annotationClipboard);
+
+    annotationReverter = MockService(AnnotationReverter);
+    spyOnAllFunctions(annotationReverter);
+    annotationReverter.annotationsReverted$ = NEVER;
+
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
 
     spyOnProperty(stateServiceStub, 'enableCopyPasteAnnotations$', 'get').and.callFake(
       () => spyResult.StateService.enableCopyPasteAnnotations$
     );
 
+    spyOnProperty(stateServiceStub, 'polarSettings$', 'get').and.callFake(() => spyResult.StateService.polarSettings$);
+
     TestBed.configureTestingModule({
-      declarations: [CanvasComponent],
+      declarations: [CanvasComponent, ContextMenuComponentStubComponent],
       imports: [TranslocoTestingModule],
       providers: [
-        { provide: CanvasManager, useValue: MEPCanvasStub },
+        { provide: CanvasManager, useValue: canvasManager },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AnnotationClipboard, useFactory: () => annotationClipboardStub },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
+        { provide: AnnotationReverter, useFactory: () => annotationReverter },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     }).compileComponents();
@@ -115,7 +106,7 @@ describe('CanvasComponent', () => {
     component.activeDrawing = {
       id: 1,
       name: 'MockSVGDrawing',
-      src: '../assets/testDrawings/testPlan.svg'
+      src: '../assets/testDrawings/testPlan.svg',
     };
 
     component.foregroundCanvasVisible = false;
@@ -132,8 +123,7 @@ describe('CanvasComponent', () => {
       drawingPosition: {
         rotate: 0,
         scale: 0.7113610798650168,
-        url:
-          'https://dev-content.liberator.ninja/mep-trimble.com-81aae64171c9434eaf12eb03af172160.png',
+        url: 'https://dev-content.liberator.ninja/mep-trimble.com-81aae64171c9434eaf12eb03af172160.png',
         x: 274.0578512396694,
         y: 25.38166791885808,
         xr: 385.2584278179413,
@@ -142,8 +132,8 @@ describe('CanvasComponent', () => {
         viewHeight: 744,
         width: 1024,
         height: 889,
-        loaded: true
-      }
+        loaded: true,
+      },
     };
 
     component.userSettings = {
@@ -158,16 +148,12 @@ describe('CanvasComponent', () => {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: {},
-      snapAngles: []
     };
 
     component.activeAnnotations = {};
     component.currentViewport = {};
     component.masterContainerElement = {};
 
-    canvas = TestBed.inject(CanvasManager);
-    initSpy = spyOn(canvas, 'init').and.returnValue(true);
-    resizeSpy = spyOn(canvas,'setViewport');
     canvasResizedSpy = spyOn(component, 'canvasResized');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
@@ -180,22 +166,7 @@ describe('CanvasComponent', () => {
     spyOn(component, 'processStateChange').and.callThrough();
     spyOn(component, 'processAnnotationsChange').and.callThrough();
     spyOn(component, 'processDrawingChange').and.callThrough();
-    spyOn(component.MEPCanvas, 'loadDrawing');
-    spyOn(component.MEPCanvas, 'changeMode');
-    spyOn(component.MEPCanvas, 'changeTool');
-    spyOn(component.MEPCanvas, 'clearSelection');
-    spyOn(component.MEPCanvas, 'cancelRun');
-    spyOn(component.MEPCanvas, 'hideAnnotations');
-    spyOn(component.MEPCanvas, 'showAnnotations');
-    spyOn(component.MEPCanvas, 'loadAnnotations');
-    spyOn(component.MEPCanvas, 'loadAnnotationsWithoutRefresh');
-    spyOn(component.MEPCanvas, 'clearAnnotations');
-    spyOn(component.MEPCanvas, 'toggleShadows');
-    spyOn(component.MEPCanvas, 'setPolarMode');
-    spyOn(component.MEPCanvas, 'setRunValid');
     spyOn(window.console, 'log');
-    spyOn(annotationClipboardStub, 'copy');
-    spyOn(annotationClipboardStub, 'paste');
 
     fixture.detectChanges();
   });
@@ -205,23 +176,26 @@ describe('CanvasComponent', () => {
   });
 
   it('should initialize the canvas with some default values', () => {
-    expect(initSpy).toHaveBeenCalled();
+    expect(canvasManager.init).toHaveBeenCalled();
+
+    const options = (canvasManager.init as jasmine.Spy).calls.mostRecent().args[0];
+
+    expect(options.polarCountEnabled).toEqual(false);
   });
 
   it('should handle canvas command changes', () => {
-
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.annotation,
       command: COMMAND.changeTool,
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
-      cssIcon: 'far fa-meh'
+      cssIcon: 'far fa-meh',
     };
     component.canvasCommand = mockModeCommand;
 
     component.ngOnChanges({
-      canvasCommand: new SimpleChange(null, component.canvasCommand, true)
+      canvasCommand: new SimpleChange(null, component.canvasCommand, true),
     });
     fixture.detectChanges();
     expect(component.processCommand).toHaveBeenCalled();
@@ -231,54 +205,54 @@ describe('CanvasComponent', () => {
     component.appSettings = {};
 
     component.ngOnChanges({
-      appSettings: new SimpleChange(null, component.appSettings, true)
+      appSettings: new SimpleChange(null, component.appSettings, true),
     });
     fixture.detectChanges();
     expect(component.processStateChange).toHaveBeenCalled();
   });
 
   it('should handle activeAnnotations changes (old takeoff behavior and for new graphical takeoff on drawing change)', () => {
-    component.activeAnnotations = [{id:'id'}];
+    component.activeAnnotations = [{ id: 'id' }];
     component.isCanvasRefreshEnabled = true;
 
     component.ngOnChanges({
-      activeAnnotations: new SimpleChange([], component.activeAnnotations, false)
+      activeAnnotations: new SimpleChange([], component.activeAnnotations, false),
     });
     fixture.detectChanges();
     expect(component.currentRotation).toBe(0);
-    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
+    expect(component.canvasManager.changeMode).toHaveBeenCalled();
     expect(component.processAnnotationsChange).toHaveBeenCalled();
   });
 
   it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-    const oldAnnotations = { objects: [ { id: 'foo'} ] };
-    const newAnnotationsItemAdded = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
+    const oldAnnotations = { objects: [{ id: 'foo' }] };
+    const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
     component.isCanvasRefreshEnabled = false;
 
     component.ngOnChanges({
-      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false)
+      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
     });
     flush();
     fixture.detectChanges();
 
-    expect(component.MEPCanvas.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
+    expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
     expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
   }));
 
   it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-    const oldAnnotations = { objects: [ { id: 'foo'}, { id: 'bar'} ] };
-    const newAnnotationsItemDeleted = { objects: [ { id: 'foo'} ] };
+    const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+    const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
     component.isCanvasRefreshEnabled = false;
 
     component.ngOnChanges({
-      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false)
+      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
     });
     flush();
     fixture.detectChanges();
 
-    expect(component.MEPCanvas.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
+    expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
     expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
-    expect(component.MEPCanvas.clearSelection).toHaveBeenCalled();
+    expect(component.canvasManager.clearSelection).toHaveBeenCalled();
   }));
 
   it('should handle rotationChange changes', () => {
@@ -286,7 +260,7 @@ describe('CanvasComponent', () => {
     component.tempAnnotations = [];
 
     component.ngOnChanges({
-      rotationChange: new SimpleChange(null, component.rotationChange, false)
+      rotationChange: new SimpleChange(null, component.rotationChange, false),
     });
     fixture.detectChanges();
     expect(component.processDrawingChange).toHaveBeenCalled();
@@ -294,10 +268,10 @@ describe('CanvasComponent', () => {
 
   it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is null and rotation has changed', () => {
     const mockDrawing = {
-      rotation: 180
-    }
+      rotation: 180,
+    };
     component.currentRotation = 90;
-    component.activeAnnotations = [{test: "test"}];
+    component.activeAnnotations = [{ test: 'test' }];
     component.tempAnnotations = null;
 
     component.processDrawingChange(mockDrawing);
@@ -309,10 +283,10 @@ describe('CanvasComponent', () => {
 
   it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is empty array and rotation has changed', () => {
     const mockDrawing = {
-      rotation: 180
-    }
+      rotation: 180,
+    };
     component.currentRotation = 90;
-    component.activeAnnotations = [{test: "test"}];
+    component.activeAnnotations = [{ test: 'test' }];
     component.tempAnnotations = [];
 
     component.processDrawingChange(mockDrawing);
@@ -324,13 +298,13 @@ describe('CanvasComponent', () => {
 
   it('processDrawingChange should NOT call clearAnnotations or update values if tempAnnotations has elements and rotation has changed', () => {
     const mockDrawing = {
-      rotation: 180
-    }
+      rotation: 180,
+    };
 
-    const mockActiveAnnotations = [{test: "test"}];
+    const mockActiveAnnotations = [{ test: 'test' }];
     component.currentRotation = 90;
     component.activeAnnotations = mockActiveAnnotations;
-    component.tempAnnotations = [{fakeVal: "fakeVal"}];
+    component.tempAnnotations = [{ fakeVal: 'fakeVal' }];
 
     clearAnnotationsSpy.calls.reset();
 
@@ -345,14 +319,14 @@ describe('CanvasComponent', () => {
     component.runValid = true;
 
     component.ngOnChanges({
-      runValid: new SimpleChange(null, component.runValid, true)
+      runValid: new SimpleChange(null, component.runValid, true),
     });
     fixture.detectChanges();
-    expect(component.MEPCanvas.setRunValid).toHaveBeenCalled();
+    expect(component.canvasManager.setRunValid).toHaveBeenCalled();
   });
 
   describe('ngOnInit', () => {
-    it('should set isCanvasRefreshEnabled to true', ()=>{
+    it('should set isCanvasRefreshEnabled to true', () => {
       component.isCanvasRefreshEnabled = false;
 
       component.ngOnInit();
@@ -360,19 +334,28 @@ describe('CanvasComponent', () => {
       expect(component.isCanvasRefreshEnabled).toEqual(true);
     });
 
-    it(' should set options using empty strings as default values', ()=>{
+    it(' should set options using empty strings as default values', () => {
       component.appSettings = null;
       component.userSettings = null;
 
       component.ngOnInit();
 
-      const options = ["drawingId", "drawingName", "jobId", "jobName", "activeUser", "activeIndustry", "activeLayer", "keybindings", "snapAngles"];
-      options.forEach(opt => {
-        expect(component.options[opt]).toEqual("");
-      })
+      const options = [
+        'drawingId',
+        'drawingName',
+        'jobId',
+        'jobName',
+        'activeUser',
+        'activeIndustry',
+        'activeLayer',
+        'keybindings',
+      ];
+      options.forEach((opt) => {
+        expect(component.options[opt]).toEqual('');
+      });
     });
 
-    it('should call processAnnotationsChange() if activeAnnotations is truthy', ()=>{
+    it('should call processAnnotationsChange() if activeAnnotations is truthy', () => {
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
 
@@ -384,7 +367,7 @@ describe('CanvasComponent', () => {
       expect(processSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should not call processAnnotationsChange() if activeAnnotations is falsy', ()=>{
+    it('should not call processAnnotationsChange() if activeAnnotations is falsy', () => {
       const fixture1 = TestBed.createComponent(CanvasComponent);
       const component1 = fixture1.componentInstance;
 
@@ -395,25 +378,44 @@ describe('CanvasComponent', () => {
 
       expect(processSpy).not.toHaveBeenCalled();
     });
-  })
 
-  it('ngAfterViewInit() should establish the reference container for calculating canvas size', ()=>{
+    it('should clear selection and bind objects when annotations are reverted', () => {
+      const annotationsRevertedSubject = new Subject<void>();
+      annotationReverter.annotationsReverted$ = annotationsRevertedSubject;
+      const fixture1 = TestBed.createComponent(CanvasComponent);
+      const component1 = fixture1.componentInstance;
+
+      component1.ngOnInit();
+
+      expect(canvasManager.clearSelection).not.toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+
+      annotationsRevertedSubject.next();
+
+      expect(canvasManager.clearSelection).toHaveBeenCalled();
+      expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+  });
+
+  it('ngAfterViewInit() should establish the reference container for calculating canvas size', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    let masterContainerStub = { id: "takeoffMasterContainer", offsetWidth: 4242, offsetHeight: 42 };
+    const masterContainerStub = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
     document.getElementById = jasmine.createSpy().and.returnValue(masterContainerStub);
 
     component.ngAfterViewInit();
 
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
-    expect(document.getElementById).toHaveBeenCalledWith("takeoffMasterContainer");
+    expect(document.getElementById).toHaveBeenCalledWith('takeoffMasterContainer');
     expect(component.masterContainerElement.offsetHeight).toEqual(42);
     expect(component.masterContainerElement.offsetWidth).toEqual(4242);
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
   });
 
-  it('onCanvasResize() should respond to window resize events and call the canvasResized method', fakeAsync( ()=>{
+  it('onCanvasResize() should respond to window resize events and call the canvasResized method', fakeAsync(() => {
     component.onCanvasResize(null);
 
     flush();
@@ -433,10 +435,10 @@ describe('CanvasComponent', () => {
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
   }));
 
-  it('calculateCanvasSize() should return height and width values', ()=>{
+  it('calculateCanvasSize() should return height and width values', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    component.masterContainerElement = { id: "takeoffMasterContainer", offsetWidth: 4242, offsetHeight: 42 };
+    component.masterContainerElement = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
 
     const result = component.calculateCanvasSize();
 
@@ -444,104 +446,108 @@ describe('CanvasComponent', () => {
     expect(result.width).toEqual(4242);
   });
 
-  it('canvasResized() should get a viewport value and call setViewport()', ()=>{
+  it('canvasResized() should get a viewport value and call setViewport()', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    component.masterContainerElement = { id: "takeoffMasterContainer", offsetWidth: 4242, offsetHeight: 42 };
+    component.masterContainerElement = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
 
     component.canvasResized();
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
-    expect(component.MEPCanvas.setViewport).toHaveBeenCalled();
+    expect(component.canvasManager.setViewport).toHaveBeenCalled();
   });
 
-  it('should emit data callbacks from the canvas with a dataChangedEvent', ()=>{
-    const callback :CanvasCallback = {
+  it('should emit data callbacks from the canvas with a dataChangedEvent', () => {
+    const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.data,
-    name: CANVAS_CALLBACK.saveAnnotationsCallBack,
-    data: ''};
+      name: CANVAS_CALLBACK.saveAnnotationsCallBack,
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(component.dataChangedEvent.emit).toHaveBeenCalled();
-  })
+  });
 
-  it('should emit input callbacks from the canvas with an inputRequiredEvent', ()=>{
-    const callback :CanvasCallback = {
+  it('should emit input callbacks from the canvas with an inputRequiredEvent', () => {
+    const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.input,
-    name: CANVAS_CALLBACK.objectsSelectedCallBack,
-    data: ''};
+      name: CANVAS_CALLBACK.objectsSelectedCallBack,
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(component.inputRequiredEvent.emit).toHaveBeenCalled();
-  })
+  });
 
-  it('should emit notify callbacks from the canvas with a notificationEvent', ()=>{
-    const callback :CanvasCallback = {
+  it('should emit notify callbacks from the canvas with a notificationEvent', () => {
+    const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-    name: CANVAS_CALLBACK.notifyActionPreventedCallBack,
-    data: ''};
+      name: CANVAS_CALLBACK.notifyActionPreventedCallBack,
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-  })
+  });
 
-  it('should reload annotations on an unloadAnnotationsCallback', ()=>{
-    const callback :CanvasCallback = {
+  it('should reload annotations on an unloadAnnotationsCallback', () => {
+    const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-    name: CANVAS_CALLBACK.unloadAnnotationsCallback,
-    data: ''};
+      name: CANVAS_CALLBACK.unloadAnnotationsCallback,
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
     expect(component.loadAnnotations).toHaveBeenCalled();
-  })
+  });
 
-  it('should load the drawing on an annotationsLoadedCallback', ()=>{
-    const callback :CanvasCallback = {
+  it('should load the drawing on an annotationsLoadedCallback', () => {
+    const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-    name: CANVAS_CALLBACK.annotationsLoadedCallback,
-    data: ''};
+      name: CANVAS_CALLBACK.annotationsLoadedCallback,
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.MEPCanvas.loadDrawing).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.loadDrawing).toHaveBeenCalled();
+  });
 
-  it('should set the viewport on drawingLoadedCallback', ()=>{
-    const callback :CanvasCallback = {
+  it('should set the viewport on drawingLoadedCallback', () => {
+    const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
-    name: CANVAS_CALLBACK.drawingLoadedCallback,
-    data: ''};
+      name: CANVAS_CALLBACK.drawingLoadedCallback,
+      data: '',
+    };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.MEPCanvas.setViewport).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.setViewport).toHaveBeenCalled();
+  });
 
-  it('should log to console if callback is not handled', ()=>{
-
-    const callback :CanvasCallback = {
+  it('should log to console if callback is not handled', () => {
+    const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.other,
-    name: CANVAS_CALLBACK.drawingLoadedCallback,
-    data: ''};
+      name: CANVAS_CALLBACK.drawingLoadedCallback,
+      data: '',
+    };
     component.callbackDelegate(callback);
 
     expect(window.console.log).toHaveBeenCalled();
-  })
+  });
 
-  it('should process a mode command', ()=>{
-
+  it('should process a mode command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.mode,
       command: COMMAND.setDrawingScale,
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
-      cssIcon: 'far fa-meh'
+      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.changeMode).toHaveBeenCalled();
+  });
 
-  it('should process a toggle annotations hide command', ()=>{
-
+  it('should process a toggle annotations hide command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleAnnotations,
@@ -549,16 +555,15 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: true,
       name: 'mockymock',
-      cssIcon: 'far fa-meh'
+      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.hideAnnotations).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
+  });
 
-  it('should process a toggle annotations show command', ()=>{
-
+  it('should process a toggle annotations show command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleAnnotations,
@@ -566,17 +571,15 @@ describe('CanvasComponent', () => {
       category: TOOL_CATEGORY.commands,
       state: false,
       name: 'mockymock',
-      cssIcon: 'far fa-meh'
+      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.showAnnotations).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
+  });
 
-
-  it('should process a toggle shadows command', ()=>{
-
+  it('should process a toggle shadows command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleShadows,
@@ -585,16 +588,15 @@ describe('CanvasComponent', () => {
       state: false,
       name: 'mockymock',
       cssIcon: 'far fa-meh',
-      tool: null
+      tool: null,
     };
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.toggleShadows).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.toggleShadows).toHaveBeenCalled();
+  });
 
-  it('should process a toggle mode command', ()=>{
-
+  it('should process a toggle mode command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.toggleMode,
@@ -603,34 +605,34 @@ describe('CanvasComponent', () => {
       state: false,
       name: 'mockymock',
       cssIcon: 'far fa-meh',
-      tool: null
+      tool: null,
     };
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.changeMode).toHaveBeenCalled();
+  });
 
-  it('should process a toggle polar command', ()=>{
+  [true, false].forEach((value) => {
+    it('should process a toggle polar command', () => {
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.commands,
+        state: value,
+        name: 'mockymock',
+        cssIcon: 'far fa-meh',
+        tool: null,
+      };
 
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.togglePolar,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      cssIcon: 'far fa-meh',
-      tool: null
-    };
+      component.processCommand(mockModeCommand);
 
-    component.processCommand(mockModeCommand);
+      expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
+    });
+  });
 
-    expect(component.MEPCanvas.setPolarMode).toHaveBeenCalled();
-  })
-
-  it('should log to console if command type is not handled', ()=>{
-
+  it('should log to console if command type is not handled', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.state,
       command: COMMAND.togglePolar,
@@ -639,16 +641,15 @@ describe('CanvasComponent', () => {
       state: false,
       name: 'mockymock',
       cssIcon: 'far fa-meh',
-      tool: null
+      tool: null,
     };
 
     component.processCommand(mockModeCommand);
 
     expect(window.console.log).toHaveBeenCalled();
-  })
+  });
 
-  it('should log to console if command is not handled', ()=>{
-
+  it('should log to console if command is not handled', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.toggle,
       command: COMMAND.changeToolProperties,
@@ -657,70 +658,66 @@ describe('CanvasComponent', () => {
       state: false,
       name: 'mockymock',
       cssIcon: 'far fa-meh',
-      tool: null
+      tool: null,
     };
 
     component.processCommand(mockModeCommand);
 
     expect(window.console.log).toHaveBeenCalled();
-  })
+  });
 
-  it('should process a simple command', ()=>{
-
+  it('should process a simple command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.simple,
       command: COMMAND.cancelRun,
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
-      cssIcon: 'far fa-meh'
+      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.cancelRun).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.cancelRun).toHaveBeenCalled();
+  });
 
-
-  it('should process an annotation command', ()=>{
-
+  it('should process an annotation command', () => {
     const mockModeCommand: CanvasCommand = {
       type: TOOL_TYPE.annotation,
       command: COMMAND.changeTool,
       commandArgs: 'args',
       category: TOOL_CATEGORY.commands,
       name: 'mockymock',
-      cssIcon: 'far fa-meh'
+      cssIcon: 'far fa-meh',
     };
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.changeTool).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.changeTool).toHaveBeenCalled();
+  });
 
-
-  it('should load annotations into the canvas library', ()=>{
+  it('should load annotations into the canvas library', () => {
     component.loadAnnotations([]);
-    expect(component.MEPCanvas.loadAnnotations).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.loadAnnotations).toHaveBeenCalled();
+  });
 
-  it('should process drawing changes', ()=>{
+  it('should process drawing changes', () => {
     component.currentRotation = 0;
     component.tempAnnotations = [];
-    component.processDrawingChange({rotation: 90});
+    component.processDrawingChange({ rotation: 90 });
     expect(component.clearAnnotations).toHaveBeenCalled();
-  })
+  });
 
-  it('should clear annotations in the canvas library', ()=>{
+  it('should clear annotations in the canvas library', () => {
     component.clearAnnotations();
-    expect(component.MEPCanvas.clearAnnotations).toHaveBeenCalled();
-  })
+    expect(component.canvasManager.clearAnnotations).toHaveBeenCalled();
+  });
 
   //DEV Note: app setting changes are not fully implemented but will be coming soon, placeholder test
-  it('should clear annotations in the canvas library', ()=>{
+  it('should clear annotations in the canvas library', () => {
     component.processStateChange({});
     expect(1).toBe(1);
-  })
+  });
 
   it('should not copy the selected annotations using the Ctrl+C keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
     spyResult.StateService.enableCopyPasteAnnotations$ = of(false);
@@ -736,8 +733,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should not paste the selected annotations using the Ctrl+V keyboard command if StateService.enableCopyPasteAnnotations$ = false', () => {
@@ -754,8 +751,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should copy the selected annotations on the Ctrl+C keyboard command', () => {
@@ -767,8 +764,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.copy).toHaveBeenCalledWith();
-    expect(annotationClipboardStub.paste).not.toHaveBeenCalled();
+    expect(annotationClipboard.copy).toHaveBeenCalledWith();
+    expect(annotationClipboard.paste).not.toHaveBeenCalled();
   });
 
   it('should paste the selected annotations on the Ctrl+V keyboard command', () => {
@@ -780,8 +777,8 @@ describe('CanvasComponent', () => {
 
     component.callbackDelegate(callback);
 
-    expect(annotationClipboardStub.paste).toHaveBeenCalledWith();
-    expect(annotationClipboardStub.copy).not.toHaveBeenCalled();
+    expect(annotationClipboard.paste).toHaveBeenCalledWith();
+    expect(annotationClipboard.copy).not.toHaveBeenCalled();
   });
 
   it('should enable the foreground canvas', () => {
@@ -810,5 +807,23 @@ describe('CanvasComponent', () => {
     component.callbackDelegate(callback);
 
     expect(component.foregroundCanvasVisible).toEqual(false);
+  });
+
+  it('should generate snap angles', () => {
+    component.polarSettings.angleInterval = 45;
+    component.ngOnInit();
+
+    expect(component.options.snapAngles.length).toBe(9);
+    expect(component.options.snapAngles[0]).toBe(0);
+    expect(component.options.snapAngles[8]).toBe(360);
+  });
+
+  it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedOrDefaultStyle$ = of(<any>{id:'test'});
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
   });
 });

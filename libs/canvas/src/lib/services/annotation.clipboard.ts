@@ -15,6 +15,7 @@ import {
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { fabric } from 'fabric';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root',
@@ -28,6 +29,7 @@ export class AnnotationClipboard {
     private canvasManager: CanvasManager,
     private clipboardRulesService: ClipboardRulesService,
     private cursorEventsProcessor: CursorEventsProcessor,
+    private translocoService: TranslocoService,
     private workspaceUtil: WorkspaceUtil
   ) {}
 
@@ -151,8 +153,6 @@ export class AnnotationClipboard {
           ? clonedObjects[0] // e.g. polygon
           : new fabric.ActiveSelection(clonedObjects, { canvas }); // e.g. connectedLine (only its circles)
 
-      this.updateValuesOnClonedObjects(clonedObjects);
-
       // e.g. adder/elevation decorations are not cloned
       this.canvasManager.bindObjectDecorations(clonedObjects);
 
@@ -162,10 +162,11 @@ export class AnnotationClipboard {
       canvas.fire('object:moving', { target });
       canvas.fire('object:modified', { target, skipSave: true });
 
-      canvas.requestRenderAll();
+      // updateValuesOnClonedObjects() should be called after canvas events
+      // on the 'object:modified' canvas event are set the coords of the polygon workspace points 
+      this.updateValuesOnClonedObjects(clonedObjects);
 
-      // temporary, until set coords on saving annotation(s)
-      canvas.discardActiveObject();
+      canvas.requestRenderAll();
 
       this.canvasManager.saveObjects(clonedObjects, { isNew: true });
     });
@@ -236,8 +237,25 @@ export class AnnotationClipboard {
       }
       case AnnotationsConstants.GROUP_TYPE.polygonWorkspace:
       case AnnotationsConstants.GROUP_TYPE.rectangleWorkspace: {
-        // TODO: set new label for workspace
-        // TODO: update scale on annotations which are in colliding with pasted workspace
+        const workspace = clonedObjects[0];
+        let label = this.translocoService.translate(`canvas.${workspace.groupType}Label`);
+        label = ObjectFactory.getWorkspaceIndexedLabel(label, workspace.groupType, workspace.id);
+        workspace.label = label;
+
+        const collidingObjects = this.workspaceUtil.getCollidingObjects(workspace);
+
+        if (collidingObjects.length > 0) {
+          let changedObjects = this.workspaceUtil.updateAnnotationsScale(collidingObjects, workspace.detailScale);
+
+          changedObjects = changedObjects.filter(
+            (a) =>
+              a.groupType !== AnnotationsConstants.GROUP_TYPE.polygonWorkspace &&
+              a.groupType !== AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+          );
+
+          clonedObjects.push(...changedObjects);
+        }
+
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.searchResults: {

@@ -5,14 +5,15 @@ import {
   TakeoffMode,
   CANVAS_CALLBACK,
   ItemMeasureType,
+  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { DxPopupComponent } from 'devextreme-angular';
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
-import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CalibrateDrawingPaneComponent, CanvasToolbarComponent } from '@hcworkspace/shared/annotations/feature';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -81,7 +82,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   systems;
   takeoffItems;
   userId = null;
-  userName = null;
   newCustomItem: { id: string; itemDescription: string; measureType: string; quantity: number };
   takeoffMode = TakeoffMode.ContentSearch;
   viewType$ = this.stateService.contentViewType$;
@@ -96,6 +96,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   isFeatureProWbsEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled: boolean;
 
   isTakeoffItemOpen$ = new BehaviorSubject(false);
   private takeoffAddItemPanelApi;
@@ -132,12 +133,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    combineLatest([this.stateService.userId$, this.stateService.userName$])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([userId, userName]) => {
-        this.userId = userId;
-        this.userName = userName;
-    });
+    this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => (this.userId = userId));
 
     this.stateService.selectedLineItem$
       .pipe(
@@ -167,12 +163,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
               drawingId: this.activeDrawing.id,
               estimateId: this.selectedEstimateId,
               measureType: selectedItem.measureType,
-              estimateLineItemId: selectedItem.id,
-              systemColor: this.TRIMBLE_BLUE_COLOR,
-              user: {
-                id: this.userId,
-                name: this.userName
-              }
+              estimateLineItemId: selectedItem.id
             });
           }
         }
@@ -208,6 +199,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.setupSaveAnnotations();
 
     this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
+    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
+      this.isFeatureProWbsEnabled = result;
+    });
   }
 
   updateAnnotationGroup({ annotationGroup, quantity }) {
@@ -351,11 +345,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           estimateId: this.selectedEstimateId,
           measureType,
           estimateLineItemId,
-          systemColor: this.TRIMBLE_BLUE_COLOR,
-          user: {
-            id: this.userId,
-            name: this.userName
-          }
+
         });
       });
     }
@@ -552,12 +542,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         measureType: this.newCustomItem.measureType,
-        estimateLineItemId: this.newCustomItem.id,
-        systemColor: this.TRIMBLE_BLUE_COLOR,
-        user: {
-          id: this.userId,
-          name: this.userName
-        }
+        estimateLineItemId: this.newCustomItem.id
       });
     }
     //}
@@ -569,7 +554,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   //Only when you click the Submit button inside the custom item form.
-  handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+  handleCustomItemFormSubmitted(eventObject: { estimateItem: EstimateLineItem; nodes: any[] }) {
     const { id, measureType } = this.newCustomItem;
     const customItem = {
       ...eventObject.estimateItem,
@@ -584,7 +569,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.setSelectedLineItem(customItem);
-    this.stateService.saveLineItem(customItem, eventObject.node as WbsNode);
+
+    if (this.isFeatureProWbsEnabled) {
+      this.stateService.buildLineItem(customItem, eventObject.nodes as WbsNodeExtended[]);
+
+    } else {
+      //only one node for Base WBS
+      const node: WbsNode = eventObject.nodes[0];
+      this.stateService.saveLineItem(customItem, node);
+    }
+
     this.newCustomItem.quantity = eventObject.estimateItem.quantity;
     this.commitTakeoff();
     this.shouldDeselectCustomItemRow.next(true);
@@ -733,13 +727,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         measureType,
-        estimateLineItemId,
-        systemColor: this.TRIMBLE_BLUE_COLOR,
-        user: {
-          id: this.userId,
-          name: this.userName
-        } 
-      });
+        estimateLineItemId});
     }
   }
 
