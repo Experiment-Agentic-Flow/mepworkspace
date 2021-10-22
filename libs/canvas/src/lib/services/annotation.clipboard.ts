@@ -123,11 +123,26 @@ export class AnnotationClipboard {
         takeoffId: null,
         takeoffItem: null,
       });
+
+      const objectWithConnections = clonedObjects.filter((item) => item.connectionIds);
+      const connections = objectWithConnections.reduce((acc, item) => [...acc, ...item.connectionIds], []);
+
       clonedObjects.forEach((obj: any) => {
+        const previousId = obj.id;
+        const currentId = ObjectUtils.generateGuid();
         const properties = Object.assign({}, commonProperties, {
-          id: ObjectUtils.generateGuid(),
+          id: currentId,
         });
         obj.set(properties);
+
+        //update ids in connections
+        if (connections.length > 0) {
+          connections
+            .filter((connectionId) => connectionId.lineId === previousId)
+            .forEach((connection) => {
+              connection.lineId = currentId;
+            });
+        }
 
         this.setAnnotationCoords(obj, coords);
 
@@ -186,6 +201,7 @@ export class AnnotationClipboard {
 
     let groupObject = activeObject;
     const firstObject = objects[0];
+    const lastObject = objects[objects.length - 1];
 
     // assuming that all objects has the same group
     switch (firstObject.groupType) {
@@ -199,6 +215,18 @@ export class AnnotationClipboard {
         const clonedObjs = this._cloneObjects(entireGroup);
 
         groupObject = new fabric.Group(clonedObjs);
+        break;
+      }
+      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
+        const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
+        let filteredObjects = entireGroup.filter(
+          (a) => firstObject.ordinal <= a.ordinal && a.ordinal <= lastObject.ordinal
+        );
+
+        const clonedObjs = this._cloneObjects(filteredObjects);
+
+        groupObject = new fabric.Group(clonedObjs);
+
         break;
       }
     }
@@ -218,11 +246,10 @@ export class AnnotationClipboard {
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        //TODO: get start and end circle and set connection (see dimensionLine )
-        //TODO: use for each to get all circles and lines
-        clonedObjects.forEach((obj: any) => {
-          console.log(obj.type);
-        });
+        this.connectClonedObjects(clonedObjects, 'circle');
+
+        //update detail scale
+        this.workspaceUtil.setObjectsWorkspace(clonedObjects);
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
@@ -230,7 +257,7 @@ export class AnnotationClipboard {
         const line = clonedObjects[1];
         const endVertex = clonedObjects[clonedObjects.length - 1];
 
-        startVertex.connectionIds = [];
+        startVertex.connectionIds = [];        
         line.connectionIds = [];
         endVertex.connectionIds = [];
 
@@ -280,6 +307,32 @@ export class AnnotationClipboard {
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);
       }
     }
+  }
+
+  private connectClonedObjects(clonedObjects: Array<any>, objectType: string) {
+    const objectsByType = clonedObjects.filter((item) => item.type === objectType);
+    objectsByType.forEach((objectByType) => {
+      const startLineId = objectByType.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
+      let stratLine;
+      if (startLineId) {
+        stratLine = clonedObjects.find((item) => item.id === startLineId);
+      }
+      const endLineId = objectByType.connectionIds.find((connection) => connection.attach === 'end')?.lineId;
+      let endLine;
+      if (endLineId) {
+        endLine = clonedObjects.find((item) => item.id === endLineId);
+      }
+
+      objectByType.connectionIds = [];
+      const connections: ObjectConnection[] = [];
+      if (stratLine) {
+        connections.push({ attach: 'start', line: stratLine });
+      }
+      if (endLine) {
+        connections.push({ attach: 'end', line: endLine });
+      }
+      this.canvasManager.connectObject(objectByType, connections);
+    });
   }
 
   private setAnnotationCoords(obj: any, coords: { x: number; y: number }) {
