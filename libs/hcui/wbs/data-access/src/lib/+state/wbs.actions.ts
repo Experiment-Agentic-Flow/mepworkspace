@@ -2,7 +2,7 @@ import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, props, union } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -120,7 +120,7 @@ export const setOrCreateWorkBreakdown = createAction(
   props<{ node: WbsNode }>()
 );
 
-export const setLastUsedWorkBreakdowns = createAction('[Wbs] Set Last Used WorkBreakdowns', props<{ estimateLineItem: EstimateLineItem }>());
+export const setLastUsedWorkBreakdowns = createAction('[Wbs] Set Last Used WorkBreakdowns', props<{ estimateLineItem: any }>());
 export const setLastUsedWorkBreakdownsSuccess = createAction('[Wbs] Set Last Used WorkBreakdowns Success', props<{ wbsNodes: WbsNode[] }>());
 export const resetUsedWorkBreakdowns = createAction('[Wbs] Reset Last Used WorkBreakdowns');
 

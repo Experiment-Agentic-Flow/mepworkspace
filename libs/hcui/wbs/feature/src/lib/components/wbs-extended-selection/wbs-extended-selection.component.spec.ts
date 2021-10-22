@@ -21,6 +21,9 @@ describe('WbsExtendedSelectionComponent', () => {
     get customerWbsNodes$() {
       return of([]);
     },
+    get lastUsedWorkbreakdowns$() {
+      return of([]);
+    }
   };
 
   const wbsStateService: WbsStateService = <any>{
@@ -732,9 +735,11 @@ describe('WbsExtendedSelectionComponent', () => {
       const wbsTrees: WorkBreakdownTree[] = [wbsTree];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      
+      component.ngOnInit();
+      fixture.detectChanges();
 
-      component.updateDataSource();
-
+      expect(component.dataSource).not.toBeNull();
       expect(component.activeWbsNodesExtended).toEqual(testCase.expectedNodes);
     });
   });

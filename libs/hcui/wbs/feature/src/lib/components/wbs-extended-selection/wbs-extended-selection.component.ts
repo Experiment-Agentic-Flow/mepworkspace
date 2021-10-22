@@ -70,9 +70,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
           ? this.mapExtendedNodes(wbsTreeList, this.items)
           : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
         this.setSelectedNodes(this.activeWbsNodesExtended);
+        this.updateDataSource();
       });
 
-    this.updateDataSource();
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
