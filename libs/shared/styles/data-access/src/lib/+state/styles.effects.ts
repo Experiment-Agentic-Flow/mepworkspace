@@ -65,7 +65,7 @@ export class StylesEffects {
 
   deleteStyle$ = createEffect(() => this.actions$.pipe(
     ofType(StylesActionTypes.deleteStyle),
-    withLatestFrom(this.stylesFacade.getSelectedStyleId$),
+    withLatestFrom(this.stylesFacade.selectedStyleId$),
     switchMap(([_, selectedStyleId]) => {
       return this.stylesService.deleteStyle(selectedStyleId).pipe(
         map((isStyleDeleted: boolean) => {

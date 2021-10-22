@@ -1,17 +1,31 @@
 import { Injectable } from '@angular/core';
+import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
+import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
+import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { of } from 'rxjs';
 import {
-  ApplicationSettingsFacade, AppSettingsActionTypes, ClearCompanySettings, CompanySettingsLoaded, CompanySettingsSaved, LoadCompanySettings, SaveCompanyWbsForest, UpdateCompanySettingsLoading
+  AppSettingsActionTypes,
+  LoadCompanySettings,
+  CompanySettingsLoaded,
+  ClearCompanySettings,
+  CompanySettingsSaved,
+  UpdateCompanySettingsLoading,
+  ApplicationSettingsFacade,
+  SaveCompanyWbsForest,
 } from '@hcworkspace/application-settings';
-import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
-import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
 import {
-  GetSession, MepAuthenticateActionTypes, MepAuthenticateFacade,
-  MepCredentialService
+  MepAuthenticateFacade,
+  MepCredentialService,
+  MepAuthenticateActionTypes,
+  GetSession,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
 import {
   CheckoutLicense,
   CustomerActionTypes,
@@ -23,20 +37,16 @@ import {
   LoadFeatureFlagsByGroup,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
-  RequestTrial
+  RequestTrial,
 } from '@hcworkspace/shared/mep-license/data-access';
-import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
-import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
+import { OrchestrationFacade } from '../orchestration.facade';
+import * as OrchestrationActions from '../orchestration.actions';
 import jwt_decode from 'jwt-decode';
 import { cloneDeep } from 'lodash';
-import { of } from 'rxjs';
-import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import * as OrchestrationActions from '../orchestration.actions';
-import { OrchestrationFacade } from '../orchestration.facade';
+import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
+import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the user home path!
@@ -278,6 +288,12 @@ export class LoginOrchestrationEffects {
   @Effect()
   loadSymbolPoints$ = this.actions$.pipe(
     ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  loadStyles$ = this.actions$.pipe(
+    ofType(StylesActionTypes.loadStylesSuccess, StylesActionTypes.loadStylesError),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
