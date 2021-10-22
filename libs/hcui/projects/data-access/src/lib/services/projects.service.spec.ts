@@ -160,6 +160,7 @@ describe('ProjectsService', () => {
 
       const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
       config.connectURI = 'http://projects.service';
+      config.connectLicensesURI = 'http://licenses.service';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ProjectsService = TestBed.inject(ProjectsService);
@@ -167,14 +168,14 @@ describe('ProjectsService', () => {
       const results = [];
       subject.getUsersConnectLicenses().subscribe(result => results.push(result));
 
-      const request = httpTestingController.expectOne('http://projects.service/users/licenses');
+      const request = httpTestingController.expectOne('http://licenses.service/users/licenses');
       request.flush(licenses);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(licenses);
 
       expect(request.request.method).toEqual('GET');
-      expect(request.request.url).toEqual('http://projects.service/users/licenses');
+      expect(request.request.url).toEqual('http://licenses.service/users/licenses');
     });
   });
 

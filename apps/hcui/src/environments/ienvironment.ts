@@ -27,6 +27,7 @@ export interface IEnvironment {
   readonly azureSignalRConnectionInfoURI: string;
   readonly closeoutURI: string;
   readonly connectURI: string;
+  readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
@@ -120,6 +121,7 @@ export class IEnvironmentTest implements IEnvironment {
   azureSignalRConnectionInfoURI = null;
   closeoutURI = null;
   connectURI = null;
+  connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;

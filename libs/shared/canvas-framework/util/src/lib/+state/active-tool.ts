@@ -64,11 +64,23 @@ export default class ActiveTool {
     if (props.hasOwnProperty('stroke')) {
       ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = props.stroke;
     }
+    if (props.hasOwnProperty('strokeWidth')) {
+      ActiveTool.properties.strokeWidth = props.strokeWidth;
+    }
     if (props.hasOwnProperty('vertexStroke')) {
       ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = props.vertexStroke;
     }
     if (props.hasOwnProperty('label')) {
       ActiveTool.properties.label = props.label;
+    }
+    if (props.hasOwnProperty('highlighterColor')){
+      ActiveTool.properties.highlighterStroke = props.highlighterColor
+    }
+    if (props.hasOwnProperty('highlighterWidth')){
+      ActiveTool.properties.highlighterWidth = props.highlighterWidth
+    }
+    if (props.hasOwnProperty('linePattern')){
+      ActiveTool.properties.linePattern = props.linePattern;
     }
   }
 
@@ -90,7 +102,7 @@ export default class ActiveTool {
       takeoffId: '',
       takeoffItem: null,
     });
-    
+
     this.properties.label = '';
   }
 }

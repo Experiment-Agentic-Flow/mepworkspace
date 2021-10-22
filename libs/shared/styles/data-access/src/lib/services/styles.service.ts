@@ -21,4 +21,9 @@ export class StylesService {
   updateStyle(style: Style): Observable<boolean> {
     return this.http.put<boolean>(`${this.env.annotationsStylesURI}/styles`, style);
   }
+  
+  deleteStyle(styleId: string): Observable<boolean> {
+    const url = `${this.env.annotationsStylesURI}/styles/${styleId}`;
+    return this.http.delete<boolean>(url);
+  }
 }
