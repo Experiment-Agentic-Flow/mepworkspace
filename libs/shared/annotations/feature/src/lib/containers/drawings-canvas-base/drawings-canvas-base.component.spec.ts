@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsProvider, ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -30,7 +30,7 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutocountSidePanelComponent, AutocountSearchModalComponent } from '@hcworkspace/shared/autocount/feature';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -38,6 +38,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
   let scalesService: ScalesService;
+  let toolsProvider: ToolsProvider;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -67,6 +68,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() isScaleSelectorDisabled;
     @Input() scaleDropDownPlaceholderText;
     @Input() calibrateDrawingButtonText;
+    @Input() isAutoCountResultsEnabled: boolean;
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -303,7 +305,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(AutocountSidePanelComponent)
+        MockComponent(AutocountSidePanelComponent),
+        MockComponent(AutocountSearchModalComponent),
       ],
       imports: [
         TranslocoTestingModule],
@@ -317,6 +320,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ScalesService, useFactory: () => scalesService }
       ]
     }).compileComponents();
+
+    toolsProvider = TestBed.inject(ToolsProvider);
   });
 
   beforeEach(() => {
@@ -1811,6 +1816,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('onAutoCountLaunchSearch', () => {
+      it('should call setActiveCommand with the Auto Count tool', () => {
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const autoCountSearchTool = toolsProvider.autoCountSearchCommand;
+
+        component.onAutoCountLaunchSearch();
+
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
     })
   });

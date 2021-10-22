@@ -740,13 +740,13 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === MODES.autoCount || ActiveMode.mode.name === MODES.reviewOnDrawing) {
+    if (ActiveMode.mode.name === MODES.reviewOnDrawing) {
       this.filterSearchResults();
     } else {
       this.showAnnotations();
     }
 
-    if (ActiveMode.mode.name === MODES.pan || ActiveMode.mode.name === MODES.autoCount) {
+    if (ActiveMode.mode.name === MODES.pan) {
       this.disableAll();
     } else {
       this.enableAll();

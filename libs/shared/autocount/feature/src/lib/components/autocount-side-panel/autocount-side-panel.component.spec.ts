@@ -34,4 +34,13 @@ describe('AutocountSidePanelComponent', () => {
       expect(autoCountPanelCancelledSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onLaunchNewSerach', () => {
+    it('should emit autoCountLaunchSearch', () => {
+      const autoCountLaunchSearchSpy = spyOn(component.autoCountLaunchSearch, 'emit');
+      component.onLaunchNewSerach();
+      fixture.detectChanges();
+      expect(autoCountLaunchSearchSpy).toHaveBeenCalled();
+    });
+  });
 });

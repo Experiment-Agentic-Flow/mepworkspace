@@ -11,8 +11,7 @@ import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { MockService } from 'ng-mocks';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;

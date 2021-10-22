@@ -8,6 +8,6 @@ import { AutocountSearchModalComponent } from './components/autocount-search-mod
 @NgModule({
   imports: [CommonModule, SharedUserInterfaceMepSliderPanelModule, TranslocoModule],
   declarations: [AutocountSidePanelComponent, AutocountSearchModalComponent],
-  exports: [AutocountSidePanelComponent],
+  exports: [AutocountSidePanelComponent, AutocountSearchModalComponent],
 })
 export class SharedAutocountFeatureModule {}
