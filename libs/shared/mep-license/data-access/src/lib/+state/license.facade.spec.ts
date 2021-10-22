@@ -1,19 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
-import { LicenseFacade } from './license.facade';
-import {
-  RequestInitialFeatureFlags,
-  CheckoutLicense,
-  ValidateLicense,
-  RequestTrial,
-  SameCustomerSelection,
-  NewCustomerSelection,
-} from './license.actions';
-import { licenseQuery } from './license.selectors';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { MepFeatureService } from '@hcworkspace/mepfeature';
+import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
+import {
+  CheckoutLicense, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial,
+  SameCustomerSelection, ValidateLicense
+} from './license.actions';
+import { LicenseFacade } from './license.facade';
+import { licenseQuery } from './license.selectors';
 
 describe('LicenseFacade', () => {
   beforeEach(() => {
@@ -28,7 +24,6 @@ describe('LicenseFacade', () => {
         'TruEst_ProjectAttachments',
         'TruEst_Dev_SetCountLength',
         'TruEst_Assemblies',
-        'TruEst_NewApplicationNavigation',
         'TruEst_ContractManagement',
         'TruEst_ServerSideCalculations',
         'TruEst_LC_Settings',
