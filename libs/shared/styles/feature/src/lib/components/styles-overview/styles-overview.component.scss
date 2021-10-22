@@ -26,4 +26,14 @@
       color: $col_gray_8;
     }
   }
+
+  ::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused),
+  ::ng-deep.dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused):hover {
+    & > td {
+      background-color: $col_blue_pale;
+      & div.dx-template-wrapper {
+        background-color: $col_blue_pale;
+      }
+    }
+  }
 }

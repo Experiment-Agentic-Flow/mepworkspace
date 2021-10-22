@@ -12,6 +12,8 @@
   },
   "style": {
     "createStyle": "Stil erstellen",
+    "editStyle": "Stil bearbeiten",
+    "edit": "Bearbeiten",
     "name": "Name",
     "enterName": "Name eingeben",
     "nameRequired": "Der Name ist erforderlich",
@@ -54,6 +56,7 @@
     "highlighterColor": "Textmarker",
     "create": "Erstellen",
     "cancel": "Abbrechen",
+    "save": "Speichern",
     "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein"
   }
 }
