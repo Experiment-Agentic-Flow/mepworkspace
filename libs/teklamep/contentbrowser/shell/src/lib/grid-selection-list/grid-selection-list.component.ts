@@ -42,9 +42,6 @@ export class GridSelectionListComponent implements OnInit {
   }
 
   public selectItem(filterId: string) {
-    if (!this.filterCategories.find((filter) => filter.id === filterId).hasChildren) {
-      this.router.navigate(['/details']);
-    }
     this.selectedCategoriesIds.push(filterId);
     this.contentBrowserFacade.updateSelectedFilters(this.selectedCategoriesIds);
   }
