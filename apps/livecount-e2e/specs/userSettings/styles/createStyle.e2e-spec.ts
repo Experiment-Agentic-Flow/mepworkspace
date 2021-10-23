@@ -1,54 +1,71 @@
 import { browser } from 'protractor/built';
-import { CanvasToolbarHelper } from '../../../helpers/canvas/canvasToolBar.helper';
 import { EstimatesHelper } from '../../../../hcui-e2e/common/helpers/estimates/estimates.helper';
 import { NavigationHelper } from '../../../../hcui-e2e/common/helpers/common/navigation.helper';
 import { HeaderPage } from '../../../../hcui-e2e/page-models/common/header.page';
-
+import { UserSettingsHelper } from '../../../helpers/graphicalTakeoffSettings/userSettings.helper';
+import { UserSettingsStylePage } from '../../../page-models/userSettingsStyle.page';
 
 describe('Create New Style and verify properties', () => {
-
-  const projectName = 'LCC Automation'
-  const drawingName = '4PagePDF.pdf';
-  const scale = '1/8" = 1\'';
+  const _userSettingsStylePage = new UserSettingsStylePage();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-        await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
-      };
+      await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
+    }
+    await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles');
   });
 
   afterAll(async () => {
     await new EstimatesHelper().DeleteAllEstimates();
   });
 
-  describe('Copy Paste Circle Annotation SAME DRAWING via Context Menu and verify properties', () => {
+  describe('Create Style with undefined required fields and verify validation', () => {
     beforeAll(async () => {
-
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray, yArray, false);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(100, 100, 'copy');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(400, 100, 'paste');
+      await _userSettingsStylePage.ClickCreateStyleButton();
       await browser.sleep(1000);
-    });
-
-    it('should verify annotation AREA property for Pasted Annotation on Same Drawing', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(areaSource);
-    });
-
-  });
-
-  describe('Copy Paste Circle Annotation DIFFERENT DRAWING with DIFFERENT SCALE via ShortCut Key and verify properties', () => {
- 
-    beforeAll(async () => {
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray, yArray, false);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(300, 300, 'c');
-      await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'')
+      await _userSettingsStylePage.ClickAndClearCreateStyleTextField('PointSize');
+      await _userSettingsStylePage.ClickAndClearCreateStyleTextField('StrokeWidth');
+      await _userSettingsStylePage.ClickAndClearCreateStyleTextField('HighlighterWidth');
+      await _userSettingsStylePage.ClickCreateStyleButtonModal();
       await browser.sleep(500);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(500, 500, 'v');
-      await browser.sleep(1000);
     });
 
-    it('should verify annotation AREA property for Pasted Annotation on DIFFERENT Drawing with DIFFERENT SCALE', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(1641.32);
+    afterAll(async () => {
+        await _userSettingsStylePage.ClickCancelButtonModal();
+      });
+
+    it('should verify messaging for required fields which failed validation due to being undefined', async () => {
+      expect(await _userSettingsStylePage.GetTextFailedFieldValidation('Name')).toBe('Name is required');
+      expect(await _userSettingsStylePage.GetTextFailedFieldValidation('PointStyle')).toBe('Point Style is required');
+      expect(await _userSettingsStylePage.GetTextFailedFieldValidation('LinePattern')).toBe('Line Pattern is required');
+      expect(await _userSettingsStylePage.GetTextFailedFieldValidation('PointSize')).toBe('Point Size is required');
+      expect(await _userSettingsStylePage.GetTextFailedFieldValidation('StrokeWidth')).toBe('Stroke Width is required');
     });
   });
+
+//   describe('Create Style with invalid values for required fields and verify validation', () => {
+//     beforeAll(async () => {
+//       await _userSettingsStylePage.ClickCreateStyleButton();
+//       await browser.sleep(500);
+//       await _userSettingsStylePage.ClearAndClickCreateStyleTextField('PointSize');
+//       await _userSettingsStylePage.ClearAndClickCreateStyleTextField('StrokeWidth');
+//       await _userSettingsStylePage.ClearAndClickCreateStyleTextField('HighlighterWidth');
+//       await _userSettingsStylePage.ClickCreateStyleButtonModal();
+//       await browser.sleep(500);
+//     });
+
+//     afterAll(async () => {
+//         await _userSettingsStylePage.ClickCancelButtonModal();
+//       });
+
+//     it('should verify messaging for required fields which failed validation due to invalid values', async () => {
+//       expect(await _userSettingsStylePage.GetTextFailedFieldValidation('Name')).toBe('Name is required');
+//       expect(await _userSettingsStylePage.GetTextFailedFieldValidation('PointStyle')).toBe('Point Style is required');
+//       expect(await _userSettingsStylePage.GetTextFailedFieldValidation('LinePattern')).toBe('Line Pattern is required');
+//       expect(await _userSettingsStylePage.GetTextFailedFieldValidation('PointSize')).toBe('Point Size is required');
+//       expect(await _userSettingsStylePage.GetTextFailedFieldValidation('StrokeWidth')).toBe('Stroke Width is required');
+//     });
+//   });
+
+
 });
