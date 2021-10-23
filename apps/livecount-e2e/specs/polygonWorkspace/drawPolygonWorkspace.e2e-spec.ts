@@ -30,7 +30,7 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
       const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord150, CoordinatesResources.XCoord150, CoordinatesResources.XCoord85];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord100, CoordinatesResources.YCoord150];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await browser.sleep(500);
     });
@@ -65,7 +65,7 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
       const xArray = [CoordinatesResources.XCoord200, CoordinatesResources.XCoord250, CoordinatesResources.XCoord250, CoordinatesResources.XCoord200];
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200, CoordinatesResources.YCoord500, CoordinatesResources.YCoord595];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', '1/16" = 1\'');
       await browser.sleep(500);
     });
@@ -100,7 +100,7 @@ describe('Draw Polygon Workspace annotation and verify annotation properties', (
       const xArray = [CoordinatesResources.XCoord495, CoordinatesResources.XCoord550, CoordinatesResources.XCoord550, CoordinatesResources.XCoord495];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord595, CoordinatesResources.YCoord500];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await browser.sleep(500);
     });
