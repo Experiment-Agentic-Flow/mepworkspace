@@ -2,10 +2,11 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { EstimateModelsModule, MenuType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -54,6 +55,7 @@ import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 
 
+
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
 ];
@@ -73,7 +75,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
         },
       },
       {
@@ -86,7 +88,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
         },
       },
       {
@@ -99,7 +101,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
         },
       },
       {
@@ -112,7 +114,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
         },
       },
       {
@@ -125,7 +127,7 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
         },
       },
     ]

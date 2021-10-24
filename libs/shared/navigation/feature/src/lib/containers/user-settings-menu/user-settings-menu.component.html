@@ -2,7 +2,7 @@
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
     <!-- Cannot change id to camelCase notation because it is used internally or in the dashboard to render the gainsight knowledge bot overlay -->
     <div
-      *ngIf="!isGainsightIconHidden"
+      *ngIf="!isGainsightHidden"
       id="gainsight-menu-bot"
       class="settings-icon-holder gainsight-icon-holder"
       [ngClass]="{ 'menu-active': isGainsightBotShown }"

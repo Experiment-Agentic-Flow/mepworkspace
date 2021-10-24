@@ -9,7 +9,7 @@ import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfigService,
 } from '@hcworkspace/application-settings';
-import { LocalesRecord, MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
+import { LocalesRecord, HcuiMenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -77,7 +77,7 @@ describe('LayoutComponent', () => {
       },
       { path: 'region', component: StubComponent },
       { path: 'customers', component: StubComponent },
-      { path: 'estimate-takeoff', component: StubComponent, data: { menuType: MenuType.Estimates } },
+      { path: 'estimate-takeoff', component: StubComponent, data: { menuType: HcuiMenuType.Estimates } },
       {
         path: 'eula/download',
         component: StubComponent,
@@ -154,7 +154,7 @@ describe('LayoutComponent', () => {
                 };
               },
               get menuType() {
-                return MenuType.Home;
+                return HcuiMenuType.Home;
               },
             },
           },
@@ -251,7 +251,7 @@ describe('LayoutComponent', () => {
         isSettingsCogHidden: true,
         isMenuIconAndEstimateNameHidden: true,
       });
-      spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'menuType').and.returnValue(MenuType.Home);
+      spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'menuType').and.returnValue(HcuiMenuType.Home);
       const fixture = TestBed.createComponent(LayoutComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -263,7 +263,7 @@ describe('LayoutComponent', () => {
         isSettingsCogHidden: true,
         isMenuIconAndEstimateNameHidden: true,
       });
-      expect(component.currentMenuType).toEqual(MenuType.Home);
+      expect(component.currentMenuType).toEqual(HcuiMenuType.Home);
     }));
 
     it('should set topBarElements and menuType to undefined if the route has no data', fakeAsync(() => {
@@ -375,8 +375,8 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.currentMenuType = MenuType.Estimates;
-    subject.menuType$.next(MenuType.Estimates);
+    subject.currentMenuType = HcuiMenuType.Estimates;
+    subject.menuType$.next(HcuiMenuType.Estimates);
     expect(subject.title).toEqual('test');
   });
 
@@ -385,8 +385,8 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.currentMenuType = MenuType.Home;
-    subject.menuType$.next(MenuType.Home);
+    subject.currentMenuType = HcuiMenuType.Home;
+    subject.menuType$.next(HcuiMenuType.Home);
     expect(subject.title).toEqual('');
   });
 
@@ -395,8 +395,8 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.currentMenuType = MenuType.Projects;
-    subject.menuType$.next(MenuType.Projects);
+    subject.currentMenuType = HcuiMenuType.Projects;
+    subject.menuType$.next(HcuiMenuType.Projects);
     expect(subject.title).toEqual('test project');
   });
 
@@ -405,8 +405,8 @@ describe('LayoutComponent', () => {
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.currentMenuType = MenuType.Home;
-    subject.menuType$.next(MenuType.Home);
+    subject.currentMenuType = HcuiMenuType.Home;
+    subject.menuType$.next(HcuiMenuType.Home);
     expect(subject.title).toEqual('');
   });
 
