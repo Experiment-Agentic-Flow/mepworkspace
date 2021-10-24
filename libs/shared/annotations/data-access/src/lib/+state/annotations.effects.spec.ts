@@ -365,7 +365,7 @@ describe('AnnotationEffects', () => {
     it('should cancel the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
-      
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.cancelTakeoff$).toBeObservable(
@@ -378,7 +378,7 @@ describe('AnnotationEffects', () => {
     it('should reset the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.resetCurrentTakeoff() });
-      
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.resetCurrentTakeoff$).toBeObservable(
@@ -391,7 +391,7 @@ describe('AnnotationEffects', () => {
     it('should dispatch end run command upon save annotation success', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
-      
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.endRun$).toBeObservable(
