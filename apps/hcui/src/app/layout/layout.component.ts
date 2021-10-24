@@ -1,39 +1,44 @@
-import { map, take, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { Component, Renderer2, OnInit, OnDestroy, Inject, Input, ChangeDetectorRef } from '@angular/core';
-import { Store } from '@ngrx/store';
-
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import {
-  NavigationEnd,
-  Router,
-  NavigationCancel,
-  NavigationError,
-  ActivationStart,
   ActivatedRoute,
+  ActivationStart,
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  Router,
 } from '@angular/router';
-import { Observable, race, merge, of } from 'rxjs';
-
-import * as LogRocket from 'logrocket';
-
-import { TranslocoService } from '@ngneat/transloco';
-import { locale, loadMessages } from 'devextreme/localization';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import {
-  ApplicationSettingsFacade,
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
-import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { TopBarElements, HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Store } from '@ngrx/store';
+import { loadMessages, locale } from 'devextreme/localization';
+import * as LogRocket from 'logrocket';
+import { BehaviorSubject, combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
+import {
+  delay,
+  distinct,
+  filter,
+  map,
+  mapTo,
+  switchMapTo,
+  take,
+  takeUntil,
+  takeWhile,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
-import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 
 @Component({
   selector: 'mep-layout',
@@ -44,7 +49,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   sidebarWidth = '229px';
   isSidebarExpanded = true;
   title = '';
-  menuType$ = new BehaviorSubject<MenuType>(MenuType.Home);
+  menuType$ = new BehaviorSubject<HcuiMenuType>(HcuiMenuType.Home);
   isSidebarShown: boolean;
   activeMenu: string;
   userHome: string;
@@ -55,7 +60,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   isCollapseMenu = false;
-  currentMenuType: MenuType;
+  currentMenuType: HcuiMenuType;
   defaultDataConfiguration = { topBarElements: undefined, menuType: undefined };
   routesWithoutSidebar = [
     '/customers',
@@ -202,9 +207,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
     combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$, this.projectsFacade.selectedProject$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimate, menuType, selectedProject]) => {
-        if (menuType === MenuType.Projects && selectedProject) {
+        if (menuType === HcuiMenuType.Projects && selectedProject) {
           this.title = selectedProject.name;
-        } else if (selectedEstimate && menuType === MenuType.Estimates) {
+        } else if (selectedEstimate && menuType === HcuiMenuType.Estimates) {
           this.title = selectedEstimate.name;
         } else {
           this.title = '';

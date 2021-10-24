@@ -4,7 +4,7 @@ import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu } from './menu';
+import { Menu } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuOptions } from './menu-options';
 
