@@ -65,8 +65,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.estimatesFacade.allEstimates$
       .pipe(
-        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$),
-        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$, this.stateService.featureProjects$),
+        filter(([, , selectedProjectId, featureProjects]) => selectedProjectId !== undefined || !featureProjects),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
