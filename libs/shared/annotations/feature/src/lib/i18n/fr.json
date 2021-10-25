@@ -5,6 +5,18 @@
     "annotationType": "Type d'annotation",
     "nonTakeoff": "Non saisie",
     "linked": "Associé",
-    "unlinked": "Dissocié"
+    "unlinked": "Dissocié",
+    "unknown": "Inconnu"
+  },
+  "adderElevationPane": {
+    "adder": "Additionneur",
+    "commit": "Valider",
+    "confirmAdderValue": "Confirmer la valeur de l'additionneur",
+    "changeAdderValue": "Changer la valeur de l'additionneur"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Propriétés des annotations",
+    "user": "Utilisateur",
+    "unknown": "Inconnu"
   }
 }
