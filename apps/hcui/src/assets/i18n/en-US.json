@@ -778,17 +778,22 @@
     },
     "autoCountSearch": {
       "cancelButton": "Cancel",
-      "saveButton": "Save",
+      "searchButton": "Save",
       "autoCountLabel": "Auto Count",
       "primarySearchLabel": "New Primary Search",
       "nameLabel": "Name",
       "namePlaceholder": "Enter name",
       "confidenceLabel": "Confidence",
       "rotationLabel": "Rotation",
+      "originalRotation": "Original Rotation",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Custom Rotations",
       "customRotationLabel": "Custom Rotation",
+      "customRotationResultsLabel": "Rotation Result",
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "End",
-      "customRotationIntervalLabel": "Interval"
+      "customRotationIntervalLabel": "Interval",
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute."
     }
   },
   "estimateTakeoff": {
@@ -989,7 +994,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count",
+      "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode"
     },
