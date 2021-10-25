@@ -50,7 +50,7 @@ export class ProjectsService implements OnDestroy {
   }
 
   getUsersConnectLicenses(){
-    return this.httpClient.get<any>(`${this.projectConfig.connectURI}/users/licenses`);
+    return this.httpClient.get<any>(`${this.projectConfig.connectLicensesURI}/users/licenses`);
   }
 
   ngOnDestroy() {

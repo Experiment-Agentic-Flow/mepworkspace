@@ -22,7 +22,23 @@
     "beginYourSearchTextTitle": "Entrer un critère de recherche",
     "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs",
     "addConnection": "Ajouter une connexion",
-    "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne"
+    "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne",
+    "noResultsText": "Aucun résultat trouvé"
+  },
+  "requestDistributorConnectionDialog": {
+    "title": "Demander la connexion d'un distributeur",
+    "activeAccount": "Compte actif",
+    "activeAccountOptions": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "accountNumber": "Numéro de compte",
+    "distributorMessage": "Message aux distributeurs",
+    "distributorMessagePlaceholder": "Taper pour écrire un message",
+    "generalMessage": "Le distributeur examinera votre demande",
+    "noActiveAccountMessage": "Si vous n'avez pas de compte chez le distributeur, le traitement peut prendre du retard.",
+    "cancel": "Annuler",
+    "send": "Envoyer"
   },
   "noDistributorConnections": {
     "title": "C'est parti!",
@@ -31,6 +47,7 @@
   "status": {
     "submitted": "En attente",
     "approved": "Approuvé",
-    "rejected": "Rejetée"
+    "rejected": "Rejetée",
+    "available": "Disponible"
   }
 }

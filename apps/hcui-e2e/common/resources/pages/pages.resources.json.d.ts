@@ -12,6 +12,8 @@ interface Pages {
   Summary: string;
   Takeoff: string;
   EstimateTakeoff: string;
+  Settings: string;
+  Drawings: string;
 }
 declare const value: Pages;
 export = value;
