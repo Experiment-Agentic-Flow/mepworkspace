@@ -215,7 +215,7 @@ describe('Annotations Selectors', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
-          selectedAnnotationId: 'id-2',
+          selectedAnnotationGroupId: 'id-2',
           annotationGroups: <AnnotationGroup[]>[{
             id: 'id-1',
             annotations: [
@@ -240,7 +240,7 @@ describe('Annotations Selectors', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
-          selectedAnnotationId: 'id-2',
+          selectedAnnotationGroupId: 'id-2',
           annotationGroups: <AnnotationGroup[]>[{
             id: 'id-2',
             annotations: [
@@ -260,7 +260,7 @@ describe('Annotations Selectors', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
-          selectedAnnotationId: 'id-2',
+          selectedAnnotationGroupId: 'id-2',
           annotationGroups: undefined
         }
       }
@@ -276,7 +276,7 @@ describe('Annotations Selectors', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
-        selectedAnnotationId: '123',
+        selectedAnnotationGroupId: '123',
         annotationGroups: <AnnotationGroup[]>[{
           id: '123',
           user: { id: 'id', name: 'test' }
@@ -284,8 +284,9 @@ describe('Annotations Selectors', () => {
       }
     }
 
-    const result = annotationsQuery.getAnnotationDetails(storeState);
+    const result = annotationsQuery.getSelectedAnnotationGroup(storeState);
     expect(result.user).toEqual(storeState.annotations.annotationGroups[0].user);
+
   });
 
   it('should return null when no annotationDetails', () => {
@@ -296,7 +297,7 @@ describe('Annotations Selectors', () => {
         annotationGroups: null
       }
     }
-    const result = annotationsQuery.getAnnotationDetails(storeState);
+    const result = annotationsQuery.getSelectedAnnotationGroup(storeState);
     expect(result).toBeUndefined();
   });
 

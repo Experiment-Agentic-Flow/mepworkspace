@@ -74,7 +74,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.createAnnotationGroup(<any>{ });
+      subject.createAnnotationGroup(<any>{});
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -271,7 +271,7 @@ describe('AnnotationsFacade', () => {
       };
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationDetails) {
+        if (selector === annotationsQuery.getSelectedAnnotationGroup) {
           return of(groupDetail);
         }
         return EMPTY;
@@ -280,8 +280,8 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.annotationDetails$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toBe(groupDetail);
+      subject.selectedAnnotationGroup$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(groupDetail);
     });
   });
 
@@ -290,7 +290,8 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      facade.setSelectedAnnotation('123');
+
+      facade.setSelectedAnnotationGroup('123');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotation('123'));
     })
   });
@@ -300,7 +301,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      facade.clearSelectedAnnotation();
+      facade.clearSelectedAnnotationGroup();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
     })
   })

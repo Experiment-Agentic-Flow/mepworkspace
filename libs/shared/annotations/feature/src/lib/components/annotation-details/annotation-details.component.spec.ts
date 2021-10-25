@@ -13,9 +13,10 @@ describe('AnnotationDetailsComponent', () => {
     featureAnnotationProperties$: of(),
   };
 
-  const annotationsFacadeStub = {
+  const annotationsFacadeStub: AnnotationsFacade = <any>{
     annotationType$: of(),
-  };
+    selectedAnnotationGroup$: of()
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -37,5 +38,20 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should get annotationDetails on ngOnInit()', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of(
+      <any>{
+        id: '123',
+        user: { id: 'id', name: 'test' }
+      })
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+      expect(component.annotationGroupDetails).toEqual(data);
+    });
   });
 });

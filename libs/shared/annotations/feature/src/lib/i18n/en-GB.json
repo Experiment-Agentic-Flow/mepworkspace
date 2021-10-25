@@ -26,6 +26,8 @@
     "connectedLine": "Length",
     "connectedPolygon": "Polygon",
     "rectangle": "Rectangle",
-    "circle": "Circle"
+    "circle": "Circle",
+    "user": "User",
+    "unknown": "Unknown"
   }
 }
