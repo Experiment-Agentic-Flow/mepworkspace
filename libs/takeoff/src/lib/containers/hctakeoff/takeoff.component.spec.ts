@@ -50,8 +50,7 @@ import {
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListComponent, DrawingListItemComponent, DrawingSelectComponent  } from '@hcworkspace/shared/drawings/feature';;
-import { DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } from '@hcworkspace/shared/drawings/feature';;
+import { DrawingListComponent, DrawingListItemComponent, DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';

@@ -6,6 +6,7 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -21,6 +22,10 @@ describe('SharedDrawingsStateService', () => {
     drawingsConvertURI: 'test-url',
   };
 
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
@@ -30,6 +35,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ]
     });
   });
