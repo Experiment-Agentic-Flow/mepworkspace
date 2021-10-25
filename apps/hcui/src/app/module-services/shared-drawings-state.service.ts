@@ -53,17 +53,14 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
-    this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.userId$ = this.mepAuthenticateFacade.userId$;
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
     this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
-    this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
