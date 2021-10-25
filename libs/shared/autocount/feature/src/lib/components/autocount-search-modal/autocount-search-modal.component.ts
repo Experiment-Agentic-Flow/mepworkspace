@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './autocount-search-modal.component.html',
   styleUrls: ['./autocount-search-modal.component.scss'],
 })
-export class AutocountSearchModalComponent implements OnInit {
+export class AutoCountSearchModalComponent implements OnInit {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';

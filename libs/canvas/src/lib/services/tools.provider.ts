@@ -7,7 +7,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/data-models/estimate-models';
-import { MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -338,7 +338,7 @@ export class ToolsProvider {
     };
   }
 
-  get autoCountSearchCommand() {
+  get autoCountSearchTool() {
     return {
       id: 'canvasToolAutoCount',
       type: TOOL_TYPE.annotation,
@@ -347,7 +347,7 @@ export class ToolsProvider {
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.autoCount'),
       tool: {
-        name: MODES.autoCount,
+        name: TOOLS.autoCount,
         isAddition: false,
         groupId: '',
         hoverCursor: 'default',

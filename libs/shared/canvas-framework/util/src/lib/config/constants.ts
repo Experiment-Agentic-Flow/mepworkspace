@@ -1,9 +1,12 @@
 export enum MODES {
-  autoCount = 'Auto Count',
   crosshair = 'crosshair',
   pan = 'pan',
   reviewOnDrawing = 'reviewondrawing',
   select = 'select',
+}
+
+export enum TOOLS {
+  autoCount = 'Auto Count',
 }
 
 export enum CURSORS {
@@ -74,7 +77,8 @@ export default class Constants {
     calibrateWorkspaceCallback: 'calibrateWorkspaceCallback',
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
-    toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback'
+    toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
+    toggleAdderMode: 'toggleAdderMode'
   };
 
   static EVENTS = {

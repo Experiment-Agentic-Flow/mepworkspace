@@ -114,7 +114,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       const expected = <any>{
-        annotations: [{ id: 'annotation-id-1' }], 
+        annotations: [{ id: 'annotation-id-1' }],
         user: { id: '', name: '' }
       }
 
@@ -145,7 +145,7 @@ describe('GraphicalTakeoffEffects', () => {
       annotationsFacade.currentAnnotation$ = of(<any>{ annotations: [{ id: 'annotation-id-1' }] });
 
       const expected = <any>{
-        annotations: [{ id: 'annotation-id-1' }], 
+        annotations: [{ id: 'annotation-id-1' }],
         user: { id: 'abc42', name: 'weasley' }
       }
 
@@ -182,16 +182,16 @@ describe('GraphicalTakeoffEffects', () => {
 
       estimateTakeoffFacade.isLineItemError$ = new BehaviorSubject(false).asObservable();
       estimateTakeoffFacade.isLineItemCreated$ = new BehaviorSubject(true).asObservable();
-      annotationsFacade.currentAnnotation$ = of(<any>{ 
-        annotations: [{ id: 'annotation-id-1' }], 
-        user: { 
+      annotationsFacade.currentAnnotation$ = of(<any>{
+        annotations: [{ id: 'annotation-id-1' }],
+        user: {
           id: 'def43',
           name: 'potter'
         }
       });
 
       const expected = <any>{
-        annotations: [{ id: 'annotation-id-1' }], 
+        annotations: [{ id: 'annotation-id-1' }],
         user: { id: 'def43', name: 'potter' }
       }
 
@@ -276,7 +276,7 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(mockAnnotationsService.saveAnnotationGroup).not.toHaveBeenCalled();
       expect(annotationsFacade.persistAnnotation).not.toHaveBeenCalled();
-      
+
     });
 
     it('should return a failure if annotationsFacade throws an error', () => {
