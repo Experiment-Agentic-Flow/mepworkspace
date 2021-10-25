@@ -36,9 +36,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   activeWbsNodes: WbsNode[] = [];
   deletedWbsNodes: WbsNode[] = [];
   dataSource: DataSource;
-  newItem: any;
   customerForestId: string;
-  regionIndustryReferenceTreeId: any;
   isNewRowValid: boolean = true;
   newWbsTagNode: WbsNode;
   defaultNodeCopies: WbsNode[];
@@ -110,44 +108,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         this.activeWbsNodes.push(newNode);
       });
     });
-
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.editing.mode = 'row';
-    this.gridOptions.editing.allowUpdating = false;
-    this.gridOptions.editing.allowAdding = false;
-    this.gridOptions.paging.enabled = true;
-    this.gridOptions.grouping.autoExpandAll = true;
-    this.gridOptions.onEditorPrepared = this.onEditorPrepared;
-    this.gridOptions.onRowClick = this.onRowClick;
-    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
-    this.gridOptions.onRowValidating = (event) => this.onRowValidating(event);
-    this.gridOptions.onSaving = (event) => this.onSavingWbs(event);
-    this.gridOptions.onSaved = () => this.onSaved();
-    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
-    this.gridOptions.onEditCanceling = (event) => this.onEditCanceling(event);
-    this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [
-      {
-        ...defaultDeleteToolbarItem,
-        tooltipText$: this.selectedRowId
-          .asObservable()
-          .pipe(
-            map((row) =>
-              row != null
-                ? this.translocoService.translate('workBreakdownStructure.deleteTagEnabled')
-                : this.translocoService.translate('workBreakdownStructure.deleteTagDisabled')
-            )
-          ),
-        disableItem$: this.selectedRowId.asObservable().pipe(map((row) => row == null)),
-        itemClicked: () => this.deleteSelectedNode(),
-      },
-    ] as MEPToolbarItem[];
-
-    const tagNameColumn = this.gridOptions.columns.find(
-      (column) => column.dataField === this.columnDefinitions.tagName.dataField
-    );
-    tagNameColumn.validationRules = this.validationRules;
-
+    
+    this.configureGridOptions();
     this.updateDataSource();
   }
 
@@ -328,5 +290,44 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
   private createNode(node: WbsNode) {
     this.wbsFacade.createNode(node);
+  }
+
+  private configureGridOptions() {
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.editing.mode = 'row';
+    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.editing.allowAdding = false;
+    this.gridOptions.paging.enabled = true;
+    this.gridOptions.grouping.autoExpandAll = true;
+    this.gridOptions.onEditorPrepared = this.onEditorPrepared;
+    this.gridOptions.onEditCanceling = (event) => this.onEditCanceling(event);
+    this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
+    this.gridOptions.onRowValidating = (event) => this.onRowValidating(event);
+    this.gridOptions.onSaving = (event) => this.onSavingWbs(event);
+    this.gridOptions.onSaved = () => this.onSaved();
+    this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        tooltipText$: this.selectedRowId
+          .asObservable()
+          .pipe(
+            map((row) =>
+              row != null
+                ? this.translocoService.translate('workBreakdownStructure.deleteTagEnabled')
+                : this.translocoService.translate('workBreakdownStructure.deleteTagDisabled')
+            )
+          ),
+        disableItem$: this.selectedRowId.asObservable().pipe(map((row) => row == null)),
+        itemClicked: () => this.deleteSelectedNode(),
+      },
+    ] as MEPToolbarItem[];
+
+    const tagNameColumn = this.gridOptions.columns.find(
+      (column) => column.dataField === this.columnDefinitions.tagName.dataField
+    );
+    tagNameColumn.validationRules = this.validationRules;
   }
 }
