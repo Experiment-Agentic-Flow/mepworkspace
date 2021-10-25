@@ -13,7 +13,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 
-fdescribe('UserSettingsMenuComponent', () => {
+describe('UserSettingsMenuComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule],
@@ -261,7 +261,7 @@ fdescribe('UserSettingsMenuComponent', () => {
 
       component.isGainsightBotStarted = true;
       component.isGainsightBotShown = true;
-      component.isGainsightIconHidden = false;
+      component.isGainsightHidden = false;
 
       fixture.detectChanges();
 

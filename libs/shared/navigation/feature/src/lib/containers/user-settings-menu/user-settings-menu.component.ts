@@ -15,7 +15,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
 })
 export class UserSettingsMenuComponent {
   //TODO: HON-11746: These inputs should come from state
-  @Input() isGainsightIconHidden: boolean;
+  @Input() isGainsightHidden: boolean;
   @Input() isUserSettingsHidden: boolean;
 
   isAuthenticated$ = this.stateService.isAuthenticated$;

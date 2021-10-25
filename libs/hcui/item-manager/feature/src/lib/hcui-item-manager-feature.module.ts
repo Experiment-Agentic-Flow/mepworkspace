@@ -41,7 +41,7 @@ import { FavoriteItemsComponent } from './components/favorite-items/favorite-ite
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
@@ -59,7 +59,7 @@ export const itemManagerRoutes: Routes = [
         component: FavoriteItemsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
       {
@@ -68,7 +68,7 @@ export const itemManagerRoutes: Routes = [
         canActivate: [MepAuthenticateGuard],
         data: {
           itemSelected: 'false',
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
 
@@ -78,7 +78,7 @@ export const itemManagerRoutes: Routes = [
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
       {
@@ -87,7 +87,7 @@ export const itemManagerRoutes: Routes = [
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
 

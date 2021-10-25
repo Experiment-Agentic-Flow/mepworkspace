@@ -1,10 +1,10 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { inject, TestBed } from '@angular/core/testing';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuOptions } from './menu-options';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
 import { MenuProjectsConfig } from './menu-projects-config';
 
 describe('MenuConfigFactory', () => {
@@ -38,7 +38,7 @@ describe('MenuConfigFactory', () => {
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
-    subject.getMenuOptions(MenuType.Home).subscribe((result) => emit.push(result));
+    subject.getMenuOptions(HcuiMenuType.Home).subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(menuOptions);
   });
@@ -53,7 +53,7 @@ describe('MenuConfigFactory', () => {
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
-    subject.getMenuOptions(MenuType.Estimates).subscribe((result) => emit.push(result));
+    subject.getMenuOptions(HcuiMenuType.Estimates).subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(menuOptions);
   });
@@ -68,7 +68,7 @@ describe('MenuConfigFactory', () => {
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
-    subject.getMenuOptions(MenuType.Projects).subscribe((result) => emit.push(result));
+    subject.getMenuOptions(HcuiMenuType.Projects).subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(menuOptions);
   });

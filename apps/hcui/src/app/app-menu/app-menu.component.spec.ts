@@ -4,7 +4,7 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { using } from 'jasmine-test-cases';
-import { Menu } from '../menu/menu';
+import { Menu } from '@hcworkspace/shared/navigation/model';
 import { MenuOptions } from '../menu/menu-options';
 
 import { AppMenuComponent } from './app-menu.component';
