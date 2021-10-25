@@ -10,7 +10,6 @@ import {
   CloseoutState,
   LaborSection,
   closeoutReducer,
-  closeoutsReducer,
   initialCloseoutState,
 } from './closeout.reducer';
 import {
@@ -503,7 +502,7 @@ describe('Closeout Reducer', () => {
     it('loadBreakdownUsingLineItemSuccess should set breakdown data and breakdownLoaded=true', () => {
       const mockState = { ...initialCloseoutState, breakdown: null, breakdownLoaded: false };
       const breakdown = createBreakdown('BreakdownId');
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.loadBreakdownUsingLineItemSuccess({ data: breakdown })
       );
@@ -514,7 +513,7 @@ describe('Closeout Reducer', () => {
 
     it('loadFinalPricingUsingLineItemFailure should set finalPricingLoaded=false', () => {
       const mockState = { ...initialCloseoutState, finalPricingLoaded: true };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.loadFinalPricingUsingLineItemFailure({ error: 'error' })
       );
@@ -525,7 +524,7 @@ describe('Closeout Reducer', () => {
     it('createBreakdownPayloadModelUsingLineItemSuccess should set breakdown data and breakdownLoaded=true', () => {
       const mockState = { ...initialCloseoutState, breakdown: null, breakdownLoaded: false };
       const breakdown = createBreakdown('BreakdownId');
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data: breakdown })
       );
@@ -536,7 +535,7 @@ describe('Closeout Reducer', () => {
 
     it('createBreakdownPayloadModelUsingLineItemFailure should set breakdownLoaded=false', () => {
       const mockState = { ...initialCloseoutState, breakdownLoaded: true };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error: 'error' })
       );
@@ -547,7 +546,7 @@ describe('Closeout Reducer', () => {
     it('createEquipmentPayloadModelUsingLineItemSuccess should set equipment data and equipmentLoaded=true', () => {
       const mockState = { ...initialCloseoutState, equipment: null, equipmentLoaded: false };
       const data = createEquipment('Id');
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createEquipmentPayloadModelUsingLineItemSuccess({ data: data })
       );
@@ -558,7 +557,7 @@ describe('Closeout Reducer', () => {
 
     it('createEquipmentPayloadModelUsingLineItemFailure should set equipmentLoaded=false', () => {
       const mockState = { ...initialCloseoutState, equipmentLoaded: true };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure({ error: 'error' })
       );
@@ -569,7 +568,7 @@ describe('Closeout Reducer', () => {
     it('createGeneralExpensePayloadModelUsingLineItemSuccess should set generalExpense data and generalExpense=true', () => {
       const mockState = { ...initialCloseoutState, generalExpense: null, generalExpenseLoaded: false };
       const data = createGeneralExpense('Id');
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createGeneralExpensePayloadModelUsingLineItemSuccess({ data: data })
       );
@@ -581,7 +580,7 @@ describe('Closeout Reducer', () => {
     it('createSubPayloadModelUsingLineItemSuccess should set sub data, subSaving=false and subLoaded=true', () => {
       const mockState = { ...initialCloseoutState, sub: null, subSaving: true, subLoaded: false };
       const data = createSub('Id');
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data: data })
       );
@@ -593,7 +592,7 @@ describe('Closeout Reducer', () => {
 
     it('createSubPayloadModelUsingLineItemFailure should set subSaving=false and subLoaded=false', () => {
       const mockState = { ...initialCloseoutState, sub: null, subSaving: true, subLoaded: true };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error: 'error' })
       );
@@ -605,7 +604,7 @@ describe('Closeout Reducer', () => {
     it('createLaborPayloadModelUsingLineItemSuccess should set labor data and laborLoaded=true', () => {
       const mockState = { ...initialCloseoutState, labor: null, laborLoaded: false };
       const data = createLabor('Id');
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createLaborPayloadModelUsingLineItemSuccess({ data: data })
       );
@@ -616,7 +615,7 @@ describe('Closeout Reducer', () => {
 
     it('createLaborPayloadModelUsingLineItemFailure should set laborLoaded=false', () => {
       const mockState = { ...initialCloseoutState, laborLoaded: true };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createLaborPayloadModelUsingLineItemFailure({ error: 'error' })
       );
@@ -626,7 +625,7 @@ describe('Closeout Reducer', () => {
 
     it('updateMaterialPricingModelUsingLineItem should set isBusy=true', () => {
       const mockState = { ...initialCloseoutState, isBusy: false };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateMaterialPricingModelUsingLineItem({ data: null })
       );
@@ -643,7 +642,7 @@ describe('Closeout Reducer', () => {
         isBusy: true,
       };
       const data: FinalPricingTOMmodel = { tax: 10, overhead: 10, markup: 10, total: 100, projectTotal: 100 };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess({ data: data })
       );
@@ -659,7 +658,7 @@ describe('Closeout Reducer', () => {
 
     it('createFinalPricingPayloadModelUsingLineItemFailure should set finalPricingLoaded=false and isBusy=false', () => {
       const mockState = { ...initialCloseoutState, finalPricingLoaded: true, isBusy: true };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' })
       );
@@ -670,7 +669,7 @@ describe('Closeout Reducer', () => {
 
     it('updateLaborPricingModelUsingLineItem should set isBusy=true', () => {
       const mockState = { ...initialCloseoutState, isBusy: false };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateLaborPricingModelUsingLineItem({ data: null })
       );
@@ -687,7 +686,7 @@ describe('Closeout Reducer', () => {
         isBusy: true,
       };
       const data: FinalPricingTOMmodel = { tax: 10, overhead: 10, markup: 10, total: 100, projectTotal: 100 };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateLaborPricingModelUsingLineItemSuccess({ data: data })
       );
@@ -703,7 +702,7 @@ describe('Closeout Reducer', () => {
 
     it('updateRentalEquipmentPricingModelUsingLineItem should set rentalEquipmentAdjusted=false and isBusy=true', () => {
       const mockState = { ...initialCloseoutState, rentalEquipmentAdjusted: true, isBusy: false };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem({ data: null })
       );
@@ -721,7 +720,7 @@ describe('Closeout Reducer', () => {
         isBusy: true,
       };
       const data: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 10, total: 12, projectTotal: 100 };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess({ data: data })
       );
@@ -736,7 +735,7 @@ describe('Closeout Reducer', () => {
 
     it('updateGeneralExpensePricingModelUsingLineItem should set isBusy=true', () => {
       const mockState = { ...initialCloseoutState, isBusy: false };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateGeneralExpensePricingModelUsingLineItem({ data: null })
       );
@@ -753,7 +752,7 @@ describe('Closeout Reducer', () => {
         isBusy: true,
       };
       const data: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 10, total: 12, projectTotal: 100 };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess({ data: data })
       );
@@ -768,7 +767,7 @@ describe('Closeout Reducer', () => {
 
     it('updateSubContractorsPricingModelUsingLineItem should set isBusy=true', () => {
       const mockState = { ...initialCloseoutState, isBusy: false };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data: null })
       );
@@ -785,7 +784,7 @@ describe('Closeout Reducer', () => {
         isBusy: true,
       };
       const data: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 10, total: 12, projectTotal: 100 };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess({ data: data })
       );
@@ -800,7 +799,7 @@ describe('Closeout Reducer', () => {
 
     it('updateTotalsUsingLineItem should set isBusy=true', () => {
       const mockState = { ...initialCloseoutState, isBusy: false };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateTotalsUsingLineItem({ data: null })
       );
@@ -816,7 +815,7 @@ describe('Closeout Reducer', () => {
         isBusy: true,
       };
       const data: FinalPricingTOMmodel = { tax: 1, overhead: 10, markup: 12, total: 120, projectTotal: 150 };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.updateTotalsUsingLineItemSuccess({ data: data })
       );
@@ -835,7 +834,7 @@ describe('Closeout Reducer', () => {
         labor: {} as LaborPayloadModel,
       };
       const data = LaborSection.Direct;
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.startLaborUsingLineItemSuccess({ data: data })
       );
@@ -849,7 +848,7 @@ describe('Closeout Reducer', () => {
         labor: {} as LaborPayloadModel,
       };
       const data = LaborSection.Breakdown;
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.startLaborUsingLineItemSuccess({ data: data })
       );
@@ -863,7 +862,7 @@ describe('Closeout Reducer', () => {
         labor: {} as LaborPayloadModel,
       };
       const data = LaborSection.Indirect;
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.startLaborUsingLineItemSuccess({ data: data })
       );
@@ -876,7 +875,7 @@ describe('Closeout Reducer', () => {
         ...initialCloseoutState,
         labor: {} as LaborPayloadModel,
       };
-      const updatedState: CloseoutState = closeoutsReducer(
+      const updatedState: CloseoutState = closeoutReducer(
         mockState,
         CloseoutActions.startLaborUsingLineItemFailure({ error: 'error' })
       );
