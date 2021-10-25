@@ -24,7 +24,7 @@ export class NewLayerComponent implements OnInit {
   ngOnInit(): void {
     this.createLayerForm = this.formBuilder.group({
       name: ['', Validators.required],
-      layerDefaultStyle: [''],      
+      layerDefaultStyle: [null],      
     });
     this.layers$ = this.layersFacade.layers$;
     this.styles$ = this.stateService.styles$;

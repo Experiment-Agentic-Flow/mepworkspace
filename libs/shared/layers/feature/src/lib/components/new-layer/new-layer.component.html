@@ -1,6 +1,6 @@
 <form [formGroup]="createLayerForm">
-    <div class="new-layer-container" *transloco="let t; read: 'layersFeature.createLayer'">
-        <div class="custom-style-content">
+    <div id="new-layer-container" *transloco="let t; read: 'layersFeature.createLayer'">
+        <div id="new-layer-content">
             <div class="row">
                 <div class="form-group col">
                     <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
@@ -17,7 +17,6 @@
                 <div class="form-group col">
                     <label class="theme-input-label">{{t('defaultStyle')}}</label>
                     <ng-select [items]="styles$ | async" 
-                        class="style-select" 
                         [addTag]="true" 
                         [selectOnTab]="true"
                         formControlName="layerDefaultStyle" 
@@ -27,14 +26,11 @@
                         bindValue="id" 
                         bindLabel="name"
                         >
-                        <ng-template ng-option-tmp let-item="item">
-                            <span> {{item.name}} </span>
-                        </ng-template>
                     </ng-select>
                 </div>
             </div>
 
-            <div class="buttons-section">
+            <div id="buttons-section">
                 <button class="btn btn-secondary" (click)="onClose()">
                   {{t('cancel')}}
                 </button>
