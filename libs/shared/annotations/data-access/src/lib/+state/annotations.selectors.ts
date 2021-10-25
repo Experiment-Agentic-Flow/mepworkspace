@@ -53,6 +53,10 @@ const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: Annot
 
 const getIsTakeoffActive = createSelector(getActiveCanvasCommand, (state) => state !== null && state.command === COMMAND.changeTool && state.name === 'command: add takeoff')
 
+const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => {
+  return state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId);
+});
+
 export const annotationsQuery = {
   getAnnotationsTemplate,
   getCurrentAnnotationGroup,
@@ -64,5 +68,6 @@ export const annotationsQuery = {
   getIsCanvasRefreshEnabled,
   getActiveCanvasCommand,
   getIsTakeoffActive,
-  getIsAnnotationScaleUpdated
+  getIsAnnotationScaleUpdated,
+  getSelectedAnnotationGroup
 };
