@@ -7,10 +7,15 @@ export class CanvasToolbarHelper {
   }
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
-    public async SelectNewDrawingSetScale(drawingName, drawingScale) {
-        await this.NewGraphicalTakeoffPage.ClickDrawingDropdownArrow();
+    public async SelectNewDrawingSetScale(drawingName, drawingScale?) {
+        await this.NewGraphicalTakeoffPage.ClickDrawingDropdown();
         await this.NewGraphicalTakeoffPage.ClickItemToSelectInDrawingDropdown(drawingName);
+        if (drawingScale) {
         await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(drawingScale);
+        }
+        await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
     };
+
+
 
 } // end CanvasToolbarHelper

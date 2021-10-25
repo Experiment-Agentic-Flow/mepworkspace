@@ -376,6 +376,11 @@
       "nameRequired": "Name is required",
       "scaleLabel": "Scale",
       "doNotAskAgainThisSession": "Don't ask me again this session"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
     }
   },
   "estimateTakeoff": {
@@ -402,7 +407,10 @@
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
-      "length": "Length"
+      "length": "Length",
+      "autoCount":"Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -419,6 +427,10 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "You should select minimum 2 points.",

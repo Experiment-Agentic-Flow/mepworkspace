@@ -16,14 +16,15 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
   const workspaceAnnotationId = _stateHandler.GetAnnotationPropertyValue('id', 0, 0);
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation';
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/4" = 1\'';
 
     const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord1000];
     const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord1000];
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
     await _workspaceHelper.DefineWorkspaceOnCreation('default');
     await browser.sleep(1500);
   });
@@ -38,7 +39,7 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord200];
       const scale = '1/8" = 1\'';
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray, yArray, false);
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 
@@ -61,7 +62,7 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       const yArray = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord300];
       const scale = '1/16" = 1\'';
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray, yArray, false);
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 
@@ -84,7 +85,7 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord500];
       const scale = '1/32" = 1\'';
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 

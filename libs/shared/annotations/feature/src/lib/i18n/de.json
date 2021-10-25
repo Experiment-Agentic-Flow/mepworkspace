@@ -1,0 +1,22 @@
+{
+  "filters": {
+    "annotationFilters": "Anmerkungsfilter",
+    "users": "Benutzer",
+    "annotationType": "Anmerkungstyp",
+    "nonTakeoff": "Keine Mengenermittlung",
+    "linked": "Verknüpft",
+    "unlinked": "Unverknüpft",
+    "unknown": "Unbekannt"
+  },
+  "adderElevationPane": {
+    "adder": "Addierer",
+    "commit": "Verpflichten",
+    "confirmAdderValue": "Addiererwert bestätigen",
+    "changeAdderValue": "Addiererwert ändern"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Eigenschaften von Anmerkungen",
+    "user": "Benutzer",
+    "unknown": "Unbekannt"
+  }
+}

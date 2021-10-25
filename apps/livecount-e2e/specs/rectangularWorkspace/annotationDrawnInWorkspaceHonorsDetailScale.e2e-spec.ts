@@ -12,14 +12,15 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
   const _workspaceHelper = new WorkspaceHelper();
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation';
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/4" = 1\'';
 
     const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord700];
     const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord500];
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
     await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'Rect WS', '1/8" = 1\'');
     await browser.sleep(1500);
   });
@@ -36,9 +37,9 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
       const yArray1 = [CoordinatesResources.YCoord125, CoordinatesResources.YCoord200];
 
       //draws Annotation inside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray0, yArray0);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray0, yArray0, false);
       //draws Annotation outside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray1, yArray1);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray1, yArray1, false);
     });
 
     it('should verify Area property for Rectangle annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
@@ -76,9 +77,9 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
       const yArray1 = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
 
       //draws Annotation inside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray0, yArray0);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray0, yArray0, false);
       //draws Annotation outside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray1, yArray1);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray1, yArray1, false);
     });
 
     it('should verify Area property for Circle annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
@@ -116,9 +117,9 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
       const yArray1 = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord500];
 
       //draws Annotation inside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray0, yArray0);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray0, yArray0, false);
       //draws Annotation outside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray1, yArray1);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray1, yArray1, false);
     });
 
     it('should verify LENGTH property for Dimension annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
