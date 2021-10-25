@@ -89,12 +89,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       this.customerForestId = customerForestId;
     });
 
-    this.wbsFacade.isNodeCreated$.pipe(takeUntil(this.unsubscribe)).subscribe((isNodeCreated) => {
-      if (isNodeCreated) {
-        this.updateDataSource();
-      }
-    });
-
     this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
       const emptyCategories = wbsTreeList.filter((x) => !this.activeWbsNodes.find((tree) => x.id === tree.treeId));
       //Add fake tree to empty category
@@ -108,23 +102,22 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         this.activeWbsNodes.push(newNode);
       });
     });
-    
+
     this.configureGridOptions();
     this.updateDataSource();
   }
 
-  onEditorPrepared= (event) => {
-    if(event.editorOptions.placeholder == null){
+  onEditCanceled() {
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const rowKey = gridInstance.getSelectedRowKeys()[0];
+    gridInstance.deleteRow(gridInstance.getRowIndexByKey(rowKey));
+  }
+
+  onEditorPrepared = (event) => {
+    if (event.editorOptions.placeholder == null) {
       event.editorOptions.placeholder = this.translocoService.translate('workBreakdownStructure.addTag');
     }
   };
-
-  onEditCanceling(event) {
-    const gridInstance = this.mepGrid.dxGrid.instance;
-    const x = gridInstance.getSelectedRowKeys();
-    gridInstance.deleteRow(gridInstance.getRowIndexByKey(x[0]));
-    this.updateDataSource();
-  }
 
   onRowValidating(rowData) {
     if (rowData.isValid) {
@@ -261,7 +254,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   }
 
   onRowClick = (event) => {
-    if (event?.data?.id && !event.isEditing) {
+    if (event?.data?.id && !event?.data?.isEmptyNode && !event?.isEditing) {
       const dxGridInstance = this.mepGrid.dxGrid.instance;
       if (this.selectedRowId.value === event.data.id) {
         this.selectedRowId.next(null);
@@ -299,8 +292,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.editing.allowAdding = false;
     this.gridOptions.paging.enabled = true;
     this.gridOptions.grouping.autoExpandAll = true;
+    this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.gridOptions.onEditorPrepared = this.onEditorPrepared;
-    this.gridOptions.onEditCanceling = (event) => this.onEditCanceling(event);
     this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onRowRemoved = () => this.onRowRemoved();
     this.gridOptions.onRowValidating = (event) => this.onRowValidating(event);
