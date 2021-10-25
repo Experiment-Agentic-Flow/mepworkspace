@@ -492,10 +492,13 @@
       "tags": ["scope:shared", "type:model"]
     },
     "shared-layers-feature": {
-      "tags":  ["scope:shared", "type:feature"]
+      "tags": ["scope:shared", "type:feature"]
     },
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-user-interface-mep-infographic": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }

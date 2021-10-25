@@ -43,12 +43,5 @@
 
   <div id="searchResults" class="distributors-grid-container mep-grid mep-grid-list">
     <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
-    <mep-no-data-placeholder
-      id="noDataPlaceholder"
-      *ngIf="!hasDistributors"
-      [title]="t('beginYourSearchTextTitle')"
-      [message]="t('beginYourSearchTextMessage')"
-      image="assets/images/beginYourSearch.svg"
-    ></mep-no-data-placeholder>
   </div>
 </div>
