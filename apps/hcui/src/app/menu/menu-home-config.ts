@@ -35,12 +35,13 @@ export class MenuHomeConfig {
         const menuButtomItems: Menu[] = [].concat(
           this.menuDefinition.myContent(),
           distributorManagement,
-          this.menuDefinition.contacts(),
+          this.menuDefinition.contacts()
         );
 
-        const menuOptions = new MenuOptions();
-        menuOptions.menuTop = menuTopItems;
-        menuOptions.menuBottom = menuButtomItems;
+        const menuOptions: MenuOptions = {
+          menuTop: menuTopItems,
+          menuBottom: menuButtomItems,
+        };
 
         return menuOptions;
       })

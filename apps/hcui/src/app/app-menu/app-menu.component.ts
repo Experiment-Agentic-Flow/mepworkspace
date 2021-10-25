@@ -1,5 +1,8 @@
+import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { MenuOptions } from '../menu/menu-options';
 import { ActiveItemConfig } from './../menu/active-item-config';
 
@@ -8,33 +11,38 @@ import { ActiveItemConfig } from './../menu/active-item-config';
   templateUrl: './app-menu.component.html',
   styleUrls: ['./app-menu.component.scss'],
 })
-export class AppMenuComponent implements OnInit, AfterViewInit {
-  @Input() menuOptions: MenuOptions;
-  @Input('activeMenuItem') set activeMenuItem(value: string) {
-    this.activeItem = value;
-    const route = this.router.url;
-    setTimeout(() => {
-      if (route.includes('estimates') && !this.verifyActiveItemConfigExists(value)) {
-        this.activeItemConfigs.push({
-          route: value,
-          menuItemIds: ['menuEstimates'],
-        });
-      }
-      this.setDefaultActiveElement();
-    }, 300);
-  }
-  @Input('isSidebarExpanded') set isSidebarExpanded(value: boolean) {
-    this.sidebarExpanded = value;
-    this.expanded = false;
-    setTimeout(() => {
-      this.setDefaultActiveElement();
-    }, 300);
-  }
+export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
 
-  sidebarExpanded: boolean;
-  activeItem: string;
-  expanded = false;
-  activeItemConfigs: ActiveItemConfig[] = [
+  @Input() menuOptions: MenuOptions;
+
+  // @Input('activeMenuItem') set activeMenuItem(value: string) {
+  //   this.activeMenu = value;
+  //   const route = this.router.url;
+  //   setTimeout(() => {
+  //     if (route.includes('estimates') && !this.verifyActiveItemConfigExists(value)) {
+  //       this.activeItemConfigs.push({
+  //         route: value,
+  //         menuItemIds: ['menuEstimates'],
+  //       });
+  //     }
+  //     this.setDefaultActiveElement();
+  //   }, 300);
+  // }
+
+  // @Input('isSidebarExpanded') set isSidebarExpanded(value: boolean) {
+  //   this.isSidebarExpanded = value;
+  //   this.expanded = false;
+  //   setTimeout(() => {
+  //     this.setDefaultActiveElement();
+  //   }, 300);
+  // }
+
+  isSidebarExpanded: boolean;
+  activeMenu: string;
+  isSubMenuExpanded = false;
+  //expanded = false;
+  activeMenuConfigs: ActiveItemConfig[] = [
     {
       route: 'estimates',
       menuItemIds: ['menuEstimates'],
@@ -136,39 +144,55 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
     },
   ];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private navigationFacade: NavigationFacade) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.navigationFacade.activeMenu$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeMenu) => {
+      this.activeMenu = activeMenu;
+      setTimeout(() => {
+        this.setDefaultActiveElement();
+      }, 300);
+    });
+
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
+      this.isSidebarExpanded = isSidebarExpanded;
+      this.isSubMenuExpanded = false;
+      setTimeout(() => {
+        this.setDefaultActiveElement();
+      }, 300);
+    });
+  }
+
   ngAfterViewInit() {
     this.setDefaultActiveElement();
   }
 
-  toggleExpanded = () => {
-    this.expanded = !this.expanded;
+  toggleSubMenu() {
+    this.isSubMenuExpanded = !this.isSubMenuExpanded;
     setTimeout(() => {
       this.setDefaultActiveElement();
     }, 300);
-  };
+  }
 
   navigateTo(url: string) {
-    this.expanded = false;
+    this.isSubMenuExpanded = false;
     this.router.navigate([url]);
   }
 
   setDefaultActiveElement() {
-    const activeItem = this.activeItemConfigs.find((menu) => menu.route === this.activeItem);
+    const activeMenu = this.activeMenuConfigs.find((menu) => menu.route === this.activeMenu);
 
-    if (activeItem) {
-      if (activeItem.menuItemIds.length !== 1) {
-        this.expanded
-          ? this.setActiveElement(document.getElementById(activeItem.menuItemIds[0]))
-          : this.setActiveElement(document.getElementById(activeItem.menuItemIds[1]));
+    if (activeMenu) {
+      if (activeMenu.menuItemIds.length !== 1) {
+        this.isSubMenuExpanded
+          ? this.setActiveElement(document.getElementById(activeMenu.menuItemIds[0]))
+          : this.setActiveElement(document.getElementById(activeMenu.menuItemIds[1]));
       } else {
-        this.setActiveElement(document.getElementById(activeItem.menuItemIds[0]));
+        this.setActiveElement(document.getElementById(activeMenu.menuItemIds[0]));
       }
 
-      if (activeItem.shouldChangeExpanded) {
-        this.expanded = !activeItem.shouldChangeExpanded;
+      if (activeMenu.shouldChangeExpanded) {
+        this.isSubMenuExpanded = !activeMenu.shouldChangeExpanded;
       }
     }
   }
@@ -188,9 +212,13 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
     }
   }
 
-  verifyActiveItemConfigExists(route) {
-    return this.activeItemConfigs.some(function (c) {
-      return c.route === route;
-    });
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
+
+  // verifyActiveItemConfigExists(route) {
+  //   return this.activeMenuConfigs.some(function (c) {
+  //     return c.route === route;
+  //   });
+  // }
 }

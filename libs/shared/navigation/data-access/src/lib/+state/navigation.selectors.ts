@@ -1,23 +1,18 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { NAVIGATION_FEATURE_KEY, State, NavigationPartialState, navigationAdapter } from './navigation.reducer';
+import { NAVIGATION_FEATURE_KEY, NavigationState } from './navigation.reducer';
 
 // Lookup the 'Navigation' feature state managed by NgRx
-export const getNavigationState = createFeatureSelector<NavigationPartialState, State>(NAVIGATION_FEATURE_KEY);
+export const getNavigationState = createFeatureSelector<NavigationState>(NAVIGATION_FEATURE_KEY);
 
-const { selectAll, selectEntities } = navigationAdapter.getSelectors();
+export const getMenuType = createSelector(getNavigationState, (state: NavigationState) => state.menuType);
 
-export const getNavigationLoaded = createSelector(getNavigationState, (state: State) => state.loaded);
+export const getTopbarElements = createSelector(getNavigationState, (state: NavigationState) => state.topbarElements);
 
-export const getNavigationError = createSelector(getNavigationState, (state: State) => state.error);
+export const getActiveMenu = createSelector(getNavigationState, (state: NavigationState) => state.activeMenu);
 
-export const getAllNavigation = createSelector(getNavigationState, (state: State) => selectAll(state));
-
-export const getNavigationEntities = createSelector(getNavigationState, (state: State) => selectEntities(state));
-
-export const getSelectedId = createSelector(getNavigationState, (state: State) => state.selectedId);
-
-export const getSelected = createSelector(
-  getNavigationEntities,
-  getSelectedId,
-  (entities, selectedId) => selectedId && entities[selectedId]
+export const getIsSidebarExpanded = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isSidebarExpanded
 );
+
+export const getIsSidebarShown = createSelector(getNavigationState, (state: NavigationState) => state.isSidebarShown);

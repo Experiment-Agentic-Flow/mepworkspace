@@ -18,25 +18,15 @@ import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { TopBarElements, HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { loadMessages, locale } from 'devextreme/localization';
 import * as LogRocket from 'logrocket';
-import { BehaviorSubject, combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
-import {
-  delay,
-  distinct,
-  filter,
-  map,
-  mapTo,
-  switchMapTo,
-  take,
-  takeUntil,
-  takeWhile,
-  withLatestFrom,
-} from 'rxjs/operators';
+import { combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
+import { delay, distinct, filter, map, mapTo, switchMapTo, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
 
@@ -46,32 +36,23 @@ import { DxLoadMessages } from '../dx-load-message.model';
   styleUrls: ['./layout.component.scss'],
 })
 export class LayoutComponent implements OnInit, OnDestroy {
-  sidebarWidth = '229px';
-  isSidebarExpanded = true;
-  title = '';
-  menuType$ = new BehaviorSubject<HcuiMenuType>(HcuiMenuType.Home);
-  isSidebarShown: boolean;
-  activeMenu: string;
-  userHome: string;
-  topBarElements: TopBarElements;
+  private readonly unsubscribe$ = new Subject<void>();
 
   showBusy$: Observable<boolean>;
-  alive = true;
+
+  currentMenuType: HcuiMenuType;
+  topBarElements: TopBarElements;
+  activeMenu: string;
+  isSidebarShown: boolean;
+  isSidebarExpanded = true;
+  isCollapseMenu = false;
+  title = '';
+  sidebarWidth = '229px';
+
+  userHome: string;
   userName: string;
   userEmail: string;
-  isCollapseMenu = false;
-  currentMenuType: HcuiMenuType;
   defaultDataConfiguration = { topBarElements: undefined, menuType: undefined };
-  routesWithoutSidebar = [
-    '/customers',
-    '/eula/download',
-    '/eula',
-    '/companysettings',
-    '/region',
-    '/settings',
-    '/apiError',
-  ];
-  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
@@ -88,7 +69,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
     private licenseFacade: LicenseFacade,
     private projectsFacade: ProjectsFacade,
     private changeDetectorRef: ChangeDetectorRef,
-    private activatedRoute: ActivatedRoute
+    private activatedRoute: ActivatedRoute,
+    private navigationFacade: NavigationFacade
   ) {
     this.router.events
       .pipe(
@@ -99,9 +81,10 @@ export class LayoutComponent implements OnInit, OnDestroy {
             if (child.firstChild) {
               child = child.firstChild;
             } else if (child.snapshot.data) {
+              const isSidebarShown = child.snapshot.data['isSidebarShown'];
               const topBarElements = child.snapshot.data['topBarElements'];
               const menuType = child.snapshot.data['menuType'];
-              return { topBarElements, menuType };
+              return { topBarElements, menuType, isSidebarShown };
             } else {
               return this.defaultDataConfiguration;
             }
@@ -110,15 +93,23 @@ export class LayoutComponent implements OnInit, OnDestroy {
         })
       )
       .subscribe((data: any) => {
-        this.topBarElements = data?.topBarElements;
-        this.currentMenuType = data?.menuType;
-        this.menuType$.next(data?.menuType);
+        this.navigationFacade.setMenuType(data?.menuType as HcuiMenuType);
+        this.navigationFacade.setTopbarElements(data?.topBarElements);
+
+        //default configuration/undefined means sidebar is shown
+        this.navigationFacade.setIsSidebarShown(data?.isSidebarShown ?? true);
+
+        // this.topBarElements = data?.topBarElements;
+        // this.currentMenuType = data?.menuType;
+        // this.menuType$.next(data?.menuType);
       });
 
-    this.router.events.pipe(takeUntil(this.unsubscribe)).subscribe((navEnd) => {
+    this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe((navEnd) => {
       if (navEnd instanceof NavigationEnd) {
-        this.isSidebarShown = !this.routesWithoutSidebar.some((route) => navEnd.url.includes(route));
-        this.activeMenu = this.router.url.split('/').pop();
+        // //??????
+        // this.isSidebarShown = !this.routesWithoutSidebar.some((route) => navEnd.url.includes(route));
+
+        this.navigationFacade.setActiveMenu(this.router.url.split('/').pop());
       }
     });
 
@@ -127,7 +118,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.appSettingsFacade.companySettings$
       .pipe(
         filter((companySettings) => companySettings != null && companySettings.region !== null),
-        takeWhile(() => this.alive)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe((companySettings) => {
         const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
@@ -143,7 +134,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.translation.events$
       .pipe(
         filter((e) => e.type === 'translationLoadSuccess' && e.payload.scope == null),
-        takeWhile(() => this.alive)
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
         this.loadDxMessages();
@@ -157,9 +148,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
     this.mepAuthenticateFacade.sessionToken$
       .pipe(
-        takeWhile(() => this.alive),
         filter((token) => token !== null),
-        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([x, lr]) => {
         if (lr) {
@@ -204,8 +195,12 @@ export class LayoutComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    combineLatest([this.estimatesFacade.selectedEstimate$, this.menuType$, this.projectsFacade.selectedProject$])
-      .pipe(takeWhile(() => this.alive))
+    combineLatest([
+      this.estimatesFacade.selectedEstimate$,
+      this.navigationFacade.menuType$,
+      this.projectsFacade.selectedProject$,
+    ])
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedEstimate, menuType, selectedProject]) => {
         if (menuType === HcuiMenuType.Projects && selectedProject) {
           this.title = selectedProject.name;
@@ -217,10 +212,31 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
         this.changeDetectorRef.detectChanges();
       });
+
+    this.navigationFacade.menuType$.pipe(takeUntil(this.unsubscribe$)).subscribe((menuType) => {
+      this.currentMenuType = menuType;
+    });
+
+    this.navigationFacade.topbarElements$.pipe(takeUntil(this.unsubscribe$)).subscribe((topBarElements) => {
+      this.topBarElements = topBarElements;
+    });
+
+    this.navigationFacade.isSidebarShown$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarShown) => {
+      this.isSidebarShown = isSidebarShown;
+    });
+
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
+      this.isSidebarExpanded = isSidebarExpanded;
+      this.setSideWidth();
+    });
+  }
+
+  setSideWidth() {
+    this.sidebarWidth = this.isSidebarExpanded ? '229px' : '56px';
   }
 
   ngOnDestroy() {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 
   onHomeButtonClicked() {
@@ -228,12 +244,14 @@ export class LayoutComponent implements OnInit, OnDestroy {
   }
 
   hamburgerClickEventHandler() {
-    if (this.isSidebarExpanded) {
-      this.sidebarWidth = '56px';
-    } else {
-      this.sidebarWidth = '229px';
-    }
-    this.isSidebarExpanded = !this.isSidebarExpanded;
+    this.navigationFacade.setIsSidebarExpanded(!this.isSidebarExpanded);
+
+    // if (this.isSidebarExpanded) {
+    //   this.sidebarWidth = '56px';
+    // } else {
+    //   this.sidebarWidth = '229px';
+    // }
+    // this.isSidebarExpanded = !this.isSidebarExpanded;
   }
 
   loadDxMessages() {

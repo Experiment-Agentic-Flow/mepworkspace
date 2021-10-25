@@ -5,24 +5,28 @@
         <div
           class="menu-item-content"
           id="{{ menuTop.id }}"
-          [ngClass]="menuTop.items.length > 0 && !expanded ? 'menu-children-container' : ''"
+          [ngClass]="menuTop.items.length > 0 && !isSubMenuExpanded ? 'menu-children-container' : ''"
           *ngIf="menuTop.items.length > 0"
-          (click)="toggleExpanded()"
+          (click)="toggleSubMenu()"
         >
           <span class="menu-icon menu-icon-children"
             ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuTop.icon }}"></svg-icon>
           </span>
-          <span class="expanded-container" [ngClass]="expanded ? 'menu-expanded' : ''">
+          <span class="expanded-container" [ngClass]="isSubMenuExpanded ? 'menu-expanded' : ''">
             <span class="menu-text">{{ menuTop.text }} </span>
             <i
               class="menu-toggle-arrow center"
-              [ngClass]="!expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"
+              [ngClass]="!isSubMenuExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"
             ></i>
           </span>
         </div>
-        <ul class="menu-children" *ngIf="menuTop.items.length !== 0" [ngClass]="{ 'menu-children-expanded': expanded }">
+        <ul
+          class="menu-children"
+          *ngIf="menuTop.items.length !== 0"
+          [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
+        >
           <li class="sub-menu" *ngFor="let children of menuTop.items">
-            <a *ngIf="expanded" routerLink="{{ children.link }}" id="{{ children.id }}">
+            <a *ngIf="isSubMenuExpanded" routerLink="{{ children.link }}" id="{{ children.id }}">
               <div class="menu-item-content">
                 <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
               </div>
@@ -71,28 +75,28 @@
       <div
         class="menu-item-content"
         id="{{ menuBottom.id }}"
-        [ngClass]="menuBottom.items.length > 0 && !expanded ? 'menu-children-container' : ''"
+        [ngClass]="menuBottom.items.length > 0 && !isSubMenuExpanded ? 'menu-children-container' : ''"
         *ngIf="menuBottom.items.length > 0"
         (click)="toggleExpanded()"
       >
         <span class="menu-icon menu-icon-children"
           ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menuBottom.icon }}"></svg-icon>
         </span>
-        <span class="expanded-container" [ngClass]="expanded ? 'menu-expanded' : ''">
+        <span class="expanded-container" [ngClass]="isSubMenuExpanded ? 'menu-expanded' : ''">
           <span class="menu-text">{{ menuBottom.text }} </span>
           <i
             class="menu-toggle-arrow center"
-            [ngClass]="!expanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"
+            [ngClass]="!isSubMenuExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_up'"
           ></i>
         </span>
       </div>
       <ul
         class="menu-children"
         *ngIf="menuBottom.items.length !== 0"
-        [ngClass]="{ 'menu-children-expanded': expanded }"
+        [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
       >
         <li class="sub-menu" *ngFor="let children of menuBottom.items">
-          <a *ngIf="expanded" routerLink="{{ children.link }}" id="{{ children.id }}">
+          <a *ngIf="isSubMenuExpanded" routerLink="{{ children.link }}" id="{{ children.id }}">
             <div class="menu-item-content">
               <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
             </div>
