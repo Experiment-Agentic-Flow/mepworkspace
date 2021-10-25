@@ -19,3 +19,5 @@ export const setIsSidebarShown = createAction(
   '[Navigation] Set Sidebar Shown State',
   props<{ isSidebarShown: boolean }>()
 );
+
+export const setTitle = createAction('[Navigation] Set Top Navigation Title', props<{ title: string }>());

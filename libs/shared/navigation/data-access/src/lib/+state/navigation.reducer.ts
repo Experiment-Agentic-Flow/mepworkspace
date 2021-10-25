@@ -10,6 +10,7 @@ export interface NavigationState {
   activeMenu: string;
   isSidebarExpanded: boolean;
   isSidebarShown: boolean;
+  title: string
 }
 
 export interface NavigationPartialState {
@@ -22,6 +23,7 @@ export const initialState: NavigationState = {
   activeMenu: '',
   isSidebarExpanded: true,
   isSidebarShown: true,
+  title: undefined
 };
 
 const navigationReducer = createReducer(
@@ -54,6 +56,12 @@ const navigationReducer = createReducer(
     return {
       ...state,
       isSidebarShown: action.isSidebarShown,
+    };
+  }),
+  on(NavigationActions.setTitle, (state, action) => {
+    return {
+      ...state,
+      title: action.title,
     };
   })
 );

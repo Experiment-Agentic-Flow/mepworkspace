@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { Observable, Subject } from 'rxjs';
@@ -14,7 +14,12 @@ import { ProductSetupService } from '../services/product-setup.service';
 export class TopNavigationComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
-  @Input() title: string;
+  menuItems$ = this.navigationService.menuItems$;
+  userName$: Observable<string>;
+  title$ = this.navigationFacade.title$;
+
+  currentTopBarElements: TopBarElements;
+  headerIcon: string;
 
   defaultTopBarElements: TopBarElements = {
     isToggleAndTitleHidden: false,
@@ -22,10 +27,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     isGainsightHidden: false,
     isUserSettingsHidden: false,
   };
-  currentTopBarElements: TopBarElements;
-  menuItems$ = this.navigationService.menuItems$;
-  userName$: Observable<string>;
-  headerIcon: string;
 
   @Output()
   hamburgerButtonIsClicked: EventEmitter<any> = new EventEmitter();
