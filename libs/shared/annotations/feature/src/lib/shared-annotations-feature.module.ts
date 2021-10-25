@@ -40,6 +40,7 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
+    SharedStylesFeatureModule,
     DxTooltipModule
   ],
   declarations: [
