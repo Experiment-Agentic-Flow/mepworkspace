@@ -888,21 +888,35 @@ describe('MEPGridComponent', () => {
 
     it('should show info graphic on load when datasource configured and totalCount is 0', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
+      const dataSource = new DataSource(new Store());
+      let dataSourceChangeCallBack;
+      dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
+        dataSourceChangeCallBack = eventCallBack;
+      });
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
-        dataSource: new DataSource(new Store({})),
+        dataSource: dataSource,
         placeHolderInfographic: {
           imageSrc: 'noData.svg',
           message: 'no data',
           title: 'no data title',
         },
       };
+      fixture.componentInstance.gridOptions.dataSource;
       fixture.detectChanges();
+
       fixture.componentInstance.dxGrid.instance = {
         totalCount: jasmine.createSpy('totalCount').and.returnValue(0),
       } as any;
-      const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
-      expect(noDataPlaceholder).toBeNull();
+
+      dataSourceChangeCallBack();
+
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement
+        .query(By.directive(MepInfographicComponent))
+        .injector.get(MepInfographicComponent);
+      expect(noDataPlaceholder).toBeDefined();
     });
   });
 });

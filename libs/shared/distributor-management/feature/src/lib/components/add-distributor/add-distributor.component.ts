@@ -54,7 +54,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
-    this.gridOptions.dataSource = [];
     this.searchCriteriaForm = this.formBuilder.group({
       zipCodeFormControl: new FormControl(null, [Validators.required]),
       distanceFormControl: new FormControl(null, [Validators.required]),
@@ -112,6 +111,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       message: this.translocoService.translateObject(
         'distributorManagement.addDistributors.beginYourSearchTextMessage'
       ),
+      showOnlyOnInitialLoad: true,
     };
     return options;
   }

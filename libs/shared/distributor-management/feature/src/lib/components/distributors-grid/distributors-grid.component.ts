@@ -20,7 +20,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  hasDistributors = false;
   private selectedRows = new BehaviorSubject<Distributor[]>([]);
   private unsubscribe = new Subject();
 
@@ -99,7 +98,6 @@ export class DistributorsGridComponent implements OnInit {
   private setupDatasource() {
     this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
       this.gridOptions.dataSource = myDistributors;
-      this.hasDistributors = myDistributors?.length > 0;
     });
   }
 
