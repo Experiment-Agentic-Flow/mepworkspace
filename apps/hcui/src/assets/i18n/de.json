@@ -784,16 +784,15 @@
       "nameLabel": "Name",
       "namePlaceholder": "Name eingeben",
       "confidenceLabel": "Konfidenz",
-      "rotationLabel": "[Rotation]",
+      "rotationLabel": "Rotation",
       "originalRotation": "Ursprüngliche Rotation",
       "cardinalRotations": "90° Rotationen",
       "customRotations": "Benutzerdefinierte Rotationen",
-      "customRotationLabel": "[Custom Rotation]",
-      "customRotationResultsLabel": "[Rotation Results]",
-      "customRotationStartLabel": "[Start]",
-      "customRotationEndLabel": "[End]",
+      "customRotationLabel": "Benutzerdefinierte Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
-      "customRotationWarning": "[Warning: Searches with more than one rotation could take a few minutes to execute.]"
+      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern."
     }
   },
   "estimateTakeoff": {
