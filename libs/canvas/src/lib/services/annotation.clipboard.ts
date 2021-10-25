@@ -246,7 +246,8 @@ export class AnnotationClipboard {
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        this.connectClonedObjects(clonedObjects, 'circle');
+        // update connections
+        this.updateConnections(clonedObjects, 'circle');
 
         //update detail scale
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);
@@ -309,7 +310,7 @@ export class AnnotationClipboard {
     }
   }
 
-  private connectClonedObjects(clonedObjects: Array<any>, objectType: string) {
+  private updateConnections(clonedObjects: Array<any>, objectType: string) {
     const objectsByType = clonedObjects.filter((item) => item.type === objectType);
     objectsByType.forEach((objectByType) => {
       const startLineId = objectByType.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
