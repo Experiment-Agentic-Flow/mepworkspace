@@ -22,7 +22,23 @@
     "beginYourSearchTextTitle": "Suchkriterien eingeben",
     "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden",
     "addConnection": "Beziehung hinzufügen",
-    "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus"
+    "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus",
+    "noResultsText": "Keine Ergebnisse gefunden"
+  },
+  "requestDistributorConnectionDialog": {
+    "title": "Lieferantenbeziehung anfordern",
+    "activeAccount": "Aktives Konto",
+    "activeAccountOptions": {
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "accountNumber": "Kontonummer",
+    "distributorMessage": "Nachricht an Lieferanten",
+    "distributorMessagePlaceholder": "Tippen zum Schreiben der Nachricht",
+    "generalMessage": "Der Lieferant wird Ihre Anfrage prüfen",
+    "noActiveAccountMessage": "Wenn Sie kein Konto beim Lieferanten haben, kann es zu einer Verzögerung der Bearbeitungszeit kommen.",
+    "cancel": "Abbrechen",
+    "send": "Senden"
   },
   "noDistributorConnections": {
     "title": "Los geht‘s!",
@@ -31,6 +47,7 @@
   "status": {
     "submitted": "Anstehend",
     "approved": "Angenommen",
-    "rejected": "Abgelehnt"
+    "rejected": "Abgelehnt",
+    "available": "Erhältlich"
   }
 }

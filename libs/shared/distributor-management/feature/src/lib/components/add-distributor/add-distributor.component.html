@@ -35,13 +35,25 @@
         </ng-select>
       </div>
 
-      <button id="btnSearch" class="theme-button-primary" type="submit">
+      <button id="btnSearch" class="theme-button-primary" type="submit" [disabled]="searchDisabled">
         {{ t('search') }}
       </button>
     </div>
   </form>
 
-  <div id="searchResults" class="distributors-grid-container mep-grid mep-grid-list">
-    <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
+  <div
+    id="searchResults"
+    class="distributors-grid-container"
+    [mepSpinner]="showBusy"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
+  >
+    <mep-grid
+      #distributorsGrid
+      id="distributorsGrid"
+      class="mep-grid mep-grid-list"
+      [ngClass]="searchPerformed ? 'distributors-grid' : ''"
+      [gridOptions]="gridOptions"
+    ></mep-grid>
   </div>
 </div>

@@ -35,6 +35,7 @@ describe('LicenseFacade', () => {
         'TruEst_Dev_EditCustomItems',
         'TruEst_Projects',
         'CX_Distributor_Management',
+        'TruEst_LMP',
       ]),
     };
 
@@ -334,6 +335,21 @@ describe('LicenseFacade', () => {
 
       expect(emits).toEqual([true]);
     });
+
+    it('featureLMP$ should return whether the current user has the TruEst_LMP feature flag', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === licenseQuery.featureFlagData) {
+          return of(<FeatureToggleData>{ TruEst_LMP: true });
+        }
+      });
+      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+      const emits = [];
+      facade.featureLMP$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([true]);
+    });
   });
 
   it('checkout() should dispatch a CheckoutLicense action', () => {
@@ -446,6 +462,21 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureProFixedWBS$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureTruEstCXSupplierPricing$ should return whether the current user has the TruEst_CX_Supplier_Pricing feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureTruEstCXSupplierPricing$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

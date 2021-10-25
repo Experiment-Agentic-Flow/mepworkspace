@@ -4,6 +4,8 @@ export interface Distributor {
   distributorId: string;
   distributorName: string;
   distributorAddress: string;
+  industry: string;
+  distance: string;
   statusChangeDate: string;
   status: DistributorStatus;
 }

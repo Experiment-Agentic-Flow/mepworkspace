@@ -31,6 +31,17 @@ export class DistributorManagementService {
     return this.httpClient.get<Distributor[]>(this.env.distributorManagementURI, this.headers);
   }
 
+  searchDistributors(zipCode: string, distance: string, industry: string) {
+    const encodedZipCode = encodeURIComponent(zipCode);
+    const encodedDistance = encodeURIComponent(distance);
+    const encodedIndustry = encodeURIComponent(industry);
+    const url =
+      `${this.env.distributorManagementURI}?zipCode=${encodedZipCode}` +
+      `&distance=${encodedDistance}` +
+      `&industry=${encodedIndustry}`;
+    return this.httpClient.get<Distributor[]>(url, this.headers);
+  }
+
   deleteDistributor(id: string) {
     return this.httpClient.delete(`${this.env.distributorManagementURI}/${id}`, this.headers);
   }

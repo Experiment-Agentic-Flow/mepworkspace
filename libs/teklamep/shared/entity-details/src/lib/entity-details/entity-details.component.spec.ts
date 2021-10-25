@@ -129,11 +129,12 @@ describe('EntityDetailsComponent', () => {
     const image = 'test image';
     spyOn(component as any, 'setEntityAndSelectTab').and.callFake(() => {});
 
+    (component as any)._entity = {};
     component.trimbimAndImage = { trimbimUrl: trimbim, image };
 
     expect(component.entity.trimbimUrl).toEqual(trimbim);
     expect(component.entity.image).toEqual(image);
-    expect((component as any).setEntityAndSelectTab).toHaveBeenCalledTimes(1);
+    expect((component as any).setEntityAndSelectTab).toHaveBeenCalledTimes(0);
   });
 
   it('view 3D', () => {
@@ -194,17 +195,13 @@ describe('EntityDetailsComponent', () => {
     expect(component.hideWebGlViewer).toBe(true);
   });
 
-  it('geoViewerBlob', () => {
-    spyOn((component as any).httpClient, 'get').and.returnValue(hot('a', { a: 'returnValue' }));
-    expect((component as any).geoViewerBlob('url')).toBeObservable(cold('a', { a: 'returnValue' }));
-  });
+  it('getGeometryAsFile', async () => {
+    spyOn(component as any, 'geoViewerBlob').and.returnValue(Promise.resolve({ a: new Blob() }));
 
-  it('getGeometryAsFile', () => {
-    spyOn(component as any, 'geoViewerBlob').and.returnValue(hot('a', { a: new Blob() }));
-    expect((component as any).getGeometryAsFile('url')).toBeObservable(
-      cold('a', { a: new File([new Blob()], (component as any).trimBimName) })
-    );
+    const result = await (component as any).getGeometryAsFile('url');
+
     expect((component as any).geoViewerBlob).toHaveBeenCalledWith('url');
+    expect(result.name).toEqual((component as any).trimBimName);
   });
 
   it('unloadWebGlViewer - valid viewerParent', () => {
@@ -225,7 +222,7 @@ describe('EntityDetailsComponent', () => {
   using.cases(['unknown', 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
     component.viewerParent = new ElementRef(document.createElement('div'));
     spyOn(component.viewerParent.nativeElement, 'appendChild');
-    spyOn(component as any, 'getGeometryAsFile').and.returnValue(hot('a', { a: new File([], 'filename') }));
+    spyOn(component as any, 'getGeometryAsFile').and.returnValue(Promise.resolve({ a: new File([], 'filename') }));
     component.viewer = {
       // tslint:disable-next-line: variable-name
       load(_file: File, _settings: LoadOptions): Promise<never> {
