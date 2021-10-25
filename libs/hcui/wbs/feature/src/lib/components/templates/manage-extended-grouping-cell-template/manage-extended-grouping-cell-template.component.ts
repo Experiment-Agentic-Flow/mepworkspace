@@ -50,17 +50,19 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
 
     const selectedKeyRowKeys = gridInstance.getSelectedRowKeys();
     let selectedKey;
-    if(selectedKeyRowKeys) {
+    if (selectedKeyRowKeys) {
       selectedKey = selectedKeyRowKeys[0];
     }
     const dataSource = gridInstance.getDataSource();
-    dataSource.store().push([{ type: 'insert', data: newItem, key: id }, { type: 'remove', key: selectedKey}]);
+    dataSource.store().push([
+      { type: 'insert', data: newItem, key: id },
+      { type: 'remove', key: selectedKey },
+    ]);
 
     gridInstance.refresh(true).then(() => {
       const rowIndex = gridInstance.getRowIndexByKey(id);
-
-      gridInstance.getCellElement(rowIndex, 'nodeName').click();
       gridInstance.editRow(rowIndex);
+      gridInstance.getCellElement(rowIndex, 'nodeName').click();
     });
 
     gridInstance.endUpdate();
