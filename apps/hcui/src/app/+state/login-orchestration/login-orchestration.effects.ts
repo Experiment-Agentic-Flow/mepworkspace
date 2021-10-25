@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
+import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   AppSettingsActionTypes,
@@ -22,14 +23,11 @@ import {
   MepCredentialService,
   MepAuthenticateActionTypes,
   GetSession,
-  LogoutSuccess,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
 import {
   CheckoutLicense,
-  ClearCustomerState,
-  ClearLicenseState,
   CustomerActionTypes,
   CustomerClaimAdded,
   CustomerFacade,
@@ -290,6 +288,12 @@ export class LoginOrchestrationEffects {
   @Effect()
   loadSymbolPoints$ = this.actions$.pipe(
     ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  loadStyles$ = this.actions$.pipe(
+    ofType(StylesActionTypes.loadStylesSuccess, StylesActionTypes.loadStylesError),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 

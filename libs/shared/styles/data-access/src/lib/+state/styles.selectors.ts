@@ -6,10 +6,20 @@ const getStyles = createSelector(getStylesState, (state: StylesState) => state.s
 const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
 const isPopupVisible = createSelector(getStylesState, (state) => state.popupVisible);
 const isStyleSaving = createSelector(getStylesState, (state: StylesState) => state.isStyleSaving);
+const getActiveStyle = createSelector(getStylesState, (state) => {
+  return state.styles.find(x => x.id === state.activeStyleId) || state.styles.find(x => x.id === 'default') || null;
+});
+const getActiveStyleId = createSelector(getActiveStyle, style => style.id);
+const getSelectedStyleId = createSelector(getStylesState, (state) => state.selectedStyleId);
+const menuItemDisabled = createSelector(getSelectedStyleId, (selectedStyleId) => selectedStyleId === null);
 
 export const stylesQuery = {
     getStyles,
     isStylesLoaded,
     isPopupVisible,
-    isStyleSaving
+    isStyleSaving,
+    getActiveStyle,
+    menuItemDisabled,
+    getActiveStyleId,
+    getSelectedStyleId
 };

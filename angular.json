@@ -6651,7 +6651,8 @@
           "options": {
             "main": "libs/shared/distributor-management/data-access/src/test.ts",
             "tsConfig": "libs/shared/distributor-management/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/distributor-management/data-access/karma.conf.js"
+            "karmaConfig": "libs/shared/distributor-management/data-access/karma.conf.js",
+            "codeCoverageExclude": ["libs/shared/distributor-management/data-access/src/lib/services/mock-data-interceptor.service.ts"]
           },
           "outputs": ["testreports/shared-distributor-management-data-access"]
         }
