@@ -12,7 +12,6 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ToastService } from '@hcworkspace/utils-common';
-import { NoDataPlaceholderComponent } from '@hcworkspace/shared/ui';
 
 describe('DistributorsGridComponent', () => {
   let component: DistributorsGridComponent;
@@ -51,7 +50,6 @@ describe('DistributorsGridComponent', () => {
         declarations: [
           DistributorsGridComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(NoDataPlaceholderComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -97,32 +95,6 @@ describe('DistributorsGridComponent', () => {
     it('should not allow grid editing', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
-    });
-
-    it('should show info graphic when there is no data in the grid', () => {
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.myDistributors$ = of(undefined);
-
-      fixture = TestBed.createComponent(DistributorsGridComponent);
-      fixture.detectChanges();
-
-      const noDataPlaceholder = fixture.debugElement
-        .query(By.directive(NoDataPlaceholderComponent))
-        .injector.get(NoDataPlaceholderComponent);
-      expect(noDataPlaceholder).toBeDefined();
-      expect(noDataPlaceholder.title).toEqual('en.distributorManagement.noDistributorConnections.title');
-      expect(noDataPlaceholder.message).toEqual('en.distributorManagement.noDistributorConnections.message');
-    });
-
-    it('should not show info graphic when data exists in the grid', () => {
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.myDistributors$ = of([<Distributor>{ distributorId: '1' }]);
-
-      fixture = TestBed.createComponent(DistributorsGridComponent);
-      fixture.detectChanges();
-
-      const noDataPlaceholder = fixture.debugElement.query(By.directive(NoDataPlaceholderComponent));
-      expect(noDataPlaceholder).toBeNull();
     });
   });
 

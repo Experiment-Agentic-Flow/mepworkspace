@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { NoDataPlaceholderComponent } from './no-data-placeholder.component';
+import { MepInfographicComponent } from './mep-infographic.component';
 
-describe('NoDataPlaceholderComponent', () => {
-  let component: NoDataPlaceholderComponent;
-  let fixture: ComponentFixture<NoDataPlaceholderComponent>;
+describe('MepInfographicComponent', () => {
+  let component: MepInfographicComponent;
+  let fixture: ComponentFixture<MepInfographicComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [NoDataPlaceholderComponent],
+      declarations: [MepInfographicComponent],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NoDataPlaceholderComponent);
+    fixture = TestBed.createComponent(MepInfographicComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -29,7 +29,7 @@ describe('NoDataPlaceholderComponent', () => {
     component.title = title;
     fixture.detectChanges();
 
-    const titleElement = fixture.debugElement.query(By.css('.title')).nativeElement;
+    const titleElement = fixture.debugElement.query(By.css('.infographic-title')).nativeElement;
     expect(titleElement.textContent).toContain(title);
   });
 
@@ -39,7 +39,7 @@ describe('NoDataPlaceholderComponent', () => {
     component.message = message;
     fixture.detectChanges();
 
-    const messageElement = fixture.debugElement.query(By.css('.no-data-text-message')).nativeElement;
+    const messageElement = fixture.debugElement.query(By.css('.infographic-message')).nativeElement;
     expect(messageElement.textContent).toContain(message);
   });
 
@@ -47,7 +47,7 @@ describe('NoDataPlaceholderComponent', () => {
     component.image = 'icon.svg';
     fixture.detectChanges();
 
-    const noDataImage = fixture.debugElement.query(By.css('.no-data-img')).nativeElement as HTMLImageElement;
+    const noDataImage = fixture.debugElement.query(By.css('.infographic-img img')).nativeElement as HTMLImageElement;
 
     expect(noDataImage).not.toBeNull();
     expect(noDataImage.src).toContain('icon.svg');

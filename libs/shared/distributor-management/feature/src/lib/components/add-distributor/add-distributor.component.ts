@@ -74,7 +74,12 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     ];
 
     options.editing.allowUpdating = false;
-
+    
+    options.placeHolderInfographic = {
+      imageSrc: 'assets/images/beginYourSearch.svg',
+      title: this.translocoService.translateObject('distributorManagement.addDistributors.beginYourSearchTextTitle'),
+      message: this.translocoService.translateObject('distributorManagement.addDistributors.beginYourSearchTextMessage'),
+    };
     return options;
   }
 

@@ -19,6 +19,10 @@ import {
 import { using } from 'jasmine-test-cases';
 import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { rowSelectorColumn } from './options/column-options';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import DataSource from 'devextreme/data/data_source';
+import Store from 'devextreme/data/abstract_store';
+import { on } from 'devextreme/events';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -52,7 +56,7 @@ class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
     </mep-grid>
   `,
 })
-class GridWrapperComponent { }
+class GridWrapperComponent {}
 
 describe('MEPGridComponent', () => {
   beforeEach(
@@ -70,6 +74,7 @@ describe('MEPGridComponent', () => {
           MockDirective(MEPTemplateDirective),
           GridWrapperComponent,
           MockComponent(ToolbarTemplatesComponent),
+          MockComponent(MepInfographicComponent),
         ],
         providers: [],
       }).compileComponents();
@@ -576,7 +581,7 @@ describe('MEPGridComponent', () => {
         toolbarOptions: {
           items: [{ template: '123456' }],
           visible: true,
-          toolbarItemClicked() { },
+          toolbarItemClicked() {},
         },
       };
 
@@ -752,6 +757,152 @@ describe('MEPGridComponent', () => {
       component.onCellClick(args);
       expect(args.component.instance().clearSelection).not.toHaveBeenCalled();
       expect(args.component.instance().repaintRows).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setupInfoGraphic', () => {
+    it('should NOT show info graphic when it is not configured', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        dataSource: [],
+      };
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
+      expect(noDataPlaceholder).toBeNull();
+    });
+
+    it('should show info graphic while loading if data is empty', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        dataSource: [],
+        placeHolderInfographic: {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+        },
+      };
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement
+        .query(By.directive(MepInfographicComponent))
+        .injector.get(MepInfographicComponent);
+      expect(noDataPlaceholder).toBeDefined();
+      expect(noDataPlaceholder.message).toEqual('no data');
+      expect(noDataPlaceholder.image).toEqual('noData.svg');
+      expect(noDataPlaceholder.title).toEqual('no data title');
+    });
+
+    it('should NOT show info graphic while loading if data is there', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+        placeHolderInfographic: {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+        },
+      };
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
+      expect(noDataPlaceholder).toBeNull();
+    });
+
+    it('should show info graphic when data changes to empty', fakeAsync(() => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+        placeHolderInfographic: {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+          showOnlyOnInitialLoad: false,
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.gridOptions.dataSource = [];
+      fixture.componentInstance.gridOptions.onOptionChanged({
+        fullName: 'dataSource',
+        value: fixture.componentInstance.gridOptions.dataSource,
+      });
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement
+        .query(By.directive(MepInfographicComponent))
+        .injector.get(MepInfographicComponent);
+      expect(noDataPlaceholder).toBeDefined();
+    }));
+
+    it('should change info graphic visibility only when data changes', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+        placeHolderInfographic: {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+          showOnlyOnInitialLoad: false,
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.gridOptions.dataSource = [];
+      fixture.componentInstance.gridOptions.onOptionChanged({
+        fullName: 'Other than datasource change',
+        value: fixture.componentInstance.gridOptions.dataSource,
+      });
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
+      expect(noDataPlaceholder).toBeNull();
+    });
+
+    it('should NOT show info graphic when data changes to empty if configured to show only once', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+        placeHolderInfographic: {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+          showOnlyOnInitialLoad: true,
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.gridOptions.dataSource = [];
+      fixture.componentInstance.gridOptions.onOptionChanged({
+        fullName: 'dataSource',
+        value: fixture.componentInstance.gridOptions.dataSource,
+      });
+      fixture.detectChanges();
+
+      const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
+      expect(noDataPlaceholder).toBeNull();
+    });
+
+    it('should show info graphic on load when datasource configured and totalCount is 0', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [{}],
+        dataSource: new DataSource(new Store({})),
+        placeHolderInfographic: {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+        },
+      };
+      fixture.detectChanges();
+      fixture.componentInstance.dxGrid.instance = {
+        totalCount: jasmine.createSpy('totalCount').and.returnValue(0),
+      } as any;
+      const noDataPlaceholder = fixture.debugElement.query(By.directive(MepInfographicComponent));
+      expect(noDataPlaceholder).toBeNull();
     });
   });
 });

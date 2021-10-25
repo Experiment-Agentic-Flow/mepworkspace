@@ -18,4 +18,3 @@ export * from './lib/components/inputs/chip/chip.component';
 export * from './lib/components/custom-dialog/custom-dialog.component';
 export * from './lib/components/directives/unique-item-name.directive';
 export * from './lib/components/email-input/email-input.component';
-export * from './lib/components/no-data-placeholder/no-data-placeholder.component';
