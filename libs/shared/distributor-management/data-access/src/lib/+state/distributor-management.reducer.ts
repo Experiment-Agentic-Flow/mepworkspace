@@ -92,9 +92,7 @@ const reducer = createReducer(
     );
     if (index >= 0) {
       // Preserve row selection by using the existing distributor in searchedDistributors[]
-      const selectedDistributor = state.searchedDistributors.find(
-        (distributor) => distributor.distributorId === action.payload.distributor.distributorId
-      );
+      const selectedDistributor = state.searchedDistributors[index];
       selectedDistributor.status = DistributorStatus.Submitted;
       newSearchedDistributors[index] = selectedDistributor;
     }
