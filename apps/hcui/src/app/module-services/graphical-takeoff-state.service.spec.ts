@@ -11,7 +11,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingsStateService } from './drawings-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EMPTY, of } from 'rxjs';
@@ -93,7 +93,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: ContentViewTypeService, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsFacade, useValue: {} },
-        { provide: DrawingsStateService, useValue: {} },
+        { provide: SharedDrawingsStateService, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemService },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -193,11 +193,11 @@ describe('GraphicalTakeoffStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call canDeleteDrawing on the DrawingsStateService when canDeleteDrawing is called', () => {
-    const drawingsStateServiceStub = TestBed.inject(DrawingsStateService) as DrawingsStateService;
-    drawingsStateServiceStub.canDeleteDrawing = () => of();
+  it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
+    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
+    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
 
-    const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
+    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.canDeleteDrawing('test');
