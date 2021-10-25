@@ -775,6 +775,25 @@
       "autoCount": "Comptage automatique",
       "newSearch":"Nouvelle recherche",
       "repeatSearch":"Répéter la recherche"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Annuler",
+      "searchButton": "Rechercher",
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Nouvelle recherche primaire",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Entrer un nom",
+      "confidenceLabel": "Confiance",
+      "rotationLabel": "[Rotation]",
+      "originalRotation": "Rotation d'origine",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Rotations personnalisées",
+      "customRotationLabel": "[Custom Rotation]",
+      "customRotationResultsLabel": "Plage de rotation",
+      "customRotationStartLabel": "Démarrer",
+      "customRotationEndLabel": "[End]",
+      "customRotationIntervalLabel": "Intervalle",
+      "customRotationWarning": "[Warning: Searches with more than one rotation could take a few minutes to execute.]"
     }
   },
   "estimateTakeoff": {
