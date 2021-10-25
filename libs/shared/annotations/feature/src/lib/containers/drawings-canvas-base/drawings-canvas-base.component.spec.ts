@@ -31,7 +31,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AutoCountSidePanelComponent, AutoCountSearchModalComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
 import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -311,7 +311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
         MockComponent(AutoCountSidePanelComponent),
-        MockComponent(AutoCountSearchModalComponent),
+        MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent)
       ],
       imports: [
