@@ -310,19 +310,21 @@ describe('ContentBrowserShellComponent', () => {
 
     spyOn(contentBrowserFacade, 'updateSelectedFilters');
     spyOn(contentBrowserFacade, 'changeSelectedEntity');
+    spyOn((component as any).router, 'navigate').and.callFake(() => {});
     component.selectionIndexChanged(1);
 
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
     expect(contentBrowserFacade.changeSelectedEntity).toHaveBeenCalledWith({});
+    expect((component as any).router.navigate).toHaveBeenCalledWith(['/selector']);
   });
 
-  it('close window', () => {
-    component.closeWindow();
-    // TODO: write test when function is finished
-  });
+  // it('close window', () => {
+  //   component.closeWindow();
+  //   // TODO: write test when function is finished
+  // });
 
-  it('place item', () => {
-    component.placeItem();
-    // TODO: write test when function is finished
-  });
+  // it('place item', () => {
+  //   component.placeItem();
+  //   // TODO: write test when function is finished
+  // });
 });
