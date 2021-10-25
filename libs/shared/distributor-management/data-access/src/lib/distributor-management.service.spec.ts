@@ -65,7 +65,7 @@ describe('DistributorManagementService', () => {
       httpTestingController.verify();
     });
 
-    it('should be a GET call to distributors uri with "No-Toast-On-Error" in headers', () => {
+    it('should be a GET call to get distributors uri with "No-Toast-On-Error" in headers', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -107,7 +107,86 @@ describe('DistributorManagementService', () => {
       expect(errors[0].statusText).toEqual(message);
       httpTestingController.verify();
     });
+  });
 
+  describe('Search Distributors', () => {
+    const searchUri = uri + '?zipCode=12345&distance=5&industry=Electrical';
+
+    it('should search for and return an observable list of distributors', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
+
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe((data) => {
+        emits = data;
+      });
+
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
+      const req = httpTestingController.expectOne(searchUri);
+      req.flush(dummyDistributors);
+      expect(emits.length).toBe(2);
+      expect(emits).toEqual(dummyDistributors);
+      httpTestingController.verify();
+    });
+
+    it('should be a GET call to search distributors uri with "No-Toast-On-Error" in headers', () => {
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe();
+
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
+      const req = httpTestingController.expectOne(searchUri);
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
+
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on searching distributors', () => {
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
+      const req = httpTestingController.expectOne(searchUri);
+      const message = 'Server Error';
+      const code = 401;
+      req.flush(null, { status: code, statusText: message });
+
+      expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual(searchUri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
+
+  describe('Delete MyDistributor', () => {
     it('should delete distributor', () => {
       const distributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController = TestBed.inject(HttpTestingController);

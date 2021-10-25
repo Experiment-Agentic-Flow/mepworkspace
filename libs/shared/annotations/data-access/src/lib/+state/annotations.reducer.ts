@@ -37,7 +37,7 @@ export interface AnnotationsState {
   isCanvasRefreshEnabled: boolean;
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
-  selectedAnnotationId: string;
+  selectedAnnotationGroupId: string;
 }
 
 export const initialState: AnnotationsState = {
@@ -51,7 +51,7 @@ export const initialState: AnnotationsState = {
   isCanvasRefreshEnabled: true,
   activeCommand: null,
   isAnnotationScaleUpdated: false,
-  selectedAnnotationId: null
+  selectedAnnotationGroupId: null
 };
 
 export interface AnnotationsPartialState {
@@ -168,7 +168,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         annotationGroups: [...listWithDeletedGroupRemoved],
         isAnnotationGroupDeleted: true,
         isCanvasRefreshEnabled: false,
-        selectedAnnotationId: null
+        selectedAnnotationGroupId: null
       };
       break;
     }
@@ -242,14 +242,14 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case setSelectedAnnotation.type: {
       state = {
         ...state,
-        selectedAnnotationId: action.annotationId
+        selectedAnnotationGroupId: action.annotationId
       };
       break;
     }
     case clearSelectedAnnotation.type: {
       state = {
         ...state,
-        selectedAnnotationId: null
+        selectedAnnotationGroupId: null
       };
       break;
     }

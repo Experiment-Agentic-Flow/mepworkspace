@@ -16,6 +16,20 @@
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
-    "style": "Style"
+    "style": "Style",
+    "annotationProperties": "Propriétés des annotations",
+    "highlighter": "Surligneur à main levée",
+    "highlighterLine": "Surligneur de ligne",
+    "stickyNote": "Note",
+    "rectangleWorkspace": "Espace de travail rectangulaire",
+    "polygonWorkspace": "Espace de travail polygone",
+    "dimensionLine": "Dimension",
+    "pointGroup": "Coût",
+    "connectedLine": "Longueur",
+    "connectedPolygon": "Polygone",
+    "rectangle": "Rectangle",
+    "circle": "Cercle",
+    "user": "Utilisateur",
+    "unknown": "Inconnu"
   }
 }
