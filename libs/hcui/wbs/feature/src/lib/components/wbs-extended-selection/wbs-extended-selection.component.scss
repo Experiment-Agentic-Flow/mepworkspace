@@ -30,17 +30,17 @@ $wbs-group-row-height: 24px;
   margin: 9px;
 }
 
-#manageWbsButton {
+#manageWbsButton, #manageWbsEmpty {
   margin: 0;
   width: 100%;
-  background-color: white;
+  background-color: $col_white;
   float: left;
   font-size: 12px;
   height: 40px;
   display: flex;
   align-items: center;
   color: $col_trimble_blue_mid;
-  box-shadow: 0px -2px 4px rgba(54, 53, 69, 0.1);
+  box-shadow: 0px -2px 4px rgba($col_trimble_gray, 0.1);
   position: relative;
 }
 
