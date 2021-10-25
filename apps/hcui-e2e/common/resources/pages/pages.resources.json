@@ -11,5 +11,7 @@
   "Systems": "/systems",
   "Summary": "/summary",
   "Takeoff": "/ticksheet",
-  "EstimateTakeoff": "/estimate-takeoff"
+  "EstimateTakeoff": "/estimate-takeoff",
+  "Settings": "/settings",
+  "Drawings": "/drawings"
 }

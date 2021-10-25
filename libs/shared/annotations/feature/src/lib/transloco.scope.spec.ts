@@ -10,7 +10,7 @@ describe('Shared annotations feature transloco scope', () => {
   describe('Each language translation strings', () => {
 
     const filters = ["annotationFilters", "users", "annotationType", "nonTakeoff", "linked", "unlinked"];
-    const annotationDetails = ["annotationProperties"];
+    const annotationDetails = ["annotationProperties", "user", "unknown"];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
