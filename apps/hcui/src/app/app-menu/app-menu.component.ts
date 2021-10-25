@@ -12,7 +12,14 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   @Input() menuOptions: MenuOptions;
   @Input('activeMenuItem') set activeMenuItem(value: string) {
     this.activeItem = value;
+    const route = this.router.url;
     setTimeout(() => {
+      if (route.includes('estimates') && !this.verifyActiveItemConfigExists(value)) {
+        this.activeItemConfigs.push({
+          route: value,
+          menuItemIds: ['menuEstimates'],
+        });
+      }
       this.setDefaultActiveElement();
     }, 300);
   }
@@ -123,6 +130,10 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
       route: 'projects',
       menuItemIds: ['menuProjects'],
     },
+    {
+      route: 'noproject',
+      menuItemIds: ['menuEstimates'],
+    },
   ];
 
   constructor(private router: Router) {}
@@ -165,7 +176,7 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
   setActiveElement(element: Element) {
     const active = document.getElementsByClassName('menu-active')[0];
     if (active) {
-      if (element && active.classList == element.classList) {
+      if (element && active.classList === element.classList) {
         return;
       }
       if (element) {
@@ -175,5 +186,11 @@ export class AppMenuComponent implements OnInit, AfterViewInit {
     if (element) {
       element.classList.add('menu-active');
     }
+  }
+
+  verifyActiveItemConfigExists(route) {
+    return this.activeItemConfigs.some(function (c) {
+      return c.route === route;
+    });
   }
 }

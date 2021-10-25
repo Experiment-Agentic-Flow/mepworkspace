@@ -67,6 +67,7 @@ describe('PolygonWorkspaceTool', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(Calculate, 'getLineLength').and.returnValue(17.32);

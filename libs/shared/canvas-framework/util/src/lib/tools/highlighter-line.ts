@@ -17,6 +17,10 @@ export default class HighlighterLineTool extends AnnotationTool {
   private readonly lines = [];
   private readonly objectsToSave = [];
 
+  constructor(private connection: Connection, private dataSerializer: DataSerializer) {
+    super();
+  }
+
   onMouseUp(event) {
     if (event.e.button !== 0) {
       return;
@@ -41,7 +45,7 @@ export default class HighlighterLineTool extends AnnotationTool {
         line: previousLine,
       });
     }
-    Connection.connect(circle, connections);
+    this.connection.connect(circle, connections);
 
     this.objectsToSave.push(circle);
     this.canvas.add(circle);
@@ -91,7 +95,7 @@ export default class HighlighterLineTool extends AnnotationTool {
     this.objectsToSave[this.objectsToSave.length - 1].removeConnection(line.id);
     this.canvas.remove(line);
 
-    DataSerializer.saveObjects([...this.objectsToSave], {
+    this.dataSerializer.saveObjects([...this.objectsToSave], {
       isNew: true,
       unCount: false,
       notify: false,

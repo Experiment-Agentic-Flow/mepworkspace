@@ -1,7 +1,8 @@
 import { NgModule } from '@angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -15,7 +16,13 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature'
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
+import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
+import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
+import { TwoDigitDecimalNumberDirective } from './components/adder-elevation-pane/two-digit-decimal-number.directive';
+import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 
 @NgModule({
   imports: [
@@ -31,7 +38,10 @@ import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature'
     DxScrollViewModule,
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedLayersFeatureModule
+    SharedLayersFeatureModule,
+    SharedAutocountFeatureModule,
+    SharedStylesFeatureModule,
+    DxTooltipModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -39,14 +49,30 @@ import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature'
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
-    AnnotationPropertiesComponent
+    AnnotationPropertiesComponent,
+    AnnotationFiltersPanelComponent,
+    AdderElevationPaneComponent,
+    TwoDigitDecimalNumberDirective,
+    AnnotationDetailsComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
     CanvasToolbarComponent,
     CalibrateDrawingPaneComponent,
-    CreateWorkspacePopupComponent
   ],
-  providers:[]
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
+    },
+  ],
 })
-export class SharedAnnotationsFeatureModule { }
+export class SharedAnnotationsFeatureModule {
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}

@@ -11,11 +11,12 @@ describe('Lock rectangular workspace then navigate to Drawings Page and verify l
   const _workspaceHelper = new WorkspaceHelper();
   const _workspacePage = new WorkspacePage();
 
+  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -27,7 +28,7 @@ describe('Lock rectangular workspace then navigate to Drawings Page and verify l
       const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1200];
       const yArray = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord300];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', '1/16" = 1\'');
       await _workspaceHelper.LockWorkspaceVerifyLockRetained(1000, 200);
       await browser.sleep(500);

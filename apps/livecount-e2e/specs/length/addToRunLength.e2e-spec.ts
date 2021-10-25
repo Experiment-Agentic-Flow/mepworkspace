@@ -17,6 +17,7 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
   const AddToRunConnectedLineId1 = _stateHandler.GetAnnotationPropertyValue('id', 0, 3);
   const AddToRunconnectedLineId2 = _stateHandler.GetAnnotationPropertyValue('id', 0, 5);
 
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
@@ -24,8 +25,8 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
     const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100];
     const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, 'endRun');
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, true);
     await browser.sleep(500);
   });
 

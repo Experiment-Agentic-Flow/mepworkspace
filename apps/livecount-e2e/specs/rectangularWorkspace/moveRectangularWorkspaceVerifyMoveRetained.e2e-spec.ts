@@ -10,13 +10,14 @@ describe('Move rectangular workspace then navigate to Drawings Page, verify move
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _workspaceHelper = new WorkspaceHelper();
   const _stateHandler = new StateHandler();
+  
   const distance = 15;
-
+  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -30,7 +31,7 @@ describe('Move rectangular workspace then navigate to Drawings Page, verify move
       const xArrayMove = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord500];
       const yArrayMove = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
       
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
       await browser.sleep(500);
@@ -68,7 +69,7 @@ describe('Move rectangular workspace then navigate to Drawings Page, verify move
       const xArrayMove = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord500];
       const yArrayMove = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord250];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', '1/16" = 1\'');
       await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
       await browser.sleep(500);
@@ -106,7 +107,7 @@ describe('Move rectangular workspace then navigate to Drawings Page, verify move
       const xArrayMove = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord500];
       const yArrayMove = [CoordinatesResources.YCoord350, CoordinatesResources.YCoord350];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);

@@ -16,11 +16,12 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
   const _copyPasteHelper = new CopyPasteHelper();
   const _stateHandler = new StateHandler();
 
+  const projectName = 'LCC Automation'
   const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -38,7 +39,7 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
       const xEmptySpace = [CoordinatesResources.XCoord85];
       const yEmptySpace = [CoordinatesResources.YCoord85];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
       await browser.sleep(1000);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(200, 200, 'copy');
       await new AnnotationHelper().moveMouseToXYCoordsLeftClick(xEmptySpace, yEmptySpace);
@@ -78,7 +79,7 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
       const xArray = [CoordinatesResources.XCoord200];
       const yArray = [CoordinatesResources.YCoord500]
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
       await browser.sleep(1000);
       await new NoteHelper().SelectNoteUpdateNoteText(200, 500, 'Custom Text')
       await browser.sleep(1000);

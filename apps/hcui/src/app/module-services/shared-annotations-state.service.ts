@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FeatureToggleData, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
@@ -49,7 +49,7 @@ export class SharedAnnotationStateService extends StateService {
     private config: DrawingsDataAccessConfig,
     private drawingsStateService: DrawingsStateService,
     private licenseFacade: LicenseFacade,
-    private scalesFacade: ScalesFacade
+    private scalesFacade: ScalesFacade,
     ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;

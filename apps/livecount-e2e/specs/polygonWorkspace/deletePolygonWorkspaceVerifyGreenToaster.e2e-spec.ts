@@ -17,10 +17,11 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
   const distance = 15;
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation';
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/8" = 1\'';
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await browser.sleep(1500);
   });
 
@@ -33,7 +34,7 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1000];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
@@ -49,7 +50,7 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1000];
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200, CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
   
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
@@ -65,7 +66,7 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1000];
       const yArray = [CoordinatesResources.YCoord350, CoordinatesResources.YCoord350, CoordinatesResources.YCoord400, CoordinatesResources.YCoord400];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
@@ -81,7 +82,7 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord350, CoordinatesResources.XCoord400, CoordinatesResources.XCoord400, CoordinatesResources.XCoord350];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
@@ -98,7 +99,7 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord350, CoordinatesResources.XCoord400, CoordinatesResources.XCoord400, CoordinatesResources.XCoord350];
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200, CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
   
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
@@ -115,7 +116,7 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord350, CoordinatesResources.XCoord400, CoordinatesResources.XCoord400, CoordinatesResources.XCoord350];
       const yArray = [CoordinatesResources.YCoord350, CoordinatesResources.YCoord350, CoordinatesResources.YCoord400, CoordinatesResources.YCoord400];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);

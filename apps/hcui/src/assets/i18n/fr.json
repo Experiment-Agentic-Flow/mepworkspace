@@ -434,12 +434,15 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation": "Gérer mon compte Trimble",
+    "manageMyTrimbleAccount": "Gérer mon compte Trimble",
+    "setMcaaToken": "Ajouter le token MCAA",
+    "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
-      "profile": "Profil"
+      "profile": "Profil",
+      "mcaaTokenExpired": "Le token MCAA est expiré"
     }
   },
   "systems": {
@@ -767,6 +770,11 @@
       "annotation": "Annotation",
       "apply": "Appliquer",
       "cancel": "Annuler"
+    },
+    "autoCountPanel": {
+      "autoCount": "Comptage automatique",
+      "newSearch":"Nouvelle recherche",
+      "repeatSearch":"Répéter la recherche"
     }
   },
   "estimateTakeoff": {
@@ -968,7 +976,8 @@
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
       "autoCount": "[Auto Count]",
-      "annotationFilters": "Filtres d'annotation"
+      "activatePolarMode": "Activer le mode polaire",
+      "deactivatePolarMode": "Désactiver le mode polaire"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1201,6 +1210,10 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "selection": {
+      "onlyPoints": "[Only points can be selected]",
+      "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "Vous devez sélectionner au moins 2 points",

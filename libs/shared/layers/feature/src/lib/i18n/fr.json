@@ -4,5 +4,9 @@
     "manageLayer": "Gérer les calques",
     "selectLayer": "Sélectionner un calque",
     "noItemsFound": "Aucun article trouvé"
+  },
+  "manageLayer": {
+    "name": "Nom",
+    "defaultStyle": "Style par défaut"
   }
 }

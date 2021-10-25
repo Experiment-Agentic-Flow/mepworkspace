@@ -15,11 +15,12 @@ describe('Copy Paste Dimension Annotation and verify annotation properties', () 
   const _copyPasteHelper = new CopyPasteHelper();
   const _stateHandler = new StateHandler();
 
+  const projectName = 'LCC Automation'
   const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -35,7 +36,7 @@ describe('Copy Paste Dimension Annotation and verify annotation properties', () 
       const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200];
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(100, 100, 'copy');
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(500, 100, 'paste');
       await browser.sleep(500);
@@ -73,7 +74,7 @@ describe('Copy Paste Dimension Annotation and verify annotation properties', () 
       const xArray = [CoordinatesResources.XCoord200, CoordinatesResources.XCoord500];
       const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord500];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
       await _copyPasteHelper.CopyPasteAtLocationShortcutKey(200, 500, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
       await browser.sleep(500);

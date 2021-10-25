@@ -5,96 +5,59 @@ import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { Injectable } from '@angular/core';
 
 /**
  * data persistence functions
  * packages annotation data and passes it out of MEP.Canvas via call backs to angular for contacting the api.
- * TODO: delete needs revisting, it's fugly
  */
+@Injectable({
+  providedIn: 'root',
+})
 export default class DataSerializer {
-  //TODO: move save and delete in a different class, and only do serialization here
+  constructor(private annotationSerializer: AnnotationSerializer) {}
 
-  static serializeObject(objectToSerialize: any) {
+  serializeObject(objectToSerialize) {
     if (objectToSerialize.id === undefined) {
       objectToSerialize.id = ObjectUtils.generateGuid();
     }
 
-    return {
-      id: objectToSerialize.id,
-      userId: objectToSerialize.userId,
-      jobId: objectToSerialize.jobId,
-      jobName: objectToSerialize.jobName,
-      userName: objectToSerialize.userName,
-      groupId: objectToSerialize.groupId,
-      groupType: objectToSerialize.groupType,
-      takeoffId: objectToSerialize.takeoffId,
-      takeoffItem: objectToSerialize.takeoffItem,
-      workspaceId: objectToSerialize.workspaceId,
-      label: objectToSerialize.label,
-      locked: objectToSerialize.locked,
-      ordinal: objectToSerialize.ordinal,
-      rawShape: JSON.stringify(objectToSerialize),
-      type: objectToSerialize.type,
-      apprentice: objectToSerialize.apprentice,
-      counted: objectToSerialize.counted,
-      elevation: objectToSerialize.elevation,
-      adder: objectToSerialize.adder,
-      isoLength: objectToSerialize.isoLength,
-      length: objectToSerialize.length,
-      rawLength: objectToSerialize.rawLength,
-      detailScale: objectToSerialize.detailScale,
-      area: objectToSerialize.area,
-      isIsometric: objectToSerialize.isIsometric,
-      hidden: objectToSerialize.hidden,
-      baseStroke: objectToSerialize.baseStroke,
-      baseVertexStroke: objectToSerialize.baseVertexStroke,
-      baseFill: objectToSerialize.baseFill,
-      baseStrokeDashArray: objectToSerialize.baseStrokeDashArray,
-      styleId: objectToSerialize.styleId,
-      layer: objectToSerialize.layer,
-      layerId: objectToSerialize.layerId,
-      industry: objectToSerialize.industry,
-      multiDrawingLink: objectToSerialize.multiDrawingLink,
-      linkedView: objectToSerialize.linkedView,
-      searchId: objectToSerialize.searchId,
-      // connectionIds: objectToSerialize.connectionIds
-    };
+    return this.annotationSerializer.serializeObject(objectToSerialize);
   }
+
   /**
    * Serializes all fabricjs objects into a format for saving in the database.
    * @param {objectsToSerialize} the object to serialize.
    * @returns {objectsToSerialze}  as a JSON object array
    * returns new objects with rawShape in json format
    */
-  static serializeAllObjects(objectsToSerialize: any) {
+  serializeAllObjects(objectsToSerialize: any) {
     let objects = [];
     for (var obj in objectsToSerialize) {
-      var object = DataSerializer.serializeObject(objectsToSerialize[obj]);
+      const object = this.serializeObject(objectsToSerialize[obj]);
       objects.push(object);
     }
     return objects;
   }
+
   /**
    * Saves object to the database
-   * @param {objectToSave} the object to serialize.
-   * @param {options} isNew, unCount, notify, context, recalcOrdinal, runEnded.
+   * @param objectToSave the object to serialize..
    * returns new object with rawShape in json format
    */
-  //options: isNew, unCount, notify, context, recalcOrdinal, runEnded
-  static saveObject(objectToSave: any, options: SaveOptions) {
+  saveObject(objectToSave, options: SaveOptions) {
     var objectsToSave = [];
     objectsToSave.push(objectToSave);
-    DataSerializer.saveObjects(objectsToSave, options);
+    this.saveObjects(objectsToSave, options);
   }
 
   /**
    * Saves objects to the database
    * @param objectToSave the object to serialize.
-   * @param options isNew, unCount, notify, context, recalcOrdinal, runEnded.
    * returns new object with rawShape in json format
    */
-  static saveObjects(objectsToSave: any[], options: SaveOptions) {
+  saveObjects(objectsToSave: any[], options: SaveOptions) {
     const defaultOptions: SaveOptions = {
       isNew: false,
       unCount: false,
@@ -154,7 +117,7 @@ export default class DataSerializer {
               }
             }
 
-            const object = DataSerializer.serializeObject(annotation);
+            const object = this.serializeObject(annotation);
 
             objects.push(object);
             //  objects.push(annotation);
@@ -176,11 +139,11 @@ export default class DataSerializer {
     }
   }
 
-  private static moveToBackgroundCanvas(obj) {
+  private moveToBackgroundCanvas(obj) {
     this.moveToCanvas(obj, ActiveCanvas.canvas);
   }
 
-  private static moveToCanvas(obj, targetCanvas) {
+  private moveToCanvas(obj, targetCanvas) {
     if (!obj.canvas || obj.canvas === targetCanvas) {
       // no moving required
       return;
@@ -196,19 +159,17 @@ export default class DataSerializer {
 
   /**
    * Save objects of a specific group to the database
-   * @param {objectToSave} the object to determine the group to be saved.
-   * @param {options} isNew, unCount, notify, context, recalcOrdinal, runEnded.
-   * returns new object with rawShape in json format
+   * @param objectToSave the object to determine the group to be saved.
+   * @returns new object with rawShape in json format
    */
-  static saveGroupByObject(objectToSave: any, options: any) {
+  saveGroupByObject(objectToSave: any, options: any) {
     var objectsToSave = Selector.getObjectGroup(objectToSave.groupId);
-    DataSerializer.saveObjects(objectsToSave, options);
+    this.saveObjects(objectsToSave, options);
     objectsToSave.length = 0;
   }
 
   /**
    * Delete a group of temporary (not persisted) objects by groupId.
-   * @param {groupId} group id.
    */
   static deleteTemporaryObjects(groupId: any) {
     var objectsToDelete = Selector.getObjectGroup(groupId);

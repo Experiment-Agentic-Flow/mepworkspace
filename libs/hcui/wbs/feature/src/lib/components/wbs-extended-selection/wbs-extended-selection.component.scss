@@ -59,6 +59,14 @@ i {
   border: none;
 }
 
+::ng-deep .wbs-overlay-class.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper .dx-overlay-content.dx-popup-normal {
+  padding: 0 0 !important;
+
+  .dx-popup-content{
+    padding: 0 0 !important;
+  }
+}
+
 ::ng-deep #wbsExtendedGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row {
   & td {
     height: $wbs-row-height;

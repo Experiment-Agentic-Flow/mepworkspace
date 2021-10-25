@@ -1,0 +1,22 @@
+{
+  "filters": {
+    "annotationFilters": "Annotation Filters",
+    "users": "Users",
+    "annotationType": "Annotation Type",
+    "nonTakeoff": "Non Takeoff",
+    "linked": "Linked",
+    "unlinked": "Unlinked",
+    "unknown": "Unknown"
+  },
+  "adderElevationPane": {
+    "adder": "Adder",
+    "commit": "Commit",
+    "confirmAdderValue": "Confirm adder value",
+    "changeAdderValue": "Change adder value"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Annotation Properties",
+    "user": "User",
+    "unknown": "Unknown"
+  }
+}
