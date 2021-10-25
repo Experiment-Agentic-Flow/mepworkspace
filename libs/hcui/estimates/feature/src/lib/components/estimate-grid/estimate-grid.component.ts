@@ -102,7 +102,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(e.data.id);
     if(this.isFeatureProWbsEnabled) {
-      this.stateService.resetLastUsedWorkBreakdowns();
+      this.stateService.resetUsedWorkBreakdowns();
     } else {
       this.stateService.resetLastUserWbsNode();
     }

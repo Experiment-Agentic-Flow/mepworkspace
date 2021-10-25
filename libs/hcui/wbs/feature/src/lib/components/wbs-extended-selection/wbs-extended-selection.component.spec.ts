@@ -21,7 +21,7 @@ describe('WbsExtendedSelectionComponent', () => {
     get customerWbsNodes$() {
       return of([]);
     },
-    get lastUsedWorkbreakdowns$() {
+    get lastUsedWorkBreakdowns$() {
       return of([]);
     }
   };

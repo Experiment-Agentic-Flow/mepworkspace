@@ -558,9 +558,9 @@ describe('Wbs Reducer', () => {
     });
   });
 
-  it('setLastUsedWorkBreakdownsSuccess action should set lastUsedWorkbreakdowns in state', () => {
+  it('setLastUsedWorkBreakdownsSuccess action should set lastUsedWorkBreakdowns in state', () => {
     const initialState: WbsState = <any>{
-      lastUsedWorkbreakdowns: null,
+      lastUsedWorkBreakdowns: null,
     };
     const expectedNodes: WbsNode[] = [
       {
@@ -581,10 +581,10 @@ describe('Wbs Reducer', () => {
 
     const newState = wbsReducer(initialState, action);
 
-    expect(newState.lastUsedWorkbreakdowns).toEqual(expectedNodes);
+    expect(newState.lastUsedWorkBreakdowns).toEqual(expectedNodes);
   });
 
-  it('resetUsedWorkBreakdowns action should reset the lastUsedWorkbreakdowns in state', () => {
+  it('resetUsedWorkBreakdowns action should reset the lastUsedWorkBreakdowns in state', () => {
     const initialNodes: WbsNode[] = [
       {
         id: '10',
@@ -600,12 +600,12 @@ describe('Wbs Reducer', () => {
       },
     ];
     const initialState: WbsState = <any>{
-      lastUsedWorkbreakdowns: initialNodes,
+      lastUsedWorkBreakdowns: initialNodes,
     };
     const action = WbsActions.resetUsedWorkBreakdowns();
 
     const newState = wbsReducer(initialState, action);
 
-    expect(newState.lastUsedWorkbreakdowns).toEqual([]);
+    expect(newState.lastUsedWorkBreakdowns).toEqual([]);
   });
 });

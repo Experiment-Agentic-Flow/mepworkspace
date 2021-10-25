@@ -43,7 +43,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
   isAlive = true;
-  lastUsedWorkbreakdowns: WbsNode[];
+  lastUsedWorkBreakdowns: WbsNode[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -61,7 +61,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       categoryColumn.groupIndex = -1;
     }
 
-    this.wbsFacade.lastUsedWorkbreakdowns$.pipe(take(1)).subscribe((items) => (this.lastUsedWorkbreakdowns = items));
+    this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => (this.lastUsedWorkBreakdowns = items));
 
     combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
       .pipe(takeWhile(() => this.isAlive))
@@ -126,7 +126,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
           selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
         );
       } else {
-        this.selectedItems = this.lastUsedWorkbreakdowns;
+        this.selectedItems = this.lastUsedWorkBreakdowns;
       }
 
       return nodeExtended;

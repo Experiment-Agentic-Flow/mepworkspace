@@ -61,5 +61,5 @@ export class EstimatesStateService extends StateService {
 
   setProjectId(projectId: string) {}
 
-  resetLastUsedWorkBreakdowns() {}
+  resetUsedWorkBreakdowns() {}
 }
