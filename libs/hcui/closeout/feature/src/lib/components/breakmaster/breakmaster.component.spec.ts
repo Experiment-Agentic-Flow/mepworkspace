@@ -111,11 +111,9 @@ describe('BreakmasterComponent', () => {
     });
 
     it('should set showWbsBreakdown to true when selectedBreakdown is Work Breakdown on closeoutFacade.breakdown$ subscribe', () => {
-      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
-        selectedBreakdown: 2,
+        selectedBreakdown: BreakdownType.WorkBreakdown,
       });
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
@@ -129,7 +127,7 @@ describe('BreakmasterComponent', () => {
     it('should set showWbsBreakdown2 to true when selectedBreakdown is WorkBreakdown2 on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
-        selectedBreakdown: 3,
+        selectedBreakdown: BreakdownType.WorkBreakdown2,
       });
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
@@ -143,7 +141,7 @@ describe('BreakmasterComponent', () => {
     it('should set showWbsBreakdown3 to true when selectedBreakdown is WorkBreakdown3 on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
-        selectedBreakdown: 4,
+        selectedBreakdown: BreakdownType.WorkBreakdown3,
       });
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
@@ -157,7 +155,7 @@ describe('BreakmasterComponent', () => {
     it('should set showWbsBreakdown4 to true when selectedBreakdown is WorkBreakdown4 on closeoutFacade.breakdown$ subscribe', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
-        selectedBreakdown: 5,
+        selectedBreakdown: BreakdownType.WorkBreakdown4,
       });
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
@@ -349,7 +347,7 @@ describe('BreakmasterComponent', () => {
 
   it('should translate modal title and button text on init for System', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    component.breakdownPayloadModelCopy.selectedBreakdown = '0' as BreakdownType;
+    component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.System;
 
     const spy = spyOn(translocoService, 'translate');
 
@@ -361,7 +359,7 @@ describe('BreakmasterComponent', () => {
 
   it('should translate modal title and button text on init for Drawing', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    component.breakdownPayloadModelCopy.selectedBreakdown = '1' as BreakdownType;
+    component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
 
     const spy = spyOn(translocoService, 'translate');
 
@@ -388,7 +386,7 @@ describe('BreakmasterComponent', () => {
     it('should display the remove dialog for Work Breakdown', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{
-        selectedBreakdown: 2,
+        selectedBreakdown: BreakdownType.WorkBreakdown,
       });
 
       const fixture = TestBed.createComponent(BreakmasterComponent);
@@ -418,7 +416,7 @@ describe('BreakmasterComponent', () => {
 
     it('should not remove the Work Breakdown when cancelRemove event emits', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      const selectedBreakdown = 2;
+      const selectedBreakdown = BreakdownType.WorkBreakdown;
       closeoutFacade.breakdown$ = of(<any>{
         selectedBreakdown: selectedBreakdown,
       });
@@ -442,7 +440,7 @@ describe('BreakmasterComponent', () => {
 
     it('should remove the Work Breakdown when removeBreakdownType event emits', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-      const selectedBreakdown = 2;
+      const selectedBreakdown = BreakdownType.WorkBreakdown;
       closeoutFacade.breakdown$ = of(<any>{
         selectedBreakdown: selectedBreakdown,
       });
@@ -468,9 +466,9 @@ describe('BreakmasterComponent', () => {
   });
 
   [
-    { name: 'WorkBreakdown2', selectedBreakdown: 3 },
-    { name: 'WorkBreakdown3', selectedBreakdown: 4 },
-    { name: 'WorkBreakdown4', selectedBreakdown: 5 },
+    { name: 'WorkBreakdown2', selectedBreakdown: BreakdownType.WorkBreakdown2 },
+    { name: 'WorkBreakdown3', selectedBreakdown: BreakdownType.WorkBreakdown3 },
+    { name: 'WorkBreakdown4', selectedBreakdown: BreakdownType.WorkBreakdown4 },
   ].forEach((testCase) => {    
     it(`should display the remove dialog for ${testCase.name}`, () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
