@@ -16,32 +16,9 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @Input() menuOptions: MenuOptions;
 
-  // @Input('activeMenuItem') set activeMenuItem(value: string) {
-  //   this.activeMenu = value;
-  //   const route = this.router.url;
-  //   setTimeout(() => {
-  //     if (route.includes('estimates') && !this.verifyActiveItemConfigExists(value)) {
-  //       this.activeItemConfigs.push({
-  //         route: value,
-  //         menuItemIds: ['menuEstimates'],
-  //       });
-  //     }
-  //     this.setDefaultActiveElement();
-  //   }, 300);
-  // }
-
-  // @Input('isSidebarExpanded') set isSidebarExpanded(value: boolean) {
-  //   this.isSidebarExpanded = value;
-  //   this.expanded = false;
-  //   setTimeout(() => {
-  //     this.setDefaultActiveElement();
-  //   }, 300);
-  // }
-
   isSidebarExpanded: boolean;
   activeMenu: string;
   isSubMenuExpanded = false;
-  //expanded = false;
   activeMenuConfigs: ActiveItemConfig[] = [
     {
       route: 'estimates',
@@ -215,10 +192,4 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
-  // verifyActiveItemConfigExists(route) {
-  //   return this.activeMenuConfigs.some(function (c) {
-  //     return c.route === route;
-  //   });
-  // }
 }

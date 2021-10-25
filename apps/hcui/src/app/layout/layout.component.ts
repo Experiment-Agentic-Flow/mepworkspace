@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
 import {
   ActivatedRoute,
   ActivationStart,
@@ -13,8 +13,6 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -25,7 +23,7 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Store } from '@ngrx/store';
 import { loadMessages, locale } from 'devextreme/localization';
 import * as LogRocket from 'logrocket';
-import { combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
+import { merge, Observable, of, race, Subject } from 'rxjs';
 import { delay, distinct, filter, map, mapTo, switchMapTo, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { AppState, Storage } from '../+state/app.reducer';
 import { DxLoadMessages } from '../dx-load-message.model';
@@ -46,7 +44,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
   isSidebarShown: boolean;
   isSidebarExpanded = true;
   isCollapseMenu = false;
-  title = '';
   sidebarWidth = '229px';
 
   userHome: string;
@@ -65,10 +62,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     private appSettingsFacade: ApplicationSettingsFacade,
     @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
     private aptrinsicService: AptrinsicService,
-    private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
-    private projectsFacade: ProjectsFacade,
-    private changeDetectorRef: ChangeDetectorRef,
     private activatedRoute: ActivatedRoute,
     private navigationFacade: NavigationFacade
   ) {
@@ -98,17 +92,10 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
         //default configuration/undefined means sidebar is shown
         this.navigationFacade.setIsSidebarShown(data?.isSidebarShown ?? true);
-
-        // this.topBarElements = data?.topBarElements;
-        // this.currentMenuType = data?.menuType;
-        // this.menuType$.next(data?.menuType);
       });
 
     this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe((navEnd) => {
       if (navEnd instanceof NavigationEnd) {
-        // //??????
-        // this.isSidebarShown = !this.routesWithoutSidebar.some((route) => navEnd.url.includes(route));
-
         this.navigationFacade.setActiveMenu(this.router.url.split('/').pop());
       }
     });
@@ -194,24 +181,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
-
-    combineLatest([
-      this.estimatesFacade.selectedEstimate$,
-      this.navigationFacade.menuType$,
-      this.projectsFacade.selectedProject$,
-    ])
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(([selectedEstimate, menuType, selectedProject]) => {
-        if (menuType === HcuiMenuType.Projects && selectedProject) {
-          this.title = selectedProject.name;
-        } else if (selectedEstimate && menuType === HcuiMenuType.Estimates) {
-          this.title = selectedEstimate.name;
-        } else {
-          this.title = '';
-        }
-
-        this.changeDetectorRef.detectChanges();
-      });
 
     this.navigationFacade.menuType$.pipe(takeUntil(this.unsubscribe$)).subscribe((menuType) => {
       this.currentMenuType = menuType;

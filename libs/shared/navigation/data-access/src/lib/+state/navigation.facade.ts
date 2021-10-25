@@ -12,6 +12,7 @@ export class NavigationFacade {
   activeMenu$ = this.store.pipe(select(NavigationSelectors.getActiveMenu));
   isSidebarExpanded$ = this.store.pipe(select(NavigationSelectors.getIsSidebarExpanded));
   isSidebarShown$ = this.store.pipe(select(NavigationSelectors.getIsSidebarShown));
+  title$ = this.store.pipe(select(NavigationSelectors.getTitle));
 
   constructor(private store: Store<NavigationPartialState>) {}
 
@@ -33,5 +34,9 @@ export class NavigationFacade {
 
   setIsSidebarShown(isSidebarShown: boolean) {
     this.store.dispatch(NavigationActions.setIsSidebarShown({ isSidebarShown }));
+  }
+
+  setTitle(title: string) {
+    this.store.dispatch(NavigationActions.setTitle({ title }));
   }
 }
