@@ -371,7 +371,7 @@ const reducer = createReducer(
 
 export function closeoutReducer(
   state: CloseoutState = initialCloseoutState,
-  action: CloseoutActions.CloseoutAction
+  action: any
 ): CloseoutState {
   switch (action.type) {
     case CloseoutActions.CloseoutActionTypes.LaborStarted: {
