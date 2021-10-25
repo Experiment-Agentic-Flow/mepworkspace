@@ -1,24 +1,25 @@
-import ArrayStore from 'devextreme/data/array_store';
-import DataSource from 'devextreme/data/data_source';
-import { ActivatedRoute } from '@angular/router';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { DxPopupComponent } from 'devextreme-angular';
-import { EstimateGridConfig } from './configuration/estimate-grid-config';
+import { ActivatedRoute } from '@angular/router';
 import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, of } from 'rxjs';
-import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
+  defaultDeleteToolbarItem,
   defaultEditToolbarItem,
   MEPToolbarItem,
-  defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, of, Subject } from 'rxjs';
+import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+
 import { StateService } from '../../application-services/state.service';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { NO_PROJECT } from '../../models/estimate-constants';
+import { EstimateGridConfig } from './configuration/estimate-grid-config';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -28,6 +29,7 @@ import { NO_PROJECT } from '../../models/estimate-constants';
 export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   isAlive = true;
+  private readonly unsubscribe$ = new Subject<void>();
 
   gridOptions: MEPGridOptions;
   estimates: DataSource;
@@ -55,7 +57,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.configureGridOptions();
     this.setToolbarItems();
 
-    this.stateService.featureProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((flagSet) => {
+    this.stateService.featureProjects$.pipe(takeUntil(this.unsubscribe$)).subscribe((flagSet) => {
       this.isProjectsFeatureEnabled = flagSet;
     });
   }
@@ -63,8 +65,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.estimatesFacade.allEstimates$
       .pipe(
-        takeWhile(() => this.isAlive),
-        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$)
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$),
+        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
@@ -198,7 +201,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 
   setToolbarItems() {

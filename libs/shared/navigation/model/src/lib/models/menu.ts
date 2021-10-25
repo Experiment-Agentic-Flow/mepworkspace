@@ -1,9 +1,8 @@
-export class Menu {
-  constructor() {}
+export interface Menu {
   id: string;
   text: string;
   link: string;
   icon: string;
   items: Menu[];
-  isSeparator: boolean = false;
+  isSeparator?: boolean;
 }

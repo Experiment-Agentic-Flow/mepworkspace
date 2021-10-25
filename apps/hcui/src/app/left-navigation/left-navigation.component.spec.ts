@@ -1,19 +1,18 @@
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
-import { AppMenuComponent } from './../app-menu/app-menu.component';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { HcuiMenuType, Menu } from '@hcworkspace/shared/navigation/model';
+import { cold } from 'jasmine-marbles';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { MenuOptions } from '../menu/menu-options';
-
+import { AppMenuComponent } from './../app-menu/app-menu.component';
 import { LeftNavigationComponent } from './left-navigation.component';
-import { Menu } from '../menu/menu';
-import { cold } from 'jasmine-marbles';
+
 
 describe('LeftNavigationComponent', () => {
   let component: LeftNavigationComponent;
   let fixture: ComponentFixture<LeftNavigationComponent>;
   const menuConfigFactoryStub = {
-    getMenuOptions(type: MenuType) {},
+    getMenuOptions(type: HcuiMenuType) {},
   };
 
   beforeEach(async () => {
@@ -75,7 +74,7 @@ describe('LeftNavigationComponent', () => {
     );
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
-    component.menuType = MenuType.Home;
+    component.menuType = HcuiMenuType.Home;
     component.setMenuOptions();
 
     component.menuOptions$.subscribe((v) => {
@@ -83,7 +82,7 @@ describe('LeftNavigationComponent', () => {
       expect(v.menuBottom.length).toEqual(0);
       expect(v.noMenuMessage).toEqual(undefined);
     });
-    expect(menuConfigFactoryStubSpy).toHaveBeenCalledWith(MenuType.Home);
+    expect(menuConfigFactoryStubSpy).toHaveBeenCalledWith(HcuiMenuType.Home);
   });
 
   it('should display estimates menu when the menuType is Estimates', () => {
@@ -105,7 +104,7 @@ describe('LeftNavigationComponent', () => {
     );
     const fixture = TestBed.createComponent(LeftNavigationComponent);
     const component = fixture.componentInstance;
-    component.menuType = MenuType.Estimates;
+    component.menuType = HcuiMenuType.Estimates;
     component.setMenuOptions();
 
     component.menuOptions$.subscribe((v) => {
@@ -113,7 +112,7 @@ describe('LeftNavigationComponent', () => {
       expect(v.menuBottom.length).toEqual(0);
       expect(v.noMenuMessage).toEqual(undefined);
     });
-    expect(menuConfigFactoryStubSpy).toHaveBeenCalledWith(MenuType.Estimates);
+    expect(menuConfigFactoryStubSpy).toHaveBeenCalledWith(HcuiMenuType.Estimates);
   });
 
   it('should set activeMenuItem when activeMenu is set',() => {

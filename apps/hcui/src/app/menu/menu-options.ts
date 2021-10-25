@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Menu } from './menu';
+import { Menu } from '@hcworkspace/shared/navigation/model';
 @Injectable({
   providedIn: 'root',
 })

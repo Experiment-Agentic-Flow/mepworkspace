@@ -1,8 +1,6 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { Observable } from 'rxjs';
-
-import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
-
 import { NavigationService } from '../services/navigation.service';
 import { ProductSetupService } from '../services/product-setup.service';
 
@@ -18,11 +16,10 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   @Input() title: string;
 
   defaultTopBarElements: TopBarElements = {
-    isGainsightIconHidden: false,
-    isMenuIconAndEstimateNameHidden: false,
-    isSettingsCogHidden: false,
+    isToggleAndTitleHidden: false,
+    isApplicationIconInteractive: true,
+    isGainsightHidden: false,
     isUserSettingsHidden: false,
-    isEstimateIconLinkActive: true,
   };
   currentTopBarElements: TopBarElements;
   alive = true;
