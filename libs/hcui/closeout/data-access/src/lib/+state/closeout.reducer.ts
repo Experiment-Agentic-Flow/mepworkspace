@@ -817,7 +817,3 @@ export function closeoutReducer(
   }
   return state;
 }
-
-export function closeoutsReducer(state: CloseoutState | undefined, action: Action) {
-  return reducer(state, action);
-}
