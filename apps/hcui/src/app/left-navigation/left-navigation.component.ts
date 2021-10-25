@@ -1,6 +1,8 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
 import { MenuOptions } from './../menu/menu-options';
@@ -11,38 +13,33 @@ import { MenuOptions } from './../menu/menu-options';
   styleUrls: ['./left-navigation.component.scss'],
 })
 export class LeftNavigationComponent implements OnInit, OnDestroy {
-  @Input('menuType') set menuType(value: HcuiMenuType) {
-    this.currentMenuType = value;
-    this.setMenuOptions();
-  }
-  @Input('activeMenu') set activeMenu(value: string) {
-    this.activeMenuItem = value;
-  }
-  @Input() isSidebarExpanded: boolean;
+  private readonly unsubscribe$ = new Subject<void>();
 
-  alive = true;
-  currentMenuType: HcuiMenuType;
   menuOptions$: Observable<MenuOptions>;
-  activeMenuItem: string;
 
-  constructor(private menuConfigFactory: MenuConfigFactory) {}
-
-  ngOnDestroy() {
-    this.alive = false;
-  }
+  constructor(private menuConfigFactory: MenuConfigFactory, private navigationFacade: NavigationFacade) {}
 
   ngOnInit(): void {
-    this.setMenuOptions();
+    this.navigationFacade.menuType$.pipe(takeUntil(this.unsubscribe$)).subscribe((menuType) => {
+      this.setMenuOptions(menuType);
+    });
   }
-  setMenuOptions() {
-    if (this.currentMenuType === undefined && environment.type === 'dev') {
-      const menuOptions = new MenuOptions();
-      menuOptions.noMenuMessage =
-        'The MenuType is not defined. Please set the MenuType property in app.routing.ts for the current route.';
+
+  setMenuOptions(menuType: HcuiMenuType) {
+    if (menuType === undefined && environment.type === 'dev') {
+      const menuOptions: MenuOptions = <any>{
+        noMenuMessage:
+          'The MenuType is not defined. Please set the MenuType property in app.routing.ts for the current route.',
+      };
+
       this.menuOptions$ = of(menuOptions);
       console.error(menuOptions.noMenuMessage);
     } else {
-      this.menuOptions$ = this.menuConfigFactory.getMenuOptions(this.currentMenuType);
+      this.menuOptions$ = this.menuConfigFactory.getMenuOptions(menuType);
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }

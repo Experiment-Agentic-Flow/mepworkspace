@@ -112,6 +112,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
+      isSidebarShown: false
     },
   },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -126,6 +127,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
+      isSidebarShown: false
     },
   },
   {
@@ -139,6 +141,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       },
+      isSidebarShown: false
     },
   },
   {
@@ -152,6 +155,7 @@ const appRoutes: Routes = [
         isGainsightHidden: false,
         isUserSettingsHidden: false,
       },
+      isSidebarShown: false
     },
   },
   {
@@ -173,6 +177,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       },
+      isSidebarShown: false
     },
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -411,6 +416,7 @@ const appRoutes: Routes = [
         isGainsightHidden: false,
         isUserSettingsHidden: false,
       },
+      isSidebarShown: false
     },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },

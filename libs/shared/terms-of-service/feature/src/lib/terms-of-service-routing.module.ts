@@ -22,6 +22,7 @@ const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
+      isSidebarShown: false
     },
   },
 ];

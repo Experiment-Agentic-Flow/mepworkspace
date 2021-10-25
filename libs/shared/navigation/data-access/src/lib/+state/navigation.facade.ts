@@ -1,19 +1,37 @@
 import { Injectable } from '@angular/core';
-
-import { select, Store, Action } from '@ngrx/store';
-
-import * as fromNavigation from './navigation.reducer';
+import { MenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { select, Store } from '@ngrx/store';
+import * as NavigationActions from './navigation.actions';
+import { NavigationPartialState } from './navigation.reducer';
 import * as NavigationSelectors from './navigation.selectors';
 
 @Injectable()
 export class NavigationFacade {
-  loaded$ = this.store.pipe(select(NavigationSelectors.getNavigationLoaded));
-  allNavigation$ = this.store.pipe(select(NavigationSelectors.getAllNavigation));
-  selectedNavigation$ = this.store.pipe(select(NavigationSelectors.getSelected));
+  menuType$ = this.store.pipe(select(NavigationSelectors.getMenuType));
+  topbarElements$ = this.store.pipe(select(NavigationSelectors.getTopbarElements));
+  activeMenu$ = this.store.pipe(select(NavigationSelectors.getActiveMenu));
+  isSidebarExpanded$ = this.store.pipe(select(NavigationSelectors.getIsSidebarExpanded));
+  isSidebarShown$ = this.store.pipe(select(NavigationSelectors.getIsSidebarShown));
 
-  constructor(private store: Store<fromNavigation.NavigationPartialState>) {}
+  constructor(private store: Store<NavigationPartialState>) {}
 
-  dispatch(action: Action) {
-    this.store.dispatch(action);
+  setMenuType(menuType: MenuType) {
+    this.store.dispatch(NavigationActions.setMenuType({ menuType }));
+  }
+
+  setTopbarElements(topbarElements: TopBarElements) {
+    this.store.dispatch(NavigationActions.setTopbarElements({ topbarElements }));
+  }
+
+  setActiveMenu(activeMenu: string) {
+    this.store.dispatch(NavigationActions.setActiveMenu({ activeMenu }));
+  }
+
+  setIsSidebarExpanded(isSidebarExpanded: boolean) {
+    this.store.dispatch(NavigationActions.setIsSidebarExpanded({ isSidebarExpanded }));
+  }
+
+  setIsSidebarShown(isSidebarShown: boolean) {
+    this.store.dispatch(NavigationActions.setIsSidebarShown({ isSidebarShown }));
   }
 }

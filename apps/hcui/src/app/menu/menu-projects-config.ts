@@ -13,14 +13,23 @@ import { MenuOptions } from './menu-options';
 })
 export class MenuProjectsConfig {
   menuOptions$: Observable<MenuOptions>;
-  constructor(private menuDefinition: MenuDefinition, private licenseFacade: LicenseFacade,  private projectsFacade: ProjectsFacade) {
+  constructor(
+    private menuDefinition: MenuDefinition,
+    private licenseFacade: LicenseFacade,
+    private projectsFacade: ProjectsFacade
+  ) {
     this.getMenuItems();
   }
 
   private getMenuItems() {
-    const attachmentsLink$ = combineLatest([this.licenseFacade.featureProjectAttachments$, this.projectsFacade.selectedProjectId$]).pipe(
+    const attachmentsLink$ = combineLatest([
+      this.licenseFacade.featureProjectAttachments$,
+      this.projectsFacade.selectedProjectId$,
+    ]).pipe(
       map(([featureProjectAttachments, selectedProjectId]) => {
-        return featureProjectAttachments && !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
+        return featureProjectAttachments && !(selectedProjectId === NO_PROJECT)
+          ? [this.menuDefinition.attachments()]
+          : [];
       })
     );
 
@@ -30,10 +39,13 @@ export class MenuProjectsConfig {
       })
     );
 
-    const estimatesLink$ = combineLatest([this.licenseFacade.featureProjects$, this.projectsFacade.selectedProjectId$]).pipe(
+    const estimatesLink$ = combineLatest([
+      this.licenseFacade.featureProjects$,
+      this.projectsFacade.selectedProjectId$,
+    ]).pipe(
       map(([featureProjects, selectedProjectId]) => {
         const estimatesMenu = this.menuDefinition.estimates();
-        if(featureProjects) {
+        if (featureProjects) {
           estimatesMenu.link += `/${selectedProjectId}`;
         }
         return [estimatesMenu];
@@ -56,9 +68,10 @@ export class MenuProjectsConfig {
           this.menuDefinition.contacts()
         );
 
-        const menuOptions = new MenuOptions();
-        menuOptions.menuTop = menuTopItems;
-        menuOptions.menuBottom = menuButtomItems;
+        const menuOptions: MenuOptions = {
+          menuTop: menuTopItems,
+          menuBottom: menuButtomItems,
+        };
 
         return menuOptions;
       })
