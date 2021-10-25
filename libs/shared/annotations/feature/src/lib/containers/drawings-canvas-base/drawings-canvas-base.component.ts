@@ -37,6 +37,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
   scales$ = this.scalesService.scales$;
+
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
   drawingSearchText$ = this.drawingSearchText.asObservable();
@@ -581,7 +582,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
-        this.annotationsFacade.setSelectedAnnotation(event.data?.targetObject.groupId);
+        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -591,11 +592,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         if (this.isAddersAndElevationsEnabled){
           this.toggleAdderPane();
         }
-
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
-        this.annotationsFacade.clearSelectedAnnotation();
         this.isAnnotationPropertiesOpen.next(false);
+        this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
     }
   }

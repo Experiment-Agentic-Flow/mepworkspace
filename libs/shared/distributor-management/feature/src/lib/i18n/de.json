@@ -22,7 +22,8 @@
     "beginYourSearchTextTitle": "Suchkriterien eingeben",
     "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden",
     "addConnection": "Beziehung hinzufügen",
-    "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus"
+    "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus",
+    "noResultsText": "Keine Ergebnisse gefunden"
   },
   "requestDistributorConnectionDialog": {
     "title": "Lieferantenbeziehung anfordern",
@@ -46,6 +47,7 @@
   "status": {
     "submitted": "Anstehend",
     "approved": "Angenommen",
-    "rejected": "Abgelehnt"
+    "rejected": "Abgelehnt",
+    "available": "Erhältlich"
   }
 }

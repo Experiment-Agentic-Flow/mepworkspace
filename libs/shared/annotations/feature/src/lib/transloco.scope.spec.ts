@@ -10,7 +10,22 @@ describe('Shared annotations feature transloco scope', () => {
   describe('Each language translation strings', () => {
 
     const filters = ["annotationFilters", "users", "annotationType", "nonTakeoff", "linked", "unlinked"];
-    const annotationDetails = ["annotationProperties"];
+    const annotationDetails = [
+      "annotationProperties",
+      "highlighter",
+      "highlighterLine",
+      "stickyNote",
+      "rectangleWorkspace",
+      "polygonWorkspace",
+      "dimensionLine",
+      "pointGroup",
+      "connectedLine",
+      "connectedPolygon",
+      "rectangle",
+      "circle",
+      "user",
+      "unknown"
+    ];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
@@ -52,7 +67,7 @@ describe('Shared annotations feature transloco scope', () => {
       SharedAnnotationsFeatureModule.overrideTranslations({
         'en-US': {
           filters: {
-             users: 'NO USERS'
+            users: 'NO USERS'
           }
         }
       });
