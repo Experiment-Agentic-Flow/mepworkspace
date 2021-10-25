@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -14,35 +14,35 @@ export class AutocountSearchModalComponent implements OnInit {
 
   isDisplayedModal = false;
   formGroup: FormGroup;
-  defaultConfidence = 80;
+  selectedConfidence = 80;
   rotationsList: Array<{ value: string; label: string }>;
   selectedRotation: { value: string; label: string };
-  customRotationResult: string;
-  customRotationStart: number = 0;
-  customRotationEnd: number = 90;
-  customRotationInterval: number = 5;
+  customRotationResults = '';
+  customRotationStart = 0;
+  customRotationEnd = 90;
+  customRotationInterval = 5;
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
     this.rotationsList = [
       {
         value: this.ORIGINAL_ROTATION,
-        label: 'Original Rotations', // TODO add translations
+        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.originalRotation'),
       },
       {
         value: this.CARDINAL_ROTATION,
-        label: '90° Rotations',
+        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.cardinalRotations'),
       },
       {
         value: this.CUSTOM_ROTATION,
-        label: 'Custom Rotations',
+        label: this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotations'),
       },
     ];
     this.selectedRotation = this.rotationsList[0];
 
     this.formGroup = formBuilder.group({
       searchName: '',
-      confidence: this.defaultConfidence,
-      rotation: this.selectedRotation,
+      confidence: this.selectedConfidence,
+      rotation: [this.selectedRotation, [Validators.required]],
     });
   }
 
@@ -53,6 +53,10 @@ export class AutocountSearchModalComponent implements OnInit {
   }
   get confidence() {
     return this.formGroup.get('confidence');
+  }
+
+  get detailScale() {
+    return this.formGroup.get('rotation');
   }
 
   display() {
@@ -66,6 +70,26 @@ export class AutocountSearchModalComponent implements OnInit {
   cancel() {
     this.reset();
   }
+
+  formatConfidence(value: number) {
+    return value + '%';
+  }
+
+  formatDegrease(value: number) {
+    return value + '°';
+  }
+
+  formatRangeSliderLabel = (value: number) => {
+    if (value === 0) {
+      return this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotationStartLabel');
+    }
+
+    if (value === 360) {
+      return this.translocoService.translate('graphicalTakeoff.autoCountSearch.customRotationEndLabel');
+    }
+
+    return value + '';
+  };
 
   private reset() {
     this.isDisplayedModal = false;

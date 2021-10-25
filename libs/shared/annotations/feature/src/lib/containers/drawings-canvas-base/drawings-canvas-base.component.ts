@@ -32,7 +32,7 @@ import { AutocountSearchModalComponent } from 'libs/shared/autocount/feature/src
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-  @ViewChild(AutocountSearchModalComponent) autoCountSerachModalComponent: AutocountSearchModalComponent;
+  @ViewChild(AutocountSearchModalComponent) autoCountSearchModalComponent: AutocountSearchModalComponent;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
@@ -579,7 +579,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleAutoCountPanel();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
-        //todo display modal
+        this.autoCountSearchModalComponent.display();
         break;
     }
   }

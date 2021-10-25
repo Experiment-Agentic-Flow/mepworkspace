@@ -4,10 +4,24 @@ import { AutocountSidePanelComponent } from './components/autocount-side-panel/a
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoModule } from '@ngneat/transloco';
 import { AutocountSearchModalComponent } from './components/autocount-search-modal/autocount-search-modal.component';
+import { DxPopupModule, DxRangeSliderModule, DxSliderModule, DxTooltipModule } from 'devextreme-angular';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 @NgModule({
-  imports: [CommonModule, SharedUserInterfaceMepSliderPanelModule, TranslocoModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
+    NgSelectModule,
+    DxPopupModule,
+    DxSliderModule,
+    DxRangeSliderModule,
+    DxTooltipModule,
+    SharedUserInterfaceMepSliderPanelModule,
+    TranslocoModule,
+  ],
   declarations: [AutocountSidePanelComponent, AutocountSearchModalComponent],
-  exports: [AutocountSidePanelComponent],
+  exports: [AutocountSidePanelComponent, AutocountSearchModalComponent],
 })
 export class SharedAutocountFeatureModule {}
