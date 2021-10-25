@@ -29,6 +29,12 @@
   margin-top: $spacing-02;
 }
 
+::ng-deep .autocount-search-dialog {
+  & .dx-popup-content {
+    padding-top: 0;
+  }
+}
+
 ::ng-deep #createSearchLeftSide {
   .dx-field .dx-slider {
     flex: 1;
