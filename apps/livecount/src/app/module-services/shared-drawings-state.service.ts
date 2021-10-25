@@ -13,25 +13,25 @@ import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  featureServerlessConversion$: Observable<boolean>;
+  lcFeatures$: Observable<boolean> = of(true);
   enableMultiSelection$: Observable<boolean> = of(true);
   enableReordering$: Observable<boolean> = of(true);
+  enableNewScales$: Observable<boolean> = of(true);
+  enableNewDrawingList$: Observable<boolean> = of(true);
+  userId$: Observable<string>;
+  accessToken$: Observable<string>;
+  selectedEstimateId$: Observable<string>;
+  drawingsConvertURI = this.config.drawingsConvertURI;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
+  featureServerlessConversion$: Observable<boolean>;
   featureScheduleItems$: Observable<boolean>;
-  selectedEstimateId$: Observable<string>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
-  accessToken$: Observable<string>;
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
-  userId$: Observable<string>;
   featureNewApplicationNavigation$: Observable<boolean>;
-  lcFeatures$: Observable<boolean> = of(true);
-  enableNewScales$: Observable<boolean> = of(true);
-  enableNewDrawingList$: Observable<boolean> = of(true);
-  drawingsConvertURI = this.config.drawingsConvertURI;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,

@@ -19,6 +19,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
@@ -27,7 +28,6 @@ import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService implements OnDestroy {

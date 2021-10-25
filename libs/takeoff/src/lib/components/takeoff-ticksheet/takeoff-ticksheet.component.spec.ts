@@ -38,7 +38,7 @@ import {
   TakeoffPartView,
   CustomSizeData
 } from '@hcworkspace/hcui/picklist/data-access';
-import {DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 describe('TakeoffTicksheetComponent', () => {

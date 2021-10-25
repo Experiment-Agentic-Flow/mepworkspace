@@ -164,10 +164,10 @@ describe('SharedAnnotationStateService', () => {
   });
 
   it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
-    const drawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
-    drawingsStateServiceStub.canDeleteDrawing = () => of();
+    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
+    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
 
-    const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
+    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.canDeleteDrawing('test');
