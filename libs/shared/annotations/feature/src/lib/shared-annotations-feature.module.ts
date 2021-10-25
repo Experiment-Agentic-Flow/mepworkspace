@@ -1,7 +1,8 @@
 import { NgModule } from '@angular/core';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { DxPopupModule, DxScrollViewModule  } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule  } from 'devextreme-angular';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -19,6 +20,9 @@ import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feature';
+import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
+import { TwoDigitDecimalNumberDirective } from './components/adder-elevation-pane/two-digit-decimal-number.directive';
+import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 
 @NgModule({
   imports: [
@@ -35,7 +39,8 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
-    SharedAutocountFeatureModule
+    SharedAutocountFeatureModule,
+    DxTooltipModule
   ],
   declarations: [
     DrawingsCanvasBaseComponent,
@@ -43,8 +48,11 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
-    AnnotationPropertiesComponent,   
+    AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
+    AdderElevationPaneComponent,
+    TwoDigitDecimalNumberDirective,
+    AnnotationDetailsComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,
@@ -62,7 +70,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
     },
   ],
 })
-export class SharedAnnotationsFeatureModule { 
+export class SharedAnnotationsFeatureModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
   }

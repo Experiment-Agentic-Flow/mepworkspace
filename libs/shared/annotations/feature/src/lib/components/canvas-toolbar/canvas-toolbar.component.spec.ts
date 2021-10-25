@@ -1,6 +1,7 @@
 import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent, ToolsService } from '@hcworkspace/canvas';
+import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -11,13 +12,12 @@ import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { MockService } from 'ng-mocks';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
-
+  const stateServiceStub = {};
   const drawingFacadeStub = <any>{
     loaded$: of([]),
     loadAll() {},
@@ -62,8 +62,7 @@ describe('CanvasToolbarComponent', () => {
     langChanges$: of(),
   };
   let toolsService: ToolsService;
-  beforeEach(
-    waitForAsync(() => {
+  beforeEach(waitForAsync(() => {
       toolsService = MockService(ToolsService);
       spyOnAllFunctions(toolsService);
       toolsService.getNavigationTools = () => [];
@@ -88,6 +87,7 @@ describe('CanvasToolbarComponent', () => {
           { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
           { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
           { provide: TranslocoService, useFactory: () => translocoServceStub },
+          { provide: StateService, useFactory: () => stateServiceStub },
         ],
       }).compileComponents();
     })

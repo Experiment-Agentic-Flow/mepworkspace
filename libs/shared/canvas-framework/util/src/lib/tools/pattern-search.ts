@@ -1,20 +1,20 @@
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
-import Constants, { MODES } from '../config/constants';
+import Constants, { TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
-export default class PatternSearchMode {
+export default class PatternSearchTool {
   static bindModePatternSearch() {
     var mouseState: any;
     var rectangle: any;
     var mouseStartCoord: any;
 
     var isPatternSearch = function () {
-      return MODES.autoCount === ActiveTool.tool.name;
+      return TOOLS.autoCount === ActiveTool.tool.name;
     };
 
     var options = {
