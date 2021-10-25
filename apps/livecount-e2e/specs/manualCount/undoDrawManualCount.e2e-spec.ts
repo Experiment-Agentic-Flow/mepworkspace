@@ -46,7 +46,7 @@ describe('Undo placed Manual Count Points in run and verify annotation propertie
         CoordinatesResources.YCoord85,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, false);
       await browser.sleep(500);
       await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo(100, 100, 'undo', 3);
       await _annotationHelper.endRun();
@@ -95,7 +95,7 @@ describe('Undo placed Manual Count Points in run and verify annotation propertie
         CoordinatesResources.YCoord100,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, false);
       await browser.sleep(500);
       await _annotationDrawHelper.UndoAnnotationDrawEscapeKey(2);
       await _annotationHelper.endRun();

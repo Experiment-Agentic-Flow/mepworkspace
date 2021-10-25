@@ -207,4 +207,20 @@ describe('Annotations Selectors', () => {
     const result = annotationsQuery.getIsAnnotationScaleUpdated(updatedState);
     expect(result).toBe(false);
   });
+
+  it('should return annotationDetails', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: '123',
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'}
+       }]
+     }
+   }
+
+   const result = annotationsQuery.getSelectedAnnotationGroup(storeState);
+   expect(result.user).toEqual(storeState.annotations.annotationGroups[0].user);
+  });
 });

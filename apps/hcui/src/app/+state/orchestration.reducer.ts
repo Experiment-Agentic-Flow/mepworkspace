@@ -1,6 +1,5 @@
+import { loadStyles } from '@hcworkspace/shared/styles/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
-import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
-import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as OrchestrationAction from './orchestration.actions';
 import * as UserSettingsActions from '@hcworkspace/shared/user-settings/data-access';
@@ -61,6 +60,11 @@ export const initialState: OrchestrationState = {
       action: LayersAction.initializeLayersForest(),
       isExecuted: false,
     },
+    {
+      flag: 'TruEst_LC_Styles',
+      action: loadStyles(),
+      isExecuted: false,
+    }
   ],
 };
 

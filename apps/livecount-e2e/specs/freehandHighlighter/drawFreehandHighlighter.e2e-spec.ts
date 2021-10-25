@@ -29,7 +29,7 @@ describe('Draw Freehand Highlighter and verify annotation properties', () => {
       const xArray = [CoordinatesResources.XCoord150, CoordinatesResources.XCoord500];
       const yArray = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
 
-      await new AnnotationDrawHelper().DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, 'endRun');
+      await new AnnotationDrawHelper().DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, true);
       await browser.sleep(1000);
     });
 
@@ -68,7 +68,7 @@ describe('Draw Freehand Highlighter and verify annotation properties', () => {
       const xArray1 = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500];
       const yArray1 = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
 
-      await new AnnotationDrawHelper().DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray0, yArray0,);
+      await new AnnotationDrawHelper().DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray0, yArray0, true);
       await _annotationHelper.moveMouseToXYCoordsLeftClick(xArray1, yArray1);
       await _annotationHelper.endRun();
       await browser.sleep(1000);

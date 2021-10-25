@@ -64,7 +64,7 @@ export const distributorsFeatureRoutes: Route[] = [
     NoDistributorsComponent,
     AddDistributorComponent,
     BeginYourSearchComponent,
-    RequestConnectionDialogComponent
+    RequestConnectionDialogComponent,
   ],
   providers: [
     {
