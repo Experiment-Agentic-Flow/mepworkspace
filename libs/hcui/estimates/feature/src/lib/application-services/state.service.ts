@@ -27,5 +27,5 @@ export abstract class StateService {
   abstract resetUnassignedScheduleItems();
   abstract resetLastUserWbsNode();
   abstract setProjectId(projectId: string);
-  abstract resetLastUsedWorkBreakdowns();
+  abstract resetUsedWorkBreakdowns();
 }

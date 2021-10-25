@@ -33,7 +33,7 @@ describe('ManageEstimateComponent', () => {
     defaultMeasurementUnits$: of(),
     isFeatureProWbsEnabled$: of(),
     resetLastUserWbsNode() {},
-    resetLastUsedWorkBreakdowns() {}
+    resetUsedWorkBreakdowns() {}
   };
 
   const estimatesFacadeStub = {
@@ -729,11 +729,11 @@ describe('ManageEstimateComponent', () => {
         });
       });
 
-      it('should call resetLastUsedWorkBreakdowns if the form is valid and featureProWbs is true ', () => {
+      it('should call resetUsedWorkBreakdowns if the form is valid and featureProWbs is true ', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isFeatureProWbsEnabled$ = of(true);
-        const resetWorkBreakdownsSpy = spyOn(stateServiceStub, 'resetLastUsedWorkBreakdowns');
+        const resetWorkBreakdownsSpy = spyOn(stateServiceStub, 'resetUsedWorkBreakdowns');
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;

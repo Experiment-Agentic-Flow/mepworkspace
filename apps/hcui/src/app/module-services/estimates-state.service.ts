@@ -120,8 +120,8 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.projectsFacade.selectProject(projectId);
   }
 
-  resetLastUsedWorkBreakdowns() {
-    this.wbsFacade.resetLastUsedWorkBreakdowns();
+  resetUsedWorkBreakdowns() {
+    this.wbsFacade.resetUsedWorkBreakdowns();
   }
 
   ngOnDestroy() {

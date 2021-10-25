@@ -308,7 +308,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
       if (this.isFeatureProWbsEnabled) {
-        this.estimateStateService.resetLastUsedWorkBreakdowns();
+        this.estimateStateService.resetUsedWorkBreakdowns();
       } else {
         this.estimateStateService.resetLastUserWbsNode();
       }

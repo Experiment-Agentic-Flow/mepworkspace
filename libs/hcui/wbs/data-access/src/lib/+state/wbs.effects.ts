@@ -643,12 +643,11 @@ export class WbsEffects {
       ofType(WbsActions.setLastUsedWorkBreakdowns),
       withLatestFrom(this.wbsFacade.activeWbsNodes$),
       map(([action, wbsNodes]) => {
-        console.log(wbsNodes);
         const selectedNodes = [];
-        wbsNodes.filter((node) => {
-          for (let treeNameKey in action.estimateLineItem.wbsMetadata) {
+        wbsNodes.forEach((node) => {
+          for (const treeNameKey in action.estimateLineItem.wbsMetadata) {
             //add to the selectedNodes the nodes used in the estimateLineItem.
-            if(action.estimateLineItem.wbsMetadata[treeNameKey].nodeId === node.id){
+            if (action.estimateLineItem.wbsMetadata[treeNameKey].nodeId === node.id) {
               selectedNodes.push(node);
             }
           }

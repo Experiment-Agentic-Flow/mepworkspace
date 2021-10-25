@@ -122,7 +122,7 @@ export const setOrCreateWorkBreakdown = createAction(
 
 export const setLastUsedWorkBreakdowns = createAction('[Wbs] Set Last Used WorkBreakdowns', props<{ estimateLineItem: any }>());
 export const setLastUsedWorkBreakdownsSuccess = createAction('[Wbs] Set Last Used WorkBreakdowns Success', props<{ wbsNodes: WbsNode[] }>());
-export const resetUsedWorkBreakdowns = createAction('[Wbs] Reset Last Used WorkBreakdowns');
+export const resetUsedWorkBreakdowns = createAction('[Wbs] Reset Used WorkBreakdowns');
 
 const wbsActions = union({
   bulkUpdateNodes,

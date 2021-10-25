@@ -49,7 +49,7 @@ describe('EstimatesStateService', () => {
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry(){},
       resetLastUserWbsNode(){},
-      resetLastUsedWorkBreakdowns(){}
+      resetUsedWorkBreakdowns(){}
     };
 
     TestBed.configureTestingModule({
@@ -241,10 +241,10 @@ describe('EstimatesStateService', () => {
   it('should reset last used workbreakdowns', () => {
     const wbsFacade = TestBed.inject(WbsFacade);
     const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(wbsFacade, 'resetLastUsedWorkBreakdowns');
+    spyOn(wbsFacade, 'resetUsedWorkBreakdowns');
 
-    stateService.resetLastUsedWorkBreakdowns();
+    stateService.resetUsedWorkBreakdowns();
 
-    expect(wbsFacade.resetLastUsedWorkBreakdowns).toHaveBeenCalled();
+    expect(wbsFacade.resetUsedWorkBreakdowns).toHaveBeenCalled();
   });
 });

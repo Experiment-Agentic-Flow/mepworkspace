@@ -98,7 +98,7 @@ describe('EstimateGridComponent', () => {
       isFeatureProWbsEnabled$: of(),
       resetUnassignedScheduleItems: () => {},
       resetLastUserWbsNode: () => {},
-      resetLastUsedWorkBreakdowns:() => {}
+      resetUsedWorkBreakdowns:() => {}
     };
 
     const estimatesFacadeStub: EstimatesFacade = <any>{
@@ -425,7 +425,7 @@ describe('EstimateGridComponent', () => {
       expect(stateService.resetLastUserWbsNode).toHaveBeenCalled();
     });
 
-    it('should call resetLastUsedWorkBreakdowns() if featureProWbs is true ', () => {
+    it('should call resetUsedWorkBreakdowns() if featureProWbs is true ', () => {
       const expectedEstimateid = 'testId';
       const fakeEvent = { data: { id: expectedEstimateid } };
 
@@ -433,7 +433,7 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'resetLastUsedWorkBreakdowns').and.callFake(() => {});
+      spyOn(stateService, 'resetUsedWorkBreakdowns').and.callFake(() => {});
       stateService.isFeatureProWbsEnabled$ = of(true);
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -442,7 +442,7 @@ describe('EstimateGridComponent', () => {
 
       component.onRowDblClick(fakeEvent);
 
-      expect(stateService.resetLastUsedWorkBreakdowns).toHaveBeenCalled();
+      expect(stateService.resetUsedWorkBreakdowns).toHaveBeenCalled();
     });
   });
 

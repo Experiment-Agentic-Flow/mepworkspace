@@ -52,7 +52,7 @@ describe('Wbs Selectors', () => {
         isManageWbsSliderOpened: false,
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
-        lastUsedWorkbreakdowns: [<any>{ nodeName: 'lastUsedNode' }]
+        lastUsedWorkBreakdowns: [<any>{ nodeName: 'lastUsedNode' }]
       },
     };
   });
@@ -266,8 +266,8 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual([<any>{ id: '1', nodeName: 'activeTestNode' }]);
   });
 
-  it('getLastUsedWorkbreakdowns() should return the current lastUsedWorkbreakdowns', () => {
-    const result = wbsQuery.getLastUsedWorkbreakdowns(storeState);
+  it('getLastUsedWorkBreakdowns() should return the current lastUsedWorkBreakdowns', () => {
+    const result = wbsQuery.getLastUsedWorkBreakdowns(storeState);
     expect(result).toEqual([<any>{ nodeName: 'lastUsedNode' }]);
   });
 });

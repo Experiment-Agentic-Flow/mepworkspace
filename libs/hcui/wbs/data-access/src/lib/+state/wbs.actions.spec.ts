@@ -179,6 +179,6 @@ describe('Wbs Actions', () => {
   });
 
   it('should return resetUsedWorkBreakdowns action', () => {
-    expect(fromWbs.resetUsedWorkBreakdowns().type).toBe('[Wbs] Reset Last Used WorkBreakdowns');
+    expect(fromWbs.resetUsedWorkBreakdowns().type).toBe('[Wbs] Reset Used WorkBreakdowns');
   });
 });
