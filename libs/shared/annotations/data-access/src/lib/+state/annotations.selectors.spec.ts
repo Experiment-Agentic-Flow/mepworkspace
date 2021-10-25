@@ -293,7 +293,7 @@ describe('Annotations Selectors', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
-        selectedAnnotationId: '123',
+        selectedAnnotationGroupId: '123',
         annotationGroups: null
       }
     }
@@ -306,7 +306,7 @@ describe('Annotations Selectors', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
-        selectedAnnotationId: '123',
+        selectedAnnotationGroupId: '123',
         annotationGroups: <AnnotationGroup[]> [{
           id: '123',
           user: {id: 'id', name: 'test'},
@@ -323,7 +323,7 @@ describe('Annotations Selectors', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
-        selectedAnnotationId: '123',
+        selectedAnnotationGroupId: '123',
         annotationGroups: <AnnotationGroup[]> [{
           id: '123',
           user: {id: 'id', name: 'test'},
@@ -340,7 +340,7 @@ describe('Annotations Selectors', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
-        selectedAnnotationId: null,
+        selectedAnnotationGroupId: null,
         annotationGroups: <AnnotationGroup[]> [{
           id: '123',
           user: {id: 'id', name: 'test'},
