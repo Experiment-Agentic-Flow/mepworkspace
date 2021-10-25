@@ -1311,13 +1311,25 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('objectsSelectedCallBack', () => {
       it('should set true to the isAnnotationPropertiesOpen on objectsSelectedCallBack', () => {
-        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { takeoffId: '123456' } };
+        const event = { name: CANVAS_CALLBACK.objectsSelectedCallBack, data: { targetObject: { groupId: 'id-123' }, takeoffId: '123456' } };
 
         component.onNotifyUser(event);
 
         component.isAnnotationPropertiesOpen$.subscribe((value) => {
           expect(value).toEqual(true);
         });
+      });
+    });
+
+    describe('selectionClearedCallBack', () => {
+      it('should clear selectedAnnotationId on selectionClearedCallBack', () => {
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+        const annotationsFacadeSpy = spyOn(annotationsFacade, 'clearSelectedAnnotationGroup');
+        const event = { name: CANVAS_CALLBACK.selectionClearedCallBack, data: { takeoffId: '123456' } };
+
+        component.onNotifyUser(event);
+
+        expect(annotationsFacadeSpy).toHaveBeenCalled();
       });
     });
 
