@@ -108,7 +108,14 @@ describe('WbsExtendedSelectionComponent', () => {
     });
   });
 
-  it('should remove all padding from the dropdown', () => {
+  it('should close and open first time when try to open the dropdown', () => {
+    component.dxDropdownBox = <any>{
+      instance: {
+        close() {},
+        open() {},
+      },
+    };
+
     fixture.detectChanges();
     const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
       .componentInstance as DxDropDownBoxComponent;
@@ -118,11 +125,41 @@ describe('WbsExtendedSelectionComponent', () => {
         style: { padding: undefined },
       },
     };
+    const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
+    const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
     const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
     dropdown.onOpened.emit(args);
 
-    expect(contentElement.style.padding).toEqual('0');
-    expect(contentElement.parentElement.style.padding).toEqual(0);
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    expect(component.isRepaint).toEqual(true);
+  });
+
+  it('should not close and open second time when is repaint the dropdown', () => {
+    component.dxDropdownBox = <any>{
+      instance: {
+        close() {},
+        open() {},
+      },
+    };
+    component.isRepaint= true;
+
+    fixture.detectChanges();
+    const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
+      .componentInstance as DxDropDownBoxComponent;
+    const contentElement = {
+      style: { padding: undefined },
+      parentElement: {
+        style: { padding: undefined },
+      },
+    };
+    const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
+    const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
+    const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+    dropdown.onOpened.emit(args);
+
+    expect(closeSpy).toHaveBeenCalledTimes(0);
+    expect(openSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should close the dropdown on "Add or Remove Tags" click', () => {
@@ -139,6 +176,12 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('onDropDownBoxOpened() should open the dropdown', () => {
+    component.dxDropdownBox = <any>{
+      instance: {
+        close() {},
+        open() {},
+      },
+    };
     const contentElement = {
       style: { padding: undefined },
       parentElement: {
@@ -803,7 +846,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(selectedTagsViewDebugElement).toBeNull();
     });
 
-    it('should be loaded if simpleMode is false and selectedNodesExtended list is populated', () => { 
+    it('should be loaded if simpleMode is false and selectedNodesExtended list is populated', () => {
       const wbsTrees: WorkBreakdownTree[] = [
         { id: "treeId1", name: "nameTree1", color: "colorTree1" },
         { id: "treeId2", name: 'Tree2', color: 'red' },
