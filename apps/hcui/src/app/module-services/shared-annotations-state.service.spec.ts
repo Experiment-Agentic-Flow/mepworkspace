@@ -78,7 +78,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsStateService, useValue: {} },
-        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
+        { provide: ScalesFacade, useFactory: () => scalesFacadeStub }
       ],
     });
   });

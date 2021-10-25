@@ -1,7 +1,7 @@
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
@@ -14,7 +14,7 @@ export default class PatternSearchMode {
     var mouseStartCoord: any;
 
     var isPatternSearch = function () {
-      return Constants.MODES.pattern === ActiveMode.mode.name;
+      return MODES.autoCount === ActiveMode.mode.name;
     };
 
     var options = {
@@ -30,7 +30,6 @@ export default class PatternSearchMode {
         ActiveCanvas.canvas.remove(rectangle);
         mouseStartCoord = ActiveCanvas.canvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.canvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
         Utilities.setObjectSpecialStyle(rectangle);

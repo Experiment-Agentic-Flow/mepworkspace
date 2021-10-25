@@ -8,6 +8,11 @@ import * as DistributorManagementActions from './distributor-management.actions'
 @Injectable()
 export class DistributorManagementFacade {
   myDistributors$ = this.store.select(myDistributorsQuery.getMyDistributors);
+
+  searchedDistributors$ = this.store.select(myDistributorsQuery.getSearchedDistributors);
+  isSearchDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsSearchDistributorSuccess);
+  isSearchDistributorFailed$ = this.store.select(myDistributorsQuery.getIsSearchDistributorFailed);
+
   isDeleteDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorSuccess);
   isDeleteDistributorFailed$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorFailed);
 
@@ -19,5 +24,13 @@ export class DistributorManagementFacade {
 
   deleteDistributor(id: string) {
     this.store.dispatch(DistributorManagementActions.deleteDistributor({ payload: id }));
+  }
+
+  searchDistributors(zipCode: string, distance: string, industry: string) {
+    this.store.dispatch(
+      DistributorManagementActions.searchDistributors({
+        payload: { zipCode: zipCode, distance: distance, industry: industry },
+      })
+    );
   }
 }

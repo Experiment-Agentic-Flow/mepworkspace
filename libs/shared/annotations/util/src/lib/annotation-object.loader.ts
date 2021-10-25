@@ -1,0 +1,119 @@
+import { Injectable } from '@angular/core';
+import { fabric } from 'fabric';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationSerializer } from './annotation.serializer';
+import { AnnotationObjectStyler } from './canvas/annotation.object.styler';
+import ObjectValidator from './object.validator';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AnnotationObjectLoader {
+  constructor(
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private annotationSerializer: AnnotationSerializer
+  ) {}
+
+  /**
+   * @returns annotation objects
+   */
+  async load(
+    serializedAnnotations: AnnotationGroup[],
+    options?: {
+      canvas?: fabric.Canvas;
+      clearCanvas?: boolean;
+    }
+  ): Promise<any[]> {
+    if (!Array.isArray(serializedAnnotations)) {
+      return [];
+    }
+
+    options = Object.assign(
+      {
+        canvas: null,
+        clearCanvas: true,
+      },
+      options || {}
+    );
+
+    if (options.clearCanvas) {
+      options.canvas?.clear();
+    }
+
+    const deserialized: Annotation[] = [];
+    serializedAnnotations.forEach((serializedAnnotation) => {
+      try {
+        deserialized.push(...this.annotationSerializer.ungroup(serializedAnnotation));
+      } catch (err) {
+        console.error('Failed to deserialize annotation document.', err);
+      }
+      return deserialized;
+    });
+
+    const enlivenedObjects = [];
+    deserialized.forEach((obj) => {
+      try {
+        if (!obj || !obj.type) {
+          throw new Error('The type of the object to be enlivened is falsy.');
+        }
+
+        const klass = fabric.util.getKlass(obj.type, undefined);
+        klass.fromObject(obj, function (enlivened, error) {
+          if (error) {
+            throw error;
+          }
+          if (!enlivened) {
+            throw new Error('Enlivened object is falsy.');
+          }
+
+          enlivenedObjects.push(enlivened);
+        });
+      } catch (err) {
+        console.error('Failed to enliven deserialized annotation object.', err);
+      }
+    });
+
+    const symbolPointIdsToLoad = new Set();
+
+    const result = [];
+
+    enlivenedObjects.forEach((obj) => {
+      try {
+        if (obj.symbolPointId) {
+          symbolPointIdsToLoad.add(obj.symbolPointId);
+        }
+
+        ObjectValidator.objectEnsureIsValid(obj);
+        this.annotationObjectStyler.setSpecialStyle(obj);
+
+        if (options.canvas) {
+          if (!options.clearCanvas) {
+            this.findAndRemoveDuplicate(obj, options.canvas);
+          }
+          options.canvas.add(obj);
+        }
+
+        result.push(obj);
+      } catch (err) {
+        console.error('Failed to load annotation object.', err);
+      }
+    });
+
+    const loadSymbolPoints = Promise.resolve();
+    await loadSymbolPoints;
+
+    return result;
+  }
+
+  private findAndRemoveDuplicate(obj, canvas) {
+    try {
+      const duplicate = canvas.getObjects().find((x) => x.id === obj.id);
+      if (duplicate) {
+        duplicate.decorations && duplicate.removeDecorations();
+        canvas.remove(duplicate);
+      }
+    } catch (err) {
+      console.error('Failed to identify and remove a duplicate of the annotation being loaded.', err);
+    }
+  }
+}
