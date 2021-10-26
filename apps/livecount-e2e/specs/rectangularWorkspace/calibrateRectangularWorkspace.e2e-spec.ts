@@ -59,11 +59,7 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
-<<<<<<< HEAD
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength,'endRun');
-=======
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength, false);
->>>>>>> develop
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength, true);
 
       await browser.sleep(500);
     });
@@ -82,13 +78,8 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
-<<<<<<< HEAD
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArrayRectangular, yArrayRectangular);
-=======
-      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, xArrayRectangularWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArrayRectangular, yArrayRectangular, false);
->>>>>>> develop
 
       await browser.sleep(1500);
     });
@@ -111,13 +102,8 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
-<<<<<<< HEAD
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArrayCircle, yArrayCircle);
-=======
-      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, xArrayRectangularWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArrayCircle, yArrayCircle, false);
->>>>>>> develop
 
       await browser.sleep(1500);
     });
@@ -140,13 +126,8 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
-<<<<<<< HEAD
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArrayDimension, yArrayDimension);
-=======
-      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, xArrayRectangularWS);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArrayDimension, yArrayDimension, false);
->>>>>>> develop
 
       await browser.sleep(1500);
     });
@@ -166,11 +147,7 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
-<<<<<<< HEAD
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon, 'endRun');
-=======
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon, false);
->>>>>>> develop
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon, true);
 
       await browser.sleep(1500);
     });
