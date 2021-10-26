@@ -21,3 +21,8 @@ export const setIsSidebarShown = createAction(
 );
 
 export const setTitle = createAction('[Navigation] Set Top Navigation Title', props<{ title: string }>());
+
+export const setHomeRoute = createAction(
+  '[Navigation] Set Home Route',
+  props<{ homeRoute: string }>()
+);

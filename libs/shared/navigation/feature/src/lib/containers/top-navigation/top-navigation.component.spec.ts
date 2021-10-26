@@ -7,8 +7,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
 
-import { NavigationService } from '../services/navigation.service';
-import { ProductSetupService } from '../services/product-setup.service';
+import { NavigationService } from '../../../../../../../../apps/hcui/src/app/services/navigation.service';
+import { ProductSetupService } from '../../../../../../../../apps/hcui/src/app/services/product-setup.service';
 import { TopNavigationComponent } from './top-navigation.component';
 
 describe('TopNavigationComponent', () => {

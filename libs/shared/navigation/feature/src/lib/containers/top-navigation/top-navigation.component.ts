@@ -1,10 +1,10 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Router } from '@angular/router';
+import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { NavigationService } from '../services/navigation.service';
-import { ProductSetupService } from '../services/product-setup.service';
+import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-top-navigation',
@@ -14,13 +14,13 @@ import { ProductSetupService } from '../services/product-setup.service';
 export class TopNavigationComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
 
-  menuItems$ = this.navigationService.menuItems$;
-  userName$: Observable<string>;
   title$ = this.navigationFacade.title$;
+  userName$: Observable<string>;
 
   currentTopBarElements: TopBarElements;
   headerIcon: string;
-
+  isSidebarExpanded: boolean;
+  userHome: string;
   defaultTopBarElements: TopBarElements = {
     isToggleAndTitleHidden: false,
     isApplicationIconInteractive: true,
@@ -28,34 +28,36 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     isUserSettingsHidden: false,
   };
 
-  @Output()
-  hamburgerButtonIsClicked: EventEmitter<any> = new EventEmitter();
-
-  @Output()
-  homeButtonClicked: EventEmitter<any> = new EventEmitter();
-
   constructor(
-    private productSetup: ProductSetupService,
-    public navigationService: NavigationService,
-    private navigationFacade: NavigationFacade
+    @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
+    private navigationFacade: NavigationFacade,
+    private router: Router,
   ) {
     this.currentTopBarElements = this.defaultTopBarElements;
   }
 
   ngOnInit(): void {
-    this.headerIcon = this.productSetup.getHeaderIcon();
+    this.headerIcon = this.stateService.getHeaderIcon();
 
     this.navigationFacade.topbarElements$.pipe(takeUntil(this.unsubscribe$)).subscribe((topBarElements) => {
       this.currentTopBarElements = topBarElements ?? this.defaultTopBarElements;
     });
+
+    this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
+      this.isSidebarExpanded = isSidebarExpanded;
+    });
+
+    this.navigationFacade.homeRoute$.pipe(takeUntil(this.unsubscribe$)).subscribe((homeRoute) => {
+      this.userHome = homeRoute;
+    });
   }
 
   toggleSidebar() {
-    this.hamburgerButtonIsClicked.emit();
+    this.navigationFacade.setIsSidebarExpanded(!this.isSidebarExpanded);
   }
 
   goToHome() {
-    this.homeButtonClicked.emit();
+    this.router.navigate([this.userHome]);
   }
 
   ngOnDestroy() {
