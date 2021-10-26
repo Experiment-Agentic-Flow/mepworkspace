@@ -39,7 +39,7 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsModified(args) {
-    if (ActiveMode.mode.name === MODES.pan || ActiveMode.mode.name === 'Auto Count') {
+    if (ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
@@ -167,8 +167,7 @@ export class ObjectEventsProcessor {
 
     if (
       !ActiveCanvas.processEvent.select ||
-      ActiveMode.mode.name === MODES.pan ||
-      ActiveMode.mode.name === 'Auto Count'
+      ActiveMode.mode.name === MODES.pan
     ) {
       return;
     }
@@ -275,7 +274,6 @@ export class ObjectEventsProcessor {
     if (
       !ActiveCanvas.processEvent.moving ||
       ActiveMode.mode.name === MODES.pan ||
-      ActiveMode.mode.name === 'Auto Count' ||
       ActiveTool.tool.name !== ''
     ) {
       return;
