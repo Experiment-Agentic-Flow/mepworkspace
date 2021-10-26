@@ -52,6 +52,7 @@ describe('Wbs Selectors', () => {
         isManageWbsSliderOpened: false,
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
+        isNodeCreated: false,
       },
     };
   });
@@ -241,6 +242,14 @@ describe('Wbs Selectors', () => {
   it('getDeletedNodes should return the deleted nodes from state', () => {
     const result = wbsQuery.getDeletedNodes(storeState);
     expect(result).toEqual([<any>{ nodeName: 'deletedTestNode' }]);
+  });
+
+  it("getIsNodeCreated() should return the current 'isNodeCreated' status", () => {
+    const storeState = { workBreakdownStructures: { isNodeCreated: true } };
+
+    const result = wbsQuery.getIsNodeCreated(storeState);
+
+    expect(result).toBe(true);
   });
 
   using
