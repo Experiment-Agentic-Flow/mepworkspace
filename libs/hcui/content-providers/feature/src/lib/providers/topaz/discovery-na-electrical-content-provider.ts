@@ -9,8 +9,8 @@ import { DiscoverySearchAdapter, DiscoverySearchService } from '@hcworkspace/sha
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class DiscoveryContentProvider implements ContentProvider {
-  providerKey = 'discovery-electrical-us';
+export class DiscoveryNAElectricalContentProvider implements ContentProvider {
+  providerKey = 'discovery-na-electrical';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(

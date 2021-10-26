@@ -83,7 +83,7 @@ export class FavoritesTakeoffComponent implements OnInit {
         return 'luckins-igh';
       case Catalog.TopazNaElectrical:
         return contentProviders.find(
-          (provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
+          (provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca' || provider.providerKey === 'discovery-na-electrical'
         ).providerKey;
     }
   }
