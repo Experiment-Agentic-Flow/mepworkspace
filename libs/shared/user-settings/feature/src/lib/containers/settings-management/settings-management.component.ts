@@ -49,7 +49,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.alive)
       ).subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature, enableSymbolPointsFeature]) => {
-        if (enableAddersElevationFeature && enablePolarModeSettingsfeature && enableShowOnDrawingFeature && enableSymbolPointsFeature) {
+        if (enableAddersElevationFeature || enablePolarModeSettingsfeature || enableShowOnDrawingFeature || enableSymbolPointsFeature) {
           this.tabs.push({
             name: 'canvasSettings.userSettings',
             disabled: false,
