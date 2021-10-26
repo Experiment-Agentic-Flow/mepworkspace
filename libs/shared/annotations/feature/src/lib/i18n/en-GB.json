@@ -15,6 +15,21 @@
     "changeAdderValue": "Change adder value"
   },
   "annotationDetails": {
-    "annotationProperties": "Annotation Properties"
+    "annotationProperties": "Annotation Properties",
+    "style": "Style",
+    "annotationProperties": "Annotation Properties",
+    "highlighter": "Freehand Highlighter",
+    "highlighterLine": "Line Highlighter",
+    "stickyNote": "Note",
+    "rectangleWorkspace": "Rectangular Workspace",
+    "polygonWorkspace": "Polygon Workspace",
+    "dimensionLine": "Dimension",
+    "pointGroup": "Count",
+    "connectedLine": "Length",
+    "connectedPolygon": "Polygon",
+    "rectangle": "Rectangle",
+    "circle": "Circle",
+    "user": "User",
+    "unknown": "Unknown"
   }
 }

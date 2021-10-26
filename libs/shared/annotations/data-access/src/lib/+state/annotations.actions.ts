@@ -142,6 +142,15 @@ export const updateAnnotationScaleFailure = createAction(
   (message: any) => ({ message })
 );
 
+export const setSelectedAnnotation = createAction(
+  '[Annotations] Set Selected Annotation',
+  (annotationId: string) => ({ annotationId })
+);
+
+export const clearSelectedAnnotation = createAction(
+  '[Annotations] Clear Selected Annotation'
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -173,6 +182,8 @@ const allAnnotationActions = union({
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
+  setSelectedAnnotation,
+  clearSelectedAnnotation
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
