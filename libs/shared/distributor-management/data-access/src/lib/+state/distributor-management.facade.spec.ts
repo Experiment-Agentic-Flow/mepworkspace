@@ -139,9 +139,9 @@ describe('DistributorManagementFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DistributorManagementFacade);
-      subject.searchDistributors('12345', '5', 'Electrical');
+      subject.searchDistributors('12345', 5, 'Electrical');
 
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         DistributorManagementActions.searchDistributors({ payload: payload })
       );
@@ -159,7 +159,7 @@ describe('DistributorManagementFacade', () => {
       };
       subject.submitConnectionRequest(dummyDistributor, '123', 'Test');
 
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         DistributorManagementActions.submitConnectionRequest({
           payload: { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' },

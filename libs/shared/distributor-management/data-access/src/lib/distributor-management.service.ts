@@ -34,7 +34,7 @@ export class DistributorManagementService {
     return this.httpClient.get<Distributor[]>(this.distributorManagementURI, this.headers);
   }
 
-  searchDistributors(zipCode: string, distance: string, industry: string) {
+  searchDistributors(zipCode: string, distance: number, industry: string) {
     const encodedZipCode = encodeURIComponent(zipCode);
     const encodedDistance = encodeURIComponent(distance);
     const encodedIndustry = encodeURIComponent(industry);

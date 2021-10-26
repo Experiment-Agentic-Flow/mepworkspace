@@ -128,7 +128,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = [];
-      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe((data) => {
+      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe((data) => {
         emits = data;
       });
 
@@ -146,7 +146,7 @@ describe('DistributorManagementService', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe();
+      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe();
 
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
@@ -163,7 +163,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
-      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe({
+      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe({
         error: (result) => {
           errors.push(result);
         },

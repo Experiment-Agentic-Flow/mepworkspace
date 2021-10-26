@@ -87,7 +87,7 @@ describe('DistributorManagementEffects', () => {
         },
       ];
 
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       actions$.next(DistributorManagementActions.searchDistributors({ payload: payload }));
 
       const distributorManagementService = TestBed.inject(DistributorManagementService);
@@ -112,7 +112,7 @@ describe('DistributorManagementEffects', () => {
       );
       const effects = TestBed.inject(DistributorManagementEffects);
 
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       const emits = [];
       actions$.next(DistributorManagementActions.searchDistributors({ payload: payload }));
       effects.searchDistributors$.subscribe((result) => emits.push(result));

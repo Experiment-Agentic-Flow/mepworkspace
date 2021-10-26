@@ -160,7 +160,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       component.zipCodeControl.setValue(undefined);
-      component.distanceControl.setValue('1 mile');
+      component.distanceControl.setValue({ description: '1 mile', distance: 1 });
       component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
@@ -188,7 +188,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue('1 mile');
+      component.distanceControl.setValue({ description: '1 mile', distance: 1 });
       component.industryControl.setValue(undefined);
       fixture.detectChanges();
 
@@ -202,25 +202,12 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue('1 mile');
+      component.distanceControl.setValue({ description: '1 mile', distance: 1 });
       component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
       const submitButton = fixture.debugElement.query(By.css('#btnSearch')).nativeElement as HTMLButtonElement;
       expect(submitButton.disabled).toBeFalsy();
-    });
-  });
-
-  describe('Dropdown Conversion', () => {
-    it('should convert the user radius selection to actual miles', () => {
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.convertRadiusToMiles('1 mile')).toEqual('1');
-      expect(component.convertRadiusToMiles('5 miles')).toEqual('5');
-      expect(component.convertRadiusToMiles('10 miles')).toEqual('10');
-      expect(component.convertRadiusToMiles('15 miles')).toEqual('15');
-      expect(component.convertRadiusToMiles('99')).toEqual('-1');
     });
   });
 
@@ -234,14 +221,14 @@ describe('AddDistributorComponent', () => {
       const searchDistributorsSpy = spyOn(distributorManagementFacade, 'searchDistributors');
 
       component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue('5 miles');
+      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
       component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
       component.mepGrid = <any>{ dxGrid: <any>{} };
       component.onFormSubmit();
 
-      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', '5', 'Electrical');
+      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, 'Electrical');
     });
   });
 });

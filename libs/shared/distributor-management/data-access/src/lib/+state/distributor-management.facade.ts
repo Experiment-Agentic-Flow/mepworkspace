@@ -35,7 +35,7 @@ export class DistributorManagementFacade {
     this.store.dispatch(DistributorManagementActions.deleteDistributor({ payload: id }));
   }
 
-  searchDistributors(zipCode: string, distance: string, industry: string) {
+  searchDistributors(zipCode: string, distance: number, industry: string) {
     this.store.dispatch(
       DistributorManagementActions.searchDistributors({
         payload: { zipCode: zipCode, distance: distance, industry: industry },
