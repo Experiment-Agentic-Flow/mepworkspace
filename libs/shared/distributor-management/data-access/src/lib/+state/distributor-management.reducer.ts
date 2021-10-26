@@ -8,8 +8,6 @@ export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 export interface MyDistributorsState {
   myDistributors: Distributor[];
   searchedDistributors: Distributor[];
-  isLoadMyDistributorsSuccess: boolean;
-  isLoadMyDistributorsFailed: boolean;
   isDeleteDistributorSuccess: boolean;
   isDeleteDistributorFailed: boolean;
   isSearchDistributorsSuccess: boolean;
@@ -23,8 +21,6 @@ export interface DistributorManagementPartialState {
 export const initialState: MyDistributorsState = {
   myDistributors: [],
   searchedDistributors: undefined,
-  isLoadMyDistributorsSuccess: false,
-  isLoadMyDistributorsFailed: false,
   isDeleteDistributorSuccess: false,
   isDeleteDistributorFailed: false,
   isSearchDistributorsSuccess: false,
@@ -39,11 +35,6 @@ const reducer = createReducer(
   on(DistributorManagementActions.loadMyDistributorsSuccess, (state, action) => ({
     ...state,
     myDistributors: action.payload,
-    isLoadMyDistributorsSuccess: true,
-  })),
-  on(DistributorManagementActions.loadMyDistributorsFailure, (state, action) => ({
-    ...state,
-    isLoadMyDistributorsFailed: true,
   })),
 
   on(DistributorManagementActions.deleteDistributor, (state, action) => ({
