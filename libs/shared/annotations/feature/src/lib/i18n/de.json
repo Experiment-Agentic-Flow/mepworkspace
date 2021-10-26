@@ -16,6 +16,8 @@
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
+    "style": "Stil",
+    "annotationProperties": "Eigenschaften von Anmerkungen",
     "highlighter": "Freihand-Textmarker",
     "highlighterLine": "Linienmarker",
     "stickyNote": "Hinweis",

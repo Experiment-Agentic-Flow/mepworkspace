@@ -74,7 +74,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAdderPaneOpen = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
-  
+
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
