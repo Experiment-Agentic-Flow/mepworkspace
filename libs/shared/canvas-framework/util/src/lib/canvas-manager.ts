@@ -76,8 +76,8 @@ export class CanvasManager {
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
 
-  bindConnectedObjects() {
-    const objects = ActiveCanvas.canvas.getObjects();
+  bindConnectedObjects(objs: any[] = null ) {
+    const objects = objs ? objs : ActiveCanvas.canvas.getObjects();
     this.connection.bindConnectedObjects(objects);
   }
 
