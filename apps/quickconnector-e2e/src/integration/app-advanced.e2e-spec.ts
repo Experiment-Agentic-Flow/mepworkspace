@@ -20,7 +20,7 @@ describe('Quick connector App - advanced tests', async () => {
   beforeAll(async () => {
     page = new AppPage();
     const requestResponse = await page.getAccessToken();
-    accessToken = requestResponse.body.access_token;
+    accessToken = requestResponse.body.accessToken;
   });
 
   beforeEach(async () => {

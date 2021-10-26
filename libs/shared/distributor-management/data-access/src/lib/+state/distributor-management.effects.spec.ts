@@ -14,6 +14,7 @@ describe('DistributorManagementEffects', () => {
   beforeEach(() => {
     const distributorManagementServiceStub = MockService(DistributorManagementService, {
       getMyDistributors: () => EMPTY,
+      searchDistributors: () => EMPTY,
       deleteDistributor: () => EMPTY,
     });
     actions$ = new ReplaySubject(1);
@@ -56,7 +57,7 @@ describe('DistributorManagementEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should call loadAnnotationsForDrawing() method and dispatch loadDrawingAnnotationsError when the service errors', () => {
+    it('should call loadMyDistributors and dispatch loadMyDistributorsFailure when the service errors', () => {
       const distributorManagementService = TestBed.inject(DistributorManagementService);
       const serviceSpy = spyOn(distributorManagementService, 'getMyDistributors').and.returnValue(
         throwError('Load distributors error')
@@ -67,6 +68,54 @@ describe('DistributorManagementEffects', () => {
       actions$.next(DistributorManagementActions.loadMyDistributors());
       effects.loadMyDistributors$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(DistributorManagementActions.loadMyDistributorsFailure());
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('searchDistributors$', () => {
+    it('should call searchDistributors and dispatch searchDistributorsSuccess action when service result is valid', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
+
+      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      actions$.next(DistributorManagementActions.searchDistributors({ payload: payload }));
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+
+      const serviceSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+        of(dummyDistributors)
+      );
+
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      effects.searchDistributors$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorManagementActions.searchDistributorsSuccess({ payload: dummyDistributors }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call searchDistributors and dispatch searchDistributorsFailure when the service errors', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const serviceSpy = spyOn(distributorManagementService, 'searchDistributors').and.returnValue(
+        throwError('Search distributors error')
+      );
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const emits = [];
+      actions$.next(DistributorManagementActions.searchDistributors({ payload: payload }));
+      effects.searchDistributors$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorManagementActions.searchDistributorsFailure());
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

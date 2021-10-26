@@ -20,7 +20,8 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
-      estimateWbsTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[]),
+      isAutomaticFittingsEnabled$: of(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -41,7 +42,6 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for Swiss', () => {
     const dataFields = [
-      'catalog',
       'catalogNumber',
       'itemDescription',
       'workBreakdown1',
@@ -55,6 +55,8 @@ describe('TakeoffAuditTrailGridSwissConfig', () => {
       'priceLaborUnit',
       'priceTotal',
       'laborTotal',
+      'origin',
+      'catalog',
     ];
     const config = TestBed.inject(TakeoffAuditTrailGridSwissConfig);
 

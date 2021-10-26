@@ -1,8 +1,7 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     *ngFor="let tab of tabs"
-    [allScales]="scales$ | async"
-    [drawings]="drawings$ | async"
+    [drawingsAndScales]="drawingAndScale$ | async"
     [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
     [uploadHeaders]="headers$ | async"
@@ -33,7 +32,16 @@
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
+  <mep-adder-elevation-pane
+    [paneOpen]="isAdderPaneOpen"
+    [inAdderMode]="true"
+    [defaultValue]=10
+  >
+  </mep-adder-elevation-pane>
 </div>
+
+
+
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
@@ -147,8 +155,7 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-
-  
+  <mep-autocount-search-popup></mep-autocount-search-popup>
  
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
@@ -160,27 +167,30 @@
     [panelHeight]="'calc(100% + 45px)'"
     [panelTopPosition]="'0px'"
     [panelWidth]="225"
-    [showCloseBtn]="false"    
+    [showCloseBtn]="false"
   >
     <ng-template #headerTitleTemplate>
       <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
     </ng-template>
     <ng-template #panelContent>
       <mep-annotation-filters-panel
-       [users]="users">
-    </mep-annotation-filters-panel>
+        [users]="annotationUsers"
+        [filterState]="annotationFilterState"
+        (annotationFilterChange)="onAnnotationFilterChange($event)"
+       >
+      </mep-annotation-filters-panel>
     </ng-template>
-  
+
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
     id="sidePanelToolbar"
     [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
-    [activeDrawing]="activeDrawing"   
-    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    [activeDrawing]="activeDrawing"
+    [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"   
+    (toolSelected)="onToolSelected($event)"
     (filterSelected)="onFilterSelected($event)"
   ></mep-drawing-view-toolbar>
 
@@ -199,17 +209,21 @@
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
   >
+
   </mep-canvas>
+
 </div>
 
-<mep-annotation-properties 
+<mep-annotation-properties
   *ngIf="isAnnotationPanelEnabled$ | async"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
 
-<mep-autocount-side-panel 
+<mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+  (autoCountLaunchSearch)="onAutoCountLaunchSearch()"
   >
 </mep-autocount-side-panel>
+

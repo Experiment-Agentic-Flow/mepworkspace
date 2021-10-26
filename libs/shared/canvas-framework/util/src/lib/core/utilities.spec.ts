@@ -10,10 +10,21 @@ import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
 import WorkspaceUtil from './utilities.workspace';
+import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { CURSORS, MODES } from '../config/constants';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
 
 describe('Utilities', () => {
+  let decoration: Decoration;
+  let utilities: Utilities;
+
   beforeEach(() => {
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
@@ -27,15 +38,22 @@ describe('Utilities', () => {
 
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
 
-    spyOn(Decoration, 'attach').and.callFake((obj, decoration) => {
+    (decoration.attach as jasmine.Spy).and.callFake((obj, decoration) => {
       obj.decorations = [decoration];
       obj.updateDecorations = jasmine.createSpy('object.updateDecorations');
       obj.showDecorations = jasmine.createSpy('object.showDecorations');
       obj.removeDecorations = jasmine.createSpy('object.removeDecorations');
     });
-  });
 
- 
+    utilities = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: Decoration,
+          useValue: decoration,
+        },
+      ],
+    }).inject(Utilities);
+  });
 
   describe('clearCanvasTextObjects()', () => {
     [
@@ -70,9 +88,9 @@ describe('Utilities', () => {
         it(`should not display decoration(s) for annotation with type="${annotation.type}", groupType="${annotation.groupType}"`, function () {
           spyOn(Selector, 'getObjectGroup').and.callFake(() => annotations);
 
-          Decoration.attach(annotation, [{}, {}]);
+          decoration.attach(annotation, [{}, {}]);
 
-          const annotationsByGroup = Utilities.selectObjectsByGroup('groupId');
+          const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
           expect(annotation.updateDecorations).not.toHaveBeenCalled();
           expect(annotation.showDecorations).not.toHaveBeenCalled();
@@ -85,7 +103,7 @@ describe('Utilities', () => {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
-        const annotationsByGroup = Utilities.selectObjectsByGroup('groupId');
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).toHaveBeenCalled();
         expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
@@ -103,9 +121,9 @@ describe('Utilities', () => {
         const connectedLine = AnnotationsHelper.generateAnnotationObjects.connectedLine(2)[1];
         spyOn(Selector, 'getObjectGroup').and.callFake(() => [connectedLine]);
 
-        Decoration.attach(connectedLine, [{}, {}]);
+        decoration.attach(connectedLine, [{}, {}]);
 
-        const annotationsByGroup = Utilities.selectObjectsByGroup('groupId');
+        const annotationsByGroup = utilities.selectObjectsByGroup('groupId');
 
         expect(connectedLine.updateDecorations).not.toHaveBeenCalled();
         expect(connectedLine.showDecorations).not.toHaveBeenCalled();
@@ -277,6 +295,42 @@ describe('Utilities', () => {
         expect(object.lockScalingX).toBe(true);
         expect(object.lockScalingY).toBe(true);
         expect(object.hasRotatingPoint).toBe(false);
+      });
+    });
+  });
+
+  describe('resetCursorForActiveMode()', () => {
+    beforeEach(() => {
+      spyOn(Utilities, 'setCursors');
+    });
+
+    [true, false].forEach((inProgress) => {
+      it('should set pan cursors for pan mode', () => {
+        ActiveMode.mode.name = MODES.pan;
+        ActiveRun.inProgress = inProgress;
+        Utilities.resetCursorForActiveMode();
+
+        expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.pan, CURSORS.pan);
+      });
+    });
+
+    [MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+      it('should set activeTool cursors when active run is in progress', () => {
+        ActiveMode.mode.name = mode;
+        ActiveRun.inProgress = true;
+        Utilities.resetCursorForActiveMode();
+
+        expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.activeTool, CURSORS.activeTool);
+      });
+    });
+
+    [MODES.crosshair, MODES.reviewOnDrawing, MODES.select].forEach((mode) => {
+      it('should set default cursors when no active run in progress ', () => {
+        ActiveMode.mode.name = mode;
+        ActiveRun.inProgress = false;
+        Utilities.resetCursorForActiveMode();
+
+        expect(Utilities.setCursors).toHaveBeenCalledWith(CURSORS.default, CURSORS.hover);
       });
     });
   });

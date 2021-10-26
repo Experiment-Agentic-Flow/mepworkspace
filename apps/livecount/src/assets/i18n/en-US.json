@@ -381,6 +381,24 @@
       "autoCount": "Auto Count",
       "newSearch":"New Search",
       "repeatSearch":"Repeat Search"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Cancel",
+      "searchButton": "Search",
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "New Primary Search",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "confidenceLabel": "Confidence",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Original Rotation",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Custom Rotations",
+      "customRotationLabel": "Custom Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "End",
+      "customRotationIntervalLabel": "Interval",
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute."
     }
   },
   "estimateTakeoff": {
@@ -407,7 +425,10 @@
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
-      "length": "Length"
+      "length": "Length",
+      "autoCount":"Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -424,6 +445,10 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "You should select minimum 2 points.",

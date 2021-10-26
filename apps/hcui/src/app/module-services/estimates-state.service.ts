@@ -47,10 +47,10 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
-    appSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
@@ -72,12 +72,13 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
-    this.companySettings$ = appSettingsFacade.companySettings$;
+    this.companySettings$ = applicationSettingsFacade.companySettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.regionLocales = appSettingsConfig.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
+    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
@@ -117,6 +118,10 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
   setProjectId(projectId: string) {
     this.projectsFacade.selectProject(projectId);
+  }
+
+  resetUsedWorkBreakdowns() {
+    this.wbsFacade.resetUsedWorkBreakdowns();
   }
 
   ngOnDestroy() {
