@@ -56,7 +56,7 @@ export class AnnotationClipboard {
   }
 
   canCopy() {
-    let activeObject = this.canvasManager.getActiveCanvas().getActiveObject();
+    const activeObject = this.canvasManager.getActiveCanvas().getActiveObject();
     if (!activeObject) {
       return false;
     }
@@ -219,7 +219,7 @@ export class AnnotationClipboard {
       }
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
         const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
-        let filteredObjects = entireGroup.filter(
+        const filteredObjects = entireGroup.filter(
           (a) => firstObject.ordinal <= a.ordinal && a.ordinal <= lastObject.ordinal
         );
 
@@ -246,11 +246,8 @@ export class AnnotationClipboard {
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        // update connections
-        this.updateConnections(clonedObjects, AnnotationsConstants.TYPE.circle);
-
-        //update detail scale
-        this.workspaceUtil.setObjectsWorkspace(clonedObjects);
+        // update connections        
+        this.canvasManager.bindConnectedObjects(clonedObjects);
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
@@ -258,7 +255,7 @@ export class AnnotationClipboard {
         const line = clonedObjects[1];
         const endVertex = clonedObjects[clonedObjects.length - 1];
 
-        startVertex.connectionIds = [];        
+        startVertex.connectionIds = [];
         line.connectionIds = [];
         endVertex.connectionIds = [];
 
@@ -308,32 +305,6 @@ export class AnnotationClipboard {
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);
       }
     }
-  }
-
-  private updateConnections(clonedObjects: Array<any>, objectType: string) {
-    const objectsByType = clonedObjects.filter((item) => item.type === objectType);
-    objectsByType.forEach((objectByType) => {
-      const startLineId = objectByType.connectionIds.find((connection) => connection.attach === 'start')?.lineId;
-      let stratLine;
-      if (startLineId) {
-        stratLine = clonedObjects.find((item) => item.id === startLineId);
-      }
-      const endLineId = objectByType.connectionIds.find((connection) => connection.attach === 'end')?.lineId;
-      let endLine;
-      if (endLineId) {
-        endLine = clonedObjects.find((item) => item.id === endLineId);
-      }
-
-      objectByType.connectionIds = [];
-      const connections: ObjectConnection[] = [];
-      if (stratLine) {
-        connections.push({ attach: 'start', line: stratLine });
-      }
-      if (endLine) {
-        connections.push({ attach: 'end', line: endLine });
-      }
-      this.canvasManager.connectObject(objectByType, connections);
-    });
   }
 
   private setAnnotationCoords(obj: any, coords: { x: number; y: number }) {

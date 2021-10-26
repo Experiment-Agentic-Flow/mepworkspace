@@ -404,9 +404,9 @@ describe('AnnotationClipboard', () => {
     it('should select all circles and lines between first and last selected circles for highlighterLine', () => {
       const groupId = 'groupId';
       let annotation;
-      let highlighterLine = [];
+      const highlighterLine = [];
 
-      for (var i = 0; i < 11; i++) {
+      for (let i = 0; i < 11; i++) {
         if (i % 2 === 0) {
           //create circle
           annotation = {
@@ -852,7 +852,7 @@ describe('AnnotationClipboard', () => {
       );
     });
 
-    it('should update connections and details scale for highlighterLine', () => {
+    it('should update connections for highlighterLine', () => {
       const groupId = 'groupId';
       let highlighterLine = [];
       const line = {
@@ -967,11 +967,10 @@ describe('AnnotationClipboard', () => {
       spyResult.ObjectUtils.getObjectsOfObject = highlighterLine;
       spyResult.CanvasManager.getObjectsByGroupId = highlighterLine;
 
+      spyOn(canvasManagerStub, 'bindConnectedObjects');
+
       annotationClipboard.copy();
       annotationClipboard.paste();
-
-      const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line }];
-      const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line }];
 
       const clipboard = annotationClipboard.getClipboard();
       expect(clipboard.type).toEqual('group');
@@ -979,9 +978,8 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManagerStub.connectObject).toHaveBeenCalledWith(circle1, connectionStart);
-      expect(canvasManagerStub.connectObject).toHaveBeenCalledWith(circle2, connectionEnd);
-      expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(highlighterLine);
+      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(highlighterLine);
+      
     });
   });
 
