@@ -13,6 +13,8 @@ export interface StateService {
   isSettingsEnabled$?: Observable<boolean>;
 
   logout(): void;
+
+  getHeaderIcon(): string;
 }
 
 export const NAVIGATION_STATE_SERVICE = new InjectionToken<StateService>('NavigationStateService');

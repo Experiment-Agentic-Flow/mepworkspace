@@ -173,7 +173,6 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { LayoutComponent } from './layout/layout.component';
 import { AppComponent} from './app.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
-import { TopNavigationComponent } from './top-navigation/top-navigation.component';
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
@@ -223,7 +222,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     EstimateSetupComponent,
     LayoutComponent,
     AppComponent,
-    TopNavigationComponent,
     LeftNavigationComponent,
     AppMenuComponent,
   ],

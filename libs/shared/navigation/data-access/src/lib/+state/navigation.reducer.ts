@@ -10,7 +10,8 @@ export interface NavigationState {
   activeMenu: string;
   isSidebarExpanded: boolean;
   isSidebarShown: boolean;
-  title: string
+  title: string;
+  homeRoute: string;
 }
 
 export interface NavigationPartialState {
@@ -23,7 +24,8 @@ export const initialState: NavigationState = {
   activeMenu: '',
   isSidebarExpanded: true,
   isSidebarShown: true,
-  title: undefined
+  title: undefined,
+  homeRoute: '',
 };
 
 const navigationReducer = createReducer(
@@ -62,6 +64,12 @@ const navigationReducer = createReducer(
     return {
       ...state,
       title: action.title,
+    };
+  }),
+  on(NavigationActions.setHomeRoute, (state, action) => {
+    return {
+      ...state,
+      homeRoute: action.homeRoute,
     };
   })
 );

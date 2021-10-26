@@ -129,8 +129,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.licenseFacade.featureProjects$.pipe(take(1)).subscribe((featureProjects) => {
-      this.userHome = featureProjects ? 'projects' : 'estimates';
+    this.licenseFacade.featureProjects$.pipe(takeUntil(this.unsubscribe$)).subscribe((featureProjects) => {
+      this.navigationFacade.setHomeRoute(featureProjects ? 'projects' : 'estimates');
     });
 
     this.mepAuthenticateFacade.sessionToken$
@@ -206,21 +206,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-  }
-
-  onHomeButtonClicked() {
-    this.router.navigate([this.userHome]);
-  }
-
-  hamburgerClickEventHandler() {
-    this.navigationFacade.setIsSidebarExpanded(!this.isSidebarExpanded);
-
-    // if (this.isSidebarExpanded) {
-    //   this.sidebarWidth = '56px';
-    // } else {
-    //   this.sidebarWidth = '229px';
-    // }
-    // this.isSidebarExpanded = !this.isSidebarExpanded;
   }
 
   loadDxMessages() {

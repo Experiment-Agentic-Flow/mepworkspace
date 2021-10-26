@@ -30,7 +30,7 @@ export class NavigationStateService implements StateService {
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private mcaaFacade: McaaFacade
+    private mcaaFacade: McaaFacade,
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
@@ -66,5 +66,9 @@ export class NavigationStateService implements StateService {
 
   logout() {
     this.mepAuthenticationFacade.logout();
+  }
+
+  getHeaderIcon() {
+    return '../assets/images/blueMidBkg_logoOnly.svg';
   }
 }
