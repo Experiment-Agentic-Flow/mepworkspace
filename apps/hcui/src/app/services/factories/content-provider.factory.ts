@@ -14,7 +14,7 @@ import {
   ItemLibraryContentProvider,
   FavoritesContentProvider,
   AssemblyAddItemFavoritesContentProvider,
-  DiscoveryContentProvider,
+  DiscoveryNAElectricalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -37,7 +37,7 @@ export class ContentProviderFactory {
     private luckinsIghProvider: LuckinsIghContentProvider,
     private topazUsElectricalProvider: TopazUsElectricalContentProvider,
     private topazCaElectricalProvider: TopazCaElectricalContentProvider,
-    private discoveryProvider: DiscoveryContentProvider,
+    private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private assembliesProvider: AssembliesContentProvider,
     private favoritesContentProvider: FavoritesContentProvider,
@@ -56,7 +56,7 @@ export class ContentProviderFactory {
       this.licenseFacade.featureAssemblies$,
       this.licenseFacade.featureDistributorManagement$,
     ]).pipe(
-      map(([isUKLicense, isCHLicense, selectedFavorite, region, isAssembliesEnabled, isTopazDiscovery]) => {
+      map(([isUKLicense, isCHLicense, selectedFavorite, region, isAssembliesEnabled, isTopazDiscoveryEnabled]) => {
         return this.getContentProviders(
           isUKLicense,
           isCHLicense,
@@ -64,7 +64,7 @@ export class ContentProviderFactory {
           -1,
           region,
           isAssembliesEnabled,
-          isTopazDiscovery,
+          isTopazDiscoveryEnabled,
         );
       })
     );
@@ -77,7 +77,7 @@ export class ContentProviderFactory {
       this.licenseFacade.featureAssemblies$,
       this.licenseFacade.featureDistributorManagement$,
     ]).pipe(
-      map(([isUKLicense, isCHLicense, selectedEstimate, region, isAssembliesEnabled, isTopazDiscovery]) => {
+      map(([isUKLicense, isCHLicense, selectedEstimate, region, isAssembliesEnabled, isTopazDiscoveryEnabled]) => {
         return this.getContentProviders(
           isUKLicense,
           isCHLicense,
@@ -85,7 +85,7 @@ export class ContentProviderFactory {
           selectedEstimate.version,
           region,
           isAssembliesEnabled,
-          isTopazDiscovery
+          isTopazDiscoveryEnabled
         );
       })
     );
@@ -98,7 +98,7 @@ export class ContentProviderFactory {
     estimateVersion,
     region,
     isAssembliesEnabled,
-    isTopazDiscovery,
+    isTopazDiscoveryEnabled,
   ) {
 
     const contentProviders: ContentProvider[] = [];
@@ -107,8 +107,8 @@ export class ContentProviderFactory {
     } else if (isCHLicense) {
       contentProviders.push(this.luckinsIghProvider);
      } else if (industry === DiscriminatorIndustry.Electrical) {
-      if (isTopazDiscovery) {
-        contentProviders.push(this.discoveryProvider);
+      if (isTopazDiscoveryEnabled) {
+        contentProviders.push(this.discoveryNAElectricalProvider);
       } else if (region === Discriminator.CA) {
         contentProviders.push(this.topazCaElectricalProvider);
       } else if (region === Discriminator.US) {
