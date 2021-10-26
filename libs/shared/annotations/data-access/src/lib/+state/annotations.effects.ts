@@ -31,6 +31,7 @@ export class AnnotationsEffects {
          command: COMMAND.startRun,
          commandArgs: {
            type: action.payload.measureType,
+           id: action.payload.id
           },
          message: ''
        };
