@@ -1,17 +1,11 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/templates/distributor-status-cell-template.component';
 
 @Injectable()
 export class AddDistributorGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
-
-  get distributorId(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'distributorId',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
-    });
-  }
 
   get distributorName(): MEPColumnOptions {
     return createColumnOptions({
@@ -22,6 +16,13 @@ export class AddDistributorGridColumnDefinition {
     });
   }
 
+  get distributorId(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'distributorId',
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
+    });
+  }
+
   get distributorAddress(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorAddress',
@@ -29,18 +30,20 @@ export class AddDistributorGridColumnDefinition {
     });
   }
 
-  get statusChangeDate(): MEPColumnOptions {
+  get distance(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'statusChangeDate',
-      dataType: 'datetime',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.statusChangeDate'),
-      format: this.translocoService.translate('dateTimeFormat'),
+      dataField: 'distance',
+      caption: this.translocoService.translate('distributorManagement.addDistributors.distance'),
     });
   }
 
   get status(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'status',
+      customCellTemplate: {
+        templateName: 'statusTemplate',
+        component: DistributorStatusCellTemplateComponent,
+      },
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
     });
   }

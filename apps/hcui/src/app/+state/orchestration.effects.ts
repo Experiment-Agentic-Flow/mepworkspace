@@ -1,5 +1,6 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
@@ -44,6 +45,7 @@ import {
  MepAuthenticateActionTypes
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -60,7 +62,8 @@ export class OrchestrationEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private licenseService: RestLicenseService,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private layersStateService: SharedLayerStateService
   ) {}
 
   updateLicenseAccessToken$ = createEffect(() =>
@@ -305,6 +308,16 @@ export class OrchestrationEffects {
         return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
       })
     ));
+
+  selectOrCreateEstimate$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+    withLatestFrom(this.layersStateService.featureLayers$),
+    filter(([action, layersFeature]) => layersFeature),
+    map((action) => {
+      return LayersActions.initializeEstimateTree();
+    })
+  ));
 
   // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
   populateAndCreateLineItem$ = createEffect(() =>

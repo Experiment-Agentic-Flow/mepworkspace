@@ -533,4 +533,19 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('setSelectedAnnotation', () => {
+    it('should set selectedAnnotationGroupId', () => {
+      const action = annotationsActions.setSelectedAnnotation('id-123');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.selectedAnnotationGroupId).toEqual('id-123');
+    });
+  });
+
+  describe('clearSelectedAnnotation', () => {
+    it('should clear selectedAnnotationGroupId', () => {
+      const action = annotationsActions.clearSelectedAnnotation();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.selectedAnnotationGroupId).toBeNull();
+    });
+  });
 });
