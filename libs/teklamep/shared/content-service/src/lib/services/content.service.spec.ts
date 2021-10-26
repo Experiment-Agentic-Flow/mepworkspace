@@ -450,6 +450,25 @@ describe('ContentService', () => {
     expect(result.nextParams.pageNumber).toEqual(3);
   });
 
+  it('getOnePageUndefinedDataRetrieved', async () => {
+    const url = 'testUrl.com?pageNumber=1';
+    const expectedUrl = 'testUrl.com?pageNumber=2';
+    const bodyParameters = 'testBodyParameters';
+
+    const spy = spyOn(service as any, 'httpGet').and.returnValue(of(undefined));
+
+    const result = await (service as any)
+      .getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 })
+      .toPromise();
+
+    expect(spy).toHaveBeenCalledWith(expectedUrl, bodyParameters);
+    expect(result.data).toEqual([]);
+    expect(result.nextParams.url).toEqual(expectedUrl);
+    expect(result.nextParams.bodyParameters).toEqual(bodyParameters);
+    expect(result.nextParams.pageToken).toEqual(false);
+    expect(result.nextParams.pageNumber).toEqual(3);
+  });
+
   it('batchGet', async () => {
     const params = 'testparams';
     const data = { nextParams: { pageToken: false } };

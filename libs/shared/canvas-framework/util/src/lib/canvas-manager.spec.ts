@@ -25,7 +25,7 @@ import { FabricExtensionsAnnotationCanvas, PositionSettings } from './extensions
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
-import PatternSearchMode from './modes/pattern-search';
+import PatternSearchTool from './tools/pattern-search';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -44,6 +44,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
+import { PolarUtils } from './core/utilities.polar';
 import Decoration from './core/decoration';
 import DataSerializer from './core/data-serializer';
 import { TestBed } from '@angular/core/testing';
@@ -144,6 +145,7 @@ describe('CanvasManager', () => {
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -154,7 +156,7 @@ describe('CanvasManager', () => {
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PanMode, 'bindPanMode');
-    spyOn(PatternSearchMode, 'bindModePatternSearch');
+    spyOn(PatternSearchTool, 'bindModePatternSearch');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
@@ -278,10 +280,36 @@ describe('CanvasManager', () => {
       ]);
     });
 
+    it('should set PolarUtils.polarCountEnabled', () => {
+      [null, undefined, '', false, true].forEach((testCase) => {
+        canvasManager.init({
+          polarCountEnabled: testCase,
+          keybindings: Config.keybindings,
+          snapAngles: Config.snapAngles,
+          callback: CallbackHandler.invoke,
+        });
+
+        expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
+      });
+    });
+
     it('should reset cursor', () => {
       canvasManager.init(initOptions);
 
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
+    });
+
+    it('should reset polar mode', () => {
+      spyOn(canvasManager, 'setPolarMode');
+
+      canvasManager.init({
+        keybindings: Config.keybindings,
+        snapAngles: Config.snapAngles,
+        callback: CallbackHandler.invoke,
+        canvasId: 'annotationCanvas',
+      });
+
+      expect(canvasManager.setPolarMode).toHaveBeenCalledWith(false);
     });
   });
 
@@ -338,19 +366,6 @@ describe('CanvasManager', () => {
       expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
-    it('should call filter search results when mode is Auto Count', () => {
-      const mode = { name: MODES.autoCount };
-      ActiveMode.mode.name = MODES.select;
-      ActiveRun.inProgress = false;
-
-      canvasManager.changeMode(mode);
-      expect(canvasManager.filterSearchResults).toHaveBeenCalled();
-      expect(canvasManager.disableAll).toHaveBeenCalled();
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
-      expect(ActiveMode.mode.name).toEqual('Auto Count');
-    });
-
     [MODES.select].forEach((mode) =>
       it(`should enable selection if mode is "${mode}"`, () => {
         ActiveMode.mode.name = ('not' + mode) as any;
@@ -359,7 +374,7 @@ describe('CanvasManager', () => {
       })
     );
 
-    [MODES.pan, MODES.autoCount].forEach((mode) =>
+    [MODES.pan].forEach((mode) =>
       it(`should disable selection if mode is "${mode}"`, () => {
         ActiveMode.mode.name = ('not' + mode) as any;
         canvasManager.changeMode({ name: mode });
@@ -900,6 +915,20 @@ describe('CanvasManager', () => {
     it('should invoke CallbackHandler with toggleAutoCountResults', () => {
       canvasManager.toggleAutoCountResults();
       expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAutoCountResultsCallback);
+    });
+  });
+
+  describe('setPolarMode', () => {
+    beforeEach(() => {
+      ActiveCanvas.polarMode = false;
+    });
+    [true, false].forEach((value) => {
+      it('should activate/inactivate polar mode', () => {
+        canvasManager.setPolarMode(value);
+
+        expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
+        expect(ActiveCanvas.polarMode).toEqual(value);
+      });
     });
   });
 });

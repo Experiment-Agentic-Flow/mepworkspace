@@ -17,7 +17,7 @@ describe('Draw Dimension annotation and verify annotation properties', () => {
 
   beforeAll(async () => {
     await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
     await browser.sleep(500);
   });
 
