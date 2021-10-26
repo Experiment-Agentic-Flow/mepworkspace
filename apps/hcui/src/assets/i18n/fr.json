@@ -852,7 +852,8 @@
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
       "noDrawing": "Aucun dessin",
-      "attachments": "Pièces jointes"
+      "attachments": "Pièces jointes",
+      "origin": "Origine"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",

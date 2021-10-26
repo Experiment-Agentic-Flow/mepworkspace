@@ -853,7 +853,8 @@
       "workBreakdown": "Gliederung",
       "drawing": "Zeichnung",
       "noDrawing": "Keine Zeichnung",
-      "attachments": "Anhänge"
+      "attachments": "Anhänge",
+      "origin": "Ursprung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
