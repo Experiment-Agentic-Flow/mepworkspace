@@ -11,12 +11,12 @@
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
-        (takeoffItemComponentReady)="onTakeoffItemComponentReady($event)"
-        (takeoffItemOpenChange)="onTakeoffItemOpenChange($event)"
-        (takeoffItemMeasureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
-        (takeoffItemQuantityCleared)="onTakeoffItemQuantityCleared($event)"
-        (takeoffItemCommitted)="onTakeoffItemCommitted()"
-        (takeoffItemCancelled)="onTakeoffItemCancelled()"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted()"
+        (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-favorites-takeoff>
     </div>
     <div id="contentSearchContainer" *ngIf="activePanel === takeoffBottomPanelType.Library">
@@ -24,12 +24,12 @@
         [alwaysShowClearButtonOnQuantity]="true"
         [annotationGroupId]="annotationGroupId"
         [panelHeight]="'100%'"
-        (takeoffItemComponentReady)="onTakeoffItemComponentReady($event)"
-        (takeoffItemOpenChange)="onTakeoffItemOpenChange($event)"
-        (takeoffItemMeasureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
-        (takeoffItemQuantityCleared)="onTakeoffItemQuantityCleared($event)"
-        (takeoffItemCommitted)="onTakeoffItemCommitted()"
-        (takeoffItemCancelled)="onTakeoffItemCancelled()"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted()"
+        (takeoffCancelled)="onTakeoffCancelled()"
       ></mep-takeoff-search>
     </div>
 
@@ -39,12 +39,12 @@
         [annotationGroupId]="annotationGroupId"
         [gridStoreKey]="customItemGridStoreKey"
         [panelHeight]="'100%'"
-        (takeoffItemComponentReady)="onTakeoffItemComponentReady($event)"
-        (takeoffItemOpenChange)="onTakeoffItemOpenChange($event)"
-        (takeoffItemMeasureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
-        (takeoffItemQuantityCleared)="onTakeoffItemQuantityCleared($event)"
-        (takeoffItemCommitted)="onTakeoffItemCommitted()"
-        (takeoffItemCancelled)="onTakeoffItemCancelled()"
+        (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+        (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+        (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+        (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+        (takeoffCommitted)="onTakeoffCommitted()"
+        (takeoffCancelled)="onTakeoffCancelled()"
       >
       </mep-custom-items-overview>
     </div>

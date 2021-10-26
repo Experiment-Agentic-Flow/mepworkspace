@@ -127,7 +127,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         commit: this.onSubmit.bind(this),
         cancel: this.cancelTakeoff.bind(this),
         clearItemQuantity: this.clearItemQuantity.bind(this),
-        editQuantity: this.onQuantityEdited.bind(this),
+        setQuantity: this.setQuantity.bind(this),
       },
     });
   }
@@ -153,8 +153,12 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.cancelTakeoff();
   }
 
-  onQuantityEdited(quantity: number) {
+  private setQuantity(quantity: number) {
     this.priceLaborQuantity = { ...this.priceLaborQuantity, quantity };
+  }
+
+  onQuantityEdited(quantity: number) {
+    this.setQuantity(quantity);
   }
 
   onQuantityCleared() {

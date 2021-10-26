@@ -17,12 +17,12 @@
   [(isOpen)]="isTakeoffCreateCustomItemSliderOpened"
   [panelHeight]="'calc(100% - 87px)'"
   [panelTopPosition]="'39px'"
-  (componentReady)="onCreateTakeoffItemComponentReady($event)"
-  (isOpenChange)="onCreateTakeoffItemOpenChange($event)"
-  (quantityCleared)="onCreateTakeoffItemQuantityCleared($event)"
-  (measureTypeChanged)="onCreateTakeoffItemMeasureTypeChanged($event)"
-  (takeoffCommitSuccess)="onCreateTakeoffItemCommitted()"
-  (takeoffCancelled)="onCreateTakeoffItemCancelled()"
+  (componentReady)="onCreateTakeoffPanelComponentReady($event)"
+  (isOpenChange)="onCreateTakeoffPanelOpenChange($event)"
+  (quantityCleared)="onCreateTakeoffQuantityCleared($event)"
+  (measureTypeChanged)="onCreateTakeoffMeasureTypeChanged($event)"
+  (takeoffCommitSuccess)="onCreateTakeoffCommitted()"
+  (takeoffCancelled)="onCreateTakeoffCancelled()"
 >
 </mep-takeoff-create-custom-item>
 
@@ -34,11 +34,11 @@
   [(isOpen)]="isTakeoffItemSliderOpened"
   [panelHeight]="'calc(100% - 87px)'"
   [panelTopPosition]="'39px'"
-  (componentReady)="onTakeoffItemComponentReady($event)"
-  (isOpenChange)="onTakeoffItemOpenChange($event)"
-  (quantityCleared)="onTakeoffItemQuantityCleared($event)"
-  (measureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
-  (takeoffCommitted)="onTakeoffItemCommitted()"
-  (takeoffCancelled)="onTakeoffItemCancelled()"
+  (componentReady)="onTakeoffPanelComponentReady($event)"
+  (isOpenChange)="onTakeoffPanelOpenChange($event)"
+  (quantityCleared)="onTakeoffQuantityCleared($event)"
+  (measureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+  (takeoffCommitted)="onTakeoffCommitted()"
+  (takeoffCancelled)="onTakeoffCancelled()"
 >
 </mep-takeoff-item>

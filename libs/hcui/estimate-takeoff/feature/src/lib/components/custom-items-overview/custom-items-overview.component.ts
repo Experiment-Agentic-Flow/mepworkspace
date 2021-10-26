@@ -28,12 +28,12 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   @Input() annotationGroupId: string;
   @Input() gridStoreKey = 'custom-item-grid';
   @Input() panelHeight = 'calc(100vh - 98px)';
-  @Output() takeoffItemComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
-  @Output() takeoffItemOpenChange = new EventEmitter<boolean>();
-  @Output() takeoffItemMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
-  @Output() takeoffItemQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffItemCommitted = new EventEmitter();
-  @Output() takeoffItemCancelled = new EventEmitter();
+  @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
+  @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
+  @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
+  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCancelled = new EventEmitter();
 
   activeDrawing = null;
   itemsDataSource: DataSource;
@@ -75,42 +75,42 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   onCreateCustomItemClicked() {
     this.isTakeoffCreateCustomItemSliderOpened = true;
-    this.takeoffItemOpenChange.emit(true);
+    this.takeoffPanelOpenChange.emit(true);
     this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
   }
 
-  onCreateTakeoffItemComponentReady(eventArgs: TakeoffAddItemComponentReadyEventArgs) {
-    this.takeoffItemComponentReady.emit(eventArgs);
+  onCreateTakeoffPanelComponentReady(eventArgs: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffPanelComponentReady.emit(eventArgs);
   }
 
-  onCreateTakeoffItemQuantityCleared(eventArgs: TakeoffAddItemQuantityClearedEventArgs) {
-    this.takeoffItemQuantityCleared.emit(eventArgs);
+  onCreateTakeoffQuantityCleared(eventArgs: TakeoffAddItemQuantityClearedEventArgs) {
+    this.takeoffQuantityCleared.emit(eventArgs);
   }
 
-  onCreateTakeoffItemMeasureTypeChanged(eventArgs: TakeoffAddItemMeasureTypeEventArgs) {
-    this.takeoffItemMeasureTypeChanged.emit(eventArgs);
+  onCreateTakeoffMeasureTypeChanged(eventArgs: TakeoffAddItemMeasureTypeEventArgs) {
+    this.takeoffMeasureTypeChanged.emit(eventArgs);
   }
 
-  onCreateTakeoffItemCommitted() {
+  onCreateTakeoffCommitted() {
     this.itemsDataSource.reload();
-    this.takeoffItemCommitted.emit();
+    this.takeoffCommitted.emit();
   }
 
-  onCreateTakeoffItemCancelled() {
-    this.takeoffItemCancelled.emit();
+  onCreateTakeoffCancelled() {
+    this.takeoffCancelled.emit();
   }
 
-  onCreateTakeoffItemOpenChange(isOpen) {
+  onCreateTakeoffPanelOpenChange(isOpen) {
     if (!isOpen) {
       this.shouldDeselectRow.next(true);
     }
 
-    this.takeoffItemOpenChange.emit(isOpen);
+    this.takeoffPanelOpenChange.emit(isOpen);
   }
 
   onCustomItemSelected(rowEventObject: EstimateLineItem) {
     this.isTakeoffItemSliderOpened = true;
-    this.takeoffItemOpenChange.emit(true);
+    this.takeoffPanelOpenChange.emit(true);
     this.estimateTakeoffFacade.setSelectedLineItem({
       ...rowEventObject,
       drawingId: this.activeDrawing?.id ?? this.selectedEstimateId,
@@ -123,32 +123,32 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     });
   }
 
-  onTakeoffItemComponentReady(eventArgs: TakeoffAddItemComponentReadyEventArgs) {
-    this.takeoffItemComponentReady.emit(eventArgs);
+  onTakeoffPanelComponentReady(eventArgs: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffPanelComponentReady.emit(eventArgs);
   }
 
-  onTakeoffItemQuantityCleared(eventArgs: TakeoffAddItemQuantityClearedEventArgs) {
-    this.takeoffItemQuantityCleared.emit(eventArgs);
+  onTakeoffQuantityCleared(eventArgs: TakeoffAddItemQuantityClearedEventArgs) {
+    this.takeoffQuantityCleared.emit(eventArgs);
   }
 
-  onTakeoffItemMeasureTypeChanged(eventArgs: TakeoffAddItemMeasureTypeEventArgs) {
-    this.takeoffItemMeasureTypeChanged.emit(eventArgs);
+  onTakeoffMeasureTypeChanged(eventArgs: TakeoffAddItemMeasureTypeEventArgs) {
+    this.takeoffMeasureTypeChanged.emit(eventArgs);
   }
 
-  onTakeoffItemCommitted() {
-    this.takeoffItemCommitted.emit();
+  onTakeoffCommitted() {
+    this.takeoffCommitted.emit();
   }
 
-  onTakeoffItemCancelled() {
-    this.takeoffItemCancelled.emit();
+  onTakeoffCancelled() {
+    this.takeoffCancelled.emit();
   }
 
-  onTakeoffItemOpenChange(isOpen) {
+  onTakeoffPanelOpenChange(isOpen) {
     if (!isOpen) {
       this.shouldDeselectRow.next(true);
     }
 
-    this.takeoffItemOpenChange.emit(isOpen);
+    this.takeoffPanelOpenChange.emit(isOpen);
   }
 
   ngOnDestroy(): void {

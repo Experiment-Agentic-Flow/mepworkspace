@@ -291,7 +291,7 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemOpenChange.emit(true);
+        takeoffBottomPanelComponent.takeoffPanelOpenChange.emit(true);
         fixture.detectChanges();
 
         const takeoffToolbarComponent = fixture.debugElement
@@ -358,7 +358,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it('should create annotation group when add takeoff item component is ready', fakeAsync(() => {
-        takeoffBottomComponent.takeoffItemComponentReady.emit({
+        takeoffBottomComponent.takeoffPanelComponentReady.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Count },
           api: {
             commit: () => {},
@@ -378,7 +378,7 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       it('should create annotation group when add takeoff item measure type changed', () => {
-        takeoffBottomComponent.takeoffItemMeasureTypeChanged.emit({
+        takeoffBottomComponent.takeoffMeasureTypeChanged.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1' },
           measureType: ItemMeasureType.Length,
         });
@@ -392,7 +392,7 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it('should reset current annotation when add takeoff item quantity cleared', fakeAsync(() => {
-        takeoffBottomComponent.takeoffItemQuantityCleared.emit({
+        takeoffBottomComponent.takeoffQuantityCleared.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Length },
         });
 
@@ -402,7 +402,7 @@ describe('GraphicalTakeoffComponent', () => {
       }));
 
       it('should create annotation group when add takeoff item quantity cleared', fakeAsync(() => {
-        takeoffBottomComponent.takeoffItemQuantityCleared.emit({
+        takeoffBottomComponent.takeoffQuantityCleared.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Length },
         });
 
@@ -419,7 +419,7 @@ describe('GraphicalTakeoffComponent', () => {
       it('should not create annotation group if current drawing is not digital drawing when add takeoff item component is ready', () => {
         drawingSubject.next(<Drawing>{ id: '2', isDigitalDrawing: false });
 
-        takeoffBottomComponent.takeoffItemComponentReady.emit({
+        takeoffBottomComponent.takeoffPanelComponentReady.emit({
           estimateLineItem: <EstimateLineItem>{ id: 'Estimate-line-item-id-1', measureType: ItemMeasureType.Count },
           api: {
             commit: () => {},
@@ -443,7 +443,7 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemCommitted.emit();
+        takeoffBottomPanelComponent.takeoffCommitted.emit();
 
         expect(graphicalTakeoffFacade.saveAnnotations).toHaveBeenCalled();
       });
@@ -465,13 +465,13 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       it('should cancel current annotation after add takeoff item is cancalled', () => {
-        takeoffBottomPanelComponent.takeoffItemCancelled.emit();
+        takeoffBottomPanelComponent.takeoffCancelled.emit();
 
         expect(stateService.cancelCurrentTakeoff).toHaveBeenCalled();
       });
 
       it('should open bottom panel after add takeoff item is cancalled', () => {
-        takeoffBottomPanelComponent.takeoffItemCancelled.emit();
+        takeoffBottomPanelComponent.takeoffCancelled.emit();
         fixture.detectChanges();
 
         const bottomPanel = fixture.debugElement
@@ -483,7 +483,7 @@ describe('GraphicalTakeoffComponent', () => {
       it('should set libray as active tab after add takeoff item is cancalled', () => {
         component.activeBottomPanel = TakeoffBottomPanelType.Library;
 
-        takeoffBottomPanelComponent.takeoffItemCancelled.emit();
+        takeoffBottomPanelComponent.takeoffCancelled.emit();
         fixture.detectChanges();
 
         const takeoffToolbarComponent = fixture.debugElement
@@ -495,7 +495,7 @@ describe('GraphicalTakeoffComponent', () => {
       it('should set favorites as active tab after add favorites item is cancalled', () => {
         component.activeBottomPanel = TakeoffBottomPanelType.Favorites;
 
-        takeoffBottomPanelComponent.takeoffItemCancelled.emit();
+        takeoffBottomPanelComponent.takeoffCancelled.emit();
         fixture.detectChanges();
 
         const takeoffToolbarComponent = fixture.debugElement
@@ -507,7 +507,7 @@ describe('GraphicalTakeoffComponent', () => {
       it('should set custom item as active tab after add custom item is cancalled', () => {
         component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
 
-        takeoffBottomPanelComponent.takeoffItemCancelled.emit();
+        takeoffBottomPanelComponent.takeoffCancelled.emit();
         fixture.detectChanges();
 
         const takeoffToolbarComponent = fixture.debugElement
@@ -535,7 +535,7 @@ describe('GraphicalTakeoffComponent', () => {
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
 
-        takeoffBottomPanelComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
 
         const drawingCanvasBaseComponent = fixture.debugElement
@@ -561,7 +561,7 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemOpenChange.emit(true);
+        takeoffBottomPanelComponent.takeoffPanelOpenChange.emit(true);
       });
 
       it('should update canvas quantity on selected line item', fakeAsync(() => {
@@ -578,7 +578,7 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
 
         canvasQuantityChangeSubject.next(22.5);
@@ -593,18 +593,18 @@ describe('GraphicalTakeoffComponent', () => {
             commit: () => {},
             cancel: () => {},
             clearItemQuantity: () => {},
-            editQuantity: jasmine.createSpy('editQuantity'),
+            setQuantity: jasmine.createSpy('setQuantity'),
           },
         };
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
 
         canvasQuantityChangeSubject.next(22.5);
 
-        expect(takeoffAddItemComponentReadyEventArgs.api.editQuantity).toHaveBeenCalledWith(22.5);
+        expect(takeoffAddItemComponentReadyEventArgs.api.setQuantity).toHaveBeenCalledWith(22.5);
       }));
     });
 
@@ -659,7 +659,7 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
         fixture.detectChanges();
 
@@ -693,7 +693,7 @@ describe('GraphicalTakeoffComponent', () => {
         const takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
 
         canvasPanel.canvasCallback.emit({ name: CANVAS_CALLBACK.cancelRunCallBack });
@@ -718,14 +718,14 @@ describe('GraphicalTakeoffComponent', () => {
         let takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+        takeoffBottomPanelComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
         tick(0);
         fixture.detectChanges();
 
         takeoffBottomPanelComponent = fixture.debugElement
           .query(By.directive(TakeoffBottomPanelComponent))
           .injector.get(TakeoffBottomPanelComponent);
-        takeoffBottomPanelComponent.takeoffItemOpenChange.emit(false);
+        takeoffBottomPanelComponent.takeoffPanelOpenChange.emit(false);
         fixture.detectChanges();
 
         const drawingsCanvasBaseComponent = fixture.debugElement

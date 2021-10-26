@@ -6,7 +6,7 @@ export interface TakeoffAddItemComponentReadyEventArgs {
     cancel: () => void;
     commit: () => void;
     clearItemQuantity: () => void;
-    editQuantity?: (quantity: number) => void;
+    setQuantity?: (quantity: number) => void;
   }
 }
 
