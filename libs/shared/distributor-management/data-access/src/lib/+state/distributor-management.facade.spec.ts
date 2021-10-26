@@ -52,6 +52,34 @@ describe('DistributorManagementFacade', () => {
     });
   });
 
+  describe('searchedDistributors$', () => {
+    it('should return list of searched distributors', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+        {
+          distributorId: '2',
+          distributorName: 'Distributor two',
+        },
+      ];
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === myDistributorsQuery.getSearchedDistributors) {
+          return of(dummyDistributors);
+        }
+        return EMPTY;
+      });
+
+      const facade = new DistributorManagementFacade(store);
+      let searchedDistributors = [];
+      facade.searchedDistributors$.subscribe((distributors) => (searchedDistributors = distributors));
+
+      expect(searchedDistributors).toEqual(dummyDistributors);
+    });
+  });
+
   describe('isDeleteDistributorSuccess$', () => {
     it('should return status of delete distributor success', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -105,6 +133,20 @@ describe('DistributorManagementFacade', () => {
       subject.deleteDistributor('1');
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(DistributorManagementActions.deleteDistributor({ payload: '1' }));
+    });
+  });
+
+  describe('searchDistributors', () => {
+    it('should dispatch an action to search for distributors', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorManagementFacade);
+      subject.searchDistributors('12345', '5', 'Electrical');
+
+      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.searchDistributors({ payload: payload })
+      );
     });
   });
 });
