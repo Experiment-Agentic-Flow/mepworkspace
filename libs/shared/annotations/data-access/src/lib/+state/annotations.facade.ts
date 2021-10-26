@@ -23,6 +23,7 @@ export class AnnotationsFacade {
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
+  selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 

@@ -12,6 +12,7 @@ describe('Shared annotations feature transloco scope', () => {
     const filters = ["annotationFilters", "users", "annotationType", "nonTakeoff", "linked", "unlinked"];
     const annotationDetails = [
       "annotationProperties",
+      "style",
       "highlighter",
       "highlighterLine",
       "stickyNote",

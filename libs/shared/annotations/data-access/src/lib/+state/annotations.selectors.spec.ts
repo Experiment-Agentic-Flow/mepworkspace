@@ -293,7 +293,7 @@ describe('Annotations Selectors', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
-        selectedAnnotationId: '123',
+        selectedAnnotationGroupId: '123',
         annotationGroups: null
       }
     }
@@ -301,4 +301,55 @@ describe('Annotations Selectors', () => {
     expect(result).toBeUndefined();
   });
 
+
+  it('should return the selected annotation style id', () =>{
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: '123',
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'},
+          annotations:[{id:'1', styleId: 'style1'}],
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
+    expect(result).toEqual(storeState.annotations.annotationGroups[0].annotations[0].styleId);
+  })
+
+  it('should return the default annotation style id', () =>{
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: '123',
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'},
+          annotations:[]
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
+    expect(result).toEqual('default');
+  });
+
+  it('should return the default annotation style id when no selected annotation', () =>{
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: null,
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'},
+          annotations:[]
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
+    expect(result).toEqual('default');
+  })
 });
