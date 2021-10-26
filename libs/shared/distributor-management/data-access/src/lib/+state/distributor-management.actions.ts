@@ -17,7 +17,6 @@ export enum MyDistributorsActionTypes {
   SubmitConnectionRequest = '[DistributorManagement] Submit Connection Request',
   SubmitConnectionRequestSuccess = '[DistributorManagement] Submit Connection Request Success',
   SubmitConnectionRequestFailure = '[DistributorManagement] Submit Connection Request Failure',
-  ResetSubmitConnectionRequestFlags = '[DistributorManagement] Reset Submit Connection Request Flags',
 }
 
 export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors);
@@ -64,7 +63,3 @@ export const submitConnectionRequestSuccess = createAction(
 );
 
 export const submitConnectionRequestFailure = createAction(MyDistributorsActionTypes.SubmitConnectionRequestFailure);
-
-export const resetSubmitConnectionRequestFlags = createAction(
-  MyDistributorsActionTypes.ResetSubmitConnectionRequestFlags
-);

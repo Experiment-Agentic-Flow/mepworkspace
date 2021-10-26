@@ -15,8 +15,6 @@ describe('DistributorManagement Reducer', () => {
       isLoadMyDistributorsFailed: false,
       isSearchDistributorsSuccess: false,
       isSearchDistributorsFailed: false,
-      isSubmitConnectionRequestSuccess: false,
-      isSubmitConnectionRequestFailed: false,
     };
   });
 
@@ -32,8 +30,6 @@ describe('DistributorManagement Reducer', () => {
           isLoadMyDistributorsSuccess: true,
           isSearchDistributorsSuccess: true,
           isSearchDistributorsFailed: true,
-          isSubmitConnectionRequestSuccess: false,
-          isSubmitConnectionRequestFailed: false,
         },
         DistributorManagementActions.loadMyDistributors()
       );
@@ -260,25 +256,21 @@ describe('DistributorManagement Reducer', () => {
   });
 
   describe('submitConnectionRequest', () => {
-    it('should reset submit connection success & failure states when submitting a connection request', () => {
+    it('should not affect searched distributors when submitting a connection request', () => {
       const newState = distributorManagementReducer(
         {
           ...initialState,
           searchedDistributors: <Distributor[]>[{ distributorId: '1' }],
-          isSubmitConnectionRequestSuccess: true,
-          isSubmitConnectionRequestFailed: true,
         },
         DistributorManagementActions.submitConnectionRequest({ payload: <any>{} })
       );
 
       expect(newState.searchedDistributors.length).toEqual(1);
-      expect(newState.isSubmitConnectionRequestSuccess).toBeFalsy();
-      expect(newState.isSubmitConnectionRequestFailed).toBeFalsy();
     });
   });
 
   describe('submitConnectionRequestSuccess', () => {
-    it('should submit connection request successfully', () => {
+    it('should not affect searched distributors on submit connection request', () => {
       const dummyDistributor: Distributor = <any>{
         distributorId: '1',
         distributorName: 'Distributor one',
@@ -296,7 +288,7 @@ describe('DistributorManagement Reducer', () => {
       expect(newState.searchedDistributors.length).toEqual(1);
     });
 
-    it('should change submit connection request status to true when connection submission was successful', () => {
+    it('should not affect searched distributors on submit connection request success', () => {
       const dummyDistributor: Distributor = <any>{
         distributorId: '1',
         distributorName: 'Distributor one',
@@ -311,36 +303,21 @@ describe('DistributorManagement Reducer', () => {
         })
       );
 
-      expect(newState.isSubmitConnectionRequestSuccess).toBeTruthy();
+      expect(newState.searchedDistributors.length).toEqual(1);
     });
   });
 
   describe('submitConnectionRequestFailure', () => {
-    it('should change submit connection request failure status to true when connection submission failed', () => {
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.submitConnectionRequestFailure()
-      );
-
-      expect(newState.isSubmitConnectionRequestFailed).toBeTruthy();
-    });
-  });
-
-  describe('resetSubmitConnectionRequestFlags', () => {
-    it('should reset submit connection success & failure states when resetting connection request flags', () => {
+    it('should not affect searched distributors on submit connection request failure', () => {
       const newState = distributorManagementReducer(
         {
           ...initialState,
-          searchedDistributors: <Distributor[]>[{ distributorId: '1' }],
-          isSubmitConnectionRequestSuccess: true,
-          isSubmitConnectionRequestFailed: true,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1', status: DistributorStatus.Available }],
         },
-        DistributorManagementActions.resetSubmitConnectionRequestFlags()
+        DistributorManagementActions.submitConnectionRequestFailure()
       );
 
       expect(newState.searchedDistributors.length).toEqual(1);
-      expect(newState.isSubmitConnectionRequestSuccess).toBeFalsy();
-      expect(newState.isSubmitConnectionRequestFailed).toBeFalsy();
     });
   });
 });
