@@ -29,7 +29,7 @@ import { ChipComponent } from './components/inputs/chip/chip.component';
     NgSelectModule,
     NgOptionHighlightModule,
     DxPopupModule,
-    DialogModule.forRoot(),
+    DialogModule.forRoot()
   ],
   exports: [
     NavigationBreadcrumbsComponent,

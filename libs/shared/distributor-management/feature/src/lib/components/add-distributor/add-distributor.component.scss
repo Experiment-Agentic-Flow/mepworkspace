@@ -47,11 +47,6 @@
   height: 100%;
 }
 
-:host ::ng-deep #noDataPlaceholder {
-  position: relative;
-  height: 50%;
-}
-
 :host ::ng-deep .distributors-grid-container mep-grid .dx-datagrid-header-panel {
   padding: 0 8px 5px 8px;
 }

@@ -46,7 +46,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   _groupByColumns: string[] = [];
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
-
   isInfoGraphicVisible$: Observable<boolean>;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
