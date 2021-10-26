@@ -1,13 +1,14 @@
-import { getCurrencySymbol } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import * as _ from 'lodash';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { diff } from 'deep-object-diff';
-import { combineLatest, Observable } from 'rxjs';
-import { watch } from 'rxjs-watcher';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
-import * as _ from 'lodash';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { combineLatest, Observable } from 'rxjs';
+import { diff } from 'deep-object-diff';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { getCurrencySymbol } from '@angular/common';
+import { watch } from 'rxjs-watcher';
 
 @Component({
   selector: 'mep-estimate-closeout-rental-equipment',
@@ -21,6 +22,7 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   alive = true;
   equipmentState: EquipmentPayloadModel;
   updatedEquipmentPayload: EquipmentPayloadModel;
+  estimateId: string;
 
   //aptrinsic required fields
   index: number;
@@ -30,7 +32,8 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   constructor(
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService
+    private aptrinsic: AptrinsicService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit(): void {
@@ -53,11 +56,15 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
         this.updatedEquipmentPayload = _.cloneDeep(rentalEquipment);
         this.equipmentState = rentalEquipment;
       });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate.id;
+    });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
     this.handleEquipmentChange(e);
-    this.closeoutFacade.saveEquipment(e);
+    this.closeoutFacade.saveEquipmentUsingLineItemData(e, this.estimateId);
   }
 
   handleEquipmentChange(equipment: EquipmentPayloadModel) {

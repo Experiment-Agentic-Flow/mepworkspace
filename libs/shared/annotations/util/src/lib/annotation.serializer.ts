@@ -23,15 +23,11 @@ export class AnnotationSerializer {
 
   serializeObject(obj) {
     let rawShape = JSON.stringify(obj);
-    {
-      const shape = JSON.parse(rawShape);
-
-      const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
-      shape.left = coords.left;
-      shape.top = coords.top;
-
-      rawShape = JSON.stringify(shape);
-    }
+    const shape = JSON.parse(rawShape);
+    const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
+    shape.left = coords.left;
+    shape.top = coords.top;
+    rawShape = JSON.stringify(shape);
 
     return {
       id: obj.id,
