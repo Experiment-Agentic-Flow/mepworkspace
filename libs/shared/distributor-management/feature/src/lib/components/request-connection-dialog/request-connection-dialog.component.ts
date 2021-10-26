@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DialogRef } from '@ngneat/dialog';
@@ -14,7 +14,7 @@ import { Distributor } from '@hcworkspace/shared/distributor-management/model';
   styleUrls: ['./request-connection-dialog.component.scss'],
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
-  private unsubscribe = new Subject();
+  private unsubscribe$ = new Subject();
   distributor: Distributor;
   requestDistributorConnectionForm: FormGroup;
   activeAccountOptions: { key: string; value: any }[];
@@ -88,7 +88,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
 
   private setupSubmitRequestStream() {
     this.distributorManagementFacade.isSubmitConnectionRequestSuccess$
-      .pipe(takeUntil(this.unsubscribe))
+      .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe((_) => {
         this.dialogRef.close();
         this.toastService.success(
@@ -97,9 +97,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
       });
 
     this.distributorManagementFacade.isSubmitConnectionRequestFailed$
-      .pipe(
-        takeUntil(this.unsubscribe)
-      )
+      .pipe(take(1), takeUntil(this.unsubscribe$))
       .subscribe((_) => {
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
@@ -108,6 +106,6 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe.next();
+    this.unsubscribe$.next();
   }
 }

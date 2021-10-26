@@ -117,7 +117,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         id: 'addConnection',
         tooltipText$: this.selectedRows$.pipe(
           map((rows) =>
-            rows.length > 0
+            rows.length > 0 && rows[0].status === DistributorStatus.Available
               ? this.translocoService.translateObject('distributorManagement.addDistributors.addConnection')
               : this.translocoService.translateObject(
                   'distributorManagement.addDistributors.addConnectionDisabledTooltip'
