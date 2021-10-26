@@ -1,14 +1,15 @@
-import { filter } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
-import { getCurrencySymbol } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import * as _ from 'lodash';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { diff } from 'deep-object-diff';
-import { Observable } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
-import * as _ from 'lodash';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Observable } from 'rxjs';
+import { combineLatest } from 'rxjs';
+import { diff } from 'deep-object-diff';
+import { filter } from 'rxjs/operators';
+import { getCurrencySymbol } from '@angular/common';
+import { map, take, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-estimate-closeout-general-expenses',
@@ -22,6 +23,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   alive = true;
   expenseState: GeneralExpensePayloadModel;
   updatedGeneralExpensePayload: GeneralExpensePayloadModel;
+  estimateId: string;
 
   //aptrinsic required fields
   index: number;
@@ -31,7 +33,8 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   constructor(
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService
+    private aptrinsic: AptrinsicService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit() {
@@ -53,11 +56,15 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
         this.updatedGeneralExpensePayload = _.cloneDeep(generalExpenses);
         this.expenseState = generalExpenses;
       });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate.id;
+    });
   }
 
   onSaveGeneralExpense(e: GeneralExpensePayloadModel) {
     this.handleExpenseChange(e);
-    this.closeoutFacade.saveGeneralExpense(e);
+    this.closeoutFacade.saveGeneralExpenseUsingLineItemData(e, this.estimateId);
   }
 
   handleExpenseChange(expense: GeneralExpensePayloadModel) {

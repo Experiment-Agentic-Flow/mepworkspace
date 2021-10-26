@@ -465,4 +465,34 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  it('featureTruEstCXSupplierPricing$ should return whether the current user has the TruEst_CX_Supplier_Pricing feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_CX_Supplier_Pricing: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureTruEstCXSupplierPricing$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_AutomaticFittings: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureAutomaticFittings$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
 });

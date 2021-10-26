@@ -346,9 +346,10 @@ describe('TakeoffAddItemComponent', () => {
     expect(sliderPanel.showMepBusy).toBeFalsy();
   });
 
-  it('should add workBreakdown control on form', () => {
+  it('should add workBreakdown control on form if featureProWb is false', () => {
     const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
+    component.isFeatureProWbsEnabled = false ;
 
     fixture.detectChanges();
 
@@ -799,5 +800,15 @@ describe('TakeoffAddItemComponent', () => {
         'false'
       );
     });
+  });
+
+  it('should add workBreakdowns control on form if featureProWb is true', () => {
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    component.isFeatureProWbsEnabled = true;
+
+    fixture.detectChanges();
+
+    expect(component.itemForm.controls.workBreakdowns).toBeTruthy();
   });
 });

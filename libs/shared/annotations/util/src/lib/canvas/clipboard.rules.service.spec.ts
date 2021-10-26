@@ -62,8 +62,7 @@ describe('ClipboardRulesService', () => {
     describe('groupTypeAllowsCopy', () => {
       [
         AnnotationsConstants.GROUP_TYPE.arrow,
-        AnnotationsConstants.GROUP_TYPE.connectedLine,
-        AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        AnnotationsConstants.GROUP_TYPE.connectedLine,        
         AnnotationsConstants.GROUP_TYPE.legend,
         AnnotationsConstants.GROUP_TYPE.linkedView,
         AnnotationsConstants.GROUP_TYPE.pointGroup,
@@ -96,6 +95,7 @@ describe('ClipboardRulesService', () => {
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
         AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle,
         AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        AnnotationsConstants.GROUP_TYPE.highlighterLine
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });

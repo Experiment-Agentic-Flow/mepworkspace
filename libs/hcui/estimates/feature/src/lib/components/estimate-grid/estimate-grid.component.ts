@@ -8,7 +8,7 @@ import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of } from 'rxjs';
-import { map, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
@@ -43,6 +43,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
+  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -57,6 +58,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     this.stateService.featureProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((flagSet) => {
       this.isProjectsFeatureEnabled = flagSet;
+    });
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
+      this.isFeatureProWbsEnabled = result;
     });
   }
 
@@ -96,7 +101,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   onRowDblClick = (e) => {
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(e.data.id);
-    this.stateService.resetLastUserWbsNode();
+    if(this.isFeatureProWbsEnabled) {
+      this.stateService.resetUsedWorkBreakdowns();
+    } else {
+      this.stateService.resetLastUserWbsNode();
+    }
   };
 
   private configureGridOptions() {
