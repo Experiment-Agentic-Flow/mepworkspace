@@ -100,7 +100,11 @@ export class TakeoffAddItemComponent implements OnInit, AfterViewInit, OnChanges
       );
     }
 
-    this.itemForm.addControl('workBreakdown', new FormControl(null));
+    if (this.isFeatureProWbsEnabled) {
+      this.itemForm.addControl('workBreakdowns', new FormGroup({}));
+    } else {
+      this.itemForm.addControl('workBreakdown', new FormControl(null));
+    }
   }
 
   ngAfterViewInit() {
