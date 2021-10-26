@@ -64,6 +64,13 @@ describe('Decoration', () => {
         expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[1]);
       });
 
+      it('should call object.updateDecorations(true)', function () {
+        spyOn(objWithDecorations, 'updateDecorations');
+        objWithDecorations.showDecorations(true);
+
+        expect(objWithDecorations.updateDecorations).toHaveBeenCalledWith(true);
+      });
+
       describe('if object is visible (object.visible truthy)', function () {
         beforeEach(function () {
           objWithDecorations.visible = true;
