@@ -6,6 +6,7 @@ import { CloseoutStateService } from '../../../application-services/closeout-sta
 import { EstimateCloseoutRentalEquipmentComponent } from './estimate-closeout-rental-equipment.component';
 import * as _ from 'lodash';
 import { Component, Input } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '', selector: 'mep-equipmenttab' })
 class EquipmentMockComponent {
@@ -40,6 +41,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
 
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveEquipment() {},
+    saveEquipmentUsingLineItemData() {},
     loadEquipment() {},
     unloadEquipment(){},
     get equipment$() {
@@ -84,6 +86,15 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     NewName: 'New Name',
   };
 
+  const dummyEstimate = <any>{
+    version: 1,
+  }
+
+  let estimatesFacadeStub: EstimatesFacade;
+  estimatesFacadeStub = <any>{
+    selectedEstimate$:of(dummyEstimate)
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutRentalEquipmentComponent, EquipmentMockComponent],
@@ -91,6 +102,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     }).compileComponents();
   });
@@ -161,12 +173,15 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
+    const estimateId = 'test';
+    component.estimateId = estimateId;
+
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const saveSpy = spyOn(closeoutFacade, 'saveEquipment').and.callFake(() => {});
+    spyOn(closeoutFacade, 'saveEquipmentUsingLineItemData');
 
     component.onSaveEquipment(rentalEquipmentModelMock);
 
-    expect(saveSpy).toHaveBeenCalledWith(rentalEquipmentModelMock);
+    expect(closeoutFacade.saveEquipmentUsingLineItemData).toHaveBeenCalledWith(rentalEquipmentModelMock, estimateId);
   });
 
   it('ngOnDestroy() should set alive to false', () => {

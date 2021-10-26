@@ -54,6 +54,7 @@ export default class ActiveTool {
     calcLength: 0,
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
+    styleId: 'default'
   };
 
   static changeProperties(properties) {
@@ -81,6 +82,9 @@ export default class ActiveTool {
     }
     if (props.hasOwnProperty('linePattern')){
       ActiveTool.properties.linePattern = props.linePattern;
+    }
+    if (props.hasOwnProperty('styleId')){
+      ActiveTool.properties.styleId = props.styleId;
     }
   }
 
