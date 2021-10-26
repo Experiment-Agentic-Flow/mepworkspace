@@ -22,7 +22,6 @@ import { rowSelectorColumn } from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
 import Store from 'devextreme/data/abstract_store';
-import { on } from 'devextreme/events';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -760,8 +759,8 @@ describe('MEPGridComponent', () => {
     });
   });
 
-  describe('setupInfoGraphic', () => {
-    it('should NOT show info graphic when it is not configured', () => {
+  describe('nodataInfoGraphic', () => {
+    it('should show only if it is not configured', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
@@ -773,12 +772,12 @@ describe('MEPGridComponent', () => {
       expect(noDataPlaceholder).toBeNull();
     });
 
-    it('should show info graphic while loading if data is empty', () => {
+    it('should show while loading if grid is empty', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [],
-        placeHolderInfographic: {
+        noDataInfoGraphic: {
           imageSrc: 'noData.svg',
           message: 'no data',
           title: 'no data title',
@@ -791,16 +790,16 @@ describe('MEPGridComponent', () => {
         .injector.get(MepInfographicComponent);
       expect(noDataPlaceholder).toBeDefined();
       expect(noDataPlaceholder.message).toEqual('no data');
-      expect(noDataPlaceholder.image).toEqual('noData.svg');
+      expect(noDataPlaceholder.imageSrc).toEqual('noData.svg');
       expect(noDataPlaceholder.title).toEqual('no data title');
     });
 
-    it('should NOT show info graphic while loading if data is there', () => {
+    it('should NOT show while loading if grid is not empty', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
-        placeHolderInfographic: {
+        noDataInfoGraphic: {
           imageSrc: 'noData.svg',
           message: 'no data',
           title: 'no data title',
@@ -812,16 +811,15 @@ describe('MEPGridComponent', () => {
       expect(noDataPlaceholder).toBeNull();
     });
 
-    it('should show info graphic when data changes to empty', fakeAsync(() => {
+    it('should show when grid update to empty list', fakeAsync(() => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
-        placeHolderInfographic: {
+        noDataInfoGraphic: {
           imageSrc: 'noData.svg',
           message: 'no data',
           title: 'no data title',
-          showOnlyOnInitialLoad: false,
         },
       };
       fixture.detectChanges();
@@ -838,12 +836,12 @@ describe('MEPGridComponent', () => {
       expect(noDataPlaceholder).toBeDefined();
     }));
 
-    it('should change info graphic visibility only when data changes', () => {
+    it('should change visibility only when grid datasource change', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
-        placeHolderInfographic: {
+        noDataInfoGraphic: {
           imageSrc: 'noData.svg',
           message: 'no data',
           title: 'no data title',
@@ -862,12 +860,12 @@ describe('MEPGridComponent', () => {
       expect(noDataPlaceholder).toBeNull();
     });
 
-    it('should NOT show info graphic when data changes to empty if configured to show only once', () => {
+    it('should show only on initial load if configured to show once', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
-        placeHolderInfographic: {
+        noDataInfoGraphic: {
           imageSrc: 'noData.svg',
           message: 'no data',
           title: 'no data title',
@@ -886,7 +884,7 @@ describe('MEPGridComponent', () => {
       expect(noDataPlaceholder).toBeNull();
     });
 
-    it('should show info graphic on load when datasource configured and totalCount is 0', () => {
+    it('should show on load when datasource configured and totalCount is 0', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const dataSource = new DataSource(new Store());
       let dataSourceChangeCallBack;
@@ -896,7 +894,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: dataSource,
-        placeHolderInfographic: {
+        noDataInfoGraphic: {
           imageSrc: 'noData.svg',
           message: 'no data',
           title: 'no data title',

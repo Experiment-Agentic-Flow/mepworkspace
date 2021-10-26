@@ -86,7 +86,7 @@ export class DistributorsGridComponent implements OnInit {
     options.editing.allowUpdating = false;
     options.scrolling.showScrollbar = 'onHover';
 
-    options.placeHolderInfographic = {
+    options.noDataInfoGraphic = {
       imageSrc: 'assets/estimation/images/sad-faces.svg',
       title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
       message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),

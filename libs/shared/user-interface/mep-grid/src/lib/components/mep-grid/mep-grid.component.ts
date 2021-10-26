@@ -1,6 +1,5 @@
 import {
   AfterViewInit,
-  ChangeDetectorRef,
   Component,
   ComponentFactoryResolver,
   ContentChildren,
@@ -21,7 +20,7 @@ import * as $ from 'jquery';
 import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 import DataSource from 'devextreme/data/data_source';
-import {  Observable, ReplaySubject } from 'rxjs';
+import { Observable, ReplaySubject } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 
 @Component({
@@ -63,7 +62,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this.loadCustomCellTemplates(this.gridOptions.columns);
     this.applySummaryTotalsStyles();
     this.applyReadOnlyColumnStyles();
-    if (this.gridOptions.placeHolderInfographic) {
+    if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
   }
@@ -91,8 +90,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this.isInfoGraphicVisible$ = isDataGridEmpty$.pipe(
       map(
         (isEmpty) =>
-          (isEmpty && !this.gridOptions.placeHolderInfographic.showOnlyOnInitialLoad) ||
-          (isEmpty && this.gridOptions.placeHolderInfographic.showOnlyOnInitialLoad && isInitialLoad)
+          (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+          (isEmpty && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
       ),
       tap(() => {
         isInitialLoad = false;

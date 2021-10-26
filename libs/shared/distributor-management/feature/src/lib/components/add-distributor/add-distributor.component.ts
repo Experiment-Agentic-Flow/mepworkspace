@@ -105,7 +105,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.editing.allowUpdating = false;
     options.scrolling.showScrollbar = 'onHover';
 
-    options.placeHolderInfographic = {
+    options.noDataInfoGraphic = {
       imageSrc: 'assets/images/beginYourSearch.svg',
       title: this.translocoService.translateObject('distributorManagement.addDistributors.beginYourSearchTextTitle'),
       message: this.translocoService.translateObject(
