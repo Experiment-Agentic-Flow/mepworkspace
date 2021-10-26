@@ -55,7 +55,8 @@ export class AnnotationClipboard {
     });
   }
 
-  canCopy(activeObject: any) {
+  canCopy() {
+    const activeObject = this.canvasManager.getActiveCanvas().getActiveObject();
     if (!activeObject) {
       return false;
     }
@@ -122,11 +123,26 @@ export class AnnotationClipboard {
         takeoffId: null,
         takeoffItem: null,
       });
+
+      const objectWithConnections = clonedObjects.filter((item) => item.connectionIds);
+      const connections = objectWithConnections.reduce((acc, item) => [...acc, ...item.connectionIds], []);
+
       clonedObjects.forEach((obj: any) => {
+        const previousId = obj.id;
+        const currentId = ObjectUtils.generateGuid();
         const properties = Object.assign({}, commonProperties, {
-          id: ObjectUtils.generateGuid(),
+          id: currentId,
         });
         obj.set(properties);
+
+        //update ids in connections
+        if (connections.length > 0) {
+          connections
+            .filter((connectionId) => connectionId.lineId === previousId)
+            .forEach((connection) => {
+              connection.lineId = currentId;
+            });
+        }
 
         this.setAnnotationCoords(obj, coords);
 
@@ -163,7 +179,7 @@ export class AnnotationClipboard {
       canvas.fire('object:modified', { target, skipSave: true });
 
       // updateValuesOnClonedObjects() should be called after canvas events
-      // on the 'object:modified' canvas event are set the coords of the polygon workspace points 
+      // on the 'object:modified' canvas event are set the coords of the polygon workspace points
       this.updateValuesOnClonedObjects(clonedObjects);
 
       canvas.requestRenderAll();
@@ -185,6 +201,7 @@ export class AnnotationClipboard {
 
     let groupObject = activeObject;
     const firstObject = objects[0];
+    const lastObject = objects[objects.length - 1];
 
     // assuming that all objects has the same group
     switch (firstObject.groupType) {
@@ -198,6 +215,18 @@ export class AnnotationClipboard {
         const clonedObjs = this._cloneObjects(entireGroup);
 
         groupObject = new fabric.Group(clonedObjs);
+        break;
+      }
+      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
+        const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
+        const filteredObjects = entireGroup.filter(
+          (a) => firstObject.ordinal <= a.ordinal && a.ordinal <= lastObject.ordinal
+        );
+
+        const clonedObjs = this._cloneObjects(filteredObjects);
+
+        groupObject = new fabric.Group(clonedObjs);
+
         break;
       }
     }
@@ -214,6 +243,11 @@ export class AnnotationClipboard {
       case AnnotationsConstants.GROUP_TYPE.connectedLine: {
         // TODO: update detail scale
         // TODO: update connections
+        break;
+      }
+      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
+        // update connections        
+        this.canvasManager.bindConnectedObjects(clonedObjects);
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
