@@ -44,11 +44,11 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
     });
 
     it('should verify annotation AREA property for Rectangle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(242.24);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(242.87);
     });
 
     it('should verify annotation LENGTH property for Rectangle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(62.26);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(62.34);
     });
 
     it('should verify annotation WORKSPACE ID property for Rectangle contained in Rectangular Workspace following drawing scale change', async () => {
@@ -67,11 +67,11 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
     });
 
     it('should verify annotation AREA property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 2, 0)).toBe(190.26);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 2, 0)).toBe(190.75);
     });
 
     it('should verify annotation LENGTH property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 2, 0)).toBe(48.8964);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 2, 0)).toBe(48.9599);
     });
 
     it('should verify annotation WORKSPACE ID property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
@@ -90,7 +90,7 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
     });
 
     it('should verify annotation LENGTH property for Dimension contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 3, 0)).toBe(31.13);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 3, 1)).toBe(31.13);
     });
 
     it('should verify annotation WORKSPACE ID property for Dimension contained in Rectangular Workspace is not modified following drawing scale change', async () => {

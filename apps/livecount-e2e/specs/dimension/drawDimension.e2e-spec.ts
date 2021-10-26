@@ -26,18 +26,18 @@ describe('Draw Dimension annotation and verify annotation properties', () => {
   });
 
   it('should verify annotation Length property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(30);
+    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 1)).toBe(29.65);
   });
 
   it('should verify annotation Type property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 0)).toBe('line');
+    expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 1)).toBe('line');
   });
 
   it('should verify annotation Group Type property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 0)).toBe('dimensionLine');
+    expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 1)).toBe('dimensionLine');
   });
 
   it('should verify annotation Drawing Id property for placed Dimension annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 0)).toBe(drawingId);
+    expect(await _stateHandler.GetAnnotationPropertyValue('drawingId', 0, 1)).toBe(drawingId);
   });
 });
