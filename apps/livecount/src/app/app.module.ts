@@ -87,6 +87,9 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
+import { LayersStateService as layersStateServiceInterface, SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
+import { LayersStateApiService } from './module-services/layers-state.service';
+import { layersConfig } from './module-configs/layers.config';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -128,7 +131,8 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    SharedUiModule
+    SharedUiModule,
+    SharedLayersDataAccessModule.forRoot(layersConfig),
   ],
   providers: [
     EstimatesGuard,
@@ -155,7 +159,8 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService }, 
+    { provide: layersStateServiceInterface, useExisting: LayersStateApiService  },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     NotificationsFacade,
