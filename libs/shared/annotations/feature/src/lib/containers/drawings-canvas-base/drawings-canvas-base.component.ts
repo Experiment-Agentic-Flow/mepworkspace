@@ -30,7 +30,7 @@ import { getDefaultScale } from '../../utils/constants/default-scale.model';
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-  @ViewChild(AutoCountSearchPopupComponent) autoCountSerachPopupComponent: AutoCountSearchPopupComponent;
+  @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   alive = true;
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
@@ -594,7 +594,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
-        //todo display modal
+        this.autoCountSearchPopupComponent.display();
         break;
     }
   }
