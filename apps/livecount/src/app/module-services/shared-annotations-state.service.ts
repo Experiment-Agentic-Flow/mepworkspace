@@ -34,6 +34,7 @@ export class SharedAnnotationStateService extends StateService {
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
   activeStyleId$: Observable<string>;
+  canvasSettings$: Observable<any>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
