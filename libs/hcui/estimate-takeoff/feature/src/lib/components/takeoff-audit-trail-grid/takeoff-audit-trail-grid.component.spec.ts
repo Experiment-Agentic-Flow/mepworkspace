@@ -64,7 +64,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get estimateWbsTrees$() {
         return of(<any>[]);
       },
-      get isFeatureAutomaticFittings$() {
+      get isAutomaticFittingsEnabled$() {
         return of(false);
       }
     };

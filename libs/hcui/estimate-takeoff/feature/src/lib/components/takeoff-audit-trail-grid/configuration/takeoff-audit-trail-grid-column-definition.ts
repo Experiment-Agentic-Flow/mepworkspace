@@ -64,8 +64,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       }
     });
 
-    // display the Origin column when isFeatureAutomaticFittings is enabled
-    this.stateService.isFeatureAutomaticFittings$.pipe(take(1)).subscribe((isAutomaticFittings) => {
+    // display the Origin column when isAutomaticFittingsEnabled is enabled
+    this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((isAutomaticFittings) => {
       this.origin.visible = isAutomaticFittings;
     })
   }
