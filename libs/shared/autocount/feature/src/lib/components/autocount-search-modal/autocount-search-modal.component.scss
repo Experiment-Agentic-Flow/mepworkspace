@@ -21,10 +21,6 @@
   }
 }
 
-#createSearchRotationSelect.ng-dropdown-panel {
-  z-index: 10100; /* in front of .dx-overlay-wrapper */
-}
-
 #customRotationWarning {
   margin-top: $spacing-02;
 }
@@ -36,6 +32,10 @@
 }
 
 ::ng-deep #createSearchLeftSide {
+  .ng-dropdown-panel {
+    z-index: 10100; /* in front of .dx-overlay-wrapper */
+  }
+
   .dx-field .dx-slider {
     flex: 1;
     margin-top: 18px;

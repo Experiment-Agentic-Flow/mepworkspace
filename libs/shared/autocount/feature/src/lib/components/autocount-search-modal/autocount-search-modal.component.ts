@@ -48,22 +48,11 @@ export class AutoCountSearchModalComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  get searchName() {
-    return this.formGroup.get('searchName');
-  }
-  get confidence() {
-    return this.formGroup.get('confidence');
-  }
-
-  get detailScale() {
-    return this.formGroup.get('rotation');
-  }
-
   display() {
     this.isDisplayedModal = true;
   }
 
-  save() {
+  search() {
     this.reset();
   }
 
