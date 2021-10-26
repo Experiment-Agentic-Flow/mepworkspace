@@ -150,7 +150,7 @@ describe('DistributorManagement Reducer', () => {
 
   describe('searchDistributors', () => {
     it('should reset search success & failure states when starting distributors search', () => {
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       const newState = distributorManagementReducer(
         {
           ...initialState,

@@ -10,7 +10,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
-import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
+import { Distributor, DistributorDistance, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -27,7 +27,13 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   showBusy = false;
   searchPerformed = false;
   searchCriteriaForm: FormGroup;
-  distances = ['1 mile', '5 miles', '10 miles', '15 miles', 'over 20 miles'];
+  distances: DistributorDistance[] = [
+    { description: '1 mile', distance: 1 },
+    { description: '5 miles', distance: 5 },
+    { description: '10 miles', distance: 10 },
+    { description: '15 miles', distance: 15 },
+    { description: 'over 20 miles', distance: -1 },
+  ];
   industries = ['Electrical', 'Mechanical', 'Plumbing', 'H&V'];
 
   get zipCodeControl() {
@@ -90,7 +96,7 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid.noDataText = '';
     this.distributorManagementFacade.searchDistributors(
       this.zipCodeControl.value,
-      this.convertRadiusToMiles(this.distanceControl.value),
+      this.distanceControl.value.distance,
       this.industryControl.value
     );
   }
@@ -140,20 +146,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.scrolling.showScrollbar = 'onHover';
 
     return options;
-  }
-
-  convertRadiusToMiles(radiusSelected: string) {
-    switch (radiusSelected) {
-      case '1 mile':
-        return '1';
-      case '5 miles':
-        return '5';
-      case '10 miles':
-        return '10';
-      case '15 miles':
-        return '15';
-    }
-    return '-1';
   }
 
   ngOnDestroy() {
