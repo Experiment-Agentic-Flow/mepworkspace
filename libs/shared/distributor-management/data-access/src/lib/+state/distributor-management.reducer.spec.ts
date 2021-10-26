@@ -11,8 +11,6 @@ describe('DistributorManagement Reducer', () => {
       searchedDistributors: undefined,
       isDeleteDistributorFailed: false,
       isDeleteDistributorSuccess: false,
-      isLoadMyDistributorsSuccess: false,
-      isLoadMyDistributorsFailed: false,
       isSearchDistributorsSuccess: false,
       isSearchDistributorsFailed: false,
     };
@@ -26,8 +24,6 @@ describe('DistributorManagement Reducer', () => {
           myDistributors: <Distributor[]>[{ distributorId: '1' }],
           isDeleteDistributorSuccess: true,
           isDeleteDistributorFailed: true,
-          isLoadMyDistributorsFailed: true,
-          isLoadMyDistributorsSuccess: true,
           isSearchDistributorsSuccess: true,
           isSearchDistributorsFailed: true,
         },
@@ -57,37 +53,6 @@ describe('DistributorManagement Reducer', () => {
       );
 
       expect(newState.myDistributors).toEqual(dummyDistributors);
-    });
-
-    it('should change load success status to true when my distributors successfully loaded', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
-
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors })
-      );
-
-      expect(newState.isLoadMyDistributorsSuccess).toBeTruthy();
-    });
-  });
-
-  describe('loadMyDistributorsFailure', () => {
-    it('should change load failure status to true when load my distributors got failed', () => {
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.loadMyDistributorsFailure()
-      );
-
-      expect(newState.isLoadMyDistributorsFailed).toBeTruthy();
     });
   });
 
