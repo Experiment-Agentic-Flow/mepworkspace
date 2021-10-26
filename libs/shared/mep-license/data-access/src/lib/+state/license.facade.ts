@@ -52,6 +52,7 @@ export class LicenseFacade {
   featureDrawingList$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList));
   featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
+  featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 

@@ -16,6 +16,17 @@
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
+    "highlighter": "Freihand-Textmarker",
+    "highlighterLine": "Linienmarker",
+    "stickyNote": "Hinweis",
+    "rectangleWorkspace": "Rechteckiger Arbeitsbereich",
+    "polygonWorkspace": "Polygon-Arbeitsbereich",
+    "dimensionLine": "Abmessung",
+    "pointGroup": "Anzahl",
+    "connectedLine": "Länge",
+    "connectedPolygon": "Polygon",
+    "rectangle": "Rechteck",
+    "circle": "Zirkel",
     "user": "Benutzer",
     "unknown": "Unbekannt"
   }

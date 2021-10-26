@@ -216,6 +216,11 @@ import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/di
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
 import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
+import { layersConfig } from './module-configs/layers.config';
+import { LayersStateService as layersStateServiceInterface } from '@hcworkspace/shared/layers/data-access';
+import { LayersStateApiService } from './module-services/layers-state.service';
+
 import {
   NAVIGATION_STATE_SERVICE,
   SharedNavigationFeatureModule,
@@ -321,6 +326,10 @@ import { NavigationStateService } from './module-services/navigation-state.servi
       useExisting: CanvasStateService,
     },
     {
+      provide: layersStateServiceInterface,
+      useExisting: LayersStateApiService,
+    },
+    {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
@@ -396,6 +405,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
+    SharedLayersDataAccessModule.forRoot(layersConfig),
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
