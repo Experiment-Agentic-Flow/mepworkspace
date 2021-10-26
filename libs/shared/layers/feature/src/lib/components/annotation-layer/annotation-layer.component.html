@@ -8,13 +8,15 @@
                 notFoundText="{{ t('noItemsFound') }}" [selectOnTab]="true" [clearable]="false">
                 <ng-container>
                     <ng-template ng-footer-tmp>
-                        <div class="ng-tag-label" (click)="onManageLayerClicked()">
-                            {{ t('manageLayer') }}
-                        </div>
+                        <button id="btnManageLayers" class="t-button ghost-button" (click)="onManageLayerClicked()">
+                            <i class="ticons ticons-create small-icon"></i>
+                            <span>{{t('manageLayer')}}</span>
+                        </button>
                     </ng-template>
                 </ng-container>
             </ng-select>
         </div>
     </div>
-    <mep-manage-annotation-layer [isSliderOpened]="isManageLayerVisible$ | async" (sliderClosed)="onManageLayerClosed()"></mep-manage-annotation-layer>
+    <mep-manage-annotation-layer [isSliderOpened]="isManageLayerVisible$ | async"
+        (sliderClosed)="onManageLayerClosed()"></mep-manage-annotation-layer>
 </div>
