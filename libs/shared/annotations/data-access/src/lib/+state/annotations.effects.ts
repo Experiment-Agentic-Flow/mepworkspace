@@ -238,23 +238,23 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
     concatMap(([action, styles, selectedAnnotation]) => {
-        const selectedStyle = styles.find(s => s.id === action.selectedStyleId);
-        const { lineColor, fillColor, strokeWidth} = selectedStyle;
-        const linePattern = linePatternMap[selectedStyle.linePattern].strokeDashArray;
-        const commandArgs = {
-          groupId: selectedAnnotation.id,
-          baseVertexStroke: lineColor,
-          baseFill: fillColor,
-          baseStrokeDashArray: linePattern,
-          baseStroke: lineColor,
-          stroke: lineColor,
-          strokeWidth: strokeWidth,
-          vertexStroke: lineColor,
-          styleId: action.selectedStyleId,
-        };
-        const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
-        command.executeImmediately = true;
-        return of(AnnotationActions.setActiveCanvasCommand(command));
-      })
+      const selectedStyle = styles.find(s => s.id === action.selectedStyleId);
+      const { lineColor, fillColor, strokeWidth } = selectedStyle;
+      const linePattern = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+      const commandArgs = {
+        groupId: selectedAnnotation.id,
+        baseVertexStroke: lineColor,
+        baseFill: fillColor,
+        baseStrokeDashArray: linePattern,
+        baseStroke: lineColor,
+        stroke: lineColor,
+        strokeWidth: strokeWidth,
+        vertexStroke: lineColor,
+        styleId: action.selectedStyleId
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
   ));
 }
