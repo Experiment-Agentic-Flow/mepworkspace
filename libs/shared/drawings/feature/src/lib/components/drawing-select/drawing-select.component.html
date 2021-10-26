@@ -1,7 +1,7 @@
 <feature-toggle-provider [features]="featureFlags$ | async">
 
   <div *ngIf="!(hasPhysicalDrawings$ | async)">
-    <div *transloco="let t; read: 'takeoff'">
+    <div *transloco="let t; read: 'drawingsFeature.takeoff'">
 
       <ng-select [items]="sortedDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name" bindValue="id"
         id="drawingSelect" (change)="onDrawingChanged($event)" [disabled]="isDisabled" [ngModel]="selectedId$ | async"
@@ -31,7 +31,7 @@
             <div class="card upload-card">
               <div class="card-body">
                 <div class="row">
-                  <div class="col text-center upload-title">{{ t('drawingPopup.uploadYourDrawings') }}</div>
+                  <div class="col text-center upload-title">{{ t('drawingsFeature.drawingPopup.uploadYourDrawings') }}</div>
                 </div>
                 <div class="uploader-holder">
                   <mep-file-upload [uploadUrl]="uploadUrl" [httpHeaders]="headers$ | async"
@@ -54,7 +54,7 @@
   </div>
 
   <div *ngIf="hasPhysicalDrawings$ | async">
-    <div *transloco="let t; read: 'takeoff'">
+    <div *transloco="let t; read: 'drawingsFeature.takeoff'">
       <ng-select [items]="physicalDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name"
         bindValue="id" id="physicalDrawingSelect" (change)="onPhysicalDrawingChanged($event)" [disabled]="isDisabled"
         [ngModel]="selectedId$ | async" data-test="select-physical-drawings" [clearable]="false">
@@ -77,7 +77,7 @@
     </div>
   </div>
 
-  <dx-popup [width]="656" [height]="525" [showTitle]="true" title="{{'takeoff.manageDrawingList' | transloco}}" [dragEnabled]="false"
+  <dx-popup [width]="656" [height]="525" [showTitle]="true" title="{{'drawingsFeature.takeoff.manageDrawingList' | transloco}}" [dragEnabled]="false"
     [closeOnOutsideClick]="false" [showCloseButton]="false" [visible]="showManageDrawings$ | async"
     (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
     <div *dxTemplate="let data of 'content'">

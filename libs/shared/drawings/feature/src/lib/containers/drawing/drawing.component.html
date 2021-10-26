@@ -8,7 +8,7 @@
       <div class="card-body">
         <div class="row">
           <div class="col text-center upload-title">
-            {{ 'drawings.takeOffWithDrawings' | transloco }}
+            {{ 'drawingsFeature.drawings.takeOffWithDrawings' | transloco }}
           </div>
         </div>
         <div class="uploader-holder">
@@ -57,11 +57,11 @@
     </div>
   </div>
   <div class="col" *ngIf="showContinueWithoutDrawings$ | async">
-    <div class="card mx-auto upload-card" id="no-drawings-card">
+    <div class="card mx-auto upload-card" id="no-drawings-card" *transloco="let t; read: 'drawingsFeature.drawings'">
       <div class="card-body">
         <div class="row">
           <div class="col text-center upload-title">
-            {{ 'drawings.takeOffWithoutDrawings' | transloco }}
+            {{ t('takeOffWithoutDrawings') }}
           </div>
         </div>
         <div class="uploader-holder">
@@ -75,7 +75,7 @@
                   *ngIf="scheduleItemsFeatureFlag$ | async"
                   routerLink="/estimate-setup/scheduleitems"
                 >
-                  {{ 'drawings.continue' | transloco }}
+                  {{ t('continue') }}
                 </dx-button>
                 <dx-button
                   id="btnNavigateSystems"
@@ -83,7 +83,7 @@
                   *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
                   routerLink="/systems"
                 >
-                  {{ 'drawings.continue' | transloco }}
+                  {{ t('continue') }}
                 </dx-button>
                 <dx-button
                   id="btnNavigateTicksheet"
@@ -91,7 +91,7 @@
                   *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
                   routerLink="/ticksheet"
                 >
-                  {{ 'drawings.continue' | transloco }}
+                  {{ t('continue') }}
                 </dx-button>
               </div>
             </div>
@@ -105,10 +105,10 @@
   <div class="drawing-list-actions" *ngIf="canShowDrawingActionPanel$ | async">
     <mep-drawing-list-actions  (cancelDrawingListPanel)="oncancelDrawingListPanel($event)"></mep-drawing-list-actions>
   </div>
-  <div class="next-button" [ngStyle]="{'margin-left':(canShowDrawingActionPanel$ | async) === true ? 'initial' : 'auto' }">
+  <div class="next-button" [ngStyle]="{'margin-left':(canShowDrawingActionPanel$ | async) === true ? 'initial' : 'auto' }" *transloco="let t; read: 'drawingsFeature.drawings'">
     <dx-button
       *ngIf="scheduleItemsFeatureFlag$ | async; else notScheduleItemsFeatureFlag"
-      text="{{ 'drawings.scheduleItems' | transloco }}"
+      text="{{ t('scheduleItems') }}"
       type="default"
       class="btn btn-primary float-right"
       id="nextScheduleItemsButton"
@@ -118,7 +118,7 @@
     <ng-template #notScheduleItemsFeatureFlag>
       <dx-button
         *ngIf="!(hideSystems$ | async)"
-        text="{{ 'drawings.selectSystems' | transloco }}"
+        text="{{ t('selectSystems') }}"
         type="default"
         class="btn btn-primary float-right"
         id="nextSystemsButton"
@@ -126,7 +126,7 @@
       ></dx-button>
       <dx-button
         *ngIf="hideSystems$ | async"
-        text="{{ 'drawings.nextTakeOff' | transloco }}"
+        text="{{ t('nextTakeOff') }}"
         type="default"
         class="btn btn-primary float-right"
         id="nextTakeOffButton"
