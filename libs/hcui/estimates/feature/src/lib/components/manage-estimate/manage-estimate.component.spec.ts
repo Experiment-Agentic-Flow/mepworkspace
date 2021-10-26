@@ -30,8 +30,10 @@ describe('ManageEstimateComponent', () => {
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
+    defaultMeasurementUnits$: of(),
+    isFeatureProWbsEnabled$: of(),
     resetLastUserWbsNode() {},
-    defaultMeasurementUnits$: of()
+    resetUsedWorkBreakdowns() {}
   };
 
   const estimatesFacadeStub = {
@@ -641,9 +643,10 @@ describe('ManageEstimateComponent', () => {
         expect(component.close.emit).not.toHaveBeenCalledWith(false);
       });
 
-      it('should call createEstimate from EstimatesFacade and resetLastUserWbsNode if the form is valid ', () => {
+      it('should call createEstimate from EstimatesFacade and resetLastUserWbsNode if the form is valid and featureProWbs is false ', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isFeatureProWbsEnabled$ = of(false);
         const resetWbsNodeSpy = spyOn(stateServiceStub, 'resetLastUserWbsNode');
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
@@ -724,6 +727,29 @@ describe('ManageEstimateComponent', () => {
           expect(editEstimateSpy).toHaveBeenCalledTimes(testData.editCalled);
           expect(createEstimateSpy).toHaveBeenCalledTimes(testData.createCalled);
         });
+      });
+
+      it('should call resetUsedWorkBreakdowns if the form is valid and featureProWbs is true ', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isFeatureProWbsEnabled$ = of(true);
+        const resetWorkBreakdownsSpy = spyOn(stateServiceStub, 'resetUsedWorkBreakdowns');
+
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.currentStatus = { type: 'draft', name: 'Draft' };
+        component.isNewEstimate = true;
+
+        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
+
+        component.onSubmit();
+
+        expect(createEstimateSpy).toHaveBeenCalled();
+        expect(resetWorkBreakdownsSpy).toHaveBeenCalledTimes(1);
       });
     });
 
