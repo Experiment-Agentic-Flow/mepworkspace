@@ -14,6 +14,7 @@ import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-st
 import { By } from '@angular/platform-browser';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
@@ -41,10 +42,22 @@ describe('BreakmasterComponent', () => {
       updateDrawingBreakdowns: function () {},
       saveBreakdown: function () {},
       updateWbsBreakdowns() {},
+      updateGlobalFactorsUsingLineItemData: function () {},
+      updateDrawingBreakdownsUsingLineItemData: function () {},
+      saveBreakdownUsingLineItemData: function () {},
+      updateWbsBreakdownsUsingLineItemData() {},
     };
 
-    const closeoutStateService: CloseoutStateService = <any>{
-    };
+    const closeoutStateService: CloseoutStateService = <any>{};
+
+    const dummyEstimate = <any>{
+      version: 1,
+    }
+
+    let estimatesFacadeStub: EstimatesFacade;
+    estimatesFacadeStub = <any>{
+      selectedEstimate$:of(dummyEstimate)
+    }
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
@@ -61,6 +74,7 @@ describe('BreakmasterComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }
       ],
     }).compileComponents();
   });
@@ -169,7 +183,8 @@ describe('BreakmasterComponent', () => {
     });
   });
 
-  it('should call closeoutFacade on changes', () => {
+  it('should call updateGlobalFactors, updateSystemBreakdowns and updateDrawingBreakdowns from closeoutFacade on changes for v1 estimates', () => {
+    component.isV2Estimate = false;
     spyOn(closeoutFacadeStub, 'updateGlobalFactors');
     component.onGlobalFactorsChanged({});
     expect(closeoutFacadeStub.updateGlobalFactors).toHaveBeenCalled();
@@ -181,6 +196,18 @@ describe('BreakmasterComponent', () => {
     spyOn(closeoutFacadeStub, 'updateDrawingBreakdowns');
     component.onDrawingBreakdownsChanged({});
     expect(closeoutFacadeStub.updateDrawingBreakdowns).toHaveBeenCalled();
+  });
+
+  it('should call updateGlobalFactorsUsingLineItemData and updateDrawingBreakdownsUsingLineItemData from closeoutFacade on changes for v2 estimates', () => {
+    component.isV2Estimate = true;
+    spyOn(closeoutFacadeStub, 'updateGlobalFactorsUsingLineItemData');
+    component.onGlobalFactorsChanged({});
+    expect(closeoutFacadeStub.updateGlobalFactorsUsingLineItemData).toHaveBeenCalled();
+
+
+    spyOn(closeoutFacadeStub, 'updateDrawingBreakdownsUsingLineItemData');
+    component.onDrawingBreakdownsChanged({});
+    expect(closeoutFacadeStub.updateDrawingBreakdownsUsingLineItemData).toHaveBeenCalled();
   });
 
   describe('onShowBreakdownType()', () => {
@@ -281,7 +308,8 @@ describe('BreakmasterComponent', () => {
     });
   });
 
-  it('should show/hide correct breakdown types (System)', () => {
+  it('should show/hide correct breakdown types (System) for v1 estimates', () => {
+    component.isV2Estimate = false;
     spyOn(closeoutFacadeStub, 'saveBreakdown');
 
     //component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
@@ -312,6 +340,37 @@ describe('BreakmasterComponent', () => {
     expect(component.showDrawingBreakdown).toBeFalsy();
   });
 
+  it('should show/hide correct breakdown types (System) for v2 estimates', () => {
+    component.isV2Estimate = true;
+    spyOn(closeoutFacadeStub, 'saveBreakdownUsingLineItemData');
+
+    //component.breakdownPayloadModelCopy.selectedBreakdown = BreakdownType.Drawing;
+    component.breakdownPayloadModelCopy = {
+      id: '-1',
+      estimateId: '-1',
+      selectedBreakdown: null,
+      globalFactors: [],
+      systemBreakdowns: [],
+      drawingBreakdowns: [],
+      wbsBreakdowns: [],
+      unfactoredLaborHours: 0,
+      totalLaborFactor: 0,
+      totalLaborHours: 0,
+    };
+
+    component.onShowBreakdownType(BreakdownType.Drawing);
+    expect(component.showSystemBreakdown).toBeFalsy();
+    expect(component.showDrawingBreakdown).toBeTruthy();
+
+    expect(closeoutFacadeStub.saveBreakdownUsingLineItemData).toHaveBeenCalled();
+
+    component.onShowBreakdownType(BreakdownType.System);
+
+    component.onSwitchBreakdownType(true);
+
+    expect(component.showSystemBreakdown).toBeTruthy();
+    expect(component.showDrawingBreakdown).toBeFalsy();
+  });
   it('should toggle remove popup with function calls', () => {
     component.removeBreakdDownPopupVisible = false;
 
@@ -322,7 +381,8 @@ describe('BreakmasterComponent', () => {
     expect(component.removeBreakdDownPopupVisible).toBeFalsy();
   });
 
-  it('should remove breakdown payload type', () => {
+  it('should remove breakdown payload type for v1 estimates', () => {
+    component.isV2Estimate = false;
     spyOn(closeoutFacadeStub, 'saveBreakdown');
 
     component.breakdownPayloadModelCopy = {
@@ -343,6 +403,32 @@ describe('BreakmasterComponent', () => {
     component.onRemoveBreakdownType();
 
     expect(closeoutFacadeStub.saveBreakdown).toHaveBeenCalled();
+    expect(component.breakdownPayloadModelCopy.selectedBreakdown).toBeFalsy();
+    expect(component.removeBreakdDownPopupVisible).toBeFalsy();
+  });
+
+  it('should remove breakdown payload type for v2 estimates', () => {
+    component.isV2Estimate = true;
+    spyOn(closeoutFacadeStub, 'saveBreakdownUsingLineItemData');
+
+    component.breakdownPayloadModelCopy = {
+      id: '-1',
+      estimateId: '-1',
+      selectedBreakdown: BreakdownType.Drawing,
+      globalFactors: [],
+      systemBreakdowns: [],
+      drawingBreakdowns: [],
+      wbsBreakdowns: [],
+      unfactoredLaborHours: 0,
+      totalLaborFactor: 0,
+      totalLaborHours: 0,
+    };
+
+    component.removeBreakdDownPopupVisible = true;
+
+    component.onRemoveBreakdownType();
+
+    expect(closeoutFacadeStub.saveBreakdownUsingLineItemData).toHaveBeenCalled();
     expect(component.breakdownPayloadModelCopy.selectedBreakdown).toBeFalsy();
     expect(component.removeBreakdDownPopupVisible).toBeFalsy();
   });
@@ -371,12 +457,13 @@ describe('BreakmasterComponent', () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it('should call updateWbsBreakdowns from closeoutFacade on onWbsBreakdownsChanged', () => {
+  it('should call updateWbsBreakdownsUsingLineItemData from closeoutFacade on onWbsBreakdownsChanged', () => {
     const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
-    const spyOnUpdateWbsBreakdowns = spyOn(closeoutFacade, 'updateWbsBreakdowns');
+    const spyOnUpdateWbsBreakdowns = spyOn(closeoutFacade, 'updateWbsBreakdownsUsingLineItemData');
 
     const fixture = TestBed.createComponent(BreakmasterComponent);
     const component = fixture.componentInstance;
+    component.isV2Estimate = true;
     fixture.detectChanges();
 
     component.onWbsBreakdownsChanged(<any>{});
@@ -403,7 +490,9 @@ describe('BreakmasterComponent', () => {
 
       fixture.detectChanges();
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      const breakPanelComponent = fixture.debugElement
+        .query(By.directive(BreakpanelComponent))
+        .injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
 
       fixture.detectChanges();
@@ -427,11 +516,15 @@ describe('BreakmasterComponent', () => {
       const component = fixture.componentInstance;
       const spyOnCancelBreakdownRemove = spyOn(component, 'onCancelBreakdownRemove').and.callThrough();
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      const breakPanelComponent = fixture.debugElement
+        .query(By.directive(BreakpanelComponent))
+        .injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
       fixture.detectChanges();
 
-      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      const breakRemoveComponent = fixture.debugElement
+        .query(By.directive(BreakremoveComponent))
+        .injector.get(BreakremoveComponent);
       breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown;
       breakRemoveComponent.cancelRemove.emit();
       fixture.detectChanges();
@@ -452,11 +545,15 @@ describe('BreakmasterComponent', () => {
       const component = fixture.componentInstance;
       const spyOnRemoveBreakdownType = spyOn(component, 'onRemoveBreakdownType').and.callThrough();
 
-      const breakPanelComponent = fixture.debugElement.query(By.directive(BreakpanelComponent)).injector.get(BreakpanelComponent);
+      const breakPanelComponent = fixture.debugElement
+        .query(By.directive(BreakpanelComponent))
+        .injector.get(BreakpanelComponent);
       breakPanelComponent.hideBreakdownType.emit('Work Breakdown');
       fixture.detectChanges();
 
-      const breakRemoveComponent = fixture.debugElement.query(By.directive(BreakremoveComponent)).injector.get(BreakremoveComponent);
+      const breakRemoveComponent = fixture.debugElement
+        .query(By.directive(BreakremoveComponent))
+        .injector.get(BreakremoveComponent);
       breakRemoveComponent.selectedBreakdownType = BreakdownType.WorkBreakdown;
       breakRemoveComponent.removeBreakdownType.emit();
       fixture.detectChanges();

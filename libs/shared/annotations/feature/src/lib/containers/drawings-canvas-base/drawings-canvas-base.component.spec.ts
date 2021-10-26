@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { AutoCountComponent, ToolsService } from '@hcworkspace/canvas';
+import { ToolsProvider, ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -31,7 +31,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
 import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -40,6 +40,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
   let scalesService: ScalesService;
+  let toolsProvider: ToolsProvider;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -69,13 +70,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() isScaleSelectorDisabled;
     @Input() scaleDropDownPlaceholderText;
     @Input() calibrateDrawingButtonText;
+    @Input() isAutoCountResultsEnabled: boolean;
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
     @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
     public openScaleSelector() { };
     public resetPreviousScale() { };
-    @Input() isAutoCountResultsEnabled: boolean;
   }
   let annotationSerializer: AnnotationSerializer;
 
@@ -309,7 +310,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(AutocountSidePanelComponent),
+        MockComponent(AutoCountSidePanelComponent),
+        MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent)
       ],
       imports: [
@@ -324,6 +326,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ScalesService, useFactory: () => scalesService }
       ]
     }).compileComponents();
+
+    toolsProvider = TestBed.inject(ToolsProvider);
   });
 
   beforeEach(() => {
@@ -686,7 +690,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should set isScaleSet to false if scaleId equals not set', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.selectedDrawing$ = of(<any>{scaleId: "Not Set"});
+      stateService.selectedDrawing$ = of(<any>{ scaleId: "Not Set" });
 
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
@@ -798,7 +802,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.streamActiveScale();
 
-      const scale : Scale = {
+      const scale: Scale = {
         id: 'defaultscale',
         name: 'en.graphicalTakeoff.drawingScale.noScaleSet',
         scaleType: 'NoScale',
@@ -1201,13 +1205,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('toggleAdderMode', () => {
       it('should toggle the adder pane if user has addder featureflag', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{TruEst_LC_AddersElevation: true})
+        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true })
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        spyOn(component,'toggleAdderPane').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode};
+        spyOn(component, 'toggleAdderPane').and.returnValue();
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
 
         component.onNotifyUser(event);
 
@@ -1216,13 +1220,13 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not toggle the adder pane if user doesnt have the addder featureflag', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{TruEst_LC_AddersElevation: false})
+        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: false })
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        spyOn(component,'toggleAdderPane').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode};
+        spyOn(component, 'toggleAdderPane').and.returnValue();
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
 
         component.onNotifyUser(event);
 
@@ -1442,11 +1446,11 @@ describe('DrawingsCanvasBaseComponent', () => {
             annotations: [],
             user: { id: 'asdf1', name: 'pirithous' }
           }
-          component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0'}];
+          component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
 
           component.onDataChanged(fakeEvent);
 
-          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({ ...existingGroup, annotations: mockCanvasObjects});
+          expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith({ ...existingGroup, annotations: mockCanvasObjects });
           expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
         });
       });
@@ -1682,7 +1686,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.annotationGroups).toEqual(groups);
       expect(updateSpy).toHaveBeenCalled();
-      expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState});
+      expect(changeSpy).toHaveBeenCalledWith({ state: component.annotationFilterState });
     });
 
     it('should set default annotation filter state if a drawing change occurred', () => {
@@ -1782,7 +1786,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('slider open', () => {
-    it('should include the class filter-panel-open if isSliderOpened is true', ()=>{
+    it('should include the class filter-panel-open if isSliderOpened is true', () => {
       component.isFilterPanelOpen = true;
 
       fixture.detectChanges();
@@ -1792,7 +1796,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(sidePanel.classes["filter-panel-open"]).toEqual(true);
     })
 
-    it('should not include the class filter-panel-open if isSliderOpened is false', ()=>{
+    it('should not include the class filter-panel-open if isSliderOpened is false', () => {
       component.isFilterPanelOpen = false;
 
       fixture.detectChanges();
@@ -1914,36 +1918,47 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
+    });
+
+    describe('onAutoCountLaunchSearch', () => {
+      it('should call setActiveCommand with the Auto Count tool', () => {
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
+
+        component.onAutoCountLaunchSearch();
+
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+      });
     })
 
     describe('checkFiltersInUse', () => {
       [
-        { userChecked: true, othersChecked: true, groups: <any>[{},{}], expected: false },
-        { userChecked: true, othersChecked: false, groups: <any>[{},{}], expected: true },
-        { userChecked: false, othersChecked: true, groups: <any>[{},{}], expected: true },
-        { userChecked: false, othersChecked: false, groups: <any>[{},{}], expected: true },
+        { userChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: false },
+        { userChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, othersChecked: true, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
         { userChecked: false, othersChecked: false, groups: <any>[], expected: false },
         { userChecked: false, othersChecked: false, groups: undefined, expected: false },
       ]
-      .forEach(({userChecked, othersChecked, groups, expected}) => {
-        it(`should return ${expected} if user checked is ${userChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, ()=>{
-          component.annotationFilterState = {
-            users: { 'abc123': userChecked },
-            showNonTakeoff: othersChecked,
-            showUnlinked: othersChecked,
-            showLinked: othersChecked
-          };
-          component.annotationGroups = groups;
+        .forEach(({ userChecked, othersChecked, groups, expected }) => {
+          it(`should return ${expected} if user checked is ${userChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, () => {
+            component.annotationFilterState = {
+              users: { 'abc123': userChecked },
+              showNonTakeoff: othersChecked,
+              showUnlinked: othersChecked,
+              showLinked: othersChecked
+            };
+            component.annotationGroups = groups;
 
-          const result = component.checkFiltersInUse();
+            const result = component.checkFiltersInUse();
 
-          expect(result).toBe(expected);
+            expect(result).toBe(expected);
+          });
         });
-      });
     })
 
     describe('setDefaultAnnotationFilterState', () => {
-      it('should set filter state to a new object with default values', ()=>{
+      it('should set filter state to a new object with default values', () => {
         const expected = new AnnotationFilterState();
         component.annotationUsers = null;
 
@@ -1952,7 +1967,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFilterState).toEqual(expected);
       });
 
-      it('should populate and enable the filter state users if there are known annotation users', ()=>{
+      it('should populate and enable the filter state users if there are known annotation users', () => {
         component.annotationUsers = [{ id: 'a1', name: 'foo' }, { id: 'b2', name: 'bar' }];
         const expected = { 'a1': true, 'b2': true };
 
@@ -1961,7 +1976,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFilterState.users).toEqual(expected);
       });
 
-      it('should NOT populate the filter state users if there are no known annotation users', ()=>{
+      it('should NOT populate the filter state users if there are no known annotation users', () => {
         component.annotationUsers = [];
 
         component.setDefaultAnnotationFilterState();
@@ -1969,7 +1984,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFilterState.users).toEqual({});
       });
 
-      it('should set value to indicate filters are not in use', ()=>{
+      it('should set value to indicate filters are not in use', () => {
         component.annotationUsers = null;
 
         component.setDefaultAnnotationFilterState();
@@ -1979,14 +1994,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onAnnotationFilterChange', () => {
-      it('should call to filter annotations and set active annotations based on the filtered annotation groups', ()=>{
+      it('should call to filter annotations and set active annotations based on the filtered annotation groups', () => {
         const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId: 'abc123' };
         const mockObject2 = { ...mockObject, id: 'foo43' };
         const mockCanvasObjects = [mockObject, mockObject2];
 
         const mockAnnotationGroups = [
-          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf'} },
-          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty'} }
+          { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
+          { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } }
         ] as AnnotationGroup[];
 
         const filterChangeEvent = <any>{ state: 'state', category: 'category' };
@@ -2029,7 +2044,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('updateAnnotationFilterCategories', () => {
-      it('should use the current list of annotation groups to populate the list of annotation users', ()=>{
+      it('should use the current list of annotation groups to populate the list of annotation users', () => {
         component.annotationGroups = [
           { id: '1', user: { id: 'a1', name: 'Stan' } },
           { id: '2', user: { id: 'a1', name: 'Stan' } },
@@ -2050,7 +2065,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationUsers).toEqual(expected);
       });
 
-      it('should update the annotation filter state users with new users enabled, but preserve any existing state values', ()=>{
+      it('should update the annotation filter state users with new users enabled, but preserve any existing state values', () => {
         component.annotationGroups = [
           { id: '3', user: { id: 'b2', name: 'Cartman' } },
           { id: '5' },
@@ -2076,7 +2091,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFilterState.users).toEqual(expected);
       });
 
-      it('should do nothing if annotation groups is falsy', ()=>{
+      it('should do nothing if annotation groups is falsy', () => {
         component.annotationGroups = null;
         component.annotationUsers = <any>[{}];
         component.annotationFilterState.users = <any>{};
@@ -2093,21 +2108,21 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       beforeEach(() => {
         component.annotationGroups = [
-          { id: '1', user: { id: 'a1', name: 'Binky'}, annotations: [{groupType: 'connectedLine', takeoffId: 'test'}] },
-          { id: '2', user: { id: 'b2', name: 'Pinky'}, annotations: [{groupType: 'connectedLine', takeoffId: 'test'}] },
-          { id: '3', user: { id: 'c3', name: 'Inky'}, annotations: [{groupType: 'connectedLine', takeoffId: 'test'}] },
-          { id: '4', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}] } // Unknown user
+          { id: '1', user: { id: 'a1', name: 'Binky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '2', user: { id: 'b2', name: 'Pinky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '3', user: { id: 'c3', name: 'Inky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '4', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] } // Unknown user
         ] as AnnotationGroup[];
         state = {
           users: { 'a1': true, 'b2': true, 'c3': true, 'Unknown': true },
           showNonTakeoff: true,
-          showUnlinked:  true,
-          showLinked:  true
+          showUnlinked: true,
+          showLinked: true
         };
       });
 
       it('should show all annotations when all users are selected in the filter options', () => {
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2117,7 +2132,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should filter out annotations for users that that are deselected in the filter options', () => {
         state.users['b2'] = false;
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2127,7 +2142,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should filter out annotations for "Unknown" users that that are deselected in the filter options', () => {
         state.users['Unknown'] = false;
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2137,7 +2152,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should filter out all annotations when all users are deselected in the filter options', () => {
         Object.keys(state.users).forEach(k => state.users[k] = false);
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2145,9 +2160,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should filter out NonTakeoff annotations if filterChangeEvent state has showNonTakeoff as false', () => {
-        component.annotationGroups = [{id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}]}, {id: '2', annotations: [{groupType: 'rectangle'}]}] as AnnotationGroup[];
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangle' }] }] as AnnotationGroup[];
         state.showNonTakeoff = false;
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2156,9 +2171,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should filter out Workspace annotations if filterChangeEvent state has showNonTakeoff as false', () => {
-        component.annotationGroups = [{id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}]}, {id: '2', annotations: [{groupType: 'rectangleWorkspace'}]}] as AnnotationGroup[];
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangleWorkspace' }] }] as AnnotationGroup[];
         state.showNonTakeoff = false;
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2167,9 +2182,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should filter out Linked annotations if filterChangeEvent state has showLinked as false', () => {
-        component.annotationGroups = [{id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}]}, {id: '2', annotations: [{groupType: 'rectangle'}]}] as AnnotationGroup[];
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangle' }] }] as AnnotationGroup[];
         state.showLinked = false;
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2178,9 +2193,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should filter out Unlinked annotations if filterChangeEvent state has showUnlinked as false', () => {
-        component.annotationGroups = [{id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}]}, {id: '2', annotations: [{groupType: 'connectedLine'}]}] as AnnotationGroup[];
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'connectedLine' }] }] as AnnotationGroup[];
         state.showUnlinked = false;
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2189,10 +2204,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should filter out Unlinked and Linked annotations if filterChangeEvent state has showUnlinked as false and showLinked as false', () => {
-        component.annotationGroups = [{id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}]}, {id: '2', annotations: [{groupType: 'connectedLine'}]}] as AnnotationGroup[];
+        component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'connectedLine' }] }] as AnnotationGroup[];
         state.showUnlinked = false;
         state.showLinked = false;
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
@@ -2201,17 +2216,17 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not show Unlinked annotations if creating user is filtered but Unlinked annotations are not', () => {
         component.annotationGroups = [
-          {id: '1', annotations: [{groupType: 'connectedLine', takeoffId: 'test'}], user: { name: 'dayminustwo', id: 'Ereyesterday'}},
-          {id: '2', annotations: [{groupType: 'connectedLine'}], user: { name: 'dayplustwo', id: 'Overmorrow'},}
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }], user: { name: 'dayminustwo', id: 'Ereyesterday' } },
+          { id: '2', annotations: [{ groupType: 'connectedLine' }], user: { name: 'dayplustwo', id: 'Overmorrow' }, }
         ] as AnnotationGroup[];
         state = {
           users: { 'Overmorrow': false, 'Ereyesterday': true },
           showNonTakeoff: true,
-          showUnlinked:  true,
-          showLinked:  true
+          showUnlinked: true,
+          showLinked: true
         };
 
-        const event = {state: state} as AnnotationFilterChangeEvent;
+        const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
 
