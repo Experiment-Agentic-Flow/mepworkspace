@@ -6,7 +6,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule, DxRangeSliderModule, DxSliderModule, DxTooltipModule } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { AutoCountSearchModalComponent } from './components/autocount-search-modal/autocount-search-modal.component';
+import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 
 @NgModule({
   imports: [
@@ -21,7 +21,7 @@ import { AutoCountSearchModalComponent } from './components/autocount-search-mod
     SharedUserInterfaceMepSliderPanelModule,
     TranslocoModule,
   ],
-  declarations: [AutoCountSidePanelComponent, AutoCountSearchModalComponent],
-  exports: [AutoCountSidePanelComponent, AutoCountSearchModalComponent],
+  declarations: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent],
+  exports: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent],
 })
 export class SharedAutocountFeatureModule {}

@@ -20,7 +20,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import * as _ from 'lodash';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
-import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo,  AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
@@ -32,7 +32,7 @@ import { AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/fea
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-  @ViewChild(AutoCountSearchModalComponent) autoCountSearchModalComponent: AutoCountSearchModalComponent;
+  @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
@@ -598,7 +598,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
-        this.autoCountSearchModalComponent.display();
+        this.autoCountSearchPopupComponent.display();
         break;
     }
   }
