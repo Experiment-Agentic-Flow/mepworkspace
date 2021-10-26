@@ -11,7 +11,7 @@
 <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
     <mep-takeoff-toolbar
-      [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffItemOpen$ | async)"
+      [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
       [(activeToolbarItem)]="activeToolbarItem"
       [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="t('nextSummary')"
@@ -29,12 +29,12 @@
     [isPanelOpen]="isBottomPanelOpen"
     (close)="closeBottomPanel()"
     (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
-    (takeoffItemComponentReady)="onTakeoffItemComponentReady($event)"
-    (takeoffItemOpenChange)="onTakeoffItemOpenChange($event)"
-    (takeoffItemMeasureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
-    (takeoffItemQuantityCleared)="onTakeoffItemQuantityCleared($event)"
-    (takeoffItemCommitted)="onTakeoffItemCommitted()"
-    (takeoffItemCancelled)="onTakeoffItemCancelled()"
+    (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+    (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+    (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+    (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+    (takeoffCommitted)="onTakeoffCommitted()"
+    (takeoffCancelled)="onTakeoffCancelled()"
   >
   </mep-takeoff-bottom-panel>
 </div>

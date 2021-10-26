@@ -123,7 +123,7 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should emit an event when the takeoff item component is ready', () => {
-      spyOn(component.takeoffItemComponentReady, 'emit');
+      spyOn(component.takeoffPanelComponentReady, 'emit');
 
       const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
         estimateLineItem: { id: '1' },
@@ -133,48 +133,48 @@ describe('GraphicalPanelBottomComponent', () => {
           clearItemQuantity: () => {},
         },
       };
-      takeoffSearchComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+      takeoffSearchComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
 
-      expect(component.takeoffItemComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
     it('should emit an event when the takeoff item measure type is changed', () => {
-      spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
       const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
         estimateLineItem: { id: '1' },
         measureType: ItemMeasureType.Count,
       };
-      takeoffSearchComponent.takeoffItemMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+      takeoffSearchComponent.takeoffMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
 
-      expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
     });
 
     it('should emit an event when the takeoff item quantity is cleared', () => {
-      spyOn(component.takeoffItemQuantityCleared, 'emit');
+      spyOn(component.takeoffQuantityCleared, 'emit');
 
       const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
         estimateLineItem: { id: '1' },
       };
-      takeoffSearchComponent.takeoffItemQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+      takeoffSearchComponent.takeoffQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
 
-      expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
     });
 
     it('should emit an event when the takeoff item is commited', () => {
-      spyOn(component.takeoffItemCommitted, 'emit');
+      spyOn(component.takeoffCommitted, 'emit');
 
-      takeoffSearchComponent.takeoffItemCommitted.emit();
+      takeoffSearchComponent.takeoffCommitted.emit();
 
-      expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should emit an event when the takeoff item is cancelled', () => {
-      spyOn(component.takeoffItemCancelled, 'emit');
+      spyOn(component.takeoffCancelled, 'emit');
 
-      takeoffSearchComponent.takeoffItemCancelled.emit();
+      takeoffSearchComponent.takeoffCancelled.emit();
 
-      expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
   });
 
@@ -206,15 +206,15 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should emit an event when the favorites takeoff item component open change', () => {
-      spyOn(component.takeoffItemOpenChange, 'emit');
+      spyOn(component.takeoffPanelOpenChange, 'emit');
 
-      favoritesTakeoffComponent.takeoffItemOpenChange.emit(true);
+      favoritesTakeoffComponent.takeoffPanelOpenChange.emit(true);
 
-      expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should emit an event when the favorites takeoff item component is ready', () => {
-      spyOn(component.takeoffItemComponentReady, 'emit');
+      spyOn(component.takeoffPanelComponentReady, 'emit');
 
       const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
         estimateLineItem: { id: '1' },
@@ -224,48 +224,48 @@ describe('GraphicalPanelBottomComponent', () => {
           clearItemQuantity: () => {},
         },
       };
-      favoritesTakeoffComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+      favoritesTakeoffComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
 
-      expect(component.takeoffItemComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
     it('should emit an event when the favorites takeoff item measure type is changed', () => {
-      spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
       const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
         estimateLineItem: { id: '1' },
         measureType: ItemMeasureType.Count,
       };
-      favoritesTakeoffComponent.takeoffItemMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+      favoritesTakeoffComponent.takeoffMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
 
-      expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
     });
 
     it('should emit an event when the favorites takeoff item quantity is cleared', () => {
-      spyOn(component.takeoffItemQuantityCleared, 'emit');
+      spyOn(component.takeoffQuantityCleared, 'emit');
 
       const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
         estimateLineItem: { id: '1' },
       };
-      favoritesTakeoffComponent.takeoffItemQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+      favoritesTakeoffComponent.takeoffQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
 
-      expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
     });
 
     it('should emit an event when the favorites takeoff item is commited', () => {
-      spyOn(component.takeoffItemCommitted, 'emit');
+      spyOn(component.takeoffCommitted, 'emit');
 
-      favoritesTakeoffComponent.takeoffItemCommitted.emit();
+      favoritesTakeoffComponent.takeoffCommitted.emit();
 
-      expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should emit an event when the favorites takeoff item is cancelled', () => {
-      spyOn(component.takeoffItemCancelled, 'emit');
+      spyOn(component.takeoffCancelled, 'emit');
 
-      favoritesTakeoffComponent.takeoffItemCancelled.emit();
+      favoritesTakeoffComponent.takeoffCancelled.emit();
 
-      expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
   });
 
@@ -297,15 +297,15 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should emit an event when the cutom item component open change', () => {
-      spyOn(component.takeoffItemOpenChange, 'emit');
+      spyOn(component.takeoffPanelOpenChange, 'emit');
 
-      customItemsOverviewComponent.takeoffItemOpenChange.emit(true);
+      customItemsOverviewComponent.takeoffPanelOpenChange.emit(true);
 
-      expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should emit an event when the cutom item component is ready', () => {
-      spyOn(component.takeoffItemComponentReady, 'emit');
+      spyOn(component.takeoffPanelComponentReady, 'emit');
 
       const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
         estimateLineItem: { id: '1' },
@@ -315,48 +315,48 @@ describe('GraphicalPanelBottomComponent', () => {
           clearItemQuantity: () => {},
         },
       };
-      customItemsOverviewComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+      customItemsOverviewComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
 
-      expect(component.takeoffItemComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
     it('should emit an event when the custom item measure type is changed', () => {
-      spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
       const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
         estimateLineItem: { id: '1' },
         measureType: ItemMeasureType.Count,
       };
-      customItemsOverviewComponent.takeoffItemMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+      customItemsOverviewComponent.takeoffMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
 
-      expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
     });
 
     it('should emit an event when the custom item quantity is cleared', () => {
-      spyOn(component.takeoffItemQuantityCleared, 'emit');
+      spyOn(component.takeoffQuantityCleared, 'emit');
 
       const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
         estimateLineItem: { id: '1' },
       };
-      customItemsOverviewComponent.takeoffItemQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+      customItemsOverviewComponent.takeoffQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
 
-      expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
     });
 
     it('should emit an event when the custom item is commited', () => {
-      spyOn(component.takeoffItemCommitted, 'emit');
+      spyOn(component.takeoffCommitted, 'emit');
 
-      customItemsOverviewComponent.takeoffItemCommitted.emit();
+      customItemsOverviewComponent.takeoffCommitted.emit();
 
-      expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should emit an event when the custom item is cancelled', () => {
-      spyOn(component.takeoffItemCancelled, 'emit');
+      spyOn(component.takeoffCancelled, 'emit');
 
-      customItemsOverviewComponent.takeoffItemCancelled.emit();
+      customItemsOverviewComponent.takeoffCancelled.emit();
 
-      expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
   });
 

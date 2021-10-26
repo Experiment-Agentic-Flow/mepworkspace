@@ -131,7 +131,7 @@ describe('CustomItemsOverviewComponent', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        spyOn(component.takeoffItemOpenChange, 'emit');
+        spyOn(component.takeoffPanelOpenChange, 'emit');
 
         const customItemsGrid = fixture.debugElement
           .query(By.directive(CustomItemGridComponent))
@@ -139,58 +139,58 @@ describe('CustomItemsOverviewComponent', () => {
         customItemsGrid.createCustomItem.emit();
         fixture.detectChanges();
 
-        expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+        expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
       });
     });
 
-    describe('onCreateTakeoffItemComponentReady', () => {
+    describe('onCreateTakeoffPanelComponentReady', () => {
       it('should emit an event when create custom item component ready', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemComponentReady, 'emit');
+        spyOn(component.takeoffPanelComponentReady, 'emit');
 
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         createCustomItemSlider.componentReady.emit();
 
-        expect(component.takeoffItemComponentReady.emit).toHaveBeenCalled();
+        expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalled();
       });
     });
 
-    describe('onCreateTakeoffItemQuantityCleared', () => {
+    describe('onCreateTakeoffQuantityCleared', () => {
       it('should emit an event when create custom item quantity cleared', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemQuantityCleared, 'emit');
+        spyOn(component.takeoffQuantityCleared, 'emit');
 
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         createCustomItemSlider.quantityCleared.emit();
 
-        expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalled();
+        expect(component.takeoffQuantityCleared.emit).toHaveBeenCalled();
       });
     });
 
-    describe('onCreateTakeoffItemMeasureTypeChanged', () => {
+    describe('onCreateTakeoffMeasureTypeChanged', () => {
       it('should emit an event when create custom item measure type changed', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+        spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         createCustomItemSlider.measureTypeChanged.emit();
 
-        expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalled();
+        expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
       });
     });
 
@@ -215,14 +215,14 @@ describe('CustomItemsOverviewComponent', () => {
         component.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
         component.itemsDataSource = <any>{ reload: jasmine.createSpy('reload') };
-        spyOn(component.takeoffItemCommitted, 'emit');
+        spyOn(component.takeoffCommitted, 'emit');
 
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         createCustomItemSlider.takeoffCommitSuccess.emit();
 
-        expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+        expect(component.takeoffCommitted.emit).toHaveBeenCalled();
       });
     });
 
@@ -232,14 +232,14 @@ describe('CustomItemsOverviewComponent', () => {
         const component = fixture.componentInstance;
         component.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemCancelled, 'emit');
+        spyOn(component.takeoffCancelled, 'emit');
 
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         createCustomItemSlider.takeoffCancelled.emit();
 
-        expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+        expect(component.takeoffCancelled.emit).toHaveBeenCalled();
       });
     });
 
@@ -264,14 +264,14 @@ describe('CustomItemsOverviewComponent', () => {
         const component = fixture.componentInstance;
         component.isTakeoffCreateCustomItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemOpenChange, 'emit');
+        spyOn(component.takeoffPanelOpenChange, 'emit');
 
         const createCustomItemSlider = fixture.debugElement
           .query(By.directive(TakeoffCreateCustomItemComponent))
           .injector.get(TakeoffCreateCustomItemComponent);
         createCustomItemSlider.isOpenChange.emit(true);
 
-        expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+        expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
       });
     });
   });
@@ -299,92 +299,92 @@ describe('CustomItemsOverviewComponent', () => {
       });
     });
 
-    describe('onTakeoffItemComponentReady', () => {
+    describe('onTakeoffPanelComponentReady', () => {
       it('should emit an event when takeoff custom item component ready', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemComponentReady, 'emit');
+        spyOn(component.takeoffPanelComponentReady, 'emit');
 
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
         takeoffAddItemComponent.componentReady.emit();
 
-        expect(component.takeoffItemComponentReady.emit).toHaveBeenCalled();
+        expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalled();
       });
     });
 
-    describe('onTakeoffItemQuantityCleared', () => {
+    describe('onTakeoffQuantityCleared', () => {
       it('should emit an event when takeoff custom item quantity cleared', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemQuantityCleared, 'emit');
+        spyOn(component.takeoffQuantityCleared, 'emit');
 
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
         takeoffAddItemComponent.quantityCleared.emit();
 
-        expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalled();
+        expect(component.takeoffQuantityCleared.emit).toHaveBeenCalled();
       });
     });
 
-    describe('onTakeoffItemMeasureTypeChanged', () => {
+    describe('onTakeoffMeasureTypeChanged', () => {
       it('should emit an event when takeoff custom item measure type changed', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+        spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
         takeoffAddItemComponent.measureTypeChanged.emit();
 
-        expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalled();
+        expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalled();
       });
     });
 
-    describe('onTakeoffItemCommitted', () => {
+    describe('onTakeoffCommitted', () => {
       it('should emit an event while takeoff custom item is committed', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemCommitted, 'emit');
+        spyOn(component.takeoffCommitted, 'emit');
 
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
         takeoffAddItemComponent.takeoffCommitted.emit();
 
-        expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+        expect(component.takeoffCommitted.emit).toHaveBeenCalled();
       });
     });
 
-    describe('onTakeoffItemCancelled', () => {
+    describe('onTakeoffCancelled', () => {
       it('should emit an event when takeoff custom item is cancelled', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemCancelled, 'emit');
+        spyOn(component.takeoffCancelled, 'emit');
 
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
         takeoffAddItemComponent.takeoffCancelled.emit();
 
-        expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+        expect(component.takeoffCancelled.emit).toHaveBeenCalled();
       });
     });
 
-    describe('onTakeoffItemOpenChange', () => {
+    describe('onTakeoffPanelOpenChange', () => {
       it('should deselect row when create takeoff panel is closed', () => {
         const fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         const component = fixture.componentInstance;
@@ -405,14 +405,14 @@ describe('CustomItemsOverviewComponent', () => {
         const component = fixture.componentInstance;
         component.isTakeoffItemSliderOpened = true;
         fixture.detectChanges();
-        spyOn(component.takeoffItemOpenChange, 'emit');
+        spyOn(component.takeoffPanelOpenChange, 'emit');
 
         const takeoffAddItemComponent = fixture.debugElement
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
         takeoffAddItemComponent.isOpenChange.emit(true);
 
-        expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+        expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
       });
     });
   });

@@ -23,12 +23,12 @@ export class TakeoffBottomPanelComponent {
   //Align add takeoff item
   @Input() annotationGroupId: string;
 
-  @Output() takeoffItemComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
-  @Output() takeoffItemOpenChange = new EventEmitter<boolean>();
-  @Output() takeoffItemMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
-  @Output() takeoffItemQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffItemCommitted = new EventEmitter();
-  @Output() takeoffItemCancelled = new EventEmitter();
+  @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
+  @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
+  @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
+  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCancelled = new EventEmitter();
 
   auditTrailGridStoreKey = 'graphical-audit-trail-grid';
   customItemGridStoreKey = 'graphical-custom-item-grid';
@@ -43,28 +43,28 @@ export class TakeoffBottomPanelComponent {
   }
 
   //Align takeoff item
-  onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
-    this.takeoffItemComponentReady.emit(e);
+  onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffPanelComponentReady.emit(e);
   }
 
-  onTakeoffItemOpenChange(isOpen: boolean) {
-    this.takeoffItemOpenChange.emit(isOpen);
+  onTakeoffPanelOpenChange(isOpen: boolean) {
+    this.takeoffPanelOpenChange.emit(isOpen);
   }
 
-  onTakeoffItemMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
-    this.takeoffItemMeasureTypeChanged.emit(e);
+  onTakeoffMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
+    this.takeoffMeasureTypeChanged.emit(e);
   }
 
-  onTakeoffItemQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
-    this.takeoffItemQuantityCleared.emit(e);
+  onTakeoffQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
+    this.takeoffQuantityCleared.emit(e);
   }
 
-  onTakeoffItemCommitted() {
-    this.takeoffItemCommitted.emit();
+  onTakeoffCommitted() {
+    this.takeoffCommitted.emit();
   }
 
-  onTakeoffItemCancelled() {
-    this.takeoffItemCancelled.emit();
+  onTakeoffCancelled() {
+    this.takeoffCancelled.emit();
   }
 
   get takeoffBottomPanelType() {

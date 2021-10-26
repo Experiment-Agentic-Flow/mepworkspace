@@ -37,7 +37,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   TRIMBLE_BLUE_COLOR = '#084A91'; // HON-8391 hard-coding this until we setup color picker
 
   annotationQuantity$ = this.stateService.currentLineItemQuantity$;
-  isTakeoffItemOpen$ = new BehaviorSubject(false);
+  isTakeoffPanelOpen$ = new BehaviorSubject(false);
 
   private takeoffAddItemPanelApi;
 
@@ -200,24 +200,24 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTakeoffItemOpenChange(isOpen) {
+  onTakeoffPanelOpenChange(isOpen) {
     if (!isOpen) {
       this.estimateLineItemId = undefined;
     }
 
-    this.isTakeoffItemOpen$.next(isOpen);
+    this.isTakeoffPanelOpen$.next(isOpen);
   }
 
-  onTakeoffItemCommitted() {
+  onTakeoffCommitted() {
     this.graphicalTakeoffFacade.saveAnnotations();
   }
 
-  onTakeoffItemCancelled() {
+  onTakeoffCancelled() {
     this.stateService.cancelCurrentTakeoff();
     this.openBottomPanel();
   }
 
-  onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
+  onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffAddItemPanelApi = e.api;
 
     //Remove expression changed error running from local. 
@@ -232,23 +232,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.annotationQuantity$
       .pipe(
-        takeUntil(this.isTakeoffItemOpen$.pipe(filter((isOpen) => !isOpen))),
+        takeUntil(this.isTakeoffPanelOpen$.pipe(filter((isOpen) => !isOpen))),
         skipWhile((quantity) => !quantity)
       )
       .subscribe((quantity) => {
-        if (this.takeoffAddItemPanelApi.editQuantity) {
-          this.takeoffAddItemPanelApi.editQuantity(quantity);
+        if (this.takeoffAddItemPanelApi.setQuantity) {
+          this.takeoffAddItemPanelApi.setQuantity(quantity);
         } else {
           this.stateService.updateSelectedLineItemQuantity(quantity);
         }
       });
   }
 
-  onTakeoffItemMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
+  onTakeoffMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
     this.createAnnotationGroup(e.estimateLineItem.id, e.measureType);
   }
 
-  onTakeoffItemQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
+  onTakeoffQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
     this.stateService.resetCurrentTakeoff();
     setTimeout(() => {
       this.createAnnotationGroup(e.estimateLineItem.id, e.estimateLineItem.measureType);
