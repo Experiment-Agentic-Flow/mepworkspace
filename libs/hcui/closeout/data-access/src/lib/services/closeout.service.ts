@@ -13,7 +13,7 @@ import { CloseoutConfig } from '../config/closeoutConfig';
   providedIn: 'root'
 })
 export class CloseoutService {
-  
+
   constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
 
   duplicateCloseoutData(originalId: string, targetId: string) {
@@ -28,14 +28,6 @@ export class CloseoutService {
 
   getTotalLabor(estimateId): Observable<AllLaborPayloadModel> {
     return this.httpClient.get<AllLaborPayloadModel>(this.config.closeoutURI + '/labor/completelabor/' + estimateId);
-  }
-
-  getTotalLaborUsingLineItemData(estimateId: string, payload: BreakdownsPayload): Observable<AllLaborPayloadModel> {
-    return this.httpClient.post<AllLaborPayloadModel>(
-      this.config.closeoutURI +
-        '/v2/labor/completelabor/' +
-        estimateId, payload
-    );
   }
 
   saveLabor(labor: LaborPayloadModel): Observable<LaborPayloadModel> {
@@ -86,14 +78,6 @@ export class CloseoutService {
     return this.httpClient.get<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing/' + estimateId);
   }
 
-  getFinalPricingUsingLineItemData(estimateId: string, lineItemPayload: BreakdownsPayload): Observable<FinalPricingPayloadModel> {
-    return this.httpClient.post<FinalPricingPayloadModel>(
-      this.config.closeoutURI +
-        '/v2/finalpricing/' +
-        estimateId, lineItemPayload
-    );
-  }
-
   saveFinalPricing(finalPricingPayloadModel: FinalPricingPayloadModel): Observable<FinalPricingPayloadModel> {
     return this.httpClient.post<FinalPricingPayloadModel>(this.config.closeoutURI + '/finalpricing', finalPricingPayloadModel);
   }
@@ -142,4 +126,68 @@ export class CloseoutService {
     return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown', labor);
   }
   //END BREAKDOWN
+
+  //START CLOSEOUT USING LINE ITEM DATA
+  getTotalLaborUsingLineItemData(estimateId: string, payload: BreakdownsPayload): Observable<AllLaborPayloadModel> {
+    return this.httpClient.post<AllLaborPayloadModel>(
+      this.config.closeoutURI +
+        '/v2/labor/completelabor/' +
+        estimateId, payload
+    );
+  }
+
+  saveLaborUsingLineItemData(labor: LaborPayloadModel): Observable<LaborPayloadModel> {
+    return this.httpClient.post<LaborPayloadModel>(this.config.closeoutURI + '/v2/labor', labor);
+  }
+
+  getBreakdownUsingLineItemData(estimateId: string, payload: BreakdownsPayload): Observable<BreakdownPayloadModel> {
+    return this.httpClient.post<BreakdownPayloadModel>(
+      this.config.closeoutURI + '/v2/breakdown/' + estimateId,
+      payload
+    );
+  }
+
+  saveBreakdownUsingLineItemData(payload: BreakdownPayloadModel): Observable<BreakdownPayloadModel> {
+    return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/v2/breakdown/', payload);
+  }
+
+  getFinalPricingUsingLineItemData(estimateId: string, lineItemPayload: BreakdownsPayload): Observable<FinalPricingPayloadModel> {
+    return this.httpClient.post<FinalPricingPayloadModel>(
+      this.config.closeoutURI +
+        '/v2/finalpricing/' +
+        estimateId, lineItemPayload
+    );
+  }
+
+  updateMaterialPricingUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingTOMmodel> {
+    const headers = new HttpHeaders().set("skipLicense", "");
+    return this.httpClient.post<FinalPricingTOMmodel>(this.config.closeoutURI + '/v2/finalpricing/material', payload, { headers });
+  }
+
+  updateLaborPricingUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingTOMmodel> {
+    const headers = new HttpHeaders().set("skipLicense", "");
+    return this.httpClient.post<FinalPricingTOMmodel>(this.config.closeoutURI + '/v2/finalpricing/labor', payload, { headers });
+  }
+
+  adjustRentalEquipmentUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingAdjustmentResponse> {
+    const headers = new HttpHeaders().set("skipLicense", "");
+    return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/v2/finalpricing/rentalequipment', payload, { headers });
+  }
+
+  adjustGeneralExpenseUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingAdjustmentResponse> {
+    const headers = new HttpHeaders().set("skipLicense", "");
+    return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/v2/finalpricing/generalexpense', payload, { headers });
+  }
+
+  adjustSubContractorUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingAdjustmentResponse> {
+    const headers = new HttpHeaders().set("skipLicense", "");
+    return this.httpClient.post<FinalPricingAdjustmentResponse>(this.config.closeoutURI + '/v2/finalpricing/subcontractor', payload, { headers });
+  }
+
+  updateFinalPricingTotalsUsingLineItemData(payload: FinalPricingPayloadModel): Observable<FinalPricingTOMmodel> {
+    const headers = new HttpHeaders().set("skipLicense", "");
+    return this.httpClient.post<FinalPricingTOMmodel>(this.config.closeoutURI + '/v2/finalpricing/totals', payload, { headers });
+  }
+
+  //END CLOSEOUT USING LINE ITEM DATA
 }
