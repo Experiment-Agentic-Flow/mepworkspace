@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
@@ -16,10 +17,11 @@ export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
+    private annotationsFacade: AnnotationsFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
-    private stateService: StateService
+    private stateService: StateService,
   ) {}
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -29,7 +31,7 @@ export class AnnotationsEffects {
          command: COMMAND.startRun,
          commandArgs: {
            type: action.payload.measureType,
-           systemColor: action.payload.systemColor
+           id: action.payload.id
           },
          message: ''
        };
@@ -165,6 +167,7 @@ export class AnnotationsEffects {
           name: userName
         }
       }
+
       return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
         map(() => {
           return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
@@ -188,6 +191,7 @@ export class AnnotationsEffects {
           name: userName
         }
       }
+
       return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
         map(_ => {
           return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);

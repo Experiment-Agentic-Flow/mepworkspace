@@ -5,6 +5,7 @@ enum DistributorStatusColors {
   Approved = '#76A030',
   Submitted = '#FFBE00',
   Rejected = '#C81922',
+  Available = '#E2E2E7',
 }
 
 @Component({
@@ -38,6 +39,9 @@ export class DistributorStatusCellTemplateComponent {
       case DistributorStatus.Submitted:
         return 'submitted';
 
+      case DistributorStatus.Available:
+        return 'available';
+
       default:
         return 'unknownStatus';
     }
@@ -53,13 +57,21 @@ export class DistributorStatusCellTemplateComponent {
 
       case DistributorStatus.Submitted:
         return DistributorStatusColors.Submitted;
+
+      case DistributorStatus.Available:
+        return DistributorStatusColors.Available;
     }
   };
 
   public getColor = (cellValue: string) => {
-    if (cellValue === DistributorStatus.Submitted) {
-      return 'black';
+    switch (cellValue) {
+      case DistributorStatus.Approved:
+      case DistributorStatus.Rejected:
+        return 'white';
+
+      case DistributorStatus.Submitted:
+      case DistributorStatus.Available:
+        return 'black';
     }
-    return 'white';
   };
 }

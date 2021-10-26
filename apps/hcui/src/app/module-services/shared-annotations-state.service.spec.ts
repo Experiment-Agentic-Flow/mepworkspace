@@ -10,6 +10,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { DrawingsStateService } from './drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -65,6 +66,11 @@ describe('SharedAnnotationStateService', () => {
   const scalesFacadeStub = {
     scales$: of()
   }
+
+  const stylesFacadeStub = {
+    activeStyleId$: of(),
+    setActiveStyle(){}
+  }
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -79,6 +85,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: DrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
+        { provide: StylesFacade, useFactory:() => stylesFacadeStub }
       ],
     });
   });
@@ -197,6 +204,15 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
+  it('should call the setActiveStyle on the stylesFacade when setActiveStyle is called', () => {
+    const stylesFacadeStub = TestBed.inject(StylesFacade) as StylesFacade;
+    const facadeSpy = spyOn(stylesFacadeStub, 'setActiveStyle');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.setActiveStyle('test');
+
+    expect(facadeSpy).toHaveBeenCalledWith('test');
+  });
   describe('enableNewScales$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {

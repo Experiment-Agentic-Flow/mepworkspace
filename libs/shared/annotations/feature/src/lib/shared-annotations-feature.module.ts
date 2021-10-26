@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { SharedStylesFeatureModule } from '@hcworkspace/shared/styles/feature';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule  } from 'devextreme-angular';
@@ -22,6 +23,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 import { TwoDigitDecimalNumberDirective } from './components/adder-elevation-pane/two-digit-decimal-number.directive';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
+import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 
 @NgModule({
   imports: [
@@ -39,6 +41,7 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
     SharedUserInterfaceMepSliderPanelModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
+    SharedStylesFeatureModule,
     DxTooltipModule
   ],
   declarations: [
@@ -47,8 +50,9 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
     CalibrateDrawingPaneComponent,
     CreateWorkspacePopupComponent,
     DrawingViewToolbarComponent,
-    AnnotationPropertiesComponent,   
-    AnnotationFiltersPanelComponent, 
+    AnnotationPropertiesComponent,
+    AnnotationFiltersPanelComponent,
+    AnnotationStyleComponent,
     AdderElevationPaneComponent,
     TwoDigitDecimalNumberDirective,
     AnnotationDetailsComponent
@@ -69,7 +73,7 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
     },
   ],
 })
-export class SharedAnnotationsFeatureModule { 
+export class SharedAnnotationsFeatureModule {
   static overrideTranslations(translation: any) {
     overrideTranslations(translation);
   }
