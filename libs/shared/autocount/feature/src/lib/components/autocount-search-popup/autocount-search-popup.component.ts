@@ -3,11 +3,11 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-autocount-search-modal',
-  templateUrl: './autocount-search-modal.component.html',
-  styleUrls: ['./autocount-search-modal.component.scss'],
+  selector: 'mep-autocount-search-popup',
+  templateUrl: './autocount-search-popup.component.html',
+  styleUrls: ['./autocount-search-popup.component.scss'],
 })
-export class AutoCountSearchModalComponent implements OnInit {
+export class AutoCountSearchPopupComponent implements OnInit {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
