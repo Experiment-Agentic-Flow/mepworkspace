@@ -16,6 +16,8 @@
   },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
+    "style": "Style",
+    "annotationProperties": "Annotation Properties",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
     "stickyNote": "Note",
