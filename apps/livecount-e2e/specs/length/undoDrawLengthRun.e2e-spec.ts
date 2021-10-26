@@ -47,7 +47,7 @@ describe('Undo placed Length Segments and Points in run and verify annotation pr
         CoordinatesResources.YCoord85,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray, false);
       await browser.sleep(500);
       await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo(100, 100, 'undo', 4);
       await _annotationHelper.endRun();
@@ -102,7 +102,7 @@ describe('Undo placed Length Segments and Points in run and verify annotation pr
         CoordinatesResources.YCoord100,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray, false);
       await browser.sleep(500);
       await _annotationDrawHelper.UndoAnnotationDrawEscapeKey(2);
       await _annotationHelper.endRun();

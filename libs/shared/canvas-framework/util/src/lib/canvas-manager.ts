@@ -21,7 +21,7 @@ import { PositionSettings } from './extensions/fabric.extensions.annotation-canv
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
-import PatternSearchMode from './modes/pattern-search';
+import PatternSearchTool from './tools/pattern-search';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -51,6 +51,7 @@ import { ActiveCanvasService } from './+state/active.canvas.service';
 import ObjectEventsHandler from './events/object-events.handler';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import WorkspaceUtil from './core/utilities.workspace';
+import { PolarUtils } from './core/utilities.polar';
 
 @Injectable({
   providedIn: 'root',
@@ -268,9 +269,9 @@ export class CanvasManager {
     ActiveCanvas.activeIndustry = options.activeIndustry;
     Config.keybindings = options.keybindings;
     Config.snapAngles = options.snapAngles;
-
     ActiveCanvas.adderValue = options.adderValue;
     Config.showAdderAndElevation = options.showAdderAndElevation;
+    PolarUtils.polarCountEnabled = Boolean(options.polarCountEnabled);
 
     //text
     Config.showSegmentLength = options.showSegmentLength !== false;
@@ -333,12 +334,13 @@ export class CanvasManager {
     ]);
 
     //modes
-    PatternSearchMode.bindModePatternSearch();
+    PatternSearchTool.bindModePatternSearch();
     PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 
     Utilities.resetCursorForActiveMode();
     this.endRun(false);
+    this.setPolarMode(false);
 
     return true;
   }
@@ -738,13 +740,13 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === MODES.autoCount || ActiveMode.mode.name === MODES.reviewOnDrawing) {
+    if (ActiveMode.mode.name === MODES.reviewOnDrawing) {
       this.filterSearchResults();
     } else {
       this.showAnnotations();
     }
 
-    if (ActiveMode.mode.name === MODES.pan || ActiveMode.mode.name === MODES.autoCount) {
+    if (ActiveMode.mode.name === MODES.pan) {
       this.disableAll();
     } else {
       this.enableAll();
@@ -1280,10 +1282,11 @@ export class CanvasManager {
     ActiveCanvas.isIsoMode = isIsoMode;
   }
 
-  setPolarMode(active: boolean) {
+  setPolarMode(active: boolean) {        
+    this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-
+  
   getCurrentRun() {
     return ActiveRun.run;
   }

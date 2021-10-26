@@ -17,7 +17,7 @@ describe('Draw Polygon annotation and verify annotation properties', () => {
 
   beforeAll(async () => {
     await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
     await browser.sleep(500);
   });
 

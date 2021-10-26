@@ -30,7 +30,7 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
       const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord500];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord500];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await browser.sleep(1500);
     });
@@ -69,7 +69,7 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
       const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord200];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', '1/16" = 1\'');
       await browser.sleep(500);
     });
@@ -108,7 +108,7 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
       const xArray = [CoordinatesResources.XCoord550, CoordinatesResources.XCoord700];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord200];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await browser.sleep(500);
     });
