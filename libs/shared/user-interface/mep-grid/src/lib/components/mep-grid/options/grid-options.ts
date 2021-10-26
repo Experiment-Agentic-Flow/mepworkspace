@@ -22,7 +22,7 @@ export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'sum
   columnAutoWidth?: boolean;
   toolbarOptions?: MEPToolbarOptions;
   selection?: MEPSelectionOptions;
-  placeHolderInfographic?: { imageSrc: string; title?: string; message: string; showOnlyOnInitialLoad?: boolean };
+  noDataInfoGraphic?: { imageSrc: string; title?: string; message: string; showOnlyOnInitialLoad?: boolean };
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -53,7 +53,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   columnResizingMode: 'widget',
   keyboardNavigation: createKeyboardNavigationOptions(),
   columnMinWidth: 16,
-  placeHolderInfographic: undefined,
+  noDataInfoGraphic: undefined,
 };
 
 /**

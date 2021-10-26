@@ -44,7 +44,7 @@ describe('MepInfographicComponent', () => {
   });
 
   it('should set the image correctly', () => {
-    component.image = 'icon.svg';
+    component.imageSrc = 'icon.svg';
     fixture.detectChanges();
 
     const noDataImage = fixture.debugElement.query(By.css('.infographic-img img')).nativeElement as HTMLImageElement;
