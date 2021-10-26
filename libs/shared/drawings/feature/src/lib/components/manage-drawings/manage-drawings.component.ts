@@ -37,7 +37,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.selectedEstimateLoaded$ = this.stateService.selectedEstimateLoaded$;
     this.localPhysicalDrawings$ = new BehaviorSubject(undefined);
     this.stateService.physicalDrawings$.pipe(
-      takeWhile(() => this.alive), 
+      takeWhile(() => this.alive),
       map(items => _.cloneDeep(items))
     )
     .subscribe(pd => {
@@ -71,7 +71,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
     if (matched.length > 0) {
       e.isValid = false;
-      e.errorText = this.translocoService.translate('takeoff.drawingPopup.uniqueDrawingName');
+      e.errorText = this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.uniqueDrawingName');
     }
     else if (name === '') {
       e.isValid = false;
@@ -189,12 +189,12 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
         if (drawingInUse) {
           if (saving) {
-            alert(this.translocoService.translate('takeoff.drawingPopup.removeSavedDrawingFirstPart') + ` "${drawing.name}" ` +
-            this.translocoService.translate('takeoff.drawingPopup.removeSavedDrawingSecondPart'),
-            this.translocoService.translate('takeoff.drawingPopup.removeDrawing'));
+            alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingFirstPart') + ` "${drawing.name}" ` +
+            this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeSavedDrawingSecondPart'),
+            this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing'));
           }
           else {
-            alert(this.translocoService.translate('takeoff.drawingPopup.removeInUseDrawing'), this.translocoService.translate('takeoff.drawingPopup.removeDrawing'));
+            alert(this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeInUseDrawing'), this.translocoService.translate('drawingsFeature.takeoff.drawingPopup.removeDrawing'));
           }
         }
       }
