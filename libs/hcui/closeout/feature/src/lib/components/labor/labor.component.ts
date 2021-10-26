@@ -4,6 +4,7 @@ import { take, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-labor',
@@ -37,8 +38,9 @@ export class LaborComponent implements OnInit, OnDestroy {
   isUKLicense: boolean;
   isCHLicense: boolean;
   returnToLaborVisible: boolean;
+  estimateId: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService, private estimatesFacade: EstimatesFacade) {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isUKLicense = featureFlagData.TruEst_UKLicense;
       this.isCHLicense = featureFlagData.TruEst_SwissLicense;
@@ -96,6 +98,10 @@ export class LaborComponent implements OnInit, OnDestroy {
       }
     }
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate.id;
+    })
   }
 
   checkShowIndirectLaborTotals() {
@@ -133,7 +139,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-crewrate');
-          this.closeoutFacade.sectionStarted(LaborSection.Direct);
+          this.estimateVersion2 ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Direct, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Direct);
           break;
         }
       case 'mep-indirectlabor':
@@ -150,7 +156,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-indirectlabor');
-          this.closeoutFacade.sectionStarted(LaborSection.Indirect);
+          this.estimateVersion2 ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Indirect, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Indirect);
           break;
         }
       case 'mep-breakmaster':
@@ -167,7 +173,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.returnToLaborVisible = true;
 
           this.updateFooterNav.emit('mep-breakmaster');
-          this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
+          this.estimateVersion2 ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Breakdown, this.estimateId) : this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
           break;
         }
       case 'mep-labor':

@@ -1,8 +1,17 @@
-import { CloseoutAction, CloseoutActionTypes } from './closeout.actions';
+import * as CloseoutActions from './closeout.actions';
+import { Action, createReducer, on } from '@ngrx/store';
 import {
-  LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
-  FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel,
-  SubContractorsPricingModel, BreakdownPayloadModel, LaborHoursBreakdown
+  LaborPayloadModel,
+  EquipmentPayloadModel,
+  GeneralExpensePayloadModel,
+  ContractPayloadModel,
+  FinalPricingPayloadModel,
+  MaterialPricingModel,
+  LaborPricingModel,
+  RentalEquipmentPricingModel,
+  SubContractorsPricingModel,
+  BreakdownPayloadModel,
+  LaborHoursBreakdown,
 } from '../models';
 
 export const CLOSEOUT_FEATURE_KEY = 'closeout';
@@ -10,6 +19,7 @@ export type UpdatablePropertyNamesLabor = 'description' | 'hours' | 'cost' | 'bu
 export type UpdatablePropertyNamesGlobalFactors = 'globalFactor';
 export type UpdatablePropertyNamesBreakdown = 'factor';
 export type UpdatablePropertyNamesDrawing = 'factor';
+
 export interface CloseoutState {
   labor: LaborPayloadModel;
   equipment: EquipmentPayloadModel;
@@ -47,7 +57,7 @@ export interface CloseoutState {
 export enum LaborSection {
   Direct,
   Breakdown,
-  Indirect
+  Indirect,
 }
 
 export interface CloseoutPartialState {
@@ -83,7 +93,7 @@ export const initialCloseoutState: CloseoutState = {
   lineItemSystemBreakdowns: [],
   lineItemTotalLabor: 0,
   lineItemTotalPrice: 0,
-  lineItemWbsBreakdowns: []
+  lineItemWbsBreakdowns: [],
 };
 
 export class PricedItemCopy {
@@ -109,12 +119,262 @@ export class PricedItemCopy {
   vendor: string;
   laborFactor: number;
   subProductName = 'default';
-  drawingName: string
+  drawingName: string;
 }
 
-export function closeoutReducer(state: CloseoutState = initialCloseoutState, action: CloseoutAction): CloseoutState {
+const reducer = createReducer(
+  initialCloseoutState,
+  on(CloseoutActions.loadBreakdownUsingLineItemSuccess, (state, action) => ({
+    ...state,
+    breakdown: action.data,
+    breakdownLoaded: true,
+  })),
+
+  on(CloseoutActions.loadFinalPricingUsingLineItemFailure, (state) => ({
+    ...state,
+    finalPricingLoaded: false,
+  })),
+
+  on(CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess, (state, action) => ({
+    ...state,
+    breakdown: action.data,
+    breakdownLoaded: true,
+  })),
+
+  on(CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure, (state) => ({
+    ...state,
+    breakdownLoaded: false,
+  })),
+
+  on(CloseoutActions.createEquipmentPayloadModelUsingLineItemSuccess, (state, action) => ({
+    ...state,
+    equipment: action.data,
+    equipmentLoaded: true,
+  })),
+
+  on(CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure, (state) => ({
+    ...state,
+    equipmentLoaded: false,
+  })),
+
+  on(CloseoutActions.createGeneralExpensePayloadModelUsingLineItemSuccess, (state, action) => ({
+    ...state,
+    generalExpense: action.data,
+    generalExpenseLoaded: true,
+  })),
+
+  on(CloseoutActions.createGeneralExpensePayloadModelUsingLineItemFailure, (state) => ({
+    ...state,
+    generalExpenseLoaded: false,
+  })),
+
+  on(CloseoutActions.createSubPayloadModelUsingLineItemSuccess, (state, action) => ({
+    ...state,
+    sub: action.data,
+    subSaving: false,
+    subLoaded: true,
+  })),
+
+  on(CloseoutActions.createSubPayloadModelUsingLineItemFailure, (state) => ({
+    ...state,
+    subSaving: false,
+    subLoaded: false,
+  })),
+
+  on(CloseoutActions.createLaborPayloadModelUsingLineItemSuccess, (state, action) => ({
+    ...state,
+    labor: action.data,
+    laborLoaded: true,
+  })),
+
+  on(CloseoutActions.createLaborPayloadModelUsingLineItemFailure, (state) => ({
+    ...state,
+    laborLoaded: false,
+  })),
+
+  on(CloseoutActions.updateMaterialPricingModelUsingLineItem, (state) => ({
+    ...state,
+    isBusy: true,
+  })),
+
+  on(CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess, (state, action) => {
+    state.finalPricing = {
+      ...state.finalPricing,
+      footerProjectTotal: action.data.projectTotal,
+    };
+    state.finalPricing.materialPricing = {
+      ...state.finalPricing.materialPricing,
+      tax: action.data.tax,
+      overhead: action.data.overhead,
+      markup: action.data.markup,
+      total: action.data.total,
+    };
+    return {
+      ...state,
+      finalMaterialUpdated: true,
+      isBusy: false,
+    };
+  }),
+
+  on(CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure, (state) => ({
+    ...state,
+    finalPricingLoaded: false,
+    isBusy: false,
+  })),
+
+  on(CloseoutActions.updateLaborPricingModelUsingLineItem, (state) => ({
+    ...state,
+    isBusy: true,
+  })),
+
+  on(CloseoutActions.updateLaborPricingModelUsingLineItemSuccess, (state, action) => {
+    state.finalPricing = {
+      ...state.finalPricing,
+      footerProjectTotal: action.data.projectTotal,
+    };
+    state.finalPricing.laborPricing = {
+      ...state.finalPricing.laborPricing,
+      tax: action.data.tax,
+      overhead: action.data.overhead,
+      markup: action.data.markup,
+      total: action.data.total,
+    };
+    return {
+      ...state,
+      finalLaborUpdated: true,
+      isBusy: false,
+    };
+  }),
+
+  on(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem, (state) => ({
+    ...state,
+    rentalEquipmentAdjusted: false,
+    isBusy: true,
+  })),
+
+  on(CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess, (state, action) => {
+    state.finalPricing = {
+      ...state.finalPricing,
+      footerProjectTotal: action.data.projectTotal,
+    };
+    state.finalPricing.rentalEquipmentPricing = {
+      ...state.finalPricing.rentalEquipmentPricing,
+      adjustment: action.data.adjustment,
+      subtotal: action.data.subtotal,
+      total: action.data.total,
+    };
+    return {
+      ...state,
+      rentalEquipmentAdjusted: true,
+      isBusy: false,
+    };
+  }),
+
+  on(CloseoutActions.updateGeneralExpensePricingModelUsingLineItem, (state) => ({
+    ...state,
+    isBusy: true,
+  })),
+
+  on(CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess, (state, action) => {
+    state.finalPricing = {
+      ...state.finalPricing,
+      footerProjectTotal: action.data.projectTotal,
+    };
+
+    state.finalPricing.generalExpensePricing = {
+      ...state.finalPricing.generalExpensePricing,
+      adjustment: action.data.adjustment,
+      subtotal: action.data.subtotal,
+      total: action.data.total,
+    };
+    return {
+      ...state,
+      generalExpenseAdjusted: true,
+      isBusy: false,
+    };
+  }),
+
+  on(CloseoutActions.updateSubContractorsPricingModelUsingLineItem, (state) => ({
+    ...state,
+    isBusy: true,
+  })),
+
+  on(CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess, (state, action) => {
+    state.finalPricing = {
+      ...state.finalPricing,
+      footerProjectTotal: action.data.projectTotal,
+    };
+
+    state.finalPricing.subContractorsPricing = {
+      ...state.finalPricing.subContractorsPricing,
+      adjustment: action.data.adjustment,
+      subtotal: action.data.subtotal,
+      total: action.data.total,
+    };
+    return {
+      ...state,
+      subcontractorAdjusted: true,
+      isBusy: false,
+    };
+  }),
+
+  on(CloseoutActions.updateTotalsUsingLineItem, (state) => ({
+    ...state,
+    isBusy: true,
+  })),
+
+  on(CloseoutActions.updateTotalsUsingLineItemSuccess, (state, action) => {
+    state.finalPricing = {
+      ...state.finalPricing,
+      footerProjectTotal: action.data.projectTotal,
+      footerTax: action.data.tax,
+      footerMarkup: action.data.markup,
+      footerOverhead: action.data.overhead,
+    };
+    return {
+      ...state,
+      finalTotalsUpdated: true,
+      isBusy: false,
+    };
+  }),
+
+  on(CloseoutActions.startLaborUsingLineItemSuccess, (state, action) => {
+    const tmpLabor = { ...state.labor };
+
+    switch (action.data) {
+      case LaborSection.Direct: {
+        tmpLabor.directStarted = true;
+        break;
+      }
+      case LaborSection.Breakdown: {
+        tmpLabor.breakdownStarted = true;
+        break;
+      }
+      case LaborSection.Indirect: {
+        tmpLabor.indirectStarted = true;
+        break;
+      }
+    }
+    return {
+      ...state,
+      labor: tmpLabor,
+    };
+  }),
+
+  on(CloseoutActions.startLaborUsingLineItemFailure, (state) => {
+    return {
+      ...state,
+      labor: null,
+    };
+  })
+);
+
+export function closeoutReducer(
+  state: CloseoutState = initialCloseoutState,
+  action: any
+): CloseoutState {
   switch (action.type) {
-    case CloseoutActionTypes.LaborStarted: {
+    case CloseoutActions.CloseoutActionTypes.LaborStarted: {
       const tmpLabor = { ...state.labor };
 
       switch (action.payload) {
@@ -130,429 +390,430 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
           tmpLabor.indirectStarted = true;
           break;
         }
-      };
+      }
       state = {
         ...state,
-        labor: tmpLabor
+        labor: tmpLabor,
       };
       break;
     }
-    case CloseoutActionTypes.LaborStartedError: {
+    case CloseoutActions.CloseoutActionTypes.LaborStartedError: {
       const tmpLabor = null;
       state = {
         ...state,
-        labor: tmpLabor
+        labor: tmpLabor,
       };
       break;
     }
-    case CloseoutActionTypes.LaborLoaded: {
+    case CloseoutActions.CloseoutActionTypes.LaborLoaded: {
       state = {
         ...state,
         labor: action.payload,
-        laborLoaded: true
+        laborLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.TotalLaborLoaded: {
+    case CloseoutActions.CloseoutActionTypes.TotalLaborLoaded: {
       state = {
         ...state,
         labor: action.payload.labor,
         breakdown: action.payload.breakdown,
         laborLoaded: true,
-        breakdownLoaded: true
+        breakdownLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.LaborLoadError: {
+    case CloseoutActions.CloseoutActionTypes.LaborLoadError: {
       state = {
         ...state,
-        laborLoaded: false
+        laborLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.CreateLaborPayloadModelSaved: {
+    case CloseoutActions.CloseoutActionTypes.CreateLaborPayloadModelSaved: {
       state = {
         ...state,
         labor: action.payload,
-        laborLoaded: true
+        laborLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.CreateLaborPayloadModelSaveError: {
+    case CloseoutActions.CloseoutActionTypes.CreateLaborPayloadModelSaveError: {
       state = {
         ...state,
-        laborLoaded: false
+        laborLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.EquipmentLoaded: {
-      state = {
-        ...state,
-        equipment: action.payload,
-        equipmentLoaded: true
-      };
-      break;
-    }
-    case CloseoutActionTypes.EquipmentLoadError: {
-      state = {
-        ...state,
-        equipmentLoaded: false
-      };
-      break;
-    }
-    case CloseoutActionTypes.CreateEquipmentPayloadModelSaved: {
+    case CloseoutActions.CloseoutActionTypes.EquipmentLoaded: {
       state = {
         ...state,
         equipment: action.payload,
-        equipmentLoaded: true
+        equipmentLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.CreateEquipmentPayloadModelSaveError: {
+    case CloseoutActions.CloseoutActionTypes.EquipmentLoadError: {
       state = {
         ...state,
-        equipmentLoaded: false
+        equipmentLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.UnloadEquipment: {
+    case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModelSaved: {
       state = {
         ...state,
-        equipmentLoaded: false
+        equipment: action.payload,
+        equipmentLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.GeneralExpenseLoaded: {
+    case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModelSaveError: {
+      state = {
+        ...state,
+        equipmentLoaded: false,
+      };
+      break;
+    }
+    case CloseoutActions.CloseoutActionTypes.UnloadEquipment: {
+      state = {
+        ...state,
+        equipmentLoaded: false,
+      };
+      break;
+    }
+    case CloseoutActions.CloseoutActionTypes.GeneralExpenseLoaded: {
       state = {
         ...state,
         generalExpense: action.payload,
-        generalExpenseLoaded: true
+        generalExpenseLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.GeneralExpenseLoadError: {
+    case CloseoutActions.CloseoutActionTypes.GeneralExpenseLoadError: {
       state = {
         ...state,
-        generalExpenseLoaded: false
+        generalExpenseLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.CreateGeneralExpensePayloadModelSaved: {
+    case CloseoutActions.CloseoutActionTypes.CreateGeneralExpensePayloadModelSaved: {
       state = {
         ...state,
         generalExpense: action.payload,
-        generalExpenseLoaded: true
+        generalExpenseLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.CreateGeneralExpensePayloadModelSaveError: {
+    case CloseoutActions.CloseoutActionTypes.CreateGeneralExpensePayloadModelSaveError: {
       state = {
         ...state,
-        generalExpenseLoaded: false
+        generalExpenseLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.UnloadGeneralExpense: {
+    case CloseoutActions.CloseoutActionTypes.UnloadGeneralExpense: {
       state = {
         ...state,
-        generalExpenseLoaded: false
+        generalExpenseLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.SubLoaded: {
+    case CloseoutActions.CloseoutActionTypes.SubLoaded: {
       state = {
         ...state,
         sub: action.payload,
-        subLoaded: true
+        subLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.UnloadSubcontractors: {
+    case CloseoutActions.CloseoutActionTypes.UnloadSubcontractors: {
       state = {
         ...state,
-        subLoaded: false
+        subLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.SubLoadError: {
+    case CloseoutActions.CloseoutActionTypes.SubLoadError: {
       state = {
         ...state,
-        subLoaded: false
+        subLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.CreateSubPayloadModel: {
+    case CloseoutActions.CloseoutActionTypes.CreateSubPayloadModel: {
       state = {
         ...state,
         sub: action.payload,
         subSaving: true,
-        subLoaded: false
+        subLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.CreateSubPayloadModelSaved: {
+    case CloseoutActions.CloseoutActionTypes.CreateSubPayloadModelSaved: {
       state = {
         ...state,
         sub: action.payload,
         subSaving: false,
-        subLoaded: true
+        subLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.CreateSubPayloadModelSaveError: {
+    case CloseoutActions.CloseoutActionTypes.CreateSubPayloadModelSaveError: {
       state = {
         ...state,
         subSaving: false,
-        subLoaded: false
+        subLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.FinalPricingLoaded: {
+    case CloseoutActions.CloseoutActionTypes.FinalPricingLoaded: {
       state = {
         ...state,
         finalPricing: action.payload,
-        finalPricingLoaded: true
+        finalPricingLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.UpdateRentalEquipmentPricingModel: {
+    case CloseoutActions.CloseoutActionTypes.UpdateRentalEquipmentPricingModel: {
       state = {
         ...state,
         rentalEquipmentAdjusted: false,
-        isBusy: true
-      }
+        isBusy: true,
+      };
       break;
     }
 
-    case CloseoutActionTypes.RentalEquipmentUpdated: {
+    case CloseoutActions.CloseoutActionTypes.RentalEquipmentUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal
-      }
+        footerProjectTotal: action.payload.projectTotal,
+      };
       state.finalPricing.rentalEquipmentPricing = {
         ...state.finalPricing.rentalEquipmentPricing,
         adjustment: action.payload.adjustment,
         subtotal: action.payload.subtotal,
-        total: action.payload.total
-      }
+        total: action.payload.total,
+      };
       state = {
         ...state,
         rentalEquipmentAdjusted: true,
-        isBusy: false
-      }
+        isBusy: false,
+      };
 
       break;
     }
-    case CloseoutActionTypes.UpdateMaterialPricingModel: {
+    case CloseoutActions.CloseoutActionTypes.UpdateMaterialPricingModel: {
       state = {
         ...state,
-        isBusy: true
-      }
+        isBusy: true,
+      };
       break;
     }
 
-    case CloseoutActionTypes.MaterialPricingUpdated: {
+    case CloseoutActions.CloseoutActionTypes.MaterialPricingUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
         footerProjectTotal: action.payload.projectTotal,
-      }
+      };
       state.finalPricing.materialPricing = {
         ...state.finalPricing.materialPricing,
         tax: action.payload.tax,
         overhead: action.payload.overhead,
         markup: action.payload.markup,
-        total: action.payload.total
-      }
+        total: action.payload.total,
+      };
       state = {
         ...state,
         finalMaterialUpdated: true,
-        isBusy: false
-      }
+        isBusy: false,
+      };
       break;
     }
-    case CloseoutActionTypes.UpdateLaborPricingModel: {
+    case CloseoutActions.CloseoutActionTypes.UpdateLaborPricingModel: {
       state = {
-            ...state,
-            isBusy: true
-          }
-          break;
+        ...state,
+        isBusy: true,
+      };
+      break;
     }
-    case CloseoutActionTypes.LaborPricingUpdated: {
+    case CloseoutActions.CloseoutActionTypes.LaborPricingUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
         footerProjectTotal: action.payload.projectTotal,
-      }
+      };
       state.finalPricing.laborPricing = {
         ...state.finalPricing.laborPricing,
         tax: action.payload.tax,
         overhead: action.payload.overhead,
         markup: action.payload.markup,
-        total: action.payload.total
-      }
+        total: action.payload.total,
+      };
       state = {
         ...state,
         finalLaborUpdated: true,
-        isBusy: false
-      }
+        isBusy: false,
+      };
       break;
     }
 
-    case CloseoutActionTypes.ResetFinalPricing: {
+    case CloseoutActions.CloseoutActionTypes.ResetFinalPricing: {
       state = {
         ...state,
         finalPricing: null,
-        finalTotalsUpdated: false
-      }
+        finalTotalsUpdated: false,
+      };
       break;
     }
-    case CloseoutActionTypes.UpdateTotals: {
+    case CloseoutActions.CloseoutActionTypes.UpdateTotals: {
       state = {
         ...state,
-        isBusy: true
-      }
+        isBusy: true,
+      };
       break;
     }
-    case CloseoutActionTypes.FinalPricingTotalsUpdated: {
+    case CloseoutActions.CloseoutActionTypes.FinalPricingTotalsUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
         footerProjectTotal: action.payload.projectTotal,
         footerTax: action.payload.tax,
         footerMarkup: action.payload.markup,
-        footerOverhead: action.payload.overhead
-      }
+        footerOverhead: action.payload.overhead,
+      };
       state = {
         ...state,
         finalTotalsUpdated: true,
-        isBusy :false
-      }
+        isBusy: false,
+      };
       break;
     }
 
-    case CloseoutActionTypes.GeneralExpenseUpdated: {
+    case CloseoutActions.CloseoutActionTypes.GeneralExpenseUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal
-      }
+        footerProjectTotal: action.payload.projectTotal,
+      };
 
       state.finalPricing.generalExpensePricing = {
         ...state.finalPricing.generalExpensePricing,
         adjustment: action.payload.adjustment,
         subtotal: action.payload.subtotal,
-        total: action.payload.total
-      }
+        total: action.payload.total,
+      };
       state = {
         ...state,
         generalExpenseAdjusted: true,
-        isBusy :false
-      }
+        isBusy: false,
+      };
 
       break;
     }
-    case  CloseoutActionTypes.UpdateGeneralExpensePricingModel:{
+    case CloseoutActions.CloseoutActionTypes.UpdateGeneralExpensePricingModel: {
       state = {
         ...state,
-        isBusy: true
-      }
+        isBusy: true,
+      };
       break;
     }
 
-    case CloseoutActionTypes.UpdateSubContractorsPricingModel:{
+    case CloseoutActions.CloseoutActionTypes.UpdateSubContractorsPricingModel: {
       state = {
         ...state,
-        isBusy: true
-      }
+        isBusy: true,
+      };
       break;
     }
 
-    case CloseoutActionTypes.SubContractorUpdated: {
+    case CloseoutActions.CloseoutActionTypes.SubContractorUpdated: {
       state.finalPricing = {
         ...state.finalPricing,
-        footerProjectTotal: action.payload.projectTotal
-      }
+        footerProjectTotal: action.payload.projectTotal,
+      };
 
       state.finalPricing.subContractorsPricing = {
         ...state.finalPricing.subContractorsPricing,
         adjustment: action.payload.adjustment,
         subtotal: action.payload.subtotal,
-        total: action.payload.total
-      }
+        total: action.payload.total,
+      };
       state = {
         ...state,
         subcontractorAdjusted: true,
-        isBusy: false
-      }
-      break;
-    }
-
-
-    case CloseoutActionTypes.FinalPricingLoadError: {
-      state = {
-        ...state,
-        finalPricingLoaded: false
+        isBusy: false,
       };
       break;
     }
-    case CloseoutActionTypes.CreateFinalPricingPayloadModelSaved: {
-      state = {
-        ...state,
-        finalPricing: action.payload,
-        finalPricingLoaded: true
-      };
-      break;
-    }
-    case CloseoutActionTypes.CreateFinalPricingPayloadModelSaveError: {
+
+    case CloseoutActions.CloseoutActionTypes.FinalPricingLoadError: {
       state = {
         ...state,
         finalPricingLoaded: false,
-        isBusy: false
       };
       break;
     }
-    case CloseoutActionTypes.BreakdownLoaded: {
+    case CloseoutActions.CloseoutActionTypes.CreateFinalPricingPayloadModelSaved: {
+      state = {
+        ...state,
+        finalPricing: action.payload,
+        finalPricingLoaded: true,
+      };
+      break;
+    }
+    case CloseoutActions.CloseoutActionTypes.CreateFinalPricingPayloadModelSaveError: {
+      state = {
+        ...state,
+        finalPricingLoaded: false,
+        isBusy: false,
+      };
+      break;
+    }
+    case CloseoutActions.CloseoutActionTypes.BreakdownLoaded: {
       state = {
         ...state,
         breakdown: action.payload,
-        breakdownLoaded: true
+        breakdownLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.CreateBreakdownPayloadModelSaved: {
+    case CloseoutActions.CloseoutActionTypes.CreateBreakdownPayloadModelSaved: {
       state = {
         ...state,
         breakdown: action.payload,
-        breakdownLoaded: true
+        breakdownLoaded: true,
       };
       break;
     }
-    case CloseoutActionTypes.CreateBreakdownPayloadModelSaveError: {
+    case CloseoutActions.CloseoutActionTypes.CreateBreakdownPayloadModelSaveError: {
       state = {
         ...state,
-        breakdownLoaded: false
+        breakdownLoaded: false,
       };
       break;
     }
-    case CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess: {
+    case CloseoutActions.CloseoutActionTypes.LoadTotalLaborFromLineItemSuccess: {
       state = {
         ...state,
-        lineItemTotalLabor: action.totalLabor
+        lineItemTotalLabor: action.totalLabor,
       };
       break;
     }
-    case CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess: {
+    case CloseoutActions.CloseoutActionTypes.LoadTotalPriceFromLineItemSuccess: {
       state = {
         ...state,
-        lineItemTotalPrice: action.totalPrice
+        lineItemTotalPrice: action.totalPrice,
       };
       break;
     }
-    case CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess: {
+    case CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess: {
       state = {
         ...state,
         lineItemDrawingBreakdowns: action.breakdowns.drawingBreakdowns,
-        lineItemWbsBreakdowns: action.breakdowns.wbsBreakdowns
+        lineItemWbsBreakdowns: action.breakdowns.wbsBreakdowns,
       };
       break;
     }
+    default:
+      return reducer(state, action);
   }
   return state;
 }
