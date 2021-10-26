@@ -307,7 +307,7 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('selectedAnnotationStyleChanged', () => {
-    it('should dispatch a setSelectedAnnotation action', () => {
+    it('should dispatch a annotationStyleChanged action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
