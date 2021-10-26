@@ -4,6 +4,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { tap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -15,9 +16,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   alive = true;
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
+  annotationType$: Observable<string>;
 
-  constructor(public stateService: StateService, private annotationsFacade: AnnotationsFacade) {
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
+    this.annotationType$ = this.annotationsFacade.annotationType$;
   }
 
   ngOnInit(): void {
