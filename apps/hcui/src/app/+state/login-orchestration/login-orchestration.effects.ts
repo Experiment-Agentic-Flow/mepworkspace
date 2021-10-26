@@ -47,6 +47,7 @@ import { cloneDeep } from 'lodash';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
 import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
+import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the user home path!
@@ -309,6 +310,12 @@ export class LoginOrchestrationEffects {
   @Effect()
   LoadScales$ = this.actions$.pipe(
     ofType(ScalesActions.loadScalesSuccess, ScalesActions.loadScalesError),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  initializeLayersForest$ = this.actions$.pipe(
+    ofType(LayersActions.initializeLayersForestSuccess, LayersActions.initializeLayersForestFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 
