@@ -777,7 +777,7 @@
       "repeatSearch":"Suche wiederholen"
     },
     "autoCountSearch": {
-      "cancelButton": "Cancel",
+      "cancelButton": "Abbrechen",
       "searchButton": "Suchen",
       "autoCountLabel": "Automatische Zählung",
       "primarySearchLabel": "Neue Primärsuche",
