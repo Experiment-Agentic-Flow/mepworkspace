@@ -314,7 +314,7 @@ describe('CanvasManager', () => {
   });
 
   describe('bindConnectedObjects', () => {
-    it('should bind all canvas connected objects', () => {
+    it('should bind all canvas connected objects when no other objects are specified ', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
       spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue([...objects] as any);
 
@@ -322,6 +322,14 @@ describe('CanvasManager', () => {
 
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
     });
+
+    it('should bind connected objects', () => {
+      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
+      
+      canvasManager.bindConnectedObjects(objects);
+
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+    });    
   });
 
   describe('changeMode', () => {
