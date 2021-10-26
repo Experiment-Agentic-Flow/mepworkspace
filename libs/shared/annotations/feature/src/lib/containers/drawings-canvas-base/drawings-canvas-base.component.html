@@ -33,7 +33,7 @@
   >
   </mep-canvas-toolbar>
   <mep-adder-elevation-pane
-    [paneOpen]="isAdderPaneOpen"
+    [paneOpen]="isInAdderMode"
     [inAdderMode]="true"
     [defaultValue]=10
     (valueSubmitted)="onValueSubmitted($event)"
@@ -209,6 +209,7 @@
     (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
+    [isInAdderMode]="isInAdderMode"
   >
 
   </mep-canvas>
