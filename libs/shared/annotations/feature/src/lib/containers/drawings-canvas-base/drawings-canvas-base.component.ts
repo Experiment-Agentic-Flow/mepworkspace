@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService, ToolsProvider } from '@hcworkspace/canvas';
 import {
   CANVAS_CALLBACK,
   CanvasCallback,
@@ -23,6 +23,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
+import { AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -31,6 +32,7 @@ import { ScalesService } from '../../services/scales.service';
 })
 export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
+  @ViewChild(AutoCountSearchPopupComponent) autoCountSerachPopupComponent: AutoCountSearchPopupComponent;
   isNewApplicationNavigationEnabled$: Observable<boolean>;
   alive = true;
   drawings$: Observable<any>;
@@ -43,7 +45,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   drawingSearchText$ = this.drawingSearchText.asObservable();
   drawingChanged = false;
   isActiveTakeoff: boolean;
-  drawingAndScale$:Observable<Drawing>;
+  drawingAndScale$: Observable<Drawing>;
   selectedEstimateId = null;
   userId = null;
   activeAnnotations: { objects: any[] } = null;
@@ -113,7 +115,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     public annotationsFacade: AnnotationsFacade,
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
-    private scalesService: ScalesService
+    private scalesService: ScalesService,
+    private toolsProvider: ToolsProvider
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
 
@@ -179,15 +182,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.selectedScale$ = this.scalesService.selectedScale$;
-    this.drawingAndScale$ = combineLatest([
-      this.drawings$,
-      this.stateService.allScales$,
-    ]).pipe(
+    this.drawingAndScale$ = combineLatest([this.drawings$, this.stateService.allScales$]).pipe(
       map(([drawings, oldScales]) => {
-        return drawings.map(drawing => {
+        return drawings.map((drawing) => {
           if (!drawing.scale && drawing.scaleId !== 'Not Set') {
-            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
-            return { ...drawing, scale: oldScale }
+            const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
+            return { ...drawing, scale: oldScale };
           }
           return drawing
 
@@ -597,6 +597,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
+      case CANVAS_CALLBACK.patternSearchAreaCallBack:
+        //todo display modal
+        break;
     }
   }
 
@@ -660,8 +663,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ...groupClone,
         ...partialGroup,
       } as AnnotationGroup;
-    }
-    else {
+    } else {
       annotationGroup = {
         id: objects[0].groupId,
         drawingId: this.activeDrawing.id,
@@ -769,6 +771,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAutoCountPanel(): void {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
+  }
+
+  onAutoCountLaunchSearch(): void {
+    const autoCountTool = this.toolsProvider.autoCountSearchTool;
+
+    this.setActiveCommand(autoCountTool);
   }
 
   toggleAdderPane(): void {

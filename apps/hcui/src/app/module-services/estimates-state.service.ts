@@ -47,6 +47,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -77,6 +78,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
+    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
@@ -116,6 +118,10 @@ export class EstimatesStateService extends StateService implements OnDestroy {
 
   setProjectId(projectId: string) {
     this.projectsFacade.selectProject(projectId);
+  }
+
+  resetUsedWorkBreakdowns() {
+    this.wbsFacade.resetUsedWorkBreakdowns();
   }
 
   ngOnDestroy() {
