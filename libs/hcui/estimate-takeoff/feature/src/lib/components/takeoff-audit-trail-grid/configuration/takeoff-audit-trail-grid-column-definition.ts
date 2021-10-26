@@ -63,6 +63,11 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
         this.workBreakdown.dataField = 'wbsProNotUsedColumn';
       }
     });
+
+    // display the Origin column when isFeatureAutomaticFittings is enabled
+    this.stateService.isFeatureAutomaticFittings$.pipe(take(1)).subscribe((isAutomaticFittings) => {
+      this.origin.visible = isAutomaticFittings;
+    })
   }
 
   source = createColumnOptions({
@@ -227,6 +232,13 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.attachments'),
     allowSorting: true,
     allowFiltering: false,
+  });
+
+  origin = createColumnOptions({
+    dataField: 'origin',
+    caption: this.translocoService.translate('estimateTakeoff.grid.origin'),
+    allowSorting: true,
+    allowFiltering: false
   });
 
   validateAssemblyQuantity(eventArg) {

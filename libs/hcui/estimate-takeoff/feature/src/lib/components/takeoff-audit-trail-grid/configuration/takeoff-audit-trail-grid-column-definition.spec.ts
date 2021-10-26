@@ -24,6 +24,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const stateServiceStub = {
       isFeatureProWbsEnabled$: of(),
       estimateWbsTrees$: of(),
+      isFeatureAutomaticFittings$: of()
     };
 
     TestBed.configureTestingModule({
@@ -398,5 +399,23 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     const result = definitions.formatWbsField("WorkBreakdown2");
     expect(result).toEqual('workBreakdown2');
+  });
+
+  it('should set origin column visible:true when isFeatureAutomaticFittings$ is true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isFeatureAutomaticFittings$ = of(true);
+
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+    expect(definitions.origin.visible).toBeTruthy();
+  });
+
+  it('should set origin column visible:false when isFeatureAutomaticFittings$ is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isFeatureAutomaticFittings$ = of(false);
+
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+    expect(definitions.origin.visible).toBeFalsy();
   });
 });
