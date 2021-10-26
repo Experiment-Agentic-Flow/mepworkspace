@@ -612,11 +612,11 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  fdescribe('annotationStyleChanged$', () => {
+  describe('annotationStyleChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = <any> { id:'style1', lineColor :'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0 };
+      const mockStyle = <any>{ id: 'style1', lineColor: 'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0 };
       const mockCommand = <any>{
         command: 'updateObjectStyle',
         commandArgs: {
@@ -633,11 +633,11 @@ describe('AnnotationEffects', () => {
         executeImmediately: true
       }
       stylesFacade.styles$ = of(<any>[mockStyle]);
-      annotationFacade.selectedAnnotationGroup$ = of(<any> { id:'group-id'})
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
-      actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged( 'style1') });
+      actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.updateAnnotationsScaleSuccess$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+      expect(annotationsEffects.annotationStyleChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
     });
   });
 });
