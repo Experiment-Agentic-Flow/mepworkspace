@@ -1,16 +1,26 @@
+import * as CloseoutActions from './closeout.actions';
 import {
-  LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated,
-  FinalPricingTotalsUpdated, ResetFinalPricing, LaborStarted, LaborStartedError, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved,
-  CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, GeneralExpenseLoaded,
-  GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError,
-  CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved,
-  CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError,
-  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel, UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateTotals, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, LoadTotalLaborFromLineItemSuccess, LoadTotalPriceFromLineItemSuccess, LoadLaborDetailFromLineItemSuccess, UnloadEquipment, UnloadGeneralExpense, UnloadSubcontractors
-} from './closeout.actions';
-import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
+  LaborPricingModel,
+  MaterialPricingModel,
+  RentalEquipmentPricingModel,
+  SubContractorsPricingModel,
+  GeneralExpensePricingModel,
+} from '@hcworkspace/hcui/closeout/data-access';
 import {
-  LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel,
-  EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel
+  CloseoutState,
+  LaborSection,
+  closeoutReducer,
+  initialCloseoutState,
+} from './closeout.reducer';
+import {
+  BreakdownPayloadModel,
+  ContractPayloadModel,
+  EquipmentPayloadModel,
+  FinalPricingAdjustmentResponse,
+  FinalPricingPayloadModel,
+  FinalPricingTOMmodel,
+  GeneralExpensePayloadModel,
+  LaborPayloadModel,
 } from '../models';
 
 describe('Closeout Reducer', () => {
@@ -22,72 +32,78 @@ describe('Closeout Reducer', () => {
   let createFinalPricing;
 
   beforeEach(() => {
-    createLabor = (id: string): LaborPayloadModel => (<any>{
-      id: id,
-      estimateId: null,
-      rateType: null,
-      crewItemList: null,
-      indirectLaborCrewItemList: null,
-      blended: null,
-      crewCostPerHour: null,
-      directLaborTotalHours: null,
-      directLaborCostTotal: null,
-      indirectLaborCostTotal: null,
-      indirectLaborHoursTotal: null,
-      totalHours: null,
-      laborCostTotal: null,
-      directStarted: false,
-      indirectStarted: false,
-      breakdownStarted: false
-    });
+    createLabor = (id: string): LaborPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: null,
+        rateType: null,
+        crewItemList: null,
+        indirectLaborCrewItemList: null,
+        blended: null,
+        crewCostPerHour: null,
+        directLaborTotalHours: null,
+        directLaborCostTotal: null,
+        indirectLaborCostTotal: null,
+        indirectLaborHoursTotal: null,
+        totalHours: null,
+        laborCostTotal: null,
+        directStarted: false,
+        indirectStarted: false,
+        breakdownStarted: false,
+      };
 
-    createBreakdown = (id: string): BreakdownPayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      selectedBreakdown: null,
-      globalFactors: [],
-      systemBreakdowns: [],
-      drawingBreakdowns: [],
-      unfactoredLaborHours: 0,
-      totalLaborFactor: 0,
-      totalLaborHours: 0
-    });
+    createBreakdown = (id: string): BreakdownPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        selectedBreakdown: null,
+        globalFactors: [],
+        systemBreakdowns: [],
+        drawingBreakdowns: [],
+        unfactoredLaborHours: 0,
+        totalLaborFactor: 0,
+        totalLaborHours: 0,
+      };
 
-    createEquipment = (id: string): EquipmentPayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      equipmentList: [],
-      equipmentInitialCost: 0,
-      equipmentTotalCost: 0
-    });
+    createEquipment = (id: string): EquipmentPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        equipmentList: [],
+        equipmentInitialCost: 0,
+        equipmentTotalCost: 0,
+      };
 
-    createGeneralExpense = (id: string): GeneralExpensePayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      generalExpenseList: [],
-      generalExpenseInitialCost: 0,
-      generalExpenseTotalCost: 0
-    });
+    createGeneralExpense = (id: string): GeneralExpensePayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        generalExpenseList: [],
+        generalExpenseInitialCost: 0,
+        generalExpenseTotalCost: 0,
+      };
 
-    createSub = (id: string): ContractPayloadModel => (<any>{
-      id: id,
-      estimateId: '',
-      groups: []
-    });
+    createSub = (id: string): ContractPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: '',
+        groups: [],
+      };
 
-    createFinalPricing = (id: string): FinalPricingPayloadModel => (<any>{
-      id: id,
-      estimateId: null,
-      footerTax: 0,
-      footerOverhead: 0,
-      footerMarkup: 0,
-      footerProjectTotal: 0,
-      materialPricing: null,
-      laborPricing: null,
-      rentalEquipmentPricing: null,
-      generalExpensePricing: null,
-      subContractorsPricing: null,
-    });
+    createFinalPricing = (id: string): FinalPricingPayloadModel =>
+      <any>{
+        id: id,
+        estimateId: null,
+        footerTax: 0,
+        footerOverhead: 0,
+        footerMarkup: 0,
+        footerProjectTotal: 0,
+        materialPricing: null,
+        laborPricing: null,
+        rentalEquipmentPricing: null,
+        generalExpensePricing: null,
+        subContractorsPricing: null,
+      };
   });
 
   describe('valid Closeout actions ', () => {
@@ -95,35 +111,35 @@ describe('Closeout Reducer', () => {
     describe('LaborStarted', () => {
       it('should set directStarted to true', () => {
         const state = { labor: { directStarted: false } };
-        const action = new LaborStarted(LaborSection.Direct);
+        const action = new CloseoutActions.LaborStarted(LaborSection.Direct);
         const result: CloseoutState = closeoutReducer(<any>state, action);
         expect(result.labor.directStarted).toEqual(true);
       });
 
       it('should set breakdownStarted to true', () => {
         const state = { labor: { breakdownStarted: false } };
-        const action = new LaborStarted(LaborSection.Breakdown);
+        const action = new CloseoutActions.LaborStarted(LaborSection.Breakdown);
         const result: CloseoutState = closeoutReducer(<any>state, action);
         expect(result.labor.breakdownStarted).toEqual(true);
       });
 
       it('should set indirectStarted to true', () => {
         const state = { labor: { indirectStarted: false } };
-        const action = new LaborStarted(LaborSection.Indirect);
+        const action = new CloseoutActions.LaborStarted(LaborSection.Indirect);
         const result: CloseoutState = closeoutReducer(<any>state, action);
         expect(result.labor.indirectStarted).toEqual(true);
       });
     });
 
     it('LaborStartedError should set labor to null', () => {
-      const action = new LaborStartedError('error');
+      const action = new CloseoutActions.LaborStartedError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.labor).toBeNull();
     });
 
     it('LaborLoaded should set labor and laborLoaded true', () => {
       const labor = createLabor('BBB');
-      const action = new LaborLoaded(labor);
+      const action = new CloseoutActions.LaborLoaded(labor);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.laborLoaded).toEqual(true);
       expect(result.labor.id).toEqual('BBB');
@@ -132,9 +148,9 @@ describe('Closeout Reducer', () => {
     it('TotalLaborLoaded should set labor, breakdown, and set loaded true', () => {
       const mockTotalLabor = {
         labor: createLabor('BBB'),
-        breakdown: createBreakdown('AAA')
-      }
-      const action = new TotalLaborLoaded(mockTotalLabor);
+        breakdown: createBreakdown('AAA'),
+      };
+      const action = new CloseoutActions.TotalLaborLoaded(mockTotalLabor);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.labor.id).toEqual('BBB');
       expect(result.breakdown.id).toEqual('AAA');
@@ -143,21 +159,21 @@ describe('Closeout Reducer', () => {
     });
 
     it('LaborLoadError should set laborLaoded to false', () => {
-      const action = new LaborLoadError('error');
+      const action = new CloseoutActions.LaborLoadError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.laborLoaded).toEqual(false);
     });
 
     it('CreateLaborPayloadModelSaved should set labor and laborLoaded true', () => {
       const labor = createLabor('BBB');
-      const action = new CreateLaborPayloadModelSaved(labor);
+      const action = new CloseoutActions.CreateLaborPayloadModelSaved(labor);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.labor.id).toEqual('BBB');
       expect(result.laborLoaded).toEqual(true);
     });
 
     it('CreateLaborPayloadModelSaveError should set laborLaoded to false', () => {
-      const action = new CreateLaborPayloadModelSaveError('error');
+      const action = new CloseoutActions.CreateLaborPayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.laborLoaded).toEqual(false);
     });
@@ -165,34 +181,34 @@ describe('Closeout Reducer', () => {
     // Equipment
     it('EquipmentLoaded should set equipment and equipmentLoaded true', () => {
       const equipment = createEquipment('CCC');
-      const action = new EquipmentLoaded(equipment);
+      const action = new CloseoutActions.EquipmentLoaded(equipment);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.equipmentLoaded).toEqual(true);
       expect(result.equipment.id).toEqual('CCC');
     });
 
     it('EquipmentLoadError should set equipmentLoaded to false', () => {
-      const action = new EquipmentLoadError('error');
+      const action = new CloseoutActions.EquipmentLoadError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.equipmentLoaded).toEqual(false);
     });
 
     it('CreateEquipmentPayloadModelSaved should set equipment and equipmentLoaded true', () => {
       const equipment = createEquipment('CCC');
-      const action = new CreateEquipmentPayloadModelSaved(equipment);
+      const action = new CloseoutActions.CreateEquipmentPayloadModelSaved(equipment);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.equipmentLoaded).toEqual(true);
       expect(result.equipment.id).toEqual('CCC');
     });
 
     it('CreateEquipmentPayloadModelSaveError should set equipmentLoaded to false', () => {
-      const action = new CreateEquipmentPayloadModelSaveError('error');
+      const action = new CloseoutActions.CreateEquipmentPayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.equipmentLoaded).toEqual(false);
     });
 
     it('UnloadEquipment should set equipmentLoaded to false', () => {
-      const action = new UnloadEquipment();
+      const action = new CloseoutActions.UnloadEquipment();
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.equipmentLoaded).toEqual(false);
     });
@@ -200,34 +216,34 @@ describe('Closeout Reducer', () => {
     // General expense
     it('GeneralExpenseLoaded should set general expense and generalExpenseLoaded true', () => {
       const ge = createGeneralExpense('DDD');
-      const action = new GeneralExpenseLoaded(ge);
+      const action = new CloseoutActions.GeneralExpenseLoaded(ge);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.generalExpenseLoaded).toEqual(true);
       expect(result.generalExpense.id).toEqual('DDD');
     });
 
     it('GeneralExpenseLoadError should set generalExpenseLoaded to false', () => {
-      const action = new GeneralExpenseLoadError('error');
+      const action = new CloseoutActions.GeneralExpenseLoadError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.generalExpenseLoaded).toEqual(false);
     });
 
     it('CreateGeneralExpensePayloadModelSaved should set general expense and generalExpenseLoaded true', () => {
       const ge = createGeneralExpense('DDD');
-      const action = new CreateGeneralExpensePayloadModelSaved(ge);
+      const action = new CloseoutActions.CreateGeneralExpensePayloadModelSaved(ge);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.generalExpenseLoaded).toEqual(true);
       expect(result.generalExpense.id).toEqual('DDD');
     });
 
     it('CreateGeneralExpensePayloadModelSaveError should set generalExpenseLoaded to false', () => {
-      const action = new CreateGeneralExpensePayloadModelSaveError('error');
+      const action = new CloseoutActions.CreateGeneralExpensePayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.generalExpenseLoaded).toEqual(false);
     });
 
     it('UnloadGeneralExpense should set generalExpenseLoaded to false', () => {
-      const action = new UnloadGeneralExpense();
+      const action = new CloseoutActions.UnloadGeneralExpense();
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.generalExpenseLoaded).toEqual(false);
     });
@@ -235,41 +251,41 @@ describe('Closeout Reducer', () => {
     // Subs
     it('SubLoaded should set sub and subLoaded true', () => {
       const sub = createSub('EEE');
-      const action = new SubLoaded(sub);
+      const action = new CloseoutActions.SubLoaded(sub);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subLoaded).toEqual(true);
       expect(result.sub.id).toEqual('EEE');
     });
 
     it('UnloadSubcontractors should set subLoaded to false', () => {
-      const action = new UnloadSubcontractors();
+      const action = new CloseoutActions.UnloadSubcontractors();
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subLoaded).toEqual(false);
     });
 
     it('SubLoadError should set subLoaded to false', () => {
-      const action = new SubLoadError('error');
+      const action = new CloseoutActions.SubLoadError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subLoaded).toEqual(false);
     });
 
     it('CreateSubPayloadModel should set sub and subLoaded true', () => {
       const sub = createSub('EEE');
-      const action = new CreateSubPayloadModel(sub);
+      const action = new CloseoutActions.CreateSubPayloadModel(sub);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subSaving).toEqual(true);
     });
 
     it('CreateSubPayloadModelSaved should set sub and subLoaded true', () => {
       const sub = createSub('EEE');
-      const action = new CreateSubPayloadModelSaved(sub);
+      const action = new CloseoutActions.CreateSubPayloadModelSaved(sub);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subLoaded).toEqual(true);
       expect(result.sub.id).toEqual('EEE');
     });
 
     it('CreateSubPayloadModelSaveError should set subLoaded to false', () => {
-      const action = new CreateSubPayloadModelSaveError('error');
+      const action = new CloseoutActions.CreateSubPayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.subLoaded).toEqual(false);
     });
@@ -277,28 +293,28 @@ describe('Closeout Reducer', () => {
     // Final pricing
     it('FinalPricingLoaded should set finalPricing and finalPricingLoaded true', () => {
       const finalPricing = createFinalPricing('FFF');
-      const action = new FinalPricingLoaded(finalPricing);
+      const action = new CloseoutActions.FinalPricingLoaded(finalPricing);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricingLoaded).toEqual(true);
       expect(result.finalPricing.id).toEqual('FFF');
     });
 
     it('FinalPricingLoadError should set finalPricingLoaded to false', () => {
-      const action = new FinalPricingLoadError('error');
+      const action = new CloseoutActions.FinalPricingLoadError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricingLoaded).toEqual(false);
     });
 
     it('CreateFinalPricingPayloadModelSaved should set finalPricing and finalPricingLoaded true', () => {
       const finalPricing = createFinalPricing('FFF');
-      const action = new CreateFinalPricingPayloadModelSaved(finalPricing);
+      const action = new CloseoutActions.CreateFinalPricingPayloadModelSaved(finalPricing);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricingLoaded).toEqual(true);
       expect(result.finalPricing.id).toEqual('FFF');
     });
 
     it('CreateFinalPricingPayloadModelSaveError should set finalPricingLoaded to false', () => {
-      const action = new CreateFinalPricingPayloadModelSaveError('error');
+      const action = new CloseoutActions.CreateFinalPricingPayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.finalPricingLoaded).toEqual(false);
       expect(result.isBusy).toBeFalsy();
@@ -307,7 +323,7 @@ describe('Closeout Reducer', () => {
     // Breakdown
     it('BreakdownLoaded should set breakdown and breakdownLoaded true', () => {
       const breakdown = createBreakdown('GGG');
-      const action = new BreakdownLoaded(breakdown);
+      const action = new CloseoutActions.BreakdownLoaded(breakdown);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.breakdownLoaded).toEqual(true);
       expect(result.breakdown.id).toEqual('GGG');
@@ -315,41 +331,39 @@ describe('Closeout Reducer', () => {
 
     it('CreateBreakdownPayloadModelSaved should set breakdown and breakdownLoaded true', () => {
       const breakdown = createBreakdown('GGG');
-      const action = new CreateBreakdownPayloadModelSaved(breakdown);
+      const action = new CloseoutActions.CreateBreakdownPayloadModelSaved(breakdown);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.breakdownLoaded).toEqual(true);
       expect(result.breakdown.id).toEqual('GGG');
     });
 
     it('CreateBreakdownPayloadModelSaveError should set breakdownLoaded to false', () => {
-      const action = new CreateBreakdownPayloadModelSaveError('error');
+      const action = new CloseoutActions.CreateBreakdownPayloadModelSaveError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.breakdownLoaded).toEqual(false);
     });
 
     // Updates
     it('UpdateRentalEquipmentPricingModel should set rentalEquipmentAdjusted to false and isBusy true', () => {
-      const action = new UpdateRentalEquipmentPricingModel(<any>{});
+      const action = new CloseoutActions.UpdateRentalEquipmentPricingModel(<any>{});
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.rentalEquipmentAdjusted).toEqual(false);
       expect(result.isBusy).toBeTruthy();
     });
 
-
     it('UpdateMaterialPricingModel should set isBusy true', () => {
-      const action = new UpdateMaterialPricingModel(null);
+      const action = new CloseoutActions.UpdateMaterialPricingModel(null);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.isBusy).toBeTruthy();
     });
 
-
     it('should update state after adjusting rental equipment', () => {
       const mockState = {
         ...initialCloseoutState,
-        finalPricing: {} as FinalPricingPayloadModel
+        finalPricing: {} as FinalPricingPayloadModel,
       };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
-      const action = new RentalEquipmentUpdated(payload);
+      const action = new CloseoutActions.RentalEquipmentUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.rentalEquipmentPricing.adjustment).toEqual(1);
       expect(result.isBusy).toBeFalsy();
@@ -358,22 +372,22 @@ describe('Closeout Reducer', () => {
     it('should update state after adjusting general expense', () => {
       const mockState = {
         ...initialCloseoutState,
-        finalPricing: {} as FinalPricingPayloadModel
+        finalPricing: {} as FinalPricingPayloadModel,
       };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
-      const action = new GeneralExpenseUpdated(payload);
+      const action = new CloseoutActions.GeneralExpenseUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.generalExpensePricing.adjustment).toEqual(1);
       expect(result.isBusy).toBeFalsy();
     });
     it('UpdateGeneralExpensePricingModel should set isBusy true', () => {
-      const action = new UpdateGeneralExpensePricingModel(null);
+      const action = new CloseoutActions.UpdateGeneralExpensePricingModel(null);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.isBusy).toBeTruthy();
     });
 
     it('UpdateSubContractorsPricingModel should set isBusy true', () => {
-      const action = new UpdateSubContractorsPricingModel(null);
+      const action = new CloseoutActions.UpdateSubContractorsPricingModel(null);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.isBusy).toBeTruthy();
     });
@@ -381,10 +395,10 @@ describe('Closeout Reducer', () => {
     it('should update state after adjusting subcontractor', () => {
       const mockState = {
         ...initialCloseoutState,
-        finalPricing: {} as FinalPricingPayloadModel
+        finalPricing: {} as FinalPricingPayloadModel,
       };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
-      const action = new SubContractorUpdated(payload);
+      const action = new CloseoutActions.SubContractorUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.subContractorsPricing.adjustment).toEqual(1);
       expect(result.isBusy).toBeFalsy();
@@ -393,17 +407,17 @@ describe('Closeout Reducer', () => {
     it('should update state after adjusting final material', () => {
       const mockState = {
         ...initialCloseoutState,
-        finalPricing: {} as FinalPricingPayloadModel
+        finalPricing: {} as FinalPricingPayloadModel,
       };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
-      const action = new MaterialPricingUpdated(payload);
+      const action = new CloseoutActions.MaterialPricingUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.materialPricing.total).toEqual(10);
       expect(result.isBusy).toBeFalsy();
     });
 
     it('UpdateLaborPricingModel should set isBusy true', () => {
-      const action = new UpdateLaborPricingModel(null);
+      const action = new CloseoutActions.UpdateLaborPricingModel(null);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.isBusy).toBeTruthy();
     });
@@ -411,17 +425,17 @@ describe('Closeout Reducer', () => {
     it('should update state after adjusting final labor', () => {
       const mockState = {
         ...initialCloseoutState,
-        finalPricing: {} as FinalPricingPayloadModel
+        finalPricing: {} as FinalPricingPayloadModel,
       };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
-      const action = new LaborPricingUpdated(payload);
+      const action = new CloseoutActions.LaborPricingUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.laborPricing.total).toEqual(10);
       expect(result.isBusy).toBeFalsy();
     });
 
     it('UpdateTotals should set isBusy true', () => {
-      const action = new UpdateTotals(null);
+      const action = new CloseoutActions.UpdateTotals(null);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.isBusy).toBeTruthy();
     });
@@ -429,39 +443,46 @@ describe('Closeout Reducer', () => {
     it('should update state after adjusting final totals', () => {
       const mockState = {
         ...initialCloseoutState,
-        finalPricing: {} as FinalPricingPayloadModel
+        finalPricing: {} as FinalPricingPayloadModel,
       };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
-      const action = new FinalPricingTotalsUpdated(payload);
+      const action = new CloseoutActions.FinalPricingTotalsUpdated(payload);
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing.footerProjectTotal).toEqual(100);
       expect(result.isBusy).toBeFalsy();
     });
 
     it('should update state after performing a reset of final pricing data', () => {
-      const mockState = { ...initialCloseoutState, finalPricing: {} as FinalPricingPayloadModel, finalTotalsUpdated: true }
-      const action = new ResetFinalPricing();
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        finalTotalsUpdated: true,
+      };
+      const action = new CloseoutActions.ResetFinalPricing();
       const result: CloseoutState = closeoutReducer(mockState, action);
       expect(result.finalPricing).toBeNull();
       expect(result.finalTotalsUpdated).toEqual(false);
     });
 
     it('should update the labor information with the specified values', () => {
-      const action = new LoadTotalLaborFromLineItemSuccess(1);
+      const action = new CloseoutActions.LoadTotalLaborFromLineItemSuccess(1);
       const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
 
       expect(updatedState.lineItemTotalLabor).toEqual(1);
     });
 
     it('should update the price information with the specified values', () => {
-      const action = new LoadTotalPriceFromLineItemSuccess(1);
+      const action = new CloseoutActions.LoadTotalPriceFromLineItemSuccess(1);
       const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
 
       expect(updatedState.lineItemTotalPrice).toEqual(1);
     });
 
     it('should update the breakdowns information with the specified values', () => {
-      const action = new LoadLaborDetailFromLineItemSuccess({ drawingBreakdowns: [], wbsBreakdowns: [] });
+      const action = new CloseoutActions.LoadLaborDetailFromLineItemSuccess({
+        drawingBreakdowns: [],
+        wbsBreakdowns: [],
+      });
       const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
 
       expect(updatedState.lineItemDrawingBreakdowns).toEqual([]);
@@ -474,6 +495,392 @@ describe('Closeout Reducer', () => {
       const action = {} as any;
       const result = closeoutReducer(initialCloseoutState, action);
       expect(result).toBe(initialCloseoutState);
+    });
+  });
+
+  describe('LineItem actions', () => {
+    it('loadBreakdownUsingLineItemSuccess should set breakdown data and breakdownLoaded=true', () => {
+      const mockState = { ...initialCloseoutState, breakdown: null, breakdownLoaded: false };
+      const breakdown = createBreakdown('BreakdownId');
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.loadBreakdownUsingLineItemSuccess({ data: breakdown })
+      );
+
+      expect(updatedState.breakdown).toEqual(breakdown);
+      expect(updatedState.breakdownLoaded).toBeTruthy();
+    });
+
+    it('loadFinalPricingUsingLineItemFailure should set finalPricingLoaded=false', () => {
+      const mockState = { ...initialCloseoutState, finalPricingLoaded: true };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.loadFinalPricingUsingLineItemFailure({ error: 'error' })
+      );
+
+      expect(updatedState.finalPricingLoaded).toBeFalsy();
+    });
+
+    it('createBreakdownPayloadModelUsingLineItemSuccess should set breakdown data and breakdownLoaded=true', () => {
+      const mockState = { ...initialCloseoutState, breakdown: null, breakdownLoaded: false };
+      const breakdown = createBreakdown('BreakdownId');
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createBreakdownPayloadModelUsingLineItemSuccess({ data: breakdown })
+      );
+
+      expect(updatedState.breakdown).toEqual(breakdown);
+      expect(updatedState.breakdownLoaded).toBeTruthy();
+    });
+
+    it('createBreakdownPayloadModelUsingLineItemFailure should set breakdownLoaded=false', () => {
+      const mockState = { ...initialCloseoutState, breakdownLoaded: true };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createBreakdownPayloadModelUsingLineItemFailure({ error: 'error' })
+      );
+
+      expect(updatedState.breakdown).toBeFalsy();
+    });
+
+    it('createEquipmentPayloadModelUsingLineItemSuccess should set equipment data and equipmentLoaded=true', () => {
+      const mockState = { ...initialCloseoutState, equipment: null, equipmentLoaded: false };
+      const data = createEquipment('Id');
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createEquipmentPayloadModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.equipment).toEqual(data);
+      expect(updatedState.equipmentLoaded).toBeTruthy();
+    });
+
+    it('createEquipmentPayloadModelUsingLineItemFailure should set equipmentLoaded=false', () => {
+      const mockState = { ...initialCloseoutState, equipmentLoaded: true };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure({ error: 'error' })
+      );
+
+      expect(updatedState.equipmentLoaded).toBeFalsy();
+    });
+
+    it('createGeneralExpensePayloadModelUsingLineItemSuccess should set generalExpense data and generalExpense=true', () => {
+      const mockState = { ...initialCloseoutState, generalExpense: null, generalExpenseLoaded: false };
+      const data = createGeneralExpense('Id');
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createGeneralExpensePayloadModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.generalExpense).toEqual(data);
+      expect(updatedState.generalExpenseLoaded).toBeTruthy();
+    });
+
+    it('createSubPayloadModelUsingLineItemSuccess should set sub data, subSaving=false and subLoaded=true', () => {
+      const mockState = { ...initialCloseoutState, sub: null, subSaving: true, subLoaded: false };
+      const data = createSub('Id');
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.sub).toEqual(data);
+      expect(updatedState.subSaving).toBeFalsy();
+      expect(updatedState.subLoaded).toBeTruthy();
+    });
+
+    it('createSubPayloadModelUsingLineItemFailure should set subSaving=false and subLoaded=false', () => {
+      const mockState = { ...initialCloseoutState, sub: null, subSaving: true, subLoaded: true };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error: 'error' })
+      );
+
+      expect(updatedState.subSaving).toBeFalsy();
+      expect(updatedState.subLoaded).toBeFalsy();
+    });
+
+    it('createLaborPayloadModelUsingLineItemSuccess should set labor data and laborLoaded=true', () => {
+      const mockState = { ...initialCloseoutState, labor: null, laborLoaded: false };
+      const data = createLabor('Id');
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createLaborPayloadModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.labor).toEqual(data);
+      expect(updatedState.laborLoaded).toBeTruthy();
+    });
+
+    it('createLaborPayloadModelUsingLineItemFailure should set laborLoaded=false', () => {
+      const mockState = { ...initialCloseoutState, laborLoaded: true };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createLaborPayloadModelUsingLineItemFailure({ error: 'error' })
+      );
+
+      expect(updatedState.laborLoaded).toBeFalsy();
+    });
+
+    it('updateMaterialPricingModelUsingLineItem should set isBusy=true', () => {
+      const mockState = { ...initialCloseoutState, isBusy: false };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateMaterialPricingModelUsingLineItem({ data: null })
+      );
+
+      expect(updatedState.isBusy).toBeTruthy();
+    });
+
+    it('updateMaterialPricingModelUsingLineItemSuccess should set finalPricing data, finalPricing.materialPricing data, and finalMaterialUpdated=true and isBusy=false', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        materialPricing: {} as MaterialPricingModel,
+        finalMaterialUpdated: false,
+        isBusy: true,
+      };
+      const data: FinalPricingTOMmodel = { tax: 10, overhead: 10, markup: 10, total: 100, projectTotal: 100 };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateMaterialPricingModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.finalPricing.footerProjectTotal).toEqual(100);
+      expect(updatedState.finalPricing.materialPricing.tax).toEqual(10);
+      expect(updatedState.finalPricing.materialPricing.overhead).toEqual(10);
+      expect(updatedState.finalPricing.materialPricing.markup).toEqual(10);
+      expect(updatedState.finalPricing.materialPricing.total).toEqual(100);
+      expect(updatedState.finalMaterialUpdated).toBeTruthy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('createFinalPricingPayloadModelUsingLineItemFailure should set finalPricingLoaded=false and isBusy=false', () => {
+      const mockState = { ...initialCloseoutState, finalPricingLoaded: true, isBusy: true };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.createFinalPricingPayloadModelUsingLineItemFailure({ error: 'error' })
+      );
+
+      expect(updatedState.finalPricingLoaded).toBeFalsy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('updateLaborPricingModelUsingLineItem should set isBusy=true', () => {
+      const mockState = { ...initialCloseoutState, isBusy: false };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateLaborPricingModelUsingLineItem({ data: null })
+      );
+
+      expect(updatedState.isBusy).toBeTruthy();
+    });
+
+    it('updateLaborPricingModelUsingLineItemSuccess should set finalPricing data, finalPricing.laborPricing data, and finalLaborUpdated=true and isBusy=false', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        laborPricing: {} as LaborPricingModel,
+        finalLaborUpdated: false,
+        isBusy: true,
+      };
+      const data: FinalPricingTOMmodel = { tax: 10, overhead: 10, markup: 10, total: 100, projectTotal: 100 };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateLaborPricingModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.finalPricing.footerProjectTotal).toEqual(100);
+      expect(updatedState.finalPricing.laborPricing.tax).toEqual(10);
+      expect(updatedState.finalPricing.laborPricing.overhead).toEqual(10);
+      expect(updatedState.finalPricing.laborPricing.markup).toEqual(10);
+      expect(updatedState.finalPricing.laborPricing.total).toEqual(100);
+      expect(updatedState.finalLaborUpdated).toBeTruthy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('updateRentalEquipmentPricingModelUsingLineItem should set rentalEquipmentAdjusted=false and isBusy=true', () => {
+      const mockState = { ...initialCloseoutState, rentalEquipmentAdjusted: true, isBusy: false };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateRentalEquipmentPricingModelUsingLineItem({ data: null })
+      );
+
+      expect(updatedState.rentalEquipmentAdjusted).toBeFalsy();
+      expect(updatedState.isBusy).toBeTruthy();
+    });
+
+    it('updateRentalEquipmentPricingModelUsingLineItemSuccess should set finalPricing data, finalPricing.rentalEquipmentPricing data, and rentalEquipmentAdjusted=true and isBusy=false', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        rentalEquipmentPricing: {} as RentalEquipmentPricingModel,
+        rentalEquipmentAdjusted: false,
+        isBusy: true,
+      };
+      const data: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 10, total: 12, projectTotal: 100 };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateRentalEquipmentPricingModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.finalPricing.footerProjectTotal).toEqual(100);
+      expect(updatedState.finalPricing.rentalEquipmentPricing.adjustment).toEqual(1);
+      expect(updatedState.finalPricing.rentalEquipmentPricing.subtotal).toEqual(10);
+      expect(updatedState.finalPricing.rentalEquipmentPricing.total).toEqual(12);
+      expect(updatedState.rentalEquipmentAdjusted).toBeTruthy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('updateGeneralExpensePricingModelUsingLineItem should set isBusy=true', () => {
+      const mockState = { ...initialCloseoutState, isBusy: false };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateGeneralExpensePricingModelUsingLineItem({ data: null })
+      );
+
+      expect(updatedState.isBusy).toBeTruthy();
+    });
+
+    it('updateGeneralExpensePricingModelUsingLineItemSuccess should set finalPricing data, finalPricing.generalExpensePricing data, and generalExpenseAdjusted=true and isBusy=false', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        generalExpensePricing: {} as GeneralExpensePricingModel,
+        generalExpenseAdjusted: false,
+        isBusy: true,
+      };
+      const data: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 10, total: 12, projectTotal: 100 };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateGeneralExpensePricingModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.finalPricing.footerProjectTotal).toEqual(100);
+      expect(updatedState.finalPricing.generalExpensePricing.adjustment).toEqual(1);
+      expect(updatedState.finalPricing.generalExpensePricing.subtotal).toEqual(10);
+      expect(updatedState.finalPricing.generalExpensePricing.total).toEqual(12);
+      expect(updatedState.generalExpenseAdjusted).toBeTruthy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('updateSubContractorsPricingModelUsingLineItem should set isBusy=true', () => {
+      const mockState = { ...initialCloseoutState, isBusy: false };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateSubContractorsPricingModelUsingLineItem({ data: null })
+      );
+
+      expect(updatedState.isBusy).toBeTruthy();
+    });
+
+    it('updateSubContractorsPricingModelUsingLineItemSuccess should set finalPricing data, finalPricing.subContractorsPricing data, and subcontractorAdjusted=true and isBusy=false', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        subContractorsPricing: {} as SubContractorsPricingModel,
+        subcontractorAdjusted: false,
+        isBusy: true,
+      };
+      const data: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 10, total: 12, projectTotal: 100 };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateSubContractorsPricingModelUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.finalPricing.footerProjectTotal).toEqual(100);
+      expect(updatedState.finalPricing.subContractorsPricing.adjustment).toEqual(1);
+      expect(updatedState.finalPricing.subContractorsPricing.subtotal).toEqual(10);
+      expect(updatedState.finalPricing.subContractorsPricing.total).toEqual(12);
+      expect(updatedState.subcontractorAdjusted).toBeTruthy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('updateTotalsUsingLineItem should set isBusy=true', () => {
+      const mockState = { ...initialCloseoutState, isBusy: false };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateTotalsUsingLineItem({ data: null })
+      );
+
+      expect(updatedState.isBusy).toBeTruthy();
+    });
+
+    it('updateTotalsUsingLineItemSuccess should set finalPricing data, finalTotalsUpdated=true and isBusy=false', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        finalPricing: {} as FinalPricingPayloadModel,
+        finalTotalsUpdated: false,
+        isBusy: true,
+      };
+      const data: FinalPricingTOMmodel = { tax: 1, overhead: 10, markup: 12, total: 120, projectTotal: 150 };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.updateTotalsUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.finalPricing.footerProjectTotal).toEqual(150);
+      expect(updatedState.finalPricing.footerTax).toEqual(1);
+      expect(updatedState.finalPricing.footerMarkup).toEqual(12);
+      expect(updatedState.finalPricing.footerOverhead).toEqual(10);
+      expect(updatedState.finalTotalsUpdated).toBeTruthy();
+      expect(updatedState.isBusy).toBeFalsy();
+    });
+
+    it('startLaborUsingLineItemSuccess should set labor.directStarted=true on LaborSection.Direct ', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        labor: {} as LaborPayloadModel,
+      };
+      const data = LaborSection.Direct;
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.startLaborUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.labor.directStarted).toBeTruthy();
+    });
+
+    it('startLaborUsingLineItemSuccess should set labor.breakdownStarted=true on LaborSection.Breakdown', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        labor: {} as LaborPayloadModel,
+      };
+      const data = LaborSection.Breakdown;
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.startLaborUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.labor.breakdownStarted).toBeTruthy();
+    });
+
+    it('startLaborUsingLineItemSuccess should set labor.indirectStarted=true on LaborSection.Indirect', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        labor: {} as LaborPayloadModel,
+      };
+      const data = LaborSection.Indirect;
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.startLaborUsingLineItemSuccess({ data: data })
+      );
+
+      expect(updatedState.labor.indirectStarted).toBeTruthy();
+    });
+
+    it('startLaborUsingLineItemFailure should set labor=null', () => {
+      const mockState = {
+        ...initialCloseoutState,
+        labor: {} as LaborPayloadModel,
+      };
+      const updatedState: CloseoutState = closeoutReducer(
+        mockState,
+        CloseoutActions.startLaborUsingLineItemFailure({ error: 'error' })
+      );
+
+      expect(updatedState.labor).toBeNull();
     });
   });
 });
