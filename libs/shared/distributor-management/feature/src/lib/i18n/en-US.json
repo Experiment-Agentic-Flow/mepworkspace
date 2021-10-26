@@ -22,7 +22,8 @@
     "beginYourSearchTextTitle": "Enter Search Criteria",
     "beginYourSearchTextMessage": "Please enter search criteria to find distributors",
     "addConnection": "Add Connection",
-    "addConnectionDisabledTooltip": "To add a connection, select a row first"
+    "addConnectionDisabledTooltip": "To add a connection, select a row first",
+    "noResultsText": "No results found"
   },
   "requestDistributorConnectionDialog": {
     "title": "Request Distributor Connection",
@@ -46,6 +47,7 @@
   "status": {
     "submitted": "Submitted",
     "approved": "Approved",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "available": "Available"
   }
 }

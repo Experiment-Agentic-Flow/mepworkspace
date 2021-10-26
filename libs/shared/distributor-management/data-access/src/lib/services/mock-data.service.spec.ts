@@ -37,7 +37,7 @@ describe('DistributorManagementService', () => {
       const emits = [];
       db.subscribe((db) => emits.push(db));
 
-      expect(emits[0].distributors[0].distributorId).toEqual('234235');
+      expect(emits[0].distributors[0].distributorId).toEqual('100');
     });
 
     it('should get account-specific mock distributor data, when createDb is passed a parameter', () => {
@@ -49,7 +49,7 @@ describe('DistributorManagementService', () => {
       const emits = [];
       db.subscribe((db) => emits.push(db));
 
-      expect(emits[0].distributors[0].distributorId).toEqual('111111');
+      expect(emits[0].distributors[0].distributorId).toEqual('100');
     });
   });
 });
