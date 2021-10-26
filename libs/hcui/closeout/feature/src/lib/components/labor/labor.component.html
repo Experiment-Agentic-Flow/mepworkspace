@@ -5,7 +5,7 @@
 </div>
 
 <div class="breakmaster-container" [ngClass]= "((isNewApplicationNavigationEnabled$ | async) && estimateVersion2) ? 'breakmaster-container-new-navigation' : ''" *ngIf="breakMasterVisible">
-  <mep-breakmaster></mep-breakmaster>
+  <mep-breakmaster [isV2Estimate]="estimateVersion2"></mep-breakmaster>
 </div>
 
 <div class="row" *transloco="let t; read: 'closeout'">

@@ -61,6 +61,7 @@ const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: A
 const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
+const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -75,5 +76,6 @@ export const annotationsQuery = {
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
   getAnnotationType,
-  getSelectedAnnotationGroup
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationStyleId
 };
