@@ -1,34 +1,32 @@
 <div class="autoCountSidePanelContainer" *transloco="let t; read: 'graphicalTakeoff.autoCountPanel'">
-    <mep-slider-panel id="autoCountSlider" 
-        [canTrapFocus]="false" 
-        [panelWidth]="382"
-        [panelHeight]="'calc(100% - 86px)'" 
-        [panelTopPosition]="'39px'" 
-        direction="right" 
-        [isOpen]="isOpen"
-        [showCloseBtn]="true" 
-        [isFooterHidden]="false" 
-        [isHeaderHidden]="false" 
-        (close)="onPanelClosed()">
+  <mep-slider-panel
+    id="autoCountSlider"
+    [canTrapFocus]="false"
+    [panelWidth]="382"
+    [panelHeight]="'calc(100% - 86px)'"
+    [panelTopPosition]="'39px'"
+    direction="right"
+    [isOpen]="isOpen"
+    [showCloseBtn]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    (close)="onPanelClosed()"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="autoCountPanelHeaderTitle">{{ t('autoCount') }}</h2>
+    </ng-template>
 
-        <ng-template #headerTitleTemplate>
-            <h2 class="title" id="autoCountPanelHeaderTitle">{{ t('autoCount') }}</h2>
-        </ng-template>
+    <ng-template #panelContent>
+      <p>autoCount-panel!</p>
+    </ng-template>
 
-        <ng-template #panelContent>
-            <p>autoCount-panel!</p>
-        </ng-template>
-
-
-        <ng-template #panelFooter>
-            <button id="repeatSearchButton" type="button" class="theme-button-secondary submit-button"
-                disabled>
-                {{ t('repeatSearch') }}
-            </button>
-            <button id="newSearchButton" type="button" class="theme-button-primary"
-                disabled>
-                {{ t('newSearch') }}
-            </button>
-        </ng-template>
-    </mep-slider-panel>
+    <ng-template #panelFooter>
+      <button id="repeatSearchButton" type="button" class="theme-button-secondary submit-button" disabled>
+        {{ t('repeatSearch') }}
+      </button>
+      <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onLaunchNewSerach()">
+        {{ t('newSearch') }}
+      </button>
+    </ng-template>
+  </mep-slider-panel>
 </div>
