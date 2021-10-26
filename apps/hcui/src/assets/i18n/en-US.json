@@ -762,13 +762,31 @@
     },
     "sidebar": {
       "annotation": "Annotation",
-      "apply":"Apply",
-      "cancel":"Cancel"
+      "apply": "Apply",
+      "cancel": "Cancel"
     },
     "autoCountPanel": {
       "autoCount": "Auto Count",
-      "newSearch":"New Search",
-      "repeatSearch":"Repeat Search"
+      "newSearch": "New Search",
+      "repeatSearch": "Repeat Search"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Cancel",
+      "searchButton": "Search",
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "New Primary Search",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "confidenceLabel": "Confidence",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Original Rotation",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Custom Rotations",
+      "customRotationLabel": "Custom Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "End",
+      "customRotationIntervalLabel": "Interval",
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute."
     }
   },
   "estimateTakeoff": {
@@ -968,7 +986,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count",
+      "autoCount": "Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode"
     },
