@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
@@ -39,9 +39,8 @@ describe('RequestConnectionDialogComponent', () => {
   };
 
   const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-    isSubmitConnectionRequestFailed$: of(false),
-    isSubmitConnectionRequestSuccess$: of(false),
-    resetSubmitConnectionRequestFlags() {},
+    isSubmitConnectionRequestSuccess$: EMPTY,
+    isSubmitConnectionRequestFailed$: EMPTY,
   });
 
   beforeEach(async () => {
@@ -110,6 +109,8 @@ describe('RequestConnectionDialogComponent', () => {
     });
 
     it('should show success information when submit connection request was successful', () => {
+      distributorManagementFacadeStub.isSubmitConnectionRequestSuccess$ = of(<any>{});
+
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);
@@ -120,8 +121,6 @@ describe('RequestConnectionDialogComponent', () => {
 
         return <any>'';
       });
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.isSubmitConnectionRequestSuccess$ = of(true);
 
       fixture = TestBed.createComponent(RequestConnectionDialogComponent);
       fixture.detectChanges();
@@ -130,6 +129,8 @@ describe('RequestConnectionDialogComponent', () => {
     });
 
     it('should show failure information when submit connection request fails', () => {
+      distributorManagementFacadeStub.isSubmitConnectionRequestFailed$ = of(<any>{});
+
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
@@ -140,9 +141,8 @@ describe('RequestConnectionDialogComponent', () => {
 
         return <any>'';
       });
+
       const failureSubject = new Subject<boolean>();
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.isSubmitConnectionRequestFailed$ = failureSubject.asObservable();
       fixture = TestBed.createComponent(RequestConnectionDialogComponent);
       fixture.detectChanges();
 

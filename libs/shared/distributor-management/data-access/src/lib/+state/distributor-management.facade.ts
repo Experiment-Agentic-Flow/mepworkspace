@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
 
 import { DistributorManagementPartialState } from './distributor-management.reducer';
 import { myDistributorsQuery } from './distributor-management.selectors';
@@ -17,10 +18,14 @@ export class DistributorManagementFacade {
   isDeleteDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorSuccess);
   isDeleteDistributorFailed$ = this.store.select(myDistributorsQuery.getIsDeleteDistributorFailed);
 
-  isSubmitConnectionRequestSuccess$ = this.store.select(myDistributorsQuery.getIsSubmitConnectionRequestSuccess);
-  isSubmitConnectionRequestFailed$ = this.store.select(myDistributorsQuery.getIsSubmitConnectionRequestFailed);
+  isSubmitConnectionRequestSuccess$ = this.actions$.pipe(
+    ofType(DistributorManagementActions.submitConnectionRequestSuccess)
+  );
+  isSubmitConnectionRequestFailed$ = this.actions$.pipe(
+    ofType(DistributorManagementActions.submitConnectionRequestFailure)
+  );
 
-  constructor(private store: Store<DistributorManagementPartialState>) {}
+  constructor(private store: Store<DistributorManagementPartialState>, private actions$: Actions) {}
 
   loadMyDistributors() {
     this.store.dispatch(DistributorManagementActions.loadMyDistributors());
@@ -44,9 +49,5 @@ export class DistributorManagementFacade {
         payload: { distributor: distributor, accountNumber: accountNumber, distributorMessage: distributorMessage },
       })
     );
-  }
-
-  resetSubmitConnectionRequestFlags() {
-    this.store.dispatch(DistributorManagementActions.resetSubmitConnectionRequestFlags());
   }
 }

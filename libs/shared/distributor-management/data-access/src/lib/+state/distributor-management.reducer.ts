@@ -14,8 +14,6 @@ export interface MyDistributorsState {
   isDeleteDistributorFailed: boolean;
   isSearchDistributorsSuccess: boolean;
   isSearchDistributorsFailed: boolean;
-  isSubmitConnectionRequestSuccess: boolean;
-  isSubmitConnectionRequestFailed: boolean;
 }
 
 export interface DistributorManagementPartialState {
@@ -31,8 +29,6 @@ export const initialState: MyDistributorsState = {
   isDeleteDistributorFailed: false,
   isSearchDistributorsSuccess: false,
   isSearchDistributorsFailed: false,
-  isSubmitConnectionRequestSuccess: false,
-  isSubmitConnectionRequestFailed: false,
 };
 
 const reducer = createReducer(
@@ -80,11 +76,6 @@ const reducer = createReducer(
     isSearchDistributorsFailed: true,
   })),
 
-  on(DistributorManagementActions.submitConnectionRequest, (state, action) => ({
-    ...state,
-    isSubmitConnectionRequestSuccess: false,
-    isSubmitConnectionRequestFailed: false,
-  })),
   on(DistributorManagementActions.submitConnectionRequestSuccess, (state, action) => {
     const newSearchedDistributors = [...state.searchedDistributors];
     const index = state.searchedDistributors.findIndex(
@@ -99,18 +90,8 @@ const reducer = createReducer(
     return {
       ...state,
       searchedDistributors: newSearchedDistributors,
-      isSubmitConnectionRequestSuccess: true,
     };
-  }),
-  on(DistributorManagementActions.submitConnectionRequestFailure, (state, action) => ({
-    ...state,
-    isSubmitConnectionRequestFailed: true,
-  })),
-  on(DistributorManagementActions.resetSubmitConnectionRequestFlags, (state, action) => ({
-    ...state,
-    isSubmitConnectionRequestSuccess: false,
-    isSubmitConnectionRequestFailed: false,
-  }))
+  })
 );
 
 export function distributorManagementReducer(state: MyDistributorsState | undefined, action: Action) {

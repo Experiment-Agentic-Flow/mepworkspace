@@ -114,32 +114,4 @@ describe('DistributorManagement Selectors', () => {
       expect(result).toBeTruthy();
     });
   });
-
-  describe('getIsSubmitConnectionRequestSuccess', () => {
-    it('should return status of submit connection request success', () => {
-      const result = myDistributorsQuery.getIsSubmitConnectionRequestSuccess({
-        ...storeState,
-        distributorManagement: {
-          ...storeState.distributorManagement,
-          isSubmitConnectionRequestSuccess: true,
-        },
-      });
-
-      expect(result).toBeTruthy();
-    });
-  });
-
-  describe('getIsSubmitConnectionRequestFailed', () => {
-    it('should return status of submit connection request failure', () => {
-      const result = myDistributorsQuery.getIsSubmitConnectionRequestFailed({
-        ...storeState,
-        distributorManagement: {
-          ...storeState.distributorManagement,
-          isSubmitConnectionRequestFailed: true,
-        },
-      });
-
-      expect(result).toBeTruthy();
-    });
-  });
 });
