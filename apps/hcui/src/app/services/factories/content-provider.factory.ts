@@ -54,7 +54,7 @@ export class ContentProviderFactory {
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureAssemblies$,
-      this.licenseFacade.featureDistributorManagement$,
+      this.licenseFacade.featureTopazDiscovery$,
     ]).pipe(
       map(([isUKLicense, isCHLicense, selectedFavorite, region, isAssembliesEnabled, isTopazDiscoveryEnabled]) => {
         return this.getContentProviders(
@@ -64,7 +64,7 @@ export class ContentProviderFactory {
           -1,
           region,
           isAssembliesEnabled,
-          isTopazDiscoveryEnabled,
+          isTopazDiscoveryEnabled
         );
       })
     );
@@ -75,7 +75,7 @@ export class ContentProviderFactory {
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureAssemblies$,
-      this.licenseFacade.featureDistributorManagement$,
+      this.licenseFacade.featureTopazDiscovery$,
     ]).pipe(
       map(([isUKLicense, isCHLicense, selectedEstimate, region, isAssembliesEnabled, isTopazDiscoveryEnabled]) => {
         return this.getContentProviders(
@@ -98,15 +98,14 @@ export class ContentProviderFactory {
     estimateVersion,
     region,
     isAssembliesEnabled,
-    isTopazDiscoveryEnabled,
+    isTopazDiscoveryEnabled
   ) {
-
     const contentProviders: ContentProvider[] = [];
     if (isUKLicense) {
       contentProviders.push(this.luckinsProvider);
     } else if (isCHLicense) {
       contentProviders.push(this.luckinsIghProvider);
-     } else if (industry === DiscriminatorIndustry.Electrical) {
+    } else if (industry === DiscriminatorIndustry.Electrical) {
       if (isTopazDiscoveryEnabled) {
         contentProviders.push(this.discoveryNAElectricalProvider);
       } else if (region === Discriminator.CA) {
@@ -117,7 +116,7 @@ export class ContentProviderFactory {
 
       if (isAssembliesEnabled && (estimateVersion === 2 || estimateVersion === -1)) {
         contentProviders.push(this.assembliesProvider);
-      }    
+      }
     } else {
       contentProviders.push(this.buildingDataProvider);
     }
