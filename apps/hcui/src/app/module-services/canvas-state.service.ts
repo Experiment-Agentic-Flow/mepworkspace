@@ -79,7 +79,8 @@ export class CanvasStateService extends StateService {
             vertexStroke: style.lineColor,
             highlighterColor: style.highlighterColor,
             highlighterWidth: style.highlighterWidth,
-            linePattern: style.linePattern
+            linePattern: style.linePattern,
+            styleId: style.id
           };
         }
         return  {
@@ -87,7 +88,8 @@ export class CanvasStateService extends StateService {
           strokeWidth: 3,
           vertexStroke: '#084a91',
           fill: '#084a91',
-          linePattern: LinePatternType.Solid
+          linePattern: LinePatternType.Solid,
+          styleId: 'default'
         };
       }
     ));

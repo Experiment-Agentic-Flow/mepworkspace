@@ -7,6 +7,17 @@
   },
   "manageLayer": {
     "name": "Nom",
-    "defaultStyle": "Style par défaut"
+    "defaultStyle": "Style par défaut",
+    "createLayer": "Créer un calque"
+  },
+  "createLayer": {
+    "name": "Nom",
+    "enterName": "Entrer le nom",
+    "nameRequired": "Le nom est requis",
+    "duplicateName": "Please enter a unique layer name",
+    "defaultStyle": "Style par défaut",
+    "selectStyle": "Sélectionner le style",
+    "create": "Créer",
+    "cancel": "Annuler"
   }
 }
