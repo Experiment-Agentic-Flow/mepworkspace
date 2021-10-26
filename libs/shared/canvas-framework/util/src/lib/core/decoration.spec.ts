@@ -65,7 +65,7 @@ describe('Decoration', () => {
       });
 
       it('should call object.updateDecorations(true)', function () {
-        spyOn(objWithDecorations, 'updateDecorations');
+        spyOn(objWithDecorations, 'updateDecorations').and.callThrough();
         objWithDecorations.showDecorations(true);
 
         expect(objWithDecorations.updateDecorations).toHaveBeenCalledWith(true);
