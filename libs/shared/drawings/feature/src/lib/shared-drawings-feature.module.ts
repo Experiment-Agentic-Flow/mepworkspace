@@ -38,7 +38,7 @@ import { SharedDrawingsUiModule } from '@hcworkspace/shared/drawings/ui';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingComponent } from './containers/drawing/drawing.component';
-import { Route } from '@angular/router';
+import { Route, RouterModule } from '@angular/router';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
@@ -48,6 +48,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
   imports: [
+    RouterModule,
     FeatureToggleModule,
     HcuiSharedUiModule,
     CommonModule,
