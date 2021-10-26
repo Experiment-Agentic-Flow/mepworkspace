@@ -40,10 +40,12 @@ describe('Decoration', () => {
         {
           id: 'decoration-0-id',
           sendToBack: jasmine.createSpy('decoration 0 sendToBack'),
+          set: () => {}
         },
         {
           id: 'decoration-1-id',
           sendToBack: jasmine.createSpy('decoration 1 sendToBack'),
+          set: () => {}
         },
       ];
 
