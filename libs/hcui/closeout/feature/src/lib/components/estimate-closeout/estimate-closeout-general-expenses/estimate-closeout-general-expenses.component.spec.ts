@@ -6,6 +6,7 @@ import { CloseoutStateService } from '../../../application-services/closeout-sta
 import { EstimateCloseoutGeneralExpensesComponent } from './estimate-closeout-general-expenses.component';
 import * as _ from 'lodash';
 import { Component, Input } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '', selector: 'mep-getab' })
 class GetabMockComponent {
@@ -37,6 +38,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
   const closeoutFacadeStub: CloseoutFacade = <any>{
     saveGeneralExpense() {},
+    saveGeneralExpenseUsingLineItemData() {},
     loadGeneralExpense() {},
     unloadGeneralExpense() {},
     get generalExpense$() {
@@ -81,6 +83,15 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     NewName: 'New Name',
   };
 
+  const dummyEstimate = <any>{
+    version: 1,
+  }
+
+  let estimatesFacadeStub: EstimatesFacade;
+  estimatesFacadeStub = <any>{
+    selectedEstimate$:of(dummyEstimate)
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutGeneralExpensesComponent, GetabMockComponent],
@@ -88,6 +99,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     }).compileComponents();
   });
@@ -153,17 +165,19 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     expect(emits[0]).toEqual('$');
   });
 
-  it('should save general expense', () => {
+  it('should save general expense using line item data', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
+    const estimateId = '123';
+    component.estimateId = estimateId;
 
     const closeoutFacade = TestBed.inject(CloseoutFacade);
-    const saveSpy = spyOn(closeoutFacade, 'saveGeneralExpense').and.callFake(() => {});
+    spyOn(closeoutFacade, 'saveGeneralExpenseUsingLineItemData');
 
     component.onSaveGeneralExpense(generalExpenseModelMock);
 
-    expect(saveSpy).toHaveBeenCalledWith(generalExpenseModelMock);
+    expect(closeoutFacade.saveGeneralExpenseUsingLineItemData).toHaveBeenCalledWith(generalExpenseModelMock, estimateId);
   });
 
   it('ngOnDestroy() should set alive to false', () => {

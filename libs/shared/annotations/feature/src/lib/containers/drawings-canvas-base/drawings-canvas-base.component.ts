@@ -23,7 +23,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
-import { AutoCountSearchModalComponent } from 'libs/shared/autocount/feature/src/lib/components/autocount-search-modal/autocount-search-modal.component';
+import { AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -76,7 +76,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAdderPaneOpen = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
-  
+
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -582,6 +582,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
+        this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -591,7 +592,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         if (this.isAddersAndElevationsEnabled){
           this.toggleAdderPane();
         }
-
+        break;
+      case CANVAS_CALLBACK.selectionClearedCallBack:
+        this.isAnnotationPropertiesOpen.next(false);
+        this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         this.autoCountSearchModalComponent.display();
