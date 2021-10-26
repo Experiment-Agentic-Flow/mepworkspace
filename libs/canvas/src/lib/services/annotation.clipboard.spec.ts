@@ -410,7 +410,7 @@ describe('AnnotationClipboard', () => {
         if (i % 2 === 0) {
           //create circle
           annotation = {
-            type: 'circle',
+            type: AnnotationsConstants.TYPE.circle,
             groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
             ordinal: i + 1,
             groupId,
@@ -441,7 +441,7 @@ describe('AnnotationClipboard', () => {
         } else {
           //create line
           annotation = {
-            type: 'line',
+            type: AnnotationsConstants.TYPE.line,
             groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
             ordinal: i + 1,
             groupId,
@@ -857,7 +857,7 @@ describe('AnnotationClipboard', () => {
       let highlighterLine = [];
       const line = {
         id: 2,
-        type: 'line',
+        type: AnnotationsConstants.TYPE.line,
         groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
         ordinal: 2,
         groupId,
@@ -889,7 +889,7 @@ describe('AnnotationClipboard', () => {
 
       const circle1 = {
         id: 1,
-        type: 'circle',
+        type: AnnotationsConstants.TYPE.circle,
         groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
         ordinal: 1,
         groupId,
@@ -927,7 +927,7 @@ describe('AnnotationClipboard', () => {
 
       const circle2 = {
         id: 3,
-        type: 'circle',
+        type: AnnotationsConstants.TYPE.circle,
         groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
         ordinal: 3,
         groupId,

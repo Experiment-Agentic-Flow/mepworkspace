@@ -247,7 +247,7 @@ export class AnnotationClipboard {
       }
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
         // update connections
-        this.updateConnections(clonedObjects, 'circle');
+        this.updateConnections(clonedObjects, AnnotationsConstants.TYPE.circle);
 
         //update detail scale
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);

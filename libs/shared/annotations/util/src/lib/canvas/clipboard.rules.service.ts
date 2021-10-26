@@ -24,8 +24,7 @@ export class ClipboardRulesService {
     switch (objects[0].groupType) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        //Group_TYPE and type have same values or require another enum ?
-        const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
+        const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.TYPE.circle).length > 1;
 
         if (!canCopy) {
           return this.ruleResultFactory.failed(
