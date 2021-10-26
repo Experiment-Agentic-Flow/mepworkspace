@@ -36,6 +36,57 @@ describe('DistributorManagement Selectors', () => {
     expect(result).toEqual(distributors);
   });
 
+  it('getSearchedDistributors() should return the searched for distributors', () => {
+    const distributors = <Distributor[]>[
+      {
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      },
+      {
+        distributorId: '2',
+        distributorName: 'Distributor two',
+      },
+    ];
+
+    const result = myDistributorsQuery.getSearchedDistributors({
+      ...storeState,
+      distributorManagement: {
+        ...storeState.distributorManagement,
+        searchedDistributors: [...distributors],
+      },
+    });
+
+    expect(result).toEqual(distributors);
+  });
+
+  describe('getIsSearchDistributorSuccess', () => {
+    it('should return status of search distributor success', () => {
+      const result = myDistributorsQuery.getIsSearchDistributorSuccess({
+        ...storeState,
+        distributorManagement: {
+          ...storeState.distributorManagement,
+          isSearchDistributorsSuccess: true,
+        },
+      });
+
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('getIsSearchDistributorFailed', () => {
+    it('should return status of search distributor failure', () => {
+      const result = myDistributorsQuery.getIsSearchDistributorFailed({
+        ...storeState,
+        distributorManagement: {
+          ...storeState.distributorManagement,
+          isSearchDistributorsFailed: true,
+        },
+      });
+
+      expect(result).toBeTruthy();
+    });
+  });
+
   describe('getIsDeleteDistributorSuccess', () => {
     it('should return status of delete distributor success', () => {
       const result = myDistributorsQuery.getIsDeleteDistributorSuccess({

@@ -50,20 +50,20 @@ export class ContentDataService {
   async getInitialData() {
     const mockedFilterCategories: SearchFilterCategory[] = [
       {
-        filterKey: 'manufacturers',
-        filterHeading: this.manufacturer,
-        filterValue: 'manufacturers',
-        hasChildren: true,
-        id: 'manufacturer_id',
-        children: await this.getAllManufacturers(),
-      },
-      {
         filterKey: 'disciplines',
         filterHeading: this.discipline,
         filterValue: 'disciplines',
         hasChildren: true,
         id: 'discipline_id',
         children: await this.getAllDisciplines(),
+      },
+      {
+        filterKey: 'manufacturers',
+        filterHeading: this.manufacturer,
+        filterValue: 'manufacturers',
+        hasChildren: true,
+        id: 'manufacturer_id',
+        children: await this.getAllManufacturers(),
       },
     ];
     return mockedFilterCategories;
@@ -301,7 +301,7 @@ export class ContentDataService {
   }
 
   private convertToFilterCategory(dataList: string[], hasChildren: boolean): SearchFilterCategory[] {
-    dataList = [...new Set(dataList)];
+    dataList = [...new Set(dataList)].sort();
     return dataList.map((value) => {
       const filterCategory: SearchFilterCategory = {
         filterHeading: value,

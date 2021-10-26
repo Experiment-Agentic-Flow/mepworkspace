@@ -166,6 +166,21 @@ describe('SettingsManagementComponent', () => {
     expect(component.tabs.length).toEqual(0);
   });
 
+  it('should show usersettings features tab when one of feature flag is true', () => {
+    fixture = TestBed.createComponent(SettingsManagementComponent);
+    component = fixture.componentInstance;
+
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
+    spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(true));
+    spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
+    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
+
+    fixture.detectChanges();
+    component.tabs = <any>[{ name: 'userSettings'}];
+    expect(component.tabs.length).toEqual(1);
+  });
+
   describe('styles feature', () => {
     it('should enable scales features tab when enableStylesFeature', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);

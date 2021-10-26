@@ -7,8 +7,10 @@ import {
   ViewChild
 } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -33,6 +35,7 @@ export class CanvasToolbarComponent implements OnInit {
   }
   @Input() disabled = false;
   @Input() isAutoCountResultsEnabled: boolean;
+  @Input() styles: any;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -42,12 +45,14 @@ export class CanvasToolbarComponent implements OnInit {
   takeoffTools: CanvasCommand[];
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
+  enableStylesFeature$: Observable<boolean>;
 
-  constructor(toolsService: ToolsService) {
+  constructor(toolsService: ToolsService, public stateService: StateService) {
     this.workspaceTools = toolsService.getWorkspaceTools();
     this.takeoffTools = toolsService.getTakeoffTools();
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
     this.modeTools = toolsService.getModeTools();
+    this.enableStylesFeature$ = stateService.featureStyles$;
   }
 
   onToolSelected($event) {
@@ -80,4 +85,5 @@ export class CanvasToolbarComponent implements OnInit {
       }
     }, 500)
   }
+
 }
