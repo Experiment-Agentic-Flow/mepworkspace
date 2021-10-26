@@ -14,6 +14,7 @@ describe('AnnotationDetailsComponent', () => {
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
+    annotationType$: of(),
     selectedAnnotationGroup$: of()
   }
 

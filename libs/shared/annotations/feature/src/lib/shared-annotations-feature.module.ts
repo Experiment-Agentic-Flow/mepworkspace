@@ -23,6 +23,7 @@ import { SharedAutocountFeatureModule } from '@hcworkspace/shared/autocount/feat
 import { AdderElevationPaneComponent } from './components/adder-elevation-pane/adder-elevation-pane.component';
 import { TwoDigitDecimalNumberDirective } from './components/adder-elevation-pane/two-digit-decimal-number.directive';
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
+import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 
 @NgModule({
   imports: [
@@ -51,6 +52,7 @@ import { AnnotationDetailsComponent } from './components/annotation-details/anno
     DrawingViewToolbarComponent,
     AnnotationPropertiesComponent,
     AnnotationFiltersPanelComponent,
+    AnnotationStyleComponent,
     AdderElevationPaneComponent,
     TwoDigitDecimalNumberDirective,
     AnnotationDetailsComponent

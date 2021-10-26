@@ -1,14 +1,20 @@
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { NewContractPayloadModel, SubContractorGroup, ContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { takeWhile } from 'rxjs/operators';
+import {
+  ContractPayloadModel,
+  NewContractPayloadModel,
+  SubContractorGroup,
+} from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-subaddgroup',
   templateUrl: './subaddgroup.component.html',
-  styleUrls: ['./subaddgroup.component.scss']
+  styleUrls: ['./subaddgroup.component.scss'],
 })
+
 export class SubaddgroupComponent implements OnInit, OnDestroy {
   savingSub$ = this.closeoutFacade.savingSub$;
   savingSub = false;
@@ -17,7 +23,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,
     estimateId: null,
-    groups: new Array<SubContractorGroup>()
+    groups: new Array<SubContractorGroup>(),
   });
 
   @Input() subContractorGroupsModels: SubContractorGroup[];
@@ -34,17 +40,32 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
     calculated: false,
     subContractors: null,
     total: 0,
-    deleted: false
-  }
+    deleted: false,
+  };
+  isV2Estimate: boolean;
+  estimateId: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private translocoService: TranslocoService,
+    private estimatesFacade: EstimatesFacade
+  ) {}
 
   ngOnInit() {
-    this.savingSub$.pipe(takeWhile(() => this.alive)).subscribe(savingSub => this.savingSub = savingSub);
+    this.savingSub$.pipe(takeWhile(() => this.alive)).subscribe((savingSub) => (this.savingSub = savingSub));
 
-    this.contractPayLoadModel$.pipe(takeWhile(() => this.alive)).subscribe(sub => {
+    this.contractPayLoadModel$.pipe(takeWhile(() => this.alive)).subscribe((sub) => {
       if (sub) {
         this.contractPayloadModel = sub;
+      }
+    });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate?.id;
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
       }
     });
   }
@@ -53,11 +74,12 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
     this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
     if (!this.savingSub && !this.contractPayloadModel.id) {
       this.closeoutFacade.saveSub(this.contractPayloadModel);
-    }
-    else {
+    } else {
       // Only update if subcontract record has been created
       if (this.contractPayloadModel.id) {
-        this.closeoutFacade.updateSub(this.subContractorGroupSingle);
+        this.isV2Estimate
+          ? this.closeoutFacade.updateSubUsingLineItemData(this.subContractorGroupSingle, this.estimateId)
+          : this.closeoutFacade.updateSub(this.subContractorGroupSingle);
       }
     }
   }
