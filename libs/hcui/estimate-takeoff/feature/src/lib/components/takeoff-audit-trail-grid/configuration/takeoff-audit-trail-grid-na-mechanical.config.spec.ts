@@ -21,7 +21,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
       estimateWbsTrees$: of(<any>[]),
-      isFeatureAutomaticFittings$: of(),
+      isAutomaticFittingsEnabled$: of(),
     };
     TestBed.configureTestingModule({
       providers: [
