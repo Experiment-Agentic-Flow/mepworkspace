@@ -492,7 +492,10 @@
       "tags": ["scope:shared", "type:model"]
     },
     "shared-layers-feature": {
-      "tags":  ["scope:shared", "type:feature"]
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-layers-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     },
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]

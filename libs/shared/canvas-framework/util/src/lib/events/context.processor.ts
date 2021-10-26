@@ -6,7 +6,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import { MODES } from '../config/constants';
 import Selector from '../core/selector';
 
 const { GROUP_TYPE } = AnnotationsConstants;
@@ -19,8 +19,7 @@ export type ContextInfo = ReturnType<ContextProcessor['buildContextInfo']>;
 export class ContextProcessor {
   buildContextInfo(pointer: { x: number; y: number }) {
     if (
-      ActiveMode.mode.name === Constants.MODES.pan ||
-      ActiveMode.mode.name === 'Auto Count' ||
+      ActiveMode.mode.name === MODES.pan ||
       ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing'
     ) {
       return null;
@@ -123,7 +122,7 @@ export class ContextProcessor {
     if (!contextInfo) {
       return false;
     }
-    
+
     const { selectedObject } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject);

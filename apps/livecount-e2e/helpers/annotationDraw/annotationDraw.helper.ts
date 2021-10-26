@@ -17,7 +17,7 @@ export class AnnotationDrawHelper {
   MenuPage: MenuPage;
   LeftHandMenuPage: LeftHandMenuPage;
 
-  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun?) {
+  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun:boolean) {
     await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
     switch (drawType) {
       case 'click':
@@ -34,7 +34,7 @@ export class AnnotationDrawHelper {
       default:
         console.log('Draw Type is invalid !!!' + drawType);
     }
-    if (endRun != null) {
+    if (endRun){
       await this.AnnotationHelper.endRun();
     } else {
       await console.log('endRun value not defined');
@@ -51,9 +51,25 @@ export class AnnotationDrawHelper {
     await browser.sleep(500);
 
     await this.AnnotationHelper.mouseMoveToXYCoordClick(xArrayMoveStart, yArrayMoveStart);
-    await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xArrayMoveStart, xArrayMoveEnd, yArrayMoveStart, yArrayMoveEnd);
+    await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(
+      xArrayMoveStart,
+      xArrayMoveEnd,
+      yArrayMoveStart,
+      yArrayMoveEnd
+    );
     await this.MenuPage.ClickDrawingsMenu();
     await this.LeftHandMenuPage.ClickTakeoffLink();
-  };
+  }
 
+  public async DrawAnnotationWithPolarMode(annotationType, xArray, yArray, endRun?) {
+    await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar('polarMode');
+    await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
+    await this.AnnotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
+    if (endRun != null) {
+      await this.AnnotationHelper.endRun();
+    } else {
+      await console.log('endRun value not defined');
+    }
+  }
+  
 } // end AnnotationDrawHelper

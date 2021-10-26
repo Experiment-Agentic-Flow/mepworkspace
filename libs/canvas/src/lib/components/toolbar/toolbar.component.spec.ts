@@ -10,9 +10,9 @@ import {
   CanvasCommand,
 } from '@hcworkspace/data-models/estimate-models';
 import { SimpleChange } from '@angular/core';
-import { ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 describe('ToolbarComponent', () => {
   let component: ToolbarComponent;
@@ -22,12 +22,14 @@ describe('ToolbarComponent', () => {
   let panTool;
   let annotationTool;
   let autoCountTool;
+  let polarModeTool;
 
   beforeEach(
     waitForAsync(() => {
       activeCanvasService = MockService(ActiveCanvasService);
-      activeCanvasService.annotationMode = new BehaviorSubject('select');
+      activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
       activeCanvasService.activeTool = new BehaviorSubject('');
+      activeCanvasService.polarMode$ = of(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
         imports: [DxTooltipModule, HotkeyModule],
@@ -118,6 +120,17 @@ describe('ToolbarComponent', () => {
         enabled: true,
         active: false,
       },
+      {
+        id: '5',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'polarMode',
+        state: false,
+        enabled: true,
+        active: false,
+      },
     ];
 
     component.isAutoCountResultsEnabled = false;
@@ -125,6 +138,7 @@ describe('ToolbarComponent', () => {
     panTool = component.tools[1];
     annotationTool = component.tools[2];
     autoCountTool = component.tools[3];
+    polarModeTool = component.tools[4];
 
     spyOn(component.toolSelectedEvent, 'emit');
     spyOn(component, 'filterTools').and.callThrough();
@@ -139,17 +153,17 @@ describe('ToolbarComponent', () => {
 
   it('should change orientation if input stackVertical is true', () => {
     component.stackVertical = true;
-    
+
     component.ngOnInit();
-    
+
     expect(component.orientationClass).toBe('btn-group-vertical');
   });
 
   it('should change orientation to be btn-group if input stackVertical is false', () => {
     component.stackVertical = false;
-    
+
     component.ngOnInit();
-    
+
     expect(component.orientationClass).toBe('btn-group');
   });
 
@@ -165,7 +179,7 @@ describe('ToolbarComponent', () => {
 
   describe('onInit', () => {
     it('should set tool state value depending on active annotation mode (pan)', () => {
-      activeCanvasService.annotationMode.next('pan');
+      activeCanvasService.annotationMode.next(MODES.pan);
 
       expect(selectTool.state).toBeFalsy();
       expect(panTool.state).toBeTruthy();
@@ -173,7 +187,7 @@ describe('ToolbarComponent', () => {
     });
 
     it('should set tool state value depending on active annotation mode (select)', () => {
-      activeCanvasService.annotationMode.next('select');
+      activeCanvasService.annotationMode.next(MODES.select);
 
       expect(selectTool.state).toBeTruthy();
       expect(panTool.state).toBeFalsy();
@@ -190,6 +204,16 @@ describe('ToolbarComponent', () => {
 
       expect(selectTool.state).toBeTruthy();
       expect(annotationTool.state).toBeFalsy();
+    });
+
+    it('should change the state for polarModeTool )', () => {
+      const polarModeSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.polarMode$ = polarModeSubject.asObservable();
+      component.ngOnInit();
+      expect(polarModeTool.state).toEqual(false);
+
+      polarModeSubject.next(true);
+      expect(polarModeTool.state).toEqual(true);
     });
   });
 

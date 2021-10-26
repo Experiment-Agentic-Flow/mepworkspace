@@ -1,6 +1,31 @@
+import { TestBed } from '@angular/core/testing';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 
 describe('Connection', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let connection: Connection;
+
+  beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+      left: 0,
+      top: 0,
+    });
+
+    connection = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
+      ],
+    }).inject(Connection);
+  });
+
   describe('disconnect', () => {
     it('should not throw if given object does not have connections', () => {
       expect(() => Connection.disconnect({}, 'line-id')).not.toThrow();
@@ -69,7 +94,7 @@ describe('Connection', () => {
 
   describe('bindConnectedObjects', () => {
     beforeEach(() => {
-      spyOn(Connection, 'connect').and.callFake((obj) => {
+      spyOn(connection, 'connect').and.callFake((obj) => {
         obj.updateConnections = jasmine.createSpy('obj.updateConnections');
       });
     });
@@ -85,10 +110,10 @@ describe('Connection', () => {
       const circle = objects[0];
       const line = objects[2];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect((Connection.connect as jasmine.Spy).calls.count()).toBe(1);
-      expect(Connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect((connection.connect as jasmine.Spy).calls.count()).toBe(1);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
       expect(circle.updateConnections).toHaveBeenCalledWith(true);
     });
 
@@ -100,9 +125,9 @@ describe('Connection', () => {
         { id: 'somethingElse2' },
       ];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect(Connection.connect).not.toHaveBeenCalled();
+      expect(connection.connect).not.toHaveBeenCalled();
     });
 
     it('should connect with mirrorObj by mirrorObjId', () => {
@@ -117,9 +142,9 @@ describe('Connection', () => {
       const circle = objects[0];
       const mirrorObj = objects[4];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect(Connection.connect).toHaveBeenCalledWith(circle, [jasmine.objectContaining({ mirrorObj })]);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [jasmine.objectContaining({ mirrorObj })]);
     });
 
     it('should still attempt to connect if mirrorObj is not found by mirrorObjId', () => {
@@ -133,9 +158,99 @@ describe('Connection', () => {
       const circle = objects[0];
       const line = objects[2];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect(Connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+    });
+
+    it('should remove not found connections', () => {
+      const objects: { id: string; connectionIds?: ObjectConnectionIds[]; updateConnections?: Function }[] = [
+        {
+          id: 'circleId0',
+          connectionIds: [
+            { attach: 'start', lineId: 'lineId0' },
+            { attach: 'end', lineId: 'lineId1' },
+          ],
+          updateConnections: function () {},
+        },
+        { id: 'lineId0', updateConnections: function () {} },
+      ];
+      const circle = objects[0];
+      const line = objects[1];
+
+      (connection.connect as jasmine.Spy).and.callThrough();
+
+      connection.bindConnectedObjects([...objects]);
+
+      expect((connection.connect as jasmine.Spy).calls.count()).toBe(1);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(circle.connectionIds.length).toEqual(1);
+    });
+  });
+
+  describe('connect', () => {
+    beforeEach(() => {
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 15, top: 20 });
+    });
+
+    it('should set left and top for start attach', () => {
+      const line: { set: Function; x1: any; y1: any; setCoords: Function } = {
+        x1: 0,
+        y1: 0,
+        set: function (x1, y1) {
+          Object.assign(this, x1, y1);
+        },
+        setCoords: function () {},
+      };
+
+      const connections: ObjectConnection[] = [{ attach: 'start', line: line }];
+
+      const objects: {
+        id: string;
+        connections: ObjectConnection[];
+      }[] = [
+        {
+          id: 'circleId0',
+          connections: [],
+        },
+      ];
+
+      spyOn(connections[0].line, 'set');
+      spyOn(connections[0].line, 'setCoords');
+
+      connection.connect(objects[0], connections);
+
+      expect(line.set).toHaveBeenCalledWith({ x1: 15, y1: 20 });
+    });
+
+    it('should set left and top for end attach', () => {
+      const line: { set: Function; x2: any; y2: any; setCoords: Function } = {
+        x2: 0,
+        y2: 0,
+        set: function (x2, y2) {
+          Object.assign(this, x2, y2);
+        },
+        setCoords: function () {},
+      };
+
+      const connections: ObjectConnection[] = [{ attach: 'end', line: line }];
+
+      const objects: {
+        id: string;
+        connections: ObjectConnection[];
+      }[] = [
+        {
+          id: 'circleId0',
+          connections: [],
+        },
+      ];
+
+      spyOn(connections[0].line, 'set');
+      spyOn(connections[0].line, 'setCoords');
+
+      connection.connect(objects[0], connections);
+
+      expect(line.set).toHaveBeenCalledWith({ x2: 15, y2: 20 });
     });
   });
 });

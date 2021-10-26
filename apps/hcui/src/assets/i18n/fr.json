@@ -434,12 +434,15 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation": "Gérer mon compte Trimble",
+    "manageMyTrimbleAccount": "Gérer mon compte Trimble",
+    "setMcaaToken": "Ajouter le token MCAA",
+    "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
-      "profile": "Profil"
+      "profile": "Profil",
+      "mcaaTokenExpired": "Le token MCAA est expiré"
     }
   },
   "systems": {
@@ -772,6 +775,24 @@
       "autoCount": "Comptage automatique",
       "newSearch":"Nouvelle recherche",
       "repeatSearch":"Répéter la recherche"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Annuler",
+      "searchButton": "Rechercher",
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Nouvelle recherche primaire",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Entrer un nom",
+      "confidenceLabel": "Confiance",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Rotation d'origine",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Rotations personnalisées",
+      "customRotationLabel": "Rotation personnalisée",
+      "customRotationStartLabel": "Début",
+      "customRotationEndLabel": "Fin",
+      "customRotationIntervalLabel": "Intervalle",
+      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes."
     }
   },
   "estimateTakeoff": {
@@ -831,7 +852,8 @@
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
       "noDrawing": "Aucun dessin",
-      "attachments": "Pièces jointes"
+      "attachments": "Pièces jointes",
+      "origin": "Origine"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -972,7 +994,9 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount": "[Auto Count]"
+      "autoCount": "[Auto Count]",
+      "activatePolarMode": "Activer le mode polaire",
+      "deactivatePolarMode": "Désactiver le mode polaire"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -1205,6 +1229,10 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "selection": {
+      "onlyPoints": "[Only points can be selected]",
+      "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "Vous devez sélectionner au moins 2 points",

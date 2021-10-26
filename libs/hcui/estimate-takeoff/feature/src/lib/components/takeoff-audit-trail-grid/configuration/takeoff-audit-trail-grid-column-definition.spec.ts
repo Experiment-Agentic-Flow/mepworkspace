@@ -24,6 +24,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const stateServiceStub = {
       isFeatureProWbsEnabled$: of(),
       estimateWbsTrees$: of(),
+      isAutomaticFittingsEnabled$: of()
     };
 
     TestBed.configureTestingModule({
@@ -301,7 +302,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           allowEditing: true,
           minWidth: 100,
-          allowFiltering: true          
+          allowFiltering: true
         },
         {
           dataField: 'workBreakdown3',
@@ -315,7 +316,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           allowEditing: true,
           minWidth: 100,
-          allowFiltering: true  
+          allowFiltering: true
         },
       ];
 
@@ -359,13 +360,24 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
     });
 
-    it('should set workBreakdown column visible:false when isFeatureProWbsEnabled$ is true', () => {
+    it('should set workBreakdown column visible:false and different dataField name when isFeatureProWbsEnabled$ is true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isFeatureProWbsEnabled$ = of(true);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.workBreakdown.visible).toBeFalsy();
+      expect(definitions.workBreakdown.dataField).toEqual('wbsProNotUsedColumn');
+    });
+
+    it('should set workBreakdown column visible:true and not set different dataField name when isFeatureProWbsEnabled$ is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isFeatureProWbsEnabled$ = of(false);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.workBreakdown.visible).toBeTruthy();
+      expect(definitions.workBreakdown.dataField).toEqual('workBreakdown1');
     });
   });
 
@@ -375,17 +387,35 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     definitions.ngOnDestroy();
 
     expect(definitions.isAlive).toBeFalsy();
-  });  
+  });
 
   it('formatWbsField should return workBreakdown1 if the default tree name is Work Breakdown', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     const result = definitions.formatWbsField("Work Breakdown");
     expect(result).toEqual('workBreakdown1');
-  }); 
+  });
 
   it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
     const result = definitions.formatWbsField("WorkBreakdown2");
     expect(result).toEqual('workBreakdown2');
+  });
+
+  it('should set origin column visible:true when isAutomaticFittingsEnabled$ is true', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isAutomaticFittingsEnabled$ = of(true);
+
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+    expect(definitions.origin.visible).toBeTruthy();
+  });
+
+  it('should set origin column visible:false when isAutomaticFittingsEnabled$ is false', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.isAutomaticFittingsEnabled$ = of(false);
+
+    const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+    expect(definitions.origin.visible).toBeFalsy();
   });
 });

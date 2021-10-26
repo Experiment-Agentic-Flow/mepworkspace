@@ -4,7 +4,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
@@ -43,6 +43,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
   isAlive = true;
+  isRepaint = false;
+  lastUsedWorkBreakdowns: WbsNode[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -60,7 +62,18 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       categoryColumn.groupIndex = -1;
     }
 
-    this.updateDataSource();
+    this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => (this.lastUsedWorkBreakdowns = items));
+
+    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([wbsTreeList, customerWbsNodes]) => {
+        this.activeWbsNodesExtended = this.items
+          ? this.mapExtendedNodes(wbsTreeList, this.items)
+          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
+        this.setSelectedNodes(this.activeWbsNodesExtended);
+        this.updateDataSource();
+      });
+
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
@@ -86,22 +99,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   updateDataSource() {
-    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([wbsTreeList, customerWbsNodes]) => {
-        this.activeWbsNodesExtended = this.items
-          ? this.mapExtendedNodes(wbsTreeList, this.items)
-          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
-        this.setSelectedNodes(this.activeWbsNodesExtended);
-
-        this.dataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: [...this.activeWbsNodesExtended],
-          }),
-        });
-        this.gridOptions.dataSource = this.dataSource;
-      });
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [...this.activeWbsNodesExtended],
+      }),
+    });
+    this.gridOptions.dataSource = this.dataSource;
   }
 
   private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
@@ -117,20 +121,28 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         isSelected: false,
       };
 
-      //mark selected tag
-      this.selectedItems?.some((selectedItem) =>
-        selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
-      );
+      if (this.selectedItems?.length > 0) {
+        //mark selected tag
+        this.selectedItems.some((selectedItem) =>
+          selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
+        );
+      } else {
+        this.selectedItems = this.lastUsedWorkBreakdowns;
+      }
 
       return nodeExtended;
     });
   }
 
   onDropDownBoxOpened(e) {
-    //set padding to 0 for content element and parentElement - this is a devextreme property
-    const contentElement = e.component.content();
-    contentElement.style.padding = '0';
-    contentElement.parentElement.style.padding = 0;
+    //add a specific css class to set padding to 0 for content element and parentElement - this is a devextreme property
+    e.component.content().parentElement.parentElement?.classList.add('wbs-overlay-class');
+
+    if (!this.isRepaint) {
+      this.dxDropdownBox.instance.close();
+      this.dxDropdownBox.instance.open();
+      this.isRepaint = true;
+    }
     this.isDropDownOpened = true;
   }
 
@@ -180,7 +192,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     }
   };
 
-
   onValueChanged($event: any) {
     if (this.isSimpleMode) {
       this.itemSelected.emit($event);
@@ -192,7 +203,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   sortSelectedNodesExtended() {
-    return this.selectedNodesExtended.sort((a, b) => this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName)));
+    return this.selectedNodesExtended.sort((a, b) =>
+      this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName))
+    );
   }
 
   onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
@@ -208,15 +221,15 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.removeWbsFormControls(removedNode);
   }
 
-  //set selected nodes from active nodes list 
+  //set selected nodes from active nodes list
   private setSelectedNodes(nodesExtended: WbsNodeExtended[]) {
     this.selectedNodesExtended = nodesExtended.filter((node) => node.isSelected === true);
     this.selectedNodesExtended = this.sortSelectedNodesExtended();
     this.selectedNodesKeys = this.getSelectedNodeKeys();
 
     //set wbs form controls for each selected nodes, when isSimpleMode is false
-    if(!this.isSimpleMode && this.selectedNodesExtended.length > 0 ){
-      this.selectedNodesExtended.forEach(selectItem => this.setWbsFormControls(selectItem));
+    if (!this.isSimpleMode && this.selectedNodesExtended.length > 0) {
+      this.selectedNodesExtended.forEach((selectItem) => this.setWbsFormControls(selectItem));
     }
   }
 
@@ -244,8 +257,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       formGroup.addControl(selectedWbsNode.treeName, new FormControl(selectedWbsNode));
     }
   }
-  
-  private getTranslatedTreeName(treeName: string){
+
+  private getTranslatedTreeName(treeName: string) {
     return this.translocoService.translate('workBreakdownStructure.treeNames.' + treeName);
   }
 }
