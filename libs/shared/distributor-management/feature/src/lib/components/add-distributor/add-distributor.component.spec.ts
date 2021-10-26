@@ -3,7 +3,7 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
 import { EMPTY, of } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -87,6 +87,21 @@ describe('AddDistributorComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+    });
+
+    it('should set a localized no data text', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translateObject = jasmine
+        .createSpy('')
+        .and.returnValue('')
+        .withArgs('distributorManagement.addDistributors.noResultsText')
+        .and.returnValue('no-data-available');
+
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+      
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataText).toEqual('no-data-available');
     });
   });
 
