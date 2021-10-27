@@ -30,6 +30,7 @@ export class SharedAnnotationStateService extends StateService {
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI =  this.config.drawingsConvertURI;
   enableNewScales$: Observable<boolean>;
+  enableUnlinkedFeature$ : Observable<boolean>;
   featureAnnotationProperties$: Observable<boolean>;
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
@@ -76,6 +77,8 @@ export class SharedAnnotationStateService extends StateService {
 
     const environmentFeatures = environment.features;
     this.enableNewScales$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
+    this.enableUnlinkedFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data => (data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
+      || (data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool))));
     this.featureAnnotationProperties$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties));
     this.featureLayers$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
