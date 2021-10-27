@@ -28,8 +28,8 @@ export class HttpInterceptService implements HttpInterceptor {
     const currentLang = this.translocoService.getActiveLang();
     const authToken = `Bearer ${this.token}`;
 
-    if(skipIntercept){
-      finalRequest = request.clone({ headers: request.headers.delete('skipIntercept','true') });
+    if (skipIntercept) {
+      finalRequest = request.clone({ headers: request.headers.delete('skipIntercept', 'true') });
     }
     else if (this.token) {
       finalRequest = request.clone({
@@ -43,9 +43,7 @@ export class HttpInterceptService implements HttpInterceptor {
     return next.handle(finalRequest).pipe(
       catchError((err) => {
         if (!(err instanceof HttpErrorResponse && err.status === 401)) {
-          if (!request.headers || !request.headers.has('No-Toast-On-Error')) {
-            this.logsFacade.saveLog(err.message, 'error');
-          }
+          this.logsFacade.saveLog(err.message, 'error');
         }
         return throwError(err);
       })

@@ -1,22 +1,20 @@
-import { TestBed, async } from '@angular/core/testing';
-
-import { Observable, of } from 'rxjs';
-
-import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
-
-import { NxModule, DataPersistence } from '@nrwl/angular';
-import { cold, hot } from '@nrwl/angular/testing';
-
-import { LicenseEffects } from './license.effects';
-import * as LicenseActions from './license.actions';
-import { LicenseService } from '../../services/license.service';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { CheckoutLicense } from './license.actions';
+import { TestBed } from '@angular/core/testing';
 import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { EffectsModule } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
+import { DataPersistence, NxModule } from '@nrwl/angular';
+import { cold, hot } from '@nrwl/angular/testing';
+import { Observable, of } from 'rxjs';
 import { MepLicenseConfig } from '../../config/mep-license.config';
+import { LicenseService } from '../../services/license.service';
+import * as LicenseActions from './license.actions';
+import { LicenseEffects } from './license.effects';
+
+
+
+
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;

@@ -1,5 +1,4 @@
-@import '../../../../trimbleStyles/font.scss';
-@import '../../../../trimbleStyles/colors.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 h1 {
   line-height: 64px;
@@ -8,13 +7,13 @@ h1 {
 }
 
 #top-navigation {
-    background-color: $col_trimble_blue;
-    color: $col-white;
-    line-height: 40px;
-    width: 100%;
-    padding: 0;
-    margin: 0;
-    text-align: center;
+  background-color: $col_trimble_blue;
+  color: $col-white;
+  line-height: 40px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  text-align: center;
 }
 
 #btn-logout {
@@ -28,14 +27,14 @@ h1 {
 }
 
 #left-navigation {
-    background-color: $col_trimble_blue_dark;
-    color: $col-white;
-    height: 100%;
-    width: 100%;
-    padding: 0;
-    margin: 0
+  background-color: $col_trimble_blue_dark;
+  color: $col-white;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  margin: 0;
 }
 
 #mainContent {
-    text-align: center;
+  text-align: center;
 }
