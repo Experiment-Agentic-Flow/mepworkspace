@@ -199,6 +199,6 @@
   text-overflow: ellipsis;
 }
 
-::ng-deep .ng-select .ng-select-container span.ng-arrow-wrapper {
+:host ::ng-deep .ng-select .ng-select-container span.ng-arrow-wrapper {
   display: none;
 }

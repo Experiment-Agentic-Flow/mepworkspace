@@ -132,4 +132,119 @@ describe('WbsNodesResolverService', () => {
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
     expect(spyOnLoadNodes).toHaveBeenCalledTimes(1);
   });
+
+  it('should add systemCategoryBase for NA Mechanical Base', () => {
+    const customerForest = 'customerForest';
+    const treeId = 'refTree';
+    const forestId = 'refForest';
+    const estimateReferenceTrees = <any>[
+      {
+        treeId: treeId,
+        forestId: forestId,
+        region: 'CA',
+        industry: 'Mechanical',
+        tier: Tier.Base,
+      },
+      {
+        treeId: treeId,
+        forestId: forestId,
+        region: 'US',
+        industry: 'Mechanical',
+        tier: Tier.Base,
+      },
+    ];
+
+    const expectedTreesInformation = [
+      {
+        forestId: customerForest,
+        treeId: treeId,
+        deletedNodes: true,
+      },
+      {
+        forestId: customerForest,
+        treeId: treeId,
+        deletedNodes: true,
+      },
+      {
+        forestId: forestId,
+        treeId: treeId,
+        deletedNodes: false,
+      },
+    ];
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'customerForest$').and.returnValue(of(customerForest));
+    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
+    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
+
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
+
+    subject.resolve(<any>{}, <any>{});
+
+    expect(spyOnLoadNodes).toHaveBeenCalledWith(expectedTreesInformation);
+  });
+
+  it('should add systemCategoryBase for NA Mechanical Pro', () => {
+    const customerForest = 'customerForest';
+    const treeId = 'refTree';
+    const forestId = 'refForest';
+    const estimateReferenceTrees = <any>[
+      {
+        treeId: treeId,
+        forestId: forestId,
+        region: 'CA',
+        industry: 'Mechanical',
+        tier: Tier.Pro,
+        treeName: 'WorkBreakdown2',
+      },
+      {
+        treeId: treeId,
+        forestId: forestId,
+        region: 'US',
+        industry: 'Mechanical',
+        tier: Tier.Pro,
+        treeName: 'WorkBreakdown2',
+      },
+    ];
+
+    const expectedTreesInformation = [
+      {
+        forestId: customerForest,
+        treeId: treeId,
+        deletedNodes: true,
+      },
+      {
+        forestId: customerForest,
+        treeId: treeId,
+        deletedNodes: true,
+      },
+      {
+        forestId: forestId,
+        treeId: treeId,
+        deletedNodes: false,
+      },
+    ];
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'customerForest$').and.returnValue(of(customerForest));
+    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(estimateReferenceTrees));
+    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
+
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
+
+    subject.resolve(<any>{}, <any>{});
+
+    expect(spyOnLoadNodes).toHaveBeenCalledWith(expectedTreesInformation);
+  });
+
+  it('should not load the nodes if the estimateReferenceTrees and customerForest are null', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'customerForest$').and.returnValue(of(null));
+    spyOnProperty(stateService, 'estimateReferenceTrees$').and.returnValue(of(null));
+    const spyOnLoadNodes = spyOn(stateService, 'loadNodes');
+
+    const subject: WbsNodesResolverService = TestBed.inject(WbsNodesResolverService);
+
+    subject.resolve(<any>{}, <any>{});
+
+    expect(spyOnLoadNodes).not.toHaveBeenCalled();
+  });
 });

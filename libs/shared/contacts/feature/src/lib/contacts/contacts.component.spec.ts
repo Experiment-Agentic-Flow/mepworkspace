@@ -1,4 +1,4 @@
-import { EMPTY, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 
 import { ContactsComponent } from './contacts.component';
@@ -13,19 +13,13 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { StateService } from '../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
   let contactsFacadeStub: ContactsFacade;
-  let contactsStateServiceStub: StateService;
   let fixture: ComponentFixture<ContactsComponent>;
 
-  contactsStateServiceStub = <any> {
-    featureNewApplicationNavigation$: EMPTY
-  };
-  
   @Component({ selector: 'mep-contacts-panel', template: '' })
   class ContactsPanelComponentStub {
     @Input() isPanelOpen = false;
@@ -124,7 +118,6 @@ describe('ContactsComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: ContactsFacade, useValue: contactsFacadeStub },
-          { provide: StateService, useValue: contactsStateServiceStub },
           { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
         ],
       }).compileComponents();
@@ -147,22 +140,6 @@ describe('ContactsComponent', () => {
 
     component = fixture.componentInstance;
     expect(component).toBeTruthy();
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const newNavigationValues = [];
-
-    const fixture = TestBed.createComponent(ContactsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      newNavigationValues.push(value);
-      done();
-    });
-    expect(newNavigationValues.length).toBe(1);
-    expect(newNavigationValues[0]).toEqual(true);
   });
 
   it('should load all contacts', (done) => {
@@ -367,7 +344,7 @@ describe('ContactsComponent', () => {
         };
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
-        
+
         let confirmSpy;
         if (isEdit){
           confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(true)});
@@ -401,7 +378,7 @@ describe('ContactsComponent', () => {
         };
         component.onFormContactChanged(formChanged);
         fixture.detectChanges();
-        
+
         let confirmSpy;
         if (isEdit){
           confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(false)});

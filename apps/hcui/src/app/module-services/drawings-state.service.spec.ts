@@ -21,9 +21,6 @@ describe('DrawingStateService', () => {
   };
 
   const licenseFacadeStub = <any>{
-    get featureNewApplicationNavigation$() {
-      return EMPTY;
-    },
     featureFlagData$: of()
   };
 
@@ -201,17 +198,6 @@ describe('DrawingStateService', () => {
 
       expect(result[0]).toEqual(false);
     });
-  });
-
-  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    let result;
-    spyOnProperty(licenseFacade, 'featureNewApplicationNavigation$').and.returnValue(of(true));
-    const subject = TestBed.inject(DrawingsStateService);
-
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
   });
 
   describe('enableNewDrawingList$', () => {
