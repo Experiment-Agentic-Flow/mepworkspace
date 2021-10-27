@@ -58,7 +58,9 @@ export class LayoutComponent implements OnInit, OnDestroy {
               const isSidebarShown = child.snapshot.data['isSidebarShown'];
               const topBarElements = child.snapshot.data['topBarElements'];
               const menuType = child.snapshot.data['menuType'];
-              return { topBarElements, menuType, isSidebarShown };
+              const activeMenu = child.snapshot.data['menuItemIds'];
+              const shouldChangeExpanded = child.snapshot.data['shouldChangeExpanded'];
+              return { topBarElements, menuType, isSidebarShown, activeMenu, shouldChangeExpanded };
             } else {
               return this.defaultDataConfiguration;
             }
@@ -69,16 +71,12 @@ export class LayoutComponent implements OnInit, OnDestroy {
       .subscribe((data: any) => {
         this.navigationFacade.setMenuType(data?.menuType as HcuiMenuType);
         this.navigationFacade.setTopbarElements(data?.topBarElements);
+        this.navigationFacade.setActiveMenu(data?.activeMenu);
+        this.navigationFacade.setShouldChangeExpanded(data?.shouldChangeExpanded);
 
-        //default configuration/undefined means sidebar is shown
+        //default configuration/undefined means sidebar is shown and expanded
         this.navigationFacade.setIsSidebarShown(data?.isSidebarShown ?? true);
       });
-
-    this.router.events.pipe(takeUntil(this.unsubscribe$)).subscribe((navEnd) => {
-      if (navEnd instanceof NavigationEnd) {
-        this.navigationFacade.setActiveMenu(this.router.url.split('/').pop());
-      }
-    });
 
     this.ipAddressFacade.loadIpAddress();
 
@@ -135,14 +133,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-  }
-
-  onHomeButtonClicked() {
-    this.router.navigate([this.userHome]);
-  }
-
-  hamburgerClickEventHandler() {
-    this.navigationFacade.setIsSidebarExpanded(!this.isSidebarExpanded);
   }
 
   loadDxMessages() {

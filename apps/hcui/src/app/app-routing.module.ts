@@ -1,63 +1,69 @@
-import { ApierrorComponent } from './apierror/apierror.component';
+import { NgModule } from '@angular/core';
+import { Route, RouterModule, Routes } from '@angular/router';
+import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import {
+  adminpicklistRoutes,
+  AllpicklistsResolveService,
+  ManufacturersResolveService,
+  SystemsResolver,
+  TheronGuard,
+} from '@hcworkspace/hcui/adminpicklist';
+import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
+import {
+  closeoutRoutes,
   EquipmentResolverService,
   estimateCloseoutRoutes,
   GeneralExpenseResolverService,
   LaborResolverService,
   SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
-import { NgModule } from '@angular/core';
-import { RouterModule, Routes, Route } from '@angular/router';
-import { estimatesRoutes, EstimateV1Guard, EstimatesResolverService } from '@hcworkspace/hcui/estimates/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
 import {
-  MepCustomerComponent,
-  CustomerResolverService,
-  LicenseExpiredComponent,
-} from '@hcworkspace/shared/mep-license/feature';
-import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
-import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
-import { closeoutRoutes } from '@hcworkspace/hcui/closeout/feature';
-import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
+  estimateTakeoffRoutes,
+  EstimateV2Guard,
+  WbsNodesResolverService,
+} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
-  adminpicklistRoutes,
-  ManufacturersResolveService,
-  AllpicklistsResolveService,
-  SystemsResolver,
-  TheronGuard,
-} from '@hcworkspace/hcui/adminpicklist';
-import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import {
-  scheduleItemsRoutes,
-  UnassignedScheduleItemsGuard,
-  ScheduleItemsSavingGuard,
-} from '@hcworkspace/schedule-items';
-import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
-import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
-import { RedirectGuard } from './services/guards/redirect.guard';
+  EstimatesGuard,
+  EstimatesProjectGuard,
+  EstimatesResolverService,
+  estimatesRoutes,
+  EstimateV1Guard,
+} from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
-import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
-import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
+import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import {
   picklistRoutes,
-  SystemSetupEstimateResolver,
   PicklistSetupEstimateResolver,
+  SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
-import { estimateTakeoffRoutes, EstimateV2Guard } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
-import { HideSystemsGuard } from './services/guards/hide-systems.guard';
-import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
-import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { AccessGuard } from './services/guards/access.guard';
-import { WbsNodesResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
-import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
-import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature';
+import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
+import {
+  scheduleItemsRoutes,
+  ScheduleItemsSavingGuard,
+  UnassignedScheduleItemsGuard,
+} from '@hcworkspace/schedule-items';
+import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
-import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
-import { TopBarElements, HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  CustomerResolverService,
+  LicenseExpiredComponent,
+  MepCustomerComponent,
+} from '@hcworkspace/shared/mep-license/feature';
+import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
+import { TakeoffGuard, TakeoffResolverService, takeoffRoutes, ticksheetRoutes } from '@hcworkspace/takeoff';
+import { uiCommonRoutes } from '@hcworkspace/ui-common';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { ApierrorComponent } from './apierror/apierror.component';
+import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
+import { AccessGuard } from './services/guards/access.guard';
+import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
+import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import { RedirectGuard } from './services/guards/redirect.guard';
 
 const estimateSetupRoutes: Route[] = [
   {
@@ -74,6 +80,9 @@ const estimateSetupRoutes: Route[] = [
         children: [...drawingRoutes],
         canActivate: [EstimateSetupPhysicalDrawingGuard],
         resolve: [DrawingsResolver],
+        data: {
+          menuItemIds: ['menuDrawings'],
+        },
       },
       {
         path: 'systems',
@@ -86,6 +95,7 @@ const estimateSetupRoutes: Route[] = [
         data: {
           context: 'TENANT',
           featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
+          menuItemIds: ['menuSystems'],
         },
       },
       {
@@ -112,7 +122,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
-      isSidebarShown: false
+      isSidebarShown: false,
     },
   },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -127,7 +137,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: true,
       },
-      isSidebarShown: false
+      isSidebarShown: false,
     },
   },
   {
@@ -141,7 +151,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       },
-      isSidebarShown: false
+      isSidebarShown: false,
     },
   },
   {
@@ -155,7 +165,7 @@ const appRoutes: Routes = [
         isGainsightHidden: false,
         isUserSettingsHidden: false,
       },
-      isSidebarShown: false
+      isSidebarShown: false,
     },
   },
   {
@@ -177,7 +187,7 @@ const appRoutes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       },
-      isSidebarShown: false
+      isSidebarShown: false,
     },
   },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
@@ -187,6 +197,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: HcuiMenuType.Projects,
+      menuItemIds: ['menuEstimates'],
     },
   },
   {
@@ -198,6 +209,7 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: HcuiMenuType.Home,
+      menuItemIds: ['menuProjects'],
     },
   },
   {
@@ -207,6 +219,8 @@ const appRoutes: Routes = [
     data: {
       myContentGuard: { redirectTo: 'estimates' },
       menuType: HcuiMenuType.Home,
+      menuItemIds: ['menuMycontent'],
+      shouldChangeExpanded: true,
     },
   },
   {
@@ -216,6 +230,7 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
       menuType: HcuiMenuType.Home,
+      menuItemIds: ['menuMyDistributors'],
     },
   },
   {
@@ -223,6 +238,9 @@ const appRoutes: Routes = [
     redirectTo: 'mycontent/favorites',
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      menuItemIds: ['menuEstimateTakeoff'],
+    },
   },
   {
     path: 'estimate-setup',
@@ -254,6 +272,7 @@ const appRoutes: Routes = [
       estimatesGuard: { redirectTo: 'estimates' },
       takeoffGuard: { redirectTo: 'ticksheet' },
       menuType: HcuiMenuType.Estimates,
+      menuItemIds: ['menuTakeoff'],
     },
   },
   {
@@ -275,6 +294,7 @@ const appRoutes: Routes = [
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       menuType: HcuiMenuType.Estimates,
+      menuItemIds: ['menuTicksheet'],
     },
   },
   {
@@ -295,8 +315,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff',
-   loadChildren: () =>
-   import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
@@ -307,6 +327,7 @@ const appRoutes: Routes = [
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
       menuType: HcuiMenuType.Estimates,
+      menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: { WbsNodesResolverService },
   },
@@ -314,7 +335,11 @@ const appRoutes: Routes = [
     path: 'summary',
     children: [...summaryRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
-    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: HcuiMenuType.Estimates },
+    data: {
+      estimatesGuard: { redirectTo: 'estimates' },
+      menuType: HcuiMenuType.Estimates,
+      menuItemIds: ['menuSummary'],
+    },
   },
   {
     path: 'drawings',
@@ -324,6 +349,7 @@ const appRoutes: Routes = [
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: HcuiMenuType.Estimates,
+      menuItemIds: ['menuDrawings'],
     },
   },
   {
@@ -350,6 +376,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
       menuType: HcuiMenuType.Estimates,
+      menuItemIds: ['menuSystems'],
     },
   },
   {
@@ -362,7 +389,11 @@ const appRoutes: Routes = [
       labors: LaborResolverService,
       subs: SubResolverService,
     },
-    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: HcuiMenuType.Estimates },
+    data: {
+      estimatesGuard: { redirectTo: 'estimates' },
+      menuType: HcuiMenuType.Estimates,
+      menuItemIds: ['menuCloseout'],
+    },
   },
   {
     path: 'estimate-closeout',
@@ -394,6 +425,8 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: HcuiMenuType.Home,
+      menuItemIds: ['menuContacts'],
+      shouldChangeExpanded: true,
     },
   },
   {
@@ -402,6 +435,8 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: HcuiMenuType.Home,
+      menuItemIds: ['menuSites'],
+      shouldChangeExpanded: true,
     },
   },
   {
@@ -416,7 +451,7 @@ const appRoutes: Routes = [
         isGainsightHidden: false,
         isUserSettingsHidden: false,
       },
-      isSidebarShown: false
+      isSidebarShown: false,
     },
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
   },
@@ -428,6 +463,7 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: HcuiMenuType.Projects,
+      menuItemIds: ['menuAttachments'],
     },
   },
 ];

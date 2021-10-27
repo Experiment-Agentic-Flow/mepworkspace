@@ -1,11 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { HcuiMenuType, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Observable, of, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
-import { MenuConfigFactory } from './../menu/menu-config-factory';
-import { MenuOptions } from './../menu/menu-options';
+import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-left-navigation',
@@ -17,7 +15,11 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
 
   menuOptions$: Observable<MenuOptions>;
 
-  constructor(private menuConfigFactory: MenuConfigFactory, private navigationFacade: NavigationFacade) {}
+  constructor(
+    private navigationFacade: NavigationFacade,
+    @Inject(NavigationConfig) private navigationConfig: NavigationConfig,
+    @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService
+  ) {}
 
   ngOnInit(): void {
     this.navigationFacade.menuType$.pipe(takeUntil(this.unsubscribe$)).subscribe((menuType) => {
@@ -26,7 +28,7 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
   }
 
   setMenuOptions(menuType: HcuiMenuType) {
-    if (menuType === undefined && environment.type === 'dev') {
+    if (menuType === undefined && this.navigationConfig.isDevelopment) {
       const menuOptions: MenuOptions = <any>{
         noMenuMessage:
           'The MenuType is not defined. Please set the MenuType property in app.routing.ts for the current route.',
@@ -35,7 +37,7 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
       this.menuOptions$ = of(menuOptions);
       console.error(menuOptions.noMenuMessage);
     } else {
-      this.menuOptions$ = this.menuConfigFactory.getMenuOptions(menuType);
+      this.menuOptions$ = this.stateService.menuOptions$;
     }
   }
 

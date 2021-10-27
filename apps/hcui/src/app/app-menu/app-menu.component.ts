@@ -1,10 +1,10 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MenuOptions } from '../menu/menu-options';
-import { ActiveItemConfig } from './../menu/active-item-config';
+
 
 @Component({
   selector: 'mep-app-menu',
@@ -17,109 +17,9 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() menuOptions: MenuOptions;
 
   isSidebarExpanded: boolean;
-  activeMenu: string;
+  activeMenu: string[];
   isSubMenuExpanded = false;
-  activeMenuConfigs: ActiveItemConfig[] = [
-    {
-      route: 'estimates',
-      menuItemIds: ['menuEstimates'],
-    },
-    {
-      route: 'drawings',
-      menuItemIds: ['menuDrawings'],
-    },
-    {
-      route: 'systems',
-      menuItemIds: ['menuSystems'],
-    },
-    {
-      route: 'takeoff',
-      menuItemIds: ['menuTakeoff'],
-    },
-    {
-      route: 'ticksheet',
-      menuItemIds: ['menuTicksheet'],
-    },
-    {
-      route: 'graphical-takeoff',
-      menuItemIds: ['menuGraphicalTakeoff'],
-    },
-    {
-      route: 'search',
-      menuItemIds: ['menuEstimateTakeoff'],
-    },
-    {
-      route: 'custom-item',
-      menuItemIds: ['menuEstimateTakeoff'],
-    },
-    {
-      route: 'favorites',
-      menuItemIds: ['menuEstimateTakeoff'],
-    },
-    {
-      route: 'audit-trail',
-      menuItemIds: ['menuEstimateTakeoff'],
-    },
-    {
-      route: 'summary',
-      menuItemIds: ['menuSummary'],
-    },
-    {
-      route: 'mycontent',
-      menuItemIds: ['menuMycontent'],
-      shouldChangeExpanded: true,
-    },
-    {
-      route: 'mydistributors',
-      menuItemIds: ['menuMyDistributors'],
-    },
-    {
-      route: 'sites',
-      menuItemIds: ['menuSites'],
-      shouldChangeExpanded: true,
-    },
-    {
-      route: 'contacts',
-      menuItemIds: ['menuContacts'],
-      shouldChangeExpanded: true,
-    },
-    {
-      route: 'labor',
-      menuItemIds: ['menuLabor', 'menuCloseout'],
-    },
-    {
-      route: 'general-expenses',
-      menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
-    },
-    {
-      route: 'rental-equipment',
-      menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
-    },
-    {
-      route: 'sub-contractors',
-      menuItemIds: ['menuSubContractors', 'menuCloseout'],
-    },
-    {
-      route: 'final-pricing',
-      menuItemIds: ['menuFinalPricing', 'menuCloseout'],
-    },
-    {
-      route: 'closeout',
-      menuItemIds: ['menuCloseout'],
-    },
-    {
-      route: 'attachments',
-      menuItemIds: ['menuAttachments'],
-    },
-    {
-      route: 'projects',
-      menuItemIds: ['menuProjects'],
-    },
-    {
-      route: 'noproject',
-      menuItemIds: ['menuEstimates'],
-    },
-  ];
+  shouldChangeExpanded: boolean;
 
   constructor(private router: Router, private navigationFacade: NavigationFacade) {}
 
@@ -129,6 +29,10 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
       setTimeout(() => {
         this.setDefaultActiveElement();
       }, 300);
+    });
+
+    this.navigationFacade.shouldChangeExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((shouldChangeExpanded) => {
+      this.shouldChangeExpanded = shouldChangeExpanded;
     });
 
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
@@ -157,19 +61,17 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   setDefaultActiveElement() {
-    const activeMenu = this.activeMenuConfigs.find((menu) => menu.route === this.activeMenu);
-
-    if (activeMenu) {
-      if (activeMenu.menuItemIds.length !== 1) {
+    if (this.activeMenu) {
+      if (this.activeMenu.length !== 1) {
         this.isSubMenuExpanded
-          ? this.setActiveElement(document.getElementById(activeMenu.menuItemIds[0]))
-          : this.setActiveElement(document.getElementById(activeMenu.menuItemIds[1]));
+          ? this.setActiveElement(document.getElementById(this.activeMenu[0]))
+          : this.setActiveElement(document.getElementById(this.activeMenu[1]));
       } else {
-        this.setActiveElement(document.getElementById(activeMenu.menuItemIds[0]));
+        this.setActiveElement(document.getElementById(this.activeMenu[0]));
       }
 
-      if (activeMenu.shouldChangeExpanded) {
-        this.isSubMenuExpanded = !activeMenu.shouldChangeExpanded;
+      if (this.shouldChangeExpanded) {
+        this.isSubMenuExpanded = !this.shouldChangeExpanded;
       }
     }
   }
@@ -191,5 +93,6 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+    this.shouldChangeExpanded = false;
   }
 }

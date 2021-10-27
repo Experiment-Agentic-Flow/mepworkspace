@@ -1,3 +1,4 @@
+import { navigationConfig } from './module-configs/navigation.config';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
@@ -170,8 +171,6 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { AppComponent } from './app.component';
-import { TopNavigationComponent } from './top-navigation/top-navigation.component';
-import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
@@ -219,8 +218,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     ApierrorComponent,
     EstimateSetupComponent,
     AppComponent,
-    TopNavigationComponent,
-    LeftNavigationComponent,
     AppMenuComponent,
   ],
   providers: [
@@ -392,7 +389,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedUiModule,
     SharedLoginOrchestrationDataAccessModule,
-    SharedNavigationDataAccessModule,
+    SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
   ],
   bootstrap: [AppComponent],

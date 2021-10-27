@@ -58,6 +58,7 @@ export const estimatesRoutes: Route[] = [
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
       menuType: HcuiMenuType.Projects,
+      menuItemIds: ['menuEstimates'],
     },
     canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
     canActivateChild: [FeatureFlagGuard],
