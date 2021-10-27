@@ -6,7 +6,7 @@ export * from './lib/services/takeoff-content.service';
 export * from './lib/components/custom-item-grid/custom-item-grid.component';
 export * from './lib/components/favorites-takeoff/favorites-takeoff.component';
 export * from './lib/components/takeoff-audit-trail/takeoff-audit-trail.component';
-export * from './lib/containers/custom-items-overview/custom-items-overview.component';
+export * from './lib/components/custom-items-overview/custom-items-overview.component';
 export * from './lib/components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
 export * from './lib/components/takeoff-add-item/takeoff-add-item.component';
 export * from './lib/components/takeoff-add-item/takeoff-add-item-event-args.model';

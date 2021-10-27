@@ -79,6 +79,7 @@ exports.config = {
     // './specs/length/drawLengthRunWithPolarModeEnabled.e2e-spec.ts',
     // './specs/copyPaste/copyPastePolygonWorkspaceAnnotation.e2e-spec.ts',
     // './specs/copyPaste/copyPasteRectangularWorkspaceAnnotation.e2e-spec.ts',
+    //'./specs/userSettings/styles/createStyle.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

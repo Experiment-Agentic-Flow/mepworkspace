@@ -13,7 +13,6 @@ export interface IFeatureToggle {
   TruEst_Assemblies: boolean;
   TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
-  TruEst_NewApplicationNavigation: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_Dev_EditCustomItems: boolean;
@@ -68,7 +67,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Assemblies: boolean;
   TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
-  TruEst_NewApplicationNavigation: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
   TruEst_Dev_EditCustomItems: boolean;
@@ -124,7 +122,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Assemblies: false,
   TruEst_Contacts_Slider: false,
   TruEst_LMP: false,
-  TruEst_NewApplicationNavigation: false,
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
   TruEst_Dev_EditCustomItems: false,

@@ -83,7 +83,7 @@ describe('TopNavigationComponent', () => {
     const fixture = TestBed.createComponent(TopNavigationComponent);
     fixture.detectChanges();
 
-    expect(productSetupServiceSpy).toHaveBeenCalledWith(false);
+    expect(productSetupServiceSpy).toHaveBeenCalled();
   });
 
   it('should emit hamburgerButtonIsClicked event when call toggleSidebar', () => {

@@ -20,17 +20,16 @@ import {
 export class TakeoffSearchComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 96px)';
+  @Input() panelHeight = 'calc(100vh - 86px)';
 
-  @Output() takeoffItemComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
-  @Output() takeoffItemOpenChange = new EventEmitter<boolean>();
-  @Output() takeoffItemMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
-  @Output() takeoffItemQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
-  @Output() takeoffItemCommitted = new EventEmitter();
-  @Output() takeoffItemCancelled = new EventEmitter();
+  @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
+  @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
+  @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
+  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCancelled = new EventEmitter();
 
   estimateLineItem: EstimateLineItem;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
 
@@ -44,7 +43,7 @@ export class TakeoffSearchComponent implements OnInit {
     options.api.events.searchItemAdded$.subscribe((item) => {
       this.takeoffContentService.prepareContentForTakeoff(item.data.id, item.providerKey);
       this.showAddTakeoffPanel$.next(true);
-      this.takeoffItemOpenChange.emit(true);
+      this.takeoffPanelOpenChange.emit(true);
     });
   }
 
@@ -55,11 +54,10 @@ export class TakeoffSearchComponent implements OnInit {
     this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
-    this.takeoffItemComponentReady.emit(e);
+    this.takeoffPanelComponentReady.emit(e);
   }
 
   onTakeoffItemOpenChange(isOpen: boolean) {
@@ -67,22 +65,22 @@ export class TakeoffSearchComponent implements OnInit {
       this.contentSearchOptions.api?.clearSelectedResults();
     }
     this.showAddTakeoffPanel$.next(isOpen);
-    this.takeoffItemOpenChange.emit(isOpen);
+    this.takeoffPanelOpenChange.emit(isOpen);
   }
 
   onTakeoffItemMeasureTypeChanged(e: TakeoffAddItemMeasureTypeEventArgs) {
-    this.takeoffItemMeasureTypeChanged.emit(e);
+    this.takeoffMeasureTypeChanged.emit(e);
   }
 
   onTakeoffItemQuantityCleared(e: TakeoffAddItemQuantityClearedEventArgs) {
-    this.takeoffItemQuantityCleared.emit(e);
+    this.takeoffQuantityCleared.emit(e);
   }
 
   onTakeoffItemCommitted() {
-    this.takeoffItemCommitted.emit();
+    this.takeoffCommitted.emit();
   }
 
   onTakeoffItemCancelled() {
-    this.takeoffItemCancelled.emit();
+    this.takeoffCancelled.emit();
   }
 }
