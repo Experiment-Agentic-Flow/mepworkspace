@@ -1,9 +1,10 @@
 import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { MenuOptions } from '../menu/menu-options';
+
 
 @Component({
   selector: 'mep-app-menu',
