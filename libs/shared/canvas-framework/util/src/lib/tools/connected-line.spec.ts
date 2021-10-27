@@ -782,6 +782,16 @@ describe('ConnectedLineTool', () => {
     });
   });
 
+  describe('onKeyUp', () => {
+
+    it('should invoke toggleAdderMode callback if spacebar was pressed', () => {
+      spyOn(CallbackHandler, 'invokeNotify');//.and.callThrough();
+      connectedLineTool.onKeyUp({ which: Constants.KEY_CODES.spacebar });
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAdderMode);
+    });
+  });
+
   describe('onKeyDown', () => {
     beforeEach(() => {
       spyOn(connectedLineTool, 'cancelRun');

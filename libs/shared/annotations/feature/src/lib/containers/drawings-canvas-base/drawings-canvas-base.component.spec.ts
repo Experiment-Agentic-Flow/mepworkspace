@@ -1243,100 +1243,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
       });
 
-      it('should NOT toggle the adder pane if user has incorrect canvas settings, and a correct active canvasCommand', () => {
+      it('should not toggle the adder pane if user has the addder featureflag but wrong adderElevationMode', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true });
-        stateService.canvasSettings$ = of(<any>{ verticalLength: 'Elevation'});
+        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true })
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'connectedLine'}}, executeImmediately: true };
         fixture.detectChanges();
-
-        spyOn(component, 'toggleAdderMode').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-      });
-
-      it('should NOT toggle the adder pane if user has FF, correct canvas settings, but an incorrect active canvasCommand', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true });
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawingChange', tool: { name: 'connectedLine'}}, executeImmediately: true };
-        fixture.detectChanges();
-
-        spyOn(component, 'toggleAdderMode').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-      });
-
-      it('should NOT toggle the adder pane if user has FF, correct canvas settings, but an incorrect active canvasCommand tool', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true });
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'pointGroup'}}, executeImmediately: true };
-        fixture.detectChanges();
-
-        spyOn(component, 'toggleAdderMode').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-      });
-
-      it('should NOT toggle the adder pane if user has FF, correct canvas settings, but no active canvasCommand', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true });
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-
-        component.activeCommand = null;
-        fixture.detectChanges();
-
-        spyOn(component, 'toggleAdderMode').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-      });
-
-      it('should NOT toggle the adder pane if user has FF, correct canvas settings, but no active canvasCommand', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true });
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: null, executeImmediately: true };
-        fixture.detectChanges();
-
-        spyOn(component, 'toggleAdderMode').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-      });
-
-      it('should NOT toggle the adder pane if user has FF, correct canvas settings, but no active canvasCommand', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true });
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: null}, executeImmediately: true };
-        fixture.detectChanges();
+        component.adderElevationMode = 'Elevation';
 
         spyOn(component, 'toggleAdderMode').and.returnValue();
         const event = { name: CANVAS_CALLBACK.toggleAdderMode };
