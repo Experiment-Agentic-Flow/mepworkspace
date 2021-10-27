@@ -2,7 +2,6 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-finalrentalequipment',
@@ -15,9 +14,7 @@ export class FinalrentalequipmentComponent implements OnInit {
   @Input() isV2Estimate: boolean;
   @Output() rentalEquipmentChanged: EventEmitter<RentalEquipmentPricingModel> = new EventEmitter();
 
-  isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {}
+  constructor(private closeoutFacade: CloseoutFacade) {}
 
   ngOnInit() {}
   onDataChange(e) {

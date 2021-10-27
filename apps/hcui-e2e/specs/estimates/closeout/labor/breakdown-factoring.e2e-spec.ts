@@ -56,7 +56,7 @@ describe('Breakdown Factoring', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.DrawingInitialHours
       );
@@ -93,7 +93,7 @@ describe('Breakdown Factoring', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(' ');
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.DrawingInitialHours
       );
@@ -126,7 +126,7 @@ describe('Breakdown Factoring', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.DrawingInitialHours
       );
@@ -163,7 +163,7 @@ describe('Breakdown Factoring', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.DrawingInitialHours
       );
@@ -315,7 +315,7 @@ describe('Breakdown Factoring', () => {
         _screenshotHandler.writeScreenShot(png);
       });
 
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.DrawingInitialHours
       );
@@ -430,7 +430,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );
@@ -492,7 +492,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );
@@ -554,7 +554,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );
@@ -617,7 +617,7 @@ describe('Breakdown Factoring', () => {
       );
 
       // Drawing Breakdown section
-      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Blank);
       expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(
         DrawingBreakdownResources.SixPointZeroZeroZero
       );

@@ -30,7 +30,6 @@ describe('SummaryNewComponent', () => {
         selectedEstimate$: EMPTY,
         selectedEstimateId$: EMPTY,
         selectedCustomer$: EMPTY,
-        featureNewApplicationNavigation$: EMPTY
       };
       const priceUpdateServiceStub = {
         checkForPriceUpdate() { },
@@ -92,14 +91,6 @@ describe('SummaryNewComponent', () => {
     expect(toolbar).toBeTruthy();
   });
 
-  it('should display the estimate footer component', () => {
-    const fixture = TestBed.createComponent(SummaryNewComponent);
-    fixture.detectChanges();
-
-    const toolbar = fixture.debugElement.query(By.directive(MepEstimateFooterComponent));
-    expect(toolbar).toBeTruthy();
-  });
-
   it('should display the summary header component', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
     fixture.detectChanges();
@@ -117,23 +108,6 @@ describe('SummaryNewComponent', () => {
     component.onCanDeactivateChanged(true);
 
     expect(canDeactivateChangedSpy).toHaveBeenCalledWith(true);
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const newNavigationValues = [];
-
-    const fixture = TestBed.createComponent(SummaryNewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      newNavigationValues.push(value);
-      done();
-    });
-
-    expect(newNavigationValues.length).toBe(1);
-    expect(newNavigationValues[0]).toEqual(true);
   });
 
   describe('notifications', () => {
@@ -251,7 +225,7 @@ describe('SummaryNewComponent', () => {
       const quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
-      
+
       expect(quoteComponent).toBeTruthy();
       expect(quoteComponent.showSendQuotePanel).toBeTruthy();
     });
@@ -264,7 +238,7 @@ describe('SummaryNewComponent', () => {
       let quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
-      
+
       quoteComponent.closeSendQuotePanel.emit('close');
       fixture.detectChanges();
 
@@ -281,7 +255,7 @@ describe('SummaryNewComponent', () => {
       let quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
-      
+
       quoteComponent.sendQuotePanel.emit({ vendors: [] });
       fixture.detectChanges();
 

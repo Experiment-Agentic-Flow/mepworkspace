@@ -20,7 +20,7 @@ import {
 export class TakeoffSearchComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
-  @Input() panelHeight = 'calc(100vh - 96px)';
+  @Input() panelHeight = 'calc(100vh - 86px)';
 
   @Output() takeoffItemComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffItemOpenChange = new EventEmitter<boolean>();
@@ -30,7 +30,6 @@ export class TakeoffSearchComponent implements OnInit {
   @Output() takeoffItemCancelled = new EventEmitter();
 
   estimateLineItem: EstimateLineItem;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   contentSearchOptions = new ContentSearchOptions();
   showAddTakeoffPanel$ = new BehaviorSubject(false);
 
@@ -55,7 +54,6 @@ export class TakeoffSearchComponent implements OnInit {
     this.stateService.contentProviders$.pipe(take(1)).subscribe((providers) => {
       this.contentSearchOptions.providers = providers.map((p) => p.contentSearchConfig);
     });
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onTakeoffItemComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {

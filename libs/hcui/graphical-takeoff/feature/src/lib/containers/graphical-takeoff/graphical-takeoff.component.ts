@@ -65,7 +65,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDeleteDialogVisible = false;
   isEUContent: boolean;
   isMetric = false;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isRemoveDialogVisible = false;
   isScaleSet = false;
   isAddTakeoffBusy = false;
@@ -114,7 +113,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
 
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     this.stateService.selectedDrawing$
       .pipe(
