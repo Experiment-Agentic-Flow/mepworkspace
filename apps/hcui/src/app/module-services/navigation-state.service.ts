@@ -1,6 +1,7 @@
+import { MenuConfigFactory } from './../menu/menu-config-factory';
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
@@ -11,6 +12,8 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/d
 import { StateService } from '@hcworkspace/shared/navigation/feature';
 
 import { environment } from '../../environments/environment';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -23,7 +26,7 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   isTrimbleAdmin$: Observable<boolean>;
   isSettingsEnabled$: Observable<boolean>;
-
+  menuOptions$: Observable<MenuOptions>;
   //using v2 licensing + application settings for hcui, should provided v3 for cxui or other new apps
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -31,6 +34,8 @@ export class NavigationStateService implements StateService {
     private licenseFacade: LicenseFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private mcaaFacade: McaaFacade,
+    private menuConfigFactory: MenuConfigFactory,
+    private navigationFacade: NavigationFacade
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.userName$ = this.mepAuthenticationFacade.userName$;
@@ -61,6 +66,10 @@ export class NavigationStateService implements StateService {
     this.isTrimbleAdmin$ = this.mepAuthenticationFacade.isTrimbleAdmin$;
     this.isSettingsEnabled$ = this.licenseFacade.featureTruEstLcSettings$.pipe(
       map((settings) => settings || environment.features.settings)
+    );
+
+    this.menuOptions$ = this.navigationFacade.menuType$.pipe(
+      switchMap((menuType) => this.menuConfigFactory.getMenuOptions(menuType))
     );
   }
 
