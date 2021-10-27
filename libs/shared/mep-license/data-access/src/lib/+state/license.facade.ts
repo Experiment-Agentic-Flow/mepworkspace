@@ -1,17 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { LicenseState } from './license.reducer';
-import { licenseQuery } from './license.selectors';
-import {
-  CheckoutLicense,
-  ValidateLicense,
-  RequestTrial,
-  RequestInitialFeatureFlags,
-  SameCustomerSelection,
-  NewCustomerSelection,
-} from './license.actions';
 import { map } from 'rxjs/operators';
 import { Customer } from '../models/customer.model';
+import {
+  CheckoutLicense, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial, SameCustomerSelection, ValidateLicense
+} from './license.actions';
+import { LicenseState } from './license.reducer';
+import { licenseQuery } from './license.selectors';
 @Injectable({
   providedIn: 'root',
 })
@@ -37,7 +32,6 @@ export class LicenseFacade {
   hideSystems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hide_Systems));
   featureProWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_ProWBS));
   featureAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Assemblies));
-  featureNewApplicationNavigation$ = this.store.select(licenseQuery.hasNewApplicationNavigation);
   featureContractManagement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ContractManagement));
   featureServerSideCalculations$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerSideCalculations));
   featureEditCustomItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_EditCustomItems));

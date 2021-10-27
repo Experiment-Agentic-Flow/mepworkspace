@@ -1,5 +1,5 @@
 <mep-drawings-canvas-base
-  [selectedItemId]="this.getItemId()"
+  [selectedItemId]="estimateLineItemId"
   (scaleChanged)="onScaleChanged($event)"
   (canvasDrawingChanged)="onHandleOnCanvasDrawingChanged($event)"
   (canvasCallback)="onCanvasCallback($event)"
@@ -11,12 +11,9 @@
 <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
   <div id="takeoff-toolbar" *transloco="let t; read: 'takeoff.footer'">
     <mep-takeoff-toolbar
-      #takeofftoolbar
-      [isAddTakeoffDisabled]="
-        (!isNoDrawing && !isScaleSet) || (isSliderOpened$ | async) || (isTakeoffItemOpen$ | async)
-      "
+      [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
       [(activeToolbarItem)]="activeToolbarItem"
-      [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
+      [showNextButton]="false"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
       (searchClicked)="onTakeOffToolbarSearch()"
@@ -27,88 +24,17 @@
     ></mep-takeoff-toolbar>
   </div>
   <mep-takeoff-bottom-panel
-    [isPanelOpen]="isBottomPanelOpen"
     [activePanel]="activeBottomPanel"
-    [customItemsDataSource]="customItemsDataSource"
-    [customItemQuantity]="customItemQuantity"
-    [deselectCustomItemRow]="shouldDeselectCustomItemRow"
-    [forceQuantityReadonly]="isActiveTakeoff"
-    [selectedEstimateId$]="this.stateService.selectedEstimateId$"
-    [accessToken$]="this.stateService.accessToken$"
-    [customerWbsNodes$]="this.stateService.customerWbsNodes$"
-    [isFeatureProWbsEnabled$]="isFeatureProWbsEnabled$"
-    [isEstimateItemCreated$]="this.stateService.isLineItemCreated$"
-    [isEstimateItemError$]="this.stateService.isLineItemError$"
-    [isCustomItemSubmitted]="this.isCustomItemSubmitted"
-    [isCustomItemSpinnerVisible]="this.isCustomItemSpinnerVisible"
-    [currencySymbol$]="this.stateService.currencySymbol$"
-    [isSwissRegion$]="this.stateService.isSwissRegion$"
-    [isEUContent$]="this.stateService.isEUContent$"
-    [estimateIndustry$]="this.stateService.estimateIndustry$"
-    [shouldDeselectRow]="shouldDeselectCustomItemRow"
-    [takeoffMode]="takeoffMode"
-    (close)="closeActiveBottomPanel()"
-    (customItemChanged)="handleCustomItemChanged($event)"
-    (customItemFormUpdated)="handleCustomItemFormUpdated($event)"
-    (customItemQuantityCleared)="handleCustomItemQuantityCleared($event)"
-    (customItemFormSubmitted)="handleCustomItemFormSubmitted($event)"
-    (customItemSelected)="handleCustomItemSelected($event)"
-    (customItemFormCancelled)="onCancelForm()"
-    (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
-    (createCustomItem)="handleCreateCustomItem()"
-
     [annotationGroupId]="annotationGroupId"
-    (takeoffItemComponentReady)="onTakeoffItemComponentReady($event)"
-    (takeoffItemOpenChange)="onTakeoffItemOpenChange($event)"
-    (takeoffItemMeasureTypeChanged)="onTakeoffItemMeasureTypeChanged($event)"
-    (takeoffItemQuantityCleared)="onTakeoffItemQuantityCleared($event)"
-    (takeoffItemCommitted)="onTakeoffItemCommitted()"
-    (takeoffItemCancelled)="onTakeoffItemCancelled()"
+    [isPanelOpen]="isBottomPanelOpen"
+    (close)="closeBottomPanel()"
+    (removeRowFromAuditTrail)="onRemoveRowFromAuditTrail($event)"
+    (takeoffPanelComponentReady)="onTakeoffPanelComponentReady($event)"
+    (takeoffPanelOpenChange)="onTakeoffPanelOpenChange($event)"
+    (takeoffMeasureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+    (takeoffQuantityCleared)="onTakeoffQuantityCleared($event)"
+    (takeoffCommitted)="onTakeoffCommitted()"
+    (takeoffCancelled)="onTakeoffCancelled()"
   >
   </mep-takeoff-bottom-panel>
 </div>
-
-<mep-takeoff-add-item
-  *ngIf="!(takeoffMode === takeoffModeEnum.ContentSearch || takeoffMode === takeoffModeEnum.Favorites)"
-  id="takeoffAddItem"
-  [forceQuantityReadonly]="isActiveTakeoff"
-  [estimateLineItem]="estimateLineItem"
-  [viewType]="viewType$ | async"
-  [currencySymbol]="currencySymbol$ | async"
-  [isSliderOpened]="isSliderOpened$ | async"
-  [showBusy]="isAddTakeoffBusy"
-  [alwaysShowClearButtonOnQuantity]="true"
-  (formCanceled)="onCancelForm()"
-  [selectedWbsNode]="selectedWbsNode$ | async"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 88px)' : 'calc(100% - 96px)'"
-  [wbsNodes]="wbsNodes$ | async"
-  [isFeatureProWbsEnabled]="isFeatureProWbsEnabled$ | async"
-  [takeoffMode]="takeoffMode"
-  [isServerSideCalculationsEnabled]="isServerSideCalculationsFeatureFlagEnabled$ | async"
-  (measureTypeChanged)="onMeasureTypeChanged($event)"
-  (estimateLineItemDescriptionChanged)="onEstimateLineItemDescriptionChanged($event)"
-  (estimateLineItemQuantityCleared)="handleEstimateLineItemQuantityCleared()"
-  (estimateLineItemQuantityChanged)="onEstimateLineItemQuantityChanged($event)"
-  (estimateLineItemSubmitted)="handleEstimateLineItemFormSubmitted($event)"
-  (manageWbsOptionClicked)="toggleManageWbsSlider(true)"
-  [userId]="userId"
-  [sizes]="sizes$ | async"
-  (sizeChanged)="onSizeChanged($event)"
-></mep-takeoff-add-item>
-
-<mep-manage-work-breakdowns
-  *ngIf="!(isFeatureProWbsEnabled$ | async)"
-  class="manage-work-breakdowns"
-  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
-></mep-manage-work-breakdowns>
-
-<mep-manage-extended-wbs
-  *ngIf="isFeatureProWbsEnabled$ | async"
-  class="manage-extended-wbs"
-  [isSliderOpened]="(isManageWbsSliderOpened$ | async) && takeoffMode !== takeoffModeEnum.ContentSearch"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 40px)' : 'calc(100% - 48px)'"
-></mep-manage-extended-wbs>

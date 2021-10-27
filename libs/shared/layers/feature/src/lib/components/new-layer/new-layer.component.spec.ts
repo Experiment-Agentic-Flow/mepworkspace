@@ -2,7 +2,7 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { TranslocoModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewLayerComponent } from './new-layer.component';
@@ -62,7 +62,7 @@ describe('NewLayerComponent', () => {
     expect(facadeSpy).toHaveBeenCalledWith(false);
   });
 
-  it('should call createLayer on onCreateStyle()', () => {
+  it('should call createLayer on onCreateLayer()', () => {
     const layerDetail = <any>{
       name: 'test',
       layerDefaultStyle: '12'
@@ -72,13 +72,13 @@ describe('NewLayerComponent', () => {
     const layersFacade = TestBed.inject(LayersFacade);
     const facadeSpy = spyOn(layersFacade, 'createLayer');
 
-    component.onCreateStyle();
+    component.onCreateLayer();
     fixture.detectChanges();
 
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should not call createLayer on onCreateStyle() when form invalid', () => {
+  it('should not call createLayer on onCreateLayer() when form invalid', () => {
 
     const layerDetail = <any>{
       name: '',
@@ -90,7 +90,7 @@ describe('NewLayerComponent', () => {
     const layersFacade = TestBed.inject(LayersFacade);
     const facadeSpy = spyOn(layersFacade, 'createLayer');
 
-    component.onCreateStyle();
+    component.onCreateLayer();
     fixture.detectChanges();
 
     expect(component.createLayerForm.invalid).toBeTruthy();

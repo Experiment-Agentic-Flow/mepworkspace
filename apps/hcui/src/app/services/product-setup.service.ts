@@ -6,8 +6,7 @@ import { Injectable } from '@angular/core';
 export class ProductSetupService {
   constructor() {}
 
-  getHeaderIcon(isMenuHidden: boolean): string {
-    const logo = isMenuHidden ? './assets/images/Estimation-MEP-logo.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
-    return logo;
+  getHeaderIcon(): string {
+    return '../assets/images/blueMidBkg_logoOnly.svg';
   }
 }

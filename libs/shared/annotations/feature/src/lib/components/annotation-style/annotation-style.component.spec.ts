@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-
 import { AnnotationStyleComponent } from './annotation-style.component';
 
 describe('AnnotationStyleComponent', () => {
@@ -13,7 +12,8 @@ describe('AnnotationStyleComponent', () => {
   };
 
   const annotationsFacadeStub = {
-    selectedAnnotationStyleId$: of()
+    selectedAnnotationStyleId$: of(),
+    selectedAnnotationStyleChanged: () => {}
   };
 
   beforeEach(async () => {
@@ -35,5 +35,14 @@ describe('AnnotationStyleComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call onSelectedAnnotationStyleChanged()', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedSpy = spyOn(annotationsFacade, 'selectedAnnotationStyleChanged');
+
+    component.onSelectedAnnotationStyleChanged('id-1');
+    fixture.detectChanges();
+    expect(expectedSpy).toHaveBeenCalled();
   });
 });
