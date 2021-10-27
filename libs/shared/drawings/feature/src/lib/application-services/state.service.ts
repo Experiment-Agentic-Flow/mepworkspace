@@ -21,7 +21,6 @@ export abstract class StateService {
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
-    abstract featureNewApplicationNavigation$: Observable<boolean>;
 
     abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number);
     abstract updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number);

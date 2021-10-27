@@ -31,7 +31,6 @@ export class SharedDrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
-  featureNewApplicationNavigation$: Observable<boolean>;
   drawingsConvertURI = this.config.drawingsConvertURI;
 
   constructor(
@@ -60,7 +59,6 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
-    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

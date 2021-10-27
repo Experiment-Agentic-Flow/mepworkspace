@@ -5,26 +5,18 @@ import { FinalsubcontractorComponent } from './finalsubcontractor.component';
 import { SubContractorsPricingModel, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BehaviorSubject, of } from 'rxjs';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { BehaviorSubject } from 'rxjs';
 
 describe('FinalsubcontractorComponent', () => {
   let component: FinalsubcontractorComponent;
   let fixture: ComponentFixture<FinalsubcontractorComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateServiceStub: CloseoutStateService;
 
   beforeEach(() => {
     closeoutFacadeStub = <any>{
       closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
       setCloseoutNavModel(arg: any) {
         this.closeoutNavModel$.next(arg);
-      },
-    };
-
-    closeoutStateServiceStub = <any>{
-      get featureNewApplicationNavigation$() {
-        return of(false);
       },
     };
 
@@ -39,7 +31,6 @@ describe('FinalsubcontractorComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
       ],
     }).compileComponents();
   });

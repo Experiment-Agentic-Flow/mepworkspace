@@ -57,7 +57,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
   isBusy$: Observable<boolean>;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -151,7 +150,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       });
 
     this.isBusy$ = this.closeoutFacade.isBusy$;
-    this.isNewApplicationNavigationEnabled$ = this.closeoutStateService.featureNewApplicationNavigation$;
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {

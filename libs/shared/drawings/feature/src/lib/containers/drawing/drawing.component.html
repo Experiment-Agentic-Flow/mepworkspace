@@ -1,4 +1,4 @@
-<div class="row col" *ngIf="enableNewDrawingList$ | async">
+<div class="new-drawings-container" *ngIf="enableNewDrawingList$ | async">
   <mep-new-drawing-list></mep-new-drawing-list>
 </div>
 
@@ -99,39 +99,5 @@
         </div>
       </div>
     </div>
-  </div>
-</div>
-<div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="footer">
-  <div class="drawing-list-actions" *ngIf="canShowDrawingActionPanel$ | async">
-    <mep-drawing-list-actions  (cancelDrawingListPanel)="oncancelDrawingListPanel($event)"></mep-drawing-list-actions>
-  </div>
-  <div class="next-button" [ngStyle]="{'margin-left':(canShowDrawingActionPanel$ | async) === true ? 'initial' : 'auto' }" *transloco="let t; read: 'drawingsFeature.drawings'">
-    <dx-button
-      *ngIf="scheduleItemsFeatureFlag$ | async; else notScheduleItemsFeatureFlag"
-      text="{{ t('scheduleItems') }}"
-      type="default"
-      class="btn btn-primary float-right"
-      id="nextScheduleItemsButton"
-      routerLink="/estimate-setup/scheduleitems"
-    ></dx-button>
-
-    <ng-template #notScheduleItemsFeatureFlag>
-      <dx-button
-        *ngIf="!(hideSystems$ | async)"
-        text="{{ t('selectSystems') }}"
-        type="default"
-        class="btn btn-primary float-right"
-        id="nextSystemsButton"
-        routerLink="/picklist"
-      ></dx-button>
-      <dx-button
-        *ngIf="hideSystems$ | async"
-        text="{{ t('nextTakeOff') }}"
-        type="default"
-        class="btn btn-primary float-right"
-        id="nextTakeOffButton"
-        [routerLink]="takeoffLink$ | async"
-      ></dx-button>
-    </ng-template>
   </div>
 </div>
