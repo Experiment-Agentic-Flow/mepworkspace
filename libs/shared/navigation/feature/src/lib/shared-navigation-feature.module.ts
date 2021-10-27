@@ -8,10 +8,11 @@ import { DxTooltipModule } from 'devextreme-angular';
 
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
+import { LeftNavigationComponent } from './components/left-navigation/left-navigation.component';
 
 @NgModule({
   imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(), DxTooltipModule],
-  declarations: [UserSettingsMenuComponent,TopNavigationComponent],
-  exports: [UserSettingsMenuComponent, TopNavigationComponent],
+  declarations: [UserSettingsMenuComponent,TopNavigationComponent, LeftNavigationComponent],
+  exports: [UserSettingsMenuComponent, TopNavigationComponent, LeftNavigationComponent],
 })
 export class SharedNavigationFeatureModule {}
