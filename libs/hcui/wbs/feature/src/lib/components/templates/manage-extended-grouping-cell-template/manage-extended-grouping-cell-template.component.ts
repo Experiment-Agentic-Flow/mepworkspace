@@ -36,7 +36,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     }
   }
 
-  private addRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNode, key: string) {
+  addRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNode, key: string) {
     const id = Guid.create().toString();
     const newItem = {
       id: id,

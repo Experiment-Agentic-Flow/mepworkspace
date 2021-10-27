@@ -1,23 +1,44 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { DxTemplateDirective } from 'devextreme-angular';
-import { using } from 'jasmine-test-cases';
 import { MockDirective } from 'ng-mocks';
-
 import { ManageExtendedGroupingCellTemplateComponent } from './manage-extended-grouping-cell-template.component';
 
 describe('WbsExtendedGroupingCellTemplateComponent', () => {
   let component: ManageExtendedGroupingCellTemplateComponent;
   let fixture: ComponentFixture<ManageExtendedGroupingCellTemplateComponent>;
+  let areaNode: WbsNode;
+  let items;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ManageExtendedGroupingCellTemplateComponent, MockDirective(DxTemplateDirective) ]
-    })
-    .compileComponents();
+      declarations: [ManageExtendedGroupingCellTemplateComponent, MockDirective(DxTemplateDirective)],
+    }).compileComponents();
   });
 
   beforeEach(() => {
+    areaNode = {
+      forestId: 'forestId',
+      id: 'idArea1',
+      nodeName: 'Area 1',
+      treeId: 'areaTreeId',
+    };
+    const areaItems = [areaNode];
+    items = [
+      {
+        key: 'Area',
+        items: areaItems,
+      },
+      {
+        key: 'Phase',
+        items: [],
+      },
+      {
+        key: 'System',
+        items: [],
+      },
+    ];
+
     fixture = TestBed.createComponent(ManageExtendedGroupingCellTemplateComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -29,40 +50,17 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
   it('getTreeName() should return displayValue of the groupingInfo', () => {
     const groupingInfo = {
-      displayValue: 'TreeName'
+      displayValue: 'TreeName',
     };
     expect(component.getTreeName(groupingInfo)).toEqual(groupingInfo.displayValue);
-  })
+  });
 
   describe('addRow()', () => {
-    using.cases([true], [false]).it('should add a new item to the correct category', (isExpanded) => {
-      const areaNode: WbsNode = {
-        forestId: 'forestId',
-        id: 'idArea1',
-        nodeName: 'Area 1',
-        treeId: 'areaTreeId',
-      };
-      const areaItems = [areaNode];
-      const items = [
-        {
-          key: 'Area',
-          items: areaItems
-        },
-        {
-          key: 'Phase',
-          items: []
-        },
-        {
-          key: 'System',
-          items: []
-        }
-      ]
-
+    it('should add a new item to the correct category when the row is expanded', fakeAsync(() => {
       const groupingInfo = {
         component: {
           beginUpdate: jasmine.createSpy('beginUpdate'),
           endUpdate: jasmine.createSpy('endUpdate'),
-          saveEditData: jasmine.createSpy('saveEditData'),
           getCellElement() {
             return {
               click() {},
@@ -70,42 +68,88 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           },
           getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue('rowIndex'),
           selectRows: jasmine.createSpy('selectRows'),
-          getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue('rowKey'),
+          editRow: jasmine.createSpy('editRow'),
+          getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['rowKey']),
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ isNewNode: true }]),
           getDataSource() {
             return {
-              items() {
-                return items;
-              },
               store() {
+                return {
+                  push: jasmine.createSpy('push'),
+                };
+              },
+              items() {
                 return items;
               },
             };
           },
-          refresh(){
-            return {
-              then() {}
-            }
-          }
+          refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
         },
         data: {
           items: [areaNode],
           key: 'Area',
         },
         row: {
-          isExpanded: isExpanded
+          isExpanded: true,
         },
       };
 
       component.onAddRowClick(groupingInfo);
+      tick();
 
       expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
       expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
-      expect(groupingInfo.component.saveEditData).toHaveBeenCalled();
-      expect(groupingInfo.component.selectRows).toHaveBeenCalled();
+      expect(groupingInfo.component.editRow).toHaveBeenCalled();
+    }));
 
-      const newListOfItems = groupingInfo.component.getDataSource().items();
-      const areaCategory = newListOfItems[0];
-      expect(areaCategory.items.length).toEqual(areaItems.length + 1);
-    });  
+    it('should add a new item to the correct category when the row is not expanded', fakeAsync(() => {
+      const groupingInfo = {
+        component: {
+          beginUpdate: jasmine.createSpy('beginUpdate'),
+          endUpdate: jasmine.createSpy('endUpdate'),
+          getCellElement() {
+            return {
+              click() {},
+            };
+          },
+          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue('rowIndex'),
+          selectRows: jasmine.createSpy('selectRows'),
+          editRow: jasmine.createSpy('editRow'),
+          getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['rowKey']),
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([undefined]),
+          getDataSource() {
+            return {
+              store() {
+                return {
+                  push: jasmine.createSpy('push'),
+                };
+              },
+              items() {
+                return items;
+              },
+            };
+          },
+          refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
+          expandRow: jasmine.createSpy('expandRow').and.returnValue(<any>Promise.resolve()),
+        },
+        data: {
+          collapsedItems: [areaNode],
+          key: 'Area',
+        },
+        row: {
+          isExpanded: false,
+        },
+      };
+
+      const addRowSpy = spyOn(component, 'addRow').and.callThrough();
+
+      component.onAddRowClick(groupingInfo);
+      tick();
+
+      expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
+      expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
+      expect(groupingInfo.component.editRow).toHaveBeenCalled();
+      expect(addRowSpy).toHaveBeenCalled();
+    }));
   });
 });
