@@ -3,6 +3,7 @@ import { AnnotationHelper as AnnotationHelperUtils } from '../../../../../../../
 import { NavigationHelper } from '../../../../../common/helpers/common/navigation.helper';
 import { DrawingsHelper } from '../../../../../common/helpers/estimates/estimate-setup/drawings.helper';
 import { EstimatesHelper } from '../../../../../common/helpers/estimates/estimates.helper';
+import { ProjectsHelper } from '../../../../../common/helpers/estimates/projects.helper';
 import { FavoritesListsHelper } from '../../../../../common/helpers/item-manager/favorites-lists.helper';
 import * as CompanySettingsResources from '../../../../../common/resources/company-settings/company-settings.resources.json';
 import * as SearchTopaz from '../../../../../common/resources/estimates/takeoff/searchTopaz/search-topaz.resources.json';
@@ -22,6 +23,7 @@ export class NewGraphicalTakeoffHelper {
     this.CustomItemPage = new CustomItemPage();
     this.DrawingsHelper = new DrawingsHelper();
     this.EstimatesHelper = new EstimatesHelper();
+    this.ProjectsHelper = new ProjectsHelper();
     this.FavoritesListsHelper = new FavoritesListsHelper();
     this.FavoritesListPage = new FavoritesListPage();
     this.LeftHandMenuPage = new LeftHandMenuPage();
@@ -36,6 +38,7 @@ export class NewGraphicalTakeoffHelper {
   CustomItemPage: CustomItemPage;
   DrawingsHelper: DrawingsHelper;
   EstimatesHelper: EstimatesHelper;
+  ProjectsHelper: ProjectsHelper;
   FavoritesListsHelper: FavoritesListsHelper;
   FavoritesListPage: FavoritesListPage;
   LeftHandMenuPage: LeftHandMenuPage;
@@ -43,7 +46,7 @@ export class NewGraphicalTakeoffHelper {
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
   SystemsPage: SystemsPage;
 
-  private async CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language?) {
+  private async CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language?) {    
     await this.EstimatesHelper.CreateFirstEstimate(estimate, region, language);
     await this.DrawingsHelper.UploadAnyDrawingFile(drawing);
     await browser.sleep(6000);
