@@ -38,6 +38,7 @@ export class FavoritesService {
         break;
       case 'discovery-na-electrical':
         this.createDiscoveryNAElectricalFavoriteItem(favoriteId, searchItem.data, sortOrder);
+        break;
     }
   }
 
