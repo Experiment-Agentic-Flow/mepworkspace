@@ -58,7 +58,7 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri);
+      const req = httpTestingController.expectOne(uri + '/v3');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
       expect(emits).toEqual(dummyDistributors);
@@ -74,7 +74,7 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri);
+      const req = httpTestingController.expectOne(uri + '/v3');
       expect(req.request.method).toEqual('GET');
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
 
@@ -95,13 +95,13 @@ describe('DistributorManagementService', () => {
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
 
-      const req = httpTestingController.expectOne(uri);
+      const req = httpTestingController.expectOne(uri + '/v3');
       const message = 'Server Error';
       const code = 401;
       req.flush(null, { status: code, statusText: message });
 
       expect(req.request.method).toEqual('GET');
-      expect(req.request.url).toEqual(uri);
+      expect(req.request.url).toEqual(uri + '/v3');
       expect(errors.length).toEqual(1);
       expect(errors[0].status).toEqual(code);
       expect(errors[0].statusText).toEqual(message);
@@ -110,7 +110,7 @@ describe('DistributorManagementService', () => {
   });
 
   describe('Search Distributors', () => {
-    const searchUri = uri + '?zipCode=12345&distance=5&industry=Electrical';
+    const searchUri = uri + '/v3?zipCode=12345&distance=5&industry=Electrical';
 
     it('should search for and return an observable list of distributors', () => {
       const dummyDistributors: Distributor[] = <any>[
@@ -128,7 +128,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = [];
-      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe((data) => {
+      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe((data) => {
         emits = data;
       });
 
@@ -146,7 +146,7 @@ describe('DistributorManagementService', () => {
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe();
+      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe();
 
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
@@ -163,7 +163,7 @@ describe('DistributorManagementService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
-      distributorManagementService.searchDistributors('12345', '5', 'Electrical').subscribe({
+      distributorManagementService.searchDistributors('12345', 5, 'Electrical').subscribe({
         error: (result) => {
           errors.push(result);
         },
@@ -200,13 +200,83 @@ describe('DistributorManagementService', () => {
       );
       const resetDbreq = httpTestingController.expectOne(resetDbUri);
       expect(resetDbreq.request.method).toEqual('POST');
-      const req = httpTestingController.expectOne(`${uri}/1`);
+      const req = httpTestingController.expectOne(`${uri}/v3/1`);
       req.flush({});
 
       httpTestingController.verify();
       expect(emit).toEqual({});
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
+    });
+  });
+
+  describe('Submit Connection Request', () => {
+    const submitConnectionUri = uri + '/v3/newConnection';
+    const dummyDistributor: Distributor = <any>{
+      distributorId: '1',
+      distributorName: 'Distributor one',
+    };
+
+    it('should submit connection request return the distributor submitted', () => {
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let emits = [];
+      distributorManagementService.submitConnectionRequest(dummyDistributor, '123', 'Test').subscribe((data) => {
+        emits.push(data);
+      });
+
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
+      const req = httpTestingController.expectOne(submitConnectionUri);
+      req.flush(dummyDistributor);
+      expect(emits.length).toBe(1);
+      expect(emits[0]).toEqual(dummyDistributor);
+      httpTestingController.verify();
+    });
+
+    it('should be a POST call to submit connection uri with "No-Toast-On-Error" in headers', () => {
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      distributorManagementService.submitConnectionRequest(dummyDistributor, '123', 'Test').subscribe();
+
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
+      const req = httpTestingController.expectOne(submitConnectionUri);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
+
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on submitting connection uri', () => {
+      const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      distributorManagementService.submitConnectionRequest(dummyDistributor, '123', 'Test').subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const resetDbreq = httpTestingController.expectOne(resetDbUri);
+      expect(resetDbreq.request.method).toEqual('POST');
+
+      const req = httpTestingController.expectOne(submitConnectionUri);
+      const message = 'Server Error';
+      const code = 401;
+      req.flush(null, { status: code, statusText: message });
+
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.url).toEqual(submitConnectionUri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
     });
   });
 });

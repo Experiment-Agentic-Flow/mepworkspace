@@ -38,7 +38,9 @@
         <div class="quantity-form-container">
           <mep-item-quantity
             id="item-quantity"
+            [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
             [measureTypeTitle]="t('itemIs')"
+            [value]="priceLaborQuantity?.quantity"
             (quantityEdited)="onQuantityEdited($event)"
             (measureTypeChanged)="onMeasureTypeChanged($event)"
             (quantityCleared)="onQuantityCleared()"

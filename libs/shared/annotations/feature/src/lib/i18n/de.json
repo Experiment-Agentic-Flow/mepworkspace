@@ -17,7 +17,6 @@
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
     "style": "Stil",
-    "annotationProperties": "Eigenschaften von Anmerkungen",
     "highlighter": "Freihand-Textmarker",
     "highlighterLine": "Linienmarker",
     "stickyNote": "Hinweis",
@@ -31,5 +30,10 @@
     "circle": "Zirkel",
     "user": "Benutzer",
     "unknown": "Unbekannt"
+  },
+  "sidebar": {
+    "annotation": "Anmerkung",
+    "apply": "Anwenden",
+    "close": "Schliessen"
   }
 }

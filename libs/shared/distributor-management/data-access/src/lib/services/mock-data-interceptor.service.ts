@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpResponse } from '@angular/common/http';
+import { Guid } from 'guid-typescript';
 import { Observable } from 'rxjs';
 import { delay, filter, map } from 'rxjs/operators';
 import { DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
@@ -12,30 +13,46 @@ export class MockDataInterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
-    const distributorUrl = 'dev-topaz.mepdevelopment.net/distributors';
+    const distributorUrl = 'dev-topaz.mepdevelopment.net/distributor-relationship/v3';
     const index = request.url.indexOf(distributorUrl);
     if (index >= 0) {
       const replaceUrl = 'api/distributors';
-      const paramsString = request.url.slice(index + distributorUrl.length);
-      if (paramsString !== '') {
+      const queryString = request.url.slice(index + distributorUrl.length);
+      if (queryString !== '') {
         if (finalRequest.method === 'GET') {
           finalRequest = request.clone({ url: replaceUrl });
           return next.handle(finalRequest).pipe(
             filter((event) => event instanceof HttpResponse),
             delay(2000), // Simulate real-world delay
-            map((event: HttpResponse<any>) => event.clone({ body: this.applySearchQuery(event.body, paramsString) }))
+            map((event: HttpResponse<any>) => event.clone({ body: this.applySearchQuery(event.body, queryString) }))
+          );
+        }
+
+        if (finalRequest.method === 'POST') {
+          const newBody = { ...request.body };
+          newBody.id = Guid.create().toString();
+          finalRequest = request.clone({ url: replaceUrl, body: newBody });
+          return next.handle(finalRequest).pipe(
+            filter((event) => event instanceof HttpResponse),
+            delay(1000), // Simulate real-world delay
+            map((event: HttpResponse<any>) => {
+              if (event.body.distributorMessage === 'ERROR') {
+                throw new Error('Mock submit error');
+              }
+              return event;
+            })
           );
         }
       }
 
-      finalRequest = request.clone({ url: replaceUrl + paramsString });
+      finalRequest = request.clone({ url: replaceUrl + queryString });
     }
 
     return next.handle(finalRequest);
   }
 
-  private applySearchQuery(responseBody: any[], paramsString: string) {
-    const searchParams = new URLSearchParams(paramsString);
+  private applySearchQuery(responseBody: any[], queryString: string) {
+    const searchParams = new URLSearchParams(queryString);
     const zipCode = searchParams.get('zipCode');
     const distance = Number.parseInt(searchParams.get('distance'), 10);
     const industry = searchParams.get('industry');
