@@ -58,4 +58,28 @@ export class DistributorManagementEffects {
       )
     )
   );
+
+  submitConnectionRequest$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributorManagementActions.submitConnectionRequest),
+      switchMap((action) =>
+        this.distributorManagementService
+          .submitConnectionRequest(
+            action.payload.distributor,
+            action.payload.accountNumber,
+            action.payload.distributorMessage
+          )
+          .pipe(
+            map((distributor: Distributor) =>
+              DistributorManagementActions.submitConnectionRequestSuccess({
+                payload: { distributor: distributor, accountNumber: action.payload.accountNumber },
+              })
+            ),
+            catchError(() => {
+              return of(DistributorManagementActions.submitConnectionRequestFailure());
+            })
+          )
+      )
+    )
+  );
 }
