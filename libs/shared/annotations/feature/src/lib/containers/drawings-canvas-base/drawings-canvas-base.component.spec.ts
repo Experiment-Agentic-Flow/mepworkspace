@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { AutoCountComponent, ToolsService } from '@hcworkspace/canvas';
+import { ToolsProvider, ToolsService } from '@hcworkspace/canvas';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -31,7 +31,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AutocountSidePanelComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
 import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -40,6 +40,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let stateService: StateService;
   let annotationsFacade: AnnotationsFacade;
   let scalesService: ScalesService;
+  let toolsProvider: ToolsProvider;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -69,13 +70,13 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() isScaleSelectorDisabled;
     @Input() scaleDropDownPlaceholderText;
     @Input() calibrateDrawingButtonText;
+    @Input() isAutoCountResultsEnabled: boolean;
     @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
     @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
     @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
     @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
     public openScaleSelector() { };
     public resetPreviousScale() { };
-    @Input() isAutoCountResultsEnabled: boolean;
   }
   let annotationSerializer: AnnotationSerializer;
 
@@ -309,7 +310,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(DrawingViewToolbarComponent),
         MockComponent(SliderPanelComponent),
-        MockComponent(AutocountSidePanelComponent),
+        MockComponent(AutoCountSidePanelComponent),
+        MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent)
       ],
       imports: [
@@ -324,6 +326,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: ScalesService, useFactory: () => scalesService }
       ]
     }).compileComponents();
+
+    toolsProvider = TestBed.inject(ToolsProvider);
   });
 
   beforeEach(() => {
@@ -1914,6 +1918,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onAutoCountPanelCancelled();
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
+    });
+
+    describe('onAutoCountLaunchSearch', () => {
+      it('should call setActiveCommand with the Auto Count tool', () => {
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
+
+        component.onAutoCountLaunchSearch();
+
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+      });
     })
 
     describe('checkFiltersInUse', () => {
@@ -2217,6 +2232,16 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(result.length).toBe(1);
         expect(result[0].id).toBe('1');
+      });
+    });
+    
+    describe('onValueSubmitted', () => {
+      it('Should set isAdderOpen to false', () => {
+        component.isAdderPaneOpen = true;
+
+        component.onValueSubmitted(10.25)
+       
+        expect(component.isAdderPaneOpen).toEqual(false);
       });
     });
   });

@@ -29,12 +29,6 @@ describe('ContextProcessor', () => {
       expect(result).toBeFalsy();
     });
 
-    it('should return nothing if active mode is auto count', () => {
-      ActiveMode.mode.name = MODES.autoCount;
-      const result = contextProcessor.buildContextInfo(pointer);
-      expect(result).toBeFalsy();
-    });
-
     it('should return nothing if active mode is review on drawing', () => {
       ActiveMode.mode.name = MODES.reviewOnDrawing;
       const result = contextProcessor.buildContextInfo(pointer);
