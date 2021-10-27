@@ -27,7 +27,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
   isCustomFormSubmitted = false;
   isCustomFormCleared = false;
   isServerSideCalculationsFeatureFlagEnabled$: Observable<boolean>;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isLineItemDescriptionUniqueError$: Observable<boolean>;
 
   @Input() takeoffMode: TakeoffMode;
@@ -102,7 +101,6 @@ export class GraphicalTakeoffCustomItemsOverviewComponent implements OnInit, OnD
 
     this.isLineItemDescriptionUniqueError$ = this.stateService.isLineItemDescriptionUniqueError$;
     this.isServerSideCalculationsFeatureFlagEnabled$ = this.stateService.featureServerSideCalculations$;
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; nodes: any[] }) {

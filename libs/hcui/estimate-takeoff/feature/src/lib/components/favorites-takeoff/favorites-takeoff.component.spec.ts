@@ -28,7 +28,6 @@ describe('FavoritesTakeoffComponent', () => {
       const stateServiceStub = MockService(StateService, {
         selectedEstimateId$: EMPTY,
         selectedDrawing$: EMPTY,
-        featureNewApplicationNavigation$: EMPTY,
         contentProviders$: EMPTY,
         favoritesContentProviders$: EMPTY,
       });
@@ -256,9 +255,6 @@ describe('FavoritesTakeoffComponent', () => {
 
   describe('Add takeoff', () => {
     it('should set the top position of add takeoff item slider panel to adjust for the application top menu', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(false);
-
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
@@ -354,8 +350,6 @@ describe('FavoritesTakeoffComponent', () => {
     });
 
     it('should update the panel open status when the panel closes', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureNewApplicationNavigation$ = of(true);
       const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
       fixture.componentInstance.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
