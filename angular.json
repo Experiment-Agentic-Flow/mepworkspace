@@ -154,6 +154,60 @@
               "vendorChunk": false,
               "buildOptimizer": true
             },
+            "prod-local": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.prod-local.ts"
+                }
+              ],
+              "index": {
+                "input": "apps/hcui/src/index/prod/index.prod.html",
+                "output": "index.html"
+              },
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
+            "prod-local-eu": {
+              "budgets": [
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb"
+                }
+              ],
+              "fileReplacements": [
+                {
+                  "replace": "apps/hcui/src/environments/environment.ts",
+                  "with": "apps/hcui/src/environments/environment.prod-local-eu.ts"
+                }
+              ],
+              "index": {
+                "input": "apps/hcui/src/index/prod/index.prod.html",
+                "output": "index.html"
+              },
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true
+            },
             "prod-eu": {
               "budgets": [
                 {
@@ -302,6 +356,12 @@
             },
             "prod": {
               "browserTarget": "hcui:build:prod"
+            },
+            "prod-local": {
+              "browserTarget": "hcui:build:prod-local"
+            },
+            "prod-local-eu": {
+              "browserTarget": "hcui:build:prod-local-eu"
             },
             "prod-eu": {
               "browserTarget": "hcui:build:prod-eu"
