@@ -1,15 +1,13 @@
 import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor } from '@hcworkspace/shared/distributor-management/model';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 export const DISTRIBUTOR_MANAGEMENT_FEATURE_KEY = 'distributorManagement';
 
 export interface MyDistributorsState {
   myDistributors: Distributor[];
   searchedDistributors: Distributor[];
-  isLoadMyDistributorsSuccess: boolean;
-  isLoadMyDistributorsFailed: boolean;
   isDeleteDistributorSuccess: boolean;
   isDeleteDistributorFailed: boolean;
   isSearchDistributorsSuccess: boolean;
@@ -23,8 +21,6 @@ export interface DistributorManagementPartialState {
 export const initialState: MyDistributorsState = {
   myDistributors: [],
   searchedDistributors: undefined,
-  isLoadMyDistributorsSuccess: false,
-  isLoadMyDistributorsFailed: false,
   isDeleteDistributorSuccess: false,
   isDeleteDistributorFailed: false,
   isSearchDistributorsSuccess: false,
@@ -39,11 +35,6 @@ const reducer = createReducer(
   on(DistributorManagementActions.loadMyDistributorsSuccess, (state, action) => ({
     ...state,
     myDistributors: action.payload,
-    isLoadMyDistributorsSuccess: true,
-  })),
-  on(DistributorManagementActions.loadMyDistributorsFailure, (state, action) => ({
-    ...state,
-    isLoadMyDistributorsFailed: true,
   })),
 
   on(DistributorManagementActions.deleteDistributor, (state, action) => ({
@@ -74,7 +65,24 @@ const reducer = createReducer(
   on(DistributorManagementActions.searchDistributorsFailure, (state, action) => ({
     ...state,
     isSearchDistributorsFailed: true,
-  }))
+  })),
+
+  on(DistributorManagementActions.submitConnectionRequestSuccess, (state, action) => {
+    const newSearchedDistributors = [...state.searchedDistributors];
+    const index = state.searchedDistributors.findIndex(
+      (distributor) => distributor.distributorId === action.payload.distributor.distributorId
+    );
+    if (index >= 0) {
+      // Preserve row selection by using the existing distributor in searchedDistributors[]
+      const selectedDistributor = state.searchedDistributors[index];
+      selectedDistributor.status = DistributorStatus.Submitted;
+      newSearchedDistributors[index] = selectedDistributor;
+    }
+    return {
+      ...state,
+      searchedDistributors: newSearchedDistributors,
+    };
+  })
 );
 
 export function distributorManagementReducer(state: MyDistributorsState | undefined, action: Action) {

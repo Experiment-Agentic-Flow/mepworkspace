@@ -766,11 +766,6 @@
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     },
-    "sidebar": {
-      "annotation": "Annotation",
-      "apply": "Appliquer",
-      "cancel": "Annuler"
-    },
     "autoCountPanel": {
       "autoCount": "Comptage automatique",
       "newSearch":"Nouvelle recherche",
@@ -1441,7 +1436,8 @@
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
       "manageWbsExtendedOption": "Ajouter ou supprimer des étiquettes",
-      "workBreakdownPlaceholderEditMode": "Sélectionner..."
+      "workBreakdownPlaceholderEditMode": "Sélectionner...",
+      "addTag": "Ajouter une étiquette"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",

@@ -1,108 +1,230 @@
-// import { NgModule } from '@angular/core';
-// import { TestBed } from '@angular/core/testing';
-// import { readFirst } from '@nrwl/angular/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { TestBed } from '@angular/core/testing';
+import { EMPTY, of } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { ApplicationSettingsFacade } from './application-settings.facade';
+import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettingsPartialState, ApplicationSettingsState } from './application-settings.reducer';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { DiscriminatorIndustry, RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
+import { applicationSettingsQuery } from './application-settings.selectors';
 
-// import { EffectsModule } from '@ngrx/effects';
-// import { StoreModule, Store } from '@ngrx/store';
 
-// import { NxModule } from '@nrwl/angular';
+describe('ApplicationSettingsFacade', () => {
+  const initialState: ApplicationSettingsState = {
+    applicationSettings: <ApplicationSettings>{ region: null },
+    isApplicationSettingsPending: false,
+  };
 
-// import { ApplicationSettingsEntity } from './application-settings.models';
-// import { ApplicationSettingsEffects } from './application-settings.effects';
-// import { ApplicationSettingsFacade } from './application-settings.facade';
+  const settings: ApplicationSettings = <any>{
+    region: 'US',
+    industry: 'Mechanical',
+    tenant: 'accountID',
+    isEditMode: false,
+    regionSettings: <USSettings>{},
+  };
 
-// import * as ApplicationSettingsSelectors from './application-settings.selectors';
-// import * as ApplicationSettingsActions from './application-settings.actions';
-// import { APPLICATION_SETTINGS_FEATURE_KEY, State, initialState, reducer } from './application-settings.reducer';
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        ApplicationSettingsFacade,
+        provideMockStore({
+          initialState,
+        }),
+      ],
+    });
+  });
 
-// interface TestSchema {
-//   applicationSettings: State;
-// }
+  it('applicationSettings$ should return the application settings provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
-// describe('ApplicationSettingsFacade', () => {
-//   let facade: ApplicationSettingsFacade;
-//   let store: Store<TestSchema>;
-//   const createApplicationSettingsEntity = (id: string, name = '') =>
-//     ({
-//       id,
-//       name: name || `name-${id}`,
-//     } as ApplicationSettingsEntity);
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getApplicationSettings) {
+        return of(settings);
+      }
+      return EMPTY;
+    });
 
-//   beforeEach(() => {});
+    facade = new ApplicationSettingsFacade(store);
 
-//   describe('used in NgModule', () => {
-//     beforeEach(() => {
-//       @NgModule({
-//         imports: [
-//           StoreModule.forFeature(APPLICATION_SETTINGS_FEATURE_KEY, reducer),
-//           EffectsModule.forFeature([ApplicationSettingsEffects]),
-//         ],
-//         providers: [ApplicationSettingsFacade],
-//       })
-//       class CustomFeatureModule {}
+    const emits = [];
+    facade.applicationSettings$.subscribe((applicationSettings) => {
+      emits.push(applicationSettings);
+    });
 
-//       @NgModule({
-//         imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-//       })
-//       class RootModule {}
-//       TestBed.configureTestingModule({ imports: [RootModule] });
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0].region).toEqual(settings.region);
+    expect(emits[0].regionSettings).toEqual(settings.regionSettings);
+    expect(emits[0].tenant).toEqual(settings.tenant);
+  });
 
-//       store = TestBed.get(Store);
-//       facade = TestBed.get(ApplicationSettingsFacade);
-//     });
+  it('regionSettings$ should return the region settings provided by selector from store', () => {
+    const mockRegionSettings: RegionalSettings = {};
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
-//     /**
-//      * The initially generated facade::loadAll() returns empty array
-//      */
-//     it('loadAll() should return empty list with loaded == true', async (done) => {
-//       try {
-//         let list = await readFirst(facade.allApplicationSettings$);
-//         let isLoaded = await readFirst(facade.loaded$);
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getRegionSettings) {
+        return of(mockRegionSettings);
+      }
+      return EMPTY;
+    });
 
-//         expect(list.length).toBe(0);
-//         expect(isLoaded).toBe(false);
+    facade = new ApplicationSettingsFacade(store);
 
-//         facade.dispatch(ApplicationSettingsActions.loadApplicationSettings());
+    expect(facade.regionSettings$).toBeDefined();
 
-//         list = await readFirst(facade.allApplicationSettings$);
-//         isLoaded = await readFirst(facade.loaded$);
+    const emits = [];
+    facade.regionSettings$.subscribe((regionSettings) => {
+      emits.push(regionSettings);
+    });
 
-//         expect(list.length).toBe(0);
-//         expect(isLoaded).toBe(true);
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(mockRegionSettings);
+  });
 
-//         done();
-//       } catch (err) {
-//         done.fail(err);
-//       }
-//     });
+  it('isApplicationSettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
+    const isWaitingForSettings = false;
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
-//     /**
-//      * Use `loadApplicationSettingsSuccess` to manually update list
-//      */
-//     it('allApplicationSettings$ should return the loaded list; and loaded flag == true', async (done) => {
-//       try {
-//         let list = await readFirst(facade.allApplicationSettings$);
-//         let isLoaded = await readFirst(facade.loaded$);
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getApplicationSettingsPending) {
+        return of(isWaitingForSettings);
+      }
+      return EMPTY;
+    });
 
-//         expect(list.length).toBe(0);
-//         expect(isLoaded).toBe(false);
+    facade = new ApplicationSettingsFacade(store);
 
-//         facade.dispatch(
-//           ApplicationSettingsActions.loadApplicationSettingsSuccess({
-//             applicationSettings: [createApplicationSettingsEntity('AAA'), createApplicationSettingsEntity('BBB')],
-//           })
-//         );
+    const emits = [];
+    facade.isApplicationSettingsPending$.subscribe((flag) => {
+      emits.push(flag);
+    });
 
-//         list = await readFirst(facade.allApplicationSettings$);
-//         isLoaded = await readFirst(facade.loaded$);
+    expect(emits[0]).toEqual(isWaitingForSettings);
+  });
 
-//         expect(list.length).toBe(2);
-//         expect(isLoaded).toBe(true);
+  it('buildApplicationSettingsByRegion() should dispatch a buildApplicationSettings action', () => {
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+    const store = TestBed.inject(Store);
 
-//         done();
-//       } catch (err) {
-//         done.fail(err);
-//       }
-//     });
-//   });
-// });
+    spyOn(store, 'dispatch');
+    const applicationSettings: ApplicationSettings = {
+      region: 'UK',
+      industry: DiscriminatorIndustry.Mechanical,
+      tenant: '9999',
+      regionSettings: <USSettings>{},
+      isEditMode: false,
+    };
+    facade.buildApplicationSettingsByRegion(applicationSettings);
+    expect(store.dispatch).toHaveBeenCalledWith(
+      ApplicationSettingsActions.buildApplicationSettings({ applicationSettings: applicationSettings })
+    );
+  });
+
+  it('loadApplicationSettings() should dispatch a loadApplicationSettings action', () => {
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+    const store = TestBed.inject(Store);
+    spyOn(store, 'dispatch');
+
+    facade.loadApplicationSettings();
+    expect(store.dispatch).toHaveBeenCalledWith(ApplicationSettingsActions.loadApplicationSettings());
+  });
+
+  it('region$ should return the region provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getRegion) {
+        return of(settings.region);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.region$.subscribe((region) => {
+      emits.push(region);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(settings.region);
+  });
+
+  it('isValidRegion$ should return true if the region is not null or undefined', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getRegion) {
+        return of(settings.region);
+      }
+      if (selector === applicationSettingsQuery.getIsValidRegion) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.isValidRegion$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('isValidRegion$ should return false if the region is null or undefined', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getRegion) {
+        return of(undefined);
+      }
+      if (selector === applicationSettingsQuery.getIsValidRegion) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.isValidRegion$.subscribe((result) => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(false);
+  });
+
+  it('industry$ should return the industry provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(Store) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === applicationSettingsQuery.getIndustry) {
+        return of(settings.industry);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.industry$.subscribe((industry) => {
+      emits.push(industry);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(settings.industry);
+  });
+});

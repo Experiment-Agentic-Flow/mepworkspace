@@ -26,7 +26,7 @@ describe('MockDataInterceptService', () => {
       clone(request) {
         return { ...request };
       },
-      url: 'dev-topaz.mepdevelopment.net/distributors',
+      url: 'dev-topaz.mepdevelopment.net/distributor-relationship/v3',
       method: 'GET',
     };
 
@@ -49,7 +49,7 @@ describe('MockDataInterceptService', () => {
       clone(request) {
         return { ...request };
       },
-      url: 'dev-topaz.mepdevelopment.net/distributors?zipCode=12345',
+      url: 'dev-topaz.mepdevelopment.net/distributor-relationship/v3?zipCode=12345',
       method: 'GET',
     };
 
@@ -72,7 +72,7 @@ describe('MockDataInterceptService', () => {
       clone(request) {
         return { ...request };
       },
-      url: 'dev-topaz.mepdevelopment.net/distributors/1',
+      url: 'dev-topaz.mepdevelopment.net/distributor-relationship/v3/1',
       method: 'DELETE',
     };
 

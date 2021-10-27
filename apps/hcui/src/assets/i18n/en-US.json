@@ -766,11 +766,6 @@
       "cancelButton": "Cancel",
       "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     },
-    "sidebar": {
-      "annotation": "Annotation",
-      "apply": "Apply",
-      "cancel": "Cancel"
-    },
     "autoCountPanel": {
       "autoCount": "Auto Count",
       "newSearch": "New Search",
@@ -1441,7 +1436,8 @@
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
       "manageWbsExtendedOption": "Add or Remove Tags",
-      "workBreakdownPlaceholderEditMode": "Select..."
+      "workBreakdownPlaceholderEditMode": "Select...",
+      "addTag": "Add Tag"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
