@@ -13,7 +13,7 @@
     <mep-takeoff-toolbar
       [isAddTakeoffDisabled]="(!isNoDrawing && !isScaleSet) || (isTakeoffPanelOpen$ | async)"
       [(activeToolbarItem)]="activeToolbarItem"
-      [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
+      [showNextButton]="false"
       [nextButtonText]="t('nextSummary')"
       [nextButtonRouterLink]="summaryRouterLink"
       (searchClicked)="onTakeOffToolbarSearch()"

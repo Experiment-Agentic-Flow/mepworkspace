@@ -1,14 +1,9 @@
-import { fakeAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import {
-  CanvasCommand,
-  EstimateLineItem,
   EstimateLineItemCreationConfig,
-  WbsNode,
-  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { hot } from 'jasmine-marbles/es6';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingsStateService } from './drawings-state.service';
@@ -118,17 +113,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
   });
 
-  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureNewApplicationNavigation$ = of(true);
-
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    let result;
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
 
   it('should cancel current takeoff', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);

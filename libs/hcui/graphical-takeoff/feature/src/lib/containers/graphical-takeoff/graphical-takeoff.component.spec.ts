@@ -24,7 +24,6 @@ describe('GraphicalTakeoffComponent', () => {
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
         currentLineItemQuantity$: EMPTY,
-        featureNewApplicationNavigation$: of(true),
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
         cancelCurrentTakeoff: () => {},

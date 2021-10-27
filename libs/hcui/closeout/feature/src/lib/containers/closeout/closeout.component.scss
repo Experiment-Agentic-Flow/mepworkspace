@@ -1,16 +1,13 @@
 .closeout-container {
     box-shadow: 0 1px 1px 0 rgba(54,53,69,0.26), 0 1px 1px 0 rgba(54,53,69,0.16);
-}
-
-.new-navigation-wrapper {
-    position: relative;
-    margin: 0 -24px;
-}
-
-.new-navigation-scrollbar {
     height: calc(100% - 72px);
     overflow-y: scroll;
     overflow-x: hidden;
+}
+
+.navigation-wrapper {
+    position: relative;
+    margin: 0;
 }
 
 .footer-title{
