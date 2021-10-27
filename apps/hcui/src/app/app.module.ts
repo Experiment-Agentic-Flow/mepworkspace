@@ -201,9 +201,9 @@ import {
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
-import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
-import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
+import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
 import { layersConfig } from './module-configs/layers.config';
@@ -400,8 +400,8 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
-    SharedDistributorManagementFeatureModule,
-    SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
+    SharedContentDistributorManagementFeatureModule,
+    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedUiModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule,
