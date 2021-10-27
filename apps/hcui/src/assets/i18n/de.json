@@ -389,15 +389,10 @@
   },
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
-    "takeOffWithDrawings": "Laden Sie Ihre Zeichnungen hoch",
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien suchen",
-    "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
-    "continue": "Fortsetzen",
     "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
     "uploaded": "Hochgeladen",
-    "scheduleItems": "Weiter: Zeitplanelemente",
-    "selectSystems": "Weiter: Systeme",
     "continueWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "deleteDrawing": "Zeichnung löschen",
     "delete": "Löschen",
@@ -411,7 +406,6 @@
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
-    "nextTakeOff": "Weiter: Stückliste erstellen",
     "calibrate": {
       "title": "Zeichnung kalibrieren",
       "titleWorkspace": "Arbeitsbereich kalibrieren",
@@ -945,7 +939,6 @@
     "lengthBased": "Länge",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
-    "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
     "drawingScaleMessage": "Legen Sie als erstes den Masstab fest,",
     "canBeginTakeoff": " erst dann können Sie mit der Stückliste beginnen",
@@ -1000,11 +993,6 @@
       "drawingCode": "Code",
       "drawingNameRequired": "Zeichnungsname ist erforderlich",
       "deleteDrawing": "Zeichnung löschen",
-      "uniqueDrawingName": "Dieser Zeichnungsname und dieser Code wurden bereits verwendet",
-      "removeDrawing": "Zeichnung entfernen",
-      "removeInUseDrawing": "Sie können diese Zeichnung nicht entfernen, da ihr bereits Abnahmen zugeordnet sind.",
-      "removeSavedDrawingFirstPart": "Sie können die Zeichnung nicht entfernen,",
-      "removeSavedDrawingSecondPart": "da ihr bereits Abnahmen zugeordnet sind.",
       "noDrawing": "Keine Zeichnungen"
     },
     "drawingScale": {
@@ -1436,7 +1424,8 @@
       "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
       "manageWbsExtendedOption": "Kennzeichen hinzufügen oder löschen",
-      "workBreakdownPlaceholderEditMode": "Wählen..."
+      "workBreakdownPlaceholderEditMode": "Wählen...",
+      "addTag": "Kennzeichen hinzufügen"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",

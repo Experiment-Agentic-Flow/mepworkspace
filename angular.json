@@ -3626,38 +3626,6 @@
         }
       }
     },
-    "hcui-drawings-feature": {
-      "projectType": "library",
-      "root": "libs/hcui/drawings/feature",
-      "sourceRoot": "libs/hcui/drawings/feature/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/drawings/feature/tsconfig.lib.json",
-              "libs/hcui/drawings/feature/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/drawings/feature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/drawings/feature/src/test.ts",
-            "tsConfig": "libs/hcui/drawings/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/drawings/feature/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-drawings-feature"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "hangers": {
       "projectType": "application",
       "schematics": {
@@ -7125,7 +7093,8 @@
             "main": "libs/shared/user-interface/mep-infographic/src/test.ts",
             "tsConfig": "libs/shared/user-interface/mep-infographic/tsconfig.spec.json",
             "karmaConfig": "libs/shared/user-interface/mep-infographic/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-user-interface-mep-infographic"]
         }
       },
       "schematics": {
