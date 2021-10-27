@@ -20,6 +20,8 @@ import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
+import { AnnotationObjectInfo, AnnotationsConstants, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
+import { ActiveCanvasService, DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 
@@ -114,7 +116,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private activeCanvasService: ActiveCanvasService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
 
@@ -281,6 +284,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
       .subscribe((settings) => {
         this.adderElevationMode = settings.verticalLength;
+      });
+
+    this.activeCanvasService.activeTool
+      .pipe(
+        takeWhile(() => this.alive)
+      )
+      .subscribe((activeTool) => {
+        console.log('activeTool: ' + activeTool);
+        if(activeTool !== 'connectedLine') {
+          this.toggleAdderMode(false);
+        }
       });
   }
 
@@ -561,11 +575,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.focusCalibratePaneInput();
         break;
       case CANVAS_CALLBACK.endRunCallBack:
-        this.toggleAdderMode(false);
+        //this.toggleAdderMode(false);
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.cancelRunCallBack:
-        this.toggleAdderMode(false);
+        //this.toggleAdderMode(false);
         this.canvasCallback.emit(event);
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
@@ -600,7 +614,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleAutoCountPanel();
         break;
       case CANVAS_CALLBACK.toggleAdderMode:
-        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder' && this.activeCommand?.commandArgs?.command === 'drawAnnotation' && this.activeCommand?.commandArgs?.tool?.name === "connectedLine"){
+        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder' && this.activeCanvasService.activeTool.value === "connectedLine"){
           this.toggleAdderMode(!this.isInAdderMode);
         }
         break;
