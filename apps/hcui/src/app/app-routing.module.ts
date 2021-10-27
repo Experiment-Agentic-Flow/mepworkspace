@@ -56,7 +56,7 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
 
 const estimateSetupRoutes: Route[] = [
