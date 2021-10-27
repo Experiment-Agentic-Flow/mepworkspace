@@ -6,14 +6,15 @@ import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { using } from 'jasmine-test-cases';
+
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('HttpInterceptService', () => {
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any>{
-      saveLog: () => {},
+      saveLog: () => { },
     };
     const mepAuthenticateFacade: MepAuthenticateFacade = <any>{
       token$: of(),
@@ -46,7 +47,7 @@ describe('HttpInterceptService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
     const fakeRequest = <any>{
@@ -56,7 +57,7 @@ describe('HttpInterceptService', () => {
       url: 'testURI',
       headers: {
         has: (value) => value === 'skipIntercept',
-        delete() {},
+        delete() { },
       },
     };
 
@@ -69,8 +70,8 @@ describe('HttpInterceptService', () => {
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(hasSpy).toHaveBeenCalledWith('skipIntercept');
@@ -84,7 +85,7 @@ describe('HttpInterceptService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
     const fakeRequest = <any>{
@@ -100,8 +101,8 @@ describe('HttpInterceptService', () => {
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(
@@ -121,7 +122,7 @@ describe('HttpInterceptService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
 
     const fakeRequest = <any>{
@@ -138,8 +139,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(
@@ -160,7 +161,7 @@ describe('HttpInterceptService', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(<any>{ id: 'license-id' });
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
     const fakeRequest = <any>{
       clone(request) {
@@ -175,8 +176,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(
@@ -194,7 +195,7 @@ describe('HttpInterceptService', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine
       .createSpy('handle')
       .and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
@@ -208,8 +209,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(logSpy).not.toHaveBeenCalled();
@@ -219,7 +220,7 @@ describe('HttpInterceptService', () => {
     const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog');
 
-    const nextHandlerStub = { handle: () => {} };
+    const nextHandlerStub = { handle: () => { } };
     nextHandlerStub.handle = jasmine
       .createSpy('handle')
       .and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
@@ -233,8 +234,8 @@ describe('HttpInterceptService', () => {
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-      () => {},
-      () => {}
+      () => { },
+      () => { }
     );
 
     expect(logSpy).toHaveBeenCalled();
@@ -249,7 +250,7 @@ describe('HttpInterceptService', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(<any>{ id: 'license-id' });
 
-      const nextHandlerStub = { handle: () => {} };
+      const nextHandlerStub = { handle: () => { } };
       nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
       const fakeRequest = <any>{
         clone(request) {
@@ -265,8 +266,8 @@ describe('HttpInterceptService', () => {
 
       const subject = TestBed.inject(HttpInterceptService);
       subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       expect(nextHandlerStub.handle).toHaveBeenCalledWith(

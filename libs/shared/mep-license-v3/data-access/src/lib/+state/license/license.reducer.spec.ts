@@ -1,6 +1,6 @@
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import * as LicenseActions from './license.actions';
-import { LicenseState, reducer, initialState } from './license.reducer';
+import { initialState, LicenseState, reducer } from './license.reducer';
 
 describe('License Reducer', () => {
   let storeState;
@@ -101,10 +101,13 @@ describe('License Reducer', () => {
         Uuid: 'test',
         mepLicenseExpiry: new Date(),
       };
+
       const currentState = <any>{
         loaded: true,
         license: testLicense,
         licenseId: '',
+        flagsLoaded: false,
+        flagsByGroupLoaded: false,
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -122,10 +125,13 @@ describe('License Reducer', () => {
         Uuid: 'test',
         mepLicenseExpiry: new Date(),
       };
+
       const currentState = <any>{
         loaded: true,
         license: testLicense,
         licenseId: '',
+        flagsLoaded: false,
+        flagsByGroupLoaded: false,
       };
 
       const result: LicenseState = reducer(currentState, action);

@@ -8,6 +8,8 @@ export class ApplicationSettings {
   isEditMode = false;
 }
 
+export type RegionRecord = Record<Region, string>;
+
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
 
-export class RegionalSettings {}
+export class RegionalSettings { }

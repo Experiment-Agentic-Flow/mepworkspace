@@ -11,13 +11,16 @@ import { Distributor } from '@hcworkspace/shared/distributor-management/model';
   providedIn: 'root',
 })
 export class DistributorManagementService {
-  headers = { headers: { 'No-Toast-On-Error': 'true' } };
+  private headers = { headers: { 'No-Toast-On-Error': 'true' } };
+  private distributorManagementURI: string;
 
   constructor(
-    @Inject(DistributorManagementConfig) private env: DistributorManagementConfig,
+    @Inject(DistributorManagementConfig) env: DistributorManagementConfig,
     customerFacade: CustomerFacade,
     private httpClient: HttpClient
   ) {
+    this.distributorManagementURI = env.distributorManagementURI + '/v3';
+
     // Look out for change to logged-in customer, then reset the mock database
     customerFacade.customer$
       .pipe(
@@ -28,21 +31,30 @@ export class DistributorManagementService {
   }
 
   getMyDistributors(): Observable<Distributor[]> {
-    return this.httpClient.get<Distributor[]>(this.env.distributorManagementURI, this.headers);
+    return this.httpClient.get<Distributor[]>(this.distributorManagementURI, this.headers);
   }
 
-  searchDistributors(zipCode: string, distance: string, industry: string) {
+  searchDistributors(zipCode: string, distance: number, industry: string) {
     const encodedZipCode = encodeURIComponent(zipCode);
     const encodedDistance = encodeURIComponent(distance);
     const encodedIndustry = encodeURIComponent(industry);
     const url =
-      `${this.env.distributorManagementURI}?zipCode=${encodedZipCode}` +
+      `${this.distributorManagementURI}?zipCode=${encodedZipCode}` +
       `&distance=${encodedDistance}` +
       `&industry=${encodedIndustry}`;
     return this.httpClient.get<Distributor[]>(url, this.headers);
   }
 
   deleteDistributor(id: string) {
-    return this.httpClient.delete(`${this.env.distributorManagementURI}/${id}`, this.headers);
+    return this.httpClient.delete(`${this.distributorManagementURI}/${id}`, this.headers);
+  }
+
+  submitConnectionRequest(distributor: Distributor, accountNumber: string, distributorMessage: string) {
+    const body = {
+      ...distributor,
+      accountNumber: accountNumber,
+      distributorMessage: distributorMessage,
+    };
+    return this.httpClient.post<Distributor>(this.distributorManagementURI + '/newConnection', body, this.headers);
   }
 }
