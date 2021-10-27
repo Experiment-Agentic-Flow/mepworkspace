@@ -23,7 +23,9 @@
     "beginYourSearchTextMessage": "Veuillez entrer un critère de recherche pour trouver les distributeurs",
     "addConnection": "Ajouter une connexion",
     "addConnectionDisabledTooltip": "Pour ajouter une connexion, sélectionnez d'abord une ligne",
-    "noResultsText": "Aucun résultat trouvé"
+    "noResultsText": "Aucun résultat trouvé",
+    "submitRequestSuccess": "Envoi réussi d'une nouvelle demande de connexion",
+    "submitRequestFailure": "Erreur lors de l'envoi d'une nouvelle demande de connexion"
   },
   "requestDistributorConnectionDialog": {
     "title": "Demander la connexion d'un distributeur",

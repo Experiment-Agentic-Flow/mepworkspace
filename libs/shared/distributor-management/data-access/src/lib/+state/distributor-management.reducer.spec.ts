@@ -1,6 +1,6 @@
 import { MyDistributorsState, distributorManagementReducer } from './distributor-management.reducer';
 import * as DistributorManagementActions from './distributor-management.actions';
-import { Distributor } from '@hcworkspace/shared/distributor-management/model';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagement Reducer', () => {
   let initialState: MyDistributorsState;
@@ -11,8 +11,6 @@ describe('DistributorManagement Reducer', () => {
       searchedDistributors: undefined,
       isDeleteDistributorFailed: false,
       isDeleteDistributorSuccess: false,
-      isLoadMyDistributorsSuccess: false,
-      isLoadMyDistributorsFailed: false,
       isSearchDistributorsSuccess: false,
       isSearchDistributorsFailed: false,
     };
@@ -26,8 +24,6 @@ describe('DistributorManagement Reducer', () => {
           myDistributors: <Distributor[]>[{ distributorId: '1' }],
           isDeleteDistributorSuccess: true,
           isDeleteDistributorFailed: true,
-          isLoadMyDistributorsFailed: true,
-          isLoadMyDistributorsSuccess: true,
           isSearchDistributorsSuccess: true,
           isSearchDistributorsFailed: true,
         },
@@ -57,37 +53,6 @@ describe('DistributorManagement Reducer', () => {
       );
 
       expect(newState.myDistributors).toEqual(dummyDistributors);
-    });
-
-    it('should change load success status to true when my distributors successfully loaded', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
-
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.loadMyDistributorsSuccess({ payload: dummyDistributors })
-      );
-
-      expect(newState.isLoadMyDistributorsSuccess).toBeTruthy();
-    });
-  });
-
-  describe('loadMyDistributorsFailure', () => {
-    it('should change load failure status to true when load my distributors got failed', () => {
-      const newState = distributorManagementReducer(
-        initialState,
-        DistributorManagementActions.loadMyDistributorsFailure()
-      );
-
-      expect(newState.isLoadMyDistributorsFailed).toBeTruthy();
     });
   });
 
@@ -185,7 +150,7 @@ describe('DistributorManagement Reducer', () => {
 
   describe('searchDistributors', () => {
     it('should reset search success & failure states when starting distributors search', () => {
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       const newState = distributorManagementReducer(
         {
           ...initialState,
@@ -223,7 +188,7 @@ describe('DistributorManagement Reducer', () => {
       expect(newState.searchedDistributors).toEqual(dummyDistributors);
     });
 
-    it('should change load success status to true when distributors search was successful', () => {
+    it('should change search success status to true when distributors search was successful', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
           distributorId: '1',
@@ -245,13 +210,79 @@ describe('DistributorManagement Reducer', () => {
   });
 
   describe('searchDistributorsFailure', () => {
-    it('should change load failure status to true when distributors search failed', () => {
+    it('should change search failure status to true when distributors search failed', () => {
       const newState = distributorManagementReducer(
         initialState,
         DistributorManagementActions.searchDistributorsFailure()
       );
 
       expect(newState.isSearchDistributorsFailed).toBeTruthy();
+    });
+  });
+
+  describe('submitConnectionRequest', () => {
+    it('should not affect searched distributors when submitting a connection request', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1' }],
+        },
+        DistributorManagementActions.submitConnectionRequest({ payload: <any>{} })
+      );
+
+      expect(newState.searchedDistributors.length).toEqual(1);
+    });
+  });
+
+  describe('submitConnectionRequestSuccess', () => {
+    it('should not affect searched distributors on submit connection request', () => {
+      const dummyDistributor: Distributor = <any>{
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      };
+      const payload = { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' };
+
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1', status: DistributorStatus.Available }],
+        },
+        DistributorManagementActions.submitConnectionRequest({ payload: payload })
+      );
+
+      expect(newState.searchedDistributors.length).toEqual(1);
+    });
+
+    it('should not affect searched distributors on submit connection request success', () => {
+      const dummyDistributor: Distributor = <any>{
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      };
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1', status: DistributorStatus.Available }],
+        },
+        DistributorManagementActions.submitConnectionRequestSuccess({
+          payload: { distributor: dummyDistributor, accountNumber: '123' },
+        })
+      );
+
+      expect(newState.searchedDistributors.length).toEqual(1);
+    });
+  });
+
+  describe('submitConnectionRequestFailure', () => {
+    it('should not affect searched distributors on submit connection request failure', () => {
+      const newState = distributorManagementReducer(
+        {
+          ...initialState,
+          searchedDistributors: <Distributor[]>[{ distributorId: '1', status: DistributorStatus.Available }],
+        },
+        DistributorManagementActions.submitConnectionRequestFailure()
+      );
+
+      expect(newState.searchedDistributors.length).toEqual(1);
     });
   });
 });

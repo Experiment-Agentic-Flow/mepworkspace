@@ -18,7 +18,7 @@
         </div>
         <ng-select id="distanceSelect" formControlName="distanceFormControl" [clearable]="false" [searchable]="false">
           <ng-option *ngFor="let distance of distances" [value]="distance">
-            {{ distance }}
+            {{ distance.description }}
           </ng-option>
         </ng-select>
       </div>
