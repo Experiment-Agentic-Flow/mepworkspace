@@ -501,6 +501,9 @@
     },
     "shared-user-interface-mep-infographic": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-autocount-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

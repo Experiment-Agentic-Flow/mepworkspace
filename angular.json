@@ -7232,6 +7232,38 @@
           "style": "scss"
         }
       }
+    },
+    "shared-autocount-model": {
+      "projectType": "library",
+      "root": "libs/shared/autocount/model",
+      "sourceRoot": "libs/shared/autocount/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/autocount/model/tsconfig.lib.json",
+              "libs/shared/autocount/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/autocount/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/autocount/model/src/test.ts",
+            "tsConfig": "libs/shared/autocount/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/autocount/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-autocount-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
