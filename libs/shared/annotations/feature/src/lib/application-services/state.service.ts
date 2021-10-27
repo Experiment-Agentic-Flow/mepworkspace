@@ -17,7 +17,6 @@ export abstract class StateService {
     abstract featureFlagData$: Observable<FeatureToggleData>;
     abstract activeDrawingScale$: Observable<Scale>;
     abstract currentDrawingScale$:Observable<any>;
-    abstract featureNewApplicationNavigation$:Observable<boolean>;
     abstract enableNewScales$: Observable<boolean>;
     abstract featureAnnotationProperties$: Observable<boolean>;
     abstract featureLayers$: Observable<boolean>;

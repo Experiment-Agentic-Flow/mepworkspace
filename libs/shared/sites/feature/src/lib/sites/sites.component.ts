@@ -6,7 +6,6 @@ import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { Observable, Subject } from 'rxjs';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { takeWhile } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 @Component({
   selector: 'mep-sites',
@@ -18,7 +17,6 @@ export class SitesComponent implements OnInit {
   alive = true;
   isEdit = false;
   isFormChanged = false;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
   isSpinnerVisible$: Observable<boolean>;
   selectedSite: Site;
@@ -29,9 +27,7 @@ export class SitesComponent implements OnInit {
     private router: Router,
     private transloco: TranslocoService,
     private confirmationDialog: ConfirmationDialog,
-    private sitesStateService: StateService
   ) {
-    this.isNewApplicationNavigationEnabled$ = this.sitesStateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {

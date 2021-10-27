@@ -31,7 +31,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   @Input() hasGraphicalTakeoff: boolean;
   @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
@@ -45,8 +44,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.currencySymbol$ = this.stateService.currencySymbol$;
 
     this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
-
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
