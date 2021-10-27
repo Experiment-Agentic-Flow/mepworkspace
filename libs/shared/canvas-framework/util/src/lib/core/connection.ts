@@ -178,7 +178,9 @@ export default class Connection {
         return;
       }
 
-      obj.connectionIds.forEach((connectionId) => {
+      const connectionIds = [...obj.connectionIds];
+      obj.connectionIds = [];
+      connectionIds.forEach((connectionId) => {
         const line = objects.find((o) => o.id === connectionId.lineId);
         if (!line) {
           return;

@@ -31,18 +31,26 @@
   max-width: 300px;
 }
 
-:host ::ng-deep .distributors-grid-container mep-grid .dx-datagrid-header-panel {
-  padding: 0 8px 5px 8px;
-}
-
 #searchResults {
   display: flex;
   flex-direction: column;
   margin-top: 20px;
   height: calc(100vh - 220px);
   border: 1px solid $col_gray_2;
+
+  .mep-busy-background {
+    position: absolute;
+  }
 }
 
-#searchPlaceholder {
-  height: 50%;
+#distributorsGrid {
+  height: 100%;
+}
+
+:host ::ng-deep .distributors-grid-container mep-grid .dx-datagrid-header-panel {
+  padding: 0 8px 5px 8px;
+}
+
+:host ::ng-deep .distributors-grid-container mep-grid .dx-sort {
+  display: none !important;
 }
