@@ -1,6 +1,3 @@
-export * from './lib/+state/canvas.reducer';
-export * from './lib/+state/canvas.selectors';
-export * from './lib/+state/canvas.effects';
 export * from './lib/application-services/state.service';
 export * from './lib/shared-canvas-framework-feature.module';
 export * from './lib/services/tools.service';
