@@ -108,7 +108,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: LoadTakeoff, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'LoadTakeoff');
       return new TakeoffLoadError(error);
     }
@@ -145,7 +144,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: NewRunStarted, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunStarted');
       return new TakeoffLoadError(error);
     }
@@ -214,7 +212,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: EndNewRun, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'EndNewRun');
       return new TakeoffLoadError(error);
     }
@@ -238,7 +235,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: NewRunEnded, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunEnded');
       return new TakeoffLoadError(error);
     }
@@ -260,7 +256,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: NewRunCancelled, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunCancelled');
       return new TakeoffLoadError(error);
     }
@@ -309,7 +304,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: LoadUniqueLuckinsTakeoffItems, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'Get Unique Luckins Takeoff Item');
       return new TakeoffLoadError(error);
     }
@@ -344,8 +338,6 @@ export class TakeoffEffects {
       this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     } else {
-      //A client-side or network error occurred.
-      console.error('A client-side or network error occurred: ', error.message);
       this.errorMessage.customText = 'A client-side or network error occurred in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     }
