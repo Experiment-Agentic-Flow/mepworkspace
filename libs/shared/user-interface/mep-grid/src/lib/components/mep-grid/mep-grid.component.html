@@ -31,3 +31,10 @@
 
   <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
 </dx-data-grid>
+<mep-infographic
+  *ngIf="isInfoGraphicVisible$ | async"
+  id="noDataInfographic"
+  [title]="gridOptions.noDataInfoGraphic.title"
+  [message]="gridOptions.noDataInfoGraphic.message"
+  [imageSrc]="gridOptions.noDataInfoGraphic.imageSrc"
+></mep-infographic>
