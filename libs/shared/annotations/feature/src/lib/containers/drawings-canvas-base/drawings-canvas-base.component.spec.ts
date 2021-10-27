@@ -2267,12 +2267,12 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
     
     describe('onValueSubmitted', () => {
-      it('Should set isAdderOpen to false', () => {
-        component.isAdderPaneOpen = true;
+      it('Should set isInAdderMode to false', () => {
+        component.isInAdderMode = true;
 
         component.onValueSubmitted(10.25)
        
-        expect(component.isAdderPaneOpen).toEqual(false);
+        expect(component.isInAdderMode).toEqual(false);
       });
     });
   });
