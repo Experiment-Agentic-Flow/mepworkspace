@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { map, take, takeUntil } from 'rxjs/operators';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { DialogService } from '@ngneat/dialog';
@@ -10,6 +10,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-man
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
+import { Distributor, DistributorDistance, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -21,11 +22,18 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private unsubscribe$ = new Subject();
+  private selectedRows$ = new BehaviorSubject<Distributor[]>([]);
   gridOptions: MEPGridOptions;
   showBusy = false;
   searchPerformed = false;
   searchCriteriaForm: FormGroup;
-  distances = ['1 mile', '5 miles', '10 miles', '15 miles', 'over 20 miles'];
+  distances: DistributorDistance[] = [
+    { description: '1 mile', distance: 1 },
+    { description: '5 miles', distance: 5 },
+    { description: '10 miles', distance: 10 },
+    { description: '15 miles', distance: 15 },
+    { description: 'over 20 miles', distance: -1 },
+  ];
   industries = ['Electrical', 'Mechanical', 'Plumbing', 'H&V'];
 
   get zipCodeControl() {
@@ -54,7 +62,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
-
     this.searchCriteriaForm = this.formBuilder.group({
       zipCodeFormControl: new FormControl(null, [Validators.required]),
       distanceFormControl: new FormControl(null, [Validators.required]),
@@ -65,11 +72,14 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((distributors) => {
         this.showBusy = false;
-        this.gridOptions.dataSource = distributors;
-        if (distributors !== undefined) {
-          this.mepGrid.dxGrid.noDataText = this.translocoService.translateObject(
-            'distributorManagement.addDistributors.noResultsText'
-          );
+        this.gridOptions.dataSource = distributors || [];
+      });
+
+    this.distributorManagementFacade.isSubmitConnectionRequestSuccess$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((flag) => {
+        if (flag) {
+          this.searchPerformed = true;
         }
       });
   }
@@ -77,10 +87,9 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   onFormSubmit() {
     this.searchPerformed = true;
     this.showBusy = true;
-    this.mepGrid.dxGrid.noDataText = '';
     this.distributorManagementFacade.searchDistributors(
       this.zipCodeControl.value,
-      this.convertRadiusToMiles(this.distanceControl.value),
+      this.distanceControl.value.distance,
       this.industryControl.value
     );
   }
@@ -88,6 +97,9 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.loadPanel = { enabled: false };
+    options.onSelectionChanged = (e: { selectedRowsData: Distributor[] }) => {
+      this.selectedRows$.next(e.selectedRowsData);
+    };
     options.onToolbarPreparing = (e) =>
       (e.toolbarOptions.elementAttr = { id: 'distributorsGridToolbar', class: 'mep-toolbar' });
     options.toolbarOptions.visible = true;
@@ -96,9 +108,29 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         text: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
         id: 'addConnection',
-        tooltipText: this.translocoService.translateObject('distributorManagement.addDistributors.addConnection'),
+        tooltipText$: this.selectedRows$.pipe(
+          map((rows) =>
+            rows.length > 0 && rows[0].status === DistributorStatus.Available
+              ? this.translocoService.translateObject('distributorManagement.addDistributors.addConnection')
+              : this.translocoService.translateObject(
+                  'distributorManagement.addDistributors.addConnectionDisabledTooltip'
+                )
+          )
+        ),
+        disableItem$: this.selectedRows$.pipe(
+          map((rows) => {
+            return rows.length === 0 || rows[0].status !== DistributorStatus.Available;
+          })
+        ),
         itemClicked: (e) => {
-          this.dialog.open(RequestConnectionDialogComponent, { width: 353, closeButton: false, enableClose: false });
+          this.selectedRows$.pipe(take(1)).subscribe((distributor) => {
+            this.dialog.open(RequestConnectionDialogComponent, {
+              width: 353,
+              closeButton: false,
+              enableClose: false,
+              data: { distributor: distributor[0] },
+            });
+          });
         },
       },
     ];
@@ -106,21 +138,17 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.editing.allowUpdating = false;
     options.scrolling.showScrollbar = 'onHover';
 
-    return options;
-  }
+    options.noDataInfoGraphic = {
+      imageSrc: 'assets/images/beginYourSearch.svg',
+      title: this.translocoService.translateObject('distributorManagement.addDistributors.beginYourSearchTextTitle'),
+      message: this.translocoService.translateObject(
+        'distributorManagement.addDistributors.beginYourSearchTextMessage'
+      ),
+      showOnlyOnInitialLoad: true,
+    };
 
-  convertRadiusToMiles(radiusSelected: string) {
-    switch (radiusSelected) {
-      case '1 mile':
-        return '1';
-      case '5 miles':
-        return '5';
-      case '10 miles':
-        return '10';
-      case '15 miles':
-        return '15';
-    }
-    return '-1';
+    options.noDataText = this.translocoService.translateObject('distributorManagement.addDistributors.noResultsText');
+    return options;
   }
 
   ngOnDestroy() {

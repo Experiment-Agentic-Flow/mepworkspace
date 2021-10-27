@@ -766,15 +766,28 @@
       "cancelButton": "Abbrechen",
       "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
     },
-    "sidebar": {
-      "annotation": "Anmerkung",
-      "apply": "Anwenden",
-      "cancel": "Abbrechen"
-    },
     "autoCountPanel": {
       "autoCount": "Automatische Zählung",
       "newSearch":"Neue Suche",
       "repeatSearch":"Suche wiederholen"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Abbrechen",
+      "searchButton": "Suchen",
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Neue Primärsuche",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name eingeben",
+      "confidenceLabel": "Konfidenz",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Ursprüngliche Rotation",
+      "cardinalRotations": "90° Rotationen",
+      "customRotations": "Benutzerdefinierte Rotationen",
+      "customRotationLabel": "Benutzerdefinierte Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "Ende",
+      "customRotationIntervalLabel": "Intervall",
+      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern."
     }
   },
   "estimateTakeoff": {
@@ -835,7 +848,8 @@
       "workBreakdown": "Gliederung",
       "drawing": "Zeichnung",
       "noDrawing": "Keine Zeichnung",
-      "attachments": "Anhänge"
+      "attachments": "Anhänge",
+      "origin": "Ursprung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",

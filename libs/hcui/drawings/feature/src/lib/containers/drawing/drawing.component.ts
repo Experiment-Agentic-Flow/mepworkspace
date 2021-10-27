@@ -55,11 +55,10 @@ export class DrawingComponent implements OnInit, OnDestroy {
   showContinueWithoutDrawings$: Observable<boolean>;
 
   hasUploadedFile = false;
-  userId = ""; 
+  userId = "";
 
   pendingConversions$ = this.drawingsFacade.pendingConversions$;
   conversionResults$ = this.drawingsFacade.conversionResults$;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private config: DrawingsDataAccessConfig,
@@ -75,7 +74,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
       map((items) => items.filter((i) => i.link === '/takeoff' || i.link === '/ticksheet').map((i) => i.link))
     );
 
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
     this.enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
   }
 

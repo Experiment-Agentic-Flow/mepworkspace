@@ -43,6 +43,7 @@ export class TakeoffAuditTrailGridUkConfig {
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
+      this.columnDefinitions.origin,
       this.columnDefinitions.source,
     ];
   }

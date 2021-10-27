@@ -20,7 +20,6 @@ import { ToastService } from '@hcworkspace/utils-common';
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
-  hasDistributors = false;
   private selectedRows = new BehaviorSubject<Distributor[]>([]);
   private unsubscribe = new Subject();
 
@@ -87,13 +86,18 @@ export class DistributorsGridComponent implements OnInit {
     options.editing.allowUpdating = false;
     options.scrolling.showScrollbar = 'onHover';
 
+    options.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      title: this.translocoService.translateObject('distributorManagement.noDistributorConnections.title'),
+      message: this.translocoService.translateObject('distributorManagement.noDistributorConnections.message'),
+    };
+
     return options;
   }
 
   private setupDatasource() {
     this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
       this.gridOptions.dataSource = myDistributors;
-      this.hasDistributors = myDistributors?.length > 0;
     });
   }
 

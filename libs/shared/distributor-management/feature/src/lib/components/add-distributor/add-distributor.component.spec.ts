@@ -3,19 +3,18 @@ import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
 import { EMPTY, of } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
-import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
-import { BeginYourSearchComponent } from '../begin-your-search/begin-your-search.component';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
+import { DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -43,8 +42,12 @@ describe('AddDistributorComponent', () => {
       });
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, <any>{
-        searchedDistributors$: EMPTY,
         searchDistributors() {},
+        submitConnectionRequest() {},
+        resetSubmitConnectionRequestFlags() {},
+        searchedDistributors$: EMPTY,
+        isSubmitConnectionRequestSuccess$: of(false),
+        isSubmitConnectionRequestFailed$: of(false),
       });
 
       TestBed.configureTestingModule({
@@ -53,7 +56,6 @@ describe('AddDistributorComponent', () => {
           FormGroupStubDirective,
           AddDistributorComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(BeginYourSearchComponent),
           MockComponent(SpinnerDirective),
         ],
         providers: [
@@ -90,17 +92,61 @@ describe('AddDistributorComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
     });
+
+    it('should set a localized no data text', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translateObject = jasmine
+        .createSpy('')
+        .and.returnValue('')
+        .withArgs('distributorManagement.addDistributors.noResultsText')
+        .and.returnValue('no-data-available');
+
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+      
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      expect(mepGrid.gridOptions.noDataText).toEqual('no-data-available');
+    });
   });
 
   describe('Add Connection', () => {
-    it('should display the Add Connection button in the toolbar', () => {
+    it('should show disable tooltip text on hover Add Connection button when no row selected', () => {
       const fixture = TestBed.createComponent(AddDistributorComponent);
-      const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
-        jasmine.objectContaining({ ...defaultCreateToolbarItem })
-      );
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.addDistributors.addConnectionDisabledTooltip')
+        .and.returnValue(<any>'To add a connection, select a row first');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
+
+      expect(emit).toEqual('To add a connection, select a row first');
+    });
+
+    it('should disable Add Connection button when no row selected', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
+
+      expect(emit).toBeTruthy();
+    });
+
+    it('should disable Add Connection button when submitted distributor is selected', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Submitted }] });
+      mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
+
+      expect(emit).toBeTruthy();
     });
 
     it('should show the Request Distributor Connection dialog when the Add Connection button is clicked', () => {
@@ -115,6 +161,7 @@ describe('AddDistributorComponent', () => {
         width: 353,
         closeButton: false,
         enableClose: false,
+        data: { distributor: undefined },
       });
     });
   });
@@ -126,7 +173,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       component.zipCodeControl.setValue(undefined);
-      component.distanceControl.setValue('1 mile');
+      component.distanceControl.setValue({ description: '1 mile', distance: 1 });
       component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
@@ -154,7 +201,7 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue('1 mile');
+      component.distanceControl.setValue({ description: '1 mile', distance: 1 });
       component.industryControl.setValue(undefined);
       fixture.detectChanges();
 
@@ -168,25 +215,12 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue('1 mile');
+      component.distanceControl.setValue({ description: '1 mile', distance: 1 });
       component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
       const submitButton = fixture.debugElement.query(By.css('#btnSearch')).nativeElement as HTMLButtonElement;
       expect(submitButton.disabled).toBeFalsy();
-    });
-  });
-
-  describe('Dropdown Conversion', () => {
-    it('should convert the user radius selection to actual miles', () => {
-      const fixture = TestBed.createComponent(AddDistributorComponent);
-      const component = fixture.componentInstance;
-
-      expect(component.convertRadiusToMiles('1 mile')).toEqual('1');
-      expect(component.convertRadiusToMiles('5 miles')).toEqual('5');
-      expect(component.convertRadiusToMiles('10 miles')).toEqual('10');
-      expect(component.convertRadiusToMiles('15 miles')).toEqual('15');
-      expect(component.convertRadiusToMiles('99')).toEqual('-1');
     });
   });
 
@@ -200,14 +234,14 @@ describe('AddDistributorComponent', () => {
       const searchDistributorsSpy = spyOn(distributorManagementFacade, 'searchDistributors');
 
       component.zipCodeControl.setValue('12345');
-      component.distanceControl.setValue('5 miles');
+      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
       component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
       component.mepGrid = <any>{ dxGrid: <any>{} };
       component.onFormSubmit();
 
-      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', '5', 'Electrical');
+      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, 'Electrical');
     });
   });
 });

@@ -20,7 +20,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
-      estimateWbsTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[]),
+      isAutomaticFittingsEnabled$: of(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -55,6 +56,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'priceLaborUnit',
       'priceTotal',
       'laborTotal',
+      'origin',
       'catalog',
     ];
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
