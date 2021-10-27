@@ -196,6 +196,9 @@ export default class ConnectedLineTool extends AnnotationTool {
     // Call after adding circle so decorations get attached to the correct canvas
     if (ActiveCanvas.adderMode) {
       circle.adder = ActiveCanvas.adderValue;
+
+      //This line will be needed when uncounted is implemented
+      //circle.counted = false;
       const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
       this.decoration.attach(circle, adderText, true);
       circle.updateDecorations(false);
@@ -245,7 +248,10 @@ export default class ConnectedLineTool extends AnnotationTool {
       } else {
         this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
       }
-    } else if (DisconnectUtils.isDisconnectActive()) {
+    } else if (e.which === Constants.KEY_CODES.spacebar){
+      CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAdderMode);
+    }
+     else if (DisconnectUtils.isDisconnectActive()) {
       //disconnected Run
       this.lineInProgress.counted = false;
       this.lineInProgress.length = 0;

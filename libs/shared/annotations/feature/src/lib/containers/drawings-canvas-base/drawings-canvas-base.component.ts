@@ -614,7 +614,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleAutoCountPanel();
         break;
       case CANVAS_CALLBACK.toggleAdderMode:
-        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder' && this.activeCanvasService.activeTool.value === "connectedLine"){
+        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder'){
           this.toggleAdderMode(!this.isInAdderMode);
         }
         break;
