@@ -183,6 +183,7 @@
       "@hcworkspace/shared/layers/data-access": ["libs/shared/layers/data-access/src/index.ts"],
       "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/autocount/data-access": ["libs/shared/autocount/data-access/src/index.ts"],
+      "@hcworkspace/shared/autocount/model": ["libs/shared/autocount/model/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"]
     }
   },
