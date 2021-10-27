@@ -71,7 +71,6 @@
 }
 
 #adderLabel{
-    
     margin-bottom: 5px;
     font-family: Open Sans;
     font-style: normal;
@@ -93,4 +92,9 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type=number] {
   -moz-appearance: textfield;
+}
+
+#innerDiv{
+    position: absolute;
+    width: 97px;
 }

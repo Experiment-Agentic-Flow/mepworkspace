@@ -15,7 +15,6 @@ export abstract class StateService {
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
-    abstract featureNewApplicationNavigation$: Observable<boolean>;
     abstract enableNewDrawingList$: Observable<boolean>;
 
     abstract clearSession();

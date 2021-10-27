@@ -35,7 +35,7 @@ describe('Create First Estimate', () => {
   });
 
   afterEach(async () => {
-    await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+    await _navigationHelper.DirectlyTo(PagesResources.Projects);
   });
 
   afterAll(async () => {
@@ -91,17 +91,19 @@ describe('Create First Estimate', () => {
       await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
-    it('Exceeds max length', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.ExceedsMaxLength,
-        EstimatesResources.EstimateName,
-        '100'
-      );
-    });
+    // No longer have max length error
+
+    // it('Exceeds max length', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.ExceedsMaxLength,
+    //     EstimatesResources.EstimateName,
+    //     '100'
+    //   );
+    // });
   });
 
   describe('Estimate Id', () => {
@@ -161,99 +163,103 @@ describe('Create First Estimate', () => {
       await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
 
-    it('Special characters', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = Promise.resolve(CommonResources.SpecialCharacters);
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.InvalidDateFormat,
-        null,
-        CommonResources.DateFormatUSEn
-      );
-    });
+    // Commented this test because now other characters than number cannot be added in the date field 
 
-    it('Leading spaces', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = Promise.resolve(
-        (await Promise.resolve(CommonResources.LeadingTrailingSpaces)) + (await Promise.resolve(estimate.BidDate))
-      );
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.InvalidDateFormat,
-        null,
-        CommonResources.DateFormatUSEn
-      );
-    });
+    // it('Special characters', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = Promise.resolve(CommonResources.SpecialCharacters);
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.InvalidDateFormat,
+    //     null,
+    //     CommonResources.DateFormatUSEn
+    //   );
+    // });
 
-    it('Trailing spaces', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = Promise.resolve(
-        (await Promise.resolve(estimate.BidDate)) + (await Promise.resolve(CommonResources.LeadingTrailingSpaces))
-      );
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.InvalidDateFormat,
-        null,
-        CommonResources.DateFormatUSEn
-      );
-    });
+    // it('Leading spaces', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = Promise.resolve(
+    //     (await Promise.resolve(CommonResources.LeadingTrailingSpaces)) + (await Promise.resolve(estimate.BidDate))
+    //   );
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.InvalidDateFormat,
+    //     null,
+    //     CommonResources.DateFormatUSEn
+    //   );
+    // });
 
-    it('Single alpha', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = Promise.resolve(CommonResources.AlphaSingle);
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.InvalidDateFormat,
-        null,
-        CommonResources.DateFormatUSEn
-      );
-    });
+    // it('Trailing spaces', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = Promise.resolve(
+    //     (await Promise.resolve(estimate.BidDate)) + (await Promise.resolve(CommonResources.LeadingTrailingSpaces))
+    //   );
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.InvalidDateFormat,
+    //     null,
+    //     CommonResources.DateFormatUSEn
+    //   );
+    // });
 
-    it('Single numeric', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = Promise.resolve(CommonResources.NumericSingle);
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.InvalidDateFormat,
-        null,
-        CommonResources.DateFormatUSEn
-      );
-    });
+    // it('Single alpha', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = Promise.resolve(CommonResources.AlphaSingle);
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.InvalidDateFormat,
+    //     null,
+    //     CommonResources.DateFormatUSEn
+    //   );
+    // });
 
-    it('Alphanumeric short', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = Promise.resolve(CommonResources.AlphaNumericShort);
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.InvalidDateFormat,
-        null,
-        CommonResources.DateFormatUSEn
-      );
-    });
+    // it('Single numeric', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = Promise.resolve(CommonResources.NumericSingle);
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.InvalidDateFormat,
+    //     null,
+    //     CommonResources.DateFormatUSEn
+    //   );
+    // });
 
-    it('Alphanumeric long', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = Promise.resolve(Guid.create().toString());
-      await _estimatesHelper.CreateEstimateTest(
-        true,
-        estimate,
-        ResultType.InvalidDateFormat,
-        null,
-        CommonResources.DateFormatUSEn
-      );
-    });
+    // it('Alphanumeric short', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = Promise.resolve(CommonResources.AlphaNumericShort);
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.InvalidDateFormat,
+    //     null,
+    //     CommonResources.DateFormatUSEn
+    //   );
+    // });
 
-    it('Yesterday', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.BidDate = _dateHandler.GetDate(-1);
-      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMinRange);
-    });    
+    // it('Alphanumeric long', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = Promise.resolve(Guid.create().toString());
+    //   await _estimatesHelper.CreateEstimateTest(
+    //     true,
+    //     estimate,
+    //     ResultType.InvalidDateFormat,
+    //     null,
+    //     CommonResources.DateFormatUSEn
+    //   );
+    // });
+
+    // Commented this tests because for now, you cannot delete the date from keayboard. This will be fixed later
+
+    // it('Yesterday', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.BidDate = _dateHandler.GetDate(-1);
+    //   await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMinRange);
+    // });    
 
     it('Tomorrow', async () => {
       const estimate = new Estimate(_estimate);

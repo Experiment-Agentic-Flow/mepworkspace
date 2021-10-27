@@ -194,7 +194,9 @@ export class BreakdownFactoringPage {
 
   public async SelectDrawingFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
+    await browser.sleep(500);
     await this.EventHandler.Click(this.DrawingBreakdown, 0);
+    await browser.sleep(500);
   }
 
   public async SelectSystemFromBreakdownDropdown() {
@@ -209,13 +211,19 @@ export class BreakdownFactoringPage {
 
   public async UpdateValueInDrawingOrSystemFactorTextbox(value) {
     await this.EventHandler.Click(this.DrawingOrSystemFactorTextbox);
+    await browser.sleep(500);
     await this.EventHandler.SendKeys(value);
+    await browser.sleep(500);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
+    await browser.sleep(500);
   }
 
   public async UpdateValueInGlobalFactorTextbox(value) {
     await this.EventHandler.Click(this.GlobalFactorTextbox);
+    await browser.sleep(500);
     await this.EventHandler.SendKeys(value);
+    await browser.sleep(500);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
+    await browser.sleep(500);
   }
 } // end CloseoutBreakdownFactoringPage

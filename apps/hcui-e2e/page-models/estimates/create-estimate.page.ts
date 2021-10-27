@@ -36,9 +36,7 @@ export class CreateEstimatePage {
   EventHandler: EventHandler;
 
   ErrorMessages = element.all(by.css('.theme-input-error-message'));
-
   BidDateCombobox = element(by.id('submitDate'));
-//  CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
   CancelButton = element(by.id('btnCancelNewEstimate'));
   ContentLanguageDropdown = element(by.id('estimateContentLanguage'));
   CreateButton = element(by.id('btnCreateNewEstimate'));
@@ -50,7 +48,7 @@ export class CreateEstimatePage {
   FrenchContentLanguage = element.all(by.css("div[class^='ng-option']")).get(1);
   Labels = element.all(by.css('dx-field-item-label-text'));
   LaborUnitsCombobox = element.all(by.css("div[class^='ng-option']"));
-  MeasurementUnitsRadioButtons = element.all(by.css('.theme-radio-label'));
+  MeasurementUnitsRadioButtons = element.all(by.css('.theme-radio-label'));  
   Title = element(by.css('.dx-popup-title'));
   laborUnitsComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
   getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='ng-option']")) };
@@ -66,6 +64,8 @@ export class CreateEstimatePage {
   }
 
   public async ClickCreateButton() {
+    // need to set focus on window before click Save and/or Create
+    await this.EventHandler.Click(this.Title);
     await this.EventHandler.Click(this.CreateButton);
     await browser.sleep(5000);
   }
@@ -140,8 +140,11 @@ export class CreateEstimatePage {
     return await this.EventHandler.GetElementText(this.Labels.get(4));
   }
 
+  
+
   public async GetMeasurementUnitsValue() {
-    return await this.EventHandler.GetValueFromRadioButton(this.MeasurementUnitsRadioButtons);
+    const checkedRadioText = await browser.executeScript('return document.querySelector("input[type=radio]:checked").nextSibling.textContent');    
+    return checkedRadioText;
   }
 
   public async GetTitleText() {
