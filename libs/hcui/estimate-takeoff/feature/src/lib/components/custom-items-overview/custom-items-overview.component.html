@@ -1,0 +1,44 @@
+<div class="custom-item-grid-container" [style.height]="panelHeight">
+  <mep-custom-item-grid
+    [dataSource]="itemsDataSource"
+    [deselectRow]="shouldDeselectRow"
+    [gridStoreKey]="gridStoreKey"
+    (createCustomItem)="onCreateCustomItemClicked()"
+    (takeoffSelectedCustomItem)="onCustomItemSelected($event)"
+  ></mep-custom-item-grid>
+</div>
+
+<!-- Takeoff New Custom Item -->
+<mep-takeoff-create-custom-item
+  *ngIf="isTakeoffCreateCustomItemSliderOpened"
+  id="takeoffAddCustomItem"
+  [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
+  [annotationGroupId]="annotationGroupId"
+  [(isOpen)]="isTakeoffCreateCustomItemSliderOpened"
+  [panelHeight]="'calc(100% - 86px)'"
+  [panelTopPosition]="'39px'"
+  (componentReady)="onCreateTakeoffPanelComponentReady($event)"
+  (isOpenChange)="onCreateTakeoffPanelOpenChange($event)"
+  (quantityCleared)="onCreateTakeoffQuantityCleared($event)"
+  (measureTypeChanged)="onCreateTakeoffMeasureTypeChanged($event)"
+  (takeoffCommitSuccess)="onCreateTakeoffCommitted()"
+  (takeoffCancelled)="onCreateTakeoffCancelled()"
+>
+</mep-takeoff-create-custom-item>
+
+<!-- Takeoff Existing Custom Item -->
+<mep-takeoff-item
+  *ngIf="isTakeoffItemSliderOpened"
+  [alwaysShowClearButtonOnQuantity]="alwaysShowClearButtonOnQuantity"
+  [annotationGroupId]="annotationGroupId"
+  [(isOpen)]="isTakeoffItemSliderOpened"
+  [panelHeight]="'calc(100% - 86px)'"
+  [panelTopPosition]="'39px'"
+  (componentReady)="onTakeoffPanelComponentReady($event)"
+  (isOpenChange)="onTakeoffPanelOpenChange($event)"
+  (quantityCleared)="onTakeoffQuantityCleared($event)"
+  (measureTypeChanged)="onTakeoffMeasureTypeChanged($event)"
+  (takeoffCommitted)="onTakeoffCommitted()"
+  (takeoffCancelled)="onTakeoffCancelled()"
+>
+</mep-takeoff-item>

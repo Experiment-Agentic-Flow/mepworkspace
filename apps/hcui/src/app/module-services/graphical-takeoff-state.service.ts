@@ -1,189 +1,38 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Injectable } from '@angular/core';
+import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import {
-  EstimateLineItemService,
   EstimateTakeoffFacade,
-  RequestOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import DataSource from 'devextreme/data/data_source';
-import { filter } from 'node_modules/rxjs/operators';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
-import {
-  CanvasCommand,
-  ContentProvider,
-  EstimateLineItem,
-  WbsNode,
-  WbsNodeExtended,
-} from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { DrawingsStateService } from './drawings-state.service';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { map, takeWhile } from 'rxjs/operators';
-import { getCurrencySymbol } from '@angular/common';
-import { ContentViewTypeService } from '../services/content-view-type.service';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
-export class GraphicalTakeoffStateService extends StateService implements OnDestroy {
-  accessToken$: Observable<string>;
-  activeDrawingScale$: Observable<Scale>;
-  activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-  alive = true;
-  allDrawings$: Observable<Drawing[]>;
-  allScales$: Observable<Scale[]>;
-  contentProviders$: Observable<ContentProvider[]>;
-  favoritesContentProviders$: Observable<ContentProvider[]>;
-  contentViewType$: Observable<ContentViewType>;
-  convertingDrawings$: Observable<Drawing[]>;
+export class GraphicalTakeoffStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
-  currencySymbol$: Observable<string>;
-  drawingsConvertURI = this.config.drawingsConvertURI;
-  isAddTakeoffItemSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
-  isBusy$: Observable<boolean>;
-  isCanvasRefreshEnabled$ = this.annotationsFacade.isCanvasRefreshEnabled$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
-  selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
-  selectedPhysicalDrawingId$: Observable<string>;
-  annotationGroups$ = this.annotationsFacade.annotationGroups$;
-  userId$: Observable<string>;
-  customerWbsNodes$: Observable<WbsNode[]>;
-  lastUsedNode$: Observable<WbsNode>;
-  isManageWbsSliderOpened$: Observable<boolean>;
-  featureServerSideCalculations$: Observable<boolean>;
-  lcFeatures$: Observable<boolean>;
-  isCustomizeAssemblyEnabled$: Observable<boolean>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
 
-  isCustomItemSpinnerVisible$: Observable<any> = this.estimateLineItemService.isCustomItemSpinnerVisible$;
-  isCustomItemSubmitted$: Observable<any> = this.estimateLineItemService.isCustomItemSubmitted$;
-  isLineItemCreated$: Observable<any> = this.estimateTakeoffFacade.isLineItemCreated$;
-  isLineItemError$: Observable<any> = this.estimateTakeoffFacade.isLineItemError$;
-
-  estimateIndustry$: Observable<any> = this.estimatesFacade.selectedEstimateIndustry$;
-  isEUContent$: Observable<boolean> = this.licenseFacade.isEUContent$;
-  isSwissRegion$: Observable<boolean> = this.licenseFacade.isCHLicenseFlag$;
-  sizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
-  isLineItemDescriptionUniqueError$ = this.estimateTakeoffFacade.isLineItemDescriptionUniqueError$;
-
-  addCanvasCommand = (command: CanvasCommand) => this.annotationsFacade.setActiveCanvasCommand(command);
   cancelCurrentTakeoff = () => this.annotationsFacade.cancelTakeoff();
-  canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
-  clearCanvasCommand = () => this.annotationsFacade.clearActiveCanvasCommand();
-  clearSession = () => this.mepAuthenticationFacade.clearSession();
   clearSelectedLineItem = () => this.estimateTakeoffFacade.clearSelectedLineItem();
-  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) =>
-    this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
-  deleteAnnotationGroupById = (id: string) => this.annotationsFacade.deleteAnnotationGroupById(id);
   createAnnotationGroup = (payload: any) => this.annotationsFacade.createAnnotationGroup(payload);
-  deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
-  editDrawingScale = (drawingId: string, newScale: Scale, oldScaleId: string) =>
-    this.drawingsFacade.editDrawingScale(drawingId, newScale, oldScaleId);
-  toggleCanvasRefresh = (isCanvasRefreshEnabled: boolean) =>
-    this.annotationsFacade.toggleCanvasRefresh(isCanvasRefreshEnabled);
-  estimateItemServiceGetConfiguration = (datasource: DataSource, requestOptions: RequestOptions) =>
-    this.estimateLineItemService.getDataSourceConfiguration(datasource, requestOptions);
-  loadAllScales = () => this.drawingsFacade.loadAllScales();
-  loadAnnotationsForDrawing = (drawingId: string) => this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
-  saveCalibratedDrawingScale = (calibratedScale: Scale) =>
-    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
-  saveNonTakeoffAnnotations = (annotationGroup: AnnotationGroup) =>
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
-  setSelectedLineItem = (lineItem: EstimateLineItem) => this.estimateTakeoffFacade.setSelectedLineItem(lineItem);
-  updateSelectedLineItemDescription = (description: string) =>
-    this.estimateTakeoffFacade.updateSelectedLineItemDescription(description);
   updateSelectedLineItemQuantity = (quantity: number) =>
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
   toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
-  updateCurrentAnnotationGroup = (partialGroup: Partial<AnnotationGroup>) => this.annotationsFacade.updateCurrentAnnotationGroup(partialGroup);
-  updateSelectedLineItemMeasureType = (measureType: string) =>
-    this.estimateTakeoffFacade.setSelectedLineItemMeasureType(measureType);
-  setSelectedLineItemSize = (size: string) => this.estimateTakeoffFacade.setSelectedLineItemSize(size);
-  setIsLineItemDescriptionUniqueError = (isExists: boolean) =>
-    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(isExists);
-  updateAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.updateAssemblyItem(assemblyItem);
-  deleteAssemblyItem = (assemblyItem: EstimateLineItem) => this.estimateTakeoffFacade.deleteAssemblyItem(assemblyItem);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
-    private config: DrawingsDataAccessConfig,
-    private contentProviderFactory: ContentProviderFactory,
-    private contentViewTypeService: ContentViewTypeService,
     private drawingsFacade: DrawingsFacade,
-    private drawingsStateService: DrawingsStateService,
     private estimatesFacade: EstimatesFacade,
-    private estimateLineItemService: EstimateLineItemService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
-    private wbsFacade: WbsFacade
-  ) {
+    private licenseFacade: LicenseFacade  ) {
     super();
 
-    this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-    this.allScales$ = this.drawingsFacade.allScales$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.allDrawings$ = this.drawingsFacade.allDrawings$;
-    this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.accessToken$ = this.mepAuthenticationFacade.token$;
-    this.userId$ = this.mepAuthenticationFacade.userId$;
-    this.lastUsedNode$ = this.wbsFacade.lastUsedNode$;
-
-    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-    this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
-
-    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
-      takeWhile(() => this.alive),
-      filter((data) => !!data),
-      map((data) => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
-
-    this.contentViewType$ = this.contentViewTypeService.viewType$;
-    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
-    this.isManageWbsSliderOpened$ = this.wbsFacade.isManageWbsSliderOpened$;
-    this.featureServerSideCalculations$ = this.licenseFacade.featureServerSideCalculations$;
-    this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
-    this.isCustomizeAssemblyEnabled$ = this.licenseFacade.featureCustomizeAssembly$;
-    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
-  }
-
-  public setScale(scale, activeDrawing): void {
-    if (scale && activeDrawing) {
-      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
-    }
-  }
-
-  reloadAuditTrail() {
-    this.estimateLineItemService.reloadItems();
-  }
-
-  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode) {
-    this.estimateTakeoffFacade.saveLineItem(estimateItem, node);
-  }
-
-  toggleManageWbsSlider(isOpened: boolean) {
-    this.wbsFacade.toggleManageWbsSlider(isOpened);
-  }
-
-  buildLineItem(estimateItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
-    this.estimateTakeoffFacade.buildLineItem(estimateItem, nodes);
-  }
-
-  ngOnDestroy() {
-    this.alive = false;
   }
 }
