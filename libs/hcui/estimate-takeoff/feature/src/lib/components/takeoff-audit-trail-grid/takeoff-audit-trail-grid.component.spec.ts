@@ -64,6 +64,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get estimateWbsTrees$() {
         return of(<any>[]);
       },
+      get isAutomaticFittingsEnabled$() {
+        return of(false);
+      }
     };
 
     const toastServiceStub = MockService(ToastService);
