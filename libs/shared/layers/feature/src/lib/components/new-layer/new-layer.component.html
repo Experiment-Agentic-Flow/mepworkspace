@@ -5,12 +5,15 @@
                 <div class="form-group col">
                     <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
                     <input type="text" class="theme-input" 
-                      placeholder="{{t('enterName')}}" 
+                      placeholder="{{t('enterName')}}"  [uniqueItemName]="name" [sourceListFieldName] = "'nodeName'" [sourceListToCompare]="layers$"
                       formControlName="name">
                     <label class="theme-input-error-message"
                         *ngIf="this.submitted && this.formControls.name.errors?.required">
                         {{t('nameRequired')}}
                     </label>
+                    <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
+                        {{t('duplicateName')}}
+                      </label>
                 </div>
             </div>
             <div class="row">
@@ -34,7 +37,7 @@
                 <button class="btn btn-secondary" (click)="onClose()">
                   {{t('cancel')}}
                 </button>
-                <button class="btn btn-primary" (click)="onCreateStyle()">
+                <button class="btn btn-primary" (click)="onCreateLayer()">
                   {{t('create')}}
                 </button>
               </div>
