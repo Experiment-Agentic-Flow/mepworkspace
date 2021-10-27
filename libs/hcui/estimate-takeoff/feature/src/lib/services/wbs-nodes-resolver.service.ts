@@ -22,27 +22,46 @@ export class WbsNodesResolverService implements Resolve<boolean> {
         )
       )
       .subscribe(([estimateTrees, customerForest]) => {
-        const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [];
-        estimateTrees.map((estimateTree) => {
-          treeInformationList.push({
-            forestId: customerForest,
-            treeId: estimateTree.treeId,
-            deletedNodes: true,
-          });
+        const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = estimateTrees.map(
+          (estimateTree) =>
+            <{ forestId: string; treeId: string; deletedNodes: boolean }>{
+              forestId: customerForest,
+              treeId: estimateTree.treeId,
+              deletedNodes: true,
+            }
+        );
 
-          //add the default treeInformation only for the customers with Tier Base
-          if (
+        const systemCategoryBase = estimateTrees.find(
+          (estimateTree) =>
             estimateTree.tier === Tier.Base &&
             (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
             estimateTree.industry === DiscriminatorIndustry.Mechanical
-          ) {
-            treeInformationList.push({
-              forestId: estimateTree.forestId,
-              treeId: estimateTree.treeId,
-              deletedNodes: false,
-            });
-          }
-        });
+        );
+
+        if (systemCategoryBase != null) {
+          treeInformationList.push({
+            forestId: systemCategoryBase.forestId,
+            treeId: systemCategoryBase.treeId,
+            deletedNodes: false,
+          });
+        }
+
+        const systemCategoryPro = estimateTrees.find(
+          (estimateTree) =>
+            estimateTree.tier === Tier.Pro &&
+            (estimateTree.region === 'US' || estimateTree.region === 'CA') &&
+            estimateTree.industry === DiscriminatorIndustry.Mechanical &&
+            estimateTree.treeName === 'WorkBreakdown2'
+        );
+
+        if (systemCategoryPro != null) {
+          treeInformationList.push({
+            forestId: systemCategoryPro.forestId,
+            treeId: systemCategoryPro.treeId,
+            deletedNodes: false,
+          });
+        }
+
         return this.stateService.loadNodes(treeInformationList);
       });
 
