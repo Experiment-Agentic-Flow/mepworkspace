@@ -44,7 +44,6 @@ apps/cxui/                                                        @@Beethoven
 assets/estimation/                                                @@EstimationGroup
 
 libs/application-settings/                                        @@Quantum @@Phoenix
-libs/canvas/                                                      @@Panthers @@Phoenix william_thomas@trimble.com
 libs/content-data/                                                @@EstimationGroup
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
