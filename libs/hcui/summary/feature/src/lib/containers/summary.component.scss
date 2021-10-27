@@ -1,4 +1,4 @@
-:host ::ng-deep .old-summary.summary-container-new-navigation {
+:host ::ng-deep .summary-navigation-container {
   #priced-items-container-wrapper {
     position: relative;
     padding: 60px 15px 88px 15px;
@@ -6,6 +6,6 @@
   }
 }
 
-:host ::ng-deep .old-summary.summary-container-new-navigation .footer {
+:host ::ng-deep .summary-navigation-container .footer {
   position: absolute;
 }

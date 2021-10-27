@@ -1,6 +1,6 @@
-<div class="h-100" [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'new-navigation-wrapper': ''">
+<div class="h-100 navigation-wrapper">
 <div [mepSpinner]="isBusy$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre"  class="container-fluid h-100" *transloco="let t; read 'closeout.header'">
-  <div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom closeout-container" [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'new-navigation-scrollbar': ''">
+  <div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom closeout-container">
     <div class="col">
       <div class="row border-bottom">
         <div class="col">
@@ -53,11 +53,9 @@
       </div>
 
       <div *ngIf="showFinal" class="row">
-        <div *ngIf="!(isNewApplicationNavigationEnabled$ | async)"  class="col-1 py-2"></div>
-        <div class="py-2" [ngClass]="(isNewApplicationNavigationEnabled$ |async) ? 'col' : 'col-10'" >
+        <div class="py-2 col">
           <mep-finalmaster [currencySymbol$]="currency$"></mep-finalmaster>
         </div>
-        <div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="col-1 py-2"></div>
       </div>
 
     </div>
@@ -65,7 +63,7 @@
 </div>
 
 
-<div class="footer" [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'position-absolute': ''" *transloco="let t; read 'closeout'">
+<div class="footer position-absolute" *transloco="let t; read 'closeout'">
   <div class="footer-export"  *ngIf="showFinal">
     <button class="t-button outlined --small" type="button" id="exportButton" (click)="exportEstimate()">{{ t('finalPricingTab.estimateExportButton') }}</button>
   </div>

@@ -1,12 +1,10 @@
-import { Router } from '@angular/router';
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { takeWhile, map, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { combineLatest, Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
 @Component({
@@ -37,13 +35,12 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   browserLang: string;
 
   private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
+
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private router: Router
+    private translocoService: TranslocoService
   ) {
 
     // NOTE: the code below including activeArea$ and observables that are based on activeArea$ is getting complicated.
@@ -74,7 +71,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     );
 
     this.header$ = itemManagerFacade.header$;
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     //Clear the selected estimate when Item manager is opened,this will stop other functions trying to read the selected estimate instead of the selected favorite or custom item.
     this.stateService.clearSelectedEstimate();

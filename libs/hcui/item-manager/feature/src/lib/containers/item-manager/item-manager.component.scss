@@ -1,25 +1,8 @@
 @import '../../../styles.scss';
 
-::ng-deep .item-manager-navigation-bar .nav-settings .settings-icon-holder {
-  height: 48px;
-  width: 48px;
-  margin-top: 0;
-  margin-right: -8px;
-}
-
 .item-manager {
-  height: calc(100% - 56px);
-  width: 100%;
-  position: fixed;
-  top: 48px;
-  left: 0;
+  height: 100%;
   background-color: $col_white;
-}
-
-.item-manager-new-application-navigation {
-  height: calc(100vh - 50px);
-  background-color: $col_white;
-  margin: 0 -24px;
 }
 
 .item-manager-action-bar {
@@ -27,9 +10,6 @@
   border-bottom: 1px solid $col_gray_2;
   width: 100%;
   display: flex;
-}
-
-.item-manager-action-bar-new-application-navigation {
   position: relative;
 }
 
@@ -47,7 +27,7 @@
   }
 
   & .dropdown-item {
-    font-size: 12px;
+    font-size: $font-size-small;
     height: 32px;
     display: flex;
     align-items: center;
@@ -75,10 +55,6 @@
   }
 }
 
-.btn-create-item-new-application-navigation {
-  z-index: 1;
-}
-
 #editNameButton {
   &:lang(de) {
     min-width: 152px;
@@ -103,16 +79,13 @@
 .nav-pane {
   width: 100%;
   flex: 10;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 
 .breadcrumbs {
   width: 100%;
   padding: 15px;
-  font-size: 14px;
-}
-
-.breadcrumbs-new-application-navigation {
+  font-size: $font-size-regular;
   z-index: 1;
 }
 
@@ -121,14 +94,8 @@
   width: 100%;
   text-align: center;
   font-weight: bold;
-  font-size: 20px;
+  font-size: $font-size-large;
   padding-top: 14px;
-  position: absolute;
-  z-index: -1;
-}
-
-.item-header-new-application-navigation {
-  z-index: 0;
   position: absolute;
 }
 
@@ -157,5 +124,5 @@
 }
 
 .item-manager-content-item-list {
-  height: calc(100% - 76px);
+  height: calc(100% - 86px);
 }
