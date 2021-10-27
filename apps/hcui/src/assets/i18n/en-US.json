@@ -389,15 +389,10 @@
   },
   "drawings": {
     "title": "Upload your drawings",
-    "takeOffWithDrawings": "Takeoff with drawings",
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
-    "takeOffWithoutDrawings": "Takeoff without drawings",
-    "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-    "scheduleItems": "Next: Schedule Items",
-    "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
     "delete": "Delete",
@@ -411,7 +406,6 @@
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "nextTakeOff": "Next: Begin Takeoff",
     "calibrate": {
       "title": "Calibrate Drawing",
       "titleWorkspace": "Calibrate Workspace",
@@ -945,7 +939,6 @@
     "lengthBased": "Length Based",
     "addTakeoffButton": "Takeoff",
     "uploadNewDrawing": "Upload new drawing",
-    "manageDrawingList": "Manage drawing list",
     "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
     "drawingScaleMessage": "You must set your drawing scale before you ",
     "canBeginTakeoff": "can begin takeoff",
@@ -1000,11 +993,6 @@
       "drawingCode": "Code",
       "drawingNameRequired": "Drawing Name is required",
       "deleteDrawing": "Delete Drawing",
-      "uniqueDrawingName": "This drawing Name & Code have already been used",
-      "removeDrawing": "Remove Drawing",
-      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
-      "removeSavedDrawingFirstPart": "You cannot remove drawing",
-      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it.",
       "noDrawing": "No Drawings"
     },
     "drawingScale": {
@@ -1436,7 +1424,8 @@
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
       "manageWbsExtendedOption": "Add or Remove Tags",
-      "workBreakdownPlaceholderEditMode": "Select..."
+      "workBreakdownPlaceholderEditMode": "Select...",
+      "addTag": "Add Tag"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",

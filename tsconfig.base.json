@@ -94,7 +94,6 @@
       ],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
-      "@hcworkspace/hcui/drawings/feature": ["libs/hcui/drawings/feature/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/graphical-takeoff/feature": ["libs/hcui/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/hcui/graphical-takeoff/data-access": ["libs/hcui/graphical-takeoff/data-access/src/index.ts"],
