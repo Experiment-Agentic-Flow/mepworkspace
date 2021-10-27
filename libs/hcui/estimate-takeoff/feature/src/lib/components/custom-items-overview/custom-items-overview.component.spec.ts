@@ -290,7 +290,7 @@ describe('CustomItemsOverviewComponent', () => {
           .query(By.directive(TakeoffAddItemComponent))
           .injector.get(TakeoffAddItemComponent);
 
-        expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 87px)');
+        expect(takeoffAddItemComponent.panelHeight).toEqual('calc(100% - 86px)');
         expect(takeoffAddItemComponent.panelTopPosition).toEqual('39px');
       });
     });
