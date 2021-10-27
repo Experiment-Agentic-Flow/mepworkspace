@@ -5,7 +5,7 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromNavigation from './+state/navigation.reducer';
 import { NavigationEffects } from './+state/navigation.effects';
 import { NavigationFacade } from './+state/navigation.facade';
-import { NavigationConfig } from './config/navigationConfig';
+import { NavigationConfig } from './config/navigation-config';
 
 @NgModule({
   imports: [
