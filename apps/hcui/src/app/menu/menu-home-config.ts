@@ -2,9 +2,8 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { Menu } from '@hcworkspace/shared/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
-import { MenuOptions } from './menu-options';
 
 @Injectable({
   providedIn: 'root',
