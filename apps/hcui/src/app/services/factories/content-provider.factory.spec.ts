@@ -13,6 +13,7 @@ import {
   AssembliesContentProvider,
   AssemblyAddItemFavoritesContentProvider,
   BuildingDataContentProvider,
+  DiscoveryAssembliesContentProvider,
   DiscoveryNAElectricalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
@@ -41,6 +42,7 @@ describe('ContentProviderFactory ', () => {
     const topazCaEleContentProvider = {};
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
+    const discoveryAssembliesContentProvider = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };
@@ -68,6 +70,7 @@ describe('ContentProviderFactory ', () => {
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
         { provide: AssemblyAddItemFavoritesContentProvider, useFactory: () => assemblyAddItemFavoritesContentProvider },
         { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
+        { provide: DiscoveryAssembliesContentProvider, useFactory: () => discoveryAssembliesContentProvider },
       ],
     });
 
@@ -643,6 +646,118 @@ describe('ContentProviderFactory ', () => {
 
         // Assert
         expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
+      });
+    });
+
+    describe('Discovery Assemblies Provider', () => {
+      it('should be included when the TruEst_Assemblies and TruEst_TopazDiscovery feature is enabled & the selected Favorite industry is Electrical', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(false);
+        licenseFacade.isCHLicenseFlag$ = of(false);
+        licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(true);
+
+        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+        const discoveryAssembliesContentProvider = TestBed.inject(DiscoveryAssembliesContentProvider);
+        discoveryAssembliesContentProvider.providerKey = 'discovery-assemblies';
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        // Act
+        let providers: ContentProvider[];
+        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
+
+        // Assert
+        expect(providers.find((p) => p.providerKey === 'discovery-assemblies')).toBeTruthy();
+      });
+
+      it('should NOT be included when the selected favorite industry is NOT Electrical', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(false);
+        licenseFacade.isCHLicenseFlag$ = of(false);
+        licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(true);
+
+        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+
+        const discoveryAssembliesContentProvider = TestBed.inject(DiscoveryAssembliesContentProvider);
+        discoveryAssembliesContentProvider.providerKey = 'discovery-assemblies';
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        // Act
+        let providers: ContentProvider[];
+        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
+
+        // Assert
+        expect(providers.find((p) => p.providerKey === 'discovery-assemblies')).toBeFalsy();
+      });
+
+      it('should NOT be included when the region is UK', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(true);
+        licenseFacade.isCHLicenseFlag$ = of(false);
+        licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(true);
+
+        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
+
+        const discoveryAssembliesContentProvider = TestBed.inject(DiscoveryAssembliesContentProvider);
+        discoveryAssembliesContentProvider.providerKey = 'discovery-assemblies';
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        // Act
+        let providers: ContentProvider[];
+        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
+
+        // Assert
+        expect(providers.find((p) => p.providerKey === 'discovery-assemblies')).toBeFalsy();
+      });
+
+      it('should NOT be included when the region is CH', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(false);
+        licenseFacade.isCHLicenseFlag$ = of(true);
+        licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(true);
+
+        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+        const discoveryAssembliesContentProvider = TestBed.inject(DiscoveryAssembliesContentProvider);
+        discoveryAssembliesContentProvider.providerKey = 'discovery-assemblies';
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        // Act
+        let providers: ContentProvider[];
+        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
+
+        // Assert
+        expect(providers.find((p) => p.providerKey === 'discovery-assemblies')).toBeFalsy();
+      });
+
+      it('should NOT be included when the TruEst_Assemblies feature is disabled', () => {
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isUkLicenseFlag$ = of(false);
+        licenseFacade.isCHLicenseFlag$ = of(false);
+        licenseFacade.featureAssemblies$ = of(false);
+        licenseFacade.featureTopazDiscovery$ = of(true);
+
+        const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+        itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+        const discoveryAssembliesContentProvider = TestBed.inject(DiscoveryAssembliesContentProvider);
+        discoveryAssembliesContentProvider.providerKey = 'discovery-assemblies';
+        const subject = TestBed.inject(ContentProviderFactory);
+
+        // Act
+        let providers: ContentProvider[];
+        subject.favoriteItemsContentProviders$.subscribe((p) => (providers = p));
+
+        // Assert
+        expect(providers.find((p) => p.providerKey === 'discovery-assemblies')).toBeFalsy();
       });
     });
   });
