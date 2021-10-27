@@ -23,7 +23,9 @@
     "beginYourSearchTextMessage": "Bitte geben Sie Suchkriterien ein, um Lieferanten zu finden",
     "addConnection": "Beziehung hinzufügen",
     "addConnectionDisabledTooltip": "Wählen Sie zum Hinzufügen einer Beziehung zuerst eine Zeile aus",
-    "noResultsText": "Keine Ergebnisse gefunden"
+    "noResultsText": "Keine Ergebnisse gefunden",
+    "submitRequestSuccess": "Neue Beziehungsanfrage erfolgreich gesendet",
+    "submitRequestFailure": "Fehler beim Senden der neuen Beziehungsanfrage"
   },
   "requestDistributorConnectionDialog": {
     "title": "Lieferantenbeziehung anfordern",
