@@ -120,7 +120,6 @@ export class TakeoffEffects {
       return new NewRunStarted(newRun);
     },
     onError: (action: StartNewRun, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'StartNewRun');
       return new TakeoffLoadError(error);
     }
@@ -172,7 +171,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: NewRunUpdated, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunStarted');
       return new TakeoffLoadError(error);
     }
@@ -271,7 +269,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: ChangeTakeoffScale, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'ChangeTakeoffScale');
       return new TakeoffLoadError(error);
     }
@@ -332,9 +329,6 @@ export class TakeoffEffects {
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
-      //Backend returns unsuccessful response codes such as 404, 500 etc.
-      console.error('Backend returned status code: ', error.status);
-      console.error('Response body:', error.message);
       this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     } else {
