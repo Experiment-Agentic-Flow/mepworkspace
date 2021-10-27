@@ -13,7 +13,6 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 export class GraphicalTakeoffStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
-  featureNewApplicationNavigation$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
 
@@ -35,6 +34,5 @@ export class GraphicalTakeoffStateService extends StateService {
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
   }
 }

@@ -29,7 +29,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeToolbarItem = undefined;
   currentAnnotation: AnnotationGroup;
   isBottomPanelOpen = false;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isScaleSet = false;
   selectedEstimateId = null;
   summaryRouterLink = '/summary';
@@ -42,8 +41,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private takeoffAddItemPanelApi;
 
   constructor(private stateService: StateService, private graphicalTakeoffFacade: GraphicalTakeoffFacade) {
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-
     this.stateService.selectedDrawing$
       .pipe(
         takeWhile(() => this.alive),

@@ -4,7 +4,6 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
   abstract currentLineItemQuantity$: Observable<number>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
   abstract cancelCurrentTakeoff();
