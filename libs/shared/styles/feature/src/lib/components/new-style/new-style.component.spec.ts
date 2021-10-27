@@ -20,6 +20,7 @@ class FormGroupStubDirective {
 class UniqueItemNameStubDirective {
   @Input('uniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;
+  @Input('sourceListToName') sourceField;
 
   validate() {
     return true;
