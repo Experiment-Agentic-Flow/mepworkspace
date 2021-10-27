@@ -851,7 +851,8 @@
       "workBreakdown": "Work Breakdown",
       "drawing": "Drawing",
       "noDrawing": "No drawing",
-      "attachments": "Attachments"
+      "attachments": "Attachments",
+      "origin": "Origin"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",
