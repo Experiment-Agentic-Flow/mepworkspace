@@ -23,7 +23,9 @@
     "beginYourSearchTextMessage": "Please enter search criteria to find distributors",
     "addConnection": "Add Connection",
     "addConnectionDisabledTooltip": "To add a connection, select a row first",
-    "noResultsText": "No results found"
+    "noResultsText": "No results found",
+    "submitRequestSuccess": "Successfully sent new connection request",
+    "submitRequestFailure": "Failed to send new connection request"
   },
   "requestDistributorConnectionDialog": {
     "title": "Request Distributor Connection",

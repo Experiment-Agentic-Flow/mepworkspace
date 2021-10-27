@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { DrawingsStateService } from './drawings-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { hot } from 'jasmine-marbles';
@@ -82,7 +82,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-        { provide: DrawingsStateService, useValue: {} },
+        { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory:() => stylesFacadeStub }
       ],
@@ -168,11 +168,11 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call canDeleteDrawing on the DrawingsStateService when canDeleteDrawing is called', () => {
-    const drawingsStateServiceStub = TestBed.inject(DrawingsStateService) as DrawingsStateService;
-    drawingsStateServiceStub.canDeleteDrawing = () => of();
+  it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
+    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
+    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
 
-    const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
+    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.canDeleteDrawing('test');

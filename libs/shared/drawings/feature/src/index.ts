@@ -9,3 +9,8 @@ export * from './lib/models/drawing-list.model';
 export * from './lib/components/drawing-list-item/drawing-list-item.component';
 export * from './lib/application-services/state.service';
 export * from './lib/components/drawing-select/drawing-select.component';
+export * from './lib/components/drawing-selection/drawing-selection.component';
+export * from './lib/components/manage-drawings/manage-drawings.component';
+export * from './lib/application-services/drawings-navigation.service';
+export * from './lib/resolvers/drawings.resolver';
+export * from './lib/components/takeoff-options/takeoff-options.component';

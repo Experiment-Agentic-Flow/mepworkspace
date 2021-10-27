@@ -41,7 +41,7 @@
       "tags": ["scope:shared", "type:util"]
     },
     "logger": {
-      "tags": ["scope:shared"]
+      "tags": ["scope:shared", "type:util"]
     },
     "luckinsmodule": {
       "tags": ["scope:legacy"]
@@ -242,9 +242,6 @@
       "tags": ["scope:shared", "type:data-access"]
     },
     "hcui-closeout-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
-    "hcui-drawings-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-summary-feature": {

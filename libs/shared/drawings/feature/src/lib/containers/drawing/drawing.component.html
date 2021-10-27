@@ -1,0 +1,103 @@
+<div class="new-drawings-container" *ngIf="enableNewDrawingList$ | async">
+  <mep-new-drawing-list></mep-new-drawing-list>
+</div>
+
+<div class="row" id="select-drawings-row" *ngIf="!(enableNewDrawingList$ | async) "  [ngClass]="{ 'drawing-large': !(showSelectSystems$ | async) }">
+  <div class="col">
+    <div class="card mx-auto upload-card">
+      <div class="card-body">
+        <div class="row">
+          <div class="col text-center upload-title">
+            {{ 'drawingsFeature.drawings.takeOffWithDrawings' | transloco }}
+          </div>
+        </div>
+        <div class="uploader-holder">
+
+        <mep-file-upload *ngIf="!(serverlessConversionFeatureFlag$ | async)"
+            [uploadUrl]="uploadUrl"
+            [httpHeaders]="headers$ | async"
+            (uploadStarted)="fileUploadStarted()"
+            (uploadAborted)="fileUploadAborted()"
+            (uploaded)="fileUploadComplete($event)"
+            (uploadError)="fileUploadError($event)"
+            (uploadInvalidType)="fileUploadInvalidType($event)"
+          >
+          </mep-file-upload>
+
+          <mep-file-upload-serverless  *ngIf="serverlessConversionFeatureFlag$ | async"
+            [estimateId]="this.selectedEstimate.id"
+            [pendingConversions]="pendingConversions$ | async"
+            [conversionResults]="conversionResults$ | async"
+            [httpHeaders]="headers$ | async"
+            (uploadStarted)="fileUploadStarted()"
+            (uploadAborted)="fileUploadAborted()"
+            (uploaded)="fileUploadComplete($event)"
+            (uploadError)="fileUploadError($event)"
+            (uploadInvalidType)="fileUploadInvalidType($event)"
+            (requestUpload)="requestUpload($event)"
+            (queryUpload)="queryUpload($event)"
+          >
+          </mep-file-upload-serverless>
+
+        </div>
+        <div class="row search-list-holder">
+          <div class="col">
+            <mep-drawings-list
+              [drawings]="drawings$ | async"
+              [mepBusy]="loadDrawingsBusy$ | async"
+              mepBusySize="large"
+              mepBusyPosition="top"
+              (deleteClicked)="onDeleteDrawing()"
+              [isNewGraphicalTakeoff]="false"
+            >
+            </mep-drawings-list>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col" *ngIf="showContinueWithoutDrawings$ | async">
+    <div class="card mx-auto upload-card" id="no-drawings-card" *transloco="let t; read: 'drawingsFeature.drawings'">
+      <div class="card-body">
+        <div class="row">
+          <div class="col text-center upload-title">
+            {{ t('takeOffWithoutDrawings') }}
+          </div>
+        </div>
+        <div class="uploader-holder">
+          <div class="dx-fileuploader-wrapper">
+            <div class="nofileuploader-wrapper text-center">
+              <div class="nofileuploader-container"></div>
+              <div>
+                <dx-button
+                  id="btnNavigateScheduledItems"
+                  class="btn btn-primary"
+                  *ngIf="scheduleItemsFeatureFlag$ | async"
+                  routerLink="/estimate-setup/scheduleitems"
+                >
+                  {{ t('continue') }}
+                </dx-button>
+                <dx-button
+                  id="btnNavigateSystems"
+                  class="btn btn-primary"
+                  *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
+                  routerLink="/systems"
+                >
+                  {{ t('continue') }}
+                </dx-button>
+                <dx-button
+                  id="btnNavigateTicksheet"
+                  class="btn btn-primary"
+                  *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
+                  routerLink="/ticksheet"
+                >
+                  {{ t('continue') }}
+                </dx-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -14,7 +14,8 @@ import {
   DxButtonModule,
   DxTextBoxModule,
   DxTooltipModule,
-  DxCheckBoxModule, DxContextMenuModule,
+  DxCheckBoxModule,
+  DxContextMenuModule,
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.component';
@@ -35,9 +36,21 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/drawings/ui';
 import { DrawingSelectComponent } from './components/drawing-select/drawing-select.component';
+import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
+import { DrawingComponent } from './containers/drawing/drawing.component';
+import { Route, RouterModule } from '@angular/router';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
+import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
+export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
   imports: [
+    RouterModule,
+    FeatureToggleModule,
+    HcuiSharedUiModule,
     CommonModule,
     TranslocoModule,
     FormsModule,
@@ -53,7 +66,6 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
     NgbTooltipModule,
     DxFileUploaderModule,
     DxCheckBoxModule,
-    DxButtonModule,
     NgSelectModule,
     UtilsCommonModule,
     DxDataGridModule,
@@ -75,6 +87,10 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
     FileUploadServerlessComponent,
     NewDrawingListComponent,
     DrawingSelectComponent,
+    DrawingSelectionComponent,
+    DrawingComponent,
+    ManageDrawingsComponent,
+    TakeoffOptionsComponent
   ],
   exports: [
     DrawingScaleComponent,
@@ -87,6 +103,10 @@ import { DrawingSelectComponent } from './components/drawing-select/drawing-sele
     FileUploadServerlessComponent,
     NewDrawingListComponent,
     DrawingSelectComponent,
+    DrawingSelectionComponent,
+    DrawingComponent,
+    ManageDrawingsComponent,
+    TakeoffOptionsComponent
   ],
   providers: [
     {
