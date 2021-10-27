@@ -27,26 +27,31 @@ describe('Shared annotations feature transloco scope', () => {
       "user",
       "unknown"
     ];
+    const sidebar = ["annotation", "apply", "close"];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
     })
     it('should check translation strings for en-GB', async () => {
       const result = await scopeLoader['en-GB']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
     })
     it('should check translation strings for Swiss German', async () => {
       const result = await scopeLoader['de']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
     })
     it('should check translation strings for Swiss French', async () => {
       const result = await scopeLoader['fr']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
     })
   })
 

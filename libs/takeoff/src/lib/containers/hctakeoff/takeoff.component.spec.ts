@@ -50,9 +50,14 @@ import {
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListComponent, DrawingListItemComponent  } from '@hcworkspace/shared/drawings/feature';;
-import { DrawingSelectComponent  } from '@hcworkspace/hcui/drawings/feature';;
-import {DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } from '@hcworkspace/shared/drawings/feature';;
+import {
+  DrawingListComponent,
+  DrawingListItemComponent,
+  DrawingSelectComponent,
+  DrawingScaleComponent,
+  DrawingRotationComponent,
+  FileUploadComponent,
+} from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
@@ -301,7 +306,6 @@ describe('TakeoffComponent', () => {
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
     isEUContent$: of(false),
-    isNewApplicationNavigationEnabled$: of(false)
   }
 
   const polarSettings: PolarSettings = {
@@ -1059,21 +1063,5 @@ describe('TakeoffComponent', () => {
 
     expect(component.collapseVisible).toEqual(true);
     expect(fixture.debugElement.query(By.css('.ticksheetfooter'))).toBeTruthy();
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const emits = [];
-
-    const fixture = TestBed.createComponent(TakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      emits.push(value);
-    });
-
-    expect(emits.length).toBe(1);
-    expect(emits[0]).toEqual(true);
   });
 });

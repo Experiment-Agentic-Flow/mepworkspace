@@ -2,7 +2,6 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { SubContractorsPricingModel } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-finalsubcontractor',
@@ -15,9 +14,7 @@ export class FinalsubcontractorComponent implements OnInit {
   @Input() isV2Estimate: boolean;
   @Output() subContractorsChanged: EventEmitter<SubContractorsPricingModel> = new EventEmitter();
 
-  isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
-
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {}
+  constructor(private closeoutFacade: CloseoutFacade) {}
 
   ngOnInit() {}
 

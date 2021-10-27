@@ -18,7 +18,6 @@ export class ItemManagerStateService extends StateService {
   favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   companySettings$: Observable<CompanySettings>;
   importFavourites$: Observable<boolean>;
-  featureNewApplicationNavigation$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
@@ -32,7 +31,6 @@ export class ItemManagerStateService extends StateService {
     this.favoriteItemsContentProviders$ = this.contentProviderFactory.favoriteItemsContentProviders$;
     this.companySettings$ = this.applicationSettingsFacade.companySettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));
-    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
   }
 

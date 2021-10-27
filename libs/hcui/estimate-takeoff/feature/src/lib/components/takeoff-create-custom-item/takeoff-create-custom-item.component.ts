@@ -10,9 +10,15 @@ import {
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Guid } from 'guid-typescript';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+} from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
   selector: 'mep-takeoff-create-custom-item',
@@ -24,13 +30,16 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   itemQuantity: ItemQuantityComponent;
   @ViewChildren(ItemQuantityComponent) itemQuantityComponents: QueryList<ItemQuantityComponent>;
 
-  @Output() quantityCleared = new EventEmitter();
+  @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() quantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
   @Output() descriptionChanged = new EventEmitter();
-  @Output() measureTypeChanged = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCommitSuccess = new EventEmitter();
   @Output() takeoffCancelled = new EventEmitter();
 
+  @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
@@ -65,8 +74,11 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   isSubmitted = false;
   isLineItemDescriptionUniqueError$: Observable<any>;
   isFeatureProWbsEnabled$: Observable<boolean>;
-  private unsubscribe = new Subject();
   isFeatureProWbsEnabled: boolean;
+
+  //For graphical takeoff need to create id for annotation mapping
+  private estimateLineItemId = Guid.create().toString();
+  private unsubscribe = new Subject();
 
   constructor(
     private formBuilder: FormBuilder,
@@ -108,6 +120,16 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         this.itemForm.addControl('workBreakdown', new FormControl(null));
       }
     });
+
+    this.componentReady.emit({
+      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: 'count' },
+      api: {
+        commit: this.onSubmit.bind(this),
+        cancel: this.cancelTakeoff.bind(this),
+        clearItemQuantity: this.clearItemQuantity.bind(this),
+        setQuantity: this.setQuantity.bind(this),
+      },
+    });
   }
 
   ngAfterViewInit() {
@@ -123,20 +145,26 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onMeasureTypeChanged(measureType) {
-    this.itemForm.setValue({ measureType });
-    this.measureTypeChanged.emit(measureType);
+    this.itemForm.get('measureType').setValue(measureType);
+    this.measureTypeChanged.emit({ estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId }, measureType });
   }
 
   onCancelButtonClicked() {
     this.cancelTakeoff();
   }
 
-  onQuantityEdited(quantity: number) {
+  private setQuantity(quantity: number) {
     this.priceLaborQuantity = { ...this.priceLaborQuantity, quantity };
   }
 
+  onQuantityEdited(quantity: number) {
+    this.setQuantity(quantity);
+  }
+
   onQuantityCleared() {
-    this.quantityCleared.emit();
+    this.quantityCleared.emit({
+      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: this.itemForm.value.measureType },
+    });
   }
 
   onSliderCloseButtonClicked() {
@@ -264,6 +292,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     const discountMultiplier = 1.0;
 
     return {
+      annotationGroupId: this.annotationGroupId,
       catalog: Catalog.Custom,
       catalogNumber,
       itemDescription: description,
@@ -271,7 +300,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       drawingId: this.activeDrawing?.id ?? this.selectedEstimateId,
       drawingName: this.activeDrawing?.name,
       estimateId: this.selectedEstimateId,
-      id: null,
+      id: this.estimateLineItemId,
       itemId: null,
       itemType,
       labor,
