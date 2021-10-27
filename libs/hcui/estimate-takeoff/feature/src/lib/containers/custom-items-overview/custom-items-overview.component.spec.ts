@@ -87,7 +87,7 @@ describe('CustomItemsOverviewComponent', () => {
             .query(By.directive(TakeoffCreateCustomItemComponent))
             .injector.get(TakeoffCreateCustomItemComponent);
 
-          expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 87px)');
+          expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 86px)');
           expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
         });
     });
