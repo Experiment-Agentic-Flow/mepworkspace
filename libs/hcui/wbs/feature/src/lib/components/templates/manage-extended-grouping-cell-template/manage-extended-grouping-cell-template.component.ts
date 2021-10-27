@@ -47,18 +47,19 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     };
 
     gridInstance.beginUpdate();
-
-    const selectedKeyRowKeys = gridInstance.getSelectedRowKeys();
-    let selectedKey;
-    if (selectedKeyRowKeys) {
-      selectedKey = selectedKeyRowKeys[0];
-    }
     const dataSource = gridInstance.getDataSource();
-    dataSource.store().push([
-      { type: 'insert', data: newItem, key: id },
-      { type: 'remove', key: selectedKey },
-    ]);
 
+    //insert a new row for the grouping category
+    dataSource.store().push([{ type: 'insert', data: newItem, key: id }]);
+
+    //remove the row for the new node which was not committed
+    const selectedRowData = gridInstance.getSelectedRowsData();
+    if (selectedRowData != null && selectedRowData.length > 0 && selectedRowData[0]?.isNewNode === true) {
+      const selectedKey = selectedRowData[0].id;
+      dataSource.store().push([{ type: 'remove', key: selectedKey }]);
+    }
+
+    //refresh the datagrid and start editing it
     gridInstance.refresh(true).then(() => {
       const rowIndex = gridInstance.getRowIndexByKey(id);
       gridInstance.editRow(rowIndex);
