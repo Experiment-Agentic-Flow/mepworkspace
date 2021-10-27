@@ -86,22 +86,22 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.showWbsBreakdown3 = false;
     this.showWbsBreakdown4 = false;
     if (this.breakdownType != null) {
-      if (this.breakdownType.toString() === '0' || this.breakdownType === BreakdownType.System) {
+      if (this.breakdownType === BreakdownType.System) {
         this.showSystemBreakdown = true;
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
-      } else if (this.breakdownType.toString() === '1' || this.breakdownType === BreakdownType.Drawing) {
+      } else if (this.breakdownType === BreakdownType.Drawing) {
         this.showDrawingBreakdown = true;
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
-      } else if (this.breakdownType.toString() === '2' || this.breakdownType === BreakdownType.WorkBreakdown) {
+      } else if (this.breakdownType === BreakdownType.WorkBreakdown) {
         this.showWbsBreakdown = true;
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
-      } else if (this.breakdownType.toString() === '3' || this.breakdownType === BreakdownType.WorkBreakdown2) {
+      } else if (this.breakdownType === BreakdownType.WorkBreakdown2) {
         this.showWbsBreakdown2 = true;
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
-      } else if (this.breakdownType.toString() === '4' || this.breakdownType === BreakdownType.WorkBreakdown3) {
+      } else if (this.breakdownType === BreakdownType.WorkBreakdown3) {
         this.showWbsBreakdown3 = true;
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
-      } else if (this.breakdownType.toString() === '5' || this.breakdownType === BreakdownType.WorkBreakdown4) {
+      } else if (this.breakdownType === BreakdownType.WorkBreakdown4) {
         this.showWbsBreakdown4 = true;
         this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeWbsBreakdown');
       }
