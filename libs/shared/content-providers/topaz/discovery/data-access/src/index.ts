@@ -5,3 +5,7 @@ export * from './lib/config/discovery-data-access.config';
 export * from './lib/models/discovery-item-view.model';
 export * from './lib/models/discovery-data-filter.model';
 export * from './lib/adapters/discovery-search.adapter';
+export * from './lib/adapters/assembly-search.adapter';
+export * from './lib/services/assembly-search.service';
+export * from './lib/models/assemblies/assembly-component.model';
+export * from './lib/models/assemblies/assembly-detail.model';

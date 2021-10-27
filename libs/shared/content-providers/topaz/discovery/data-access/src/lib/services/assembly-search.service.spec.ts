@@ -28,7 +28,7 @@ describe('DiscoveryAssemblySearchService', () => {
       const subject = TestBed.inject(DiscoveryAssemblySearchService);
       subject.search(pageNumber, pageSize, searchWord).subscribe();
 
-      const expectedUrl = `${config.topazAssemblyCloudURI}/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWord}&api-version=3`;
+      const expectedUrl = `${config.topazAssemblyCloudURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
       expect(requestWrapper.request.headers.get('No-Toast-On-Error')).toEqual('true');
@@ -47,12 +47,12 @@ describe('DiscoveryAssemblySearchService', () => {
 
       const expectedUrl = `${
         config.topazAssemblyCloudURI
-      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'2%20x%204%204-Lamp%20+%20T-Bar%20(%2312/2C)'}&api-version=3`;
+      }/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'2%20x%204%204-Lamp%20+%20T-Bar%20(%2312/2C)'}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });
 
-    ['\'', '"', ':', ';', ',', '^', '*', '|', '[', ']', '<', '>', '='].forEach((testCharacter) => {
+    ["'", '"', ':', ';', ',', '^', '*', '|', '[', ']', '<', '>', '='].forEach((testCharacter) => {
       it(`should strip unsupported character ${testCharacter} from the specified search text`, () => {
         const config = TestBed.inject(DiscoveryDataAccessConfig);
         config.topazAssemblyCloudURI = 'https://topaz.com/assembly';
@@ -66,7 +66,7 @@ describe('DiscoveryAssemblySearchService', () => {
 
         const expectedUrl = `${
           config.topazAssemblyCloudURI
-        }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'4-Lamp()'}&api-version=3`;
+        }/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${'4-Lamp()'}&api-version=3`;
         const requestWrapper = httpTestingController.expectOne(expectedUrl);
         expect(requestWrapper.request.method).toEqual('GET');
       });
@@ -85,7 +85,7 @@ describe('DiscoveryAssemblySearchService', () => {
 
       const expectedUrl = `${
         config.topazAssemblyCloudURI
-      }/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${50}&searchText=${searchWord}&api-version=3`;
+      }/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${50}&searchText=${searchWord}&api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });
@@ -101,7 +101,7 @@ describe('DiscoveryAssemblySearchService', () => {
       const subject = TestBed.inject(DiscoveryAssemblySearchService);
       subject.searchAssembly(assemblyId).subscribe();
 
-      const expectedUrl = `${config.topazAssemblyCloudURI}/assembly/StaticAssemblies/${assemblyId}?api-version=3`;
+      const expectedUrl = `${config.topazAssemblyCloudURI}/StaticAssemblies/${assemblyId}?api-version=3`;
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('GET');
     });

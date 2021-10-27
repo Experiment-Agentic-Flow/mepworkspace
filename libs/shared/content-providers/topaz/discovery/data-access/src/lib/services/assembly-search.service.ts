@@ -24,12 +24,12 @@ export class DiscoveryAssemblySearchService {
     pageSize = pageSize > 50 ? 50 : pageSize;
     const sanitizedSearchText = new HttpUrlEncodingCodec().encodeValue(searchWord.replace(/[\['"*<>|;:=^,\]]+/g, ''));
 
-    const url = `${this.config.topazAssemblyCloudURI}/assembly/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${sanitizedSearchText}&api-version=3`;
+    const url = `${this.config.topazAssemblyCloudURI}/StaticAssemblies?pageNumber=${pageNumber}&pageSize=${pageSize}&searchText=${sanitizedSearchText}&api-version=3`;
     return this.httpClient.get<DiscoverySearchResponse<DiscoveryAssemblyDetail>>(url, this.headers);
   }
 
   searchAssembly(assemblyId): Observable<DiscoveryAssemblyDetail> {
-    const url = `${this.config.topazAssemblyCloudURI}/assembly/StaticAssemblies/${assemblyId}?api-version=3`;
+    const url = `${this.config.topazAssemblyCloudURI}/StaticAssemblies/${assemblyId}?api-version=3`;
     return this.httpClient.get<DiscoveryAssemblyDetail>(url);
   }
 }
