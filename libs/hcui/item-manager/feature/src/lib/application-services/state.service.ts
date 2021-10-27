@@ -6,6 +6,5 @@ export abstract class StateService {
   abstract favoriteItemsContentProviders$: Observable<ContentProvider[]>;
   abstract companySettings$: Observable<CompanySettings>;
   abstract importFavourites$: Observable<boolean>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract clearSelectedEstimate();
 }

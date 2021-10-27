@@ -247,6 +247,6 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get distributorManagementURI() {
-    return 'http://dev-topaz.mepdevelopment.net/distributors';
+    return 'http://dev-topaz.mepdevelopment.net/distributor-relationship';
   }
 };

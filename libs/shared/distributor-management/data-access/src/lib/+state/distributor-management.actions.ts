@@ -13,6 +13,10 @@ export enum MyDistributorsActionTypes {
   SearchDistributors = '[DistributorManagement] Search Distributors',
   SearchDistributorsSuccess = '[DistributorManagement] Search Distributors Success',
   SearchDistributorsFailure = '[DistributorManagement] Search Distributors Failure',
+
+  SubmitConnectionRequest = '[DistributorManagement] Submit Connection Request',
+  SubmitConnectionRequestSuccess = '[DistributorManagement] Submit Connection Request Success',
+  SubmitConnectionRequestFailure = '[DistributorManagement] Submit Connection Request Failure',
 }
 
 export const loadMyDistributors = createAction(MyDistributorsActionTypes.LoadMyDistributors);
@@ -38,7 +42,7 @@ export const deleteDistributorFailure = createAction(MyDistributorsActionTypes.D
 
 export const searchDistributors = createAction(
   MyDistributorsActionTypes.SearchDistributors,
-  props<{ payload: { zipCode: string; distance: string; industry: string } }>()
+  props<{ payload: { zipCode: string; distance: number; industry: string } }>()
 );
 
 export const searchDistributorsSuccess = createAction(
@@ -47,3 +51,15 @@ export const searchDistributorsSuccess = createAction(
 );
 
 export const searchDistributorsFailure = createAction(MyDistributorsActionTypes.SearchDistributorsFailure);
+
+export const submitConnectionRequest = createAction(
+  MyDistributorsActionTypes.SubmitConnectionRequest,
+  props<{ payload: { distributor: Distributor; accountNumber: string; distributorMessage: string } }>()
+);
+
+export const submitConnectionRequestSuccess = createAction(
+  MyDistributorsActionTypes.SubmitConnectionRequestSuccess,
+  props<{ payload: { distributor: Distributor; accountNumber: string } }>()
+);
+
+export const submitConnectionRequestFailure = createAction(MyDistributorsActionTypes.SubmitConnectionRequestFailure);

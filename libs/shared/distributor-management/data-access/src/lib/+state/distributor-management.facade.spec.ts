@@ -1,25 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { DistributorManagementFacade } from './distributor-management.facade';
 import * as DistributorManagementActions from './distributor-management.actions';
 import { initialState, DistributorManagementPartialState } from './distributor-management.reducer';
-import { Store } from '@ngrx/store';
-import { EMPTY, of } from 'rxjs';
 import { myDistributorsQuery } from './distributor-management.selectors';
 import { Distributor } from '@hcworkspace/shared/distributor-management/model';
 
 describe('DistributorManagementFacade', () => {
   let store: MockStore<DistributorManagementPartialState>;
+  let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [
-        DistributorManagementFacade,
-        provideMockStore({
-          initialState,
-        }),
-      ],
+      providers: [DistributorManagementFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(Store) as MockStore<DistributorManagementPartialState>;
   });
@@ -44,7 +42,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store);
+      const facade = new DistributorManagementFacade(store, actions$);
       let myDistributors = [];
       facade.myDistributors$.subscribe((distributors) => (myDistributors = distributors));
 
@@ -72,7 +70,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store);
+      const facade = new DistributorManagementFacade(store, actions$);
       let searchedDistributors = [];
       facade.searchedDistributors$.subscribe((distributors) => (searchedDistributors = distributors));
 
@@ -89,7 +87,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store);
+      const facade = new DistributorManagementFacade(store, actions$);
       let emit;
       facade.isDeleteDistributorSuccess$.subscribe((result) => (emit = result));
 
@@ -106,7 +104,7 @@ describe('DistributorManagementFacade', () => {
         return EMPTY;
       });
 
-      const facade = new DistributorManagementFacade(store);
+      const facade = new DistributorManagementFacade(store, actions$);
       let emit;
       facade.isDeleteDistributorFailed$.subscribe((result) => (emit = result));
 
@@ -141,11 +139,31 @@ describe('DistributorManagementFacade', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DistributorManagementFacade);
-      subject.searchDistributors('12345', '5', 'Electrical');
+      subject.searchDistributors('12345', 5, 'Electrical');
 
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       expect(storeMock.dispatch).toHaveBeenCalledWith(
         DistributorManagementActions.searchDistributors({ payload: payload })
+      );
+    });
+  });
+
+  describe('submitConnectionRequest', () => {
+    it('should dispatch an action to submit a connection request', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorManagementFacade);
+      const dummyDistributor: Distributor = <any>{
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      };
+      subject.submitConnectionRequest(dummyDistributor, '123', 'Test');
+
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorManagementActions.submitConnectionRequest({
+          payload: { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' },
+        })
       );
     });
   });

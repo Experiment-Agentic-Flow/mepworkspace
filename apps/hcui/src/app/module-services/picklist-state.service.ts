@@ -7,12 +7,10 @@ import { StateService } from '@hcworkspace/hcui/picklist/data-access';
 export class PickListStateService extends StateService {
   isUkLicenseFlag$: Observable<boolean>;
   isCHLicenseFlag$: Observable<boolean>;
-  featureNewApplicationNavigation$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade) {
     super();
     this.isUkLicenseFlag$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicenseFlag$ = licenseFacade.isCHLicenseFlag$;
-    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
   }
 }

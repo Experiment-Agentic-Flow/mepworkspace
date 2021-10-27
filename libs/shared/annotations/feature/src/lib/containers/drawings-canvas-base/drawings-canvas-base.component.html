@@ -63,7 +63,7 @@
   </mep-calibrate-drawing-pane>
 </div>
 
-<div id="takeoffMasterContainer" [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'takeoff-new-application-master-container' : 'takeoff-master-container' ">
+<div id="takeoffMasterContainer" class="takeoff-master-container">
   <!-- Delete confirmation dialog for drawings-->
   <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
       <dx-popup

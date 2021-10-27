@@ -18,7 +18,6 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureNewApplicationNavigation$: EMPTY,
       featureProWBS$: EMPTY,
     };
 
@@ -259,17 +258,6 @@ describe('SummaryFeatureStateService', () => {
     subject.allDrawings$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([{ id: 'Drawing Id 1' }]);
-  });
-
-  it('should set "featureNewApplicationNavigation" to value of "featureNewApplicationNavigation" in the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureNewApplicationNavigation$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.featureNewApplicationNavigation$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "contacts$" to value of "contacts$" in the contacts facade', () => {
