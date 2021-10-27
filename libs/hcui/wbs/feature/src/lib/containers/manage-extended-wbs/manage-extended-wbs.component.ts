@@ -38,11 +38,11 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   deletedWbsNodes: WbsNode[] = [];
   dataSource: DataSource;
   customerForestId: string;
-  isNewRowValid: boolean = true;
   newWbsTagNode: WbsNode;
   defaultNodeCopies: WbsNode[];
   nodeToBeDeleted: WbsNode;
   tagNameColumn: MEPColumnOptions;
+  indexOfEditedRow = -1; //used when the selection is changed from a new row which is in edit mode
 
   private readonly unsubscribe = new Subject<void>();
   private selectedRowId = new BehaviorSubject<string>(null);
@@ -99,7 +99,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
           id: Guid.create(),
           nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
           treeId: category.id,
-          isEmptyNode: true,
+          forestId: this.customerForestId,
+          isPlaceholderRow: true,
         };
         this.customerWbsNodes.push(newNode);
       });
@@ -109,112 +110,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.updateDataSource();
   }
 
-  onEditCanceled() {
-    const gridInstance = this.mepGrid.dxGrid.instance;
-    const rowKey = gridInstance.getSelectedRowKeys()[0];
-    gridInstance.deleteRow(gridInstance.getRowIndexByKey(rowKey));
-  }
-
-  onEditorPrepared = (event) => {
-    if (event.editorOptions.placeholder == null) {
-      event.editorOptions.placeholder = this.translocoService.translate('workBreakdownStructure.addTag');
-    }
-  };
-
-  onRowValidating(rowData) {
-    if (rowData.isValid) {
-      this.newWbsTagNode = <WbsNode>{
-        id: rowData.key,
-        forestId: rowData.oldData.forestId,
-        nodeName: rowData.newData.nodeName,
-        treeId: rowData.oldData.treeId,
-      };
-
-      this.isNewRowValid = true;
-    } else {
-      this.isNewRowValid = false;
-    }
-  }
-
-  onSavingWbs = (event) => {
-    if (event.changes.length !== 0 && this.isNewRowValid && event.changes[0].type !== 'remove') {
-      let newNode: WbsNode;
-      //Check if the node being inserted was either a deleted customer node or a deleted default node.
-      //If it is then it is a node to be reactivated so set it to deleted=false otherwise it is a completely new node.
-      const nodeForReactivation =
-        this.deletedWbsNodes.find(
-          (node) => node.nodeName === this.newWbsTagNode.nodeName && node.treeId === this.newWbsTagNode.treeId
-        ) ||
-        this.defaultNodeCopies.find(
-          (node) =>
-            node.nodeName === this.newWbsTagNode.nodeName &&
-            node.deleted === true &&
-            node.treeId === this.newWbsTagNode.treeId
-        );
-      if (nodeForReactivation != null) {
-        newNode = nodeForReactivation;
-        newNode.deleted = false;
-
-        this.wbsFacade.bulkUpdateNodes([nodeForReactivation], this.customerForestId, nodeForReactivation.treeId);
-      } else {
-        newNode = {
-          id: this.newWbsTagNode.id,
-          nodeName: this.newWbsTagNode.nodeName,
-          forestId: this.customerForestId,
-          treeId: this.newWbsTagNode.treeId,
-          deleted: false,
-        };
-
-        this.createNode(newNode);
-      }
-    }
-  };
-
-  validateExistingWbs(options: { data?: any; value: string }) {
-    const newNode: WbsNode = {
-      id: options.data.id,
-      forestId: options.data.forestId,
-      nodeName: options.value,
-      treeId: options.data.treeId,
-      deleted: false,
-      isDefaultNodeCopy: false,
-    };
-    const nodeNameTrimed = newNode.nodeName.replace(/\s{2,}/g, ' ').trim();
-    const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === newNode.treeId);
-
-    const existingNode = activeNodes.find((node) => node.nodeName === nodeNameTrimed);
-
-    if (existingNode) {
-      return false;
-    } else {
-      return true;
-    }
-  }
-
-  updateDataSource() {
-    this.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: [...this.customerWbsNodes],
-      }),
-    });
-    this.gridOptions.dataSource = this.dataSource;
-  }
-
-  onCancel() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    this.selectedRowId.next(null);
-    dxGridInstance.clearSelection();
-    this.wbsFacade.toggleManageWbsSlider(false);
-  }
-
   ngOnChanges() {
     this.updateDataSource();
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe.next();
-    this.wbsFacade.toggleManageWbsSlider(false);
   }
 
   deleteSelectedNode() {
@@ -255,36 +152,181 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.wbsFacade.bulkUpdateNodes([this.nodeToBeDeleted], this.customerForestId, this.nodeToBeDeleted.treeId);
   }
 
+  onCancel() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    this.selectedRowId.next(null);
+    dxGridInstance.clearSelection();
+    this.wbsFacade.toggleManageWbsSlider(false);
+  }
+
+  onEditCanceled() {
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    let rowIndexToDelete;
+
+    //if a previous edited row was deselected, cancel the edit and delete that row
+    if (this.indexOfEditedRow !== -1) {
+      rowIndexToDelete = this.indexOfEditedRow;
+      this.indexOfEditedRow = -1;
+    } else {
+      //when the edited row is canceled, delete the row
+      const rowKey = gridInstance.getSelectedRowKeys()[0];
+      rowIndexToDelete = gridInstance.getRowIndexByKey(rowKey);
+    }
+    gridInstance.deleteRow(rowIndexToDelete);
+  }
+
+  onEditorPrepared = (event) => {
+    if (event.editorOptions.placeholder == null) {
+      event.editorOptions.placeholder = this.translocoService.translate('workBreakdownStructure.addTag');
+    }
+  };
+
   onRowClick = (event) => {
-    if (event?.data?.id && !event?.data?.isEmptyNode && !event?.isEditing) {
-      const dxGridInstance = this.mepGrid.dxGrid.instance;
-      if (this.selectedRowId.value === event.data.id) {
+    if (event == null || event.data == null) {
+      return;
+    }
+
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const eventData = event.data;
+
+    //activate/deactivate delete button if the row type is data and the row is not in edit mode or is not a placeholder
+    if (event.rowType === 'data' && !eventData.isPlaceholderRow && !event.isEditing) {
+      if (this.selectedRowId.value === eventData.id) {
         this.selectedRowId.next(null);
         dxGridInstance.clearSelection();
       } else {
-        this.selectedRowId.next(event.data.id);
+        this.selectedRowId.next(eventData.id);
       }
-      if (dxGridInstance.hasEditData()) {
-        dxGridInstance.cancelEditData();
+    }
+
+    //deactivate delete button and clear selection if the group row is clicked
+    if (event.rowType === 'group') {
+      this.selectedRowId.next(null);
+      dxGridInstance.clearSelection();
+    }
+  };
+
+  onRowRemoving() {
+    //deactivate delete button when a row is removed
+    this.selectedRowId.next(null);
+  }
+
+  onRowValidating(rowData) {
+    if (rowData.isValid) {
+      this.newWbsTagNode = <WbsNode>{
+        id: rowData.key,
+        forestId: rowData.oldData.forestId,
+        nodeName: rowData.newData.nodeName,
+        treeId: rowData.oldData.treeId,
+      };
+
+      return true;
+    }
+    return false;
+  }
+
+  onSaved(event) {
+    //clear row selection after a row is updated
+    if (event.changes[0].type === 'update') {
+      //isNewNode property is used when a new row is added for a grouping
+      //once the row is saved, set isNewNode on false
+      event.changes[0].data.isNewNode = false;
+      const dxGridInstance = this.mepGrid.dxGrid.instance;
+      dxGridInstance.clearSelection();
+    }
+  }
+
+  onSavingWbs = (event) => {
+    //if no changes are done in the editing row, don't commit the row
+    //this will not save an empty row when the user doesn't provide a tag name in the editing row
+    if (event.changes.length === 0) {
+      event.cancel = true;
+      return;
+    }
+
+    //save functionality is applicable only for insert/update type events when a new tag is added in a row
+    if (event.changes[0].type !== 'remove') {
+      let newNode: WbsNode;
+      //Check if the node being inserted was either a deleted customer node or a deleted default node.
+      //If it is then it is a node to be reactivated so set it to deleted=false otherwise it is a completely new node.
+      const nodeForReactivation =
+        this.deletedWbsNodes.find(
+          (node) => node.nodeName === this.newWbsTagNode.nodeName && node.treeId === this.newWbsTagNode.treeId
+        ) ||
+        this.defaultNodeCopies.find(
+          (node) =>
+            node.nodeName === this.newWbsTagNode.nodeName &&
+            node.deleted === true &&
+            node.treeId === this.newWbsTagNode.treeId
+        );
+      if (nodeForReactivation != null) {
+        newNode = nodeForReactivation;
+        newNode.deleted = false;
+
+        this.wbsFacade.bulkUpdateNodes([nodeForReactivation], this.customerForestId, nodeForReactivation.treeId);
+      } else {
+        newNode = {
+          id: this.newWbsTagNode.id,
+          nodeName: this.newWbsTagNode.nodeName,
+          forestId: this.customerForestId,
+          treeId: this.newWbsTagNode.treeId,
+          deleted: false,
+        };
+
+        this.wbsFacade.createNode(newNode);
       }
     }
   };
 
-  onSaved() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    dxGridInstance.clearSelection();
+  onSelectionChanged(event) {
+    //this code covers the case when the user selects a row while another row is in edit mode
+    if (event.currentDeselectedRowKeys.length !== 0) {
+      const deselectedRowKey = event.currentDeselectedRowKeys[0];
+      const gridInstance = event.component;
+      const rows = gridInstance.getVisibleRows();
+      const rowIndex = gridInstance.getRowIndexByKey(deselectedRowKey);
+      const row = rows[rowIndex];
+      //if the row is in edit mode and has the isNewNode set to true, cancel the edit and set its index on indexOfEditedRow
+      if (row != null && row.isEditing && row.data.isNewNode) {
+        this.indexOfEditedRow = rowIndex;
+        event.component.cancelEditData();
+      }
+    }
   }
 
   onToolbarPreparing = (event) => {
     event.toolbarOptions.elementAttr = { id: 'manageWbsActionToolBar', class: 'mep-toolbar-compact' };
   };
 
-  onRowRemoved() {
-    this.selectedRowId.next(null);
+  updateDataSource() {
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [...this.customerWbsNodes],
+      }),
+    });
+    this.gridOptions.dataSource = this.dataSource;
   }
 
-  private createNode(node: WbsNode) {
-    this.wbsFacade.createNode(node);
+  validateExistingWbs(options: { data?: any; value: string }) {
+    const newNode: WbsNode = {
+      id: options.data.id,
+      forestId: options.data.forestId,
+      nodeName: options.value,
+      treeId: options.data.treeId,
+      deleted: false,
+      isDefaultNodeCopy: false,
+    };
+    const nodeNameTrimed = newNode.nodeName.replace(/\s{2,}/g, ' ').trim();
+    const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === newNode.treeId);
+
+    const existingNode = activeNodes.find((node) => node.nodeName === nodeNameTrimed);
+
+    if (existingNode) {
+      return false;
+    } else {
+      return true;
+    }
   }
 
   private configureGridOptions() {
@@ -296,10 +338,11 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.gridOptions.onEditCanceled = () => this.onEditCanceled();
     this.gridOptions.onEditorPrepared = this.onEditorPrepared;
     this.gridOptions.onRowClick = this.onRowClick;
-    this.gridOptions.onRowRemoved = () => this.onRowRemoved();
+    this.gridOptions.onRowRemoving = () => this.onRowRemoving();
     this.gridOptions.onRowValidating = (event) => this.onRowValidating(event);
+    this.gridOptions.onSaved = (event) => this.onSaved(event);
     this.gridOptions.onSaving = (event) => this.onSavingWbs(event);
-    this.gridOptions.onSaved = () => this.onSaved();
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onToolbarPreparing = this.onToolbarPreparing;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [
@@ -323,5 +366,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       (column) => column.dataField === this.columnDefinitions.tagName.dataField
     );
     this.tagNameColumn.validationRules = this.validationRules;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.wbsFacade.toggleManageWbsSlider(false);
   }
 }
