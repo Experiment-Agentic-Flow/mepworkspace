@@ -8,7 +8,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorsGridComponent } from './distributors-grid.component';
 import { DistributorsGridConfig } from './configuration/distributors-grid.config';
-import { NoDistributorsComponent } from '../no-distributors/no-distributors.component';
 import { DistributorManagementFacade } from '@hcworkspace/shared/distributor-management/data-access';
 import { Distributor, DistributorStatus } from '@hcworkspace/shared/distributor-management/model';
 import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -51,7 +50,6 @@ describe('DistributorsGridComponent', () => {
         declarations: [
           DistributorsGridComponent,
           MockComponent(MEPGridComponent),
-          MockComponent(NoDistributorsComponent),
         ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -97,32 +95,6 @@ describe('DistributorsGridComponent', () => {
     it('should not allow grid editing', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
-    });
-
-    it('should show info graphic when there is no data in the grid', () => {
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.myDistributors$ = of(undefined);
-
-      fixture = TestBed.createComponent(DistributorsGridComponent);
-      fixture.detectChanges();
-
-      const noDistributors = fixture.debugElement
-        .query(By.directive(NoDistributorsComponent))
-        .injector.get(NoDistributorsComponent);
-      expect(noDistributors).toBeDefined();
-      expect(noDistributors.title).toEqual('en.distributorManagement.noDistributorConnections.title');
-      expect(noDistributors.message).toEqual('en.distributorManagement.noDistributorConnections.message');
-    });
-
-    it('should not show info graphic when data exists in the grid', () => {
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.myDistributors$ = of([<Distributor>{ distributorId: '1' }]);
-
-      fixture = TestBed.createComponent(DistributorsGridComponent);
-      fixture.detectChanges();
-
-      const noDistributors = fixture.debugElement.query(By.directive(NoDistributorsComponent));
-      expect(noDistributors).toBeNull();
     });
   });
 

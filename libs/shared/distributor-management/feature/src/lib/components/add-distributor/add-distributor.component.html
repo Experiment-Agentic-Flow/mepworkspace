@@ -55,11 +55,5 @@
       [ngClass]="searchPerformed ? 'distributors-grid' : ''"
       [gridOptions]="gridOptions"
     ></mep-grid>
-    <mep-begin-your-search
-      id="searchPlaceholder"
-      *ngIf="!searchPerformed"
-      [title]="t('beginYourSearchTextTitle')"
-      [message]="t('beginYourSearchTextMessage')"
-    ></mep-begin-your-search>
   </div>
 </div>
