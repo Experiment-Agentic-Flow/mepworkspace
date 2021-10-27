@@ -12,7 +12,6 @@
               formControlName="name" 
               maxlength="250"
               [uniqueItemName]="scaleName"
-              [sourceListToName] = "'name'"
               [sourceListToCompare]="scales$"
             >
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
