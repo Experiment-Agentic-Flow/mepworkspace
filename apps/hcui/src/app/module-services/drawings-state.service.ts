@@ -26,7 +26,6 @@ export class DrawingsStateService extends StateService {
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
-  featureNewApplicationNavigation$: Observable<boolean>;
   enableNewDrawingList$: Observable<boolean>;
 
   constructor(
@@ -49,7 +48,6 @@ export class DrawingsStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
-    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
   }
 

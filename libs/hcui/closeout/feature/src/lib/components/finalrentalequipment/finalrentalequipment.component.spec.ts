@@ -4,28 +4,20 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalrentalequipmentComponent } from './finalrentalequipment.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { RentalEquipmentPricingModel } from '@hcworkspace/hcui/closeout/data-access';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('FinalrentalequipmentComponent', () => {
   let component: FinalrentalequipmentComponent;
   let fixture: ComponentFixture<FinalrentalequipmentComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateServiceStub: CloseoutStateService;
 
   beforeEach(() => {
     closeoutFacadeStub = <any>{
       closeoutNavModel$: new BehaviorSubject({ startTab: 'labor', subSection: null }),
       setCloseoutNavModel(arg: any) {
         this.closeoutNavModel$.next(arg);
-      },
-    };
-
-    closeoutStateServiceStub = <any>{
-      get featureNewApplicationNavigation$() {
-        return of(false);
       },
     };
 
@@ -40,7 +32,6 @@ describe('FinalrentalequipmentComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
       ],
     }).compileComponents();
   });
