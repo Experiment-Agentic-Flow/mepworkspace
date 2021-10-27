@@ -279,7 +279,6 @@ describe('CustomItemsOverviewComponent', () => {
 
       beforeEach(() => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureNewApplicationNavigation$ = of(true);
 
         fixture = TestBed.createComponent(CustomItemsOverviewComponent);
         fixture.componentInstance.isTakeoffItemSliderOpened = true;
