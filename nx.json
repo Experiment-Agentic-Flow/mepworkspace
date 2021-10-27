@@ -244,9 +244,6 @@
     "hcui-closeout-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-drawings-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "hcui-summary-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },

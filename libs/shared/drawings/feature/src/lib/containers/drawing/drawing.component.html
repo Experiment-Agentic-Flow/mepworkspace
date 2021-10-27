@@ -1,4 +1,4 @@
-<div class="new-drawing-container" *ngIf="enableNewDrawingList$ | async">
+<div class="new-drawings-container" *ngIf="enableNewDrawingList$ | async">
   <mep-new-drawing-list></mep-new-drawing-list>
 </div>
 
@@ -8,7 +8,7 @@
       <div class="card-body">
         <div class="row">
           <div class="col text-center upload-title">
-            {{ 'drawings.takeOffWithDrawings' | transloco }}
+            {{ 'drawingsFeature.drawings.takeOffWithDrawings' | transloco }}
           </div>
         </div>
         <div class="uploader-holder">
@@ -57,11 +57,11 @@
     </div>
   </div>
   <div class="col" *ngIf="showContinueWithoutDrawings$ | async">
-    <div class="card mx-auto upload-card" id="no-drawings-card">
+    <div class="card mx-auto upload-card" id="no-drawings-card" *transloco="let t; read: 'drawingsFeature.drawings'">
       <div class="card-body">
         <div class="row">
           <div class="col text-center upload-title">
-            {{ 'drawings.takeOffWithoutDrawings' | transloco }}
+            {{ t('takeOffWithoutDrawings') }}
           </div>
         </div>
         <div class="uploader-holder">
@@ -75,7 +75,7 @@
                   *ngIf="scheduleItemsFeatureFlag$ | async"
                   routerLink="/estimate-setup/scheduleitems"
                 >
-                  {{ 'drawings.continue' | transloco }}
+                  {{ t('continue') }}
                 </dx-button>
                 <dx-button
                   id="btnNavigateSystems"
@@ -83,7 +83,7 @@
                   *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
                   routerLink="/systems"
                 >
-                  {{ 'drawings.continue' | transloco }}
+                  {{ t('continue') }}
                 </dx-button>
                 <dx-button
                   id="btnNavigateTicksheet"
@@ -91,7 +91,7 @@
                   *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
                   routerLink="/ticksheet"
                 >
-                  {{ 'drawings.continue' | transloco }}
+                  {{ t('continue') }}
                 </dx-button>
               </div>
             </div>
