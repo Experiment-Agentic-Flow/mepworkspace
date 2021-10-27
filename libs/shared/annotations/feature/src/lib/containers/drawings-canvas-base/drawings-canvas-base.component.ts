@@ -322,7 +322,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onValueSubmitted($event){
-    this.isAdderPaneOpen = false;
+    this.isInAdderMode = false;
   }
 
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
