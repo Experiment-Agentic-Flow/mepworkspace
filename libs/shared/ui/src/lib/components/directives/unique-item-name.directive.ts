@@ -17,12 +17,12 @@ import { catchError, map, take } from 'rxjs/operators';
 export class UniqueItemNameDirective implements AsyncValidator {
   @Input('uniqueItemName') originalItemName: string;
   @Input('sourceListToCompare') sourceList$: Observable<any>;
-  @Input('sourceListToName') sourceField: string;
+  @Input('sourceListFieldName') sourceField: string = 'name';
 
   constructor() { }
 
   validate(control: AbstractControl) {
-    if (control.value === this.originalItemName || !this.sourceList$) {
+    if (control.value === this.originalItemName || !this.sourceList$ || !this.sourceField) {
         return of(null);
     }
     return this.sourceList$.pipe(
