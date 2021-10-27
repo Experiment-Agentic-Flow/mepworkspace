@@ -43,12 +43,8 @@
   }
 }
 
-.distributors-grid {
+#distributorsGrid {
   height: 100%;
-}
-
-#searchPlaceholder {
-  height: 50%;
 }
 
 :host ::ng-deep .distributors-grid-container mep-grid .dx-datagrid-header-panel {

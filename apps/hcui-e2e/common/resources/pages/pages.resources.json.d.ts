@@ -7,6 +7,7 @@ interface Pages {
   FavoritesList: string;
   ItemManager: string;
   NewGraphicalTakeoff: string;
+  Projects: string;
   Region: string;
   Systems: string;
   Summary: string;
