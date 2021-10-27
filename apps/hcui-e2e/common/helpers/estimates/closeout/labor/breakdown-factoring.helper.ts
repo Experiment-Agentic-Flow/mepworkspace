@@ -52,6 +52,7 @@ export class BreakdownFactoringHelper {
     await this.DefiningBreakdown(region, industry, estimate, system);
     await browser.sleep(500);
     await this.BreakdownFactoringPage.SelectDrawingFromBreakdownDropdown();
+    await browser.sleep(500);
   }
 
   public async InitialGlobalFactor(region, industry, estimate, system) {
@@ -78,9 +79,8 @@ export class BreakdownFactoringHelper {
     );
 
     await browser.sleep(500);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
     await browser.sleep(500);
-
     await this.EstimatesHelper.CreateFirstEstimate(estimate);
     await browser.sleep(3000);
     await this.LeftHandMenuPage.ClickTakeoffLink('fullScreen');

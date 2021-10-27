@@ -54,7 +54,6 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.gridOptions = this.setupGridOptions();
-
     this.searchCriteriaForm = this.formBuilder.group({
       zipCodeFormControl: new FormControl(null, [Validators.required]),
       distanceFormControl: new FormControl(null, [Validators.required]),
@@ -65,19 +64,13 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((distributors) => {
         this.showBusy = false;
-        this.gridOptions.dataSource = distributors;
-        if (distributors !== undefined) {
-          this.mepGrid.dxGrid.noDataText = this.translocoService.translateObject(
-            'distributorManagement.addDistributors.noResultsText'
-          );
-        }
+        this.gridOptions.dataSource = distributors || [];
       });
   }
 
   onFormSubmit() {
     this.searchPerformed = true;
     this.showBusy = true;
-    this.mepGrid.dxGrid.noDataText = '';
     this.distributorManagementFacade.searchDistributors(
       this.zipCodeControl.value,
       this.convertRadiusToMiles(this.distanceControl.value),
@@ -106,6 +99,16 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
     options.editing.allowUpdating = false;
     options.scrolling.showScrollbar = 'onHover';
 
+    options.noDataInfoGraphic = {
+      imageSrc: 'assets/images/beginYourSearch.svg',
+      title: this.translocoService.translateObject('distributorManagement.addDistributors.beginYourSearchTextTitle'),
+      message: this.translocoService.translateObject(
+        'distributorManagement.addDistributors.beginYourSearchTextMessage'
+      ),
+      showOnlyOnInitialLoad: true,
+    };
+
+    options.noDataText = this.translocoService.translateObject('distributorManagement.addDistributors.noResultsText');
     return options;
   }
 
