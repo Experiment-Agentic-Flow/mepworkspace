@@ -51,6 +51,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
       {
@@ -64,6 +65,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
       {
@@ -77,6 +79,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
       {
@@ -90,6 +93,7 @@ export const estimateTakeoffRoutes: Route[] = [
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
           menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
     ],
@@ -141,7 +145,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
     FavoritesTakeoffComponent,
-    TakeoffSearchComponent
+    TakeoffSearchComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {
