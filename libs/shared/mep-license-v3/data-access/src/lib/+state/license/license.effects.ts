@@ -1,12 +1,12 @@
-import { LicenseService } from './../../services/license.service';
 import { Inject, Injectable } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
-
-import * as LicenseActions from './license.actions';
-import { catchError, concatMap, map } from 'rxjs/operators';
 import { License } from '@hcworkspace/shared/mep-license-v3/model';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
+import { catchError, concatMap, map } from 'rxjs/operators';
 import { MepLicenseConfig } from '../../config/mep-license.config';
+import { LicenseService } from './../../services/license.service';
+import * as LicenseActions from './license.actions';
+
 
 @Injectable()
 export class LicenseEffects {
@@ -36,5 +36,5 @@ export class LicenseEffects {
     private actions$: Actions,
     private licenseService: LicenseService,
     @Inject(MepLicenseConfig) private config: MepLicenseConfig
-  ) {}
+  ) { }
 }
