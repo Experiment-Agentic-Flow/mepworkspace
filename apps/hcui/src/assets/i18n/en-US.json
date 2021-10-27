@@ -1436,7 +1436,8 @@
       "selectPlaceholder": "Select a tag",
       "manageWorkBreakdownOption": "Manage Work Breakdowns",
       "manageWbsExtendedOption": "Add or Remove Tags",
-      "workBreakdownPlaceholderEditMode": "Select..."
+      "workBreakdownPlaceholderEditMode": "Select...",
+      "addTag": "Add Tag"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Failed to create customer Work Breakdown repository",
