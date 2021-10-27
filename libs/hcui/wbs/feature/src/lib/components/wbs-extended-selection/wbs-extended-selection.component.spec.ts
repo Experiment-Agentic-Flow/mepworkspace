@@ -36,11 +36,10 @@ describe('WbsExtendedSelectionComponent', () => {
   const wbsStateService: WbsStateService = <any>{
     get estimateWbsTreeList$() {
       return of([
-        <WbsNodeExtended>{
+        <WorkBreakdownTree>{
           id: '9999',
-          nodeName: 'node1',
-          isSelected: true,
-          treeName: 'WorkBreakdown2',
+          name: 'node1',
+          color: 'WorkBreakdown2',
         },
       ]);
     },
@@ -210,7 +209,7 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.isDropDownOpened).toEqual(true);
   });
 
-  it('should display the dropdown when some tags are present for any wbs categories', () => {
+  it('should display the dropdown wbsDropdownBox when some tags are present for any wbs categories', () => {
     fixture.detectChanges();
 
     const selectionElement = fixture.debugElement.query(By.css('#wbsSelectionExtended')).nativeElement;
@@ -220,13 +219,11 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(selectionElement).toBeDefined();
   });
 
-  it('should not display the dropdown when no tags for any wbs categories', () => {
-    const wbsTrees: WorkBreakdownTree[] = [];
+  it('should not display the dropdown wbsDropdownBox when no tags for any wbs categories', () => {
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
-    const wbsNodes: WbsNode[] = [];
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([]));
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([]));
 
     fixture.detectChanges();
 
@@ -821,7 +818,7 @@ describe('WbsExtendedSelectionComponent', () => {
       const wbsTrees: WorkBreakdownTree[] = [wbsTree];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
-      
+
       component.ngOnInit();
       fixture.detectChanges();
 

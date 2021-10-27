@@ -3,7 +3,7 @@
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
 
-  <div id="wbsSelectionExtended" #wbsSelectionExtended *ngIf="activeWbsNodesExtended && activeWbsNodesExtended.length; else emptyNode">
+  <div id="wbsSelectionExtended" #wbsSelectionExtended *ngIf="activeWbsNodesExtended?.length; else noActiveNodes">
     <dx-drop-down-box
       #wbsDropdownBox
       class="wbs-dropdown-box-selection"
@@ -23,7 +23,7 @@
       </div>
     </dx-drop-down-box>
   </div>
-  <ng-template ng-label-tmp #emptyNode>
+  <ng-template #noActiveNodes>
     <div id="manageWbsEmpty" (click)="onManageWbsClicked()">
       <i class="ticons ticons-add_circle_outline"></i>
       {{ t('addTag') }}
