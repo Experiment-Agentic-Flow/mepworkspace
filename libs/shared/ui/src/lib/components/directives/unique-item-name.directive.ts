@@ -17,6 +17,7 @@ import { catchError, map, take } from 'rxjs/operators';
 export class UniqueItemNameDirective implements AsyncValidator {
   @Input('uniqueItemName') originalItemName: string;
   @Input('sourceListToCompare') sourceList$: Observable<any>;
+  @Input('sourceListToName') sourceField: string;
 
   constructor() { }
 
@@ -26,7 +27,7 @@ export class UniqueItemNameDirective implements AsyncValidator {
     }
     return this.sourceList$.pipe(
         take(1),
-        map(list => list.filter(item => item.name.trim().toLowerCase() === control.value.trim().toLowerCase()).length > 0),
+        map(list => list.filter(item => item[this.sourceField].trim().toLowerCase() === control.value.trim().toLowerCase()).length > 0),
         map((doesExist: boolean) => doesExist ? { duplicateName: true } : null),
         catchError(() => null)
     );

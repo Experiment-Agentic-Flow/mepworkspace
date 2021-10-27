@@ -27,6 +27,7 @@
                     value="{{ formData.name.value }}"
                     [(ngModel)]="formData.name.value" 
                     [uniqueItemName]="formData.name.value"
+                    [sourceListToName] = "'name'"
                     [sourceListToCompare]="formData?.list$" />
                 <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
                     {{formData.duplicateNameErrorMessage}}
