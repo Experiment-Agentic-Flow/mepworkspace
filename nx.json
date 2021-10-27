@@ -499,6 +499,9 @@
     },
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-user-interface-mep-infographic": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
