@@ -16,6 +16,7 @@ describe('DistributorManagementEffects', () => {
       getMyDistributors: () => EMPTY,
       searchDistributors: () => EMPTY,
       deleteDistributor: () => EMPTY,
+      submitConnectionRequest: () => EMPTY,
     });
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -86,7 +87,7 @@ describe('DistributorManagementEffects', () => {
         },
       ];
 
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       actions$.next(DistributorManagementActions.searchDistributors({ payload: payload }));
 
       const distributorManagementService = TestBed.inject(DistributorManagementService);
@@ -111,7 +112,7 @@ describe('DistributorManagementEffects', () => {
       );
       const effects = TestBed.inject(DistributorManagementEffects);
 
-      const payload = { zipCode: '12345', distance: '5', industry: 'Electrical' };
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       const emits = [];
       actions$.next(DistributorManagementActions.searchDistributors({ payload: payload }));
       effects.searchDistributors$.subscribe((result) => emits.push(result));
@@ -156,6 +157,55 @@ describe('DistributorManagementEffects', () => {
       actions$.next(DistributorManagementActions.deleteDistributor({ payload: '1' }));
 
       expect(emits[0]).toEqual(DistributorManagementActions.deleteDistributorFailure());
+    });
+  });
+
+  describe('submitConnectionRequest$', () => {
+    it('should call submitConnectionRequest and dispatch submitConnectionRequestSuccess action when service result is valid', () => {
+      const dummyDistributor: Distributor = <any>{
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      };
+      const payload = { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' };
+      actions$.next(DistributorManagementActions.submitConnectionRequest({ payload: payload }));
+
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+
+      const serviceSpy = spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
+        of(<any>{ ...dummyDistributor })
+      );
+
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const emits = [];
+      effects.submitConnectionRequest$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(
+        DistributorManagementActions.submitConnectionRequestSuccess({
+          payload: { distributor: dummyDistributor, accountNumber: '123' },
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call submitConnectionRequest and dispatch submitConnectionRequestFailure when the service errors', () => {
+      const distributorManagementService = TestBed.inject(DistributorManagementService);
+      const serviceSpy = spyOn(distributorManagementService, 'submitConnectionRequest').and.returnValue(
+        throwError('Submit connection request error')
+      );
+      const effects = TestBed.inject(DistributorManagementEffects);
+
+      const dummyDistributor: Distributor = <any>{
+        distributorId: '1',
+        distributorName: 'Distributor one',
+      };
+      const payload = { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' };
+      const emits = [];
+      actions$.next(DistributorManagementActions.submitConnectionRequest({ payload: payload }));
+      effects.submitConnectionRequest$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorManagementActions.submitConnectionRequestFailure());
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

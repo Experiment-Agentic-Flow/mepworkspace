@@ -6,9 +6,11 @@ import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localsto
 import {
   MepAuthenticateActionTypes,
   MEP_AUTHENTICATE_FEATURE_KEY,
+
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
 export interface AppState {
   router: fromRouter.RouterReducerState;
 }
@@ -36,6 +38,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       MEP_AUTHENTICATE_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
+      APPLICATION_SETTINGS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {
