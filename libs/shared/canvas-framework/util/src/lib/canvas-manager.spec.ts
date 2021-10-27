@@ -325,11 +325,11 @@ describe('CanvasManager', () => {
 
     it('should bind connected objects', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
-      
+
       canvasManager.bindConnectedObjects(objects);
 
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
-    });    
+    });
   });
 
   describe('changeMode', () => {
@@ -902,6 +902,10 @@ describe('CanvasManager', () => {
   });
 
   describe('setDrawingScale', () => {
+    afterEach(() => {
+      Config.SCALEMULTIPLIER = 1;
+    });
+
     [null, undefined].forEach(function (value) {
       it(`should set scale for scale = ${value}`, function () {
         canvasManager.setDrawingScale(value);
