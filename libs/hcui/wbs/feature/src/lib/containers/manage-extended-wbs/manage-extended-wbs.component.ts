@@ -198,12 +198,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         this.selectedRowId.next(eventData.id);
       }
     }
-
-    //deactivate delete button and clear selection if the group row is clicked
-    if (event.rowType === 'group') {
-      this.selectedRowId.next(null);
-      dxGridInstance.clearSelection();
-    }
   };
 
   onRowRemoving() {
@@ -280,7 +274,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
   onSelectionChanged(event) {
     //this code covers the case when the user selects a row while another row is in edit mode
-    if (event.currentDeselectedRowKeys.length !== 0) {
+    if (event.currentDeselectedRowKeys.length !== 0 && event.currentSelectedRowKeys.length !== 0) {
       const deselectedRowKey = event.currentDeselectedRowKeys[0];
       const gridInstance = event.component;
       const rows = gridInstance.getVisibleRows();
