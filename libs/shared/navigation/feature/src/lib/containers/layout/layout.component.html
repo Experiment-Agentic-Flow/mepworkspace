@@ -1,16 +1,8 @@
-<div
-  fxFlexFill
-  fxLayout="column"
-  [mepSpinner]="showBusy$ | async"
-  mepSpinnerSize="large"
-  mepSpinnerPosition="centre"
-  *transloco="let t; read: 'menu'"
->
+<div fxFlexFill fxLayout="column" [mepSpinner]="showBusy$ | async" mepSpinnerSize="large" mepSpinnerPosition="centre"
+  *transloco="let t; read: 'menu'">
   <div fxFlex="40px" fxLayoutAlign="start center">
-    <mep-top-navigation
-      (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
-      (homeButtonClicked)="onHomeButtonClicked()"
-    ></mep-top-navigation>
+    <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
+      (homeButtonClicked)="onHomeButtonClicked()"></mep-top-navigation>
   </div>
 
   <div fxFlex fxFlexFill fxLayout="row" id="centralContainer">

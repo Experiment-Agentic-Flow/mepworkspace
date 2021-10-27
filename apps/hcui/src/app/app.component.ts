@@ -1,10 +1,22 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+
+import { locale } from 'devextreme/localization';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Store } from '@ngrx/store';
+import * as LogRocket from 'logrocket';
+
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
-import { combineLatest, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+
+import { AppState, Storage } from './+state/app.reducer';
 
 @Component({
   selector: 'mep-app',
@@ -13,12 +25,23 @@ import { takeUntil } from 'rxjs/operators';
 })
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
+  userHome: string;
+  userName: string;
+  userEmail: string;
 
   constructor(
+    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
     private estimatesFacade: EstimatesFacade,
     private projectsFacade: ProjectsFacade,
-    private navigationFacade: NavigationFacade
-  ) {}
+    private navigationFacade: NavigationFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private licenseFacade: LicenseFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private aptrinsicService: AptrinsicService,
+    private readonly renderer: Renderer2,
+    private readonly store: Store<AppState>,
+    private translocoLocaleService: TranslocoLocaleService,
+  ) { }
 
   ngOnInit(): void {
     combineLatest([
@@ -34,6 +57,57 @@ export class AppComponent implements OnInit, OnDestroy {
           this.navigationFacade.setTitle(selectedEstimate.name);
         } else {
           this.navigationFacade.setTitle(undefined);
+        }
+      });
+
+    this.appSettingsFacade.companySettings$
+      .pipe(
+        filter((companySettings) => companySettings != null && companySettings.region !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((companySettings) => {
+        const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
+        locale(language);
+        this.translocoLocaleService.setLocale(language);
+      });
+
+    this.licenseFacade.featureProjects$.pipe(take(1)).subscribe((featureProjects) => {
+      this.userHome = featureProjects ? 'projects' : 'estimates';
+    });
+
+    this.renderer.listen('window', 'storage', (event) => {
+      this.store.dispatch(new Storage(event.key));
+    });
+
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((token) => token !== null),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([x, lr]) => {
+        if (lr) {
+          this.aptrinsicService.initializeGainsight();
+          this.userName = x.name;
+          this.userEmail = x.email;
+
+          LogRocket.init('nrtgow/truest', {
+            network: {
+              requestSanitizer: (request) => {
+                const myreq = <any>request;
+
+                if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
+                  // ignore the request response pair
+                  return null;
+                }
+
+                // otherwise log the request normally
+                return request;
+              },
+            },
+          });
+
+          LogRocket.identify(this.userName, { name: this.userName, email: this.userEmail });
         }
       });
   }
