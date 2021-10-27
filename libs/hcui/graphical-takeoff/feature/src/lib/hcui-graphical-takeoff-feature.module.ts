@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route, RouterModule } from '@angular/router';
-import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
@@ -22,7 +21,6 @@ export const graphicalTakeoffRoutes: Route[] = [
     CommonModule,
     HcuiEstimateTakeoffFeatureModule,
     HcuiEstimateTakeoffUiModule.forRoot(),
-    HcuiDrawingsFeatureModule,
     TranslocoModule,
     SharedAnnotationsFeatureModule,
     SharedUserInterfaceMepSliderPanelModule,

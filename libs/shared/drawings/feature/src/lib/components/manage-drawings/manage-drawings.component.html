@@ -1,4 +1,4 @@
-<div class="drawings-list" data-test="manage-drawings" *transloco="let t; read: 'takeoff.drawingPopup'">
+<div class="drawings-list" data-test="manage-drawings" *transloco="let t; read: 'drawingsFeature.takeoff.drawingPopup'">
   <div>
     <dx-button id="btnAddDrawing" data-test="add-drawing" template="buttonTemplate" (onClick)="addDrawing();$event.stopPropagation;">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
@@ -57,6 +57,6 @@
 </div>
 
 <div class="manage-drawings-buttons">
-  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="{{'cancel' | transloco}}" (onClick)="cancel()" id="cancelButton"></dx-button>
-  <dx-button class="btn btn-primary --small" data-test="save-changes" itemType="button" text="{{'save' | transloco}}" (onClick)="save()"></dx-button>
+  <dx-button class="btn btn-secondary --small" data-test="cancel-changes" itemType="button" text="{{'drawingsFeature.cancel' | transloco}}" (onClick)="cancel()" id="cancelButton"></dx-button>
+  <dx-button class="btn btn-primary --small" data-test="save-changes" itemType="button" text="{{'drawingsFeature.save' | transloco}}" (onClick)="save()"></dx-button>
 </div>

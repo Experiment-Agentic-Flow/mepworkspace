@@ -1,17 +1,17 @@
-<div class="row" id="takeoff" [ngClass]="{ 'takeoff-large': !(showSelectSystems$ | async) }">
+<div class="row" id="takeoff" [ngClass]="{ 'takeoff-large': !(showSelectSystems$ | async) }" *transloco="let t; read: 'drawingsFeature.drawings'">
     <div class="col">
         <div class="card mx-auto takeoff-options-card">
             <div class="card-body">
                 <div class="row">
                     <div class="col text-center takeoff-title">
-                        {{ 'drawings.takeOffWithDrawings' | transloco }}
+                        {{ t('takeOffWithDrawings') }}
                     </div>
                 </div>
                 <div class="takeoff-holder">
                     <div class="takeoff-continue-wrapper text-center">
                         <div class="takeoff-continue-container"></div>
                         <dx-button id="btnNavigateScheduledItems" class="btn btn-primary" routerLink="/drawings">
-                            {{ 'drawings.continue' | transloco }}
+                            {{ t('continue') }}
                         </dx-button>
                     </div>
                 </div>
@@ -23,7 +23,7 @@
             <div class="card-body">
                 <div class="row">
                     <div class="col text-center takeoff-title">
-                        {{ 'drawings.takeOffWithoutDrawings' | transloco }}
+                        {{ t('takeOffWithoutDrawings') }}
                     </div>
                 </div>
                 <div class="takeoff-holder">
@@ -32,17 +32,17 @@
                         <div>
                             <dx-button id="btnNavigateScheduledItems" class="btn btn-primary"
                                 *ngIf="scheduleItemsFeatureFlag$ | async" routerLink="/estimate-setup/scheduleitems">
-                                {{ 'drawings.continue' | transloco }}
+                                {{ t('continue') }}
                             </dx-button>
                             <dx-button id="btnNavigateSystems" class="btn btn-primary"
                                 *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
                                 routerLink="/systems">
-                                {{ 'drawings.continue' | transloco }}
+                                {{ t('continue') }}
                             </dx-button>
                             <dx-button id="btnNavigateTicksheet" class="btn btn-primary"
                                 *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
                                 routerLink="/ticksheet">
-                                {{ 'drawings.continue' | transloco }}
+                                {{ t('continue') }}
                             </dx-button>
                         </div>
                     </div>

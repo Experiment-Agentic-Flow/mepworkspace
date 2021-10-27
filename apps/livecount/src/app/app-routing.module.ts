@@ -6,7 +6,7 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 // TODO: these libraries shared with hcui are not in a shared scope
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
 import { EstimatesGuard, estimatesRoutes } from '@hcworkspace/hcui/estimates/feature';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
