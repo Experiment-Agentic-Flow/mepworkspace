@@ -236,6 +236,12 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.moveToPointer(this.canvas.getPointer(event));
   }
 
+  onKeyUp(e){
+    if (e.which === Constants.KEY_CODES.spacebar){
+      CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAdderMode);
+    }
+  }
+
   onKeyDown(e) {
     if (e.which === Constants.KEY_CODES.Enter) {
       /* end run */
@@ -248,10 +254,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       } else {
         this.cancelRun(Boolean(ActiveTool.tool.takeoffId));
       }
-    } else if (e.which === Constants.KEY_CODES.spacebar){
-      CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAdderMode);
-    }
-     else if (DisconnectUtils.isDisconnectActive()) {
+    } else if (DisconnectUtils.isDisconnectActive()) {
       //disconnected Run
       this.lineInProgress.counted = false;
       this.lineInProgress.length = 0;
