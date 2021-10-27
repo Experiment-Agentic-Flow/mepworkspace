@@ -69,6 +69,7 @@ export const itemManagerRoutes: Routes = [
         data: {
           itemSelected: 'false',
           menuType: HcuiMenuType.Home,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
 
@@ -130,12 +131,9 @@ export const itemManagerRoutes: Routes = [
     SharedContentSearchFeatureModule,
     SharedUserInterfaceMepToolbarModule,
     SharedUserInterfaceMepGridModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
   ],
-  providers: [
-    DecimalPipe,
-    FavouritesGridConfig
-  ],
+  providers: [DecimalPipe, FavouritesGridConfig],
   declarations: [
     ItemManagerComponent,
     ContentPaneComponent,
@@ -151,8 +149,6 @@ export const itemManagerRoutes: Routes = [
     FavoriteListModalComponent,
     FavoriteItemsComponent,
   ],
-  exports: [
-    ItemListQuantityIsCellTemplateComponent
-  ]
+  exports: [ItemListQuantityIsCellTemplateComponent],
 })
 export class HcuiItemManagerFeatureModule {}

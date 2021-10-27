@@ -20,3 +20,8 @@ export const getIsSidebarShown = createSelector(getNavigationState, (state: Navi
 export const getTitle = createSelector(getNavigationState, (state: NavigationState) => state.title);
 
 export const getHomeRoute = createSelector(getNavigationState, (state: NavigationState) => state.homeRoute);
+
+export const getShouldChangeExpanded = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.shouldChangeExpanded
+);

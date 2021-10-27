@@ -7,11 +7,12 @@ export const NAVIGATION_FEATURE_KEY = 'navigation';
 export interface NavigationState {
   menuType: MenuType;
   topbarElements: TopBarElements;
-  activeMenu: string;
+  activeMenu: string[];
   isSidebarExpanded: boolean;
   isSidebarShown: boolean;
   title: string;
   homeRoute: string;
+  shouldChangeExpanded: boolean;
 }
 
 export interface NavigationPartialState {
@@ -21,11 +22,12 @@ export interface NavigationPartialState {
 export const initialState: NavigationState = {
   menuType: undefined,
   topbarElements: undefined,
-  activeMenu: '',
+  activeMenu: [],
   isSidebarExpanded: true,
   isSidebarShown: true,
   title: undefined,
   homeRoute: '',
+  shouldChangeExpanded: false,
 };
 
 const navigationReducer = createReducer(
@@ -58,6 +60,12 @@ const navigationReducer = createReducer(
     return {
       ...state,
       isSidebarShown: action.isSidebarShown,
+    };
+  }),
+  on(NavigationActions.setShouldChangeExpanded, (state, action) => {
+    return {
+      ...state,
+      shouldChangeExpanded: action.shouldChangeExpanded,
     };
   }),
   on(NavigationActions.setTitle, (state, action) => {
