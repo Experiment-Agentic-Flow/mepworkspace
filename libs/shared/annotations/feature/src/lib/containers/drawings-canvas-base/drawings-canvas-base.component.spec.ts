@@ -2234,5 +2234,15 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result[0].id).toBe('1');
       });
     });
+    
+    describe('onValueSubmitted', () => {
+      it('Should set isAdderOpen to false', () => {
+        component.isAdderPaneOpen = true;
+
+        component.onValueSubmitted(10.25)
+       
+        expect(component.isAdderPaneOpen).toEqual(false);
+      });
+    });
   });
 });

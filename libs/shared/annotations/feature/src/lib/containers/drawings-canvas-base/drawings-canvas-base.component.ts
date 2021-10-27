@@ -298,6 +298,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
+  onValueSubmitted($event){
+    this.isAdderPaneOpen = false;
+  }
+
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
     if (event.httpStatus === 401) {
       this.stateService.clearSession();
