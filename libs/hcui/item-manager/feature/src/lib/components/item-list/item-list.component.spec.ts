@@ -25,16 +25,18 @@ import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
-import { MockComponent, MockService } from 'ng-mocks';
-import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { MockComponent } from 'ng-mocks';
+import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
-import { Component, Directive, Input } from '@angular/core';
+import { Directive, Input } from '@angular/core';
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+
+const originalCustomDialog = dialog.custom;
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -47,7 +49,6 @@ describe('ItemManagerListComponent', () => {
     @Input() mepBusySize;
     @Input() mepBusyPosition;
   }
-
 
   const activatedRouteMock = <any>{
     snapshot:{
@@ -149,7 +150,10 @@ describe('ItemManagerListComponent', () => {
       loadMaterialsList(){},
       resetFolderState() { },
       editCustomItem() {},
+      deletePart() {},
     };
+
+    (dialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule,
@@ -771,9 +775,11 @@ describe('ItemManagerListComponent', () => {
   describe('deleteItem', () => {
     it('should display confirmation before deleting', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacadeStub, 'deletePart');
       const component = fixture.componentInstance;
       component.selectedPartId = '1234';
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+      const confirmSpy = (dialog as any).custom = jasmine.createSpy("custom").and.callFake(() => { return {show: () => Promise.resolve(true) } });
 
       component.deleteItem();
 
@@ -787,7 +793,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       component.isSliderOpen = true;
       component.inEditMode = true;
-  
+
       component.closePanel();
 
       expect(component.isSliderOpen).toBe(false);
