@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick, waitForAsync } from 
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   AuditTrailRecord,
   CanvasCommand,

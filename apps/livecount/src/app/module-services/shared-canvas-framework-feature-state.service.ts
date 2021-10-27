@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { combineLatest, Observable, of} from 'rxjs';
-import { StateService } from '@hcworkspace/canvas';
+import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
@@ -11,7 +11,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 @Injectable({
   providedIn: 'root',
 })
-export class CanvasStateService extends StateService {
+export class SharedCanvasFrameworkFeatureStateService extends StateService {
   lcFeatures$ = of(true);
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;

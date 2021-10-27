@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SymbolPointsComponent } from './containers/symbol-points/symbol-points.component';
-import { CanvasModule } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 
 @NgModule({
-  imports: [CommonModule, CanvasModule],
+  imports: [CommonModule, SharedCanvasFrameworkFeatureModule],
   declarations: [SymbolPointsComponent],
   exports: [SymbolPointsComponent],
   providers: []

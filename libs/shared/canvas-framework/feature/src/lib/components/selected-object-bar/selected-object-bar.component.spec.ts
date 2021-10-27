@@ -2,7 +2,6 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SelectedObjectBarComponent } from './selected-object-bar.component';
 import { EditObjectComponent } from '../edit-object/edit-object.component';
-import { AutoCountComponent } from '../auto-count/auto-count.component';
 import { EditStyleComponent } from '../edit-object/edit-style/edit-style.component';
 import { EditTakeoffComponent } from '../edit-object/edit-takeoff/edit-takeoff.component';
 import { EditTextComponent } from '../edit-object/edit-text/edit-text.component';
@@ -62,7 +61,6 @@ describe('SelectedObjectComponent', () => {
       declarations: [
         SelectedObjectBarComponent,
         EditObjectComponent,
-        AutoCountComponent,
         EditStyleComponent,
         EditTakeoffComponent,
         EditTextComponent
