@@ -1,7 +1,7 @@
 import { HttpClientModule } from '@angular/common/http';
-import { Component, Input, Directive } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router, Routes } from '@angular/router';
+import { Component, Input } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ActivatedRoute, Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import {
@@ -20,7 +20,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { of, EMPTY } from 'rxjs';
 import * as specLocalization from 'devextreme/localization';
-import { NewLayoutComponent } from './new-layout.component';
+import { LayoutComponent } from './layout.component';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
@@ -49,9 +49,11 @@ class TopNavigationStubComponent {
 @Component({ selector: 'mep-left-navigation', template: '' })
 class LeftNavigationStubComponent {}
 
-describe('NewLayoutComponent', () => {
-  let subject: NewLayoutComponent;
-  let fixture: ComponentFixture<NewLayoutComponent>;
+const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings', '/apiError'];
+
+describe('LayoutComponent', () => {
+  let subject: LayoutComponent;
+  let fixture: ComponentFixture<LayoutComponent>;
   let routes: Routes;
   const appSettingsConfig: ApplicationSettingsConfig = <any>{
     applicationSettingsURI: 'https://applicationsettingsTest',
@@ -88,14 +90,18 @@ describe('NewLayoutComponent', () => {
         },
       },
       { path: 'systems', component: StubComponent },
+      { path: 'settings', component: StubComponent },
       { path: 'drawings', component: StubComponent },
       { path: 'companysettings', component: StubComponent },
       { path: 'apiError', component: StubComponent },
     ];
 
     const licenseFacadeStub = {
-      featureProjects$: EMPTY
-    }
+      featureProjects$: EMPTY,
+      get flagsLoaded$() {
+        return EMPTY;
+      },
+    };
 
     const storeStub = {
       select: () => of(),
@@ -135,6 +141,27 @@ describe('NewLayoutComponent', () => {
       initializeGainsight() {},
     };
 
+    const activatedRouteStub: ActivatedRoute = <any>{
+      firstChild: {
+        firstChild: {
+          snapshot: {
+            data: {
+              get topBarElements() {
+                return {
+                  isGainsightIconHidden: false,
+                  isSettingsCogHidden: false,
+                  isMenuIconAndEstimateNameHidden: true,
+                };
+              },
+              get menuType() {
+                return MenuType.Home;
+              },
+            },
+          },
+        },
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
@@ -145,7 +172,7 @@ describe('NewLayoutComponent', () => {
         TranslocoLocaleModule.init(),
       ],
       declarations: [
-        NewLayoutComponent,
+        LayoutComponent,
         TopNavigationStubComponent,
         LeftNavigationStubComponent,
         MockComponent(SpinnerDirective),
@@ -165,12 +192,13 @@ describe('NewLayoutComponent', () => {
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -179,7 +207,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should create the app', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     expect(subject).toBeTruthy();
   });
@@ -192,7 +220,7 @@ describe('NewLayoutComponent', () => {
       const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
 
-      fixture = TestBed.createComponent(NewLayoutComponent);
+      fixture = TestBed.createComponent(LayoutComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -208,16 +236,69 @@ describe('NewLayoutComponent', () => {
       const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
 
-      fixture = TestBed.createComponent(NewLayoutComponent);
+      fixture = TestBed.createComponent(LayoutComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(localeSpy).toHaveBeenCalledWith('en-US');
     });
+
+    it('should set topBarElements and menuType for specific route', fakeAsync(() => {
+      const router: Router = TestBed.inject(Router);
+      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+      spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'topBarElements').and.returnValue({
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      });
+      spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'menuType').and.returnValue(MenuType.Home);
+      const fixture = TestBed.createComponent(LayoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate(['/eula']);
+      tick();
+      expect(component.topBarElements).toEqual(<TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+      });
+      expect(component.currentMenuType).toEqual(MenuType.Home);
+    }));
+
+    it('should set topBarElements and menuType to undefined if the route has no data', fakeAsync(() => {
+      const router: Router = TestBed.inject(Router);
+      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+      (activatedRoute as any).firstChild.firstChild.snapshot.data = undefined;
+
+      const fixture = TestBed.createComponent(LayoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate(['/drawings']);
+      tick();
+      expect(component.topBarElements).toBeUndefined();
+      expect(component.currentMenuType).toBeUndefined();
+    }));
+
+    it('should set topBarElements and menuType to undefined if the activatedRoute has no child', fakeAsync(() => {
+      const router: Router = TestBed.inject(Router);
+      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
+      (activatedRoute as any).firstChild = undefined;
+
+      const fixture = TestBed.createComponent(LayoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate(['/drawings']);
+      tick();
+      expect(component.topBarElements).toBeUndefined();
+      expect(component.currentMenuType).toBeUndefined();
+    }));
   });
 
   it('should check loadDxMessage', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -248,7 +329,7 @@ describe('NewLayoutComponent', () => {
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -262,7 +343,7 @@ describe('NewLayoutComponent', () => {
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -270,7 +351,7 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should toggle the isSidebarExpanded values and the sidebarWidth when hamburgerClickEventHandler occurs', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -290,43 +371,47 @@ describe('NewLayoutComponent', () => {
   });
 
   it('should set the title to estimate name when menuType is Estimates', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.menuType = MenuType.Estimates;
+    subject.currentMenuType = MenuType.Estimates;
+    subject.menuType$.next(MenuType.Estimates);
     expect(subject.title).toEqual('test');
   });
 
   it('should set the title to empty when menuType is not Estimates', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.menuType = MenuType.Home;
+    subject.currentMenuType = MenuType.Home;
+    subject.menuType$.next(MenuType.Home);
     expect(subject.title).toEqual('');
   });
 
   it('should set the title to project name when menuType is Projects and there is a selected project', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.menuType = MenuType.Projects;
+    subject.currentMenuType = MenuType.Projects;
+    subject.menuType$.next(MenuType.Projects);
     expect(subject.title).toEqual('test project');
   });
 
   it('should set the title to empty when menuType is Home and there is a selected project', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
-    subject.menuType = MenuType.Home;
+    subject.currentMenuType = MenuType.Home;
+    subject.menuType$.next(MenuType.Home);
     expect(subject.title).toEqual('');
   });
 
   it('should call store.dispatch() from renderer.listen()', () => {
-    fixture = TestBed.createComponent(NewLayoutComponent)
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
     const storeStub = TestBed.inject(Store);
@@ -334,14 +419,14 @@ describe('NewLayoutComponent', () => {
 
     window.dispatchEvent(new Event('storage'));
 
-    expect(dispatchSpy).toHaveBeenCalled()
+    expect(dispatchSpy).toHaveBeenCalled();
   });
 
   it('onHomeButtonClicked() should navigate to /projects when projects feature flag is true', () => {
     const licenseFacadeStub = TestBed.inject(LicenseFacade);
     licenseFacadeStub.featureProjects$ = of(true);
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -357,7 +442,7 @@ describe('NewLayoutComponent', () => {
     const licenseFacadeStub = TestBed.inject(LicenseFacade);
     licenseFacadeStub.featureProjects$ = of(false);
 
-    fixture = TestBed.createComponent(NewLayoutComponent);
+    fixture = TestBed.createComponent(LayoutComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -389,6 +474,20 @@ describe('NewLayoutComponent', () => {
 
       expect(spinner.mepSpinner).toBeFalsy();
     });
+  });
 
+  routesWithoutSidebar.forEach((route) => {
+    it(`should set isSidebarShown to false when route is ${route}`, fakeAsync(() => {
+      const router: Router = TestBed.inject(Router);
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'flagsLoaded$').and.returnValue(of(true));
+      const fixture = TestBed.createComponent(LayoutComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      router.navigate([route]);
+      tick();
+      expect(component.isSidebarShown).toEqual(false);
+    }));
   });
 });

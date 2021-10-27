@@ -8,7 +8,6 @@ import { ContactsPanelComponent } from './contacts-panel.component';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 describe('ContactsPanelComponent', () => {
@@ -46,10 +45,6 @@ describe('ContactsPanelComponent', () => {
     stateProvince: '',
     postalCode: '',
     country: '',
-  };
-
-  const stateService: StateService = <any>{
-    featureNewApplicationNavigation$: of(false),
   };
 
   @Component({ selector: 'mep-slider-panel', template: '' })
@@ -107,7 +102,6 @@ describe('ContactsPanelComponent', () => {
       declarations: [ContactsPanelComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
       providers: [
-        { provide: StateService, useFactory: () => stateService },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
@@ -412,7 +406,7 @@ describe('ContactsPanelComponent', () => {
           else{
             spyOn(confirmationDialogStub, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
           }
-         
+
           component.onOpenPanel();
           tick(1000);
 
@@ -680,7 +674,7 @@ describe('ContactsPanelComponent', () => {
       component.onDelete();
       tick(1000);
       component.onDelete();
-      expect(confirmSpy).toHaveBeenCalledTimes(0);   
+      expect(confirmSpy).toHaveBeenCalledTimes(0);
     }));
   });
 
@@ -706,22 +700,5 @@ describe('ContactsPanelComponent', () => {
     fixture.detectChanges();
 
     expect(component.selectedCountry).toBeNull();
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const newNavigationValues = [];
-
-    const fixture = TestBed.createComponent(ContactsPanelComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      newNavigationValues.push(value);
-      done();
-    });
-
-    expect(newNavigationValues.length).toBe(1);
-    expect(newNavigationValues[0]).toEqual(true);
   });
 });

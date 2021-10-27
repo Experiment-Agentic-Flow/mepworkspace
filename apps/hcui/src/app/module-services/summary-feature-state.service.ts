@@ -29,7 +29,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   drawings$: Observable<Drawing>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  featureNewApplicationNavigation$: Observable<boolean>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
@@ -89,7 +88,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
