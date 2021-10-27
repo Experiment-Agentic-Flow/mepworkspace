@@ -33,7 +33,6 @@ describe('CustomItemsOverviewComponent', () => {
         isSwissRegion$: EMPTY,
         featureServerSideCalculations$: EMPTY,
         selectedDrawing$: EMPTY,
-        featureNewApplicationNavigation$: EMPTY,
         toggleManageWbsSlider: () => {},
       });
 
@@ -76,23 +75,21 @@ describe('CustomItemsOverviewComponent', () => {
     describe('Panel configuration', () => {
       let fixture: ComponentFixture<CustomItemsOverviewComponent>;
 
-      beforeEach(() => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureNewApplicationNavigation$ = of(true);
+        beforeEach(() => {
+          const stateService = TestBed.inject(StateService);
+          fixture = TestBed.createComponent(CustomItemsOverviewComponent);
+          fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
+          fixture.detectChanges();
+        });
 
-        fixture = TestBed.createComponent(CustomItemsOverviewComponent);
-        fixture.componentInstance.isTakeoffCreateCustomItemSliderOpened = true;
-        fixture.detectChanges();
-      });
+        it('should set panel height and top position for create custom item slider so that it is displayed under the top navigation bar', () => {
+          const createCustomItemSlider = fixture.debugElement
+            .query(By.directive(TakeoffCreateCustomItemComponent))
+            .injector.get(TakeoffCreateCustomItemComponent);
 
-      it('should set panel height and top position for create custom item slider so that it is displayed under the top navigation bar', () => {
-        const createCustomItemSlider = fixture.debugElement
-          .query(By.directive(TakeoffCreateCustomItemComponent))
-          .injector.get(TakeoffCreateCustomItemComponent);
-
-        expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 87px)');
-        expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
-      });
+          expect(createCustomItemSlider.panelHeight).toEqual('calc(100% - 86px)');
+          expect(createCustomItemSlider.panelTopPosition).toEqual('39px');
+        });
     });
 
     describe('onCreateCustomItem', () => {

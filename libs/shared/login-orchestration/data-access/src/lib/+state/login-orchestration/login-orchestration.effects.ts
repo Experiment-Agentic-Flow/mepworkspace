@@ -1,20 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  MepAuthenticateActionTypes,
-  MepCredentialService,
-  LogoutSuccess,
-  MepAuthenticateFacade,
-} from '@hcworkspace/shared/mep-authenticate/data-access';
-import { Actions, createEffect, Effect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
-import {
-  NewCustomerSelection,
-  CustomerSelected,
-} from '@hcworkspace/shared/mep-license-v3/data-access';
+import { LogoutSuccess, MepAuthenticateActionTypes, MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
-
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
+
 
 @Injectable()
 export class LoginOrchestrationEffects {

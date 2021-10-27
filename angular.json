@@ -7132,7 +7132,8 @@
             "main": "libs/shared/user-interface/mep-infographic/src/test.ts",
             "tsConfig": "libs/shared/user-interface/mep-infographic/tsconfig.spec.json",
             "karmaConfig": "libs/shared/user-interface/mep-infographic/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-user-interface-mep-infographic"]
         }
       },
       "schematics": {

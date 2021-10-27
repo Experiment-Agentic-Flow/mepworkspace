@@ -10,7 +10,7 @@
 }
 
 .row {
-  margin: 0 -24px;
+  margin: 0;
 }
 
 .sites-header-space {
@@ -19,14 +19,7 @@
 
 :host ::ng-deep #gridSites {
   margin: 16px 0;
-
-  &.sites-new-navigation {
-    max-height: calc(100vh - 118px);
-  }
-
-  &.sites-old-navigation {
-    max-height: calc(100vh - 128px);
-  }
+  max-height: calc(100vh - 118px);
 }
 
 :host ::ng-deep #gridSites .dx-datagrid .dx-row > td {

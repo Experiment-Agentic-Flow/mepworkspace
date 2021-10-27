@@ -400,17 +400,6 @@ describe('GraphicalTakeoffStateService', () => {
     expect(estimateTakeoffFacade.setSelectedLineItemSize).toHaveBeenCalledWith('size');
   });
 
-  it('should return featureNewApplicationNavigation$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureNewApplicationNavigation$ = of(true);
-
-    const subject: GraphicalTakeoffStateService = TestBed.inject(GraphicalTakeoffStateService);
-
-    let result;
-    subject.featureNewApplicationNavigation$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(true);
-  });
 
   it('should called setIsLineItemDescriptionUniqueError with value', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
