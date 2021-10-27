@@ -1,0 +1,48 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep .infographic-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30%;
+  width: 100%;
+  max-height: 220px;
+  min-height: 170px;
+  .infographic-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 400px;
+    height: 100%;
+    background-color: #f3f3f7;
+    border-radius: 32px;
+
+    .infographic-img {
+      width: 100%;
+      height: 60%;
+      text-align: center;
+      img {
+        height: calc(100% - 40px);
+        text-align: center;
+        margin: 20px;
+      }
+    }
+    .infographic-text {
+      text-align: center;
+      /* border: 2px solid purple; */
+      /* padding-top: 7px; */
+      width: 100%;
+      height: 40%;
+      .infographic-title {
+        flex-grow: 2;
+      }
+      .infographic-message {
+        font-weight: 550;
+        font-size: 14px;
+        line-height: 21px;
+        min-width: 192px;
+        max-width: 400px;
+      }
+    }
+  }
+}

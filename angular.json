@@ -6651,7 +6651,10 @@
           "options": {
             "main": "libs/shared/distributor-management/data-access/src/test.ts",
             "tsConfig": "libs/shared/distributor-management/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/distributor-management/data-access/karma.conf.js"
+            "karmaConfig": "libs/shared/distributor-management/data-access/karma.conf.js",
+            "codeCoverageExclude": [
+              "libs/shared/distributor-management/data-access/src/lib/services/mock-data-interceptor.service.ts"
+            ]
           },
           "outputs": ["testreports/shared-distributor-management-data-access"]
         }
@@ -7066,9 +7069,39 @@
             "tsConfig": "libs/shared/layers/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/layers/feature/karma.conf.js"
           },
-          "outputs": [
-            "testreports/shared-layers-feature"
-          ]
+          "outputs": ["testreports/shared-layers-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-layers-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/layers/data-access",
+      "sourceRoot": "libs/shared/layers/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/layers/data-access/tsconfig.lib.json",
+              "libs/shared/layers/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/layers/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/layers/data-access/src/test.ts",
+            "tsConfig": "libs/shared/layers/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/layers/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-layers-data-access"]
         }
       },
       "schematics": {
@@ -7101,6 +7134,37 @@
             "karmaConfig": "libs/shared/autocount/feature/karma.conf.js"
           },
           "outputs": ["testreports/shared-autocount-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-user-interface-mep-infographic": {
+      "projectType": "library",
+      "root": "libs/shared/user-interface/mep-infographic",
+      "sourceRoot": "libs/shared/user-interface/mep-infographic/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/user-interface/mep-infographic/tsconfig.lib.json",
+              "libs/shared/user-interface/mep-infographic/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-infographic/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/user-interface/mep-infographic/src/test.ts",
+            "tsConfig": "libs/shared/user-interface/mep-infographic/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-interface/mep-infographic/karma.conf.js"
+          }
         }
       },
       "schematics": {

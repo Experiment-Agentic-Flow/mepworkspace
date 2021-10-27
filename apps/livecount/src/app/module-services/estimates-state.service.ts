@@ -30,6 +30,7 @@ export class EstimatesStateService extends StateService {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -59,4 +60,6 @@ export class EstimatesStateService extends StateService {
   resetLastUserWbsNode() {}
 
   setProjectId(projectId: string) {}
+
+  resetUsedWorkBreakdowns() {}
 }

@@ -2,8 +2,7 @@
   "npmScope": "hcworkspace",
   "implicitDependencies": {
     "package.json": "*",
-    "tslint.json": "*",
-    "tsconfig.base.json": "*"
+    "tslint.json": "*"
   },
   "tasksRunnerOptions": {
     "default": {
@@ -494,8 +493,14 @@
     "shared-layers-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
+    "shared-layers-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-user-interface-mep-infographic": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }

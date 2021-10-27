@@ -24,8 +24,6 @@ import {
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
   CustomerFacade,
-  ClearCustomerState,
-  ClearLicenseState,
 } from '@hcworkspace/shared/mep-license/data-access';
 import {
   ClearCompanySettings,

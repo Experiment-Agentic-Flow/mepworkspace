@@ -7,9 +7,12 @@
   "FavoritesList": "/mycontent/favorites",
   "ItemManager": "/mycontent",
   "NewGraphicalTakeoff": "/graphical-takeoff",
+  "Projects": "/projects",
   "Region": "/region",  
   "Systems": "/systems",
   "Summary": "/summary",
   "Takeoff": "/ticksheet",
-  "EstimateTakeoff": "/estimate-takeoff"
+  "EstimateTakeoff": "/estimate-takeoff",
+  "Settings": "/settings",
+  "Drawings": "/drawings"
 }
