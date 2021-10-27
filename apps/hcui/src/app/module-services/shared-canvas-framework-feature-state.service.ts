@@ -3,7 +3,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { StateService } from '@hcworkspace/canvas';
+import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -11,7 +11,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 @Injectable({
   providedIn: 'root',
 })
-export class CanvasStateService extends StateService {
+export class SharedCanvasFrameworkFeatureStateService extends StateService {
   lcFeatures$: Observable<boolean>;
   enableCopyPasteAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;

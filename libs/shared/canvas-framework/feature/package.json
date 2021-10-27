@@ -1,5 +1,5 @@
 {
-  "name": "@hcworkspace/canvas",
+  "name": "@hcworkspace/shared/canvas-framework/feature",
   "version": "0.0.1",
   "peerDependencies": {
     "@angular/common": "^8.2.0",

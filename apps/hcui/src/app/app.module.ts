@@ -27,8 +27,8 @@ import { DrawingsStateService } from './module-services/drawings-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
-import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
-import { CanvasStateService } from './module-services/canvas-state.service';
+import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
@@ -310,8 +310,8 @@ import { NavigationStateService } from './module-services/navigation-state.servi
       useExisting: ProjectsFeatureStateService,
     },
     {
-      provide: CanvasStateServiceInterface,
-      useExisting: CanvasStateService,
+      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
+      useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
       provide: layersStateServiceInterface,

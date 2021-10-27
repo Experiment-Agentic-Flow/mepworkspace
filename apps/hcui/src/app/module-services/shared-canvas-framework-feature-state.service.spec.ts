@@ -4,9 +4,9 @@ import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
-import { CanvasStateService } from './canvas-state.service';
+import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 
-describe('CanvasStateService', () => {
+describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
 
   beforeEach(() => {
@@ -18,7 +18,7 @@ describe('CanvasStateService', () => {
     };
   const stylesFacadeStub = {};
     TestBed.configureTestingModule({
-      providers: [CanvasStateService,
+      providers: [SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub}
@@ -30,7 +30,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -40,7 +40,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -50,7 +50,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Dimension: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableDimensionTool$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -59,7 +59,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Highlighter: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableHighlighterTool$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -68,7 +68,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_RectangularWorkspace: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableRectangularWorkspaceTool$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -77,7 +77,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolygonWorkspace: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enablePolygonWorkspaceTool$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -86,7 +86,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -95,7 +95,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -104,7 +104,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAutoCountTool$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -113,7 +113,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Filters: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableFilters$).toBeObservable(hot('a', { a: value }));
       })
     );
@@ -122,7 +122,7 @@ describe('CanvasStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
-        const subject = TestBed.inject(CanvasStateService);
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enablePolarModeTool$).toBeObservable(hot('a', { a: value }));
       })
     );

@@ -2,10 +2,9 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { CanvasModule } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
@@ -40,7 +39,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiEstimateTakeoffUiModule.forRoot(),
     UiCommonModule,
     HcuiDrawingsFeatureModule,
-    CanvasModule,
+    SharedCanvasFrameworkFeatureModule,
     TranslocoModule,
     NgSelectModule,
     ReactiveFormsModule,

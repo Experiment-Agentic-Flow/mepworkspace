@@ -6,7 +6,7 @@ import { DxPopupModule, DxScrollViewModule, DxTemplateModule, DxTooltipModule  }
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { CommonModule } from '@angular/common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { CanvasModule } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from './components/create-workspace-popup/create-workspace-popup.component';
 import { DrawingsCanvasBaseComponent } from './containers/drawings-canvas-base/drawings-canvas-base.component';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
@@ -31,7 +31,7 @@ import { AnnotationStyleComponent } from './components/annotation-style/annotati
     FormsModule,
     ReactiveFormsModule,
     NgSelectModule,
-    CanvasModule,
+    SharedCanvasFrameworkFeatureModule,
     SharedDrawingsFeatureModule,
     TranslocoModule,
     DxPopupModule,
