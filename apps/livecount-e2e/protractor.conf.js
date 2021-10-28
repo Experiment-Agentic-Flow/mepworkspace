@@ -38,7 +38,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-     './specs/logon/logon.e2e-spec.ts',
+    // './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
@@ -78,8 +78,9 @@ exports.config = {
     // './specs/rectangularWorkspace/deleteRectangularWorkspaceVerifyGreenToaster.e2e-spec.ts',
     // './specs/length/drawLengthRunWithPolarModeEnabled.e2e-spec.ts',
     // './specs/copyPaste/copyPastePolygonWorkspaceAnnotation.e2e-spec.ts',
-    // './specs/copyPaste/copyPasteRectangularWorkspaceAnnotation.e2e-spec.ts',
+    //'./specs/copyPaste/copyPasteRectangularWorkspaceAnnotation.e2e-spec.ts',
     //'./specs/userSettings/styles/createStyle.e2e-spec.ts',
+     './specs/copyPaste/copyPasteLineHighlighter.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
