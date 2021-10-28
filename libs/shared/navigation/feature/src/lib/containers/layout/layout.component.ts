@@ -1,10 +1,9 @@
-import { Component, OnInit, Renderer2, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, ActivationStart, NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
 import { delay, distinct, filter, map, mapTo, switchMapTo, takeUntil } from 'rxjs/operators';
 import { merge, Observable, of, race, Subject } from 'rxjs';
 
 import { TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { loadMessages } from 'devextreme/localization';
 
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
@@ -40,9 +39,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   constructor(
     private ipAddressFacade: IpAddressFacade,
     private router: Router,
-    private readonly renderer: Renderer2,
     private translation: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
     private activatedRoute: ActivatedRoute,
     private navigationFacade: NavigationFacade
   ) {
