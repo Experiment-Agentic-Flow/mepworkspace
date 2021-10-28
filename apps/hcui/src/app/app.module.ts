@@ -178,7 +178,6 @@ import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { AppMenuComponent } from './app-menu/app-menu.component';
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
@@ -218,7 +217,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     ApierrorComponent,
     EstimateSetupComponent,
     AppComponent,
-    AppMenuComponent,
   ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
