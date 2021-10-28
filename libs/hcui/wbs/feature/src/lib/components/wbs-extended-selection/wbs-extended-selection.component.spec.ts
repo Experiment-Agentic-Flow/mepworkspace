@@ -759,6 +759,7 @@ describe('WbsExtendedSelectionComponent', () => {
         treeId: 'treeId1',
         forestId: 'forestId',
       }],
+      usedWorkBreakdowns:[],
       expectedNodes: [
         {
           id: 'id',
@@ -793,6 +794,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       ],
       selectedItems: undefined,
+      usedWorkBreakdowns:[],
       expectedNodes: [
         {
           id: 'id',
@@ -803,6 +805,60 @@ describe('WbsExtendedSelectionComponent', () => {
           color: 'blue',
           isSelected: false,
         },
+      ],
+    },
+    {
+      wbsNodes: [
+        {
+          id: 'id',
+          nodeName: 'node1',
+          treeId: 'treeId1',
+          forestId: 'forestId',
+          treeName: 'Tree1',
+          color: 'blue',
+          isSelected: false,
+        },
+        {
+          id: 'id2',
+          nodeName: 'node2',
+          treeId: 'treeId2',
+          forestId: 'forestId',
+          treeName: undefined,
+          color: undefined,
+          isSelected: false,
+        },
+      ],
+      selectedItems: null,
+      usedWorkBreakdowns: [
+        {
+          id: 'id2',
+          nodeName: 'node2',
+          treeId: 'treeId2',
+          forestId: 'forestId',
+          treeName: undefined,
+          color: undefined,
+          isSelected: false,
+        },
+      ],
+      expectedNodes: [
+        {
+          id: 'id',
+          nodeName: 'node1',
+          treeId: 'treeId1',
+          forestId: 'forestId',
+          treeName: 'Tree1',
+          color: 'blue',
+          isSelected: false,
+        },
+        {
+          id: 'id2',
+          nodeName: 'node2',
+          treeId: 'treeId2',
+          forestId: 'forestId',
+          treeName: undefined,
+          color: undefined,
+          isSelected: true,
+        }
       ],
     },
   ].forEach((testCase) => {
@@ -818,6 +874,9 @@ describe('WbsExtendedSelectionComponent', () => {
       const wbsTrees: WorkBreakdownTree[] = [wbsTree];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'lastUsedWorkBreakdowns$').and.returnValue(of(testCase.usedWorkBreakdowns));
 
       component.ngOnInit();
       fixture.detectChanges();
