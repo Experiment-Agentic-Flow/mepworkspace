@@ -64,6 +64,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() runValid: boolean;
   @Input() isListExpanded: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
+  @Input() isInAdderMode: boolean;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -103,7 +104,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       keybindings: this.userSettings ? this.userSettings.keybindings : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-      adderValue: 0,
+      adderValue: 10,
       showAdderAndElevation: true,
       canvasLock: false,
       enableDevMode: true,
@@ -234,6 +235,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         if (propName === 'runValid') {
           this.canvasManager.setRunValid(changedProp.currentValue);
         }
+
+        if(propName === 'isInAdderMode') {
+          this.canvasManager.toggleAdderMode(changedProp.currentValue);
+        }
       }
     }
     this.changeLog.push(log.join(', '));
@@ -352,6 +357,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
               this.annotationClipboard.paste();
             }
           }
+
           break;
         case CANVAS_CALLBACK_TYPE.switchCanvas:
           if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {

@@ -184,14 +184,6 @@ export default class ConnectedLineTool extends AnnotationTool {
     //set style of uncounted circle
     circle.counted = !UncountUtils.isUncountActive();
 
-    if (ActiveCanvas.adderMode) {
-      circle.adder = ActiveCanvas.adderValue;
-      circle.counted = false;
-      const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
-      this.decoration.attach(circle, adderText, true);
-      circle.showDecorations(true);
-    }
-
     this.objectsToSave.push(circle);
     this.lines.push(this.lineInProgress);
 
@@ -200,6 +192,18 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.canvas.add(circle);
     this.canvas.add(this.lineInProgress);
+
+    // Call after adding circle so decorations get attached to the correct canvas
+    if (ActiveCanvas.adderMode) {
+      circle.adder = ActiveCanvas.adderValue;
+
+      //This line will be needed when uncounted is implemented
+      //circle.counted = false;
+      const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
+      this.decoration.attach(circle, adderText, true);
+      circle.updateDecorations(false);
+      circle.showDecorations(true);
+    }
 
     if (!this.checkedDetailScale) {
       const detailScale = this.workspaceUtil.getDetailScale(circle);
@@ -230,6 +234,12 @@ export default class ConnectedLineTool extends AnnotationTool {
 
   onMouseMove(event) {
     this.moveToPointer(this.canvas.getPointer(event));
+  }
+
+  onKeyUp(e){
+    if (e.which === Constants.KEY_CODES.spacebar){
+      CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAdderMode);
+    }
   }
 
   onKeyDown(e) {

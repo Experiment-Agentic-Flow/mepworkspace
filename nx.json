@@ -507,6 +507,9 @@
     },
     "shared-content-distributor-pricing-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-content-providers-topaz-discovery-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }
