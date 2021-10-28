@@ -78,8 +78,8 @@ exports.config = {
     // './specs/rectangularWorkspace/deleteRectangularWorkspaceVerifyGreenToaster.e2e-spec.ts',
     // './specs/length/drawLengthRunWithPolarModeEnabled.e2e-spec.ts',
     // './specs/copyPaste/copyPastePolygonWorkspaceAnnotation.e2e-spec.ts',
-    //'./specs/copyPaste/copyPasteRectangularWorkspaceAnnotation.e2e-spec.ts',
-    //'./specs/userSettings/styles/createStyle.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteRectangularWorkspaceAnnotation.e2e-spec.ts',
+    // './specs/userSettings/styles/createStyle.e2e-spec.ts',
     // './specs/copyPaste/copyPasteLineHighlighter.e2e-spec.ts',
     // './specs/annotationSidePanel/selectAnnotationsVerifySidePanel.e2e-spec.ts',
 
