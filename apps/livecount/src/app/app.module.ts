@@ -53,8 +53,8 @@ import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworks
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
-import { CanvasStateService } from './module-services/canvas-state.service';
+import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
@@ -147,7 +147,7 @@ import { layersConfig } from './module-configs/layers.config';
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
+    { provide: SharedCanvasFrameworkFeatureStateServiceInterface, useExisting: SharedCanvasFrameworkFeatureStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },

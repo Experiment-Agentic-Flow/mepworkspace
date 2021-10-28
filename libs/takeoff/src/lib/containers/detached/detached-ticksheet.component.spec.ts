@@ -24,7 +24,7 @@ import {
   CANVAS_OBJECT_TYPE,
   CanvasCommandRequest
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 
