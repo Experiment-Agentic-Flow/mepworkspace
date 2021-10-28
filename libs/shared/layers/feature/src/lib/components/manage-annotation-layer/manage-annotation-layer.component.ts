@@ -1,10 +1,12 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { createColumnOptions, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 
 @Component({
   selector: 'mep-manage-annotation-layer',
@@ -21,37 +23,24 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   isLayerSaving$: Observable<boolean>;
 
   isPopupVisible$: Observable<boolean>;
+  styles: Array<Style> = [];
 
-  name = createColumnOptions({
-    dataField: 'nodeName',
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    width: '60%',
-    caption: this.translocoService.translate('layersFeature.manageLayer.name'),
-  });
+  gridOptions: MEPGridOptions;
 
-  defaultStyle = createColumnOptions({
-    dataField: 'metadata.styleReferenceId',
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    width: '40%',
-    caption: this.translocoService.translate('layersFeature.manageLayer.defaultStyle'),
-  });
-
-  gridOptions: MEPGridOptions = createGridOptions({
-    columns: [this.name, this.defaultStyle],
-  });
-
-  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade) { }
+  constructor(
+    private translocoService: TranslocoService,
+    private layersFacade: LayersFacade,
+    private layerGridConfig: ManageAnnotationLayersGridConfig) {
+    this.configureGridOptions();
+  }
+  private configureGridOptions() {
+    this.gridOptions = this.layerGridConfig.getGridOptions();
+  }
 
   ngOnInit(): void {
-    this.gridOptions.editing.allowUpdating = false;
     this.isPopupVisible$ = this.layersFacade.isPopupVisible$;
     this.isLayerSaving$ = this.layersFacade.isLayerSaveInProgress$;
 
-    this.layersFacade.layers$.pipe(takeWhile(() => this.alive)).subscribe(allLayers => {
-      this.gridOptions.dataSource = allLayers
-    });
     this.toolbarItems = [
       {
         location: 'after',
@@ -59,6 +48,11 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
         tooltipText: this.translocoService.translate('layersFeature.manageLayer.createLayer'),
       }
     ] as MEPToolbarItem[];
+
+    this.layersFacade.layers$.pipe(takeWhile(() => this.alive)).subscribe(allLayers => {
+      this.gridOptions.dataSource = allLayers;
+      debugger;
+    });
   }
 
   onActionItemClicked(action: string) {

@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 
 
 @Directive({ selector: '[cdkTrapFocus]' })
@@ -23,6 +24,36 @@ const layersFacadeStub = {
   layers$: of([]),
   isPopupVisible$: of(),
   isLayerSaveInProgress$: of()
+};
+
+const layersGridConfigMock = {
+  getGridOptions() {
+    return {
+      sorting: {
+        mode: ""
+      },
+      editing: {
+        mode: ""
+      },
+      scrolling: {
+        showScrollbar: ""
+      },
+      paging: {
+        pageSize: 0,
+        enabled: false
+      },
+      selectedRowKeys: [],
+      selection: {
+        mode: "single",
+      },
+      remoteOperations: false,
+      dataSource: {
+        data: [{ id: "test" }]
+      },
+      hoverStateEnabled: false,
+      stateStoring: { storageKey: '' }
+    }
+  }
 };
 
 describe('ManageAnnotationLayerComponent', () => {
@@ -43,6 +74,8 @@ describe('ManageAnnotationLayerComponent', () => {
       ],
       providers: [
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
+
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -110,6 +143,5 @@ describe('ManageAnnotationLayerComponent', () => {
 
     component.onShowing(event);
     fixture.detectChanges();
-    console.log(JSON.stringify(event));
   });
 });
