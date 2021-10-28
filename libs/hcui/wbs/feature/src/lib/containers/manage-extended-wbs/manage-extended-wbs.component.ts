@@ -274,7 +274,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
   onSelectionChanged(event) {
     //this code covers the case when the user selects a row while another row is in edit mode
-    if (event.currentDeselectedRowKeys.length !== 0 && event.currentSelectedRowKeys.length !== 0) {
+    if (event.currentDeselectedRowKeys.length > 0 && event.currentSelectedRowKeys.length > 0) {
       const deselectedRowKey = event.currentDeselectedRowKeys[0];
       const gridInstance = event.component;
       const rows = gridInstance.getVisibleRows();

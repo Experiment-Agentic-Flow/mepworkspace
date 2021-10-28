@@ -30,13 +30,13 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       this.addRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
     } else {
       existingCategoryItem = groupingInfo.data.collapsedItems[0];
-      groupingInfo.component.expandRow([groupingInfo.data.key]).then(() => {
+      gridInstance.expandRow([groupingInfo.data.key]).then(() => {
         this.addRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
       });
     }
   }
 
-  addRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNode, key: string) {
+  private addRow(gridInstance: dxDataGrid, existingCategoryItem: WbsNode, key: string) {
     const id = Guid.create().toString();
     const newItem = {
       id: id,
