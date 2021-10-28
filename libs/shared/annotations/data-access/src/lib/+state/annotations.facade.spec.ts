@@ -304,5 +304,16 @@ describe('AnnotationsFacade', () => {
       facade.clearSelectedAnnotationGroup();
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
     })
-  })
+  });
+
+  describe('selectedAnnotationStyleChanged', () => {
+    it('should dispatch a annotationStyleChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.selectedAnnotationStyleChanged('id-1');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
+    })
+  });
 });

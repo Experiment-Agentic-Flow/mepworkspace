@@ -766,11 +766,6 @@
       "cancelButton": "Abbrechen",
       "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
     },
-    "sidebar": {
-      "annotation": "Anmerkung",
-      "apply": "Anwenden",
-      "cancel": "Abbrechen"
-    },
     "autoCountPanel": {
       "autoCount": "Automatische Zählung",
       "newSearch":"Neue Suche",
