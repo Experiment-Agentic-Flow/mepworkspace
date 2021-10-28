@@ -1,22 +1,16 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { HcuiMenuType, Menu } from '@hcworkspace/shared/navigation/model';
-import { cold } from 'jasmine-marbles';
-
-//import { AppMenuComponent } from './../app-menu/app-menu.component';
-import { LeftNavigationComponent } from './left-navigation.component';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
-import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { MockComponent, MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { AppMenuComponent } from '../app-menu/app-menu.component';
+import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
+import { HcuiMenuType, Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { LeftNavigationComponent } from './left-navigation.component';
 
 describe('LeftNavigationComponent', () => {
   let component: LeftNavigationComponent;
   let fixture: ComponentFixture<LeftNavigationComponent>;
-  const menuConfigFactoryStub = {
-    getMenuOptions(type: HcuiMenuType) {},
-  };
   const navigationFacadeStub = <any>{
     get menuType$() {
       return of(HcuiMenuType.Estimates);
@@ -26,12 +20,21 @@ describe('LeftNavigationComponent', () => {
   beforeEach(async () => {
     const config: NavigationConfig = <any>{};
     config.isDevelopment = true;
+
     await TestBed.configureTestingModule({
-      //declarations: [LeftNavigationComponent, AppMenuComponent],
-      declarations: [LeftNavigationComponent],
+      declarations: [LeftNavigationComponent, MockComponent(AppMenuComponent)],
       providers: [
-        //{ provide: StateService, useFactory: () => stateServiceStub },
         { provide: NavigationConfig, useFactory: () => config },
+        {
+          provide: NAVIGATION_STATE_SERVICE,
+          useFactory: () =>
+            MockProvider(NAVIGATION_STATE_SERVICE, {
+              menuOptions$: of({
+                menuTop: [],
+                menuBottom: [],
+              }),
+            }),
+        },
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         {
           provide: Router,
@@ -69,63 +72,32 @@ describe('LeftNavigationComponent', () => {
     );
   });
 
-  // it('should display overview menu when the menuType is Home', () => {
-  //   const menuConfigFactoryStub = TestBed.inject(MenuConfigFactory);
-  //   const menuTopItems: Menu[] = [];
-  //   const menuEstimates = new Menu();
-  //   menuEstimates.text = 'leftNavigation.estimates';
-  //   menuEstimates.link = '/estimates';
-  //   menuEstimates.icon = 'icon-estimates.svg';
-  //   menuEstimates.items = [];
-  //   menuEstimates.id = 'menuEstimates';
-  //   menuTopItems.push(menuEstimates);
-  //   const menuOptions = new MenuOptions();
-  //   menuOptions.menuTop = menuTopItems;
-  //   menuOptions.menuBottom = [];
+  it('should display estimates menu when the menuType is Estimates', () => {
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    const menuTopItems: Menu[] = [];
+    const menuEstimates: Menu = {
+      text: 'leftNavigation.estimates',
+      link: '/estimates',
+      icon: 'icon-estimates.svg',
+      items: [],
+      id: 'menuEstimates',
+    };
+    menuTopItems.push(menuEstimates);
 
-  //   const menuConfigFactoryStubSpy = spyOn(menuConfigFactoryStub, 'getMenuOptions').and.returnValue(
-  //     cold('a', { a: menuOptions })
-  //   );
-  //   const fixture = TestBed.createComponent(LeftNavigationComponent);
-  //   const component = fixture.componentInstance;
-  //   component.menuType = HcuiMenuType.Home;
-  //   component.setMenuOptions();
+    const menuOptions: MenuOptions = {
+      menuTop: menuTopItems,
+      menuBottom: [],
+    };
+    stateService.menuOptions$ = of(menuOptions);
 
-  //   component.menuOptions$.subscribe((v) => {
-  //     expect(v.menuTop.length).toEqual(1);
-  //     expect(v.menuBottom.length).toEqual(0);
-  //     expect(v.noMenuMessage).toEqual(undefined);
-  //   });
-  //   expect(menuConfigFactoryStubSpy).toHaveBeenCalledWith(HcuiMenuType.Home);
-  // });
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const component = fixture.componentInstance;
+    component.setMenuOptions(HcuiMenuType.Estimates);
 
-  // it('should display estimates menu when the menuType is Estimates', () => {
-  //   const menuConfigFactoryStub = TestBed.inject(MenuConfigFactory);
-  //   const menuTopItems: Menu[] = [];
-  //   const menuEstimates = new Menu();
-  //   menuEstimates.text = 'leftNavigation.estimates';
-  //   menuEstimates.link = '/estimates';
-  //   menuEstimates.icon = 'icon-estimates.svg';
-  //   menuEstimates.items = [];
-  //   menuEstimates.id = 'menuEstimates';
-  //   menuTopItems.push(menuEstimates);
-  //   const menuOptions = new MenuOptions();
-  //   menuOptions.menuTop = menuTopItems;
-  //   menuOptions.menuBottom = [];
-
-  //   const menuConfigFactoryStubSpy = spyOn(menuConfigFactoryStub, 'getMenuOptions').and.returnValue(
-  //     cold('a', { a: menuOptions })
-  //   );
-  //   const fixture = TestBed.createComponent(LeftNavigationComponent);
-  //   const component = fixture.componentInstance;
-  //   component.menuType = HcuiMenuType.Estimates;
-  //   component.setMenuOptions();
-
-  //   component.menuOptions$.subscribe((v) => {
-  //     expect(v.menuTop.length).toEqual(1);
-  //     expect(v.menuBottom.length).toEqual(0);
-  //     expect(v.noMenuMessage).toEqual(undefined);
-  //   });
-  //   expect(menuConfigFactoryStubSpy).toHaveBeenCalledWith(HcuiMenuType.Estimates);
-  // });
+    component.menuOptions$.subscribe((v) => {
+      expect(v.menuTop.length).toEqual(1);
+      expect(v.menuBottom.length).toEqual(0);
+      expect(v.noMenuMessage).toEqual(undefined);
+    });
+  });
 });
