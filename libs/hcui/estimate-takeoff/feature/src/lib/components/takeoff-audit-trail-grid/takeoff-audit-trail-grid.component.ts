@@ -176,7 +176,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: this.isLineItemAttachmentsEnabled,
       },
       {
-        ...defaultDeleteToolbarItem,
+        ...defaultReplaceToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         tooltipText$: this.selectedRows
           .asObservable()
@@ -188,6 +188,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         visible: this.isLineItemReplaceEnabled,
+        templateCssClass: 'icon-replace',
       },
       {
         ...defaultDuplicateToolbarItem,

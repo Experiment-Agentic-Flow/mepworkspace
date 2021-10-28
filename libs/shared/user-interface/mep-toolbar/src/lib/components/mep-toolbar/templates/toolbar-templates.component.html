@@ -208,9 +208,10 @@
 <div *dxTemplate="let action of 'replaceAction'" id="replaceContainer" #replaceContainer>
   <button *ngIf="!(action.hideItem$ | async)"
     id="replaceButton"
-    type="button"
+    class="{{ action.templateCssClass }}"    
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon ticons ticons-replace action-icon"
+    type="button"
+    [disabled]="action.disableItem$ | async"
     (click)="onItemClicked('replace', action)"
   ></button>
   <dx-tooltip
