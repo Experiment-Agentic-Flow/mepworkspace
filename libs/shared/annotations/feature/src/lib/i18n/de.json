@@ -30,11 +30,18 @@
     "rectangle": "Rechteck",
     "circle": "Zirkel",
     "user": "Benutzer",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "nameLabel": "Name",
+    "namePlaceholder": "Name eingeben",
+    "nameRequired": "Name ist erforderlich",
+    "scaleLabel": "Masstab"
   },
   "sidebar": {
     "annotation": "Anmerkung",
     "apply": "Anwenden",
     "close": "Schliessen"
+  },
+  "canvas": {
+    "calibratedScaleName": "[Calibrated]"
   }
 }
