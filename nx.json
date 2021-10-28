@@ -41,7 +41,7 @@
       "tags": ["scope:shared", "type:util"]
     },
     "logger": {
-      "tags": ["scope:shared"]
+      "tags": ["scope:shared", "type:util"]
     },
     "luckinsmodule": {
       "tags": ["scope:legacy"]
@@ -244,9 +244,6 @@
     "hcui-closeout-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-drawings-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "hcui-summary-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
@@ -429,9 +426,6 @@
     "hcui-adminpicklist": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "shared-distributor-management-feature": {
-      "tags": ["scope:shared", "type:feature"]
-    },
     "teklamep-shared-content-service": {
       "tags": []
     },
@@ -457,9 +451,6 @@
     "shared-mep-license-v3-model": {
       "tags": ["scope:shared", "type:model"]
     },
-    "shared-distributor-management-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
-    },
     "hcui-wbs-ui": {
       "tags": ["scope:hcui", "type:ui"]
     },
@@ -468,9 +459,6 @@
     },
     "shared-user-interface-mep-slider-panel": {
       "tags": ["scope:shared", "type:ui"]
-    },
-    "shared-distributor-management-model": {
-      "tags": ["scope:shared", "type:model"]
     },
     "shared-navigation-data-access": {
       "tags": ["scope:shared", "type:data-access"]
@@ -501,6 +489,27 @@
     },
     "shared-user-interface-mep-infographic": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-content-distributor-pricing-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-content-distributor-pricing-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-distributor-management-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-distributor-management-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-content-distributor-management-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-content-distributor-pricing-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-content-providers-topaz-discovery-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }

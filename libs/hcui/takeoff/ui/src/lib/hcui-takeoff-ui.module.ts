@@ -2,8 +2,6 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { AssemblyDetailsComponent } from './components/assembly-details/assembly-details.component';
-import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
-import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
@@ -34,15 +32,11 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
   ],
   declarations: [
     AssemblyDetailsComponent,
-    TakeoffAddCustomItemComponent,
-    TakeoffAddItemComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
   ],
   exports: [
     AssemblyDetailsComponent,
-    TakeoffAddCustomItemComponent,
-    TakeoffAddItemComponent,
     TakeoffAuditTrailAttachmentsComponent,
     AssemblyQuantityCellTemplateComponent,
   ],

@@ -102,6 +102,4 @@ describe('Draw Manual Count annotation and verify annotation properties', () => 
         expect(await _stateHandler.GetAnnotationPropertyValue('id', 0, 2)).toBeDefined()
     });
   }); 
-
-
 });

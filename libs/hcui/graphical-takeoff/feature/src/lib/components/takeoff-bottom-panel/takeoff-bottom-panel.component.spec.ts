@@ -1,15 +1,10 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffBottomPanelComponent } from './takeoff-bottom-panel.component';
-import { UiCommonModule } from '@hcworkspace/ui-common';
-import { ContentSearchComponent, ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
-import { GraphicalTakeoffCustomItemsOverviewComponent } from '../../containers/custom-items-overview/graphical-takeoff-custom-items-overview.component';
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import {
+  CustomItemsOverviewComponent,
   FavoritesTakeoffComponent,
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -17,8 +12,9 @@ import {
   TakeoffAuditTrailComponent,
   TakeoffSearchComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { ItemMeasureType, TakeoffMode } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -41,179 +37,61 @@ describe('GraphicalPanelBottomComponent', () => {
 
   beforeEach(
     waitForAsync(() => {
-      const contentSearchServiceStub = {
-        options: {
-          persistSearchState: false,
-          actions: {
-            addSearchItem: {},
-          },
-        },
-        addSearchProvider() {},
-        addSearchProviders() {},
-      };
-
-      const stateServiceStub = <any>{
-        contentProviders$: of(),
-      };
-      const translocoServceStub = {
-        translateObject() {},
-        config: {
-          reRenderOnLangChange: false,
-        },
-        langChanges$: of(),
-      };
-
       TestBed.configureTestingModule({
-        imports: [UiCommonModule],
         declarations: [
           TakeoffBottomPanelComponent,
-          MockComponent(ContentSearchComponent),
           SliderPanelMockComponent,
-          MockComponent(GraphicalTakeoffCustomItemsOverviewComponent),
           MockComponent(TakeoffAuditTrailComponent),
           MockComponent(TakeoffSearchComponent),
           MockComponent(FavoritesTakeoffComponent),
-        ],
-        providers: [
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
-          { provide: TranslocoService, useFactory: () => translocoServceStub },
+          MockComponent(CustomItemsOverviewComponent),
         ],
       }).compileComponents();
     })
   );
 
-  beforeEach(() => {
+  it('should create', () => {
     fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit true when closePanel is called', () => {
-    spyOn(component.close, 'emit');
+  it('should open bottom panel as default', () => {
+    fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
 
-    component.closePanel();
-
-    expect(component.close.emit).toHaveBeenCalledWith(true);
+    const sliderPanelComponent = fixture.debugElement
+      .query(By.directive(SliderPanelComponent))
+      .injector.get(SliderPanelComponent);
+    expect(sliderPanelComponent.isOpen).toBeTruthy();
   });
 
-  it('should set isPanelOpen to false when closePanel is called', () => {
-    expect(component.isPanelOpen).toBe(true);
+  describe('Close Panel', () => {
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
 
-    component.closePanel();
+    it('should emit an event when side panel close', () => {
+      spyOn(component.close, 'emit');
+      const sliderPanelComponent = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+      sliderPanelComponent.close.emit();
 
-    expect(component.isPanelOpen).toBe(false);
-  });
+      expect(component.close.emit).toHaveBeenCalledWith(true);
+    });
 
-  describe('onRemoveRow', () => {
-    it('should emit removeRowFromAuditTrail event with the estimateLineitem', () => {
-      const eventMock = <any>{
-        id: '123456',
-        itemDescription: 'Test description',
-      };
-
-      const removeRowFromAuditTrailSpy = spyOn(component.removeRowFromAuditTrail, 'emit');
-      component.onRemoveRow(eventMock);
-
+    it('should hide bottom panel when click close button', () => {
+      const sliderPanelComponent = fixture.debugElement
+        .query(By.directive(SliderPanelComponent))
+        .injector.get(SliderPanelComponent);
+      sliderPanelComponent.close.emit();
       fixture.detectChanges();
 
-      expect(removeRowFromAuditTrailSpy).toHaveBeenCalledWith(eventMock);
-    });
-  });
-
-  describe('custom item', () => {
-    it('handleCreateCustomItem should emit createCustomItem event', () => {
-      spyOn(component.createCustomItem, 'emit');
-
-      component.handleCreateCustomItem();
-
-      expect(component.createCustomItem.emit).toHaveBeenCalled();
-    });
-
-    it('handleCustomItemQuantityCleared should emit customItemQuantityCleared event', () => {
-      spyOn(component.customItemQuantityCleared, 'emit');
-      component.handleCustomItemQuantityCleared();
-
-      fixture.detectChanges();
-      expect(component.customItemQuantityCleared.emit).toHaveBeenCalled();
-    });
-
-    it('handleCustomItemDescriptionChanged should set the item description and  emit emitCustomItemChanged event', () => {
-      component.customItem = <any>{ itemDescription: 'old' };
-      spyOn(component, 'emitCustomItemChanged');
-      component.handleCustomItemDescriptionChanged('new');
-
-      fixture.detectChanges();
-
-      expect(component.customItem.itemDescription).toEqual('new');
-      expect(component.emitCustomItemChanged).toHaveBeenCalled();
-    });
-
-    it('handleCustomItemMeasureTypeChanged should set the measure type and  emit emitCustomItemChanged event', () => {
-      component.customItem = <any>{ measureType: 'count' };
-      spyOn(component, 'emitCustomItemChanged');
-      component.handleCustomItemMeasureTypeChanged('length');
-
-      fixture.detectChanges();
-
-      expect(component.customItem.measureType).toEqual('length');
-      expect(component.emitCustomItemChanged).toHaveBeenCalled();
-    });
-
-    it('emitCustomItemChanged should emit customItemChanged event if description and measureType are present', () => {
-      spyOn(component.customItemChanged, 'emit');
-      component.customItem = <any>{ itemDescription: 'old', measureType: 'count' };
-      component.emitCustomItemChanged();
-      fixture.detectChanges();
-      expect(component.customItemChanged.emit).toHaveBeenCalled();
-    });
-
-    it('handleCustomItemFormSubmitted should emit customItemFormSubmitted event', () => {
-      spyOn(component.customItemFormSubmitted, 'emit');
-
-      const mockEventObject = { estimateItem: <any>{ id: 'item-id' }, nodes: <any>{} };
-      component.handleCustomItemFormSubmitted(mockEventObject);
-
-      expect(component.customItemFormSubmitted.emit).toHaveBeenCalledWith(mockEventObject);
-    });
-
-    it('handleCustomItemFormUpdated should emit customItemFormUpdated event', () => {
-      spyOn(component.customItemFormUpdated, 'emit');
-
-      const mockEstimateItem = <any>{ id: 'item-id', itemDescription: 'item' };
-
-      component.handleCustomItemFormUpdated(mockEstimateItem);
-      fixture.detectChanges();
-      expect(component.customItemFormUpdated.emit).toHaveBeenCalled();
-    });
-
-    it('handleCustomItemSelected should emit customItemSelected event', () => {
-      spyOn(component.customItemSelected, 'emit');
-
-      const mockEstimateItem = <any>{ id: 'item-id', itemDescription: 'item' };
-
-      component.handleCustomItemSelected(mockEstimateItem);
-      fixture.detectChanges();
-      expect(component.customItemSelected.emit).toHaveBeenCalled();
-    });
-
-    it('should emit create custom item event when create custom item cancelled', () => {
-      component.activePanel = 'addCustomItem';
-      component.isPanelOpen = true;
-      fixture.detectChanges();
-
-      spyOn(component.customItemFormCancelled, 'emit');
-      const graphicalComponent = fixture.debugElement
-        .query(By.directive(GraphicalTakeoffCustomItemsOverviewComponent))
-        .injector.get(GraphicalTakeoffCustomItemsOverviewComponent);
-
-      graphicalComponent.customItemFormCancelled.emit();
-
-      expect(component.customItemFormCancelled.emit).toHaveBeenCalled();
+      expect(sliderPanelComponent.isOpen).toBeFalsy();
     });
   });
 
@@ -222,7 +100,7 @@ describe('GraphicalPanelBottomComponent', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
-      component.takeoffMode = TakeoffMode.ContentSearch;
+      component.activePanel = TakeoffBottomPanelType.Library;
       fixture.detectChanges();
       takeoffSearchComponent = fixture.debugElement
         .query(By.directive(TakeoffSearchComponent))
@@ -245,7 +123,7 @@ describe('GraphicalPanelBottomComponent', () => {
     });
 
     it('should emit an event when the takeoff item component is ready', () => {
-      spyOn(component.takeoffItemComponentReady, 'emit');
+      spyOn(component.takeoffPanelComponentReady, 'emit');
 
       const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
         estimateLineItem: { id: '1' },
@@ -255,48 +133,48 @@ describe('GraphicalPanelBottomComponent', () => {
           clearItemQuantity: () => {},
         },
       };
-      takeoffSearchComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+      takeoffSearchComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
 
-      expect(component.takeoffItemComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
     it('should emit an event when the takeoff item measure type is changed', () => {
-      spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
       const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
         estimateLineItem: { id: '1' },
         measureType: ItemMeasureType.Count,
       };
-      takeoffSearchComponent.takeoffItemMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+      takeoffSearchComponent.takeoffMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
 
-      expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
     });
 
     it('should emit an event when the takeoff item quantity is cleared', () => {
-      spyOn(component.takeoffItemQuantityCleared, 'emit');
+      spyOn(component.takeoffQuantityCleared, 'emit');
 
       const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
         estimateLineItem: { id: '1' },
       };
-      takeoffSearchComponent.takeoffItemQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+      takeoffSearchComponent.takeoffQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
 
-      expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
     });
 
     it('should emit an event when the takeoff item is commited', () => {
-      spyOn(component.takeoffItemCommitted, 'emit');
+      spyOn(component.takeoffCommitted, 'emit');
 
-      takeoffSearchComponent.takeoffItemCommitted.emit();
+      takeoffSearchComponent.takeoffCommitted.emit();
 
-      expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should emit an event when the takeoff item is cancelled', () => {
-      spyOn(component.takeoffItemCancelled, 'emit');
+      spyOn(component.takeoffCancelled, 'emit');
 
-      takeoffSearchComponent.takeoffItemCancelled.emit();
+      takeoffSearchComponent.takeoffCancelled.emit();
 
-      expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
   });
 
@@ -305,7 +183,7 @@ describe('GraphicalPanelBottomComponent', () => {
     beforeEach(() => {
       fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
       component = fixture.componentInstance;
-      component.activePanel = 'favoritesTakeoff';
+      component.activePanel = TakeoffBottomPanelType.Favorites;
       fixture.detectChanges();
       favoritesTakeoffComponent = fixture.debugElement
         .query(By.directive(FavoritesTakeoffComponent))
@@ -316,27 +194,27 @@ describe('GraphicalPanelBottomComponent', () => {
       expect(favoritesTakeoffComponent.alwaysShowClearButtonOnQuantity).toEqual(true);
     });
 
-    it('should set takeoff item annotation group id', () => {
+    it('should set favorites takeoff item annotation group id', () => {
       component.annotationGroupId = '1';
       fixture.detectChanges();
 
       expect(favoritesTakeoffComponent.annotationGroupId).toEqual('1');
     });
 
-    it('should set takeoff item panel height', () => {
+    it('should set favorites takeoff item panel height', () => {
       expect(favoritesTakeoffComponent.panelHeight).toEqual('100%');
     });
 
-    it('should emit an event when the takeoff item component open change', () => {
-      spyOn(component.takeoffItemOpenChange, 'emit');
+    it('should emit an event when the favorites takeoff item component open change', () => {
+      spyOn(component.takeoffPanelOpenChange, 'emit');
 
-      favoritesTakeoffComponent.takeoffItemOpenChange.emit(true);
+      favoritesTakeoffComponent.takeoffPanelOpenChange.emit(true);
 
-      expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
 
-    it('should emit an event when the takeoff item component is ready', () => {
-      spyOn(component.takeoffItemComponentReady, 'emit');
+    it('should emit an event when the favorites takeoff item component is ready', () => {
+      spyOn(component.takeoffPanelComponentReady, 'emit');
 
       const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
         estimateLineItem: { id: '1' },
@@ -346,48 +224,168 @@ describe('GraphicalPanelBottomComponent', () => {
           clearItemQuantity: () => {},
         },
       };
-      favoritesTakeoffComponent.takeoffItemComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+      favoritesTakeoffComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
 
-      expect(component.takeoffItemComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
-    it('should emit an event when the takeoff item measure type is changed', () => {
-      spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+    it('should emit an event when the favorites takeoff item measure type is changed', () => {
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
       const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
         estimateLineItem: { id: '1' },
         measureType: ItemMeasureType.Count,
       };
-      favoritesTakeoffComponent.takeoffItemMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+      favoritesTakeoffComponent.takeoffMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
 
-      expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
     });
 
-    it('should emit an event when the takeoff item quantity is cleared', () => {
-      spyOn(component.takeoffItemQuantityCleared, 'emit');
+    it('should emit an event when the favorites takeoff item quantity is cleared', () => {
+      spyOn(component.takeoffQuantityCleared, 'emit');
 
       const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
         estimateLineItem: { id: '1' },
       };
-      favoritesTakeoffComponent.takeoffItemQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+      favoritesTakeoffComponent.takeoffQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
 
-      expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
     });
 
-    it('should emit an event when the takeoff item is commited', () => {
-      spyOn(component.takeoffItemCommitted, 'emit');
+    it('should emit an event when the favorites takeoff item is commited', () => {
+      spyOn(component.takeoffCommitted, 'emit');
 
-      favoritesTakeoffComponent.takeoffItemCommitted.emit();
+      favoritesTakeoffComponent.takeoffCommitted.emit();
 
-      expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
-    it('should emit an event when the takeoff item is cancelled', () => {
-      spyOn(component.takeoffItemCancelled, 'emit');
+    it('should emit an event when the favorites takeoff item is cancelled', () => {
+      spyOn(component.takeoffCancelled, 'emit');
 
-      favoritesTakeoffComponent.takeoffItemCancelled.emit();
+      favoritesTakeoffComponent.takeoffCancelled.emit();
 
-      expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Custom item Create and Takeoff', () => {
+    let customItemsOverviewComponent: CustomItemsOverviewComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      component.activePanel = TakeoffBottomPanelType.CustomItem;
+      fixture.detectChanges();
+      customItemsOverviewComponent = fixture.debugElement
+        .query(By.directive(CustomItemsOverviewComponent))
+        .injector.get(CustomItemsOverviewComponent);
+    });
+
+    it('should always show clear quantity buton on custom item panel', () => {
+      expect(customItemsOverviewComponent.alwaysShowClearButtonOnQuantity).toEqual(true);
+    });
+
+    it('should set custom item annotation group id', () => {
+      component.annotationGroupId = '1';
+      fixture.detectChanges();
+
+      expect(customItemsOverviewComponent.annotationGroupId).toEqual('1');
+    });
+
+    it('should set custom item panel height', () => {
+      expect(customItemsOverviewComponent.panelHeight).toEqual('100%');
+    });
+
+    it('should emit an event when the cutom item component open change', () => {
+      spyOn(component.takeoffPanelOpenChange, 'emit');
+
+      customItemsOverviewComponent.takeoffPanelOpenChange.emit(true);
+
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should emit an event when the cutom item component is ready', () => {
+      spyOn(component.takeoffPanelComponentReady, 'emit');
+
+      const takeoffAddItemComponentReadyEventArgs = <TakeoffAddItemComponentReadyEventArgs>{
+        estimateLineItem: { id: '1' },
+        api: {
+          commit: () => {},
+          cancel: () => {},
+          clearItemQuantity: () => {},
+        },
+      };
+      customItemsOverviewComponent.takeoffPanelComponentReady.emit(takeoffAddItemComponentReadyEventArgs);
+
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+    });
+
+    it('should emit an event when the custom item measure type is changed', () => {
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
+
+      const takeoffAddItemMeasureTypeEventArgs = <TakeoffAddItemMeasureTypeEventArgs>{
+        estimateLineItem: { id: '1' },
+        measureType: ItemMeasureType.Count,
+      };
+      customItemsOverviewComponent.takeoffMeasureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
+
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+    });
+
+    it('should emit an event when the custom item quantity is cleared', () => {
+      spyOn(component.takeoffQuantityCleared, 'emit');
+
+      const takeoffAddItemQuantityClearedEventArgs = <TakeoffAddItemQuantityClearedEventArgs>{
+        estimateLineItem: { id: '1' },
+      };
+      customItemsOverviewComponent.takeoffQuantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
+
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+    });
+
+    it('should emit an event when the custom item is commited', () => {
+      spyOn(component.takeoffCommitted, 'emit');
+
+      customItemsOverviewComponent.takeoffCommitted.emit();
+
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
+    });
+
+    it('should emit an event when the custom item is cancelled', () => {
+      spyOn(component.takeoffCancelled, 'emit');
+
+      customItemsOverviewComponent.takeoffCancelled.emit();
+
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Audit Trail', () => {
+    let takeoffAuditTrailComponent: TakeoffAuditTrailComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffBottomPanelComponent);
+      component = fixture.componentInstance;
+      component.activePanel = TakeoffBottomPanelType.AuditTrail;
+      fixture.detectChanges();
+      takeoffAuditTrailComponent = fixture.debugElement
+        .query(By.directive(TakeoffAuditTrailComponent))
+        .injector.get(TakeoffAuditTrailComponent);
+    });
+
+    it('should emit an event when row removed from audit trail', () => {
+      spyOn(component.removeRowFromAuditTrail, 'emit');
+
+      takeoffAuditTrailComponent.removeRow.emit();
+
+      expect(component.removeRowFromAuditTrail.emit).toHaveBeenCalled();
+    });
+
+    it('should set duplicate top position on audit trail grid', () => {
+      expect(takeoffAuditTrailComponent.duplicatePanelTopPosition).toEqual('40px');
+    });
+
+    it('should set has graphical takeoff on audit trail grid', () => {
+      expect(takeoffAuditTrailComponent.hasGraphicalTakeoff).toBeTruthy();
     });
   });
 });
