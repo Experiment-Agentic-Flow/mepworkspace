@@ -11,6 +11,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { hot } from 'jasmine-marbles';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -65,6 +66,10 @@ describe('SharedAnnotationStateService', () => {
     featureFlagData$: of()
   }
 
+  const userSettingsFacade = <any>{
+    canvasSettings$: of()
+  }
+
   const stylesFacadeStub = {
     activeStyleId$: of(),
     setActiveStyle(){}
@@ -84,7 +89,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory:() => stylesFacadeStub }
+        { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade }
       ],
     });
   });
