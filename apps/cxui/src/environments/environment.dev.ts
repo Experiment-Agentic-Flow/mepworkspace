@@ -1,8 +1,9 @@
+import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
-  applicationId:'construction-xchange',
+  applicationId: 'construction-xchange',
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-cxui.trimbleplatform.ninja/login',
@@ -12,7 +13,11 @@ export const environment: IEnvironment = {
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   productId: '45b59d64-4284-48f5-9e74-5004e5c4da1e',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
+  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
   loggerURI: '',
   showToasts: true,
+  applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
+  featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
+  applicationHome: 'welcome'
 };

@@ -1,6 +1,13 @@
 import { Injectable } from '@angular/core';
-import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { ToolsService } from '@hcworkspace/canvas';
+import {
+  CanvasCommand,
+  CanvasCommandRequest,
+  COMMAND,
+  linePatternMap,
+  Style
+} from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
@@ -22,6 +29,7 @@ export class AnnotationsEffects {
     private translocoService: TranslocoService,
     private toolsService: ToolsService,
     private stateService: StateService,
+    private stylesFacade: StylesFacade
   ) {}
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
@@ -225,4 +233,28 @@ export class AnnotationsEffects {
       })
     )
   );
+
+  annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationStyleChanged),
+    withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, styles, selectedAnnotation]) => {
+      const selectedStyle = styles.find(s => s.id === action.selectedStyleId);
+      const { lineColor, fillColor, strokeWidth } = selectedStyle;
+      const linePattern = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+      const commandArgs = {
+        groupId: selectedAnnotation.id,
+        baseVertexStroke: lineColor,
+        baseFill: fillColor,
+        baseStrokeDashArray: linePattern,
+        baseStroke: lineColor,
+        stroke: lineColor,
+        strokeWidth: strokeWidth,
+        vertexStroke: lineColor,
+        styleId: action.selectedStyleId
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
 }

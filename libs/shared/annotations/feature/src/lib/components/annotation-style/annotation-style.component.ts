@@ -23,4 +23,7 @@ export class AnnotationStyleComponent implements OnInit {
   ngOnInit(): void{
   }
 
+  onSelectedAnnotationStyleChanged(styleId: string){
+    this.annotationsFacade.selectedAnnotationStyleChanged(styleId);
+  }
 }

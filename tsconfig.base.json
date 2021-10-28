@@ -93,7 +93,6 @@
       ],
       "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
-      "@hcworkspace/hcui/drawings/feature": ["libs/hcui/drawings/feature/src/index.ts"],
       "@hcworkspace/hangers/data-access": ["libs/hangers/data-access/src/index.ts"],
       "@hcworkspace/hcui/graphical-takeoff/feature": ["libs/hcui/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/hcui/graphical-takeoff/data-access": ["libs/hcui/graphical-takeoff/data-access/src/index.ts"],
@@ -151,7 +150,6 @@
       "@hcworkspace/shared/drawings/ui": ["libs/shared/drawings/ui/src/index.ts"],
       "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
-      "@hcworkspace/shared/distributor-management/feature": ["libs/shared/distributor-management/feature/src/index.ts"],
       "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"],
       "@hcworkspace/hcui/adminpicklist": ["libs/hcui/adminpicklist/src/index.ts"],
       "@hcworkspace/shared/styles/data-access": ["libs/shared/styles/data-access/src/index.ts"],
@@ -159,9 +157,6 @@
       "@hcworkspace/shared/mep-license-v3/data-access": ["libs/shared/mep-license-v3/data-access/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/feature": ["libs/shared/mep-license-v3/feature/src/index.ts"],
       "@hcworkspace/shared/mep-license-v3/model": ["libs/shared/mep-license-v3/model/src/index.ts"],
-      "@hcworkspace/shared/distributor-management/data-access": [
-        "libs/shared/distributor-management/data-access/src/index.ts"
-      ],
       "@hcworkspace/hcui/wbs/ui": ["libs/hcui/wbs/ui/src/index.ts"],
       "@hcworkspace/shared/login-orchestration/data-access": [
         "libs/shared/login-orchestration/data-access/src/index.ts"
@@ -169,7 +164,6 @@
       "@hcworkspace/shared/user-interface/mep-slider-panel": [
         "libs/shared/user-interface/mep-slider-panel/src/index.ts"
       ],
-      "@hcworkspace/shared/distributor-management/model": ["libs/shared/distributor-management/model/src/index.ts"],
       "@hcworkspace/shared/navigation/data-access": ["libs/shared/navigation/data-access/src/index.ts"],
       "@hcworkspace/shared/navigation/feature": ["libs/shared/navigation/feature/src/index.ts"],
       "@hcworkspace/shared/navigation/model": ["libs/shared/navigation/model/src/index.ts"],
@@ -182,6 +176,24 @@
       "@hcworkspace/shared/layers/data-access": ["libs/shared/layers/data-access/src/index.ts"],
       "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
+      "@hcworkspace/shared/content/distributor/pricing/feature": [
+        "libs/shared/content/distributor/pricing/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/distributor/pricing/data-access": [
+        "libs/shared/content/distributor/pricing/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/distributor/management/data-access": [
+        "libs/shared/content/distributor/management/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/distributor/management/feature": [
+        "libs/shared/content/distributor/management/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/distributor/management/model": [
+        "libs/shared/content/distributor/management/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/distributor/pricing/model": [
+        "libs/shared/content/distributor/pricing/model/src/index.ts"
+      ],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"]
     }
   },

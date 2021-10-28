@@ -1,34 +1,39 @@
-// import { createFeatureSelector, createSelector } from '@ngrx/store';
-// import {
-//   APPLICATION_SETTINGS_FEATURE_KEY,
-//   State,
-//   ApplicationSettingsPartialState,
-//   applicationSettingsAdapter,
-// } from './application-settings.reducer';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
+import { APPLICATION_SETTINGS_FEATURE_KEY, ApplicationSettingsState } from './application-settings.reducer';
 
-// // Lookup the 'ApplicationSettings' feature state managed by NgRx
-// export const getApplicationSettingsState = createFeatureSelector<ApplicationSettingsPartialState, State>(
-//   APPLICATION_SETTINGS_FEATURE_KEY
-// );
+const getAppSettingsState = createFeatureSelector<ApplicationSettingsState>(APPLICATION_SETTINGS_FEATURE_KEY);
 
-// const { selectAll, selectEntities } = applicationSettingsAdapter.getSelectors();
+const getApplicationSettings = createSelector(
+  getAppSettingsState,
+  (state: ApplicationSettingsState) => state.applicationSettings
+);
 
-// export const getApplicationSettingsLoaded = createSelector(getApplicationSettingsState, (state: State) => state.loaded);
+const getRegionSettings = createSelector(
+  getAppSettingsState,
+  (state: ApplicationSettingsState) => state.applicationSettings.regionSettings
+);
 
-// export const getApplicationSettingsError = createSelector(getApplicationSettingsState, (state: State) => state.error);
+const getApplicationSettingsPending = createSelector(
+  getAppSettingsState,
+  (state: ApplicationSettingsState) => state.isApplicationSettingsPending
+);
 
-// export const getAllApplicationSettings = createSelector(getApplicationSettingsState, (state: State) =>
-//   selectAll(state)
-// );
+const getRegion = createSelector(getApplicationSettings, (applicationSettings: ApplicationSettings) =>
+  applicationSettings ? applicationSettings.region : null
+);
 
-// export const getApplicationSettingsEntities = createSelector(getApplicationSettingsState, (state: State) =>
-//   selectEntities(state)
-// );
+const getIsValidRegion = createSelector(getRegion, (region: Region) => (region == null ? false : true));
 
-// export const getSelectedId = createSelector(getApplicationSettingsState, (state: State) => state.selectedId);
+const getIndustry = createSelector(getApplicationSettings, (applicationSettings: ApplicationSettings) =>
+  applicationSettings ? applicationSettings.industry : null
+);
 
-// export const getSelected = createSelector(
-//   getApplicationSettingsEntities,
-//   getSelectedId,
-//   (entities, selectedId) => selectedId && entities[selectedId]
-// );
+export const applicationSettingsQuery = {
+  getApplicationSettings,
+  getRegionSettings,
+  getApplicationSettingsPending,
+  getRegion,
+  getIsValidRegion,
+  getIndustry,
+};
