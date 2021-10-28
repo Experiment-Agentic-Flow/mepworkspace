@@ -6,6 +6,7 @@ import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcw
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
@@ -15,7 +16,8 @@ describe('SubaddquoteComponent', () => {
     sub$: of(),
     updateSub() {},
     saveSub() {},
-    updateQuote() {}
+    updateQuote() {},
+    updateQuoteUsingLineItemData() {}
   };
 
   const dummyContractPayload: NewContractPayloadModel = {
@@ -34,6 +36,15 @@ describe('SubaddquoteComponent', () => {
     langChanges$: of()
   };
 
+  const dummyEstimate = <any>{
+    version: 1,
+  };
+
+  let estimateFacadeStub: EstimatesFacade;
+  estimateFacadeStub = <any>{
+    selectedEstimate$: of(dummyEstimate),
+  };
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
@@ -41,7 +52,8 @@ describe('SubaddquoteComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ]
     })
     .compileComponents();
@@ -87,9 +99,38 @@ describe('SubaddquoteComponent', () => {
       expect(component.contractPayloadModel.id).toEqual(expected);
     });
 
+    [
+      { estimateVersion: 1, expectedResponse: false },
+      { estimateVersion: 2, expectedResponse: true },
+    ].forEach((testCase) => {
+      it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
+        const estimateFacade = TestBed.inject(EstimatesFacade);
+        const testEstimate = <any>{
+          version: testCase.estimateVersion,
+        };
+        estimateFacade.selectedEstimate$ = of(testEstimate);
+
+        const fixture = TestBed.createComponent(SubaddquoteComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isV2Estimate).toEqual(testCase.expectedResponse);
+      });
+    });
+
+    it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(undefined);
+
+      const fixture = TestBed.createComponent(SubaddquoteComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isV2Estimate).toEqual(false);
+    })
   })
 
-  it('should update/save on addSubContractor call', () => {
+  it('should update/save using updateQuote from CloseoutFacade on addSubContractor call for v1 estimates', () => {
     class SubContractorGroupListMock implements SubContractorGroup{
       id: string;
       name: string;
@@ -103,6 +144,7 @@ describe('SubaddquoteComponent', () => {
       deleted: boolean;
     }
 
+    component.isV2Estimate = false;
     component.subContractorGroupModel = new SubContractorGroupListMock();
     component.subContractorGroupModel.subContractors = [];
 
@@ -115,6 +157,35 @@ describe('SubaddquoteComponent', () => {
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
 
     expect(closeoutFacadeStub.saveSub).toHaveBeenCalledTimes(1); // on called one time
+  });
+
+  it('should update/save using updateQuoteUsingLineItemData from CloseoutFacade on addSubContractor call for v2 estimates', () => {
+    class SubContractorGroupListMock implements SubContractorGroup{
+      id: string;
+      name: string;
+      subtotal: number;
+      tax: number;
+      markup: number;
+      overhead: number;
+      calculated: boolean;
+      subContractors: SubContractor[];
+      total: number;
+      deleted: boolean;
+    }
+
+    component.isV2Estimate = true;
+    component.subContractorGroupModel = new SubContractorGroupListMock();
+    component.subContractorGroupModel.subContractors = [];
+
+    spyOn(closeoutFacadeStub, 'saveSub');
+    component.addSubContractor();
+    expect(closeoutFacadeStub.saveSub).toHaveBeenCalled();
+
+    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
+    component.addSubContractor();
+    expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
+
+    expect(closeoutFacadeStub.saveSub).toHaveBeenCalledTimes(1);
   });
 
   it('should translate Add Quote text when SubAddQuote component is created', () => {

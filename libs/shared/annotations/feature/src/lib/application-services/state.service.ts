@@ -15,13 +15,14 @@ export abstract class StateService {
     abstract selectedEstimateId$: Observable<string>;
     abstract userId$: Observable<string>;
     abstract featureFlagData$: Observable<FeatureToggleData>;
-    abstract activeDrawingScale$: Observable<Scale>; //CHANGE
+    abstract activeDrawingScale$: Observable<Scale>;
     abstract currentDrawingScale$:Observable<any>;
-    abstract featureNewApplicationNavigation$:Observable<boolean>;
     abstract enableNewScales$: Observable<boolean>;
     abstract featureAnnotationProperties$: Observable<boolean>;
     abstract featureLayers$: Observable<boolean>;
     abstract featureStyles$: Observable<boolean>;
+    abstract activeStyleId$: Observable<string>;
+
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
     abstract canDeleteDrawing(id: string): Observable<boolean>;
@@ -30,4 +31,5 @@ export abstract class StateService {
     abstract loadAllScales();
     abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
+    abstract setActiveStyle(styleId: string);
 }

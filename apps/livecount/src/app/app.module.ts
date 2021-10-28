@@ -15,7 +15,6 @@ import { estimatesConfig } from './module-configs/estimates.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -46,13 +45,8 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-licens
 import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
-import {
-  DrawingsNavigationService,
-  HcuiDrawingsFeatureModule,
-  StateService as DrawingsStateServiceInterface,
-} from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
-import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
+import { DrawingsNavigationService, SharedDrawingsFeatureModule, StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
@@ -87,6 +81,9 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
+import { LayersStateService as layersStateServiceInterface, SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
+import { LayersStateApiService } from './module-services/layers-state.service';
+import { layersConfig } from './module-configs/layers.config';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -106,7 +103,7 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
-    HcuiDrawingsFeatureModule,
+    SharedDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
@@ -128,7 +125,8 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
-    SharedUiModule
+    SharedUiModule,
+    SharedLayersDataAccessModule.forRoot(layersConfig),
   ],
   providers: [
     EstimatesGuard,
@@ -144,7 +142,6 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
       multi: true,
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
@@ -155,7 +152,8 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService }, 
+    { provide: layersStateServiceInterface, useExisting: LayersStateApiService  },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     NotificationsFacade,

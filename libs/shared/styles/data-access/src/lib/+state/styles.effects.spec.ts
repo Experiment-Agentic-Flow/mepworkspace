@@ -1,6 +1,7 @@
+import {Style} from '@angular/cli/lib/config/schema';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { hot } from '@nrwl/angular/testing';
+import { getTestScheduler, hot } from '@nrwl/angular/testing';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -8,6 +9,7 @@ import { NxModule } from '@nrwl/angular';
 import { StylesEffects } from './styles.effects';
 import * as StylesActions from './styles.actions';
 import { StylesService } from '../services/styles.service';
+import { StylesFacade } from './styles.facade';
 
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
@@ -16,8 +18,13 @@ describe('StylesEffects', () => {
   const stylesService: StylesService = <any>{
     getStyles() {},
     createStyle(style) {},
-    updateStyle() {}
+    updateStyle() {},
+    deleteStyle() {}
   };
+
+  const stylesFacade: StylesFacade = <any>{
+    selectedStyleId$: of('1234'),
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -25,6 +32,7 @@ describe('StylesEffects', () => {
       providers: [
         StylesEffects,
         { provide: StylesService, useFactory: () => stylesService },
+        { provide: StylesFacade, useFactory: () => stylesFacade },
         provideMockActions(() => actions$),
       ],
     });
@@ -149,6 +157,40 @@ describe('StylesEffects', () => {
       spyOn(stylesService, 'updateStyle').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(StylesEffects);
       expect(effects.editStyle$).toBeObservable(hot('a', { a: StylesActions.editStyleError() }));
+    });
+  });
+
+  describe('deleteStyle$', () => {
+    it('should call deleteStyle() and dispatch the action deleteStyleSuccess', () => {
+
+      const stylesService = TestBed.inject(StylesService);
+      const stylesServiceSpy = spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(true));
+
+      actions$ = hot('a', { a: StylesActions.deleteStyle() });
+
+      const subject: StylesEffects = TestBed.inject(StylesEffects);
+      subject.deleteStyle$.subscribe();
+      getTestScheduler().flush();
+
+      expect(stylesServiceSpy).toHaveBeenCalled();
+    });
+
+    it('should fire a deleteStyleError action with deleteStyle returns false', () => {
+      const stylesService = TestBed.inject(StylesService);
+      actions$ = hot('a', { a: StylesActions.deleteStyle() });
+
+      spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(false));
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.deleteStyle$).toBeObservable(hot('a', { a: StylesActions.deleteStyleError() }));
+    });
+
+    it('should fire a deleteStyleError action with deleteStyle error', () => {
+      const stylesService = TestBed.inject(StylesService);
+      actions$ = hot('a', { a: StylesActions.deleteStyle() });
+
+      spyOn(stylesService, 'deleteStyle').and.returnValue(<any>throwError(''));
+      effects = TestBed.inject(StylesEffects);
+      expect(effects.deleteStyle$).toBeObservable(hot('a', { a: StylesActions.deleteStyleError() }));
     });
   });
 });

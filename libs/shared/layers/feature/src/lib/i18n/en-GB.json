@@ -7,6 +7,17 @@
   },
   "manageLayer": {
     "name": "Name",
-    "defaultStyle": "Default Style"
+    "defaultStyle": "Default Style",
+    "createLayer": "Create Layer"
+  },
+  "createLayer": {
+    "name": "Name",
+    "enterName": "Enter Name",
+    "nameRequired": "Name is required",
+    "duplicateName": "Please enter a unique layer name",
+    "defaultStyle": "Default Style",
+    "selectStyle": "Select Style",
+    "create": "Create",
+    "cancel": "Cancel"
   }
 }

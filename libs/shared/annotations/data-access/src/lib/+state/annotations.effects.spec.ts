@@ -9,7 +9,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { hot } from '@nrwl/angular/testing';
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { AnnotationsEffects } from './annotations.effects';
@@ -21,6 +21,7 @@ import { AnnotationsFacade } from './annotations.facade';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 
 describe('AnnotationEffects', () => {
   let actions$: Observable<any>;
@@ -36,15 +37,16 @@ describe('AnnotationEffects', () => {
     getDrawingsWithAnnotations(estimateId) {}
   };
 
-  let annotationsFacade = {
-    currentAnnotation$: of(<AnnotationGroup> { })
+  const annotationsFacade = {
+    currentAnnotation$: of(<AnnotationGroup> { }),
+    selectedAnnotationGroup$: of()
   };
 
   const logsFacade: LogsFacade = <any>{
     saveLog() {},
   };
 
-  const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand']);
+  const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand', 'buildSimpleCommand']);
 
   const mockCancelRunCommand = <CanvasCommand>{
     id: 'id', // single use commands need a guid so we can remove them easily after execution
@@ -79,6 +81,9 @@ describe('AnnotationEffects', () => {
     enabled: true
   };
 
+  const stylesFacadeStub = {
+    styles$: of()
+  }
   beforeEach(() => {
     const stateServiceStub = {
       userId$: of(''),
@@ -94,6 +99,7 @@ describe('AnnotationEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: ToolsService, useValue: mockToolsService },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         provideMockActions(() => actions$),
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
@@ -365,7 +371,7 @@ describe('AnnotationEffects', () => {
     it('should cancel the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.cancelTakeoff() });
-      
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.cancelTakeoff$).toBeObservable(
@@ -378,7 +384,7 @@ describe('AnnotationEffects', () => {
     it('should reset the current takeoff', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.resetCurrentTakeoff() });
-      
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.resetCurrentTakeoff$).toBeObservable(
@@ -391,7 +397,7 @@ describe('AnnotationEffects', () => {
     it('should dispatch end run command upon save annotation success', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
       actions$ = hot('-a-|', { a: AnnotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}) });
-      
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.endRun$).toBeObservable(
@@ -606,4 +612,32 @@ describe('AnnotationEffects', () => {
     });
   });
 
+  describe('annotationStyleChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const mockStyle = <any>{ id: 'style1', lineColor: 'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0 };
+      const mockCommand = <any>{
+        command: 'updateObjectStyle',
+        commandArgs: {
+          groupId: 'group1',
+          baseVertexStroke: 'lineColor',
+          baseFill: 'fillColor',
+          baseStrokeDashArray: null,
+          baseStroke: 'lineColor',
+          stroke: 'lineColor',
+          strokeWidth: 1,
+          vertexStroke: 'lineColor',
+          styleId: 'style1',
+        },
+        executeImmediately: true
+      }
+      stylesFacade.styles$ = of(<any>[mockStyle]);
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationStyleChanged('style1') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationStyleChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+    });
+  });
 });

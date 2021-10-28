@@ -557,4 +557,55 @@ describe('Wbs Reducer', () => {
       expect(newState.isWbsUpdateInProgress).toEqual(false);
     });
   });
+
+  it('setLastUsedWorkBreakdownsSuccess action should set lastUsedWorkBreakdowns in state', () => {
+    const initialState: WbsState = <any>{
+      lastUsedWorkBreakdowns: null,
+    };
+    const expectedNodes: WbsNode[] = [
+      {
+        id: '10',
+        forestId: 'forestId_1',
+        treeId: 'treeId_1',
+        nodeName: 'Sanitary Vent',
+      },
+      {
+        id: '20',
+        forestId: 'forestId_2',
+        treeId: 'treeId_2',
+        nodeName: 'Wbs2',
+      },
+    ];
+    
+    const action = WbsActions.setLastUsedWorkBreakdownsSuccess({ wbsNodes: expectedNodes });
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.lastUsedWorkBreakdowns).toEqual(expectedNodes);
+  });
+
+  it('resetUsedWorkBreakdowns action should reset the lastUsedWorkBreakdowns in state', () => {
+    const initialNodes: WbsNode[] = [
+      {
+        id: '10',
+        forestId: 'forestId_1',
+        treeId: 'treeId_1',
+        nodeName: 'Sanitary Vent',
+      },
+      {
+        id: '20',
+        forestId: 'forestId_2',
+        treeId: 'treeId_2',
+        nodeName: 'Wbs2',
+      },
+    ];
+    const initialState: WbsState = <any>{
+      lastUsedWorkBreakdowns: initialNodes,
+    };
+    const action = WbsActions.resetUsedWorkBreakdowns();
+
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.lastUsedWorkBreakdowns).toEqual([]);
+  });
 });

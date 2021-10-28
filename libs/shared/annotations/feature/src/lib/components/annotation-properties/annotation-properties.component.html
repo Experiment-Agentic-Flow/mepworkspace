@@ -1,16 +1,16 @@
-<div class="annotationPropertiesContainer" *transloco="let t; read: 'graphicalTakeoff.sidebar'">
-    <mep-slider-panel id="annotationPropertiesSlider" 
-        [canTrapFocus]="false" 
+<div class="annotationPropertiesContainer" *transloco="let t; read: 'sharedAnnotations.sidebar'">
+    <mep-slider-panel id="annotationPropertiesSlider"
+        [canTrapFocus]="false"
         [panelWidth]="382"
-        [panelHeight]="'calc(100% - 86px)'" 
-        [panelTopPosition]="'39px'" 
-        direction="right" 
+        [panelHeight]="'calc(100% - 86px)'"
+        [panelTopPosition]="'39px'"
+        direction="right"
         [isOpen]="isOpen"
-        [showCloseBtn]="true" 
-        [isFooterHidden]="false" 
-        [isHeaderHidden]="false" 
+        [showCloseBtn]="true"
+        [isFooterHidden]="false"
+        [isHeaderHidden]="false"
         [showMepBusy]="showBusy"
-        mepBusySize="medium" 
+        mepBusySize="medium"
         (close)="onPanelClosed()">
 
         <ng-template #headerTitleTemplate>
@@ -18,18 +18,16 @@
         </ng-template>
 
         <ng-template #panelContent>
-            <mep-annotation-layer></mep-annotation-layer>
+          <mep-annotation-style></mep-annotation-style>
+          <mep-annotation-layer></mep-annotation-layer>
+          <mep-annotation-details></mep-annotation-details>
         </ng-template>
 
 
         <ng-template #panelFooter>
             <button id="cancelButton" type="button" class="theme-button-secondary cancel-button"
                 (click)="onPanelClosed()">
-                {{ t('cancel') }}
-            </button>
-            <button id="submitButton" type="button" class="theme-button-primary submit-button"
-                disabled>
-                {{ t('apply') }}
+                {{ t('close') }}
             </button>
         </ng-template>
     </mep-slider-panel>

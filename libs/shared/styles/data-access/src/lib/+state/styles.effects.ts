@@ -2,16 +2,19 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as StylesActions from './styles.actions';
 import { StylesActionTypes } from './styles.actions';
-import { map, catchError, switchMap } from 'rxjs/operators';
+import { map, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { StylesService } from '../services/styles.service';
 import { Style } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from './styles.facade';
 
 @Injectable()
 export class StylesEffects {
   constructor(
     private actions$: Actions,
-    private stylesService: StylesService) { }
+    private stylesService: StylesService,
+    private stylesFacade: StylesFacade
+    ) { }
 
   loadStyles$ = createEffect(() => this.actions$.pipe(
     ofType(StylesActionTypes.loadStyles),
@@ -56,6 +59,23 @@ export class StylesEffects {
         catchError(() => {
           return of(StylesActions.editStyleError());
         })
+      );
+    })
+  ));
+
+  deleteStyle$ = createEffect(() => this.actions$.pipe(
+    ofType(StylesActionTypes.deleteStyle),
+    withLatestFrom(this.stylesFacade.selectedStyleId$),
+    switchMap(([_, selectedStyleId]) => {
+      return this.stylesService.deleteStyle(selectedStyleId).pipe(
+        map((isStyleDeleted: boolean) => {
+          if (isStyleDeleted) {
+            return StylesActions.deleteStyleSuccess({ styleId: selectedStyleId });
+          } else {
+            return StylesActions.deleteStyleError();
+          }
+        }),
+        catchError(()  => of(StylesActions.deleteStyleError()))
       );
     })
   ));

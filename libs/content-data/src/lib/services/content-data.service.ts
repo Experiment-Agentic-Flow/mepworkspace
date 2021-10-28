@@ -219,7 +219,6 @@ export class ContentDataService {
   }
 
   private handleError(operation, error): Observable<any> {
-    console.error(error);
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);
   }

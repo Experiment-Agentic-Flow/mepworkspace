@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
+import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   AppSettingsActionTypes,
@@ -22,14 +23,11 @@ import {
   MepCredentialService,
   MepAuthenticateActionTypes,
   GetSession,
-  LogoutSuccess,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
 import {
   CheckoutLicense,
-  ClearCustomerState,
-  ClearLicenseState,
   CustomerActionTypes,
   CustomerClaimAdded,
   CustomerFacade,
@@ -49,6 +47,7 @@ import { cloneDeep } from 'lodash';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
 import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
 import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
+import * as LayersActions from '@hcworkspace/shared/layers/data-access';
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
 // The action that marks the completion of this process is the action OrchestrationActions.loginAndCustomerSetupDone. This action should always do the redirection to the user home path!
@@ -294,6 +293,12 @@ export class LoginOrchestrationEffects {
   );
 
   @Effect()
+  loadStyles$ = this.actions$.pipe(
+    ofType(StylesActionTypes.loadStylesSuccess, StylesActionTypes.loadStylesError),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
   LoadSelectedSymbolPointIds$ = this.actions$.pipe(
     ofType(
       SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
@@ -305,6 +310,12 @@ export class LoginOrchestrationEffects {
   @Effect()
   LoadScales$ = this.actions$.pipe(
     ofType(ScalesActions.loadScalesSuccess, ScalesActions.loadScalesError),
+    map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
+  );
+
+  @Effect()
+  initializeLayersForest$ = this.actions$.pipe(
+    ofType(LayersActions.initializeLayersForestSuccess, LayersActions.initializeLayersForestFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
 

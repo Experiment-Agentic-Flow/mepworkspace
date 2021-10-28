@@ -22,7 +22,7 @@ describe('Perform ADD TO RUN for existing Manual Count Annotation and verify pro
     const xArray = [CoordinatesResources.XCoord85];
     const yArray = [CoordinatesResources.YCoord85];
     await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, 'endRun');
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
     await browser.sleep(500);
   });
 

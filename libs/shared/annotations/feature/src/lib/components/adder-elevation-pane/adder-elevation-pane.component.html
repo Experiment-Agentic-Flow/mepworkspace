@@ -1,0 +1,25 @@
+<form [formGroup]="adderElevationForm" id="adderElevationForm">
+    <div id="adderPanel" [class.open]="paneOpen" *transloco="let t; read: 'sharedAnnotations.adderElevationPane'" >
+        <div id="innerDiv">
+            <label id="adderLabel"> {{ inAdderMode ? t('adder') : 'Elevation To Implement'  }}</label>
+
+            <input type="textbox" id="adderInput" formControlName="adderElevationValue" required [mepTwoDigitDecimalNumber] allowNegativeValues="{{!inAdderMode}}">
+            <div id="commitButtonDiv">
+                <button  class="theme-button-primary" id="commitButton" type="submit" [disabled]="adderElevationForm.invalid" (click)="onSubmit($event)" >
+                    {{ t('commit') }}
+                </button>
+            </div>
+
+            <dx-tooltip 
+                target="#commitButtonDiv" 
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+                position="right"
+            >
+                <div *dxTemplate="let data of 'content'">
+                    {{ adderElevationForm.invalid ? t('changeAdderValue') : t('confirmAdderValue') }}
+                </div>
+            </dx-tooltip>
+        </div>
+    </div>
+</form>

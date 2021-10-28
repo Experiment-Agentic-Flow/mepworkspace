@@ -6,7 +6,6 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract customItem$: Observable<TakeoffPartView>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract hideSystems$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;

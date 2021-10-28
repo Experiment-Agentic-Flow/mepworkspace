@@ -23,7 +23,6 @@ export class ItemManagerFacade {
   favoriteListsLoaded$ = this.store.pipe(select(itemManagerQuery.getFavoriteListsLoaded));
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
-  createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   itemListPartsLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListPartsLoaded));
   itemListLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListLoaded));
@@ -82,16 +81,6 @@ export class ItemManagerFacade {
 
   addFavoriteList(favorite: FavoriteViewModel) {
     this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
-  }
-
-  // Note: item manager state code related to openCreateCustomItemModal, closeCreateCustomItemModal, and createCustomItemModalOpen
-  // should be removed as noted in https://jira.trimble.tools/browse/HON-11056
-  openCreateCustomItemModal() {
-    this.store.dispatch(ItemManagerActions.openCreateCustomItemModal());
-  }
-
-  closeCreateCustomItemModal() {
-    this.store.dispatch(ItemManagerActions.closeCreateCustomItemModal());
   }
 
   updateCreateItemFormState(formState: CustomItemFormModel, itemList: string){

@@ -42,17 +42,15 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
-      map(
-        (data) =>
-          new DataSource({
-            store: new ArrayStore({
-              data: this.sortBreakdownsByName(data.wbsBreakdowns).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
-              key: this.keyFieldName,
-              onUpdating: (key, update) => this.dataSourceUpdating(key, update),
-            }),
-          })
-      )
-    );
+      map((data) => 
+        new DataSource({
+          store: new ArrayStore({
+            data: this.sortBreakdownsByName(data.wbsBreakdowns.filter(wbs => wbs.treeName === data.selectedBreakdown)).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
+            key: this.keyFieldName,
+            onUpdating: (key, update) => this.dataSourceUpdating(key, update),
+          }),
+        })
+      ))
 
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       this.updatedBreakdownPayload = _.cloneDeep(data);

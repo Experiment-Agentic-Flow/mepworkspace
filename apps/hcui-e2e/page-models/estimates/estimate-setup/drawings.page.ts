@@ -32,9 +32,9 @@ export class DrawingsPage {
   ContinueWithDrawingsLink = element(by.id('btnNavigateScheduledItems'));
   DrawingUploadDate = element(by.css('[data-test-field="createdDate"]'));
 
-  public async UploadFile(filePath: string): Promise<any> {
+  public async UploadFile(filePath: string): Promise<any> {    
     await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingUploadDateTime, 120000);
+    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingUploadDate, 120000);
   }
 
   public async GetNumberOfDrawingsInTheList(): Promise<any> {

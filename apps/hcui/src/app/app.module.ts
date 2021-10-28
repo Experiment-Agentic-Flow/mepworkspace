@@ -4,10 +4,8 @@ import { ProjectsFeatureStateService } from './module-services/projects-feature-
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
-import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -25,7 +23,6 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
 import { HotkeyModule } from 'angular2-hotkeys';
-import { DrawingsStateService } from './module-services/drawings-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
@@ -129,12 +126,9 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
-import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
-import { StateService as SharedDrawingsStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
+import { StateService as SharedDrawingsStateServiceInterface, DrawingsNavigationService } from '@hcworkspace/shared/drawings/feature';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
-import { StateService as SharedContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
@@ -155,7 +149,6 @@ import { GraphicalTakeoffStateService } from './module-services/graphical-takeof
 import { GraphicalTakeoffDataAccessStateService } from './module-services/graphical-takeoff-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
-import { SharedContactsStateService } from './module-services/shared-contacts-state.service';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { StateService as GraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
@@ -174,8 +167,8 @@ import { StateService as ContentProvidersMyContentDataAccessStateServiceInterfac
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { NewLayoutComponent } from './new-layout/new-layout.component';
-import { WrapperAppComponent } from './wrapper-app/wrapper-app.component';
+import { LayoutComponent } from './layout/layout.component';
+import { AppComponent} from './app.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { TopNavigationComponent } from './top-navigation/top-navigation.component';
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
@@ -193,8 +186,6 @@ import { StateService as SharedUserSettingsStateServiceInterface } from '@hcwork
 import { StateService as SharedLayerStateServiceInterface } from '@hcworkspace/shared/layers/feature';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/user-settings/data-access';
 import { userSettingsConfig } from './module-configs/user-settings.config';
-import { StateService as SitesStateServiceInterface } from '@hcworkspace/shared/sites/feature';
-import { SitesStateService } from './module-services/sites-state.service';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/scales/data-access';
 import { SharedSymbolPointsDataAccessModule } from '@hcworkspace/shared/symbol-points/data-access';
 import { symbolPointsConfig } from './module-configs/symbolPoints.config';
@@ -210,10 +201,15 @@ import {
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
-import { SharedDistributorManagementFeatureModule } from '@hcworkspace/shared/distributor-management/feature';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
-import { SharedDistributorManagementDataAccessModule } from '@hcworkspace/shared/distributor-management/data-access';
+import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
+import { layersConfig } from './module-configs/layers.config';
+import { LayersStateService as layersStateServiceInterface } from '@hcworkspace/shared/layers/data-access';
+import { LayersStateApiService } from './module-services/layers-state.service';
+
 import {
   NAVIGATION_STATE_SERVICE,
   SharedNavigationFeatureModule,
@@ -225,12 +221,10 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 
 @NgModule({
   declarations: [
-    AppComponent,
-    ParentnavComponent,
     ApierrorComponent,
     EstimateSetupComponent,
-    NewLayoutComponent,
-    WrapperAppComponent,
+    LayoutComponent,
+    AppComponent,
     TopNavigationComponent,
     LeftNavigationComponent,
     AppMenuComponent,
@@ -239,7 +233,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
-    { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
@@ -265,11 +258,9 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: SharedContactsStateServiceInterface, useExisting: SharedContactsStateService },
     { provide: PicklistStateServiceInterface, useExisting: PickListStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
-    { provide: SitesStateServiceInterface, useExisting: SitesStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
@@ -317,6 +308,10 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     {
       provide: CanvasStateServiceInterface,
       useExisting: CanvasStateService,
+    },
+    {
+      provide: layersStateServiceInterface,
+      useExisting: LayersStateApiService,
     },
     {
       provide: NAVIGATION_STATE_SERVICE,
@@ -393,6 +388,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
+    SharedLayersDataAccessModule.forRoot(layersConfig),
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
@@ -404,14 +400,14 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     HcuiSharedFeatureModule.forRoot(sharedFeatureConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     HcuiAttachmentsFeatureModule.forRoot(attachmentsConfig),
-    SharedDistributorManagementFeatureModule,
-    SharedDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
+    SharedContentDistributorManagementFeatureModule,
+    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedUiModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule,
     SharedNavigationFeatureModule,
   ],
-  bootstrap: [WrapperAppComponent],
+  bootstrap: [AppComponent],
 })
 export class AppModule {
   constructor() {}

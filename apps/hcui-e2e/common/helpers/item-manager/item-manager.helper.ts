@@ -22,6 +22,7 @@ import { CustomItemPage } from '../../../page-models/item-manager/item-library/c
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 import { EstimatesHelper } from '../estimates/estimates.helper';
+import { ProjectsHelper } from '../estimates/projects.helper';
 import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
 
 export class ItemManagerHelper {
@@ -30,6 +31,7 @@ export class ItemManagerHelper {
     this.CustomItemPage = new CustomItemPage();
     this.DrawingsHelper = new DrawingsHelper();
     this.EstimatesHelper = new EstimatesHelper();
+    this.ProjectsHelper = new ProjectsHelper();
     this.GraphicalTakeoffHelper = new GraphicalTakeoffHelper();
     this.GraphicalTakeoffPage = new GraphicalTakeoffPage();
     this.HeaderPage = new HeaderPage();
@@ -48,6 +50,7 @@ export class ItemManagerHelper {
   CustomItemPage: CustomItemPage;
   DrawingsHelper: DrawingsHelper;
   EstimatesHelper: EstimatesHelper;
+  ProjectsHelper: ProjectsHelper;
   GraphicalTakeoffHelper: GraphicalTakeoffHelper;
   GraphicalTakeoffPage: GraphicalTakeoffPage;
   HeaderPage: HeaderPage;
@@ -118,14 +121,15 @@ export class ItemManagerHelper {
   }
 
   public async Cleanup() {
+    await this.ProjectsHelper.DeleteAllProjects();
+    await browser.sleep(5000);
     await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
     await browser.sleep(500);
     await this.DeleteAllFoldersDisplayed();
     await browser.sleep(500);
     await this.DeleteAllItemListsDisplayed();
     await browser.sleep(500);
-    await this.EstimatesHelper.DeleteAllEstimates();
-    await browser.sleep(500);
+    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
   }
 
   public async CreateAnyEstimate(company, _estimate, graphical?) {
