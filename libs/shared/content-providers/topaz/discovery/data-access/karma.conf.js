@@ -10,12 +10,24 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../testreports/shared-content-providers-topaz-discovery-data-access',
-      outputFile: 'shared-content-providers-topaz-discovery-data-access.xml'
+      outputDir: '../../../../../../testreports/shared-content-providers-topaz-discovery-data-access',
+      outputFile: 'shared-content-providers-topaz-discovery-data-access.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../testreports/shared-content-providers-discovery-data-access'),
+      dir: join(
+        __dirname,
+        '../../../../../../testreports/shared-content-providers-topaz-discovery-data-access/coverage'
+      ),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 97,
+          functions: 100,
+          lines: 100,
+        },
+      },
     },
   });
 };
