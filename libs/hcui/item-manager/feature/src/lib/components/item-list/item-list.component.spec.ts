@@ -779,7 +779,9 @@ describe('ItemManagerListComponent', () => {
       spyOn(itemManagerFacadeStub, 'deletePart');
       const component = fixture.componentInstance;
       component.selectedPartId = '1234';
-      const confirmSpy = (dialog as any).custom = jasmine.createSpy("custom").and.callFake(() => { return {show: () => Promise.resolve(true) } });
+      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return { show: () => Promise.resolve(true) };
+      }));
 
       component.deleteItem();
 
