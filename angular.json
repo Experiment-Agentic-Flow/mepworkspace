@@ -3626,38 +3626,6 @@
         }
       }
     },
-    "hcui-drawings-feature": {
-      "projectType": "library",
-      "root": "libs/hcui/drawings/feature",
-      "sourceRoot": "libs/hcui/drawings/feature/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/drawings/feature/tsconfig.lib.json",
-              "libs/hcui/drawings/feature/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/drawings/feature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/drawings/feature/src/test.ts",
-            "tsConfig": "libs/hcui/drawings/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/drawings/feature/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-drawings-feature"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "hangers": {
       "projectType": "application",
       "schematics": {
@@ -6310,38 +6278,6 @@
         }
       }
     },
-    "shared-distributor-management-feature": {
-      "projectType": "library",
-      "root": "libs/shared/distributor-management/feature",
-      "sourceRoot": "libs/shared/distributor-management/feature/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/shared/distributor-management/feature/tsconfig.lib.json",
-              "libs/shared/distributor-management/feature/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/shared/distributor-management/feature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/shared/distributor-management/feature/src/test.ts",
-            "tsConfig": "libs/shared/distributor-management/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/distributor-management/feature/karma.conf.js"
-          },
-          "outputs": ["testreports/shared-distributor-management-feature"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "teklamep-shared-content-service": {
       "projectType": "library",
       "root": "libs/teklamep/shared/content-service",
@@ -6690,41 +6626,6 @@
         }
       }
     },
-    "shared-distributor-management-data-access": {
-      "projectType": "library",
-      "root": "libs/shared/distributor-management/data-access",
-      "sourceRoot": "libs/shared/distributor-management/data-access/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/shared/distributor-management/data-access/tsconfig.lib.json",
-              "libs/shared/distributor-management/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/shared/distributor-management/data-access/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/shared/distributor-management/data-access/src/test.ts",
-            "tsConfig": "libs/shared/distributor-management/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/distributor-management/data-access/karma.conf.js",
-            "codeCoverageExclude": [
-              "libs/shared/distributor-management/data-access/src/lib/services/mock-data-interceptor.service.ts"
-            ]
-          },
-          "outputs": ["testreports/shared-distributor-management-data-access"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "hcui-wbs-ui": {
       "projectType": "library",
       "root": "libs/hcui/wbs/ui",
@@ -6874,38 +6775,6 @@
             "karmaConfig": "libs/shared/user-interface/mep-slider-panel/karma.conf.js"
           },
           "outputs": ["testreports/shared-user-interface-mep-slider-panel"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "shared-distributor-management-model": {
-      "projectType": "library",
-      "root": "libs/shared/distributor-management/model",
-      "sourceRoot": "libs/shared/distributor-management/model/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/shared/distributor-management/model/tsconfig.lib.json",
-              "libs/shared/distributor-management/model/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/shared/distributor-management/model/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/shared/distributor-management/model/src/test.ts",
-            "tsConfig": "libs/shared/distributor-management/model/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/distributor-management/model/karma.conf.js"
-          },
-          "outputs": ["testreports/shared-distributor-management-model"]
         }
       },
       "schematics": {
@@ -7256,6 +7125,201 @@
             "main": "libs/shared/user-interface/mep-infographic/src/test.ts",
             "tsConfig": "libs/shared/user-interface/mep-infographic/tsconfig.spec.json",
             "karmaConfig": "libs/shared/user-interface/mep-infographic/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-user-interface-mep-infographic"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-distributor-pricing-feature": {
+      "projectType": "library",
+      "root": "libs/shared/content/distributor/pricing/feature",
+      "sourceRoot": "libs/shared/content/distributor/pricing/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/distributor/pricing/feature/tsconfig.lib.json",
+              "libs/shared/content/distributor/pricing/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/pricing/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/distributor/pricing/feature/src/test.ts",
+            "tsConfig": "libs/shared/content/distributor/pricing/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/distributor/pricing/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-distributor-pricing-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-distributor-pricing-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content/distributor/pricing/data-access",
+      "sourceRoot": "libs/shared/content/distributor/pricing/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/distributor/pricing/data-access/tsconfig.lib.json",
+              "libs/shared/content/distributor/pricing/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/pricing/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/distributor/pricing/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content/distributor/pricing/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/distributor/pricing/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-distributor-pricing-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-distributor-management-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content/distributor/management/data-access",
+      "sourceRoot": "libs/shared/content/distributor/management/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/distributor/management/data-access/tsconfig.lib.json",
+              "libs/shared/content/distributor/management/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/management/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/distributor/management/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content/distributor/management/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/distributor/management/data-access/karma.conf.js",
+            "codeCoverageExclude": [
+              "libs/shared/content/distributor/management/data-access/src/lib/services/mock-data-interceptor.service.ts"
+            ]
+          },
+          "outputs": ["testreports/shared-content-distributor-management-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-distributor-management-feature": {
+      "projectType": "library",
+      "root": "libs/shared/content/distributor/management/feature",
+      "sourceRoot": "libs/shared/content/distributor/management/feature/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/distributor/management/feature/tsconfig.lib.json",
+              "libs/shared/content/distributor/management/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/management/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/distributor/management/feature/src/test.ts",
+            "tsConfig": "libs/shared/content/distributor/management/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/distributor/management/feature/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-distributor-management-feature"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-distributor-management-model": {
+      "projectType": "library",
+      "root": "libs/shared/content/distributor/management/model",
+      "sourceRoot": "libs/shared/content/distributor/management/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/distributor/management/model/tsconfig.lib.json",
+              "libs/shared/content/distributor/management/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/management/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/distributor/management/model/src/test.ts",
+            "tsConfig": "libs/shared/content/distributor/management/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/distributor/management/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-distributor-management-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-distributor-pricing-model": {
+      "projectType": "library",
+      "root": "libs/shared/content/distributor/pricing/model",
+      "sourceRoot": "libs/shared/content/distributor/pricing/model/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/distributor/pricing/model/tsconfig.lib.json",
+              "libs/shared/content/distributor/pricing/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/distributor/pricing/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/distributor/pricing/model/src/test.ts",
+            "tsConfig": "libs/shared/content/distributor/pricing/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/distributor/pricing/model/karma.conf.js"
           }
         }
       },
