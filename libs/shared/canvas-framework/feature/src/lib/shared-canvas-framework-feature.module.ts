@@ -5,7 +5,6 @@ import { ToolbarComponent } from './components/toolbar/toolbar.component';
 import { ContextMenuComponent } from './components/context-menu/context-menu.component';
 import { EditObjectComponent } from './components/edit-object/edit-object.component';
 import { SelectedObjectBarComponent } from './components/selected-object-bar/selected-object-bar.component';
-import { AutoCountComponent } from './components/auto-count/auto-count.component';
 import { EditStyleComponent } from './components/edit-object/edit-style/edit-style.component';
 import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
 import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit-takeoff.component';
@@ -58,7 +57,6 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
     ContextMenuComponent,
     EditObjectComponent,
     SelectedObjectBarComponent,
-    AutoCountComponent,
     EditStyleComponent,
     EditTextComponent,
     EditTakeoffComponent,
@@ -72,7 +70,6 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
     ContextMenuComponent,
     EditObjectComponent,
     SelectedObjectBarComponent,
-    AutoCountComponent,
     EditStyleComponent,
     EditTextComponent,
     EditTakeoffComponent,
@@ -84,4 +81,4 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
     ToolsService
   ]
 })
-export class CanvasModule {}
+export class SharedCanvasFrameworkFeatureModule {}
