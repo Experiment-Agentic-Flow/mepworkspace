@@ -52,4 +52,4 @@ export class KeyboardEventsHandler {
     this.toggleListeningToKeyboardEvents(false);
     this.unsubscribe.next();
   }
-}2
+}
