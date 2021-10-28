@@ -1,10 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { filter, map, takeWhile, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { tap } from 'rxjs/operators';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
+import { ScalesService } from '../../services/scales.service';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -16,17 +19,66 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   alive = true;
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
-  annotationType$: Observable<string>;
+  annotationType: string;
+  scales$: Observable<Scale[]>;
+  form: FormGroup;
 
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
+  get label() {
+    return this.form.get('label');
+  }
+
+  get detailScale() {
+    return this.form.get('detailScale');
+  }
+
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, formBuilder: FormBuilder, translocoService: TranslocoService, scalesService: ScalesService) {
+    this.form = formBuilder.group({
+      label: ['', [Validators.required]],
+      detailScale: [null, [Validators.required]],
+    });
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
-    this.annotationType$ = this.annotationsFacade.annotationType$;
+
+    const calibratedScale = {
+      id: SCALE_TO_BE_CALIBRATED_ID,
+      name: translocoService.translate('sharedAnnotations.canvas.calibratedScaleName'),
+    } as Scale;
+
+    this.scales$ = scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
+
+    this.scales$.pipe(takeWhile(() => this.alive)).subscribe(scales => {
+      console.log('scales list', scales);
+    });
   }
 
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
       this.annotationGroupDetails = annotationGroup;
+      if (this.annotationGroupDetails?.annotations[0]) {
+        this.setDetailScaleValue(this.annotationGroupDetails.annotations[0].detailScale as any); // detailScale data type is string but value from state is object
+        this.label.setValue(this.annotationGroupDetails.annotations[0]['label']);
+      }
     });
+
+    this.annotationsFacade.annotationType$.pipe(takeWhile(() => this.alive)).subscribe(annotationType => {
+      this.annotationType = annotationType;
+    });
+  }
+
+  private setDetailScaleValue(detailScale: Scale) {
+    const detailScaleId = detailScale?.id;
+    if (!detailScaleId) {
+      return;
+    }
+
+    this.scales$
+      .pipe(
+        take(1),
+        map((scales: Scale[]) => scales.find((scale) => scale?.id === detailScaleId)),
+        filter((scale) => Boolean(scale))
+      )
+      .subscribe((scale) => {
+        this.detailScale.setValue(scale);
+      });
   }
 
   ngOnDestroy(): void {
