@@ -266,6 +266,16 @@ describe('CanvasComponent', () => {
     expect(component.processDrawingChange).toHaveBeenCalled();
   });
 
+  it('should handle isInAdderMode changes', () => {
+    component.appSettings = {};
+
+    component.ngOnChanges({
+      isInAdderMode: new SimpleChange(null, true, true),
+    });
+    fixture.detectChanges();
+    expect(component.canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+  });
+
   it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is null and rotation has changed', () => {
     const mockDrawing = {
       rotation: 180,
