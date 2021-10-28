@@ -10,10 +10,6 @@ import { KeyboardEventsProcessor } from './keyboard-events.processor';
 export class KeyboardEventsHandler {
   /** If true keyboard events should be fired forward to the canvas. */
   private listeningToKeyboardEvents = false;
-
-  mouseDownEvent$: Observable<Event>;
-  keyDownEvent$: Observable<Event>;
-  keyUpEvent$: Observable<Event>;
   private unsubscribe: Subject<unknown>;
 
   constructor(private processor: KeyboardEventsProcessor) {}
@@ -32,24 +28,23 @@ export class KeyboardEventsHandler {
   bindDocumentEvents() {
     this.unsubscribe = new Subject();
 
-    this.mouseDownEvent$ = fromEvent(document,'mousedown').pipe(takeUntil(this.unsubscribe));
-    this.mouseDownEvent$.subscribe((e) => {
-      const targetIsCanvas = this.isCanvasElement(e.target as any);
-      this.toggleListeningToKeyboardEvents(targetIsCanvas);
-    });
+    fromEvent(document,'mousedown').pipe(takeUntil(this.unsubscribe))
+      .subscribe((e) => {
+        const targetIsCanvas = this.isCanvasElement(e.target as any);
+        this.toggleListeningToKeyboardEvents(targetIsCanvas);
+      });
 
-    this.keyDownEvent$ = fromEvent(document,'keydown').pipe(takeUntil(this.unsubscribe));
-    this.keyDownEvent$.subscribe((e) => {
-      if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
-        return this.processor.onKeyDown(e);
-      }
-    });
+    fromEvent(document,'keydown').pipe(takeUntil(this.unsubscribe))
+      .subscribe((e) => {
+        if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
+          return this.processor.onKeyDown(e);
+        }
+      });
 
-    this.keyUpEvent$ = fromEvent(document,'keyup').pipe(takeUntil(this.unsubscribe));
-    this.keyUpEvent$.subscribe((e) => {
-      if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
-        return this.processor.onKeyUp(e);
-      }
+    fromEvent(document,'keyup').pipe(takeUntil(this.unsubscribe)).subscribe((e) => {
+        if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
+          return this.processor.onKeyUp(e);
+        }
     });
   }
 
@@ -57,4 +52,4 @@ export class KeyboardEventsHandler {
     this.toggleListeningToKeyboardEvents(false);
     this.unsubscribe.next();
   }
-}
+}2
