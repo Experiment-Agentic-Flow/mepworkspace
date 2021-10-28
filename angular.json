@@ -6855,7 +6855,7 @@
       "projectType": "library",
       "root": "libs/shared/navigation/data-access",
       "sourceRoot": "libs/shared/navigation/data-access/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -6887,7 +6887,7 @@
       "projectType": "library",
       "root": "libs/shared/navigation/feature",
       "sourceRoot": "libs/shared/navigation/feature/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -6919,7 +6919,7 @@
       "projectType": "library",
       "root": "libs/shared/navigation/model",
       "sourceRoot": "libs/shared/navigation/model/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",

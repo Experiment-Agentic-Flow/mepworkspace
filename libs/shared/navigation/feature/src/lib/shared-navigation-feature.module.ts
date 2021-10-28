@@ -1,21 +1,20 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FlexLayoutModule } from '@angular/flex-layout';
 import { RouterModule } from '@angular/router';
-
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule } from 'devextreme-angular';
-import { HotkeyModule } from 'angular2-hotkeys';
-import { FlexLayoutModule } from '@angular/flex-layout';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-
-import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
+import { HotkeyModule } from 'angular2-hotkeys';
+import { DxTooltipModule } from 'devextreme-angular';
+import { AppMenuComponent } from './components/app-menu/app-menu.component';
+import { GainsightHelpCenterComponent } from './components/gainsight-help-center/gainsight-help-center.component';
+import { LeftNavigationComponent } from './components/left-navigation/left-navigation.component';
+import { McaaUserSettingComponent } from './components/mcaa-user-setting/mcaa-user-setting.component';
 import { LayoutComponent } from './containers/layout/layout.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
-import { LeftNavigationComponent } from './components/left-navigation/left-navigation.component';
-import { AppMenuComponent } from './components/app-menu/app-menu.component';
+import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 
 @NgModule({
   imports: [
@@ -29,8 +28,21 @@ import { AppMenuComponent } from './components/app-menu/app-menu.component';
     AngularSvgIconModule,
     SharedUiModule,
   ],
-  declarations: [UserSettingsMenuComponent, LayoutComponent, TopNavigationComponent, LeftNavigationComponent, AppMenuComponent],
-  exports: [UserSettingsMenuComponent, LayoutComponent, TopNavigationComponent, LeftNavigationComponent, AppMenuComponent],
+  declarations: [
+    LayoutComponent,
+    TopNavigationComponent,
+    LeftNavigationComponent,
+    AppMenuComponent,
+    UserSettingsMenuComponent,
+    GainsightHelpCenterComponent,
+    McaaUserSettingComponent,
+  ],
+  exports: [
+    LayoutComponent,
+    TopNavigationComponent,
+    LeftNavigationComponent,
+    AppMenuComponent,
+    UserSettingsMenuComponent,
+  ],
 })
-
-export class SharedNavigationFeatureModule { }
+export class SharedNavigationFeatureModule {}

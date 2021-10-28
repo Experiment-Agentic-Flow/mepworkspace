@@ -1,4 +1,4 @@
-import { MenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { MenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as NavigationActions from './navigation.actions';
 
@@ -13,6 +13,9 @@ export interface NavigationState {
   title: string;
   homeRoute: string;
   shouldChangeExpanded: boolean;
+  isUserSettingsPopoverVisible: boolean;
+  isGainsightBotPopoverVisible: boolean;
+  userSettings: UserSetting[];
 }
 
 export interface NavigationPartialState {
@@ -28,6 +31,9 @@ export const initialState: NavigationState = {
   title: undefined,
   homeRoute: '',
   shouldChangeExpanded: false,
+  isUserSettingsPopoverVisible: false,
+  isGainsightBotPopoverVisible: false,
+  userSettings: undefined,
 };
 
 const navigationReducer = createReducer(
@@ -78,6 +84,30 @@ const navigationReducer = createReducer(
     return {
       ...state,
       homeRoute: action.homeRoute,
+    };
+  }),
+  on(NavigationActions.setUserSettingsPopover, (state, action) => {
+    return {
+      ...state,
+      isUserSettingsPopoverVisible: action.isUserSettingsPopoverVisible,
+    };
+  }),
+  on(NavigationActions.toggleUserSettingsPopover, (state) => {
+    return {
+      ...state,
+      isUserSettingsPopoverVisible: !state.isUserSettingsPopoverVisible,
+    };
+  }),
+  on(NavigationActions.setGainsightPopover, (state, action) => {
+    return {
+      ...state,
+      isGainsightBotPopoverVisible: action.isGainsightBotPopoverVisible,
+    };
+  }),
+  on(NavigationActions.setUserSettings, (state, action) => {
+    return {
+      ...state,
+      userSettings: action.userSettings,
     };
   })
 );

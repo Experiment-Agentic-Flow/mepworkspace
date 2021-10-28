@@ -1,6 +1,6 @@
 import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { combineLatest, Subject } from 'rxjs';
-import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { combineLatest, of, Subject } from 'rxjs';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { locale } from 'devextreme/localization';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -11,12 +11,18 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { AppState, Storage } from './+state/app.reducer';
+import { TranslocoService } from '@ngneat/transloco';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'mep-app',
@@ -41,7 +47,9 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private translocoLocaleService: TranslocoLocaleService,
-  ) { }
+    private translocoService: TranslocoService,
+    private mepAuthenticationFacade: MepAuthenticateFacade
+  ) {}
 
   ngOnInit(): void {
     combineLatest([
@@ -58,6 +66,36 @@ export class AppComponent implements OnInit, OnDestroy {
         } else {
           this.navigationFacade.setTitle(undefined);
         }
+      });
+
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess'),
+        take(1)
+      )
+      .subscribe(() => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'graphicalTakeoffSettingsMenuLink',
+            link: '/settings',
+            description: this.translocoService.translate('settingsMenu.graphicalTakeoffSettings'),
+            IsVisible$: this.licenseFacade.featureTruEstLcSettings$.pipe(
+              map((settings) => settings || environment.features.settings)
+            ),
+          },
+          {
+            id: 'picklistMenuLink',
+            link: '/adminpicklist',
+            description: this.translocoService.translate('settingsMenu.picklistManagement'),
+            IsVisible$: this.mepAuthenticationFacade.isTrimbleAdmin$,
+          },
+          {
+            id: 'companySettingsMenuLink',
+            link: '/companysettings',
+            description: this.translocoService.translate('settingsMenu.companySettings'),
+            IsVisible$: of(true),
+          },
+        ]);
       });
 
     this.appSettingsFacade.companySettings$
