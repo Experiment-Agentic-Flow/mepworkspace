@@ -208,7 +208,9 @@ export class ContentDataService {
     return this.getAllComponents(filters).pipe(
       map((result) =>
         result
-          .filter((item) => this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true))
+          .filter(
+            (item) => this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true) !== '-'
+          )
           .map((item) => this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true))
       )
     );
@@ -222,7 +224,7 @@ export class ContentDataService {
     return this.getAllComponents(filters).pipe(
       map((result) =>
         result
-          .filter((item) => this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true))
+          .filter((item) => this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true) !== '-')
           .map((item) => this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true))
       )
     );

@@ -17,6 +17,7 @@ import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
 import { first } from 'rxjs/operators';
 import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { SelectedPropertyFilter } from '../models/selected-property-filter';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -24,11 +25,7 @@ import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/con
 })
 export class DetailsComponent implements OnInit {
   UpdateAvailableFiltersSubject = new Subject<any>();
-  selectedPropertyFilters: {
-    propertyPath: string;
-    isStabiProperty: boolean;
-    values: string[];
-  }[] = [];
+  selectedPropertyFilters: SelectedPropertyFilter[] = [];
   resetEntityListSubject = new Subject<any>();
 
   currentError: any;
@@ -287,38 +284,39 @@ export class DetailsComponent implements OnInit {
       (error) => this.contentBrowserFacade.displayError(error)
     );
 
-    this.subscribeToFilterSelectionChange(dropdownFilter, filterPropertyPath, isfilterPropertyStabi);
+    this.UpdateAvailableFiltersSubject.subscribe((data) =>
+      this.filterDisabledFields(dropdownFilter, filterPropertyPath, isfilterPropertyStabi, data)
+    );
 
     return dropdownFilter;
   }
 
-  private subscribeToFilterSelectionChange(
+  private filterDisabledFields(
     filter: DropdownFilter,
     filterPropertyPath: string,
-    isfilterPropertyStabi: boolean
+    isfilterPropertyStabi: boolean,
+    data: any
   ) {
-    this.UpdateAvailableFiltersSubject.subscribe((data) => {
-      if (data.selectionFilter === filter && data.resetFilters === false) {
-        return;
-      }
+    if (data.selectionFilter === filter && data.resetFilters === false) {
+      return;
+    }
 
-      if (data.resetFilters === true || (data.filters.length === 1 && data.filters[0].values.length >= 2)) {
-        filter.data.forEach((filterItem) => (filterItem.disabled = false));
-      }
+    if (data.resetFilters === true || (data.filters.length === 1 && data.filters[0].values.length >= 2)) {
+      filter.data.forEach((filterItem) => (filterItem.disabled = false));
+    }
 
-      const currentFilterSelectedValues = this.selectedPropertyFilters.find(
-        (filterData) => filterData.propertyPath === filterPropertyPath
-      )?.values;
+    const currentFilterSelectedValues = this.selectedPropertyFilters.find(
+      (filterData) => filterData.propertyPath === filterPropertyPath
+    )?.values;
 
-      const availableProperties = this.getAvailableProperties(data.filters, filterPropertyPath, isfilterPropertyStabi);
-      if (currentFilterSelectedValues) {
-        availableProperties.push(...currentFilterSelectedValues);
-      }
+    const availableProperties = this.getAvailableProperties(data.filters, filterPropertyPath, isfilterPropertyStabi);
+    if (currentFilterSelectedValues) {
+      availableProperties.push(...currentFilterSelectedValues);
+    }
 
-      filter.data.forEach(
-        (filterItem) => (filterItem.disabled = !availableProperties.includes(filterItem.name) || filterItem.disabled)
-      );
-    });
+    filter.data.forEach(
+      (filterItem) => (filterItem.disabled = !availableProperties.includes(filterItem.name) || filterItem.disabled)
+    );
   }
 
   private getAvailableProperties(
