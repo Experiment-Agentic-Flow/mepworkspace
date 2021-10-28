@@ -54,9 +54,22 @@ describe('AnnotationFiltersPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('constructor', () => {
+    [true, false].forEach((value) =>
+      it(`should set isUnlinkedEnabled to ${value} from stateService's enableUnlinkedFeature`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableUnlinkedFeature$ = of(value);
+        fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isUnlinkedEnabled).toBe(value);
+      })
+    );
+  });
+
   describe('ngOnInit', () => {
     it('Should translate the annotation filters', () => {
-
       const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate');
 
@@ -70,11 +83,11 @@ describe('AnnotationFiltersPanelComponent', () => {
 
     it('Should have two annotation types if isUnlinkedEnabled is false', () => {
       fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
-      component.isUnlinkedEnabled = false;
       component = fixture.componentInstance;
+      component.isUnlinkedEnabled = false;
       fixture.detectChanges();
 
-      expect(component.annotationTypes.length).toBe(3);
+      expect(component.annotationTypes.length).toBe(2);
     });
 
     it('Should have three annotation types if isUnlinkedEnabled is true', () => {
