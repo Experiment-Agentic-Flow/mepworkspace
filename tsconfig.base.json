@@ -174,8 +174,8 @@
       "@hcworkspace/shared/application-settings/feature": ["libs/shared/application-settings/feature/src/index.ts"],
       "@hcworkspace/shared/application-settings/model": ["libs/shared/application-settings/model/src/index.ts"],
       "@hcworkspace/shared/layers/feature": ["libs/shared/layers/feature/src/index.ts"],
-      "@hcworkspace/shared/layers/data-access": ["libs/shared/layers/data-access/src/index.ts"],
       "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"],
+      "@hcworkspace/shared/layers/data-access": ["libs/shared/layers/data-access/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/content/distributor/pricing/feature": [
         "libs/shared/content/distributor/pricing/feature/src/index.ts"
@@ -194,6 +194,9 @@
       ],
       "@hcworkspace/shared/content/distributor/pricing/model": [
         "libs/shared/content/distributor/pricing/model/src/index.ts"
+      ],
+      "@hcworkspace/shared/content-providers/topaz/discovery/data-access": [
+        "libs/shared/content-providers/topaz/discovery/data-access/src/index.ts"
       ]
     }
   },
