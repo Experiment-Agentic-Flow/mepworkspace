@@ -41,9 +41,9 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
       await browser.sleep(1000);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(200, 200, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 200, 200, 'copy');
       await new AnnotationHelper().moveMouseToXYCoordsLeftClick(xEmptySpace, yEmptySpace);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(500, 200, 'paste');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 500, 200, 'paste');
       await browser.sleep(500);
     });
 
@@ -83,9 +83,9 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
       await browser.sleep(1000);
       await new NoteHelper().SelectNoteUpdateNoteText(200, 500, 'Custom Text')
       await browser.sleep(1000);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(200, 500, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 200, 500, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(300, 300, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 300, 300, 'v');
       await browser.sleep(500);
     });
 

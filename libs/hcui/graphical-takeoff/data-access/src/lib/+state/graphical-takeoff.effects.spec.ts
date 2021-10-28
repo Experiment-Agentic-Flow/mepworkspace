@@ -16,7 +16,7 @@ import {
   AnnotationsService,
 } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
 import { MockService } from 'ng-mocks';
