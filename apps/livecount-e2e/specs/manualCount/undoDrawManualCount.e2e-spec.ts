@@ -48,7 +48,7 @@ describe('Undo placed Manual Count Points in run and verify annotation propertie
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, false);
       await browser.sleep(500);
-      await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo(100, 100, 'undo', 3);
+      await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo('SingleClick', 100, 100, 'undo', 3);
       await _annotationHelper.endRun();
       await browser.sleep(500);
     });

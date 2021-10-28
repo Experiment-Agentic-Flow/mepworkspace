@@ -87,6 +87,7 @@ const appSettingsConfig: ApplicationSettingsConfig = <any>{
 
 describe('PicklistComponent', () => {
   let router: Router;
+  let fixture: ComponentFixture<PicklistComponent>;
 
   const routes: Routes = [
     { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
@@ -144,8 +145,11 @@ describe('PicklistComponent', () => {
       ]
     }).compileComponents();
 
+    fixture = TestBed.createComponent(PicklistComponent);
     router = TestBed.inject(Router);
-    router.initialNavigation();
+    fixture.ngZone.run(() => {
+      router.initialNavigation();
+    });
   }));
 
   it('should set buttons on add system', () => {

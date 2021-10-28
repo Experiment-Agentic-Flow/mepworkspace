@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
   CanvasCommandRequest,
