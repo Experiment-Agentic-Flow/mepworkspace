@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationFilterCategory, AnnotationFilterChangeEvent } from '@hcworkspace/shared/annotations/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
 
@@ -23,6 +24,10 @@ describe('AnnotationFiltersPanelComponent', () => {
     langChanges$: of()
   };
 
+  const stateServiceStub = <any>{
+    enableUnlinkedFeature$: of(true)
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -32,6 +37,7 @@ describe('AnnotationFiltersPanelComponent', () => {
       declarations: [ AnnotationFiltersPanelComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub},
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ]
     })
@@ -56,9 +62,28 @@ describe('AnnotationFiltersPanelComponent', () => {
 
       fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
       component = fixture.componentInstance;
+      component.isUnlinkedEnabled = true;
       fixture.detectChanges();
 
       expect(translationSpy).toHaveBeenCalledTimes(3);
+    });
+
+    it('Should have two annotation types if isUnlinkedEnabled is false', () => {
+      fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
+      component.isUnlinkedEnabled = false;
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.annotationTypes.length).toBe(3);
+    });
+
+    it('Should have three annotation types if isUnlinkedEnabled is true', () => {
+      fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
+      component = fixture.componentInstance;
+      component.isUnlinkedEnabled = true;
+      fixture.detectChanges();
+
+      expect(component.annotationTypes.length).toBe(3);
     });
   });
 
