@@ -1,0 +1,16 @@
+<!-- Cannot change id to camelCase notation because it is used internally or in the dashboard to render the gainsight knowledge bot overlay -->
+<ng-container *transloco="let t; read: 'settingsMenu'">
+  <div
+    id="gainsight-menu-bot"
+    class="settings-icon-holder gainsight-icon-holder"
+    [ngClass]="{ 'menu-active': isGainsightBotPopoverVisible$ | async }"
+    (click)="toggleGainsightBot()"
+  >
+    <i class="ticons ticons-help_outline"></i>
+    <dx-tooltip target="#gainsight-menu-bot" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <div *dxTemplate="let data of 'content'">
+        <p>{{ t('tooltip.help') }}</p>
+      </div>
+    </dx-tooltip>
+  </div>
+</ng-container>

@@ -25,3 +25,15 @@ export const getShouldChangeExpanded = createSelector(
   getNavigationState,
   (state: NavigationState) => state.shouldChangeExpanded
 );
+
+export const getIsUserSettingsPopoverVisible = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isUserSettingsPopoverVisible
+);
+
+export const getIsGainsightBotPopoverVisible = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isGainsightBotPopoverVisible
+);
+
+export const getUserSettings = createSelector(getNavigationState, (state: NavigationState) => state.userSettings);
