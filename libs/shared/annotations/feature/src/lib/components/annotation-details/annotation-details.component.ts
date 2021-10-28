@@ -4,7 +4,6 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ScalesService } from '../../services/scales.service';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -19,7 +18,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationType$: Observable<string>;
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, private scalesService: ScalesService) {
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationType$ = this.annotationsFacade.annotationType$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
