@@ -231,7 +231,7 @@ export class DetailsComponent implements OnInit {
     const existingFilter = this.selectedPropertyFilters.find((item) => item.propertyPath === propertyPath);
     //Check if the user deselects the entire filter
     if (!selection || (Array.isArray(selection) && !selection.length)) {
-      this.selectedPropertyFilters = this.selectedPropertyFilters.filter((item) => item != existingFilter);
+      this.selectedPropertyFilters = this.selectedPropertyFilters.filter((item) => item !== existingFilter);
       this.UpdateAvailableFiltersSubject.next({
         filters: this.selectedPropertyFilters,
         selectionFilter: filter,
@@ -327,7 +327,7 @@ export class DetailsComponent implements OnInit {
     return ContentDataService.components.items
       .filter((item) => {
         let isValid = true;
-        for (let propertyFilter of filters) {
+        for (const propertyFilter of filters) {
           if (propertyFilter.propertyPath === property) {
             continue;
           }

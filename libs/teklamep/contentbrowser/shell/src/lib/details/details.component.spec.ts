@@ -460,8 +460,6 @@ describe('DetailsComponent', () => {
     const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
     const isfilterPropertyStabi = false;
 
-    spyOn(component.UpdateAvailableFiltersSubject, 'subscribe').and.returnValue(undefined);
-
     const filter = (component as any).createDropdownFilter(
       filterType,
       filterLabel,
@@ -473,7 +471,6 @@ describe('DetailsComponent', () => {
     expect(filter).toBeDefined();
     expect(filter.filterType).toEqual(filterType);
     expect(filter.label).toEqual(filterLabel);
-    expect(component.UpdateAvailableFiltersSubject.subscribe).toHaveBeenCalledTimes(1);
   });
 
   it('filterDisabledFields-noChange', () => {
