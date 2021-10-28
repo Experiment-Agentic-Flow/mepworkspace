@@ -15,7 +15,6 @@ import {
   LicenseExpiredComponent,
 } from '@hcworkspace/shared/mep-license/feature';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
 import { closeoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
@@ -56,8 +55,8 @@ import { MenuType, TopBarElements } from '@hcworkspace/data-models/estimate-mode
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
-import { TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 
 const estimateSetupRoutes: Route[] = [
   {
@@ -295,8 +294,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'graphical-takeoff',
-   loadChildren: () =>
-   import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
+    loadChildren: () =>
+      import('@hcworkspace/hcui/graphical-takeoff/feature').then((m) => m.HcuiGraphicalTakeoffFeatureModule),
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },

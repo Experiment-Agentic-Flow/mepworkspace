@@ -1,0 +1,87 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#modalContainer {
+  padding: 16px;
+}
+
+#modalHeader {
+  display: flex;
+  padding-bottom: 3px;
+}
+
+#modalTitle {
+  width: 100%;
+  float: left;
+}
+
+#modalFooter {
+  float: right;
+  margin-top: 6px;
+  margin-bottom: 16px;
+}
+
+#activeAccountLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: $col_black;
+}
+
+#activeAccountOptionsContainer {
+  display: flex;
+}
+
+#distributorMessage {
+  height: 150px;
+  resize: none;
+}
+
+#distributorMessageLabelsContainer {
+  display: flex;
+  justify-content: space-between;
+}
+
+#distributorMessageLength {
+  color: $col_gray_5;
+}
+
+.general-message {
+  font-size: 12px;
+  font-weight: 600;
+  color: $col_black;
+}
+
+#cancelButton {
+  margin-right: 8px;
+}
+
+.theme-radio-label {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+}
+
+.theme-radio-input {
+  margin-right: 17px;
+  margin-bottom: 0;
+}
+
+.form-group {
+  position: relative;
+  padding-top: 0;
+  margin-top: 0 !important;
+  margin-bottom: 10px !important;
+}
+
+#modalHeaderContainer {
+  display: flex;
+  justify-content: space-between;
+}
+
+.close-icon-holder {
+  height: 21px;
+  font-size: 21px;
+  padding: 0;
+  color: $col_gray_8;
+  background-color: $col_white;
+  margin-top: 2px;
+}

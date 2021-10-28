@@ -1,3 +1,4 @@
+import { browser } from 'protractor';
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
 import { DrawingPage } from '../../../hcui-e2e/page-models/estimates/drawings/drawings.page';
 import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
@@ -12,6 +13,7 @@ describe('Upload single page pdf and verify drawing list', () => {
 
   beforeAll(async () => {
     await new CreateEstimateHelper().CreateNewProjectWithEstimateUploadDrawing(projectName, drawingName);
+    await browser.sleep(8000);
   });
 
   afterAll(async () => {
@@ -23,7 +25,6 @@ describe('Upload single page pdf and verify drawing list', () => {
   });
 
   it('Should verify drawing Uploaded Date Time Format', async () => {
-    expect(await _drawingPage.GetTextDrawingUploadedDateTime(0)).toContain('Uploaded');
-    expect(await _drawingPage.GetTextDrawingUploadedDateTime(0)).toContain(dateFormat(new Date(), 'mmm d, yyyy'));
+    expect(await _drawingPage.GetTextDrawingUploadedDateTime(0)).toContain(dateFormat(new Date(), 'mm/dd/yyyy'))
   });
 });
