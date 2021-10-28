@@ -96,6 +96,62 @@ describe('ActiveTool', () => {
 
       expect(ActiveTool.properties.label).toBe('existing');
     });
+
+    it('should set strokeWidth if given', () => {
+      ActiveTool.properties.strokeWidth = 10;
+
+      ActiveTool.changeProperties({ strokeWidth: 5 });
+
+      expect(ActiveTool.properties.strokeWidth).toBe(5);
+    });
+
+    it('should NOT set strokeWidth if NOT given', () => {
+      ActiveTool.properties.strokeWidth = 10;
+
+      ActiveTool.changeProperties({});
+
+      expect(ActiveTool.properties.strokeWidth).toBe(10);
+    });
+
+    it('should set highlighterWidth if given', () => {
+      ActiveTool.properties.highlighterWidth = 10;
+
+      ActiveTool.changeProperties({ highlighterWidth: 5 });
+
+      expect(ActiveTool.properties.highlighterWidth).toBe(5);
+    });
+
+    it('should NOT set highlighterWidth if NOT given', () => {
+      ActiveTool.properties.highlighterWidth = 10;
+
+      ActiveTool.changeProperties({});
+
+      expect(ActiveTool.properties.highlighterWidth).toBe(10);
+    });
+
+    it('should set highlighterStroke if given', () => {
+      ActiveTool.properties.highlighterStroke = 'existingBase';
+      ActiveTool.changeProperties({ highlighterColor: 'given' });
+      expect(ActiveTool.properties.highlighterStroke).toBe('given');
+    });
+
+    it('should NOT set highlighterStroke if NOT given', () => {
+      ActiveTool.properties.highlighterStroke = 'existingBase';
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.highlighterStroke).toBe('existingBase');
+    });
+
+    it('should set styleId if given', () => {
+      ActiveTool.properties.styleId = 'default';
+      ActiveTool.changeProperties({ styleId: 'given' });
+      expect(ActiveTool.properties.styleId).toBe('given');
+    });
+
+    it('should NOT set styleId if NOT given', () => {
+      ActiveTool.properties.styleId = 'default';
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.styleId).toBe('default');
+    });
   });
 
   describe('setTool()', () => {

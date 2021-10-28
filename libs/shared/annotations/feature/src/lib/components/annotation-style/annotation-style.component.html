@@ -1,0 +1,13 @@
+<div *ngIf="enableStyles$ | async">
+  <div id="style-section" *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
+    <div id="style-header">
+      <h3 id="style-title">{{ t('style') }}</h3>
+    </div>
+    <div id="form-group">
+      <mep-style-selector
+        [selectedStyle]="this.annotationsFacade.selectedAnnotationStyleId$ | async"
+        (styleSelectionChanged)="onSelectedAnnotationStyleChanged($event)"
+      ></mep-style-selector>
+    </div>
+  </div>
+</div>

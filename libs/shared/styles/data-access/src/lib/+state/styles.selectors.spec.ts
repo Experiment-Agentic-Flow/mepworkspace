@@ -3,6 +3,21 @@ import { stylesQuery } from './styles.selectors';
 
 describe('Styles Selectors', () => {
   let storeState;
+  const defaultStyle =  {
+    id: 'default',
+    name: 'Default',
+    pointStyle: null,
+    linePattern: LinePatternType.Solid,
+    pointSize: 10,
+    strokeWidth: 7,
+    highlighterWidth: 20,
+    pointColor: '#084a91',
+    fillColor: '#084a91',
+    lineColor: '#084a91',
+    highlighterColor: '#ffff00',
+    pointText: '',
+    transparency: 0
+  };
   const mockStyles = [
     {
       id: '1',
@@ -19,6 +34,7 @@ describe('Styles Selectors', () => {
       pointColor: '124',
       fillColor: '123',
     },
+    defaultStyle
   ];
   beforeEach(() => {
     storeState = {
@@ -28,6 +44,7 @@ describe('Styles Selectors', () => {
       popupVisible: false,
       createSuccess: false,
       isStyleSaving: false,
+      selectedStyle: null,
     };
   });
 
@@ -51,26 +68,70 @@ describe('Styles Selectors', () => {
       const result = stylesQuery.getStyles(storeState);
       expect(result).toEqual(mockStyles);
     });
-  });
 
-  it('isStyleSaving() should return true when saving', () => {
-    storeState = {
-      styles: {
-        isStyleSaving: true,
-      },
-    };
-    const result = stylesQuery.isStyleSaving(storeState);
-    expect(result).toEqual(true);
-  });
+    it('isStyleSaving() should return true when saving', () => {
+      storeState = {
+        styles: {
+          isStyleSaving: true,
+        },
+      };
+      const result = stylesQuery.isStyleSaving(storeState);
+      expect(result).toEqual(true);
+    });
 
-  it('isPopupVisible() should return the true when set', () => {
-    storeState = {
-      styles: {
-        popupVisible: true,
-      },
-    };
-    const result = stylesQuery.isPopupVisible(storeState);
-    expect(result).toEqual(true);
+    it('isPopupVisible() should return the true when set', () => {
+      storeState = {
+        styles: {
+          popupVisible: true,
+        },
+      };
+      const result = stylesQuery.isPopupVisible(storeState);
+      expect(result).toEqual(true);
+    });
+
+    it('getActiveStyleId() should return the selected style id',() => {
+      storeState = {
+        styles: {
+          styles: [...storeState.styles],
+          activeStyleId: '1'
+        }
+      };
+      const result = stylesQuery.getActiveStyleId(storeState);
+      expect(result).toEqual('1');
+    });
+
+    it('getActiveStyle() should return the default style object',() => {
+      storeState = {
+       styles: {
+         styles: [...storeState.styles],
+         activeStyleId: '2',
+       }
+      };
+      const result = stylesQuery.getActiveStyle(storeState);
+      expect(result).toEqual(defaultStyle);
+    });
+
+    it('getActiveStyle should return the selected style object',() => {
+      storeState = {
+        styles:{
+          styles: [...storeState.styles],
+          activeStyleId: '1',
+        }
+      };
+      const result = stylesQuery.getActiveStyle(storeState);
+      expect(result).toEqual(mockStyles[0]);
+    });
+
+    it('getActiveStyle should return null when no styles are present',() => {
+      storeState = {
+        styles:{
+          styles: [],
+          activeStyleId: 'default',
+        }
+      };
+      const result = stylesQuery.getActiveStyle(storeState);
+      expect(result).toEqual(null);
+    });
   });
 
   it('getSelectedStyleId() should return selected style id', () => {
@@ -92,5 +153,5 @@ describe('Styles Selectors', () => {
     const result = stylesQuery.menuItemDisabled(storeState);
     expect(result).toEqual(true);
   });
-  
+
 });

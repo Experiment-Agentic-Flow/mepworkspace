@@ -53,6 +53,7 @@ describe('CanvasComponent', () => {
     get polarSettings$() {
       return of(polarSettings);
     },
+    selectedOrDefaultStyle$: of(),
   };
 
   let spyResult: any;
@@ -219,7 +220,7 @@ describe('CanvasComponent', () => {
     });
     fixture.detectChanges();
     expect(component.currentRotation).toBe(0);
-    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
+    expect(component.canvasManager.changeMode).toHaveBeenCalled();
     expect(component.processAnnotationsChange).toHaveBeenCalled();
   });
 
@@ -234,7 +235,7 @@ describe('CanvasComponent', () => {
     flush();
     fixture.detectChanges();
 
-    expect(component.MEPCanvas.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
+    expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
     expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
   }));
 
@@ -249,9 +250,9 @@ describe('CanvasComponent', () => {
     flush();
     fixture.detectChanges();
 
-    expect(component.MEPCanvas.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
+    expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
     expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
-    expect(component.MEPCanvas.clearSelection).toHaveBeenCalled();
+    expect(component.canvasManager.clearSelection).toHaveBeenCalled();
   }));
 
   it('should handle rotationChange changes', () => {
@@ -321,7 +322,7 @@ describe('CanvasComponent', () => {
       runValid: new SimpleChange(null, component.runValid, true),
     });
     fixture.detectChanges();
-    expect(component.MEPCanvas.setRunValid).toHaveBeenCalled();
+    expect(component.canvasManager.setRunValid).toHaveBeenCalled();
   });
 
   describe('ngOnInit', () => {
@@ -401,7 +402,7 @@ describe('CanvasComponent', () => {
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    let masterContainerStub = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
+    const masterContainerStub = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
     document.getElementById = jasmine.createSpy().and.returnValue(masterContainerStub);
 
     component.ngAfterViewInit();
@@ -454,7 +455,7 @@ describe('CanvasComponent', () => {
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
-    expect(component.MEPCanvas.setViewport).toHaveBeenCalled();
+    expect(component.canvasManager.setViewport).toHaveBeenCalled();
   });
 
   it('should emit data callbacks from the canvas with a dataChangedEvent', () => {
@@ -506,7 +507,7 @@ describe('CanvasComponent', () => {
     };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.MEPCanvas.loadDrawing).toHaveBeenCalled();
+    expect(component.canvasManager.loadDrawing).toHaveBeenCalled();
   });
 
   it('should set the viewport on drawingLoadedCallback', () => {
@@ -517,7 +518,7 @@ describe('CanvasComponent', () => {
     };
     component.callbackDelegate(callback);
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.MEPCanvas.setViewport).toHaveBeenCalled();
+    expect(component.canvasManager.setViewport).toHaveBeenCalled();
   });
 
   it('should log to console if callback is not handled', () => {
@@ -543,7 +544,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
+    expect(component.canvasManager.changeMode).toHaveBeenCalled();
   });
 
   it('should process a toggle annotations hide command', () => {
@@ -559,7 +560,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.hideAnnotations).toHaveBeenCalled();
+    expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
   });
 
   it('should process a toggle annotations show command', () => {
@@ -575,7 +576,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.showAnnotations).toHaveBeenCalled();
+    expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
   });
 
   it('should process a toggle shadows command', () => {
@@ -592,7 +593,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.toggleShadows).toHaveBeenCalled();
+    expect(component.canvasManager.toggleShadows).toHaveBeenCalled();
   });
 
   it('should process a toggle mode command', () => {
@@ -609,7 +610,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.changeMode).toHaveBeenCalled();
+    expect(component.canvasManager.changeMode).toHaveBeenCalled();
   });
 
   [true, false].forEach((value) => {
@@ -627,7 +628,7 @@ describe('CanvasComponent', () => {
 
       component.processCommand(mockModeCommand);
 
-      expect(component.MEPCanvas.setPolarMode).toHaveBeenCalledWith(!value);
+      expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
     });
   });
 
@@ -677,7 +678,7 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.cancelRun).toHaveBeenCalled();
+    expect(component.canvasManager.cancelRun).toHaveBeenCalled();
   });
 
   it('should process an annotation command', () => {
@@ -692,12 +693,12 @@ describe('CanvasComponent', () => {
 
     component.processCommand(mockModeCommand);
 
-    expect(component.MEPCanvas.changeTool).toHaveBeenCalled();
+    expect(component.canvasManager.changeTool).toHaveBeenCalled();
   });
 
   it('should load annotations into the canvas library', () => {
     component.loadAnnotations([]);
-    expect(component.MEPCanvas.loadAnnotations).toHaveBeenCalled();
+    expect(component.canvasManager.loadAnnotations).toHaveBeenCalled();
   });
 
   it('should process drawing changes', () => {
@@ -709,7 +710,7 @@ describe('CanvasComponent', () => {
 
   it('should clear annotations in the canvas library', () => {
     component.clearAnnotations();
-    expect(component.MEPCanvas.clearAnnotations).toHaveBeenCalled();
+    expect(component.canvasManager.clearAnnotations).toHaveBeenCalled();
   });
 
   //DEV Note: app setting changes are not fully implemented but will be coming soon, placeholder test
@@ -815,5 +816,14 @@ describe('CanvasComponent', () => {
     expect(component.options.snapAngles.length).toBe(9);
     expect(component.options.snapAngles[0]).toBe(0);
     expect(component.options.snapAngles[8]).toBe(360);
+  });
+
+  it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedOrDefaultStyle$ = of(<any>{id:'test'});
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
   });
 });

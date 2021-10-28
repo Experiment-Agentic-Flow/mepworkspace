@@ -49,7 +49,7 @@ export class DropdownComponent implements OnInit {
 
   ngOnInit(): void {
     this.initializeFilterData();
-    this.resetFiltersSubject.subscribe(() => (this.currentValue = undefined));
+    this.resetFiltersSubject.subscribe(() => (this.currentValue = Array.isArray(this.currentValue) ? [] : undefined));
   }
 
   initializeFilterData() {

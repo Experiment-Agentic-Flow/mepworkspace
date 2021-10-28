@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -13,7 +13,11 @@ describe('AppMenuComponent', () => {
   let component: AppMenuComponent;
   let fixture: ComponentFixture<AppMenuComponent>;
   let routes: Routes;
-  const routerSpy = { navigateByUrl: jasmine.createSpy('navigateByUrl'), navigate: jasmine.createSpy('navigateByUrl') };
+  const routerSpy = {
+    navigateByUrl: jasmine.createSpy('navigateByUrl'),
+    navigate: jasmine.createSpy('navigateByUrl'),
+    url: 'estimates/fakeProjectId',
+  };
   beforeEach(async () => {
     routes = [];
     await TestBed.configureTestingModule({
@@ -57,7 +61,8 @@ describe('AppMenuComponent', () => {
         ['closeout'],
         ['attachments'],
         ['projects'],
-        ['mydistributors']
+        ['mydistributors'],
+        ['noproject']
       )
       .it('should call setActiveElement if activeItem has estimates value', (value) => {
         const fixture = TestBed.createComponent(AppMenuComponent);
@@ -123,6 +128,44 @@ describe('AppMenuComponent', () => {
 
         expect(setActiveSpy).toHaveBeenCalled();
       });
+
+    it('should add projectId route to activeItemConfigurations when navigating to estimates/projectId ', fakeAsync(() => {
+      const fixture = TestBed.createComponent(AppMenuComponent);
+      const component = fixture.componentInstance;
+      component.activeMenuItem = 'fakeProjectId';
+      const lenghtBefore = component.activeItemConfigs.length;
+      fixture.detectChanges();
+      tick(500);
+      const lenghtAfter = component.activeItemConfigs.length;
+
+      expect(
+        component.activeItemConfigs.some(function (c) {
+          return c.route === 'fakeProjectId';
+        })
+      ).toBe(true);
+      expect(lenghtAfter).toBeGreaterThan(lenghtBefore);
+    }));
+
+    it('should not add projectId route to activeItemConfigurations when navigating to estimates/projectId if it already exists', fakeAsync(() => {
+      const fixture = TestBed.createComponent(AppMenuComponent);
+      const component = fixture.componentInstance;
+      component.activeMenuItem = 'fakeProjectId';
+      component.activeItemConfigs.push({
+        route: 'fakeProjectId',
+        menuItemIds: ['menuEstimates'],
+      });
+      const lenghtBefore = component.activeItemConfigs.length;
+      fixture.detectChanges();
+      tick(500);
+      const lenghtAfter = component.activeItemConfigs.length;
+
+      expect(
+        component.activeItemConfigs.some(function (c) {
+          return c.route === 'fakeProjectId';
+        })
+      ).toBe(true);
+      expect(lenghtBefore).toEqual(lenghtAfter);
+    }));
   });
 
   describe('setActiveElement', () => {

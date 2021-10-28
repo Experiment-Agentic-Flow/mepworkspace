@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationUser } from '@hcworkspace/shared/annotations/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -9,22 +9,29 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class AnnotationFiltersPanelComponent implements OnInit {
 
-  
-  @Input() users = [];  
-  annotationTypes: { name: any; value: string; }[];
+  @Output() annotationFilterChange: EventEmitter<AnnotationFilterChangeEvent> = new EventEmitter();
 
-  constructor(    
-    private translocoService: TranslocoService) {    
-  }
+  @Input() filterState: AnnotationFilterState;
+  @Input() users: AnnotationUser[] = [];
+  annotationTypes: { name: any; key: string; }[];
+
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
+
     this.annotationTypes = [
-      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), value: '' },
-      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), value: '' },
-      { name: this.translocoService.translate('sharedAnnotations.filters.unlinked'), value: '' }
+      { name: this.translocoService.translate('sharedAnnotations.filters.nonTakeoff'), key: 'showNonTakeoff' },
+      { name: this.translocoService.translate('sharedAnnotations.filters.linked'), key: 'showLinked' },
+      { name: this.translocoService.translate('sharedAnnotations.filters.unlinked'), key: 'showUnlinked' }
     ]
   }
 
-  onCheckboxChange(e) {}
+  onCheckboxChange(e, category) {
+    const filterChangeEvent: AnnotationFilterChangeEvent = {
+      state: this.filterState,
+      category: category
+    }
+    this.annotationFilterChange.emit(filterChangeEvent);
+  }
 
 }

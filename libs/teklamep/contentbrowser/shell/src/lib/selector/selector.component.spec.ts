@@ -10,7 +10,9 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { TreeViewState } from '../+state/content-browser.reducer';
 import { RouterTestingModule } from '@angular/router/testing';
 import { using } from 'jasmine-test-cases';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { ErrorState } from '@hcworkspace/teklamep/shared/state';
+import { GridSelectionListComponent } from '../grid-selection-list/grid-selection-list.component';
 
 describe('SelectorComponent', () => {
   let component: SelectorComponent;
@@ -59,13 +61,6 @@ describe('SelectorComponent', () => {
       hasChildren: true,
       id: 'category_id',
       children: [
-        {
-          filterHeading: undefined,
-          filterKey: undefined,
-          hasChildren: undefined,
-          filterValue: undefined,
-          id: undefined,
-        },
         {
           filterHeading: 'Lighting',
           filterKey: 'Lighting',
@@ -119,8 +114,8 @@ describe('SelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectorComponent],
-      imports: [RouterTestingModule],
+      declarations: [SelectorComponent, GridSelectionListComponent],
+      imports: [RouterTestingModule, SharedContentSearchUiModule],
       providers: [provideMockStore({ initialState: mockedState })],
     }).compileComponents();
     store = TestBed.inject<Store<{ TreeView: TreeViewState; Error: ErrorState }>>(Store) as MockStore<{
@@ -180,31 +175,22 @@ describe('SelectorComponent', () => {
     expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledWith(expectedResult);
   });
 
-  using
-    .cases(
-      [[filtersMock[1].id], [filtersMock[1].children[1].id], 1, 1],
-      [[filtersMock[0].id], [filtersMock[0].children[2].id], 1, 0],
-      [undefined, undefined, 1, 0],
-      [[], [], 1, 0]
-    )
-    .it('change selection', (selectedFilterKeys, event, updateFiltersCalls, navigateCalls) => {
-      store.setState({
-        ...mockedState,
-        TreeView: {
-          isLoadingFilters: false,
-          filterCategories: filtersMock,
-          selectedFilterKeys: selectedFilterKeys,
-        },
-      });
-
-      spyOn(contentBrowserFacade, 'updateSelectedFilters');
-      spyOn((component as any).router, 'navigate');
-
-      component.selectionChanged(event);
-
-      expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(updateFiltersCalls);
-      expect((component as any).router.navigate).toHaveBeenCalledTimes(navigateCalls);
+  it('change selection', () => {
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        isLoadingFilters: false,
+        filterCategories: filtersMock,
+        selectedFilterKeys: [filtersMock[1].id],
+      },
     });
+
+    spyOn(contentBrowserFacade, 'updateSelectedFilters').and.callFake(() => {});
+
+    component.selectionChanged([filtersMock[1].children[1].id]);
+
+    expect(contentBrowserFacade.updateSelectedFilters).toHaveBeenCalledTimes(1);
+  });
 
   using
     .cases([{ error: 'errorMock' }, 2], [{ error: undefined }, 0])
@@ -220,8 +206,13 @@ describe('SelectorComponent', () => {
       expect(component.disableUiInteractions).toHaveBeenCalledTimes(expectedDisableCalls);
     });
 
-  it('change senection index', () => {
-    // TODO: write test when disableUiInteractions function is written;
+  it('disableUiInteractions', () => {
+    component.filterCategories = [{ filterHeading: 'heading', filterKey: 'key', hasChildren: true }];
+    component.showLoadingScreenOnTreeView = false;
+
     component.disableUiInteractions();
+
+    expect(component.filterCategories).toEqual([]);
+    expect(component.showLoadingScreenOnTreeView).toEqual(true);
   });
 });

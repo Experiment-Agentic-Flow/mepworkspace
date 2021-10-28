@@ -31,7 +31,7 @@ describe('Delete Polygon annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord900];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
     });
     
@@ -45,7 +45,7 @@ describe('Delete Polygon annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord900];
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200, CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
   
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
     });
     
@@ -59,7 +59,7 @@ describe('Delete Polygon annotation and verify green toaster', () => {
       const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord1200, CoordinatesResources.XCoord900];
       const yArray = [CoordinatesResources.YCoord350, CoordinatesResources.YCoord350, CoordinatesResources.YCoord500, CoordinatesResources.YCoord500];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
     });
 

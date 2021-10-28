@@ -34,7 +34,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord150];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
     });
@@ -49,7 +49,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
     const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1200];
     const yArray = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord300];
   
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
     });
@@ -64,7 +64,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       const xArray = [CoordinatesResources.XCoord900, CoordinatesResources.XCoord1200];
       const yArray = [CoordinatesResources.YCoord400, CoordinatesResources.YCoord600];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
     });
@@ -79,7 +79,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       const xArray = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord600];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord250];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
@@ -95,7 +95,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       const xArray = [CoordinatesResources.XCoord300, CoordinatesResources.XCoord500];
       const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord500];
   
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
@@ -111,7 +111,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       const xArray = [CoordinatesResources.XCoord350, CoordinatesResources.XCoord600];
       const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord695];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');

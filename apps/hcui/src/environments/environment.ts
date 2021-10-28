@@ -72,7 +72,7 @@ export const environment: IEnvironment = {
   },
   get annotationsURI() {
     return "https://dev-services.trimbleplatform.ninja/annotations";
-    //return "http://localhost:49791/annotations";
+    // return "http://localhost:12485/annotations";
   },
   get annotationsStylesURI() {
     return "https://dev-services.trimbleplatform.ninja/annotationsstyles"
@@ -100,6 +100,9 @@ export const environment: IEnvironment = {
     return "https://ecom.stage.connect.trimble.com/v1/";
   },
   get connectURI() {
+    return "https://app.stage.connect.trimble.com/tc/api/2.0";
+  },
+  get connectLicensesURI() {
     return "https://app.stage.connect.trimble.com/tc/api/2.0";
   },
   get consumerURI() {
@@ -241,6 +244,6 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get distributorManagementURI() {
-    return 'http://dev-topaz.mepdevelopment.net/distributors';
+    return 'http://dev-topaz.mepdevelopment.net/distributor-relationship';
   }
 };

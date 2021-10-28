@@ -16,7 +16,7 @@ CODEOWNERS.destination_branch_pattern release/*
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
 @@@CX                     nolan_brown@trimble.com patrick_treese@trimble.com steve_harding@tradeservice.com ilia_iliev@tradeservice.com iordan_iordanov@tradeservice.com dennis_ciorciari@trimble.com
-@@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com venkat_ramanchakravarthi@trimble.com
+@@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 
 
 CODEOWNERS               @@OwnersGroup
@@ -98,6 +98,7 @@ libs/shared/ui/	                                                  @@EstimationGr
 libs/shared/ui/src/lib/components/country-select/	                @@Bizet
 libs/shared/util/	                                                @@EstimationGroup
 libs/shared/navigation/	                                          @@Beethoven
+libs/shared/layers/	                                              @@Panthers @@Phoenix @@Galaxy
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup

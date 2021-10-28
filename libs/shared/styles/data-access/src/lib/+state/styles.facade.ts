@@ -12,6 +12,9 @@ export class StylesFacade {
   isPopupVisible$ = this.store.select(stylesQuery.isPopupVisible);
   isStyleSaving$ = this.store.select(stylesQuery.isStyleSaving);
   menuItemDisabled$ = this.store.select(stylesQuery.menuItemDisabled);
+  activeStyleId$ = this.store.select(stylesQuery.getActiveStyleId);
+  selectedStyleId$ = this.store.select(stylesQuery.getSelectedStyleId);
+  activeStyle$ = this.store.select(stylesQuery.getActiveStyle);
 
   toggleCreateStyleDialog = (toggleDialog: boolean) =>
     this.store.dispatch(StylesActions.toggleCreateStyleDialog({ payload: toggleDialog }));
@@ -26,6 +29,14 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.createStyle({ style }));
   }
 
+  setActiveStyle(styleId: string) {
+    this.store.dispatch(StylesActions.setActiveStyle({ styleId: styleId }));
+  }
+
+  resetActiveStyle() {
+    this.store.dispatch(StylesActions.resetActiveStyle());
+  }
+
   setSelectedStyle(styleId: string) {
     this.store.dispatch(StylesActions.setSelectedStyle({ styleId: styleId }));
   }
@@ -38,4 +49,7 @@ export class StylesFacade {
     this.store.dispatch(StylesActions.editStyle({ style }));
   }
 
+  deleteStyle() {
+    this.store.dispatch(StylesActions.deleteStyle());
+  }
 }

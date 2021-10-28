@@ -1,6 +1,4 @@
-<div
-  [ngClass]="!(isNewApplicationNavigationEnabled$ | async) ? 'summary-container' : 'summary-container-new-navigation'"
->
+<div class="summary-container">
   <mep-summary-header
     [downloadBomButtonText]="'summary.footer.downloadBom' | transloco"
     [showDownloadBomButton]="!isQuotePanelVisible"
@@ -20,13 +18,6 @@
     (recordsCountChanged)="onRecordsCountChanged($event)"
   >
   </mep-summary-grid>
-
-  <mep-estimate-footer
-    *ngIf="!(isNewApplicationNavigationEnabled$ | async)"
-    [nextButtonText]="'summary.footer.nextCloseout' | transloco"
-    [nextButtonRouterLink]="['../closeout']"
-  >
-  </mep-estimate-footer>
 
   <mep-send-quote
     *ngIf="isQuotePanelVisible"

@@ -379,7 +379,7 @@ describe('ContextMenuComponent', () => {
             expect(item.disabled).toBeFalsy();
             expect(item.text).toBe('en.graphicalTakeoff.contextMenu.copy');
 
-            expect(annotationClipboard.canCopy).toHaveBeenCalledWith(contextInfo.selectedObject);
+            expect(annotationClipboard.canCopy).toHaveBeenCalled();
 
             item.callback();
             expect(annotationClipboard.copy).toHaveBeenCalledWith();
@@ -399,7 +399,7 @@ describe('ContextMenuComponent', () => {
             expect(copyItem.cssStyle).toEqual('');
             expect(copyItem.text).toBe('en.graphicalTakeoff.contextMenu.copy');
 
-            expect(annotationClipboard.canCopy).toHaveBeenCalledWith(contextInfo.selectedObject);
+            expect(annotationClipboard.canCopy).toHaveBeenCalled();
 
             copyItem.callback();
             expect(annotationClipboard.copy).toHaveBeenCalledWith();

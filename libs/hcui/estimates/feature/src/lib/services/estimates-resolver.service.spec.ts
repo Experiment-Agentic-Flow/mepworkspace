@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { Observable } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { Store } from '@ngrx/store';
@@ -23,10 +24,15 @@ describe('Estimates Resolver Service', () => {
       dispatch() {},
     };
 
+    const stylesFacadeStub = {
+      resetActiveStyle() {}
+    };
+
     TestBed.configureTestingModule({
       providers: [
         EstimatesResolverService,
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
@@ -52,6 +58,13 @@ describe('Estimates Resolver Service', () => {
 
     expect(subject.resolve(<any>{}, <any>{})).toBeObservable(expected$);
     expect(estimatesFacadeSpy).toHaveBeenCalled();
+  });
+
+  it('should reset the selected style to default', () => {
+    const stylesFacade = TestBed.inject(StylesFacade);
+    const stylesFacadeSpy = spyOn(stylesFacade, 'resetActiveStyle');
+    subject.resolve(<any>{}, <any>{});
+    expect(stylesFacadeSpy).toHaveBeenCalled();
   });
 
   it('should emit an error if there is an error loading estimates', () => {

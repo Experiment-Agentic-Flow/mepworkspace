@@ -2,7 +2,7 @@ import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { BreakpanelComponent } from './breakpanel.component';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -11,7 +11,7 @@ import { By } from '@angular/platform-browser';
 describe('BreakpanelComponent', () => {
 
   const closeoutFacade = <any>{
-    breakdown$: of({ selectedBreakdown: 0 }), // Defaults to System
+    breakdown$: of({ selectedBreakdown: BreakdownType.System }), // Defaults to System
     onshowDefineBreakdownDDL: of(),
     BreakdownDefineDDLShow: function () {},
   };
@@ -112,7 +112,7 @@ describe('BreakpanelComponent', () => {
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
 
       // Act
-      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 1 });
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: BreakdownType.Drawing });
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -135,7 +135,7 @@ describe('BreakpanelComponent', () => {
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
 
       // Act
-      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 0 });
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: BreakdownType.System });
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -158,7 +158,7 @@ describe('BreakpanelComponent', () => {
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
 
       // Act
-      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 2 });
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: BreakdownType.WorkBreakdown });
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -181,7 +181,7 @@ describe('BreakpanelComponent', () => {
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
 
       // Act
-      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 3 });
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: BreakdownType.WorkBreakdown2 });
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -204,7 +204,7 @@ describe('BreakpanelComponent', () => {
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
 
       // Act
-      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 4 });
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: BreakdownType.WorkBreakdown3 });
       component.ngOnInit();
       fixture.detectChanges();
 
@@ -227,7 +227,7 @@ describe('BreakpanelComponent', () => {
       const initSpy = spyOn(component, 'initShowDefineBreakdownDDL').and.callFake(() => {});
 
       // Act
-      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: 5 });
+      closeoutFacadeStub.breakdown$ = of(<any>{ selectedBreakdown: BreakdownType.WorkBreakdown4 });
       component.ngOnInit();
       fixture.detectChanges();
 

@@ -6,6 +6,7 @@ import { MockComponent, MockModule } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { ManageAnnotationLayerComponent } from '../manage-annotation-layer/manage-annotation-layer.component';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 describe('AnnotationLayerComponent', () => {
   let component: AnnotationLayerComponent;
@@ -14,12 +15,18 @@ describe('AnnotationLayerComponent', () => {
     featureLayers$: of(),
   };
 
+  const layersFacadeStub = {
+    toggleManageLayerSlider() { },
+    isManageLayersVisible$: of()
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       declarations: [AnnotationLayerComponent, MockComponent(ManageAnnotationLayerComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -35,29 +42,24 @@ describe('AnnotationLayerComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set isManageLayerVisible true value on onManageLayerClicked()', () => {
+  it('should call toggleManageLayerSlider with true on onManageLayerClicked()', () => {
+    const layersFacade = TestBed.inject(LayersFacade);
+    const facadeSpy = spyOn(layersFacade, 'toggleManageLayerSlider');
+
     component.onManageLayerClicked();
     fixture.detectChanges();
 
-    const results = [];
-    component.isManageLayerVisible$.subscribe((value) => {
-      results.push(value);
-    });
-
-    expect(results.length).toBe(1);
-    expect(results[0]).toEqual(true);
+    expect(facadeSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should set isManageLayerVisible false value on onManageLayerClosed()', () => {
+
+  it('should call toggleManageLayerSlider with false on onManageLayerClosed()', () => {
+    const layersFacade = TestBed.inject(LayersFacade);
+    const facadeSpy = spyOn(layersFacade, 'toggleManageLayerSlider');
+
     component.onManageLayerClosed();
     fixture.detectChanges();
 
-    const results = [];
-    component.isManageLayerVisible$.subscribe((value) => {
-      results.push(value);
-    });
-
-    expect(results.length).toBe(1);
-    expect(results[0]).toEqual(false);
+    expect(facadeSpy).toHaveBeenCalledWith(false);
   });
 });

@@ -29,7 +29,7 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       const xArrayRectangularWS = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
       const yArrayRectangularWS = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord150];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
 
@@ -56,10 +56,10 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       const xArrayLength = [CoordinatesResources.XCoord950, CoordinatesResources.XCoord1000];
       const yArrayLength = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArrayLength, yArrayLength, true);
 
       await browser.sleep(500);
     });
@@ -76,20 +76,20 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       const xArrayRectangular = [CoordinatesResources.XCoord950, CoordinatesResources.XCoord1000];
       const yArrayRectangular = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord595];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
-      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, xArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArrayRectangular, yArrayRectangular);
+      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArrayRectangular, yArrayRectangular, false);
 
       await browser.sleep(1500);
     });
 
     it('should verify Area property for Rectangle annotation drawn in CALIBRATED Rectangular Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 3, 0)).toBe(460.26);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 4, 0)).toBe(8.26);
     });
 
     it('should verify Length property for Rectangle annotation drawn in CALIBRATED Rectangular Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 3, 0)).toBe(90.27);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 4, 0)).toBe(12.09);
     });
   });
 
@@ -100,20 +100,20 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       const xArrayCircle = [CoordinatesResources.XCoord450, CoordinatesResources.XCoord500];
       const yArrayCircle = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
       
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
-      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, xArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArrayCircle, yArrayCircle);
+      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArrayCircle, yArrayCircle, false);
 
       await browser.sleep(1500);
     });
 
     it('should verify Area property for Circle annotation drawn in CALIBRATED Rectangular Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 5, 0)).toBe(21.99);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 6, 0)).toBe(26.11);
     });
 
     it('should verify LENGTH property for Circle annotation drawn in CALIBRATED Rectangular Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 5, 0)).toBe(16.6248);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 6, 0)).toBe(18.1152);
     });
   });
 
@@ -124,16 +124,16 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       const xArrayDimension = [CoordinatesResources.XCoord350, CoordinatesResources.XCoord400];
       const yArrayDimension = [CoordinatesResources.YCoord400, CoordinatesResources.YCoord400];
       
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
-      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, xArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArrayDimension, yArrayDimension);
+      await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArrayDimension, yArrayDimension, false);
 
       await browser.sleep(1500);
     });
 
     it('should verify LENGTH property for Dimension annotation drawn in CALIBRATED Rectangular Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 7, 0)).toBe(2.65);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 8, 1)).toBe(2.65);
     });
   });
 
@@ -144,20 +144,20 @@ describe('Draw Rectangular Workspace annotation with CALIBRATE SCALE and verify 
       const xArrayPolygon = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450, CoordinatesResources.XCoord500];
       const yArrayPolygon = [CoordinatesResources.YCoord595, CoordinatesResources.YCoord595, CoordinatesResources.YCoord600];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArrayRectangularWS, yArrayRectangularWS, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArrayRectangularWS, yArrayRectangularWS);
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArrayPolygon, yArrayPolygon, true);
 
       await browser.sleep(1500);
     });
 
     it('should verify Area property for Polygon annotation drawn in CALIBRATED Rectangular Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 9, 0)).toBe(22.1654);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 10, 0)).toBe(22.0408);
     });
 
     it('should verify Length property for Polygon annotation drawn in CALIBRATED Rectangular Workspace annotation', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 9, 0)).toBe(9.5119);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 10, 0)).toBe(9.4462);
     });
   });
 

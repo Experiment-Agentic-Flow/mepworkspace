@@ -92,7 +92,7 @@ export class ContextMenuComponent implements OnDestroy {
         id: 'copyMenuItem',
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.copy'),
         cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
-        disabled: !this.annotationClipboard.canCopy(contextInfo.selectedObject),
+        disabled: !this.annotationClipboard.canCopy(),
         callback: () => {
           this.annotationClipboard.copy();
         },

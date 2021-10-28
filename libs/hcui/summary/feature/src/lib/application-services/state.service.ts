@@ -16,7 +16,6 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract hideSystems$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
   abstract isContactsPanelVisible$: Observable<boolean>;

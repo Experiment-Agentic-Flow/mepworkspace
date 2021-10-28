@@ -20,7 +20,7 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
     const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord500];
 
     await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
     await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'Rect WS', '1/8" = 1\'');
     await browser.sleep(1500);
   });
@@ -37,25 +37,25 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
       const yArray1 = [CoordinatesResources.YCoord125, CoordinatesResources.YCoord200];
 
       //draws Annotation inside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray0, yArray0);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray0, yArray0, false);
       //draws Annotation outside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray1, yArray1);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray1, yArray1, false);
     });
 
     it('should verify Area property for Rectangle annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(726.73);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(728.62);
     });
 
     it('should verify LENGTH property for Rectangle annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(108.95);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(109.09);
     });
 
     it('should verify Area property for Rectangle annotation drawn OUTSIDE Rectangular Workspace honors drawing scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 2, 0)).toBe(181.68);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 2, 0)).toBe(182.16);
     });
 
     it('should verify LENGTH property for Rectangle annotation drawn OUTSIDE Rectangular Workspace honors drawing scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 2, 0)).toBe(54.47);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 2, 0)).toBe(54.55);
     });
 
     it('should verify AREA property for Rectangle annotation drawn INSIDE Rectangular Workspace does not equal Rectangle drawn OUTSIDE workspace ', async () => {
@@ -77,25 +77,25 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
       const yArray1 = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
 
       //draws Annotation inside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray0, yArray0);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray0, yArray0, false);
       //draws Annotation outside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray1, yArray1);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray1, yArray1, false);
     });
 
     it('should verify Area property for Circle annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 3, 0)).toBe(761.03);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 3, 0)).toBe(763.01);
     });
 
     it('should verify LENGTH property for Circle annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 3, 0)).toBe(97.7928);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 3, 0)).toBe(97.9198);
     });
 
     it('should verify Area property for Circle annotation drawn OUTSIDE Rectangular Workspace honors drawing scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 4, 0)).toBe(190.26);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 4, 0)).toBe(190.75);
     });
 
     it('should verify LENGTH property for Circle annotation drawn OUTSIDE Rectangular Workspace honors drawing scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 4, 0)).toBe(48.8964);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 4, 0)).toBe(48.9599);
     });
 
     it('should verify AREA property for Circle annotation drawn INSIDE Rectangular Workspace does not equal Rectangle drawn OUTSIDE workspace ', async () => {
@@ -117,22 +117,22 @@ describe('Draw annotation in workspace with custom detail scale with and verify 
       const yArray1 = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord500];
 
       //draws Annotation inside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray0, yArray0);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray0, yArray0, false);
       //draws Annotation outside workspace
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray1, yArray1);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray1, yArray1, false);
     });
 
     it('should verify LENGTH property for Dimension annotation drawn INSIDE Rectangular Workspace honors workspace scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 5, 0)).toBe(77.82);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 5, 1)).toBe(77.82);
     });
 
     it('should verify LENGTH property for Dimension annotation drawn OUTSIDE Rectangular Workspace honors drawing scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 6, 0)).toBe(38.91);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 6, 1)).toBe(38.91);
     });
 
     it('should verify LENGTH property for Dimension annotation drawn INSIDE Rectangular Workspace does not equal Rectangle drawn OUTSIDE workspace ', async () => {
       const annotationOutsideRectangularWS = _stateHandler.GetAnnotationPropertyValue('length', 6, 0);
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 5, 0)).not.toBe(annotationOutsideRectangularWS);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 5, 1)).not.toBe(annotationOutsideRectangularWS);
     });
   });
 });

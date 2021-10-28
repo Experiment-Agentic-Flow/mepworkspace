@@ -16,7 +16,6 @@
       <dx-data-grid
         #gridContainerContacts
         id="gridContacts"
-        [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'contacts-new-navigation' : 'contacts-old-navigation'"
         noDataText="{{ t('noContact') }}"
         columnAutoWidth="true"
         [dataSource]="contacts$ | async"
@@ -57,7 +56,6 @@
       <dx-data-grid
         #gridContainerContacts
         id="gridContacts"
-        [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'contacts-new-navigation' : 'contacts-old-navigation'"
         noDataText="{{ t('noContact') }}"
         [dataSource]="contacts$ | async"
         [showColumnLines]="false"

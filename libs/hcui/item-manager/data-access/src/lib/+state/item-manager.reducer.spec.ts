@@ -381,25 +381,6 @@ describe('Item Manager Reducer', () => {
     });
   });
 
-  describe('Create Item Side Panel', () => {
-    it('should set createCustomItemModalOpen to true on openCreateCustomItemModal', () => {
-      const initialState: ItemManagerState = <any>{
-        createCustomItemModalOpen: false
-      };
-      const action = ItemManagerActions.openCreateCustomItemModal();
-      const newState: ItemManagerState = itemManagerReducer(initialState, action);
-      expect(newState.createCustomItemModalOpen).toBe(true);
-    });
-    it('should set createCustomItemModalOpen to false on closeCreateCustomItemModal action', () => {
-      const initialState: ItemManagerState = <any>{
-        createCustomItemModalOpen: true
-      };
-      const action = ItemManagerActions.closeCreateCustomItemModal();
-      const newState: ItemManagerState = itemManagerReducer(initialState, action);
-      expect(newState.createCustomItemModalOpen).toBe(false);
-    });
-  });
-
   describe('Save Custom Item Success', () => {
     it('should add a part to the list of parts', () => {
       const mockCustomItem = <any>{

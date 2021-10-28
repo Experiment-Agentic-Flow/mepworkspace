@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  envType: 'stg',
   applicationId: 'livecount-next',
   production: false,
   productId: 'edb2161f-a79e-45c5-b3d3-2d477b2edc12',
@@ -61,4 +62,6 @@ export const environment: IEnvironment = {
     filters: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
+  connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
 };

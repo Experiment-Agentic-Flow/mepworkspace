@@ -17,7 +17,7 @@ describe('Draw Polygon annotation and verify annotation properties', () => {
 
   beforeAll(async () => {
     await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
     await browser.sleep(500);
   });
 
@@ -26,11 +26,11 @@ describe('Draw Polygon annotation and verify annotation properties', () => {
   });
 
   it('should verify annotation Area property for placed Polygon annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(15682.9021);
+    expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(15723.6633);
   });
 
   it('should verify annotation Length property for placed Polygon annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(268.6096);
+    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(268.9585);
   });
 
   it('should verify annotation Type property for placed Polygon annotation', async () => {

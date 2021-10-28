@@ -5,6 +5,35 @@
     "annotationType": "Anmerkungstyp",
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
-    "unlinked": "Unverknüpft"
+    "unlinked": "Unverknüpft",
+    "unknown": "Unbekannt"
+  },
+  "adderElevationPane": {
+    "adder": "Addierer",
+    "commit": "Verpflichten",
+    "confirmAdderValue": "Addiererwert bestätigen",
+    "changeAdderValue": "Addiererwert ändern"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Eigenschaften von Anmerkungen",
+    "style": "Stil",
+    "highlighter": "Freihand-Textmarker",
+    "highlighterLine": "Linienmarker",
+    "stickyNote": "Hinweis",
+    "rectangleWorkspace": "Rechteckiger Arbeitsbereich",
+    "polygonWorkspace": "Polygon-Arbeitsbereich",
+    "dimensionLine": "Abmessung",
+    "pointGroup": "Anzahl",
+    "connectedLine": "Länge",
+    "connectedPolygon": "Polygon",
+    "rectangle": "Rechteck",
+    "circle": "Zirkel",
+    "user": "Benutzer",
+    "unknown": "Unbekannt"
+  },
+  "sidebar": {
+    "annotation": "Anmerkung",
+    "apply": "Anwenden",
+    "close": "Schliessen"
   }
 }

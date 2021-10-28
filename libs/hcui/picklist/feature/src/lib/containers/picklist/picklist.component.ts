@@ -24,12 +24,9 @@ export class PicklistComponent implements OnInit, OnDestroy {
   creating$ = this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
-  nextLocation$: Observable<string[]>;
   canAddNewSystem$: Observable<boolean>;
   hasUnassignedScheduleItems: boolean;
   isRegionUSCA: boolean;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
-
   selectedScheduleItems: PickListSetupViewModel[];
   selectedEstimate: EstimateViewModel;
 
@@ -40,11 +37,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     private scheduleItemsFacade: ScheduleItemsFacade,
     private estimateFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private stateService: StateService
   ) {
-    this.nextLocation$ = navService.menuItems$.pipe(
-      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
-    );
 
     const hasFinishedDeleting$ = this.picklistFacade.allPicklists$.pipe(
       distinctUntilChanged((previous, latest) => latest.length === previous.length),
@@ -65,7 +58,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
       this.isRegionUSCA = companySettings.region === 'US' || companySettings.region === 'CA';
     });
 
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {

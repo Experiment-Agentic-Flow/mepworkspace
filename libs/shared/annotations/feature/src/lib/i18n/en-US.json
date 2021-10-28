@@ -5,6 +5,35 @@
     "annotationType": "Annotation Type",
     "nonTakeoff": "Non Takeoff",
     "linked": "Linked",
-    "unlinked": "Unlinked"
+    "unlinked": "Unlinked",
+    "unknown": "Unknown"
+  },
+  "adderElevationPane": {
+    "adder": "Adder",
+    "commit": "Commit",
+    "confirmAdderValue": "Confirm adder value",
+    "changeAdderValue": "Change adder value"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Annotation Properties",
+    "style": "Style",
+    "highlighter": "Freehand Highlighter",
+    "highlighterLine": "Line Highlighter",
+    "stickyNote": "Note",
+    "rectangleWorkspace": "Rectangular Workspace",
+    "polygonWorkspace": "Polygon Workspace",
+    "dimensionLine": "Dimension",
+    "pointGroup": "Count",
+    "connectedLine": "Length",
+    "connectedPolygon": "Polygon",
+    "rectangle": "Rectangle",
+    "circle": "Circle",
+    "user": "User",
+    "unknown": "Unknown"
+  },
+  "sidebar": {
+    "annotation": "Annotation",
+    "apply":"Apply",
+    "close":"Close"
   }
 }

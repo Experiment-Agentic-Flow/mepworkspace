@@ -20,7 +20,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
-      estimateWbsTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[]),
+      isAutomaticFittingsEnabled$: of(),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -41,7 +42,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
     const dataFields = [
-      'catalog',
       'catalogNumber',
       'itemDescription',
       'sizeString',
@@ -56,6 +56,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'priceLaborUnit',
       'priceTotal',
       'laborTotal',
+      'origin',
+      'catalog',
     ];
     const config = TestBed.inject(TakeoffAuditTrailGridNaMechanicalConfig);
 

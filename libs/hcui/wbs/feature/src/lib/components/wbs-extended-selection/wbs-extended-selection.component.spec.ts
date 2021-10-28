@@ -19,13 +19,29 @@ describe('WbsExtendedSelectionComponent', () => {
 
   const wbsFacadeStub = <any>{
     get customerWbsNodes$() {
-      return of([]);
+      return of([
+        <WbsNodeExtended>{
+          id: '9999',
+          nodeName: 'node1',
+          isSelected: true,
+          treeName: 'WorkBreakdown2',
+        },
+      ]);
     },
+    get lastUsedWorkBreakdowns$() {
+      return of([]);
+    }
   };
 
   const wbsStateService: WbsStateService = <any>{
     get estimateWbsTreeList$() {
-      return of([]);
+      return of([
+        <WorkBreakdownTree>{
+          id: '9999',
+          name: 'node1',
+          color: 'WorkBreakdown2',
+        },
+      ]);
     },
   };
 
@@ -105,7 +121,43 @@ describe('WbsExtendedSelectionComponent', () => {
     });
   });
 
-  it('should remove all padding from the dropdown', () => {
+  it('should close and open first time when try to open the dropdown', () => {
+    component.dxDropdownBox = <any>{
+      instance: {
+        close() {},
+        open() {},
+      },
+    };
+
+    fixture.detectChanges();
+
+    const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
+      .componentInstance as DxDropDownBoxComponent;
+    const contentElement = {
+      style: { padding: undefined },
+      parentElement: {
+        style: { padding: undefined },
+      },
+    };
+    const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
+    const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
+    const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
+    dropdown.onOpened.emit(args);
+
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+    expect(openSpy).toHaveBeenCalledTimes(1);
+    expect(component.isRepaint).toEqual(true);
+  });
+
+  it('should not close and open second time when is repaint the dropdown', () => {
+    component.dxDropdownBox = <any>{
+      instance: {
+        close() {},
+        open() {},
+      },
+    };
+    component.isRepaint= true;
+
     fixture.detectChanges();
     const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
       .componentInstance as DxDropDownBoxComponent;
@@ -115,11 +167,13 @@ describe('WbsExtendedSelectionComponent', () => {
         style: { padding: undefined },
       },
     };
+    const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
+    const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
     const args = { component: { _$content: [{ style: {} }], content: () => contentElement } };
     dropdown.onOpened.emit(args);
 
-    expect(contentElement.style.padding).toEqual('0');
-    expect(contentElement.parentElement.style.padding).toEqual(0);
+    expect(closeSpy).toHaveBeenCalledTimes(0);
+    expect(openSpy).toHaveBeenCalledTimes(0);
   });
 
   it('should close the dropdown on "Add or Remove Tags" click', () => {
@@ -136,6 +190,12 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('onDropDownBoxOpened() should open the dropdown', () => {
+    component.dxDropdownBox = <any>{
+      instance: {
+        close() {},
+        open() {},
+      },
+    };
     const contentElement = {
       style: { padding: undefined },
       parentElement: {
@@ -147,6 +207,32 @@ describe('WbsExtendedSelectionComponent', () => {
     component.onDropDownBoxOpened(event);
 
     expect(component.isDropDownOpened).toEqual(true);
+  });
+
+  it('should display the dropdown wbsDropdownBox when some tags are present for any wbs categories', () => {
+    fixture.detectChanges();
+
+    const selectionElement = fixture.debugElement.query(By.css('#wbsSelectionExtended')).nativeElement;
+    const addTagElement = fixture.debugElement.query(By.css('#manageWbsEmpty'));
+
+    expect(addTagElement).toBeNull();
+    expect(selectionElement).toBeDefined();
+  });
+
+  it('should not display the dropdown wbsDropdownBox when no tags for any wbs categories', () => {
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([]));
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([]));
+
+    fixture.detectChanges();
+
+    component.items = undefined;
+    const selectionElement = fixture.debugElement.query(By.css('#wbsSelectionExtended'));
+    const addTagElement = fixture.debugElement.query(By.css('#manageWbsEmpty')).nativeElement;
+
+    expect(addTagElement).toBeDefined();
+    expect(selectionElement).toBeNull();
   });
 
   it('the placeholder for manage work breakdown button should be translated', () => {
@@ -733,8 +819,10 @@ describe('WbsExtendedSelectionComponent', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
-      component.updateDataSource();
+      component.ngOnInit();
+      fixture.detectChanges();
 
+      expect(component.dataSource).not.toBeNull();
       expect(component.activeWbsNodesExtended).toEqual(testCase.expectedNodes);
     });
   });
@@ -798,7 +886,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(selectedTagsViewDebugElement).toBeNull();
     });
 
-    it('should be loaded if simpleMode is false and selectedNodesExtended list is populated', () => { 
+    it('should be loaded if simpleMode is false and selectedNodesExtended list is populated', () => {
       const wbsTrees: WorkBreakdownTree[] = [
         { id: "treeId1", name: "nameTree1", color: "colorTree1" },
         { id: "treeId2", name: 'Tree2', color: 'red' },

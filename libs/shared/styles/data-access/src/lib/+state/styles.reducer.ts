@@ -8,8 +8,9 @@ export interface StylesState {
   stylesLoaded: boolean;
   error: boolean;
   popupVisible: boolean;
-  isStyleSaving: boolean;
-  selectedStyleId: string;
+  isStyleSaving: boolean,
+  selectedStyleId: string,
+  activeStyleId: string;
 }
 
 export const initialState: StylesState = {
@@ -18,14 +19,28 @@ export const initialState: StylesState = {
   error: false,
   popupVisible: false,
   isStyleSaving: false,
-  selectedStyleId: null
+  selectedStyleId: null,
+  activeStyleId: 'default'
 };
 
 export interface StylesPartialState {
   readonly [STYLES_FEATURE_KEY]: StylesState;
 }
 
-const defaultStyle: Style = { id: 'default', name: 'Default', pointStyle: null, linePattern: LinePatternType.Solid, pointSize: 10, strokeWidth: 7, highlighterWidth: 20, pointColor: '#00437b', fillColor: '#009ad9', lineColor: '#00437b', highlighterColor: '#ffff00', transparency: 0 };
+const defaultStyle: Style = {
+  id: 'default',
+  name: 'Default',
+  pointStyle: null,
+  linePattern: LinePatternType.Solid,
+  pointSize: 10,
+  strokeWidth: 3,
+  highlighterWidth: 20,
+  pointColor: '#084a91',
+  fillColor: '#084a91',
+  lineColor: '#084a91',
+  highlighterColor: '#ffff00',
+  transparency: 0
+};
 
 const stylesReducer = createReducer(
   initialState,
@@ -75,6 +90,20 @@ const stylesReducer = createReducer(
     };
   }),
 
+  on(stylesActions.setActiveStyle, (state, action) => {
+    return {
+      ...state,
+      activeStyleId: action.styleId
+    };
+  }),
+
+    on(stylesActions.resetActiveStyle, (state) => {
+      return {
+        ...state,
+        activeStyleId: 'default'
+      };
+    }),
+
   on(stylesActions.setSelectedStyle, (state, action) => {
     return {
       ...state,
@@ -89,6 +118,14 @@ const stylesReducer = createReducer(
     };
   }),
 
+  on(stylesActions.deleteStyleSuccess, (state, action) => {
+    return {
+      ...state,
+      styles: state.styles.filter((style) => style.id !== action.styleId),
+      selectedStyleId: null
+    };
+  }),
+  
   on(stylesActions.editStyle, (state) => ({
     ...state,
     isStyleSaving: true
