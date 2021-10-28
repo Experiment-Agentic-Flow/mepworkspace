@@ -10,7 +10,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { DrawingsStateService } from './drawings-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -38,7 +38,7 @@ export class SharedAnnotationStateService extends StateService {
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
+  canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
@@ -49,7 +49,7 @@ export class SharedAnnotationStateService extends StateService {
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
-    private drawingsStateService: DrawingsStateService,
+    private sharedDrawingsStateService: SharedDrawingsStateService,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
     private stylesFacade: StylesFacade

@@ -63,6 +63,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() gridStoreKey = 'audit-trail-grid';
 
   @Output() removeRow = new EventEmitter<any>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -87,13 +88,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
-
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        map((userId) => `audit-trail-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   private createGridOptions() {
@@ -230,6 +224,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
     });
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `${this.gridStoreKey}-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
   }
 
@@ -252,7 +252,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((featureLineItemAttachments) => {
         if (!featureLineItemAttachments) {
-          this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
+          this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
         }
       });
   }
