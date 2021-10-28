@@ -4,7 +4,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { tap } from 'rxjs/operators';
+import { ScalesService } from '../../services/scales.service';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -17,18 +17,24 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
   annotationType$: Observable<string>;
-
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
+  annotationLength$: Observable<number>;
+  annotationLengthUom: string;
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, private scalesService: ScalesService) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationType$ = this.annotationsFacade.annotationType$;
+    this.annotationLength$ = this.annotationsFacade.annotationLength$;
   }
 
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
       this.annotationGroupDetails = annotationGroup;
     });
-  }
 
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
+      this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
+    });
+  }
+ 
   ngOnDestroy(): void {
     this.alive = false;
   }
