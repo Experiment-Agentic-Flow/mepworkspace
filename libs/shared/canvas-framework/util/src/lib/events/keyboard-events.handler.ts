@@ -36,13 +36,13 @@ export class KeyboardEventsHandler {
 
     fromEvent(document,'keydown').pipe(takeUntil(this.unsubscribe))
       .subscribe((e) => {
-        if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
+        if (this.listeningToKeyboardEvents && document.activeElement.tagName === "BODY") {
           return this.processor.onKeyDown(e);
         }
       });
 
     fromEvent(document,'keyup').pipe(takeUntil(this.unsubscribe)).subscribe((e) => {
-        if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
+        if (this.listeningToKeyboardEvents && document.activeElement.tagName === "BODY") {
           return this.processor.onKeyUp(e);
         }
     });
