@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsProvider, ToolsService } from '@hcworkspace/canvas';
+import { ToolsService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
   CanvasCommand, CANVAS_CALLBACK, COMMAND,

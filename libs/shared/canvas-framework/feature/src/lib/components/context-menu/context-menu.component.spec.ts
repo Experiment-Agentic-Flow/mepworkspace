@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StateService, ToolsService } from '@hcworkspace/canvas';
+import { StateService, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasManager,
   ContextInfo,
