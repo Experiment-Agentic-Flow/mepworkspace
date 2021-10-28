@@ -483,9 +483,11 @@ describe('ContentDataService', () => {
       productType: 'type',
     };
     const expectedBodyFilters: ViewBodyFilter[] = [];
-    const prodcutClassificationSpy = spyOn(service as any, 'getProductClassificationsItems').and.callFake(() => {});
+    const prodcutClassificationSpy = spyOn(service as any, 'getProductClassificationsItems').and.returnValue(
+      new Promise(() => {})
+    );
     const bodyFiltersSpy = spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
-    await service.getAllManufacturersForFilters(filters);
+    service.getAllManufacturersForFilters(filters);
 
     expect(bodyFiltersSpy).toHaveBeenCalledWith(filters);
     expect(prodcutClassificationSpy).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, expectedBodyFilters);
@@ -1243,7 +1245,7 @@ describe('ContentDataService', () => {
     expect(result.items[0]).toEqual(testData[0]);
   });
 
-  fit('getProperty', () => {
+  it('getProperty', () => {
     const testData = {
       product: {
         manufacturerName: 'manufacturer',
