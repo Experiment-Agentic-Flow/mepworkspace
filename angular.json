@@ -4860,7 +4860,7 @@
             "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
           },
-          "outputs": "testreports/teklamep-quickconnector-shell"
+          "outputs": ["testreports/teklamep-quickconnector-shell"]
         }
       },
       "schematics": {
