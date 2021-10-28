@@ -157,6 +157,10 @@ export default class Decoration {
         }
       });
 
+      if(show) {
+        object.updateDecorations(true);
+      }
+
       delete object.visibleDecorations; // reset the value for visibleDecorations
 
       function _showDecoration(decoration) {

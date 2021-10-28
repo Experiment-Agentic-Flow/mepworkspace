@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PicklisteditjobitemComponent } from './picklisteditjobitem.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('PicklisteditjobitemComponent', () => {
@@ -12,7 +12,10 @@ describe('PicklisteditjobitemComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
-      declarations: [PicklisteditjobitemComponent]
+      declarations: [PicklisteditjobitemComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     }).compileComponents();
   }));
 

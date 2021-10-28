@@ -1,18 +1,29 @@
-import { NgModule } from '@angular/core';
+
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 
-// import * as fromApplicationSettings from './+state/application-settings/application-settings.reducer';
-// import { ApplicationSettingsEffects } from './+state/application-settings/application-settings.effects';
-// import { ApplicationSettingsFacade } from './+state/application-settings/application-settings.facade';
+import * as fromApplicationSettings from './+state/application-settings/application-settings.reducer';
+import { ApplicationSettingsEffects } from './+state/application-settings/application-settings.effects';
+import { ApplicationSettingsFacade } from './+state/application-settings/application-settings.facade';
+import { ApplicationSettingsConfig } from './config/application-settings.config';
+import { ApplicationSettingsConfigService } from './config/application-settings-config.service';
 
 @NgModule({
   imports: [
     CommonModule,
-    // StoreModule.forFeature(fromApplicationSettings.APPLICATION_SETTINGS_FEATURE_KEY, fromApplicationSettings.reducer),
-    // EffectsModule.forFeature([ApplicationSettingsEffects]),
+    StoreModule.forFeature(fromApplicationSettings.APPLICATION_SETTINGS_FEATURE_KEY, fromApplicationSettings.reducer),
+    EffectsModule.forFeature([ApplicationSettingsEffects]),
   ],
-  //providers: [ApplicationSettingsFacade],
+  providers: [ApplicationSettingsFacade],
 })
-export class SharedApplicationSettingsDataAccessModule {}
+export class SharedApplicationSettingsDataAccessModule {
+
+  static forRoot(config: ApplicationSettingsConfig): ModuleWithProviders<SharedApplicationSettingsDataAccessModule> {
+    return {
+      ngModule: SharedApplicationSettingsDataAccessModule,
+      providers: [{ provide: ApplicationSettingsConfigService, useValue: config }]
+    };
+  }
+}

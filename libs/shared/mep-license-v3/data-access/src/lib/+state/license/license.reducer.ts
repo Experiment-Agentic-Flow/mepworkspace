@@ -14,12 +14,16 @@ export interface LicenseState {
   error?: any; // last none error (if any)
   license: TrimbleLicense;
   licenseId: string;
+  flagsLoaded: boolean;
+  flagsByGroupLoaded: boolean;
 }
 
 export const initialState: LicenseState = {
   loaded: false,
   license: null,
   licenseId: '',
+  flagsLoaded: false,
+  flagsByGroupLoaded: false,
 };
 
 const licenseReducer = createReducer(
@@ -29,7 +33,7 @@ const licenseReducer = createReducer(
   on(LicenseActions.CheckoutLicenseFailure, (state, { error }) => ({ ...state, error })),
   on(LicenseActions.LicenseSelected, (state, { licenseId }) => ({ ...state, licenseId: licenseId, loaded: true })),
   on(LicenseActions.NewCustomerSelection, (state) => ({ ...state, loaded: false, license: null })),
-  on(LicenseActions.ClearLicenseState, (state) => ({ ...state, loaded: false, license: null }))
+  on(LicenseActions.ClearLicenseState, (state) => ({ ...state, loaded: false, license: null })),
 );
 
 export function reducer(state: LicenseState | undefined, action: Action) {
