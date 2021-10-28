@@ -4833,7 +4833,7 @@
             "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
           },
-          "outputs": "testreports/teklamep-quickconnector-shell"
+          "outputs": ["testreports/teklamep-quickconnector-shell"]
         }
       },
       "schematics": {
@@ -7291,7 +7291,40 @@
             "main": "libs/shared/content/distributor/pricing/model/src/test.ts",
             "tsConfig": "libs/shared/content/distributor/pricing/model/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content/distributor/pricing/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-distributor-pricing-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-providers-topaz-discovery-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/topaz/discovery/data-access",
+      "sourceRoot": "libs/shared/content-providers/topaz/discovery/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/topaz/discovery/data-access/tsconfig.lib.json",
+              "libs/shared/content-providers/topaz/discovery/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/discovery/data-access/**/*"]
           }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/topaz/discovery/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/topaz/discovery/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/topaz/discovery/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-providers-topaz-discovery-data-access"]
         }
       },
       "schematics": {

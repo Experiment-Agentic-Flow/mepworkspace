@@ -10,12 +10,12 @@ module.exports = function (config) {
     ...baseConfig,
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: '../../../../../../testreports/shared-distributor-management-feature',
-      outputFile: 'shared-distributor-management-feature.xml'
+      outputDir: '../../../../../../testreports/shared-content-distributor-management-feature',
+      outputFile: 'shared-content-distributor-management-feature.xml'
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../../testreports/shared-distributor-management-feature/coverage'),
+      dir: join(__dirname, '../../../../../../testreports/shared-content-distributor-management-feature/coverage'),
       thresholds: {
         emitWarning: false,
         //Lower threshold because of transloco scope loader. 

@@ -560,7 +560,7 @@ describe('ConnectedLineTool', () => {
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.adder).toEqual(45);
-        expect(addedCircle.counted).toEqual(false);
+        expect(addedCircle.counted).toEqual(true);
 
         const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
 
@@ -779,6 +779,16 @@ describe('ConnectedLineTool', () => {
       connectedLineTool.onMouseMove(event);
 
       expect(ActiveCanvas.foregroundCanvas.requestRenderAll).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onKeyUp', () => {
+
+    it('should invoke toggleAdderMode callback if spacebar was pressed', () => {
+      spyOn(CallbackHandler, 'invokeNotify');//.and.callThrough();
+      connectedLineTool.onKeyUp({ which: Constants.KEY_CODES.spacebar });
+
+      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAdderMode);
     });
   });
 
