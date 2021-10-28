@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { ToolbarComponent, ToolsService } from '@hcworkspace/canvas';
+import { ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';

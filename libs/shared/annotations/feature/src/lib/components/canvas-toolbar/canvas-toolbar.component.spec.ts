@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { CanvasModule, ToolbarComponent, ToolsService } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule, ToolbarComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingRotationComponent } from '@hcworkspace/shared/drawings/feature';
@@ -73,7 +73,7 @@ describe('CanvasToolbarComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [
-          CanvasModule,
+          SharedCanvasFrameworkFeatureModule,
           FormsModule,
           NgSelectModule,
           UiCommonModule,
