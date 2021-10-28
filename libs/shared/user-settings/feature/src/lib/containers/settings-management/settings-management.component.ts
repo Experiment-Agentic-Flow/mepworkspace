@@ -84,11 +84,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   setTabIndex() {
     if (history.state.tabName && this.tabs.length > 0) {
       const tabIndex = this.tabs.findIndex(x => x.template === history.state.tabName);
-      if (tabIndex > -1) {
-        this.selectedTabIndex = tabIndex;
-      } else {
-        this.selectedTabIndex = 0;
-      }
+      this.selectedTabIndex = tabIndex > -1 ? tabIndex : 0;
     }
   }
 
