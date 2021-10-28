@@ -228,6 +228,7 @@ describe('PolygonWorkspaceTool', () => {
 
     it('should display length decoration without detailScaleMultiplier when drawing scale is not "NoScale"', () => {
       Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      Config.SCALEMULTIPLIER = 1;
 
       polygonWorkspaceTool.onMouseUp(event);
       polygonWorkspaceTool.onMouseMove(event);
