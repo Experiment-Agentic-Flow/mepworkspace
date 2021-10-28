@@ -41,11 +41,11 @@ describe('ManageExtendedWbsComponent', () => {
     createNode() {},
   };
 
-  const wbsStateService = <any> {
+  const wbsStateService = <any>{
     get estimateWbsTreeList$() {
       return EMPTY;
     },
-  }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -62,7 +62,7 @@ describe('ManageExtendedWbsComponent', () => {
         ManageExtendedWbsGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: WbsStateService, useFactory: () => wbsStateService}
+        { provide: WbsStateService, useFactory: () => wbsStateService },
       ],
     }).compileComponents();
   });
@@ -90,7 +90,7 @@ describe('ManageExtendedWbsComponent', () => {
 
     const selectedRowId = [];
     component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
-    
+
     component.onCancel();
 
     expect(selectedRowId[0]).toEqual(null);
@@ -101,9 +101,11 @@ describe('ManageExtendedWbsComponent', () => {
   it('ngOnInit() should set the grid options', () => {
     const updateDataSourceSpy = spyOn(component, 'updateDataSource');
     component.gridOptions = <any>{
-      columns: [{
-        dataField: 'nodeName'
-      }],
+      columns: [
+        {
+          dataField: 'nodeName',
+        },
+      ],
       editing: {
         mode: '',
         allowUpdating: null,
@@ -136,11 +138,13 @@ describe('ManageExtendedWbsComponent', () => {
     expect(component.gridOptions.grouping.autoExpandAll).toBeDefined();
     expect(component.gridOptions.grouping.autoExpandAll).toEqual(true);
     expect(component.gridOptions.onEditCanceled).toBeDefined();
+    expect(component.gridOptions.onEditorPrepared).toBeDefined();
     expect(component.gridOptions.onRowClick).toBeDefined();
     expect(component.gridOptions.onRowValidating).toBeDefined();
-    expect(component.gridOptions.onRowRemoved).toBeDefined();
+    expect(component.gridOptions.onRowRemoving).toBeDefined();
     expect(component.gridOptions.onSaving).toBeDefined();
     expect(component.gridOptions.onSaved).toBeDefined();
+    expect(component.gridOptions.onSelectionChanged).toBeDefined();
     expect(component.gridOptions.onToolbarPreparing).toBeDefined();
     expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
   });
@@ -211,37 +215,65 @@ describe('ManageExtendedWbsComponent', () => {
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('onRowRemoved() should set selectedRowId with null', () => {
+  it('onRowRemoving() should set selectedRowId with null', () => {
     const emit = [];
     component.selectedRowId$.subscribe((result) => emit.push(result));
 
-    component.gridOptions.onRowRemoved(<any>{});
+    component.gridOptions.onRowRemoving(<any>{});
 
     expect(emit[0]).toEqual(null);
   });
 
-  it('onEditCanceled() should remove the empty added row', () => {
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue('rowKey'),
-          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey'),
-          deleteRow: jasmine.createSpy('deleteRow'),
-          getDataSource() {
-            return {
+  describe('onEditCanceled()', () => {
+    it('should delete a row with the index of indexOfEditedRow when the indexOfEditedRow is different of -1 and then set i to -1', () => {
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            deleteRow: jasmine.createSpy('deleteRow'),
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
               items() {
-                return [];
+                return [<any>{ id: 0 }, <any>{ id: 1 }];
               },
-            };
+            }),
           },
         },
-      },
-    };
+      };
 
-    component.gridOptions.onEditCanceled(<any>{});
+      const indexOfEditedRow = 1;
+      component.indexOfEditedRow = indexOfEditedRow;
 
-    const newListOfItems = component.mepGrid.dxGrid.instance.getDataSource().items();
-    expect(newListOfItems.length).toEqual(0);
+      component.gridOptions.onEditCanceled(<any>{});
+
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(indexOfEditedRow);
+      expect(component.indexOfEditedRow).toEqual(-1);
+    });
+
+    it('should delete the selected row when the indexOfEditedRow is -1', () => {
+      const selectedRowKey = 'rowKey';
+      const rowIndex = 0;
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(selectedRowKey),
+            getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(rowIndex),
+            deleteRow: jasmine.createSpy('deleteRow'),
+            getDataSource() {
+              return {
+                items() {
+                  return [<any>{ id: selectedRowKey }, <any>{ id: 1 }];
+                },
+              };
+            },
+          },
+        },
+      };
+
+      component.gridOptions.onEditCanceled(<any>{});
+
+      expect(component.mepGrid.dxGrid.instance.getSelectedRowKeys).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.getRowIndexByKey).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(rowIndex);
+    });
   });
 
   using
@@ -338,8 +370,11 @@ describe('ManageExtendedWbsComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
       expect(emit[0]).toEqual(null);
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([defaultNodeToDelete], customerForestId, defaultNodeToDelete.treeId);
-
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
+        [defaultNodeToDelete],
+        customerForestId,
+        defaultNodeToDelete.treeId
+      );
     });
 
     it('should delete a copy of the selectedNode when the node is a default non-existing one and has the forest id different of the customerForestId', () => {
@@ -381,7 +416,11 @@ describe('ManageExtendedWbsComponent', () => {
 
       expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
       expect(emit[0]).toEqual(null);
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith([defaultNodeToDelete], customerForestId, defaultNodeToDelete.treeId);
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
+        [defaultNodeToDelete],
+        customerForestId,
+        defaultNodeToDelete.treeId
+      );
     });
   });
 
@@ -389,7 +428,7 @@ describe('ManageExtendedWbsComponent', () => {
     it('should not do anything if event is null', () => {
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
-      
+
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -400,23 +439,99 @@ describe('ManageExtendedWbsComponent', () => {
       expect(emit[0]).toEqual(null);
     });
 
-    it('should disable the trashcan button if the row it was already selected', () => {
+    it('should not do anything if row type is not data', () => {
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
+
+      const event = {
+        data: {
+          id: '1',
+          isPlaceholderRow: false,
+          isEditing: false,
+        },
+        rowType: 'group',
+      };
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{},
+        },
+      };
+
+      component.gridOptions.onRowClick = (event) => component.onRowClick(event);
+      component.gridOptions.onRowClick(event);
+
+      expect(emit[0]).toEqual(null);
+    });
+
+    it('should not do anything if the row is a placeholder row', () => {
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
+
+      const event = {
+        data: {
+          id: '1',
+          isPlaceholderRow: true,
+          isEditing: false,
+        },
+        rowType: 'data',
+      };
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{},
+        },
+      };
+
+      component.gridOptions.onRowClick = (event) => component.onRowClick(event);
+      component.gridOptions.onRowClick(event);
+
+      expect(emit[0]).toEqual(null);
+    });
+
+    it('should not do anything if the row is editing', () => {
+      const emit = [];
+      component.selectedRowId$.subscribe((result) => emit.push(result));
+
+      const event = {
+        data: {
+          id: '1',
+          isPlaceholderRow: false,
+          isEditing: true,
+        },
+        rowType: 'data',
+      };
+
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{},
+        },
+      };
+
+      component.gridOptions.onRowClick = (event) => component.onRowClick(event);
+      component.gridOptions.onRowClick(event);
+
+      expect(emit[0]).toEqual(null);
+    });
+
+    it('should disable the trashcan button if the row of type data it is already selected and the row is not a placeholder or in editing', () => {
       const selectedItemKey = 'id';
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
 
-      const event ={
+      const event = {
         data: {
-          id: selectedItemKey
-        }
+          id: selectedItemKey,
+          isPlaceholderRow: false,
+          isEditing: false,
+        },
+        rowType: 'data',
       };
 
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
             clearSelection: jasmine.createSpy('clearSelection'),
-            hasEditData: () => true,
-            cancelEditData: jasmine.createSpy('cancelEditData'),
           },
         },
       };
@@ -437,7 +552,7 @@ describe('ManageExtendedWbsComponent', () => {
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disableItem) => {
         disableItemResult.push(disableItem);
       });
-    
+
       expect(result[0]).toEqual('deleteTagDisabled');
       expect(disableItemResult[0]).toEqual(true);
 
@@ -445,13 +560,12 @@ describe('ManageExtendedWbsComponent', () => {
       expect(emit[1]).toEqual(selectedItemKey);
       expect(emit[2]).toEqual(null);
       expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
-      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(2);
     });
 
-    it('should enable the trashcan button if the row was not already selected', () => {
+    it('should enable the trashcan button if the row of type data is not already selected and the row is not a placeholder or in editing', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.returnValue('deleteTagEnabled');
-      
+
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
 
@@ -462,18 +576,18 @@ describe('ManageExtendedWbsComponent', () => {
 
       const selectedItemKey = 'id';
 
-      const event ={
+      const event = {
         data: {
-          id: selectedItemKey
-        }
+          id: selectedItemKey,
+          isPlaceholderRow: false,
+          isEditing: false,
+        },
+        rowType: 'data',
       };
 
       component.mepGrid = <any>{
         dxGrid: <any>{
-          instance: <any>{
-            hasEditData: () => false,
-            cancelEditData: jasmine.createSpy('cancelEditData'),
-          },
+          instance: <any>{},
         },
       };
 
@@ -484,18 +598,17 @@ describe('ManageExtendedWbsComponent', () => {
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
         result.push(tooltipText);
       });
-  
+
       const disableItemResult = [];
       component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disableItem) => {
         disableItemResult.push(disableItem);
       });
-      
+
       expect(result[0]).toEqual('deleteTagEnabled');
       expect(disableItemResult[0]).toEqual(false);
 
       expect(emit[0]).toEqual(null);
       expect(emit[1]).toEqual(selectedItemKey);
-      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -505,7 +618,6 @@ describe('ManageExtendedWbsComponent', () => {
     expect(tagNameColumn.dataField).toEqual('nodeName');
     expect(tagNameColumn.cssClass).toEqual('read-only-cell');
     expect(tagNameColumn.caption).toBeDefined();
-    
 
     const requiredRule = component.validationRules[0] as RequiredRule;
     expect(requiredRule).toBeDefined();
@@ -569,89 +681,142 @@ describe('ManageExtendedWbsComponent', () => {
     expect(deleteSelectedNodeSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('onSaved() should clear grid instance selection', () => {
-    component.mepGrid = <any>{
-      dxGrid: <any>{
-        instance: <any>{
-          clearSelection: jasmine.createSpy('clearSelection'),
+  describe('onSaved()', () => {
+    it('should do nothing when the change type is not update', () => {
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            clearSelection: jasmine.createSpy('clearSelection'),
+          },
         },
-      },
-    };
+      };
 
-    const selectedRowId = [];
-    component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
-    
-    component.gridOptions.onSaved(<any>{});
+      const selectedRowId = [];
+      component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
 
-    expect(selectedRowId[0]).toEqual(null);
-    expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
+      const event = <any>{
+        changes: [{ type: 'remove', data: { isNewNode: true } }],
+      };
+
+      component.gridOptions.onSaved(event);
+
+      expect(selectedRowId[0]).toEqual(null);
+      expect(event.changes[0].data.isNewNode).toEqual(true);
+      expect(component.mepGrid.dxGrid.instance.clearSelection).not.toHaveBeenCalled();
+    });
+
+    it('should clear grid instance selection and set isNewNode property on false when the change type is update', () => {
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            clearSelection: jasmine.createSpy('clearSelection'),
+          },
+        },
+      };
+
+      const selectedRowId = [];
+      component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
+
+      const event = <any>{
+        changes: [{ type: 'update', data: { isNewNode: true } }],
+      };
+
+      component.gridOptions.onSaved(event);
+
+      expect(selectedRowId[0]).toEqual(null);
+      expect(event.changes[0].data.isNewNode).toEqual(false);
+      expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
+    });
   });
 
   using
-    .cases(
-      ['Level  1', false],
-      ['Level 2', true],
-      ['Level 3', false]
-    )
-    .it(
-      'validateExistingWbs() should validate if the node name is unique',
-      (nodeName, expectedResult) => {
-        const forestId = '99834';
-        const treeId = '5665';
-        const options = { value: nodeName, data: { treeId: treeId } };
+    .cases(['Level  1', false], ['Level 2', true], ['Level 3', false])
+    .it('validateExistingWbs() should validate if the node name is unique', (nodeName, expectedResult) => {
+      const forestId = '99834';
+      const treeId = '5665';
+      const options = { value: nodeName, data: { treeId: treeId } };
 
-        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-        const wbsNodes: WbsNode[] = [
-          { nodeName: 'Level 1', id: '12', treeId: treeId, forestId: forestId },
-          { nodeName: 'Level 3', id: '13', treeId: treeId, forestId: 'defaultForest' },
-        ];
-        spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      const wbsNodes: WbsNode[] = [
+        { nodeName: 'Level 1', id: '12', treeId: treeId, forestId: forestId },
+        { nodeName: 'Level 3', id: '13', treeId: treeId, forestId: 'defaultForest' },
+      ];
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));
 
-        const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
+      const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-        const result = component.validateExistingWbs(options);
+      const result = component.validateExistingWbs(options);
 
-        expect(result).toEqual(expectedResult);
-      }
-    );
+      expect(result).toEqual(expectedResult);
+    });
 
-  describe('onRowValidating()', () => {    
-    it('should set newWbsTag with the new value and isNewRowValid to true if the new row is valid', () => {
+  describe('onRowValidating()', () => {
+    it('should set newWbsTag with the new value and return true if the new row is valid', () => {
       const oldNode = {
         id: 'oldId',
         forestId: 'oldForestId',
         nodeName: 'oldNodeName',
         treeId: 'oldTreeId',
-      }
-      const newNode = {...oldNode,
-        nodeName: 'newNodeName',
-      }
+      };
+      const newNode = { ...oldNode, nodeName: 'newNodeName' };
       const event = {
         isValid: true,
         oldData: oldNode,
         newData: newNode,
       };
 
-     component.gridOptions.onRowValidating(event);
+      const resultValidation = component.gridOptions.onRowValidating(event);
 
-      expect(component.isNewRowValid).toEqual(true);  
-    });  
+      expect(resultValidation).toEqual(true);
+    });
 
-    it('should set isNewRowValid to false if the new row is invalid', () => {
+    it('should return false if the new row is invalid', () => {
       const event = {
         isValid: false,
       };
 
-      component.gridOptions.onRowValidating(event);
-  
-      expect(component.isNewRowValid).toEqual(false);  
-    });  
+      const resultValidation = component.gridOptions.onRowValidating(event);
+
+      expect(resultValidation).toEqual(false);
+    });
   });
 
-  describe('onSavingWbs() ', () => {
-    it('should create the node from is the node is not a deleted one', () => {
+  describe('onSavingWbs()', () => {
+    it('should set event.cancel on true if event changes array is empty', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const createNodeSpy = spyOn(wbsFacade, 'createNode');
+
+      const event = {
+        cancel: false,
+        changes: [],
+      };
+
+      component.gridOptions.onSaving(event);
+
+      expect(createNodeSpy).not.toHaveBeenCalled();
+      expect(event.cancel).toEqual(true);
+    });
+
+    it('should do nothing if event.changes type is remove', () => {
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const createNodeSpy = spyOn(wbsFacade, 'createNode');
+
+      const event = {
+        changes: [
+          {
+            type: 'remove',
+          },
+        ],
+      };
+
+      component.gridOptions.onSaving(event);
+
+      expect(createNodeSpy).not.toHaveBeenCalled();
+    });
+
+    it('should create the node using the newWbsTagNode if it is not a deleted one', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
       const createNodeSpy = spyOn(wbsFacade, 'createNode');
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerForestId'));
@@ -678,9 +843,9 @@ describe('ManageExtendedWbsComponent', () => {
       expect(createNodeSpy).toHaveBeenCalledWith(wbsNode);
     });
 
-    it('onSavingWbs() should reactivate the node with given nodeName if it was deleted', () => {
+    it('should reactivate the node with the given nodeName if it is a deleted customer node', () => {
       const customerForestId = 'customeForestId';
-      const wbsNode: WbsNode = {
+      const deletedWbsNode: WbsNode = {
         id: 'id',
         nodeName: 'nodeName',
         treeId: 'regionIndustryReferenceTreeId',
@@ -690,7 +855,7 @@ describe('ManageExtendedWbsComponent', () => {
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([wbsNode]));
+      spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([deletedWbsNode]));
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
       const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
@@ -698,16 +863,16 @@ describe('ManageExtendedWbsComponent', () => {
       fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.isNewRowValid = true;
-      
-      component.newWbsTagNode = {
-        id: 'id',
-        nodeName: 'nodeName',
-        treeId: 'regionIndustryReferenceTreeId',
+
+      const reactivatedNode = {
+        id: deletedWbsNode.id,
+        nodeName: deletedWbsNode.nodeName,
+        treeId: deletedWbsNode.treeId,
         forestId: customerForestId,
         deleted: false,
-        isDefaultNodeCopy: false
+        isDefaultNodeCopy: false,
       };
+      component.newWbsTagNode = { ...reactivatedNode };
       const event = {
         changes: [
           {
@@ -718,12 +883,12 @@ describe('ManageExtendedWbsComponent', () => {
 
       component.gridOptions.onSaving(event);
 
-      expect(bulkUpdateNodespy).toHaveBeenCalledWith([component.newWbsTagNode], customerForestId, wbsNode.treeId);
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith([reactivatedNode], customerForestId, deletedWbsNode.treeId);
     });
 
-    it('onSavingWbs() should reactivate the node with given nodeName if it was a default deleted node', () => {
+    it('should reactivate the node with the given nodeName if it is a default deleted node', () => {
       const customerForestId = 'customeForestId';
-      const wbsNode: WbsNode = {
+      const defaultWbsNodeCopy: WbsNode = {
         id: 'id',
         nodeName: 'nodeName',
         treeId: 'regionIndustryReferenceTreeId',
@@ -734,23 +899,24 @@ describe('ManageExtendedWbsComponent', () => {
 
       const wbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([]));
-      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([wbsNode]));
+      spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultWbsNodeCopy]));
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
       const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
 
       fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      component.isNewRowValid = true;
-      
-      component.newWbsTagNode = {
-        id: 'id',
-        nodeName: 'nodeName',
-        treeId: 'regionIndustryReferenceTreeId',
+
+      const reactivatedNode = {
+        id: defaultWbsNodeCopy.id,
+        nodeName: defaultWbsNodeCopy.nodeName,
+        treeId: defaultWbsNodeCopy.treeId,
         forestId: customerForestId,
         deleted: false,
-        isDefaultNodeCopy: true
+        isDefaultNodeCopy: defaultWbsNodeCopy.isDefaultNodeCopy,
       };
+      component.newWbsTagNode = { ...reactivatedNode };
+
       const event = {
         changes: [
           {
@@ -761,32 +927,93 @@ describe('ManageExtendedWbsComponent', () => {
 
       component.gridOptions.onSaving(event);
 
-      expect(bulkUpdateNodespy).toHaveBeenCalledWith([component.newWbsTagNode], customerForestId, wbsNode.treeId);
+      expect(bulkUpdateNodespy).toHaveBeenCalledWith([reactivatedNode], customerForestId, defaultWbsNodeCopy.treeId);
+    });
+  });
+
+  describe('onSelectionChanged()', () => {
+    it('should do nothing if the event.currentDeselectedRowKeys and event.currentSelectedRowKeys are empty', () => {
+      const event = {
+        component: <any>{ cancelEditData: jasmine.createSpy('cancelEditData') },
+        currentDeselectedRowKeys: [],
+        currentSelectedRowKeys: [],
+      };
+
+      component.gridOptions.onSelectionChanged(event);
+
+      expect(event.component.cancelEditData).not.toHaveBeenCalled();
     });
 
-    it('onSavingWbs() should not create a new node if the row is invalid', () => {
-      const customerForestId = 'customeForestId';
-
-      const wbsFacade = TestBed.inject(WbsFacade);
-      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'createNode');
-
-      fixture = TestBed.createComponent(ManageExtendedWbsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.isNewRowValid = false;
-  
+    it('should call cancelEditData and set indexOfEditedRow when currentDeselectedRowKeys and currentSelectedRowKeys are populated and the deselected row contains a new node in edit mode', () => {
+      const selectedRowKey = '112';
+      const deselectedRowKey = '113';
+      const rows = [
+        <any>{ isEditing: false, data: { id: selectedRowKey, isNewNode: false } },
+        <any>{ isEditing: true, data: { id: deselectedRowKey, isNewNode: true } },
+      ];
+      const deselectedRowIndex = 1;
       const event = {
-        changes: [
-          {
-            type: 'update',
-          },
-        ],
+        component: <any>{
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
+          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(deselectedRowIndex),
+        },
+        currentSelectedRowKeys: [selectedRowKey],
+        currentDeselectedRowKeys: [deselectedRowKey],
       };
 
-      component.gridOptions.onSaving(event);
+      component.gridOptions.onSelectionChanged(event);
 
-      expect(bulkUpdateNodespy).not.toHaveBeenCalled();
+      expect(component.indexOfEditedRow).toEqual(deselectedRowIndex);
+      expect(event.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should not call cancelEditData and set indexOfEditedRow when currentDeselectedRowKeys and currentSelectedRowKeys are populated but the deselected row does not contains a new node', () => {
+      const selectedRowKey = '112';
+      const deselectedRowKey = '113';
+      const rows = [
+        <any>{ isEditing: false, data: { id: selectedRowKey, isNewNode: false } },
+        <any>{ isEditing: true, data: { id: deselectedRowKey, isNewNode: false } },
+      ];
+      const deselectedRowIndex = 1;
+      const event = {
+        component: <any>{
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
+          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(deselectedRowIndex),
+        },
+        currentSelectedRowKeys: [selectedRowKey],
+        currentDeselectedRowKeys: [deselectedRowKey],
+      };
+
+      component.gridOptions.onSelectionChanged(event);
+
+      expect(component.indexOfEditedRow).toEqual(-1);
+      expect(event.component.cancelEditData).not.toHaveBeenCalled();
+    });
+
+    it('should not call cancelEditData and set indexOfEditedRow when currentDeselectedRowKeys and currentSelectedRowKeys are populated but the new node is not in edit mode', () => {
+      const selectedRowKey = '112';
+      const deselectedRowKey = '113';
+      const rows = [
+        <any>{ isEditing: false, data: { id: selectedRowKey, isNewNode: false } },
+        <any>{ isEditing: false, data: { id: deselectedRowKey, isNewNode: true } },
+      ];
+      const deselectedRowIndex = 1;
+      const event = {
+        component: <any>{
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
+          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(deselectedRowIndex),
+        },
+        currentSelectedRowKeys: [selectedRowKey],
+        currentDeselectedRowKeys: [deselectedRowKey],
+      };
+
+      component.gridOptions.onSelectionChanged(event);
+
+      expect(component.indexOfEditedRow).toEqual(-1);
+      expect(event.component.cancelEditData).not.toHaveBeenCalled();
     });
   });
 });
