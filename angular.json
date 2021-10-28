@@ -7288,7 +7288,8 @@
             "main": "libs/shared/content/distributor/pricing/model/src/test.ts",
             "tsConfig": "libs/shared/content/distributor/pricing/model/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content/distributor/pricing/model/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-distributor-pricing-model"]
         }
       },
       "schematics": {
