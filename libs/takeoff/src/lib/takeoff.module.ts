@@ -36,11 +36,10 @@ import { ContentSearchDialogComponent } from './components/content-search-dialog
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { ContentDataModule } from '@hcworkspace/content-data';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
-import {SharedDrawingsFeatureModule} from '@hcworkspace/shared/drawings/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];
 
 export const ticksheetRoutes: Route[] = [
@@ -63,7 +62,6 @@ export const ticksheetRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UtilsCommonModule,
-    HcuiDrawingsFeatureModule,
     SharedCanvasFrameworkFeatureModule,
     DxListModule,
     DxFormModule,

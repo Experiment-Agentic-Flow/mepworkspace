@@ -1,0 +1,157 @@
+import { BehaviorSubject } from 'rxjs';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Component, OnInit, OnDestroy, Input, Output, EventEmitter } from '@angular/core';
+import {
+  RequestOptions,
+  EstimateLineItemService,
+  FilterOptions,
+  EstimateTakeoffFacade,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import DataSource from 'devextreme/data/data_source';
+import { combineLatest } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { Guid } from 'guid-typescript';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+} from '../../components/takeoff-add-item/takeoff-add-item-event-args.model';
+
+@Component({
+  selector: 'mep-custom-items-overview',
+  templateUrl: './custom-items-overview.component.html',
+  styleUrls: ['./custom-items-overview.component.scss'],
+})
+export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
+  @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() annotationGroupId: string;
+  @Input() gridStoreKey = 'custom-item-grid';
+  @Input() panelHeight = 'calc(100vh - 98px)';
+  @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
+  @Output() takeoffMeasureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
+  @Output() takeoffQuantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
+  @Output() takeoffCommitted = new EventEmitter();
+  @Output() takeoffCancelled = new EventEmitter();
+
+  activeDrawing = null;
+  itemsDataSource: DataSource;
+  isAlive = true;
+  isTakeoffCreateCustomItemSliderOpened = false;
+  isTakeoffItemSliderOpened = false;
+  selectedEstimateId: string;
+  shouldDeselectRow = new BehaviorSubject(false);
+
+  constructor(
+    private stateService: StateService,
+    private estimateItemService: EstimateLineItemService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {}
+
+  ngOnInit() {
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const filter: FilterOptions = {
+          estimateId: selectedEstimateId,
+          catalog: Catalog.Custom,
+        };
+        const requestOptions: RequestOptions = {
+          authorizationToken: accessToken,
+          filterOptions: filter,
+        };
+        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
+          this.itemsDataSource,
+          requestOptions
+        );
+        this.selectedEstimateId = selectedEstimateId;
+      });
+
+    this.stateService.selectedDrawing$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((selectedDrawing) => (this.activeDrawing = selectedDrawing));
+  }
+
+  onCreateCustomItemClicked() {
+    this.isTakeoffCreateCustomItemSliderOpened = true;
+    this.takeoffPanelOpenChange.emit(true);
+    this.estimateTakeoffFacade.setIsLineItemDescriptionUniqueError(false);
+  }
+
+  onCreateTakeoffPanelComponentReady(eventArgs: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffPanelComponentReady.emit(eventArgs);
+  }
+
+  onCreateTakeoffQuantityCleared(eventArgs: TakeoffAddItemQuantityClearedEventArgs) {
+    this.takeoffQuantityCleared.emit(eventArgs);
+  }
+
+  onCreateTakeoffMeasureTypeChanged(eventArgs: TakeoffAddItemMeasureTypeEventArgs) {
+    this.takeoffMeasureTypeChanged.emit(eventArgs);
+  }
+
+  onCreateTakeoffCommitted() {
+    this.itemsDataSource.reload();
+    this.takeoffCommitted.emit();
+  }
+
+  onCreateTakeoffCancelled() {
+    this.takeoffCancelled.emit();
+  }
+
+  onCreateTakeoffPanelOpenChange(isOpen) {
+    if (!isOpen) {
+      this.shouldDeselectRow.next(true);
+    }
+
+    this.takeoffPanelOpenChange.emit(isOpen);
+  }
+
+  onCustomItemSelected(rowEventObject: EstimateLineItem) {
+    this.isTakeoffItemSliderOpened = true;
+    this.takeoffPanelOpenChange.emit(true);
+    this.estimateTakeoffFacade.setSelectedLineItem({
+      ...rowEventObject,
+      drawingId: this.activeDrawing?.id ?? this.selectedEstimateId,
+      drawingName: this.activeDrawing?.name,
+      id: Guid.create().toString(),
+      quantity: null,
+      priceTotal: 0,
+      laborTotal: 0,
+      wbsMetadata: null,
+    });
+  }
+
+  onTakeoffPanelComponentReady(eventArgs: TakeoffAddItemComponentReadyEventArgs) {
+    this.takeoffPanelComponentReady.emit(eventArgs);
+  }
+
+  onTakeoffQuantityCleared(eventArgs: TakeoffAddItemQuantityClearedEventArgs) {
+    this.takeoffQuantityCleared.emit(eventArgs);
+  }
+
+  onTakeoffMeasureTypeChanged(eventArgs: TakeoffAddItemMeasureTypeEventArgs) {
+    this.takeoffMeasureTypeChanged.emit(eventArgs);
+  }
+
+  onTakeoffCommitted() {
+    this.takeoffCommitted.emit();
+  }
+
+  onTakeoffCancelled() {
+    this.takeoffCancelled.emit();
+  }
+
+  onTakeoffPanelOpenChange(isOpen) {
+    if (!isOpen) {
+      this.shouldDeselectRow.next(true);
+    }
+
+    this.takeoffPanelOpenChange.emit(isOpen);
+  }
+
+  ngOnDestroy(): void {
+    this.isAlive = false;
+  }
+}

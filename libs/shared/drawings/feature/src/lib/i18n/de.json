@@ -6,12 +6,19 @@
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien suchen",
    "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
-    "uploaded": "Hochgeladen"
+    "uploaded": "Hochgeladen",
+    "takeOffWithDrawings": "Laden Sie Ihre Zeichnungen hoch",
+    "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
+    "continue": "Fortsetzen",
+    "scheduleItems": "Weiter: Zeitplanelemente",
+    "selectSystems": "Weiter: Systeme",
+    "nextTakeOff": "Weiter: Stückliste erstellen"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "drawingScaleMessage": "Legen Sie als erstes den Masstab fest,",
     "canBeginTakeoff": " erst dann können Sie mit der Stückliste beginnen",
+    "manageDrawingList": "Zeichnungsliste verwalten",
     "annotateOnDrawingMessage": "Sie können die Zeichnung jederzeit mit Anmerkungen versehen, ohne den Masstab festlegen zu müssen.",
     "customDrawingNotification": "Klicken Sie, um einen Abstand in der Zeichnung zu zeichnen. Geben Sie die Abmessung der bekannten Länge ein.",
     "footer": {
@@ -26,7 +33,12 @@
       "drawingCode": "Code",
       "drawingNameRequired": "Zeichnungsname ist erforderlich",
       "deleteDrawing": "Zeichnung löschen",
-      "noDrawing": "Keine Zeichnungen"
+      "noDrawing": "Keine Zeichnungen",
+      "uniqueDrawingName": "Dieser Zeichnungsname und dieser Code wurden bereits verwendet",
+      "removeDrawing": "Zeichnung entfernen",
+      "removeInUseDrawing": "Sie können diese Zeichnung nicht entfernen, da ihr bereits Abnahmen zugeordnet sind.",
+      "removeSavedDrawingFirstPart": "Sie können die Zeichnung nicht entfernen,",
+      "removeSavedDrawingSecondPart": "da ihr bereits Abnahmen zugeordnet sind."
     },
     "drawingScale": {
       "chooseAScale": "Ein Masstab wählen",

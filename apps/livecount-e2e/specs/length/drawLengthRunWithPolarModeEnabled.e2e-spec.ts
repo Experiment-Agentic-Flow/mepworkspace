@@ -35,7 +35,7 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
      
       await _userSettingsHelper.NavigateToUserSettingsSelectPolarAngleReturnToCanvas(0);
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
-      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, true);
       await _annotationHelper.mouseMoveToXYCoordClick(200, 100);
       await browser.sleep(500)
     });
@@ -52,7 +52,7 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
 
       await _userSettingsHelper.NavigateToUserSettingsSelectPolarAngleReturnToCanvas(1);
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
-      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, true);
       await _annotationHelper.moveMouseToSpecificXYCoordRightClick(350, 100);
       await browser.sleep(300)
     });
@@ -69,7 +69,7 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
 
       await _userSettingsHelper.NavigateToUserSettingsSelectPolarAngleReturnToCanvas(2);
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
-      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, true);
       await _annotationHelper.mouseMoveToXYCoordClick(200, 200);
       await browser.sleep(300)
     });
@@ -86,7 +86,7 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
 
       await _userSettingsHelper.NavigateToUserSettingsSelectPolarAngleReturnToCanvas(3);
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
-      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, true);
       await _annotationHelper.mouseMoveToXYCoordClick(350, 200);
     });
     
@@ -102,7 +102,7 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
 
       await _userSettingsHelper.NavigateToUserSettingsSelectPolarAngleReturnToCanvas(4);
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
-      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, 'endRun');
+      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, true);
       await _annotationHelper.mouseMoveToXYCoordClick(200, 300);
     });
     
@@ -118,7 +118,7 @@ describe('Draw Length Run with Polar Mode enabled and verify annotation placemen
 
       await _userSettingsHelper.NavigateToUserSettingsSelectPolarAngleReturnToCanvas(5);
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize')
-      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, 'endRun')
+      await _annotationDrawHelper.DrawAnnotationWithPolarMode('length', xArray, yArray, true)
       await _annotationHelper.mouseMoveToXYCoordClick(350, 300);
     });
     

@@ -17,7 +17,6 @@
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
     "style": "Style",
-    "annotationProperties": "Annotation Properties",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
     "stickyNote": "Note",
@@ -31,5 +30,10 @@
     "circle": "Circle",
     "user": "User",
     "unknown": "Unknown"
+  },
+  "sidebar": {
+    "annotation": "Annotation",
+    "apply":"Apply",
+    "close":"Close"
   }
 }

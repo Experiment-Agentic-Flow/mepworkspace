@@ -1,28 +1,105 @@
-// import { Injectable } from '@angular/core';
-// import { createEffect, Actions, ofType } from '@ngrx/effects';
-// import { fetch } from '@nrwl/angular';
+import { Injectable } from '@angular/core';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { LogsFacade } from '@hcworkspace/logger';
 
-// import * as fromApplicationSettings from './application-settings.reducer';
-// import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 
-// @Injectable()
-// export class ApplicationSettingsEffects {
-//   loadApplicationSettings$ = createEffect(() =>
-//     this.actions$.pipe(
-//       ofType(ApplicationSettingsActions.loadApplicationSettings),
-//       fetch({
-//         run: (action) => {
-//           // Your custom service 'load' logic goes here. For now just return a success action...
-//           return ApplicationSettingsActions.loadApplicationSettingsSuccess({ applicationSettings: [] });
-//         },
+import * as ApplicationSettingsActions from './application-settings.actions';
+import { ApplicationSettingsService } from '../../services/application-settings.service';
+import * as ApplicationActions from './application-settings.actions';
+import { ApplicationSettingsFacade } from './application-settings.facade';
+import { RegionalSettingsService } from '../../services/regional-settings.service';
 
-//         onError: (action, error) => {
-//           console.error('Error', error);
-//           return ApplicationSettingsActions.loadApplicationSettingsFailure({ error });
-//         },
-//       })
-//     )
-//   );
+@Injectable()
+export class ApplicationSettingsEffects {
 
-//   constructor(private actions$: Actions) {}
-// }
+  loadApplicationSettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationSettingsActions.loadApplicationSettings),
+      switchMap(() =>
+        this.applicationSettingsService.getApplicationSettings().pipe(
+          map((settings) => {
+            if (!settings.region) {
+              return ApplicationActions.selectRegionForApplicationSettings();
+            } else if (settings.region && !settings.industry) {
+              return ApplicationActions.setDefaultIndustrySettings({ applicationSettings: settings });
+            }
+            return ApplicationActions.loadApplicationSettingsSuccess({ applicationSettings: settings });
+          }),
+          catchError((error) => {
+            return of(ApplicationActions.loadApplicationSettingsFailure({ error }));
+          })
+        )
+      )
+    )
+  );
+
+  saveApplicationSettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationSettingsActions.saveApplicationSettings),
+      switchMap((action) => {
+        return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
+          map((applicationSettings: ApplicationSettings) => {
+            if (action.applicationSettings.isEditMode) {
+              this.toastService.success(this.translocoService.translate('region.industryResetSuccessfully'));
+            }
+            return ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings: applicationSettings });
+          }),
+          catchError((error) => {
+            if (action.applicationSettings.isEditMode) {
+              this.toastService.error(this.translocoService.translate('region.industryResetError'));
+            }
+            return of(ApplicationActions.applicationSettingsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  buildApplicationSettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationSettingsActions.buildApplicationSettings),
+      withLatestFrom(this.applicationSettingsFacade.regionSettings$),
+      switchMap(([action, regionSettings]) => {
+        return this.regionalSettingsService.buildSettings(action.applicationSettings.region, regionSettings).pipe(
+          map((settings) => {
+            action.applicationSettings.regionSettings = settings;
+            return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
+          }),
+          catchError((error) => {
+            this.handleError('Building the Application settings', error);
+            return of(ApplicationActions.applicationSettingsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  updateIndustrySettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ApplicationActions.setDefaultIndustrySettings),
+      map((action) => {
+        action.applicationSettings.industry = DiscriminatorIndustry.Mechanical;
+        return ApplicationActions.saveApplicationSettings({ applicationSettings: action.applicationSettings });
+      })
+    )
+  );
+
+  private handleError(operation, error) {
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+  }
+
+  constructor(
+    private actions$: Actions,
+    private applicationSettingsService: ApplicationSettingsService,
+    private toastService: ToastService,
+    private translocoService: TranslocoService,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private regionalSettingsService: RegionalSettingsService,
+    private logsFacade: LogsFacade
+  ) { }
+}

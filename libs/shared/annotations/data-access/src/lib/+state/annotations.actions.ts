@@ -151,6 +151,11 @@ export const clearSelectedAnnotation = createAction(
   '[Annotations] Clear Selected Annotation'
 );
 
+export const annotationStyleChanged = createAction(
+    '[Annotations] Style Changed',
+    (selectedStyleId: string) => ({ selectedStyleId })
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -183,7 +188,8 @@ const allAnnotationActions = union({
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   setSelectedAnnotation,
-  clearSelectedAnnotation
+  clearSelectedAnnotation,
+  annotationStyleChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
