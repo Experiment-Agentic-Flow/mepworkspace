@@ -1192,7 +1192,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
       });
     });
 
@@ -1206,7 +1205,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         expect(component.canvasCallback.emit).toHaveBeenCalledWith(event);
-        expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
       });
     });
 
