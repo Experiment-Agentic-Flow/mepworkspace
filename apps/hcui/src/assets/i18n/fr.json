@@ -766,11 +766,6 @@
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     },
-    "sidebar": {
-      "annotation": "Annotation",
-      "apply": "Appliquer",
-      "cancel": "Annuler"
-    },
     "autoCountPanel": {
       "autoCount": "Comptage automatique",
       "newSearch":"Nouvelle recherche",

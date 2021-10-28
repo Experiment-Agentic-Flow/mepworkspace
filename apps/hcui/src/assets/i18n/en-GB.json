@@ -765,11 +765,6 @@
       "cancelButton": "Cancel",
       "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     },
-    "sidebar": {
-      "annotation": "Annotation",
-      "apply":"Apply",
-      "cancel":"Cancel"
-    },
     "autoCountPanel": {
       "autoCount": "Auto Count",
       "newSearch":"New Search",

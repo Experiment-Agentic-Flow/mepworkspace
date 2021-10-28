@@ -1,9 +1,10 @@
 <div class="takeoff-audit-trail-container">
   <mep-takeoff-audit-trail-grid
     [dataSource]="auditTrail"
+    [gridStoreKey]="gridStoreKey"
+    [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (removeRow)="onRemoveRow($event)"
     (showAttachments)="onShowAttachments($event)"
-    [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
   >
   </mep-takeoff-audit-trail-grid>
