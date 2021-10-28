@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { fromEvent, Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import ActiveCanvas from '../+state/active-canvas';
 import { KeyboardEventsProcessor } from './keyboard-events.processor';
 
@@ -8,6 +10,11 @@ import { KeyboardEventsProcessor } from './keyboard-events.processor';
 export class KeyboardEventsHandler {
   /** If true keyboard events should be fired forward to the canvas. */
   private listeningToKeyboardEvents = false;
+
+  mouseDownEvent$: Observable<Event>;
+  keyDownEvent$: Observable<Event>;
+  keyUpEvent$: Observable<Event>;
+  private unsubscribe: Subject<unknown>;
 
   constructor(private processor: KeyboardEventsProcessor) {}
 
@@ -22,29 +29,32 @@ export class KeyboardEventsHandler {
     );
   }
 
-  bindKeyboardEvents() {
-    $(document).on('mousedown', (e) => {
+  bindDocumentEvents() {
+    this.unsubscribe = new Subject();
+
+    this.mouseDownEvent$ = fromEvent(document,'mousedown').pipe(takeUntil(this.unsubscribe));
+    this.mouseDownEvent$.subscribe((e) => {
       const targetIsCanvas = this.isCanvasElement(e.target as any);
       this.toggleListeningToKeyboardEvents(targetIsCanvas);
-    })
+    });
 
-    $(document).on('keydown', (e) => {
+    this.keyDownEvent$ = fromEvent(document,'keydown').pipe(takeUntil(this.unsubscribe));
+    this.keyDownEvent$.subscribe((e) => {
       if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
         return this.processor.onKeyDown(e);
       }
     });
 
-    $(document).on('keyup', (e) => {
+    this.keyUpEvent$ = fromEvent(document,'keyup').pipe(takeUntil(this.unsubscribe));
+    this.keyUpEvent$.subscribe((e) => {
       if (this.listeningToKeyboardEvents && $(':focus').length === 0) {
         return this.processor.onKeyUp(e);
       }
     });
   }
 
-  unbindKeyboardEvents() {
+  unbindDocumentEvents() {
     this.toggleListeningToKeyboardEvents(false);
-    $(document).off('mousedown');
-    $(document).off('keydown');
-    $(document).off('keyup');
+    this.unsubscribe.next();
   }
 }
