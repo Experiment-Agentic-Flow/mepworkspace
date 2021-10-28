@@ -29,7 +29,8 @@
     "rectangle": "Rectangle",
     "circle": "Circle",
     "user": "User",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "totalLength": "Total Length"
   },
   "sidebar": {
     "annotation": "Annotation",
