@@ -44,7 +44,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   isDropDownOpened = false;
   isAlive = true;
   isRepaint = false;
-  lastUsedWorkBreakdowns: WbsNode[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -63,8 +62,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     }
 
     this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => {
-      this.lastUsedWorkBreakdowns = items;
-
       //if the selectedItems input is not defined,the lastUsedWorkBreakdowns from state will be used
       if (this.selectedItems == null) {
         this.selectedItems = items;
