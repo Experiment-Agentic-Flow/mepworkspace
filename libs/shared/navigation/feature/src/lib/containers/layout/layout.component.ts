@@ -16,7 +16,7 @@ import { DxLoadMessages } from '../../services/dx-load-message.model';
 @Component({
   selector: 'mep-layout',
   templateUrl: './layout.component.html',
-  styleUrls: ['./layout.component.css']
+  styleUrls: ['./layout.component.scss']
 })
 export class LayoutComponent implements OnInit, OnDestroy {
 
