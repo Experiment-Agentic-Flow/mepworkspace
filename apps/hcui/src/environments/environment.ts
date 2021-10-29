@@ -236,6 +236,9 @@ export const environment: IEnvironment = {
   get topazURI() {
     return "https://dev-topaz.mepdevelopment.net/consumer/v3";
   },
+  get topazCloudURI() {
+    return "https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3";
+  },
   get trimbleEcom() {
     return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
   },
@@ -244,6 +247,6 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get distributorManagementURI() {
-    return 'http://dev-topaz.mepdevelopment.net/distributors';
+    return 'http://dev-topaz.mepdevelopment.net/distributor-relationship';
   }
 };

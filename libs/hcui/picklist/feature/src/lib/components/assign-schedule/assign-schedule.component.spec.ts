@@ -4,7 +4,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule, DxCheckBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { PicklistsFacade, PickList } from '@hcworkspace/hcui/picklist/data-access';
 import { By } from '@angular/platform-browser';
@@ -29,7 +29,8 @@ describe('AssignScheduleComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
-        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub }
+        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ],
       declarations: [AssignScheduleComponent],
       imports: [DxDataGridModule, DevextremeTestDoublesModule, DragDropModule, TranslocoTestingModule]

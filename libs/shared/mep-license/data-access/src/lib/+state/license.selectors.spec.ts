@@ -169,10 +169,4 @@ describe('License Selectors', () => {
     });
   });
 
-  describe('hasNewApplicationNavigation', () => {
-    it("should return the current 'hasNewApplicationNavigation' flag", () => {
-      const result = licenseQuery.hasNewApplicationNavigation(storeState);
-      expect(result).toBe(true);
-    });
-  });
 });

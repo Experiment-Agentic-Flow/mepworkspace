@@ -12,12 +12,12 @@
     "adder": "Adder",
     "commit": "Commit",
     "confirmAdderValue": "Confirm adder value",
-    "changeAdderValue": "Change adder value"
+    "changeAdderValue": "Change adder value",
+    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button"
   },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
     "style": "Style",
-    "annotationProperties": "Annotation Properties",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
     "stickyNote": "Note",
@@ -31,5 +31,10 @@
     "circle": "Circle",
     "user": "User",
     "unknown": "Unknown"
+  },
+  "sidebar": {
+    "annotation": "Annotation",
+    "apply":"Apply",
+    "close":"Close"
   }
 }

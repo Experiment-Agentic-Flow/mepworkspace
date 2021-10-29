@@ -89,7 +89,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             });
     
             it('should verify annotation LENGTH property for LINE SEGMENT in single segment length run', async () => {
-                expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 1)).toBe(4.67);
+                expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 1)).toBe(4.68);
             });
         });
 
@@ -197,7 +197,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             });
     
             it('should verify annotation LENGTH property for FIRST LINE SEGMENT in TWO segment length run', async () => {
-                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 1)).toBe(31.13);
+                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 1)).toBe(31.17);
             });
         });
 
@@ -264,7 +264,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             });
     
             it('should verify annotation LENGTH property for SECOND LINE SEGMENT in TWO segment length run', async () => {
-                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 3)).toBe(46.69);
+                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 3)).toBe(46.75);
             });
         });
 

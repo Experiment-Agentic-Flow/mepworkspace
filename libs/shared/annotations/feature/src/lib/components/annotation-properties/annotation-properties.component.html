@@ -1,4 +1,4 @@
-<div class="annotationPropertiesContainer" *transloco="let t; read: 'graphicalTakeoff.sidebar'">
+<div class="annotationPropertiesContainer" *transloco="let t; read: 'sharedAnnotations.sidebar'">
     <mep-slider-panel id="annotationPropertiesSlider"
         [canTrapFocus]="false"
         [panelWidth]="382"
@@ -19,19 +19,15 @@
 
         <ng-template #panelContent>
           <mep-annotation-style></mep-annotation-style>
-            <mep-annotation-layer></mep-annotation-layer>
-            <mep-annotation-details></mep-annotation-details>            
+          <mep-annotation-layer></mep-annotation-layer>
+          <mep-annotation-details></mep-annotation-details>
         </ng-template>
 
 
         <ng-template #panelFooter>
             <button id="cancelButton" type="button" class="theme-button-secondary cancel-button"
                 (click)="onPanelClosed()">
-                {{ t('cancel') }}
-            </button>
-            <button id="submitButton" type="button" class="theme-button-primary submit-button"
-                disabled>
-                {{ t('apply') }}
+                {{ t('close') }}
             </button>
         </ng-template>
     </mep-slider-panel>

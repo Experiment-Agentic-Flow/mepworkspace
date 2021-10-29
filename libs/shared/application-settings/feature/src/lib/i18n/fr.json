@@ -1,0 +1,20 @@
+{
+  "UK": "Royaume-Uni",
+  "US": "Etats-Unis",
+  "CA": "Canada",
+  "CH": "Suisse",
+  "mechanical": "CVS",
+  "electrical": "Électricité",
+  "regionSelectBoxTitle": "Sélectionner la région",
+  "regionSelectBoxText": "Choisir votre pays",
+  "industrySelectBoxTitle": "Sélectionner un secteur",
+  "industrySelectBoxText": "Choisir votre secteur",
+  "selectBoxTextReadOnly": "Région déjà sélectionnée comme ",
+  "title": "Paramètres de l'entreprise",
+  "continue": "Continuer",
+  "validationMessage": "Vous devez sélectionner une région avant de commencer !",
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "industryResetSuccessfully": "Secteur réinitialisée avec succès",
+  "industryResetError": "Un erreur s'est produite. Veuillez réessayer."
+}

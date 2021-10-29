@@ -99,4 +99,8 @@ export class AnnotationsFacade {
   clearSelectedAnnotationGroup() {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
+
+  selectedAnnotationStyleChanged(styleId: string){
+    this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
+  }
 }

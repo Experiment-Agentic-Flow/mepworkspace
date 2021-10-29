@@ -6,6 +6,7 @@
     <div id="form-group">
       <mep-style-selector
         [selectedStyle]="this.annotationsFacade.selectedAnnotationStyleId$ | async"
+        (styleSelectionChanged)="onSelectedAnnotationStyleChanged($event)"
       ></mep-style-selector>
     </div>
   </div>

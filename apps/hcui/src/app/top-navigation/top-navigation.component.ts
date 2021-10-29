@@ -41,7 +41,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.headerIcon = this.productSetup.getHeaderIcon(false);
+    this.headerIcon = this.productSetup.getHeaderIcon();
   }
 
   toggleSidebar() {

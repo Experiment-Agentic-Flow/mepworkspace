@@ -146,7 +146,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   removeSystemForEstimate() {
     const result = custom({
       title: this.translation.translate('systems.removeSystemTitle'),
-      message: this.translation.translate('systems.removeSystemQuestion'),
+      messageHtml: this.translation.translate('systems.removeSystemQuestion'),
       buttons: [
         {
           text: this.translation.translate('cancel'),

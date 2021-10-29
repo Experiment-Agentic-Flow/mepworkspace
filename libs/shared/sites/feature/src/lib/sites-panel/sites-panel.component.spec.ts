@@ -7,18 +7,11 @@ import { using } from 'jasmine-test-cases';
 import { EMPTY, of } from 'rxjs';
 import { SitesPanelComponent } from './sites-panel.component';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { StateService } from '../application-services/state.service';
-import { TrimbleInputFieldComponent } from 'libs/ui-common/src/lib/components/trimble-input-field/trimble-input-field.component';
 
 describe('SitesPanelComponent', () => {
   let component: SitesPanelComponent;
   let fixture: ComponentFixture<SitesPanelComponent>;
-  let sitesStateServiceStub: StateService;
 
-  sitesStateServiceStub = <any> {
-    featureNewApplicationNavigation$: EMPTY
-  };
-  
   @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
     @Input() canTrapFocus = true;
@@ -35,47 +28,47 @@ describe('SitesPanelComponent', () => {
 
   const testSite: Site = {
     id: '123',
-      name: 'test',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-  }
+    name: 'test',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'testCountry',
+  };
 
   const testSiteNoName: Site = {
     id: '123',
-      name: '',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'testCountry',
-  }
+    name: '',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'testCountry',
+  };
 
   const testSiteCountryTranslation: Site = {
     id: '123',
-      name: 'testName',
-      addressLine1: 'testAddress1',
-      addressLine2: 'testAddress2',
-      city: 'testCity',
-      stateProvince: 'testStateprovince',
-      postalCode: 'testPostalCode',
-      country: 'DE',
-  }
+    name: 'testName',
+    addressLine1: 'testAddress1',
+    addressLine2: 'testAddress2',
+    city: 'testCity',
+    stateProvince: 'testStateprovince',
+    postalCode: 'testPostalCode',
+    country: 'DE',
+  };
 
   const testSiteEmptyFields: Site = {
     id: '',
-      name: 'test',
-      addressLine1: 'rest',
-      addressLine2: '',
-      city: '',
-      stateProvince: 'green',
-      postalCode: '',
-      country: '',
-  }
+    name: 'test',
+    addressLine1: 'rest',
+    addressLine2: '',
+    city: '',
+    stateProvince: 'green',
+    postalCode: '',
+    country: '',
+  };
 
   const mockedTranslationMap = {
     Countryity: 'Test',
@@ -101,14 +94,14 @@ describe('SitesPanelComponent', () => {
   };
 
   const confirmationDialogStub: ConfirmationDialog = <any>{
-    deleteConfirmation()  {
-      return { afterClosed$: of(undefined)}
+    deleteConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
-    quitCreateConfirmation(){
-      return { afterClosed$: of(undefined)}
+    quitCreateConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
-    quitEditConfirmation(){
-      return { afterClosed$: of(undefined)}
+    quitEditConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
   };
 
@@ -119,7 +112,6 @@ describe('SitesPanelComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useValue: sitesStateServiceStub },
         { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
       ],
     }).compileComponents();
@@ -133,22 +125,6 @@ describe('SitesPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-  
-  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const newNavigationValues = [];
-
-    const fixture = TestBed.createComponent(SitesPanelComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      newNavigationValues.push(value);
-      done();
-    });
-    expect(newNavigationValues.length).toBe(1);
-    expect(newNavigationValues[0]).toEqual(true);
   });
 
   it('should have whitespace validator on name form control', () => {
@@ -551,7 +527,7 @@ describe('SitesPanelComponent', () => {
 
   it('onDelete should not emit delete action when false is returned by the confirmation dialog', fakeAsync(() => {
     const confirmationDialog = TestBed.inject(ConfirmationDialog);
-    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
+    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
     const mockSelectedSite: Site = testSite;
 
     spyOn(component.deleteSite, 'emit');
@@ -567,8 +543,8 @@ describe('SitesPanelComponent', () => {
 
   it('onDelete should emit delete action when true is returned by the custom dialog', fakeAsync(() => {
     const confirmationDialog = TestBed.inject(ConfirmationDialog);
-    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
-    
+    const deleteSpy = spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
     const mockSelectedSite: Site = testSite;
     spyOn(component.deleteSite, 'emit');
     component.selectedSite = mockSelectedSite;
@@ -656,7 +632,7 @@ describe('SitesPanelComponent', () => {
   });
 
   it('getSiteFromForm should return the data from the form', () => {
-    const site: Site =testSite;
+    const site: Site = testSite;
     const expectedSite: Site = testSite;
     component.siteForm.patchValue(site);
     fixture.detectChanges();
@@ -772,13 +748,12 @@ describe('SitesPanelComponent', () => {
         component.siteForm.markAsTouched();
         component.isEdit = isEditStatus;
         fixture.detectChanges();
-        
+
         let confirmSpy;
-        if (isEditStatus){
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(true)});
-          }
-          else{
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+        if (isEditStatus) {
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(true) });
+        } else {
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
         }
 
         component.dialogResult(() => {}, isEditStatus);
@@ -793,11 +768,13 @@ describe('SitesPanelComponent', () => {
       const confirmationDialog = TestBed.inject(ConfirmationDialog);
       component.siteForm.markAsDirty();
       component.siteForm.markAsTouched();
-      
+
       spyOn(component, 'updateChangedObject');
       fixture.detectChanges();
-      
-      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+
+      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({
+        afterClosed$: of(true),
+      });
 
       component.dialogResult(() => {}, true);
       tick(1000);
@@ -814,9 +791,10 @@ describe('SitesPanelComponent', () => {
       const mockSelectedSite: Site = testSite;
       component.siteForm.patchValue(mockSelectedSite);
       fixture.detectChanges();
-      
-      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
 
+      const confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({
+        afterClosed$: of(false),
+      });
 
       component.dialogResult(() => {}, true);
       tick(1000);
@@ -835,7 +813,7 @@ describe('SitesPanelComponent', () => {
       })
     );
   });
-  
+
   it('onSelectedCountryChanged should set the selectedCountry with all detail when country code exist on accepted list', () => {
     const translocoService = TestBed.inject(TranslocoService);
     translocoService.translateObject = () => <any>{ DE: 'DE' };
