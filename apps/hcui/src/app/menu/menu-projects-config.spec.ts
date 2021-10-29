@@ -40,7 +40,6 @@ describe('MenuProjectsConfig', () => {
           useFactory: () =>
             MockService(LicenseFacade, {
               featureProjects$: of(false),
-              featureProjectAttachments$: of(false),
               featureDistributorManagement$: of(false),
             }),
         },
@@ -57,7 +56,6 @@ describe('MenuProjectsConfig', () => {
   it('should get the home menu with projects when featureProjects$ is true', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(true);
-    licenseFacade.featureProjectAttachments$ = of(false);
     licenseFacade.featureDistributorManagement$ = of(false);
 
     const config = TestBed.inject(MenuProjectsConfig);
@@ -67,16 +65,16 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
+    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 
   it('should get the home menu with estimates when featureProjects$ is false', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(false);
-    licenseFacade.featureProjectAttachments$ = of(false);
-    licenseFacade.featureDistributorManagement$ = of(false);
+   licenseFacade.featureDistributorManagement$ = of(false);
 
     const config = TestBed.inject(MenuProjectsConfig);
 
@@ -85,7 +83,7 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(1);
+    expect(emissions[0].menuTop.length).toEqual(2);
     expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
@@ -96,7 +94,6 @@ describe('MenuProjectsConfig', () => {
   (hasProjectAttachmentsFeature, projectId) => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(false);
-    licenseFacade.featureProjectAttachments$ = of(hasProjectAttachmentsFeature);
     licenseFacade.featureDistributorManagement$ = of(false);
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -114,13 +111,10 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 
-  using
-  .cases([true, 'noproject'],[false, "123456"], [false, null], [false, ""])
-  .it('should not include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)',
-  (hasProjectAttachmentsFeature, projectId) => {
+  ["123456", null, ""].forEach((projectId) => {
+  it(`should not include the attachments menu when projectId is ${projectId}`,() => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(true);
-    licenseFacade.featureProjectAttachments$ = of(hasProjectAttachmentsFeature);
     licenseFacade.featureDistributorManagement$ = of(false);
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -134,16 +128,36 @@ describe('MenuProjectsConfig', () => {
     });
 
     console.log(emissions[0])
-    expect(emissions[0].menuTop.length).toEqual(3);
-    expect(emissions[0].menuTop[0].id).not.toEqual('menuAttachments');
+    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1]).toBeUndefined();
-    expect(emissions[0].menuTop[2].id).not.toEqual('menuAttachments');
+    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+  });
+  });
+
+  it(`should not include the attachments menu when projectId is 'noproject'`,() => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureProjects$ = of(true);
+    licenseFacade.featureDistributorManagement$ = of(false);
+
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    projectsFacade.selectedProjectId$ = of('noproject');
+
+    const config = TestBed.inject(MenuProjectsConfig);
+
+    const emissions = [];
+    config.menuOptions$.subscribe((v) => {
+      emissions.push(v);
+    });
+
+    console.log(emissions[0])
+    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop[1]).toBeUndefined();
   });
 
   it('should get the bottom menu with distributor management in the second position when featureDistributorManagement is true', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureProjects$ = of(false);
-    licenseFacade.featureProjectAttachments$ = of(true);
     licenseFacade.featureDistributorManagement$ = of(true);
 
     const config = TestBed.inject(MenuProjectsConfig);
@@ -171,8 +185,9 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(3);
+    expect(emissions[0].menuTop.length).toEqual(4);
     expect(emissions[0].menuTop[2].link).toEqual('/estimates/123456');
+    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 });
