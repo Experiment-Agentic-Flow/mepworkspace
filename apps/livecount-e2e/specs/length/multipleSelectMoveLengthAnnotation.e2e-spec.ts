@@ -12,7 +12,7 @@ describe('Multiple select and move Length run then verify annotation properties'
   const _stateHandler = new StateHandler();
 
   const projectName = 'LCC Automation';
-  const drawingName = 'AutoCountDrawingPDF.pdf';
+  const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
@@ -23,7 +23,7 @@ describe('Multiple select and move Length run then verify annotation properties'
     await new EstimatesHelper().DeleteAllEstimates();
   });
 
-  describe('Multiple Select and move 2 points in length run via Control Click then verify annotation properties', () => {
+  describe('Multiple Select 2 points in length run via CONTROL CLICK then MOVE then verify annotation properties', () => {
     const connectedLine1Id = _stateHandler.GetAnnotationPropertyValue('id', 0, 1);
     const connectedLine2Id = _stateHandler.GetAnnotationPropertyValue('id', 0, 3);
     const connectedLine3Id = _stateHandler.GetAnnotationPropertyValue('id', 0, 5);
@@ -46,9 +46,10 @@ describe('Multiple select and move Length run then verify annotation properties'
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray, true);
       await browser.sleep(500);
-      await _multipleAnnotationSelectHelper.ControlClickAnnotationsMoveToLocation(
+      await _multipleAnnotationSelectHelper.ControlClickAnnotationsModify(
         xSelectArray,
         ySelectArray,
+        'Move',
         xArray[0],
         100,
         yArray[0],
@@ -93,7 +94,7 @@ describe('Multiple select and move Length run then verify annotation properties'
     });
   });
 
-  describe('Multiple Select and move 2 points in length run via Box In then verify annotation properties', () => {
+  describe('Multiple Select 2 points in length run via BOX IN then MOVE then verify annotation properties', () => {
     const connectedLine1Id = _stateHandler.GetAnnotationPropertyValue('id', 1, 1);
     const connectedLine2Id = _stateHandler.GetAnnotationPropertyValue('id', 1, 3);
     const connectedLine3Id = _stateHandler.GetAnnotationPropertyValue('id', 1, 5);
@@ -114,7 +115,7 @@ describe('Multiple select and move Length run then verify annotation properties'
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray, true);
       await browser.sleep(500);
-      await _multipleAnnotationSelectHelper.BoxInAnnotationsMoveToLocation(390, 510, 290, 310, 400, 400, 300, 550);
+      await _multipleAnnotationSelectHelper.BoxInAnnotationsModify(390, 510, 290, 310, 'Move', 400, 400, 300, 550);
     });
 
     it('should verify annotation properties for START POINT of moved Length Annotation', async () => {
@@ -154,7 +155,7 @@ describe('Multiple select and move Length run then verify annotation properties'
     });
   });
 
-  describe('Multiple Select via Double Click and move entire run then verify annotation properties', () => {
+  describe('Multiple Select entire run via DOUBLE CLICK then MOVE entire run then verify annotation properties', () => {
     const connectedLine1Id = _stateHandler.GetAnnotationPropertyValue('id', 2, 1);
     const connectedLine2Id = _stateHandler.GetAnnotationPropertyValue('id', 2, 3);
 
@@ -164,7 +165,7 @@ describe('Multiple select and move Length run then verify annotation properties'
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray, true);
       await browser.sleep(500);
-      await _multipleAnnotationSelectHelper.DoubleClickAnnotationMoveToLocation(500, 100, 700, 700, 100, 700);
+      await _multipleAnnotationSelectHelper.DoubleClickAnnotationModify(500, 100, 'Move', 700, 700, 100, 700);
     });
 
     it('should verify annotation properties for START POINT of moved Length Annotation', async () => {

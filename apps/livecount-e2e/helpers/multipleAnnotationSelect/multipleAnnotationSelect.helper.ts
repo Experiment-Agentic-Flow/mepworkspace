@@ -7,20 +7,48 @@ export class MultipleAnnotationSelectHelper {
   }
   AnnotationHelper: AnnotationHelper;
 
-  public async ControlClickAnnotationsMoveToLocation(xCoords, yCoords, xSource, xMoveTo, ySource, yMoveTo) {
+  public async ControlClickAnnotationsModify(xCoords, yCoords, Action, xSource?, xMoveTo?, ySource?, yMoveTo?) {
     await this.AnnotationHelper.moveMouseToXYCoordsControlLeftClick(xCoords, yCoords);
-    await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xSource, xMoveTo, ySource, yMoveTo);
+    await browser.sleep(500);
+    switch (Action) {
+      case 'Move':
+        await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xSource, xMoveTo, ySource, yMoveTo);
+        break;
+      case 'Delete':
+        await this.AnnotationHelper.SendDeleteKey();
+        break;
+      default:
+        console.log('Action is invalid !!!' + Action);
+    }
   }
 
-  public async BoxInAnnotationsMoveToLocation(xStart, xEnd, yStart, yEnd, xSource, xMoveTo, ySource, yMoveTo) {
+  public async BoxInAnnotationsModify(xStart, xEnd, yStart, yEnd, Action, xSource?, xMoveTo?, ySource?, yMoveTo?) {
     await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xStart, xEnd, yStart, yEnd);
     await browser.sleep(500);
-    await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xSource, xMoveTo, ySource, yMoveTo);
+    switch (Action) {
+      case 'Move':
+        await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xSource, xMoveTo, ySource, yMoveTo);
+        break;
+      case 'Delete':
+        await this.AnnotationHelper.SendDeleteKey();
+        break;
+      default:
+        console.log('Action is invalid !!!' + Action);
+    }
   }
 
-  public async DoubleClickAnnotationMoveToLocation(xCoord, yCoord, xSource, xMoveTo, ySource, yMoveTo) {
-    await this.AnnotationHelper.MoveMouseToXYCoordDoubleLeftClick(xCoord, yCoord)
+  public async DoubleClickAnnotationModify(xCoord, yCoord, Action, xSource?, xMoveTo?, ySource?, yMoveTo?) {
+    await this.AnnotationHelper.MoveMouseToXYCoordDoubleLeftClick(xCoord, yCoord);
     await browser.sleep(500);
-    await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xSource, xMoveTo, ySource, yMoveTo);
+    switch (Action) {
+      case 'Move':
+        await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(xSource, xMoveTo, ySource, yMoveTo);
+        break;
+      case 'Delete':
+        await this.AnnotationHelper.SendDeleteKey();
+        break;
+      default:
+        console.log('Action is invalid !!!' + Action);
+    }
   }
 } // end MultipleAnnotationSelectHelper
