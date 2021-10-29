@@ -495,4 +495,19 @@ describe('LicenseFacade', () => {
 
     expect(emits).toEqual([true]);
   });
+
+  it('featureLineItemReplace$ should return whether the current user has the TruEst_ReplaceItem feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_ReplaceItem: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureLineItemReplace$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
 });
