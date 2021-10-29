@@ -49,7 +49,7 @@ describe('Undo placed Length Segments and Points in run and verify annotation pr
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('length', 'click', xArray, yArray, false);
       await browser.sleep(500);
-      await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo(100, 100, 'undo', 4);
+      await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo('SingleClick', 100, 100, 'undo', 4);
       await _annotationHelper.endRun();
       await browser.sleep(500);
     });

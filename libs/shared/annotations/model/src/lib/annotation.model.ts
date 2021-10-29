@@ -1,5 +1,6 @@
 export interface Annotation {
   id: string;
+  adder?: number;
   angle?: number;
   area?: number;
   backgroundColor: string;

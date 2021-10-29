@@ -12,7 +12,8 @@
     "adder": "Addierer",
     "commit": "Verpflichten",
     "confirmAdderValue": "Addiererwert bestätigen",
-    "changeAdderValue": "Addiererwert ändern"
+    "changeAdderValue": "Addiererwert ändern",
+    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Übernehmen“"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",

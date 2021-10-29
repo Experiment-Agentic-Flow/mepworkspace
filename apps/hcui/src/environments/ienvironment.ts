@@ -65,6 +65,7 @@ export interface IEnvironment {
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
   readonly topazURI: string;
+  readonly topazCloudURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
   readonly distributorManagementURI: string;
@@ -159,6 +160,7 @@ export class IEnvironmentTest implements IEnvironment {
   toolsURI = null;
   topazAssemblyURI = null;
   topazURI = null;
+  topazCloudURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
   distributorManagementURI = null;

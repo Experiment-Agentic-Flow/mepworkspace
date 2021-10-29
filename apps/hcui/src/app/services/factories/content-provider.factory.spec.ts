@@ -13,6 +13,7 @@ import {
   AssembliesContentProvider,
   AssemblyAddItemFavoritesContentProvider,
   BuildingDataContentProvider,
+  DiscoveryNAElectricalContentProvider,
   FavoritesContentProvider,
   ItemLibraryContentProvider,
   LuckinsContentProvider,
@@ -39,6 +40,7 @@ describe('ContentProviderFactory ', () => {
     const topazUsEleContentProvider = {};
     const topazCaEleContentProvider = {};
     const itemLibraryContentProvider = {};
+    const discoveryNAElectricalProvider = {};
     const estimateFacade = {
       selectedEstimate$: of(<any>{}),
     };
@@ -64,7 +66,8 @@ describe('ContentProviderFactory ', () => {
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: AssembliesContentProvider, useFactory: () => assembliesContentProvider },
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
-        { provide: AssemblyAddItemFavoritesContentProvider, useFactory: () => assemblyAddItemFavoritesContentProvider}
+        { provide: AssemblyAddItemFavoritesContentProvider, useFactory: () => assemblyAddItemFavoritesContentProvider },
+        { provide: DiscoveryNAElectricalContentProvider, useFactory: () => discoveryNAElectricalProvider },
       ],
     });
 
@@ -111,6 +114,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const luckinsContentProvider = TestBed.inject(LuckinsContentProvider);
       luckinsContentProvider.providerKey = 'Luckins';
@@ -133,6 +137,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(true);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const luckinsIghContentProvider = TestBed.inject(LuckinsIghContentProvider);
       luckinsIghContentProvider.providerKey = 'LuckinsIgh';
@@ -155,6 +160,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
@@ -180,6 +186,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
@@ -200,11 +207,38 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([topazElecContentProvider, mockItemLibraryContentProvider]);
     });
 
+    it('should return the Discovery NA Electrical provider  and Item Library Provider when the when the license is non-eu and the estimate industry is Electrical', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(true);
+
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+      const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
+      discoveryNAElectricalProvider.providerKey = 'Discovery NA Electrical';
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let provider;
+      subject.contentProviders$.subscribe((p) => (provider = p));
+
+      // Assert
+      expect(provider).toEqual([discoveryNAElectricalProvider, mockItemLibraryContentProvider]);
+    });
+
     it('should return the Building Data provider and Item Library Provider when the license is non-eu and the estimate industry is Mechanical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
       buildingDataContentProvider.providerKey = Catalog.BuildingData;
@@ -224,6 +258,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
@@ -245,6 +280,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -266,6 +302,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical, version: 2 });
@@ -287,6 +324,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(true);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
@@ -308,6 +346,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(true);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
@@ -329,6 +368,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(false);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical, version: 2 });
@@ -353,6 +393,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(true);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const luckinsContentProvider = TestBed.inject(LuckinsContentProvider);
       luckinsContentProvider.providerKey = 'Luckins';
@@ -375,6 +416,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(true);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const luckinsIghContentProvider = TestBed.inject(LuckinsIghContentProvider);
       luckinsIghContentProvider.providerKey = 'LuckinsIgh';
@@ -397,6 +439,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.CA });
@@ -422,6 +465,7 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
@@ -442,11 +486,38 @@ describe('ContentProviderFactory ', () => {
       expect(provider).toEqual([topazElecContentProvider, mockItemLibraryContentProvider]);
     });
 
+    it('should return the Discovery NA Electrical provider and Item Library Provider when the when the license is non-eu and the selected Favorite industry is Electrical', () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+      licenseFacade.isCHLicenseFlag$ = of(false);
+      licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(true);
+
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      appSettingsFacade.companySettings$ = of(<any>{ region: Discriminator.US });
+
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+
+      const discoveryNAElectricalProvider = TestBed.inject(DiscoveryNAElectricalContentProvider);
+      discoveryNAElectricalProvider.providerKey = 'Discovery NA Electrical';
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      // Act
+      let provider;
+      subject.favoriteItemsContentProviders$.subscribe((p) => (provider = p));
+
+      // Assert
+      expect(provider).toEqual([discoveryNAElectricalProvider, mockItemLibraryContentProvider]);
+    });
+
     it('should return the Building Data provider and Item Library Provider when the license is non-eu and the selected Favorite industry is Mechanical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.isCHLicenseFlag$ = of(false);
       licenseFacade.featureAssemblies$ = of(false);
+      licenseFacade.featureTopazDiscovery$ = of(false);
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -469,6 +540,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -490,6 +562,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -511,6 +584,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(true);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -532,6 +606,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(true);
         licenseFacade.featureAssemblies$ = of(true);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -553,6 +628,7 @@ describe('ContentProviderFactory ', () => {
         licenseFacade.isUkLicenseFlag$ = of(false);
         licenseFacade.isCHLicenseFlag$ = of(false);
         licenseFacade.featureAssemblies$ = of(false);
+        licenseFacade.featureTopazDiscovery$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
