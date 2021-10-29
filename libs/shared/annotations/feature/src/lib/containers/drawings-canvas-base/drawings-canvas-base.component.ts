@@ -73,6 +73,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
+  adderValue = 0;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -318,8 +319,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
-  onValueSubmitted($event){
-    this.isInAdderMode = false;
+  onValueSubmitted(adderValue){
+    this.adderValue = adderValue;
   }
 
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
