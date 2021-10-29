@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -7,11 +7,9 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { AppMenuComponent } from './app-menu.component';
 import { of } from 'rxjs';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { HcuiMenuType, Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 
 describe('AppMenuComponent', () => {
-  let component: AppMenuComponent;
-  let fixture: ComponentFixture<AppMenuComponent>;
   let routes: Routes;
   const routerSpy = {
     navigateByUrl: jasmine.createSpy('navigateByUrl'),
@@ -19,9 +17,18 @@ describe('AppMenuComponent', () => {
     url: 'estimates/fakeProjectId',
   };
   const navigationFacadeStub = <any>{
-    activeMenu$: of(),
-    shouldChangeExpanded$: of(),
-    isSidebarExpanded$: of(),
+    get activeMenu$() {
+      return of('menuCloseout');
+    },
+    get shouldChangeExpanded$() {
+      return of(true);
+    },
+    get isSidebarExpanded$() {
+      return of(true);
+    },
+    get menuType$() {
+      return of(HcuiMenuType.Estimates);
+    },
   };
   beforeEach(async () => {
     routes = [];
@@ -35,11 +42,7 @@ describe('AppMenuComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(AppMenuComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+  beforeEach(() => {});
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AppMenuComponent);
@@ -48,11 +51,28 @@ describe('AppMenuComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call setDefaultActiveElement when toggleSubMenu is called', (done) => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    component.activeMenu = ['menuEstimateTakeoff'];
+    component.shouldChangeExpanded = true;
+    component.isSubMenuExpanded = true;
+
+    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement');
+
+    component.toggleSubMenu();
+    fixture.detectChanges();
+    setTimeout(() => {
+      expect(setDefaultActiveElementSpy).toHaveBeenCalled();
+      expect(component.isSubMenuExpanded).toBeFalsy();
+      done();
+    }, 300);
+  });
+
   describe('setDefaultActiveElement', () => {
     it('should call setActiveElement if activeMenu array has one value', fakeAsync(() => {
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
       component.activeMenu = ['menuEstimateTakeoff'];
       const expectedActiveMenu = document.createElement('menuEstimateTakeoff');
       document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(expectedActiveMenu);
@@ -67,7 +87,6 @@ describe('AppMenuComponent', () => {
     it('should call setActiveElement with first value if activeMenu array has two values and the submenu is explanded', fakeAsync(() => {
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
       component.activeMenu = ['menuLabor', 'menuCloseout'];
       component.isSubMenuExpanded = true;
       const expectedActiveMenu = document.createElement('menuLabor');
@@ -83,7 +102,6 @@ describe('AppMenuComponent', () => {
     it('should call setActiveElement with second value if activeMenu array has two values and the submenu is not explanded', fakeAsync(() => {
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
       component.activeMenu = ['menuLabor', 'menuCloseout'];
       component.isSubMenuExpanded = true;
       const expectedActiveMenu = document.createElement('menuCloseout');
@@ -99,7 +117,7 @@ describe('AppMenuComponent', () => {
     it('should change isSubMenuExpanded if the state notifies that the expanded menu should change', fakeAsync(() => {
       const fixture = TestBed.createComponent(AppMenuComponent);
       const component = fixture.componentInstance;
-      fixture.detectChanges();
+
       component.activeMenu = ['menuEstimateTakeoff'];
       component.shouldChangeExpanded = true;
       component.isSubMenuExpanded = true;
@@ -113,6 +131,8 @@ describe('AppMenuComponent', () => {
     }));
 
     it('should not call setActiveElement if activeItem is undefined', () => {
+      const fixture = TestBed.createComponent(AppMenuComponent);
+      const component = fixture.componentInstance;
       component.activeMenu = undefined;
       const setActiveSpy = spyOn(component, 'setActiveElement');
 
@@ -232,8 +252,6 @@ describe('AppMenuComponent', () => {
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
     component.isSubMenuExpanded = true;
-    fixture.detectChanges();
-
     component.toggleSubMenu();
 
     expect(component.isSubMenuExpanded).toBeFalsy();
