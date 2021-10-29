@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { NAVIGATION_FEATURE_KEY, NavigationState } from './navigation.reducer';
+import { NavigationState, NAVIGATION_FEATURE_KEY } from './navigation.reducer';
 
 // Lookup the 'Navigation' feature state managed by NgRx
 export const getNavigationState = createFeatureSelector<NavigationState>(NAVIGATION_FEATURE_KEY);
@@ -37,3 +37,11 @@ export const getIsGainsightBotPopoverVisible = createSelector(
 );
 
 export const getUserSettings = createSelector(getNavigationState, (state: NavigationState) => state.userSettings);
+
+export const getIsMenuTypeLoaded = createSelector(getNavigationState, (state: NavigationState) => state.isMenuTypeLoaded);
+
+export const getIsTopbarElementsLoaded = createSelector(getNavigationState, (state: NavigationState) => state.isTopbarElementsLoaded);
+
+export const getIsSidebarShownLoaded = createSelector(getNavigationState, (state: NavigationState) => state.isSidebarShownLoaded);
+
+

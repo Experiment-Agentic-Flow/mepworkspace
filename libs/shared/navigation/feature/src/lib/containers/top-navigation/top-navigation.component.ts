@@ -1,9 +1,9 @@
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-import { Observable, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { filter, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
 @Component({
@@ -31,7 +31,7 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
     private navigationFacade: NavigationFacade,
-    private router: Router,
+    private router: Router
   ) {
     this.currentTopBarElements = this.defaultTopBarElements;
   }
@@ -39,9 +39,14 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.headerIcon = this.stateService.getHeaderIcon();
 
-    this.navigationFacade.topbarElements$.pipe(takeUntil(this.unsubscribe$)).subscribe((topBarElements) => {
-      this.currentTopBarElements = topBarElements ?? this.defaultTopBarElements;
-    });
+    combineLatest([this.navigationFacade.topbarElements$, this.navigationFacade.isTopbarElementsLoaded$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([topBarElements, isLoaded]) => isLoaded)
+      )
+      .subscribe(([topBarElements, isLoaded]) => {
+        this.currentTopBarElements = topBarElements ?? this.defaultTopBarElements;
+      });
 
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
       this.isSidebarExpanded = isSidebarExpanded;

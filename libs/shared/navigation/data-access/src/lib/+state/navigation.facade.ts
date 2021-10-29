@@ -15,6 +15,9 @@ export class NavigationFacade {
   title$ = this.store.select(NavigationSelectors.getTitle);
   homeRoute$ = this.store.select(NavigationSelectors.getHomeRoute);
   shouldChangeExpanded$ = this.store.select(NavigationSelectors.getShouldChangeExpanded);
+  isMenuTypeLoaded$ = this.store.select(NavigationSelectors.getIsMenuTypeLoaded);
+  isTopbarElementsLoaded$ = this.store.select(NavigationSelectors.getIsTopbarElementsLoaded);
+  isSidebarShownLoaded$ = this.store.select(NavigationSelectors.getIsSidebarShownLoaded);
   isUserSettingsPopoverVisible$ = this.store.select(NavigationSelectors.getIsUserSettingsPopoverVisible);
   isGainsightBotPopoverVisible$ = this.store.select(NavigationSelectors.getIsGainsightBotPopoverVisible);
   userSettings$ = this.store.select(NavigationSelectors.getUserSettings);
