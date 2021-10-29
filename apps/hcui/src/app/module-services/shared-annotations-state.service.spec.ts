@@ -11,6 +11,7 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -71,7 +72,14 @@ describe('SharedAnnotationStateService', () => {
     activeStyleId$: of(),
     setActiveStyle(){}
   }
+
+
   beforeEach(() => {
+
+    const userSettingsFacadeStub = {
+      canvasSettings$: of({ verticalLength: 'Adder'})
+    }
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -85,7 +93,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory:() => stylesFacadeStub }
+        { provide: StylesFacade, useFactory:() => stylesFacadeStub },
+        { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub }
       ],
     });
   });

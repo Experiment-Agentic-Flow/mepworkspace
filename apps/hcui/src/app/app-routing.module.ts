@@ -422,9 +422,8 @@ const appRoutes: Routes = [
     path: 'attachments',
     component: AttachmentsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesProjectGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: MenuType.Projects,
     },
   },
