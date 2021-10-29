@@ -1347,7 +1347,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
-        debugger
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();
         
