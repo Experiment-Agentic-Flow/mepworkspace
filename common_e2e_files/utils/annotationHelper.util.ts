@@ -358,4 +358,8 @@ export class AnnotationHelper {
 
     await browser.actions().keyUp(protractor.Key.CONTROL).perform();
   }
+
+  public async SendDeleteKey() {
+    await browser.actions().sendKeys(protractor.Key.DELETE).perform();
+  }
 } // end AnnotationHelper
