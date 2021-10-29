@@ -266,6 +266,12 @@ describe('CanvasManager', () => {
       };
     });
 
+    it('should bind to document events', () => {
+      canvasManager.init(initOptions);
+
+      expect(keyboardEventsHandler.bindDocumentEvents).toHaveBeenCalled();
+    });
+
     it('should bind tools', () => {
       canvasManager.init(initOptions);
 
@@ -325,11 +331,11 @@ describe('CanvasManager', () => {
 
     it('should bind connected objects', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
-      
+
       canvasManager.bindConnectedObjects(objects);
 
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
-    });    
+    });
   });
 
   describe('changeMode', () => {
@@ -835,6 +841,14 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('tearDown()', () => {
+    it('should unbind from document events', () => {
+      canvasManager.teardown();
+
+      expect(keyboardEventsHandler.unbindDocumentEvents).toHaveBeenCalled();
+    });
+  });
+
   describe('cleanupCalibration()', () => {
     it('should enable annotations on canvas', () => {
       spyOn(canvasManager, 'enableAll');
@@ -902,6 +916,10 @@ describe('CanvasManager', () => {
   });
 
   describe('setDrawingScale', () => {
+    afterEach(() => {
+      Config.SCALEMULTIPLIER = 1;
+    });
+
     [null, undefined].forEach(function (value) {
       it(`should set scale for scale = ${value}`, function () {
         canvasManager.setDrawingScale(value);
