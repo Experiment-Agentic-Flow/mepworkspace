@@ -30,7 +30,7 @@ import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   TakeoffDataModel,
   TakeoffState,
