@@ -1,0 +1,154 @@
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { take, filter, map, switchMap } from 'rxjs/operators';
+import { scopeName } from '../../transloco.scope';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+
+import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { of } from 'rxjs';
+import * as _ from 'lodash';
+import {
+  DiscoveryAssemblyComponent,
+  DiscoveryAssemblySearchAdapter,
+  DiscoveryAssemblySearchService,
+} from '@hcworkspace/shared/content-providers/topaz/discovery/data-access';
+@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+export class DiscoveryAssembliesContentProvider implements ContentProvider {
+  providerKey = 'discovery-assemblies';
+  contentSearchConfig: ContentSearchProviderConfig;
+
+  constructor(
+    private discoveryAssemblySearchAdapter: DiscoveryAssemblySearchAdapter,
+    private discoveryAssemblySearchService: DiscoveryAssemblySearchService,
+    private translocoService: TranslocoService
+  ) {
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        take(1)
+      )
+      .subscribe(() => {
+        this.contentSearchConfig = {
+          providerName: this.translocoService.translate(`${scopeName}.assemblies.providerName`),
+          providerKey: this.providerKey,
+          searchAdapter: this.discoveryAssemblySearchAdapter,
+          components: {
+            resultsComponent: {
+              componentConfig: {
+                columnDefinitions: this.getSearchColumnDefinitions(),
+              },
+            },
+          },
+        };
+      });
+  }
+
+  getContentDetails(assemblyId: string) {
+    return of(
+      this.discoveryAssemblySearchAdapter.cachedSearchResults.find((assembly) => assembly.assemblyId === assemblyId)
+    ).pipe(
+      switchMap((assembly) =>
+        assembly ? of(_.cloneDeep(assembly)) : this.discoveryAssemblySearchService.searchAssembly(assemblyId)
+      ),
+      map((assembly) => {
+        const item: ContentItem = {
+          itemId: assembly.assemblyId,
+          itemDescription: assembly.name,
+          catalogNumber: undefined,
+          children: this.mapAssemblyComponentToContentItem(assembly.components),
+          laborHours: undefined,
+          manufacturerName: undefined,
+          measureType: ItemMeasureType.Count,
+          priceLaborUnit: 0,
+          priceLaborUnitMeasure: '',
+          size: undefined,
+          unitPrice: undefined,
+          catalog: Catalog.Assemblies,
+        };
+        return item;
+      })
+    );
+  }
+
+  private mapAssemblyComponentToContentItem(assemblyComponents: DiscoveryAssemblyComponent[]): ContentItem[] {
+    const mappedItems = assemblyComponents.map(
+      (component) =>
+        <ContentItem>{
+          itemId: component.componentId,
+          itemDescription: component.productName,
+          itemType: component.productClass,
+          manufacturerName: component.manufacturerName,
+          size: this.determineSize(component.componentName),
+          catalogNumber: component.catalogNumber,
+          quantity: component.quantity,
+          materialName: component.material,
+          measureType: component.measureType,
+          priceLaborUnit: this.handlePriceLaborUomVariance(component), // This should be set before unit price / labor hour values
+          priceLaborUnitMeasure: '',
+          unitPrice: component.traser?.column3Price || 0,
+          laborHours: component.accubid?.labor || 0,
+          catalog: Catalog.Assemblies,
+        }
+    );
+    return mappedItems;
+  }
+
+  /**
+   * The content being returned may or may not include price and labor information for the component.
+   * There may be values present for one, both or neither.
+   * Additionally if both pieces of information are present the unit quantity values may not match. This is
+   * not currently supported as we only maintain a single priceLabourUnit value.
+   *
+   * This function will try and resolve as best we can the various permutations of the data returned.
+   **/
+  private handlePriceLaborUomVariance(component: DiscoveryAssemblyComponent) {
+    const mapPriceLaborUnit = (uom: string) => {
+      switch (uom) {
+        case 'E':
+          return 1;
+        case 'C':
+          return 100;
+        case 'M':
+          return 1000;
+        default:
+          return 0;
+      }
+    };
+
+    const priceUoMQuantity = mapPriceLaborUnit(component.traser?.uom.trim());
+    const laborUoMQuantity = mapPriceLaborUnit(component.accubid?.uom.trim());
+
+    if (!priceUoMQuantity && !laborUoMQuantity) {
+      return 1; // No price or labor information, default to 1.
+    } else if (!priceUoMQuantity) {
+      return laborUoMQuantity; // No price information, fallback on labor value.
+    } else if (!laborUoMQuantity) {
+      return priceUoMQuantity; // No labor information, fallback on price value.
+    }
+    // In the case of a mismatch, multiply up either the price or labor values to maintain a single priceLaborUnit value.
+    else if (priceUoMQuantity < laborUoMQuantity) {
+      component.traser.column3Price = component.traser.column3Price * (laborUoMQuantity / priceUoMQuantity);
+      return laborUoMQuantity;
+    } else if (laborUoMQuantity < priceUoMQuantity) {
+      component.accubid.labor = component.accubid.labor * (priceUoMQuantity / laborUoMQuantity);
+      return priceUoMQuantity;
+    }
+
+    return priceUoMQuantity;
+  }
+
+  private determineSize(componentName: string): string {
+    return componentName && componentName !== 'NULL' ? componentName : 'No Size';
+  }
+
+  private getSearchColumnDefinitions(): GridColumn[] {
+    return [
+      {
+        dataField: 'name',
+        caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`),
+      },
+    ];
+  }
+}

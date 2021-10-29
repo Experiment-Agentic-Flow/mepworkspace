@@ -12,6 +12,9 @@ import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { DrawingListModel } from '../../models/drawing-list.model';
 
+const originalAlertDialog = dialog.alert;
+const originalCustomDialog = dialog.custom;
+
 describe('DrawingListComponent', () => {
 
     @Component({
@@ -79,6 +82,9 @@ describe('DrawingListComponent', () => {
             enableMultiSelection$: of(true),
             enableReordering$: of(true),
         };
+
+        (dialog as any).alert = originalAlertDialog;
+        (dialog as any).custom = originalCustomDialog;
 
         TestBed.configureTestingModule({
             imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule, TranslocoTestingModule],
@@ -219,7 +225,7 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
-            const alertSpy = spyOn(dialog, "alert");
+            const alertSpy = (dialog as any).alert = jasmine.createSpy('alert');
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
             flush();
@@ -235,8 +241,8 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
-            spyOn(dialog, "alert").and.returnValue(<any>Promise.resolve());
-            const customSpy = spyOn(dialog, "custom");
+            (dialog as any).alert = jasmine.createSpy('alert').and.returnValue(<any>Promise.resolve());
+            const customSpy = (dialog as any).custom = jasmine.createSpy('custom');
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
             flush();
@@ -248,7 +254,7 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
 
-            const alertSpy = spyOn(dialog, "alert");
+            const alertSpy = (dialog as any).alert = jasmine.createSpy('alert');
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
             flush();
@@ -260,7 +266,13 @@ describe('DrawingListComponent', () => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
-            const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+            const confirmSpy = (dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+              return {
+                show: () => {
+                  return Promise.resolve(true);
+                },
+              };
+            });
 
             subject.deleteDrawing(drawingModel);
             flush();
@@ -271,13 +283,11 @@ describe('DrawingListComponent', () => {
         it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', fakeAsync(() => {
             const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
-
-            spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
+            (dialog as any).custom = jasmine.createSpy('custom').and.returnValue({ show() { return Promise.resolve(true); } });
             const drawingsFacade = TestBed.inject(DrawingsFacade);
-
             const deleteDrawingSpy = spyOn(drawingsFacade, 'deleteDrawing');
-            subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
 
+            subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
             flush();
 
             expect(deleteDrawingSpy).toHaveBeenCalledWith('drawing.id');
@@ -286,7 +296,7 @@ describe('DrawingListComponent', () => {
         it('should not call deleteDrawing if the user decides not to delete a drawing', fakeAsync(() => {
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
 
-            spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(false); } });
+            (dialog as any).custom = jasmine.createSpy('custom').and.returnValue({ show() { return Promise.resolve(false); } });
             const drawingFacadeStub = TestBed.inject(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing');

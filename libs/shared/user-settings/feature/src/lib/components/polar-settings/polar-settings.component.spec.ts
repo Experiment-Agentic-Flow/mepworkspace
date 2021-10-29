@@ -4,7 +4,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PolarSettingsComponent } from './polar-settings.component';
 import { SimpleChange } from '@angular/core';
 import { StateService } from '../../application-services/state.service';
@@ -40,7 +40,8 @@ describe('PolarSettingsComponent', () => {
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: TranslocoService },
-        { provide: StateService, useFactory: () => stateServiceStub}
+        { provide: StateService, useFactory: () => stateServiceStub},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
       .compileComponents();
