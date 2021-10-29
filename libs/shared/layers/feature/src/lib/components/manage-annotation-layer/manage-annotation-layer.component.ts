@@ -4,8 +4,9 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 
 @Component({
@@ -14,6 +15,8 @@ import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotat
   styleUrls: ['./manage-annotation-layer.component.scss'],
 })
 export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   @Input() isSliderOpened: boolean;
   @Output() sliderClosed = new EventEmitter();
 
@@ -30,7 +33,8 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private layersFacade: LayersFacade,
-    private layerGridConfig: ManageAnnotationLayersGridConfig) {
+    private layerGridConfig: ManageAnnotationLayersGridConfig,
+    private stateService: StateService) {
     this.configureGridOptions();
   }
   private configureGridOptions() {
@@ -49,10 +53,14 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
       }
     ] as MEPToolbarItem[];
 
-    this.layersFacade.layers$.pipe(takeWhile(() => this.alive)).subscribe(allLayers => {
-      this.gridOptions.dataSource = allLayers;
-      debugger;
-    });
+    //Wanted to refresh the grid on any changes in layers or styles
+    combineLatest([this.layersFacade.layers$, this.stateService.styles$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([allLayers, _]) => {
+        this.gridOptions.dataSource = allLayers;
+        debugger;
+        this.mepGrid?.dxGrid?.instance.refresh();
+      });
   }
 
   onActionItemClicked(action: string) {
