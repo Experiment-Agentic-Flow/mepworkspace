@@ -16,6 +16,9 @@ export interface NavigationState {
   isUserSettingsPopoverVisible: boolean;
   isGainsightBotPopoverVisible: boolean;
   userSettings: UserSetting[];
+  isMenuTypeLoaded: boolean;
+  isTopbarElementsLoaded: boolean;
+  isSidebarShownLoaded:boolean;
 }
 
 export interface NavigationPartialState {
@@ -27,13 +30,16 @@ export const initialState: NavigationState = {
   topbarElements: undefined,
   activeMenu: [],
   isSidebarExpanded: true,
-  isSidebarShown: true,
+  isSidebarShown: false,
   title: undefined,
   homeRoute: '',
   shouldChangeExpanded: false,
   isUserSettingsPopoverVisible: false,
   isGainsightBotPopoverVisible: false,
   userSettings: undefined,
+  isMenuTypeLoaded: false,
+  isTopbarElementsLoaded: false,
+  isSidebarShownLoaded: false,
 };
 
 const navigationReducer = createReducer(
@@ -42,12 +48,14 @@ const navigationReducer = createReducer(
     return {
       ...state,
       menuType: action.menuType,
+      isMenuTypeLoaded: true,
     };
   }),
   on(NavigationActions.setTopbarElements, (state, action) => {
     return {
       ...state,
       topbarElements: action.topbarElements,
+      isTopbarElementsLoaded: true,
     };
   }),
   on(NavigationActions.setActiveMenu, (state, action) => {
@@ -66,6 +74,7 @@ const navigationReducer = createReducer(
     return {
       ...state,
       isSidebarShown: action.isSidebarShown,
+      isSidebarShownLoaded: true,
     };
   }),
   on(NavigationActions.setShouldChangeExpanded, (state, action) => {

@@ -1,30 +1,33 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { ActivatedRoute, ActivationStart, NavigationCancel, NavigationEnd, NavigationError, Router } from '@angular/router';
+import {
+  ActivatedRoute,
+  ActivationStart,
+  NavigationCancel,
+  NavigationEnd,
+  NavigationError,
+  Router,
+} from '@angular/router';
 import { delay, distinct, filter, map, mapTo, switchMapTo, takeUntil } from 'rxjs/operators';
-import { merge, Observable, of, race, Subject } from 'rxjs';
+import { combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
 
 import { TranslocoService } from '@ngneat/transloco';
 import { loadMessages } from 'devextreme/localization';
 
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
-import { TopBarElements, HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
-
 @Component({
   selector: 'mep-layout',
   templateUrl: './layout.component.html',
-  styleUrls: ['./layout.component.scss']
+  styleUrls: ['./layout.component.scss'],
 })
 export class LayoutComponent implements OnInit, OnDestroy {
-
   private readonly unsubscribe$ = new Subject<void>();
 
   showBusy$: Observable<boolean>;
 
-  currentMenuType: HcuiMenuType;
-  topBarElements: TopBarElements;
   activeMenu: string;
   isSidebarShown: boolean;
   isSidebarExpanded = true;
@@ -106,17 +109,14 @@ export class LayoutComponent implements OnInit, OnDestroy {
     const routeBusy$ = merge(race(of(true).pipe(delay(250)), routeFinished$), routeFinished$).pipe(distinct());
     this.showBusy$ = routeStarted$.pipe(switchMapTo(routeBusy$));
 
-    this.navigationFacade.menuType$.pipe(takeUntil(this.unsubscribe$)).subscribe((menuType) => {
-      this.currentMenuType = menuType;
-    });
-
-    this.navigationFacade.topbarElements$.pipe(takeUntil(this.unsubscribe$)).subscribe((topBarElements) => {
-      this.topBarElements = topBarElements;
-    });
-
-    this.navigationFacade.isSidebarShown$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarShown) => {
-      this.isSidebarShown = isSidebarShown;
-    });
+    combineLatest([this.navigationFacade.isSidebarShown$, this.navigationFacade.isSidebarShownLoaded$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([isSidebarShown, isLoaded]) => isLoaded)
+      )
+      .subscribe(([isSidebarShown, isLoaded]) => {
+        this.isSidebarShown = isSidebarShown;
+      });
 
     this.navigationFacade.isSidebarExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((isSidebarExpanded) => {
       this.isSidebarExpanded = isSidebarExpanded;
