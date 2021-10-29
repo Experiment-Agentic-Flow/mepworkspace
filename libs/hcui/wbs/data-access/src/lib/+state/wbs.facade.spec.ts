@@ -22,7 +22,6 @@ describe('WbsFacade', () => {
     isManageWbsSliderOpened: false,
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
-    isNodeCreated: false,
     lastUsedWorkBreakdowns: []
   };
 
