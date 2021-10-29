@@ -12,6 +12,7 @@ import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
+import { StateService } from '../../application-services/state.service';
 
 
 @Directive({ selector: '[cdkTrapFocus]' })
@@ -25,7 +26,9 @@ const layersFacadeStub = {
   isPopupVisible$: of(),
   isLayerSaveInProgress$: of()
 };
-
+const stateServiceStub = {
+  styles$: of([]),
+};
 const layersGridConfigMock = {
   getGridOptions() {
     return {
@@ -75,7 +78,7 @@ describe('ManageAnnotationLayerComponent', () => {
       providers: [
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
-
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -143,5 +146,15 @@ describe('ManageAnnotationLayerComponent', () => {
 
     component.onShowing(event);
     fixture.detectChanges();
+  });
+  
+  it('should call mepGrid refresh() on ngOnInit()', () => {
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 });
