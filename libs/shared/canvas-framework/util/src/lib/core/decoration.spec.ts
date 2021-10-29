@@ -40,10 +40,12 @@ describe('Decoration', () => {
         {
           id: 'decoration-0-id',
           sendToBack: jasmine.createSpy('decoration 0 sendToBack'),
+          set: () => {}
         },
         {
           id: 'decoration-1-id',
           sendToBack: jasmine.createSpy('decoration 1 sendToBack'),
+          set: () => {}
         },
       ];
 
@@ -62,6 +64,13 @@ describe('Decoration', () => {
 
         expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
         expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[1]);
+      });
+
+      it('should call object.updateDecorations(true)', function () {
+        spyOn(objWithDecorations, 'updateDecorations').and.callThrough();
+        objWithDecorations.showDecorations(true);
+
+        expect(objWithDecorations.updateDecorations).toHaveBeenCalledWith(true);
       });
 
       describe('if object is visible (object.visible truthy)', function () {
