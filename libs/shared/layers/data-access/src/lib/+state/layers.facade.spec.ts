@@ -97,4 +97,14 @@ describe('LayersFacade', () => {
     });
   });
 
+  describe('loadLayers', () => {
+    it('should dispatch an action to loadLayerNodes', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(LayersFacade);
+      subject.loadLayers();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(LayersActions.loadLayerNodes());
+    });
+  });
+
 });

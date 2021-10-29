@@ -28,6 +28,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     allowSorting: false,
     width: '60%',
     caption: this.translocoService.translate('layersFeature.manageLayer.name'),
+    calculateCellValue: (rowData) => { return rowData.nodeName === 'Default' ? this.translocoService.translate('layersFeature.manageLayer.defaultLayer') : rowData.nodeName }
   });
 
   defaultStyle = createColumnOptions({
@@ -42,7 +43,9 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     columns: [this.name, this.defaultStyle],
   });
 
-  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade) { }
+  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade) {
+    this.layersFacade.loadLayers();
+  }
 
   ngOnInit(): void {
     this.gridOptions.editing.allowUpdating = false;
