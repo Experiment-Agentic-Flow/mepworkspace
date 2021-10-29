@@ -22,6 +22,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -73,6 +74,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
+  adderValue = 0;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -115,14 +117,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private userSettingsFacade: SharedUserSettingsFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
-
-
   }
 
   ngOnInit(): void {
+    this.userSettingsFacade.canvasSettings$.pipe(take(1)).subscribe(canvasSettings => {
+      this.adderValue = canvasSettings.adderValue;
+    });
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;
     });
@@ -315,8 +319,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
-  onValueSubmitted($event){
-    this.isInAdderMode = false;
+  onValueSubmitted(adderValue){
+    this.adderValue = adderValue;
   }
 
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
