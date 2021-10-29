@@ -43,6 +43,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   nodeToBeDeleted: WbsNode;
   tagNameColumn: MEPColumnOptions;
   indexOfEditedRow = -1; //used when the selection is changed from a new row which is in edit mode
+  isNodeReactivated = false;
 
   private readonly unsubscribe = new Subject<void>();
   private selectedRowId = new BehaviorSubject<string>(null);
@@ -85,6 +86,13 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
 
     this.wbsFacade.customerWbsNodes$.pipe(takeUntil(this.unsubscribe)).subscribe((customerWbsNodes) => {
       this.customerWbsNodes = cloneDeep(customerWbsNodes);
+
+      //when a node is reactivated, the row key (represented by node id) has to be the same as the reactivated node
+      //without updating the data source manually, the node will have the id set with the key of the new added row
+      if (this.isNodeReactivated) {
+        this.updateDataSource();
+        this.isNodeReactivated = false;
+      }
     });
 
     this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
@@ -256,6 +264,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       if (nodeForReactivation != null) {
         newNode = nodeForReactivation;
         newNode.deleted = false;
+        this.isNodeReactivated = true;
 
         this.wbsFacade.bulkUpdateNodes([nodeForReactivation], this.customerForestId, nodeForReactivation.treeId);
       } else {
