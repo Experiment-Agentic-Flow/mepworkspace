@@ -11,6 +11,8 @@ import { of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultAddToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
+const originalCustomDialog = dialog.custom;
+
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
   let fixture: ComponentFixture<AssemblyDetailsComponent>;
@@ -23,6 +25,8 @@ describe('AssemblyDetailsComponent', () => {
   };
 
   beforeEach(async () => {
+    (dialog as any).custom = originalCustomDialog;
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AssemblyDetailsComponent, MockComponent(MEPGridComponent)],
@@ -186,7 +190,7 @@ describe('AssemblyDetailsComponent', () => {
   });
 
   [undefined, { assemblyItems: undefined }].forEach((testCase) => {
-    it(`ngOnChanges should not 
+    it(`ngOnChanges should not
      the gridOptions dataSource when the "changes" are undefined`, () => {
       fixture = TestBed.createComponent(AssemblyDetailsComponent);
       component = fixture.componentInstance;
@@ -409,7 +413,7 @@ describe('AssemblyDetailsComponent', () => {
       component.deselectRow = of(false);
 
       fixture.detectChanges();
-      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+      (dialog as any).custom = jasmine.createSpy("custom").and.callFake(() => customPopupTrueDialogResultSub);
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ deselectAll() {} } } };
       const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
 
@@ -428,8 +432,13 @@ describe('AssemblyDetailsComponent', () => {
       component.deselectRow = of(false);
 
       fixture.detectChanges();
-
-      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+      const dxCustomDialogSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
 
       component.deleteAssembly({ id: '1' } as EstimateLineItem);
 
@@ -445,8 +454,13 @@ describe('AssemblyDetailsComponent', () => {
       component.deselectRow = of(false);
 
       fixture.detectChanges();
-
-      const dxCustomDialogSpy = spyOn(dialog, 'custom').and.callThrough();
+      const dxCustomDialogSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
 
       component.deleteAssembly({ id: '1' } as EstimateLineItem);
 
