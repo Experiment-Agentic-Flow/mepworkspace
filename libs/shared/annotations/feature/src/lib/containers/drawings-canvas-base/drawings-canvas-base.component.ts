@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsProvider, ToolsService } from '@hcworkspace/canvas';
+import { ToolsService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
   CanvasCommand, CANVAS_CALLBACK, COMMAND,
@@ -9,7 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
-import { DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -70,7 +70,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
   annotationFilterState: AnnotationFilterState;
-  isAdderPaneOpen = false;
+  isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
 
@@ -100,6 +100,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
+  public adderElevationMode: string = '';
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -113,7 +114,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
-    private toolsProvider: ToolsProvider
+    private toolsProvider: ToolsProvider,
+    private activeCanvasService: ActiveCanvasService
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
 
@@ -273,6 +275,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           featureAnnotationProperties || featureLayer || featureStyles
       )
     );
+
+    this.stateService.canvasSettings$
+      .pipe(
+        takeWhile(() => this.alive)
+      )
+      .subscribe((settings) => {
+        this.adderElevationMode = settings.verticalLength;
+      });
+
+    this.activeCanvasService.activeTool
+      .pipe(
+        takeWhile(() => this.alive)
+      )
+      .subscribe((activeTool) => {
+        if(activeTool !== 'connectedLine') {
+          this.toggleAdderMode(false);
+        }
+      });
   }
 
   streamActiveScale() {
@@ -299,7 +319,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onValueSubmitted($event){
-    this.isAdderPaneOpen = false;
+    this.isInAdderMode = false;
   }
 
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
@@ -589,8 +609,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleAutoCountPanel();
         break;
       case CANVAS_CALLBACK.toggleAdderMode:
-        if (this.isAddersAndElevationsEnabled){
-          this.toggleAdderPane();
+        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder'){
+          this.toggleAdderMode(!this.isInAdderMode);
         }
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
@@ -736,7 +756,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       activeStyleId: '',
       drawingPosition: '',
       shadowsEnabled: false,
-      adderValue: 0,
+      adderValue: 10,
       showOnDrawing: true,
       keybindings: this.getDefaultKeybindings(),
     };
@@ -779,8 +799,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
   }
 
-  toggleAdderPane(): void {
-    this.isAdderPaneOpen = !this.isAdderPaneOpen;
+  toggleAdderMode(state: boolean): void {
+    this.isInAdderMode = state;
   }
 
   updateAnnotationFilterCategories() {

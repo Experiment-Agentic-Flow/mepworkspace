@@ -47,13 +47,9 @@
   },
   "drawings": {
     "title": "Upload your drawings",
-    "takeOffWithDrawings": "Takeoff with drawings",
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
-    "takeOffWithoutDrawings": "Takeoff without drawings",
-    "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
-    "nextTakeOff": "Next: Begin Takeoff",
     "uploaded": "Uploaded",
     "editDrawingName": "Failed to update the drawing name to ",
     "deleteDrawing": "Delete drawing",

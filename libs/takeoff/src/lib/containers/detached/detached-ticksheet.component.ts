@@ -5,7 +5,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import {

@@ -224,7 +224,12 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     it('should emit when the type is changed', () => {
       component.measureTypeChanged.emit = jasmine.createSpy('emit');
-      component.itemForm = <any>{ setValue() {} };
+      component.itemForm = <any>{
+        get: jasmine
+          .createSpy('get')
+          .withArgs('measureType')
+          .and.returnValue({ setValue: () => {} }),
+      };
       const quantityComponent = fixture.debugElement
         .query(By.directive(ItemQuantityComponent))
         .injector.get(ItemQuantityComponent);
@@ -236,14 +241,19 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     it('should update the form value when the type is changed', () => {
       component.measureTypeChanged.emit = jasmine.createSpy('emit');
-      component.itemForm = <any>{ setValue: jasmine.createSpy('setValue') };
+      component.itemForm = <any>{
+        get: jasmine
+          .createSpy('get')
+          .withArgs('measureType')
+          .and.returnValue({ setValue: jasmine.createSpy('setValue') }),
+      };
       const quantityComponent = fixture.debugElement
         .query(By.directive(ItemQuantityComponent))
         .injector.get(ItemQuantityComponent);
 
       quantityComponent.measureTypeChanged.emit('length');
 
-      expect(component.itemForm.setValue).toHaveBeenCalledWith({ measureType: 'length' });
+      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith('length');
     });
 
     it('should set the measure type title', () => {

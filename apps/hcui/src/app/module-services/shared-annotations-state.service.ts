@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { FeatureToggleData, ScaleType} from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, FeatureToggleData, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
@@ -7,10 +7,11 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { DrawingsStateService } from './drawings-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -34,11 +35,12 @@ export class SharedAnnotationStateService extends StateService {
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
   activeStyleId$: Observable<string>;
+  canvasSettings$: Observable<CanvasSettings>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
-  canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
+  canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
@@ -49,10 +51,11 @@ export class SharedAnnotationStateService extends StateService {
     private estimatesFacade: EstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
-    private drawingsStateService: DrawingsStateService,
+    private sharedDrawingsStateService: SharedDrawingsStateService,
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private userSettingsFacade: SharedUserSettingsFacade
     ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -80,6 +83,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureLayers$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
     this.activeStyleId$ = this.stylesFacade.activeStyleId$;
+    this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

@@ -251,6 +251,49 @@ describe('FavoritesTakeoffComponent', () => {
       fixture.detectChanges();
       expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', 'topaz-electrical-ca');
     });
+
+    it('Should return discovery NA content provider for TopazNaElectrical', () => {
+      const contentProviders = [
+        { providerKey: 'assemblies', name: 'assemblies' },
+        { providerKey: 'building-data', name: 'building-data' },
+        { providerKey: 'item-library', name: 'item-library' },
+        { providerKey: 'luckins-uk', name: 'luckins-uk' },
+        { providerKey: 'luckins-igh', name: 'luckins-igh' },
+        { providerKey: 'discovery-na-electrical', name: 'discovery-na-electrical' },
+      ];
+
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.contentProviders$ = of(<any>contentProviders);
+
+      const takeoffContentService = TestBed.inject(TakeoffContentService);
+      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
+
+      const addItemSubject = new Subject();
+      const options = new ContentSearchOptions();
+      options.api = <any>{
+        events: {
+          searchItemAdded$: addItemSubject.asObservable(),
+        },
+      };
+
+      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
+      fixture.detectChanges();
+
+      const contentSearchComponent = fixture.debugElement
+        .query(By.directive(ContentSearchComponent))
+        .injector.get(ContentSearchComponent);
+      contentSearchComponent.searchReady.emit(options);
+
+      addItemSubject.next({
+        providerKey: 'favorites',
+        data: {
+          source: Catalog.TopazNaElectrical,
+          sourceId: '123456',
+        },
+      });
+      fixture.detectChanges();
+      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', 'discovery-na-electrical');
+    });
   });
 
   describe('Add takeoff', () => {
@@ -316,11 +359,11 @@ describe('FavoritesTakeoffComponent', () => {
         .query(By.directive(ContentSearchComponent))
         .injector.get(ContentSearchComponent);
       contentSearchComponent.searchReady.emit(searchOptions);
-      spyOn(component.takeoffItemOpenChange, 'emit');
+      spyOn(component.takeoffPanelOpenChange, 'emit');
 
       addItemSubject.next({ data: {} });
 
-      expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should prepare the selected content for takeoff when a search result is selected', () => {
@@ -390,14 +433,14 @@ describe('FavoritesTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
-      spyOn(component.takeoffItemOpenChange, 'emit');
+      spyOn(component.takeoffPanelOpenChange, 'emit');
 
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
       takeoffAddItemComponent.isOpenChange.emit(true);
 
-      expect(component.takeoffItemOpenChange.emit).toHaveBeenCalledWith(true);
+      expect(component.takeoffPanelOpenChange.emit).toHaveBeenCalledWith(true);
     });
 
     it('should emit an event when the takeoff item component is ready', () => {
@@ -405,7 +448,7 @@ describe('FavoritesTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
-      spyOn(component.takeoffItemComponentReady, 'emit');
+      spyOn(component.takeoffPanelComponentReady, 'emit');
 
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
@@ -420,7 +463,7 @@ describe('FavoritesTakeoffComponent', () => {
       };
       takeoffAddItemComponent.componentReady.emit(takeoffAddItemComponentReadyEventArgs);
 
-      expect(component.takeoffItemComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
+      expect(component.takeoffPanelComponentReady.emit).toHaveBeenCalledWith(takeoffAddItemComponentReadyEventArgs);
     });
 
     it('should emit an event when the takeoff item measure type is changed', () => {
@@ -428,7 +471,7 @@ describe('FavoritesTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
-      spyOn(component.takeoffItemMeasureTypeChanged, 'emit');
+      spyOn(component.takeoffMeasureTypeChanged, 'emit');
 
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
@@ -439,7 +482,7 @@ describe('FavoritesTakeoffComponent', () => {
       };
       takeoffAddItemComponent.measureTypeChanged.emit(takeoffAddItemMeasureTypeEventArgs);
 
-      expect(component.takeoffItemMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
+      expect(component.takeoffMeasureTypeChanged.emit).toHaveBeenCalledWith(takeoffAddItemMeasureTypeEventArgs);
     });
 
     it('should emit an event when the takeoff item quantity is cleared', () => {
@@ -447,7 +490,7 @@ describe('FavoritesTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
-      spyOn(component.takeoffItemQuantityCleared, 'emit');
+      spyOn(component.takeoffQuantityCleared, 'emit');
 
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
@@ -457,7 +500,7 @@ describe('FavoritesTakeoffComponent', () => {
       };
       takeoffAddItemComponent.quantityCleared.emit(takeoffAddItemQuantityClearedEventArgs);
 
-      expect(component.takeoffItemQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
+      expect(component.takeoffQuantityCleared.emit).toHaveBeenCalledWith(takeoffAddItemQuantityClearedEventArgs);
     });
 
     it('should emit an event when the takeoff item is commited', () => {
@@ -465,14 +508,14 @@ describe('FavoritesTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
-      spyOn(component.takeoffItemCommitted, 'emit');
+      spyOn(component.takeoffCommitted, 'emit');
 
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
       takeoffAddItemComponent.takeoffCommitted.emit();
 
-      expect(component.takeoffItemCommitted.emit).toHaveBeenCalled();
+      expect(component.takeoffCommitted.emit).toHaveBeenCalled();
     });
 
     it('should emit an event when the takeoff item is cancelled', () => {
@@ -480,14 +523,14 @@ describe('FavoritesTakeoffComponent', () => {
       const component = fixture.componentInstance;
       component.showAddTakeoffPanel$.next(true);
       fixture.detectChanges();
-      spyOn(component.takeoffItemCancelled, 'emit');
+      spyOn(component.takeoffCancelled, 'emit');
 
       const takeoffAddItemComponent = fixture.debugElement
         .query(By.directive(TakeoffAddItemComponent))
         .injector.get(TakeoffAddItemComponent);
       takeoffAddItemComponent.takeoffCancelled.emit();
 
-      expect(component.takeoffItemCancelled.emit).toHaveBeenCalled();
+      expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
   });
 });
