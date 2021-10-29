@@ -1,12 +1,13 @@
-<div id="takeoffMasterContainer" class="container-fluid takeoff-holder"
-  [ngClass]="{ 'takeoff-new-navigation-master-container': (isNewApplicationNavigationEnabled$ | async) }"
-  [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffDeleting$ | async)
-  || (isCreatingJobItem$ | async)" mepBusySize="large" mepBusyPosition="centre" style="overflow:hidden;">
+<div
+  id="takeoffMasterContainer"
+  class="container-fluid takeoff-holder"
+  [mepBusy]="(loadTickSheetBusy$ | async) === false || (takeoffDeleting$ | async) || (isCreatingJobItem$ | async)"
+  mepBusySize="large"
+  mepBusyPosition="centre"
+  style="overflow: hidden"
+>
   <div class="row flex-x1-nowrap h-100">
-    <div
-    [ngClass]="{ col: !(isNewApplicationNavigationEnabled$ | async) }"
-    [style.padding-right]="!(isNewApplicationNavigationEnabled$ | async) ? '0px' : ''"
-    >
+    <div>
       <!-- Pending command queue -->
       <div *ngIf="pendingCommands?.length > 1" class="card shadow fixed-top-right">
         <div class="card-body p-2">
@@ -15,40 +16,58 @@
         </div>
       </div>
       <!-- z-index: 300011 one less than nav.row.fixed-top-->
-      <div class="card"
-        [ngClass]="[
-          (isNewApplicationNavigationEnabled$ | async)
-            ? 'takeoff-panel-new-navigation'
-            : 'fixed-left-panel',
-          collapseVisible && !(isNewApplicationNavigationEnabled$ | async) ? 'expanded-left-panel' : ''
-        ]"
-        [style.height]="(isNewApplicationNavigationEnabled$ | async) && collapseVisible ? '100%' : ''"
+      <div
+        class="card takeoff-panel-navigation"
+        [ngClass]="{ 'expanded-left-panel': collapseVisible }"
+        [style.height]="collapseVisible ? '100%' : ''"
         id="pnlTicksheet"
       >
         <!-- Ticksheet -->
-        <mep-takeoff-ticksheet [activeDrawing]="activeDrawing" [activeAuditTrail]="activeAuditTrail"
-          [activeCommand]="activeCommand" [enableOST]="true" [activeRun]="activeRun"
+        <mep-takeoff-ticksheet
+          [activeDrawing]="activeDrawing"
+          [activeAuditTrail]="activeAuditTrail"
+          [activeCommand]="activeCommand"
+          [enableOST]="true"
+          [activeRun]="activeRun"
           (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
-          (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [showInstructions]="true"
-          [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
+          (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)"
+          [showInstructions]="true"
+          [calculatedScale]="calculatedScale"
+          (scaleChangedEvent)="onScaleChangedEvent($event)"
           (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
-          (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);"
+          (loadingEvent)="onTicksheetLoadingEvent($event)"
+          style="height: calc(100% - 40px)"
           [showTakeoffInstructions]="showTakeoffInstructions$ | async"
           [showScaleInstructions]="showScaleInstructions$ | async"
-          [currencySymbol$]="currencySymbol$" [currency$]="currency$" (currentlyEditingTicksheet)="onEditingTicksheet($event)">
+          [currencySymbol$]="currencySymbol$"
+          [currency$]="currency$"
+          (currentlyEditingTicksheet)="onEditingTicksheet($event)"
+        >
         </mep-takeoff-ticksheet>
 
         <div *ngIf="collapseVisible" class="ticksheetfooter">
           <div class="text-primary">
-            <span id="collapse-ticksheet-link" (click)="collapsePanel()" class="sidebar-controls" style="float:left;" *transloco="let t; read: 'takeoff.footer'">
+            <span
+              id="collapse-ticksheet-link"
+              (click)="collapsePanel()"
+              class="sidebar-controls"
+              style="float: left"
+              *transloco="let t; read: 'takeoff.footer'"
+            >
               {{ t('collapse') }} <i class="fas fa-caret-down" title="Collapse panel"></i>
             </span>
           </div>
           <div>
             <span class="float-right sidebar-controls">
-              <a id="fullscreen-ticksheet-link" target="_blank" routerLink="/ticksheet" routerLinkActive="active" *transloco="let t; read: 'takeoff.footer'">
+              <a
+                id="fullscreen-ticksheet-link"
+                target="_blank"
+                routerLink="/ticksheet"
+                routerLinkActive="active"
+                *transloco="let t; read: 'takeoff.footer'"
+              >
                 {{ t('fullscreen') }} <i class="ticons ticons-launch" title="Open in new window"></i>
               </a>
             </span>
@@ -56,18 +75,37 @@
         </div>
 
         <div *ngIf="!collapseVisible" class="expand-list text-primary">
-          <span id="expand-ticksheet-link" (click)="expandPanel()" class="sidebar-controls" *transloco="let t; read: 'takeoff.footer'">
+          <span
+            id="expand-ticksheet-link"
+            (click)="expandPanel()"
+            class="sidebar-controls"
+            *transloco="let t; read: 'takeoff.footer'"
+          >
             {{ t('expand') }} <i class="fas fa-caret-up" title="Expand panel"></i>
           </span>
         </div>
       </div>
       <!-- Canvas -->
-      <div [ngClass]="{'drawings-expanded-panel-new-navigation' : (isNewApplicationNavigationEnabled$ | async) && collapseVisible, 'drawings-collapsed-panel-new-navigation' : (isNewApplicationNavigationEnabled$ | async) && !collapseVisible}">
-        <mep-canvas [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
-          [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
-          (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
-          (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
-          [isListExpanded]="collapseVisible">
+      <div
+        [ngClass]="{
+          'drawings-expanded-panel-navigation': collapseVisible,
+          'drawings-collapsed-panel-navigation': !collapseVisible
+        }"
+      >
+        <mep-canvas
+          [canvasCommand]="activeCommand"
+          [runValid]="runValid$ | async"
+          [userSettings]="activeUserSettings"
+          [appSettings]="appSettings"
+          [activeAnnotations]="activeAnnotations"
+          [activeDrawing]="activeDrawing"
+          [rotationChange]="currentRotation"
+          (dataChangedEvent)="onDataChanged($event)"
+          (inputRequiredEvent)="onInputRequired($event)"
+          (notificationEvent)="onNotifyUser($event)"
+          [tempAnnotations]="allTakeoffs$ | async"
+          [isListExpanded]="collapseVisible"
+        >
         </mep-canvas>
       </div>
     </div>
@@ -75,99 +113,145 @@
 </div>
 
 <!-- Floating canvas panels -->
-<mep-selected-object-bar [display]="displaySelectedObjectBar" [position]="selectedObjectPosition"
-  [activeDrawing]="activeDrawing" [selection]="selectedObject" [styles]="styles" [systems]="systems"
-  [takeoffItems]="takeoffItems" (selectedObjectEvent)="onSelectedObjectEvent($event)">
+<mep-selected-object-bar
+  [display]="displaySelectedObjectBar"
+  [position]="selectedObjectPosition"
+  [activeDrawing]="activeDrawing"
+  [selection]="selectedObject"
+  [styles]="styles"
+  [systems]="systems"
+  [takeoffItems]="takeoffItems"
+  (selectedObjectEvent)="onSelectedObjectEvent($event)"
+>
 </mep-selected-object-bar>
 
-<mep-hover-panel [display]="displayHoverPanel" [position]="hoverPanelPosition" [selection]="hoverInfo"
-  (hoverPanelEvent)="onHoverPanelEvent($event)">
+<mep-hover-panel
+  [display]="displayHoverPanel"
+  [position]="hoverPanelPosition"
+  [selection]="hoverInfo"
+  (hoverPanelEvent)="onHoverPanelEvent($event)"
+>
 </mep-hover-panel>
 
-<mep-notification-panel [display]="displayNotificationPanel" [position]="notificationPanelPosition"
-  [message]="notificationMessage" (notificationPanelEvent)="onNotificationPanelEvent($event)">
+<mep-notification-panel
+  [display]="displayNotificationPanel"
+  [position]="notificationPanelPosition"
+  [message]="notificationMessage"
+  (notificationPanelEvent)="onNotificationPanelEvent($event)"
+>
 </mep-notification-panel>
 
 <!-- Edit Scale -->
-<div *ngIf="activeDrawing?.scaleId && activeDrawing?.scaleId != 'Not Set' && editActiveScale"
-  class="card shadow fixed-bottom-left-panel edit-scale-card">
+<div
+  *ngIf="activeDrawing?.scaleId && activeDrawing?.scaleId != 'Not Set' && editActiveScale"
+  class="card shadow fixed-bottom-left-panel edit-scale-card"
+>
   <div class="card-body">
     <div class="row">
       <div class="col">
-        <mep-drawing-scale [showInstructions]="false" [activeDrawing]="activeDrawing"
-          [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
+        <mep-drawing-scale
+          [showInstructions]="false"
+          [activeDrawing]="activeDrawing"
+          [calculatedScale]="calculatedScale"
+          (scaleChangedEvent)="onScaleChangedEvent($event)"
           (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
           (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
-          (cancelEditActiveScale)="onCancelEditActiveScale()">
+          (cancelEditActiveScale)="onCancelEditActiveScale()"
+        >
         </mep-drawing-scale>
       </div>
     </div>
-
-
   </div>
 </div>
 
-
-<div class="footer" *transloco="let t; read: 'takeoff.footer'" [ngClass]="{'footer-new-navigation' : (isNewApplicationNavigationEnabled$ | async)}">
+<div
+  class="footer footer-navigation"
+  *transloco="let t; read: 'takeoff.footer'"
+>
   <div class="ticksheet-footer-controls">
     <div class="control-section section-totals">
-      <mep-ticksheet-totals [fullScreenTicksheet]="false" [currencySymbol$]="currency$" [align]="'horizontal'"></mep-ticksheet-totals>
+      <mep-ticksheet-totals
+        [fullScreenTicksheet]="false"
+        [currencySymbol$]="currency$"
+        [align]="'horizontal'"
+      ></mep-ticksheet-totals>
     </div>
     <div class="control-section current-drawing-select">
-      <div class="inner-container" style="width:260px;">
+      <div class="inner-container" style="width: 260px">
         <div class="control-section-title">{{ t('currentDrawing') }}</div>
         <mep-drawing-select
           [manageDrawings]="false"
           [showUploadDrawing]="true"
           [isDisabled]="isEditingTicksheet || (runActive$ | async)"
-          (drawingSelectedEvent)="onDrawingSelected($event)" >
+          (drawingSelectedEvent)="onDrawingSelected($event)"
+        >
         </mep-drawing-select>
       </div>
     </div>
     <div class="control-section footer-scales">
-      <div class="inner-container grey-border-right" style="height:100%;">
+      <div class="inner-container grey-border-right" style="height: 100%">
         <div class="control-section-title">{{ t('scale') }}</div>
         <div class="footer-scale-display">
           {{ activeScale?.name }}
-          <div id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
-            class="clickable-text scale-edit" (click)="editActiveScale = true">
+          <div
+            id="btnEditActiveScale"
+            *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
+            class="clickable-text scale-edit"
+            (click)="editActiveScale = true"
+          >
             {{ t('edit') }}
           </div>
-          <div id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale"
-            class="clickable-text scale-edit" (click)="editActiveScale = false">
+          <div
+            id="btnCancelActiveScaleEdit"
+            *ngIf="activeDrawing?.scaleId && editActiveScale"
+            class="clickable-text scale-edit"
+            (click)="editActiveScale = false"
+          >
             {{ 'cancel' | transloco }}
           </div>
         </div>
-
       </div>
     </div>
     <div class="control-section">
-      <div class="inner-container grey-border-right" style="padding-right:0;">
+      <div class="inner-container grey-border-right" style="padding-right: 0">
         <div class="control-section-title">{{ t('navigate') }}</div>
         <div class="control-section-navigate">
-          <canvas-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
-            (toolSelectedEvent)="onToolSelected($event)" [activeCommand]="activeCommand">
+          <canvas-toolbar
+            [tools]="tools"
+            [keybindings]="keybindings"
+            [filter]="TOOL_CATEGORY.views"
+            (toolSelectedEvent)="onToolSelected($event)"
+            [activeCommand]="activeCommand"
+          >
           </canvas-toolbar>
-          <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
-            [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0">
+          <mep-drawing-rotation
+            [activeDrawing]="activeDrawing"
+            (rotationChangedEvent)="onRotationChangedEvent($event)"
+            [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0"
+          >
           </mep-drawing-rotation>
         </div>
       </div>
     </div>
 
-
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">{{ t('annotate') }}</div>
-        <canvas-toolbar [readOnly]="(runActive$ | async)" [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
-          (toolSelectedEvent)="onToolSelected($event)">
+        <canvas-toolbar
+          [readOnly]="runActive$ | async"
+          [tools]="tools"
+          [keybindings]="keybindings"
+          [filter]="TOOL_CATEGORY.annotations"
+          (toolSelectedEvent)="onToolSelected($event)"
+        >
         </canvas-toolbar>
       </div>
     </div>
   </div>
   <div class="pricing-button">
-    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> {{ t('nextSummary') }}
+    <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">
+      {{ t('nextSummary') }}
     </button>
   </div>
 </div>

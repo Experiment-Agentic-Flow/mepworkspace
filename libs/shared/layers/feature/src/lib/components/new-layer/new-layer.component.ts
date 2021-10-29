@@ -15,7 +15,7 @@ export class NewLayerComponent implements OnInit {
   layers$: Observable<LayerNode[]>;
   submitted = false;
   styles$ : Observable<Style[]>;
-
+  
   constructor(
     public formBuilder: FormBuilder, 
     private layersFacade: LayersFacade,
@@ -39,7 +39,7 @@ export class NewLayerComponent implements OnInit {
     this.layersFacade.toggleCreateLayerDialog(false);
   }
 
-  onCreateStyle() {
+  onCreateLayer() {
     this.submitted = true;
     if (this.createLayerForm.invalid) {
       return;

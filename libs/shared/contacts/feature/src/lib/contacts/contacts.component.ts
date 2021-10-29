@@ -5,7 +5,6 @@ import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { takeWhile } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 @Component({
   selector: 'mep-contacts',
@@ -18,7 +17,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   contacts$: Observable<Contact[]>;
   isEdit = false;
   isFormChanged = false;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   isPanelOpen$: Observable<boolean>;
   isSpinnerVisible$: Observable<boolean>;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
@@ -28,10 +26,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     private contactsFacade: ContactsFacade,
     private router: Router,
     private confirmationDialog: ConfirmationDialog,
-    private contactsStateService: StateService
-  ) {
-    this.isNewApplicationNavigationEnabled$ = this.contactsStateService.featureNewApplicationNavigation$;
-  }
+  ) { }
 
   ngOnInit() {
     this.contacts$ = this.contactsFacade.contacts$;

@@ -8,4 +8,5 @@ export * from './lib/providers/luckins/luckins-content-provider';
 export * from './lib/providers/luckins/luckins-igh-content-provider';
 export * from './lib/providers/topaz/topaz-ca-electrical-content-provider';
 export * from './lib/providers/topaz/topaz-us-electrical-content-provider';
+export * from './lib/providers/topaz/discovery-na-electrical-content-provider';
 export * from './lib/application-services/state.service';

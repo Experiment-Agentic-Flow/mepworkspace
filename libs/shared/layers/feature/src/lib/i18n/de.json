@@ -14,7 +14,7 @@
     "name": "Name",
     "enterName": "Name eingeben",
     "nameRequired": "Der Name ist erforderlich",
-    "duplicateName": "Please enter a unique layer name",
+    "duplicateName": "Bitte geben Sie einen eindeutigen Namen für die Ebene ein",
     "defaultStyle": "Standard-Stil",
     "selectStyle": "Stil auswählen",
     "create": "Erstellen",
