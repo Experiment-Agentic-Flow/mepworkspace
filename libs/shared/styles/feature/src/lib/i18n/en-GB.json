@@ -58,5 +58,8 @@
     "cancel": "Cancel",
     "save": "Save",
     "duplicateName": "Please enter a unique style name"
+  },
+  "styleSelector": {
+    "manageStyles": "Manage Styles"
   }
 }
