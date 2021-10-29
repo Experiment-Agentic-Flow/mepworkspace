@@ -43,9 +43,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     columns: [this.name, this.defaultStyle],
   });
 
-  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade) {
-    this.layersFacade.loadLayers();
-  }
+  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade) { }
 
   ngOnInit(): void {
     this.gridOptions.editing.allowUpdating = false;

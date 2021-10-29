@@ -15,10 +15,6 @@ export class LayersFacade {
 
   constructor(private store: Store<fromLayers.LayersPartialState>) { }
 
-  loadLayers() {
-    this.store.dispatch(LayersActions.loadLayerNodes());
-  }
-
   createLayer(layerName: string, styleId: string) {
     this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
   }

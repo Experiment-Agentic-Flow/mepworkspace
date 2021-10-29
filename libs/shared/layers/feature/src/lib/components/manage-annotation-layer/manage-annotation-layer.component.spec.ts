@@ -22,8 +22,7 @@ const layersFacadeStub = {
   toggleCreateLayerDialog() { },
   layers$: of([]),
   isPopupVisible$: of(),
-  isLayerSaveInProgress$: of(),
-  loadLayers() { }
+  isLayerSaveInProgress$: of()
 };
 
 describe('ManageAnnotationLayerComponent', () => {
