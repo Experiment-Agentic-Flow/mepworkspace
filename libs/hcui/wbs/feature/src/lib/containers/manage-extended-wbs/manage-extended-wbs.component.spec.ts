@@ -98,55 +98,83 @@ describe('ManageExtendedWbsComponent', () => {
     expect(toggleManageWbsSliderSpy).toHaveBeenCalledWith(false);
   });
 
-  it('ngOnInit() should set the grid options', () => {
-    const updateDataSourceSpy = spyOn(component, 'updateDataSource');
-    component.gridOptions = <any>{
-      columns: [
-        {
-          dataField: 'nodeName',
+  describe('ngOnInit', () => {
+    it('ngOnInit() should set the grid options', () => {
+      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'nodeName',
+          },
+        ],
+        editing: {
+          mode: '',
+          allowUpdating: null,
         },
-      ],
-      editing: {
-        mode: '',
-        allowUpdating: null,
-      },
-      scrolling: {
-        showScrollbar: '',
-      },
-      paging: {
-        enabled: null,
-      },
-      grouping: {
-        autoExpandAll: null,
-      },
-      toolbarOptions: {
-        visible: false,
-        items: null,
-      },
-    };
-    component.dataSource = <any>{};
+        scrolling: {
+          showScrollbar: '',
+        },
+        paging: {
+          enabled: null,
+        },
+        grouping: {
+          autoExpandAll: null,
+        },
+        toolbarOptions: {
+          visible: false,
+          items: null,
+        },
+      };
+      component.dataSource = <any>{};
 
-    component.ngOnInit();
+      component.ngOnInit();
 
-    expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
-    expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(component.gridOptions.editing.mode).toEqual('row');
-    expect(component.gridOptions.editing.allowUpdating).toBeDefined();
-    expect(component.gridOptions.editing.allowUpdating).toEqual(false);
-    expect(component.gridOptions.paging.enabled).toBeDefined();
-    expect(component.gridOptions.paging.enabled).toEqual(true);
-    expect(component.gridOptions.grouping.autoExpandAll).toBeDefined();
-    expect(component.gridOptions.grouping.autoExpandAll).toEqual(true);
-    expect(component.gridOptions.onEditCanceled).toBeDefined();
-    expect(component.gridOptions.onEditorPrepared).toBeDefined();
-    expect(component.gridOptions.onRowClick).toBeDefined();
-    expect(component.gridOptions.onRowValidating).toBeDefined();
-    expect(component.gridOptions.onRowRemoving).toBeDefined();
-    expect(component.gridOptions.onSaving).toBeDefined();
-    expect(component.gridOptions.onSaved).toBeDefined();
-    expect(component.gridOptions.onSelectionChanged).toBeDefined();
-    expect(component.gridOptions.onToolbarPreparing).toBeDefined();
-    expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+      expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(component.gridOptions.editing.mode).toEqual('row');
+      expect(component.gridOptions.editing.allowUpdating).toBeDefined();
+      expect(component.gridOptions.editing.allowUpdating).toEqual(false);
+      expect(component.gridOptions.paging.enabled).toBeDefined();
+      expect(component.gridOptions.paging.enabled).toEqual(true);
+      expect(component.gridOptions.grouping.autoExpandAll).toBeDefined();
+      expect(component.gridOptions.grouping.autoExpandAll).toEqual(true);
+      expect(component.gridOptions.onEditCanceled).toBeDefined();
+      expect(component.gridOptions.onEditorPrepared).toBeDefined();
+      expect(component.gridOptions.onRowClick).toBeDefined();
+      expect(component.gridOptions.onRowValidating).toBeDefined();
+      expect(component.gridOptions.onRowRemoving).toBeDefined();
+      expect(component.gridOptions.onSaving).toBeDefined();
+      expect(component.gridOptions.onSaved).toBeDefined();
+      expect(component.gridOptions.onSelectionChanged).toBeDefined();
+      expect(component.gridOptions.onToolbarPreparing).toBeDefined();
+      expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+    });
+
+    it('should call updateDataSource when customerWbsNodes$ emits and isNodeReactivated is true', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
+
+      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      component.isNodeReactivated = true;
+
+      component.ngOnInit();
+
+      expect(component.isNodeReactivated).toEqual(false);
+      expect(updateDataSourceSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should not call updateDataSource when customerWbsNodes$ emits but isNodeReactivated is false', () => {
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
+
+      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      component.isNodeReactivated = false;
+
+      component.ngOnInit();
+
+      expect(component.isNodeReactivated).toEqual(false);
+      expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('on updateDataSource() should set activeWbsNodes and gridOptions.dataSource', () => {
@@ -873,6 +901,7 @@ describe('ManageExtendedWbsComponent', () => {
         isDefaultNodeCopy: false,
       };
       component.newWbsTagNode = { ...reactivatedNode };
+      component.isNodeReactivated = false;
       const event = {
         changes: [
           {
@@ -883,6 +912,7 @@ describe('ManageExtendedWbsComponent', () => {
 
       component.gridOptions.onSaving(event);
 
+      expect(component.isNodeReactivated).toEqual(true);
       expect(bulkUpdateNodespy).toHaveBeenCalledWith([reactivatedNode], customerForestId, deletedWbsNode.treeId);
     });
 
@@ -916,7 +946,7 @@ describe('ManageExtendedWbsComponent', () => {
         isDefaultNodeCopy: defaultWbsNodeCopy.isDefaultNodeCopy,
       };
       component.newWbsTagNode = { ...reactivatedNode };
-
+      component.isNodeReactivated = false;
       const event = {
         changes: [
           {
@@ -927,6 +957,7 @@ describe('ManageExtendedWbsComponent', () => {
 
       component.gridOptions.onSaving(event);
 
+      expect(component.isNodeReactivated).toEqual(true);
       expect(bulkUpdateNodespy).toHaveBeenCalledWith([reactivatedNode], customerForestId, defaultWbsNodeCopy.treeId);
     });
   });
