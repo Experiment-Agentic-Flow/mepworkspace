@@ -36,6 +36,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
     });
     
@@ -51,6 +52,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
   
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
     });
     
@@ -66,7 +68,8 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
     });
 
     it('should draw Rectangular Workspace annotation with DEFAULT settings and Delete by right click - verify green toaster', async() => {
@@ -82,6 +85,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
     });
     
@@ -98,6 +102,7 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
     });
     
@@ -114,7 +119,8 @@ describe('Delete Rectangular Workspace annotation and verify green toaster', () 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
+      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
 
     });
 
