@@ -36,6 +36,7 @@ export abstract class StateService {
   abstract sessionToken$: Observable<SessionToken>;
   abstract userId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract isSupplierPricingEnabled$: Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
