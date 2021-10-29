@@ -188,7 +188,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             )
           ),
         visible: this.isLineItemReplaceEnabled,
-        templateCssClass: 'icon-replace',
       },
       {
         ...defaultDuplicateToolbarItem,
