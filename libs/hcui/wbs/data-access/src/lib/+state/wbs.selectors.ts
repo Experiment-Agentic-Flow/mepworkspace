@@ -70,7 +70,6 @@ const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopi
 const getIsManageWbsSliderOpened = createSelector(getWbsState, (state) => state.isManageWbsSliderOpened);
 const getIsWbsUpdateInProgress = createSelector(getWbsState, (state) => state.isWbsUpdateInProgress);
 
-const getIsNodeCreated = createSelector(getWbsState, (state) => state.isNodeCreated);
 const getLastUsedWorkBreakdowns = createSelector(getWbsState, (state) => state.lastUsedWorkBreakdowns);
 
 export const wbsQuery = {
@@ -89,6 +88,5 @@ export const wbsQuery = {
   getFilteredActiveNodes,
   getIsManageWbsSliderOpened,
   getIsWbsUpdateInProgress,
-  getIsNodeCreated,
   getLastUsedWorkBreakdowns
 };
