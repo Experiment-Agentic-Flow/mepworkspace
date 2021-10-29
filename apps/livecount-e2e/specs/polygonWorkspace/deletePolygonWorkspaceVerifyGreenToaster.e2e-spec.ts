@@ -68,7 +68,10 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
+<<<<<<< HEAD
       await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
+=======
+>>>>>>> develop
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
     });
 
@@ -119,7 +122,6 @@ describe('Delete Polygon Workspace annotation and verify green toaster', () => {
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
-      await _annotationHelper.mouseMoveToXYCoordClick(xArray[0], yArray[0]);
       await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
 
     });
