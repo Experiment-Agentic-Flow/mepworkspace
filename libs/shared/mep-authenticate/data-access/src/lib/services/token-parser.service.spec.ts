@@ -1,6 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-
-import * as jwt_decode_module from 'jwt-decode';
 import { AuthorizationClaims } from '../models/authorization-claims.model';
 import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
@@ -9,13 +7,11 @@ import { TokenParserService } from './token-parser.service';
 
 describe('TokenParserService', () => {
   let service: TokenParserService;
-
-  let jwt_decode: jasmine.Spy<typeof jwt_decode_module.default>;
+  let jwt_decode: any;
 
   beforeEach(() => {
-    jwt_decode = spyOn(jwt_decode_module, 'default');
-
     service = TestBed.inject(TokenParserService);
+    jwt_decode = service.mepJwtDecode.jwt_decode = jasmine.createSpy("default");
   });
 
   describe('decodeJwtClaims', () => {

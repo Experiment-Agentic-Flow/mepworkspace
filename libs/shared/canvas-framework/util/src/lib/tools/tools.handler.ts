@@ -22,6 +22,9 @@ export class AnnotationToolsHandler {
     if (tool.onKeyDown) {
       canvas.on('key:down', this.createHandler(tool, 'onKeyDown'));
     }
+    if (tool.onKeyUp) {
+      canvas.on('key:up', this.createHandler(tool, 'onKeyUp'));
+    }
     if (tool.endRun) {
       canvas.on(Constants.EVENTS.endRun, this.createHandler(tool, 'endRun'));
     }
