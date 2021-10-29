@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
@@ -22,7 +22,8 @@ const layersFacadeStub = {
   toggleCreateLayerDialog() { },
   layers$: of([]),
   isPopupVisible$: of(),
-  isLayerSaveInProgress$: of()
+  isLayerSaveInProgress$: of(),
+  loadLayers() { }
 };
 
 describe('ManageAnnotationLayerComponent', () => {
@@ -111,5 +112,25 @@ describe('ManageAnnotationLayerComponent', () => {
     component.onShowing(event);
     fixture.detectChanges();
     console.log(JSON.stringify(event));
+  });
+
+  describe('Node Name calculateCellValue', () => {
+    it(`should translate the node name based on the rowData when node name is Default`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (key) => {
+        return <any>'Default';
+      };
+
+      expect(component.name.calculateCellValue({ nodeName: 'Default' })).toEqual('Default');
+    });
+
+    it(`should set the node name based on the rowData when node name is not Default`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (key) => {
+        return <any>'Test';
+      };
+
+      expect(component.name.calculateCellValue({ nodeName: 'Test' })).toEqual('Test');
+    });
   });
 });

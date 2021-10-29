@@ -76,8 +76,29 @@ describe('Layers Reducer', () => {
         layers: [],
         nodesLoaded: false
       };
-      const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: <any[]>[{}] }));
+      const mockPayload: LayerNode[] = <any>[
+        {
+          id: 'id-1',
+          nodeName: 'Test',
+          metadata: { styleReferenceId: 'test-id' },
+          treeId: null,
+          forestId: null,
+          deleted: false
+        },
+      ];
+      const defaultLayerNode: LayerNode = {
+        id: 'default',
+        nodeName: 'Default',
+        metadata: { styleReferenceId: null },
+        treeId: null,
+        forestId: null,
+        deleted: false
+      };
+      const allLayerNodes = [defaultLayerNode, ...mockPayload];
+      const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+
       expect(result.nodesLoaded).toBeTruthy();
+      expect(result.layers).toEqual(allLayerNodes);
     }));
 
 
