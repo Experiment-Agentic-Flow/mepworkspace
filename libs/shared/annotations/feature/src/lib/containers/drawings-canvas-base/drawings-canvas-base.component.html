@@ -35,8 +35,8 @@
   <mep-adder-elevation-pane
     [paneOpen]="isInAdderMode"
     [inAdderMode]="true"
-    [defaultValue]=10
-    (valueSubmitted)="onValueSubmitted($event)"
+    [adderValue]="adderValue"
+    (valueSubmitted)="onAdderValueSubmitted($event)"
   >
   </mep-adder-elevation-pane>
 </div>
