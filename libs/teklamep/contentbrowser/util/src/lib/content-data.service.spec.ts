@@ -4,7 +4,11 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ContentDataService } from './content-data.service';
-import { PropertyConstants, ViewBodyFilter } from '@hcworkspace/teklamep/shared/content-service';
+import {
+  ComponentPropertyPathConstants,
+  PropertyConstants,
+  ViewBodyFilter,
+} from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { FilterProperties } from './models/filter-properties';
@@ -479,9 +483,11 @@ describe('ContentDataService', () => {
       productType: 'type',
     };
     const expectedBodyFilters: ViewBodyFilter[] = [];
-    const prodcutClassificationSpy = spyOn(service as any, 'getProductClassificationsItems').and.callFake(() => {});
+    const prodcutClassificationSpy = spyOn(service as any, 'getProductClassificationsItems').and.returnValue(
+      new Promise(() => {})
+    );
     const bodyFiltersSpy = spyOn(service as any, 'createViewFilters').and.returnValue(expectedBodyFilters);
-    await service.getAllManufacturersForFilters(filters);
+    service.getAllManufacturersForFilters(filters);
 
     expect(bodyFiltersSpy).toHaveBeenCalledWith(filters);
     expect(prodcutClassificationSpy).toHaveBeenCalledWith(PropertyConstants.ManufacturerName, expectedBodyFilters);
@@ -1237,5 +1243,30 @@ describe('ContentDataService', () => {
 
     expect(result.items.length).toEqual(1);
     expect(result.items[0]).toEqual(testData[0]);
+  });
+
+  it('getProperty', () => {
+    const testData = {
+      product: {
+        manufacturerName: 'manufacturer',
+      },
+      contributors: [
+        {
+          provider: 'stabi',
+          data: {
+            templateAttributes: {
+              productSeries: 'series',
+              diameter1Description: 'diameter',
+            },
+          },
+        },
+      ],
+    };
+
+    const result1 = service.getProperty(testData, ComponentPropertyPathConstants.ManufacturerNamePath);
+    const result2 = service.getProperty(testData, ComponentPropertyPathConstants.productSeriesPath, true);
+
+    expect(result1).toEqual('manufacturer');
+    expect(result2).toEqual('series');
   });
 });
