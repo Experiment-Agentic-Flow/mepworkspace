@@ -8,7 +8,7 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { combineLatest, Observable } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { filter, map, switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from './../menu/menu-config-factory';
 
@@ -59,8 +59,9 @@ export class NavigationStateService implements StateService {
       map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))
     );
 
-    this.menuOptions$ = this.navigationFacade.menuType$.pipe(
-      switchMap((menuType) => this.menuConfigFactory.getMenuOptions(menuType))
+    this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
+      filter(([menuType, isLoaded]) => isLoaded),
+      switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
   }
 

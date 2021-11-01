@@ -1,10 +1,10 @@
+import { combineLatest } from 'rxjs';
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { HcuiMenuType, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Observable, of, Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
-
 @Component({
   selector: 'mep-left-navigation',
   templateUrl: './left-navigation.component.html',
@@ -22,9 +22,15 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.navigationFacade.menuType$.pipe(takeUntil(this.unsubscribe$)).subscribe((menuType) => {
-      this.setMenuOptions(menuType);
-    });
+    combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([menuType, isLoaded]) => isLoaded)
+      )
+      .subscribe(([menuType, isLoaded]) => {
+        if (!isLoaded) return;
+        this.setMenuOptions(menuType);
+      });
   }
 
   setMenuOptions(menuType: HcuiMenuType) {

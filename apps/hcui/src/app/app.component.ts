@@ -56,8 +56,12 @@ export class AppComponent implements OnInit, OnDestroy {
       this.navigationFacade.menuType$,
       this.estimatesFacade.selectedEstimate$,
       this.projectsFacade.selectedProject$,
+      this.navigationFacade.isMenuTypeLoaded$,
     ])
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
+      )
       .subscribe(([menuType, selectedEstimate, selectedProject]) => {
         if (menuType === HcuiMenuType.Projects && selectedProject) {
           this.navigationFacade.setTitle(selectedProject.name);
