@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { of } from 'rxjs';
@@ -12,12 +14,18 @@ describe('StyleSelectorComponent', () => {
   const stylesFacadeStub = {
     styles$: of()
   };
+
+  const router: Router = <any>{
+    navigate() { }
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NgSelectModule, FormsModule],
+      imports: [NgSelectModule, FormsModule, RouterTestingModule],
       declarations: [ StyleSelectorComponent ],
       providers: [
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub }
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: Router, useFactory: () => router }
       ]
     })
     .compileComponents();
@@ -52,5 +60,15 @@ describe('StyleSelectorComponent', () => {
     spyOn(component.styleSelectionChanged, 'emit');
     component.onStyleSelectionChanged(<any>{id: 'style1'});
     expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
+  });
+
+  it('should call onManageStyleClicked', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    component.onManageStyleClicked();
+    fixture.detectChanges();
+
+    expect(routerSpy).toHaveBeenCalledWith(['/settings'], { state: { tabName: 'stylesList' } });
   });
 });
