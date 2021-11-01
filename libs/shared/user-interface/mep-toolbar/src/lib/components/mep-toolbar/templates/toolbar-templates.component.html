@@ -208,7 +208,7 @@
 <div *dxTemplate="let action of 'replaceAction'" id="replaceContainer" #replaceContainer>
   <button *ngIf="!(action.hideItem$ | async)"
     id="replaceButton"
-    class="{{ action.templateCssClass }}"    
+    class="icon-replace"    
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
     type="button"
     [disabled]="action.disableItem$ | async"
