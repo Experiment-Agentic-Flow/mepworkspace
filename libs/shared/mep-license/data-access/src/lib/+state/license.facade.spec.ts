@@ -18,7 +18,6 @@ describe('LicenseFacade', () => {
         'TruEst_UKLicense',
         'TruEst_SwissLicense',
         'TruEst_MCAA_Labor',
-        'TruEst_Schedule_Items',
         'TruEst_IndustrySetting',
         'TruEst_CompanySetting',
         'TruEst_Dev_SetCountLength',
@@ -142,24 +141,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureMCAALabor$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureScheduleItems$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        }
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>(<unknown>{ TruEst_Schedule_Items: true }));
-        }
-      });
-      const facade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureScheduleItems$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });

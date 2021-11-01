@@ -74,15 +74,6 @@ const getEstimateSetupNavigationList = createSelector(
   }
 );
 
-const getEstimateSetupNavigationUrl = createSelector(
-  getEstimateSetupNavigationList,
-  getSelectedId,
-  (estimatesNavigationList, estimateId) => {
-    const result = estimatesNavigationList[estimateId];
-    return result ? result : '/estimate-setup';
-  }
-);
-
 const getCurrentStatus = createSelector(getAllEstimates, (estimates: Estimate[]) => (id: string) => {
   const estimate = estimates.find((estimate) => estimate.id === id);
   return estimate ? estimate.status : '';

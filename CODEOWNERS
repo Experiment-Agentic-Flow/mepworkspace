@@ -81,7 +81,6 @@ libs/logger/	                                                    @@EstimationGro
 libs/luckinsmodule/	                                              @@EstimationGroup
 libs/mepfeature/	                                                @@EstimationGroup
 libs/persist/                                                     @@EstimationGroup
-libs/schedule-items/                                              @@EstimationGroup
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy

@@ -44,24 +44,6 @@
       <button id="btnAddMaterialNew" (click)="addMaterial($event)">
         + {{systemForEstimate?.jobItem===true ? t('systems.addCategory') : t('systems.addItemList') }}
       </button>
-
-      <div *ngIf="scheduleItemLists?.length > 0" class="schedule-items-edit-list">
-        <div class="materials-edit schedule-items-materials-edit"
-          [ngClass]="{ 'schedule-items-divider' : itemLists?.length > 0 }">{{ t('systems.scheduleItemLists') }}:</div>
-        <div class="multi-col-container">
-          <div *ngFor="let item of systemForEstimate?.pickLists; let i = index"
-            [ngClass]="{ 'schedule-item-edit' : item?.jobItem }">
-            <div *ngIf="item?.jobItem" class="picklist-row-holder">
-              <input disabled value="{{item?.name}}" class="t-input schedule-item-name"
-                [title]="item?.used ? 'Cannot remove or edit list. List is currently in use.' : 'Name of schedule item list is not editable.'" />
-              <button *ngIf="!item?.used" class="material-remove" title="Remove schedule item list from this system."
-                (click)="onRemovePicklistSelected(null, i)">
-                <i class="ticons ticons-trash_outline"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="system-controls">
@@ -90,7 +72,7 @@
           {{systemForEstimate?.name}}
         </div>
         <div *ngIf="!systemForEstimate.jobItem"
-          [hidden]="!isHovering || anySystemUpdating || selectedScheduleItems?.length > 0" class="edit-pencil">
+          [hidden]="!isHovering || anySystemUpdating" class="edit-pencil">
           <img src="assets/images/pencil_icon.svg" id="editImage">&nbsp;&nbsp;{{ t('edit') }}
         </div>
       </div>
@@ -108,31 +90,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="schedule-items-display" *ngIf="scheduleItemLists?.length > 0">
-          <div class="vi-divider"></div>
-
-          <div class="materials-disp">{{t('systems.scheduleItemLists')}}:</div>
-
-          <div style="padding: 0 0 8px 8px">
-            <div class="multi-col-container">
-              <div *ngFor="let mj of scheduleItemLists" class="material-element"
-                [ngClass]="{'graytext' : anySystemUpdating}">
-                {{mj.name}}
-              </div>
-            </div>
-          </div>
-        </div>
-
-
-      </div>
-
-      <div class="drag-drop-accept" *ngIf="(selectedScheduleItems?.length > 0) && !anySystemUpdating">
-
-        <div class="click-drag-area " cdkDropList (cdkDropListDropped)="moveSelectedScheduleItems($event)"
-          (click)="moveSelectedScheduleItems($event)">
-          {{t('systems.dragItemInfo')}}
         </div>
       </div>
     </div>

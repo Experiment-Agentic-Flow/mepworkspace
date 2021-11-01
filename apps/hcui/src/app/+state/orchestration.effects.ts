@@ -96,11 +96,9 @@ export class OrchestrationEffects {
       (action) =>
         action.type === EstimateActions.createEstimateSuccess.type
     ),
-    switchMapTo(combineLatest([this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureDrawingList$])),
-    tap(([scheduleItemsFeatureFlag, drawingListFeatureFlag]) => {
-      if (scheduleItemsFeatureFlag) {
-        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } });
-      } else if (drawingListFeatureFlag) {
+    withLatestFrom(this.licenseFacade.featureDrawingList$),
+    tap(([drawingListFeatureFlag]) => {
+      if (drawingListFeatureFlag) {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
       } else {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
@@ -231,8 +229,7 @@ export class OrchestrationEffects {
   @Effect()
   laborUnitsChanged$ = this.actions$.pipe(
     ofType(EstimateActions.changeLaborUnits),
-    withLatestFrom(this.licenseFacade.featureScheduleItems$),
-    switchMap(([action, featureScheduleItems]) => {
+    switchMap(action => {
       return this.estimateLineItemSummaryService
         .getEstimateLineItemsForPriceUpdate(action.estimate.id, [Catalog.BuildingData])
         .pipe(
@@ -274,8 +271,7 @@ export class OrchestrationEffects {
             } else {
               return this.revertEditedEstimateLaborUnits(
                 action.estimate,
-                action.oldLaborUnits,
-                featureScheduleItems
+                action.oldLaborUnits
               );
             }
           })
@@ -379,14 +375,13 @@ export class OrchestrationEffects {
 
   private revertEditedEstimateLaborUnits(
     estimate: Estimate,
-    oldLaborUnits: LaborUnits,
-    featureScheduleItems: boolean
+    oldLaborUnits: LaborUnits
   ) {
     estimate.laborUnits = oldLaborUnits;
     this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
 
     return [
-      EstimateActions.revertEditedEstimateLaborUnits({estimate, featureScheduleItems}),
+      EstimateActions.revertEditedEstimateLaborUnits({estimate}),
       EstimateActions.changeLaborSavingStatus({change: false}),
     ];
   }

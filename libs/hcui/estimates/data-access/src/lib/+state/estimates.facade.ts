@@ -54,12 +54,12 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.loadThumbNails({ estimateIds }));
   }
 
-  createEstimate(estimate: Estimate, featureScheduleItems: boolean = true) {
-    this.store.dispatch(EstimateActions.createEstimate({ estimate, featureScheduleItems }));
+  createEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.createEstimate({ estimate }));
   }
 
-  editEstimate(estimate: Estimate, featureScheduleItems: boolean = true) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate, featureScheduleItems }));
+  editEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
   }
 
   selectEstimate(id: string) {
