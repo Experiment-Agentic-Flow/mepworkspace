@@ -234,7 +234,7 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUserWbsNode());
   });
 
-  it('createNode() should dispatch an createNode() action', () => {
+  it('createNode() should dispatch a createNode() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(WbsFacade);
