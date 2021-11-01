@@ -30,7 +30,8 @@
     "rectangle": "Rechteck",
     "circle": "Zirkel",
     "user": "Benutzer",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "totalLength": "Gesamtlänge"
   },
   "sidebar": {
     "annotation": "Anmerkung",

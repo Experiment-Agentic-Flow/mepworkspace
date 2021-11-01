@@ -114,6 +114,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://stg-topaz.mepdevelopment.net',
+  topazAssemblyCloudURI: '',
   topazCloudURI: '',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
