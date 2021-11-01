@@ -60,7 +60,7 @@ export class NavigationStateService implements StateService {
     );
 
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
-      filter(([menuType, isLoaded]) => isLoaded),
+      filter(([menuType, isLoaded]) => menuType && isLoaded),
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
   }
