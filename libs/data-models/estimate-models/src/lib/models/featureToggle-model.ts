@@ -45,6 +45,8 @@ export interface IFeatureToggle {
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
+  TruEst_LC_MergeSplitAnnotations: boolean;
+  TruEst_ReplaceItem: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -98,6 +100,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
+  TruEst_LC_MergeSplitAnnotations: boolean;
+  TruEst_ReplaceItem: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -150,5 +154,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_Filters: false,
   TruEst_TopazDiscovery: false,
   TruEst_CX_Supplier_Pricing: false,
-  TruEst_AutomaticFittings: false
+  TruEst_AutomaticFittings: false,
+  TruEst_LC_MergeSplitAnnotations: false,
+  TruEst_ReplaceItem: false,
 };
