@@ -124,7 +124,9 @@ describe('QuickConnectorShellComponent', () => {
         ),
         1, 1
       ],
-      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 0]
+      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 0],
+      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 0],
+      [new HttpErrorResponse({ error: 'not acceptable', status: 406 }), undefined, 0, 1]
     )
     .it(
       'setError',
