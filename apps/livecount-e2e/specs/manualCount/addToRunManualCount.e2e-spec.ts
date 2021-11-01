@@ -35,7 +35,7 @@ describe('Perform ADD TO RUN for existing Manual Count Annotation and verify pro
       const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord150];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
-      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption(85, 85, 'addToRun');
+      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption('SingleClick',85, 85, 'addToRun');
       await _annotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
       await _annotationHelper.endRun();
       await browser.sleep(500);
