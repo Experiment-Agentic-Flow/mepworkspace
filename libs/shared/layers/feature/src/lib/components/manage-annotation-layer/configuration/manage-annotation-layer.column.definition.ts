@@ -49,7 +49,7 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
         this.styleStore = new CustomStore({
             cacheRawData: false,
             loadMode: 'raw',
-            load: () => { return this.styles; }
+            load: () => this.styles
         });
     }
 
