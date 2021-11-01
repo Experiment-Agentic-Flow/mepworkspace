@@ -11,7 +11,7 @@ export class AdderElevationPaneComponent implements OnInit {
 
   @Input() paneOpen: boolean;
   @Input() inAdderMode: boolean = true;
-  @Input() adderValue: number = 0;
+  @Input() adderOrElevationValue: number = 0;
   @Output() valueSubmitted = new EventEmitter();
 
   adderElevationForm!: FormGroup;
@@ -20,7 +20,7 @@ export class AdderElevationPaneComponent implements OnInit {
 
   ngOnInit(): void {
     this.adderElevationForm = new FormGroup({
-      adderElevationValue: new FormControl(this.adderValue, [
+      adderElevationValue: new FormControl(this.adderOrElevationValue, [
         Validators.required,
         Validators.minLength(1),
         Validators.min(0.01)      
