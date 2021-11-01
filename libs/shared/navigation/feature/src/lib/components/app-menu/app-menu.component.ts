@@ -1,10 +1,10 @@
+import { combineLatest } from 'rxjs';
 import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-app-menu',
@@ -24,12 +24,17 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(private router: Router, private navigationFacade: NavigationFacade) {}
 
   ngOnInit(): void {
-    this.navigationFacade.activeMenu$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeMenu) => {
-      this.activeMenu = activeMenu;
-      setTimeout(() => {
-        this.setDefaultActiveElement();
-      }, 300);
-    });
+    combineLatest([this.navigationFacade.activeMenu$, this.navigationFacade.isMenuTypeLoaded$])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([activeMenu, isLoaded]) => isLoaded)
+      )
+      .subscribe(([activeMenu, isLoaded]) => {
+        this.activeMenu = activeMenu;
+        setTimeout(() => {
+          this.setDefaultActiveElement();
+        }, 300);
+      });
 
     this.navigationFacade.shouldChangeExpanded$.pipe(takeUntil(this.unsubscribe$)).subscribe((shouldChangeExpanded) => {
       this.shouldChangeExpanded = shouldChangeExpanded;
@@ -61,8 +66,8 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   setDefaultActiveElement() {
-    if (this.activeMenu) {
-      if (this.activeMenu.length !== 1) {
+    if (this.activeMenu && this.activeMenu.length > 0) {
+      if (this.activeMenu.length > 1) {
         this.isSubMenuExpanded
           ? this.setActiveElement(document.getElementById(this.activeMenu[0]))
           : this.setActiveElement(document.getElementById(this.activeMenu[1]));
