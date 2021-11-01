@@ -1,19 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
-import { LicenseFacade } from './license.facade';
-import {
-  RequestInitialFeatureFlags,
-  CheckoutLicense,
-  ValidateLicense,
-  RequestTrial,
-  SameCustomerSelection,
-  NewCustomerSelection,
-} from './license.actions';
-import { licenseQuery } from './license.selectors';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { MepFeatureService } from '@hcworkspace/mepfeature';
+import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
+import {
+  CheckoutLicense, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial,
+  SameCustomerSelection, ValidateLicense
+} from './license.actions';
+import { LicenseFacade } from './license.facade';
+import { licenseQuery } from './license.selectors';
 
 describe('LicenseFacade', () => {
   beforeEach(() => {
@@ -25,16 +21,15 @@ describe('LicenseFacade', () => {
         'TruEst_Schedule_Items',
         'TruEst_IndustrySetting',
         'TruEst_CompanySetting',
-        'TruEst_ProjectAttachments',
         'TruEst_Dev_SetCountLength',
         'TruEst_Assemblies',
-        'TruEst_NewApplicationNavigation',
         'TruEst_ContractManagement',
         'TruEst_ServerSideCalculations',
         'TruEst_LC_Settings',
         'TruEst_Dev_EditCustomItems',
         'TruEst_Projects',
         'CX_Distributor_Management',
+        'TruEst_TopazDiscovery',
         'TruEst_LMP',
       ]),
     };
@@ -201,21 +196,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.isUkLicenseFlag$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureProjectAttachments$ should return whether the current user has the TruEst_ProjectAttachments feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_ProjectAttachments: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureProjectAttachments$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -478,6 +458,21 @@ describe('LicenseFacade', () => {
     const emits = [];
     facade.featureTruEstCXSupplierPricing$.subscribe((data) => emits.push(data));
 
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureTopazDiscovery$ should return whether the current user has the TruEst_TopazDiscovery feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_TopazDiscovery: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureTopazDiscovery$.subscribe((data) => emits.push(data));
+    
     expect(emits).toEqual([true]);
   });
 

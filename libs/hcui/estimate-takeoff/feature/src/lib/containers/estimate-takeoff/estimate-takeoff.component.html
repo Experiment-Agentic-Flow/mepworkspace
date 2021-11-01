@@ -6,7 +6,6 @@
       (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
       (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
       [(activeToolbarItem)]="activeToolbarItem"
-      [showNextButton]="!(isNewApplicationNavigationEnabled$ | async)"
       [nextButtonText]="'estimateTakeoff.footer.nextSummary' | transloco"
       [nextButtonRouterLink]="'/summary'"
       [isAddTakeoffDisabled]="(isSliderOpened$ | async)"

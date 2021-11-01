@@ -15,7 +15,6 @@ import { estimatesConfig } from './module-configs/estimates.config';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
 
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -46,21 +45,16 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-licens
 import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
-import {
-  DrawingsNavigationService,
-  HcuiDrawingsFeatureModule,
-  StateService as DrawingsStateServiceInterface,
-} from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
-import { StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
+import { DrawingsNavigationService, SharedDrawingsFeatureModule, StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { annotationsConfig } from './module-configs/annotations.config';
-import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
-import { CanvasStateService } from './module-services/canvas-state.service';
+import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
@@ -109,7 +103,7 @@ import { layersConfig } from './module-configs/layers.config';
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
-    HcuiDrawingsFeatureModule,
+    SharedDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
@@ -148,13 +142,12 @@ import { layersConfig } from './module-configs/layers.config';
       multi: true,
     },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
-    { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: CanvasStateServiceInterface, useExisting: CanvasStateService },
+    { provide: SharedCanvasFrameworkFeatureStateServiceInterface, useExisting: SharedCanvasFrameworkFeatureStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },

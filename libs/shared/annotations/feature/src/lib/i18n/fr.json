@@ -12,12 +12,12 @@
     "adder": "Additionneur",
     "commit": "Valider",
     "confirmAdderValue": "Confirmer la valeur de l'additionneur",
-    "changeAdderValue": "Changer la valeur de l'additionneur"
+    "changeAdderValue": "Changer la valeur de l'additionneur",
+    "adderTooltipText": "Entrez la valeur de l'additionneur à appliquer au point suivant et cliquez sur le bouton «Valider»"
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
     "style": "Style",
-    "annotationProperties": "Propriétés des annotations",
     "highlighter": "Surligneur à main levée",
     "highlighterLine": "Surligneur de ligne",
     "stickyNote": "Note",
@@ -31,5 +31,10 @@
     "circle": "Cercle",
     "user": "Utilisateur",
     "unknown": "Inconnu"
+  },
+  "sidebar": {
+    "annotation": "Annotation",
+    "apply": "Appliquer",
+    "close": "Fermer"
   }
 }

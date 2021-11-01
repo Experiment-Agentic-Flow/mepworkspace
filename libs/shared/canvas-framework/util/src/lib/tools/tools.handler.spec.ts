@@ -43,6 +43,7 @@ describe('AnnotationToolsHandler', () => {
       ['mouse:up', 'onMouseUp'],
       ['mouse:move', 'onMouseMove'],
       ['key:down', 'onKeyDown'],
+      ['key:up', 'onKeyUp'],
       [Constants.EVENTS.undoInRun, 'undoInRun'],
       [Constants.EVENTS.endRun, 'endRun'],
       [Constants.EVENTS.cancelRun, 'cancelRun'],

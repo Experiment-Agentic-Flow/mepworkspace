@@ -9,16 +9,17 @@ import { SearchFilterCategory } from './models/search-filter-category';
 import { FilterProperties } from './models/filter-properties';
 import {
   ComponentBodyFilter,
+  ComponentPropertyPathConstants,
   ContentService,
   PropertyConstants,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
-import { Observable, of } from 'rxjs';
+import { from, Observable, of } from 'rxjs';
 import { first, map } from 'rxjs/operators';
 
 @Injectable()
 export class ContentDataService {
-  static components: { items: any; filters: FilterProperties; haveloaded: boolean } = {
+  static components: { items: any[]; filters: FilterProperties; haveloaded: boolean } = {
     items: undefined,
     filters: undefined,
     haveloaded: false,
@@ -163,15 +164,11 @@ export class ContentDataService {
           numberOfItemsOnPage
         )
         .toPromise());
-    results.items = results.items.filter((item) =>
-      item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)
-    );
+    results.items = results.items.filter((item) => !!this.getStabiContributors(item));
     results.items
       .filter((item) => !item.image || !item.trimbimUrl)
       .forEach((element) => {
-        const stabiContributors = element.contributors.find(
-          (contributor) => contributor.provider === this.stabiContributorName
-        );
+        const stabiContributors = this.getStabiContributors(element);
         const fileIds = stabiContributors.files.map((item) => item.fileId);
         if (fileIds.length) {
           this.getComponentFiles(fileIds)
@@ -179,9 +176,7 @@ export class ContentDataService {
             .subscribe((file) => {
               const trimbimExtension = '.trb';
               const element = results.items.find((item) =>
-                item.contributors
-                  .find((contributor) => contributor.provider === this.stabiContributorName)
-                  .files.find((itemFile) => itemFile.fileId === file.items[0].identifier)
+                this.getStabiContributors(item).files.find((itemFile) => itemFile.fileId === file.items[0].identifier)
               );
               element.image = file.items.find(
                 (item) => !item.item.filePath.endsWith(trimbimExtension)
@@ -200,9 +195,9 @@ export class ContentDataService {
    * Get all manufacturers based on filters
    * @param filters
    */
-  getAllManufacturersForFilters(filters: FilterProperties): Promise<any> {
+  getAllManufacturersForFilters(filters: FilterProperties): Observable<any> {
     const bodyFilters = this.createViewFilters(filters);
-    return this.getProductClassificationsItems(PropertyConstants.ManufacturerName, bodyFilters);
+    return from(this.getProductClassificationsItems(PropertyConstants.ManufacturerName, bodyFilters));
   }
 
   /**
@@ -214,15 +209,9 @@ export class ContentDataService {
       map((result) =>
         result
           .filter(
-            (item) =>
-              item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)?.data
-                .templateAttributes.diameter1Description
+            (item) => this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true) !== '-'
           )
-          .map(
-            (item) =>
-              item.contributors.find((contributor) => contributor.provider === this.stabiContributorName).data
-                .templateAttributes.diameter1Description
-          )
+          .map((item) => this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true))
       )
     );
   }
@@ -235,18 +224,21 @@ export class ContentDataService {
     return this.getAllComponents(filters).pipe(
       map((result) =>
         result
-          .filter(
-            (item) =>
-              item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)?.data
-                .templateAttributes.productSeries
-          )
-          .map(
-            (item) =>
-              item.contributors.find((contributor) => contributor.provider === this.stabiContributorName).data
-                .templateAttributes.productSeries
-          )
+          .filter((item) => this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true) !== '-')
+          .map((item) => this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true))
       )
     );
+  }
+
+  getProperty(source: any, propertyPath: string, isStabiProperty: boolean = false): string {
+    if (isStabiProperty) {
+      return this.contentService.getJsonProperty(this.getStabiContributors(source), propertyPath);
+    }
+    return this.contentService.getJsonProperty(source, propertyPath);
+  }
+
+  private getStabiContributors(source: any) {
+    return source.contributors.find((contributor) => contributor.provider === this.stabiContributorName);
   }
 
   private getAllComponents(filters: FilterProperties): Observable<any> {
@@ -379,17 +371,15 @@ export class ContentDataService {
                 (!filterProperties.discipline ? true : filterProperties.discipline === item.product.tradeDisciplines) &&
                 filterProperties.componentGroup === item.product.componentGroup &&
                 filterProperties.productType === item.product.type &&
-                item.contributors.find((contributor) => contributor.provider === this.stabiContributorName) &&
+                this.getStabiContributors(item) &&
                 (!filterProperties.diameter
                   ? true
                   : filterProperties.diameter ===
-                    item.contributors.find((contributor) => contributor.provider === this.stabiContributorName).data
-                      .templateAttributes.diameter1Description) &&
+                    this.getProperty(item, ComponentPropertyPathConstants.diameter1DescriptionPath, true)) &&
                 (!filterProperties.productSeries
                   ? true
                   : filterProperties.productSeries ===
-                    item.contributors.find((contributor) => contributor.provider === this.stabiContributorName).data
-                      .templateAttributes.productSeries)
+                    this.getProperty(item, ComponentPropertyPathConstants.productSeriesPath, true))
             )
             .slice((pageIndex - 1) * numberOfItemsOnPage, (pageIndex - 1) * numberOfItemsOnPage + numberOfItemsOnPage),
         }

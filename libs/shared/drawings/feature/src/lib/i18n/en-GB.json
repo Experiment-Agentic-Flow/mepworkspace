@@ -6,12 +6,19 @@
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded"
+    "uploaded": "Uploaded",
+    "takeOffWithDrawings": "Takeoff with drawings",
+    "takeOffWithoutDrawings": "Takeoff without drawings",
+    "continue": "Continue",
+    "scheduleItems": "Next: Schedule Items",
+    "selectSystems": "Next: Systems",
+    "nextTakeOff": "Next: Begin Takeoff"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "drawingScaleMessage": "You must set your drawing scale before you ",
     "canBeginTakeoff": "can begin takeoff",
+    "manageDrawingList": "Manage drawing list",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
     "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
     "footer": {
@@ -26,7 +33,12 @@
       "drawingCode": "Code",
       "drawingNameRequired": "Drawing Name is required",
       "deleteDrawing": "Delete Drawing",
-      "noDrawing": "No Drawings"
+      "noDrawing": "No Drawings",
+      "uniqueDrawingName": "This drawing Name & Code have already been used",
+      "removeDrawing": "Remove Drawing",
+      "removeInUseDrawing": "You cannot remove this drawing because there are takeoffs already associated with it.",
+      "removeSavedDrawingFirstPart": "You cannot remove drawing",
+      "removeSavedDrawingSecondPart": "because there are takeoffs already associated with it."
     },
     "drawingScale": {
       "chooseAScale": "Choose a Scale",
