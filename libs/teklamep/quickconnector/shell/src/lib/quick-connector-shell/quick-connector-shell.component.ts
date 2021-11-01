@@ -61,7 +61,7 @@ export class QuickConnectorShellComponent implements OnInit {
   private setError() {
     this.storeError.pipe(select(fromQCState.getError)).subscribe(error => {      
       if (error) {
-          if (error instanceof HttpErrorResponse || error.status !== undefined || error.status == NOT_FOUND) {
+          if (error instanceof HttpErrorResponse && error.status !== undefined && error.status == NOT_FOUND) {
           this.handlerService.showError(errorUtil.noDataError);
           return;
         }
