@@ -4,8 +4,6 @@ import { SystemUpdateComponent } from './system-update.component';
 import { DomSanitizer, By } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule, DxTextBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { of } from 'rxjs';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -38,10 +36,6 @@ class MeppicklisteditJobItemDoubleComponent {
   @Input() selectedSystem;
 }
 
-const scheduleItemsFacade: ScheduleItemsFacade = <any>{
-  SelectedScheduleItems$: of([])
-};
-
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
@@ -63,7 +57,6 @@ describe('SystemUpdateComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ScheduleItemsFacade, useValue: scheduleItemsFacade },
         { provide: AptrinsicService, useFactory: () => mockAptrinsic },
         {
           provide: DomSanitizer,
@@ -330,62 +323,6 @@ describe('SystemUpdateComponent', () => {
       component.addMaterial(null);
       expect(component.systemForEstimate.pickLists[0].discriminator).toBe(component.systemForEstimate.discriminator);
       expect(component.systemForEstimate.pickLists[1].discriminator).toBe(component.systemForEstimate.discriminator);
-    });
-  });
-
-  describe('moveSelectedScheduleItems', () => {
-    it('moveSelectedScheduleItems should emit', () => {
-      const testModel: SystemSetupViewModel = {
-        id: 'id',
-        context: ContextSetting.Estimate,
-        estimateId: 'est id',
-        name: 'string',
-        color: 'string',
-        createdDate: null,
-        modifiedDate: null,
-        delete: false,
-        pickLists: [],
-        update: false, // used in app to indicate if this object is in update mode
-        jobItem: false,
-        measurementSystem: null,
-        originalSeedSystemId: 'string',
-        discriminator: Discriminator.US
-      };
-      component.systemForEstimate = testModel;
-
-      spyOn(component.moveScheduleItems, 'emit');
-      component.moveSelectedScheduleItems(testModel);
-
-      expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(testModel);
-    });
-
-    it('moveSelectedScheduleItems should stop event propogation on mouse event', () => {
-      const event: MouseEvent = new MouseEvent('mouseup', { bubbles: true });
-      const event2: any = {
-        stopPropagation() {}
-      };
-      const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-      aptrinsicService.SI_MoveScheduleItems = 'SI_MoveScheduleItems';
-      aptrinsicService.ListNum = 'ListNum';
-      aptrinsicService.Action = 'Action';
-      component.selectedScheduleItems = [];
-      spyOn(event, 'stopPropagation');
-      spyOn(event2, 'stopPropagation');
-      spyOn(aptrinsicService, 'aptrinsicTrack');
-
-      component.moveSelectedScheduleItems(event);
-      expect(event.stopPropagation).toHaveBeenCalled();
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('SI_MoveScheduleItems', {
-        ['ListNum']: 0,
-        ['Action']: 'Click'
-      });
-
-      component.moveSelectedScheduleItems(event2);
-      expect(event2.stopPropagation).not.toHaveBeenCalled();
-      expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith('SI_MoveScheduleItems', {
-        ['ListNum']: 0,
-        ['Action']: 'Drag'
-      });
     });
   });
 

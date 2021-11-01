@@ -5,7 +5,6 @@ import { DrawingsNavigationService } from '../../application-services/drawings-n
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { StateService } from '../../application-services/state.service';
 
 describe('TakeoffOptionsComponent', () => {
   let component: TakeoffOptionsComponent;
@@ -20,16 +19,12 @@ describe('TakeoffOptionsComponent', () => {
     menuItems$: of([])
   };
 
-  const stateServiceStub = {
-    featureScheduleItems$: of({})
-  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [TakeoffOptionsComponent],
       imports: [HttpClientTestingModule, TranslocoTestingModule],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: DrawingsFacade, useFactory: () => drawingsFacadeStub

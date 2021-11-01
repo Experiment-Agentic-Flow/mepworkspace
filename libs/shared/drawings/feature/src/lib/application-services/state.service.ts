@@ -13,7 +13,6 @@ export abstract class StateService {
     abstract selectedEstimateId$: Observable<string>;
     abstract drawingsConvertURI: string;
     abstract featureFlags$: Observable<any>;
-    abstract featureScheduleItems$: Observable<boolean>;
     abstract featureServerlessConversion$: Observable<boolean>;
     abstract selectedEstimateLoaded$: Observable<boolean>;
     abstract selectedEstimate$: Observable<Estimate>;
@@ -27,7 +26,7 @@ export abstract class StateService {
     abstract clearSession();
     abstract clearToken();
     abstract canDeleteDrawing(id: string): Observable<boolean>;
-    abstract saveEstimate(estimate, featureScheduleItems);
+    abstract saveEstimate(estimate);
     abstract loadEstimate(id: string);
     abstract selectPhysicalDrawing(drawingId: string);
 }

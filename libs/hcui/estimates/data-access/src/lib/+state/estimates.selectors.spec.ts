@@ -146,63 +146,6 @@ describe('Estimates Selectors', () => {
       });
     });
 
-    describe('getEstimateSetupNavigationUrl()', () => {
-      it('should return the url for the selected estimate', () => {
-        const updatedState = {
-          estimates: {
-            loaded: true,
-            selectedId: 'estimate2',
-            estimatesNavigationList: {
-              estimate1: 'estimate1-id',
-              estimate2: '/urlforselectedestimate',
-            },
-          },
-        };
-
-        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/urlforselectedestimate');
-      });
-
-      it('should return the default nav url when an estimate is selected and estimatesNavigationList does not exist', () => {
-        const updatedState = {
-          estimates: {
-            loaded: true,
-            selectedId: 'estimate1',
-          },
-        };
-
-        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup');
-      });
-
-      it('should return the default nav url when an estimate is not selected and estimatesNavigationList does not exist', () => {
-        const updatedState = {
-          estimates: {
-            loaded: false,
-          },
-        };
-
-        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup');
-      });
-
-      it('should return /estimate-setup if not url has been saved', () => {
-        const updatedState = {
-          estimates: {
-            loaded: true,
-            selectedId: 'estimate1-id',
-            estimatesNavigationList: {
-              estimate1: 'estimate1-id',
-              estimate2: '',
-            },
-          },
-        };
-
-        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup');
-      });
-    });
-
     it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
       storeState.estimates.selectedId = 'PRODUCT-BBB';
       storeState.selectedPhysicalDrawingId = 'drawing2';

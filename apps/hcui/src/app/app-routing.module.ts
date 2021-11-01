@@ -26,13 +26,6 @@ import {
   TheronGuard,
 } from '@hcworkspace/hcui/adminpicklist';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import {
-  scheduleItemsRoutes,
-  UnassignedScheduleItemsGuard,
-  ScheduleItemsSavingGuard,
-} from '@hcworkspace/schedule-items';
-import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
@@ -57,44 +50,6 @@ import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import { EstimatesProjectGuard } from '@hcworkspace/hcui/estimates/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
-
-const estimateSetupRoutes: Route[] = [
-  {
-    path: '',
-    component: EstimateSetupComponent,
-    children: [
-      {
-        path: '',
-        redirectTo: 'drawings',
-        pathMatch: 'full',
-      },
-      {
-        path: 'drawings',
-        children: [...drawingRoutes],
-        canActivate: [EstimateSetupPhysicalDrawingGuard],
-        resolve: [DrawingsResolver],
-      },
-      {
-        path: 'systems',
-        children: [...picklistRoutes],
-        resolve: {
-          systemsetupestimate: SystemSetupEstimateResolver,
-          systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver,
-        },
-        canActivate: [FeatureFlagGuard, HideSystemsGuard],
-        data: {
-          context: 'TENANT',
-          featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
-        },
-      },
-      {
-        path: 'scheduleitems',
-        children: [...scheduleItemsRoutes],
-      },
-    ],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-  },
-];
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -224,15 +179,6 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
   },
   {
-    path: 'estimate-setup',
-    children: [...estimateSetupRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    data: {
-      estimatesGuard: { redirectTo: 'estimates' },
-      menuType: MenuType.Estimates,
-    },
-  },
-  {
     path: 'takeoff',
     children: [...takeoffRoutes],
     canActivate: [
@@ -240,8 +186,6 @@ const appRoutes: Routes = [
       AccessGuard,
       EstimatesGuard,
       EstimateV1Guard,
-      UnassignedScheduleItemsGuard,
-      ScheduleItemsSavingGuard,
       TakeoffGuard,
     ],
     resolve: { TakeoffResolverService },
@@ -263,8 +207,6 @@ const appRoutes: Routes = [
       AccessGuard,
       EstimatesGuard,
       EstimateV1Guard,
-      UnassignedScheduleItemsGuard,
-      ScheduleItemsSavingGuard,
     ],
     resolve: { TakeoffResolverService },
     data: {
@@ -312,7 +254,7 @@ const appRoutes: Routes = [
   {
     path: 'summary',
     children: [...summaryRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
   {
@@ -354,7 +296,7 @@ const appRoutes: Routes = [
   {
     path: 'closeout',
     children: [...closeoutRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     resolve: {
       equipments: EquipmentResolverService,
       generalexpenses: GeneralExpenseResolverService,
@@ -366,7 +308,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-closeout',
     children: [...estimateCloseoutRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },
   {
@@ -431,7 +373,7 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard, EstimateSetupPhysicalDrawingGuard],
+  providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard],
   declarations: [RedirectGuard],
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
