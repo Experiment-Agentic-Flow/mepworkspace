@@ -19,6 +19,7 @@
                   class="theme-input"
                   name="workspaceLabel"
                   formControlName="label"
+                  (change)="onWorkspaceDataChange($event.target.value)"
                   [placeholder]="t('namePlaceholder')"
                   [class.invalid]="label.errors"
                 />
@@ -34,10 +35,11 @@
                 <ng-select
                   id="updateWorkspaceScaleInput"
                   class="updateWorkspaceSelect"
+                  bindLabel="name"
+                  formControlName="detailScale"
+                  (change)="onWorkspaceDataChange($event)"
                   [clearable]="false"
                   [searchable]="false"
-                  formControlName="detailScale"
-                  appendTo="body"
                 >
                   <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
                     {{ scale.name }}

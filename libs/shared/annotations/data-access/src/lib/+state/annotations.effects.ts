@@ -257,4 +257,19 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
+
+  selectedAnnotationWorkspaceDataChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationWorkspaceDataChange),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotation]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation.id,
+        label: action.workspaceData?.label,
+        detailScale: action.workspaceData?.detailScale
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectWorkspace, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command), AnnotationActions.annotationWorkspaceDataChangedSuccess(commandArgs));
+    })
+  ));
 }

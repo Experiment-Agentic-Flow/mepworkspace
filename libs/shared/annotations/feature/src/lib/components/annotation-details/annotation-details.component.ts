@@ -44,18 +44,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     } as Scale;
 
     this.scales$ = scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
-
-    this.scales$.pipe(takeWhile(() => this.alive)).subscribe(scales => {
-      console.log('scales list', scales);
-    });
   }
 
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
       this.annotationGroupDetails = annotationGroup;
       if (this.annotationGroupDetails?.annotations[0]) {
-        this.setDetailScaleValue(this.annotationGroupDetails.annotations[0].detailScale as any); // detailScale data type is string but value from state is object
-        this.label.setValue(this.annotationGroupDetails.annotations[0]['label']);
+        this.setDetailScaleValue(this.annotationGroupDetails.annotations[0].detailScale as any); // Annotation model detailScale datatype is string but the value from state is object
+        this.label.setValue(this.annotationGroupDetails.annotations[0].label);
       }
     });
 
@@ -79,6 +75,19 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       .subscribe((scale) => {
         this.detailScale.setValue(scale);
       });
+  }
+
+  onWorkspaceDataChange(event: string | Scale) {
+    const workspace: { label: string, detailScale: Scale } = { label: '', detailScale: undefined};
+
+    if (typeof event !== 'string') {
+      workspace.detailScale = event;
+      workspace.label = this.label.value;
+    } else {
+      workspace.label = event;
+      workspace.detailScale = this.detailScale.value;
+    }
+    this.annotationsFacade.selectedAnnotationWorkspaceDataChanged(workspace);
   }
 
   ngOnDestroy(): void {
