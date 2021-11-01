@@ -3,24 +3,24 @@ import { MenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navig
 import { Store } from '@ngrx/store';
 import * as NavigationActions from './navigation.actions';
 import { NavigationPartialState } from './navigation.reducer';
-import * as NavigationSelectors from './navigation.selectors';
+import  {navigationQuery} from './navigation.selectors';
 
 @Injectable()
 export class NavigationFacade {
-  menuType$ = this.store.select(NavigationSelectors.getMenuType);
-  topbarElements$ = this.store.select(NavigationSelectors.getTopbarElements);
-  activeMenu$ = this.store.select(NavigationSelectors.getActiveMenu);
-  isSidebarExpanded$ = this.store.select(NavigationSelectors.getIsSidebarExpanded);
-  isSidebarShown$ = this.store.select(NavigationSelectors.getIsSidebarShown);
-  title$ = this.store.select(NavigationSelectors.getTitle);
-  homeRoute$ = this.store.select(NavigationSelectors.getHomeRoute);
-  shouldChangeExpanded$ = this.store.select(NavigationSelectors.getShouldChangeExpanded);
-  isMenuTypeLoaded$ = this.store.select(NavigationSelectors.getIsMenuTypeLoaded);
-  isTopbarElementsLoaded$ = this.store.select(NavigationSelectors.getIsTopbarElementsLoaded);
-  isSidebarShownLoaded$ = this.store.select(NavigationSelectors.getIsSidebarShownLoaded);
-  isUserSettingsPopoverVisible$ = this.store.select(NavigationSelectors.getIsUserSettingsPopoverVisible);
-  isGainsightBotPopoverVisible$ = this.store.select(NavigationSelectors.getIsGainsightBotPopoverVisible);
-  userSettings$ = this.store.select(NavigationSelectors.getUserSettings);
+  menuType$ = this.store.select(navigationQuery.getMenuType);
+  topbarElements$ = this.store.select(navigationQuery.getTopbarElements);
+  activeMenu$ = this.store.select(navigationQuery.getActiveMenu);
+  isSidebarExpanded$ = this.store.select(navigationQuery.getIsSidebarExpanded);
+  isSidebarShown$ = this.store.select(navigationQuery.getIsSidebarShown);
+  title$ = this.store.select(navigationQuery.getTitle);
+  homeRoute$ = this.store.select(navigationQuery.getHomeRoute);
+  shouldChangeExpanded$ = this.store.select(navigationQuery.getShouldChangeExpanded);
+  isMenuTypeLoaded$ = this.store.select(navigationQuery.getIsMenuTypeLoaded);
+  isTopbarElementsLoaded$ = this.store.select(navigationQuery.getIsTopbarElementsLoaded);
+  isSidebarShownLoaded$ = this.store.select(navigationQuery.getIsSidebarShownLoaded);
+  isUserSettingsPopoverVisible$ = this.store.select(navigationQuery.getIsUserSettingsPopoverVisible);
+  isGainsightBotPopoverVisible$ = this.store.select(navigationQuery.getIsGainsightBotPopoverVisible);
+  userSettings$ = this.store.select(navigationQuery.getUserSettings);
 
   constructor(private store: Store<NavigationPartialState>) {}
 
