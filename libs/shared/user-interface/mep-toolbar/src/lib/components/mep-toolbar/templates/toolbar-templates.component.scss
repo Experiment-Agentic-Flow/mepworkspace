@@ -113,3 +113,16 @@
   font-size: 14px;
   color: #0D6AA8;
 }
+
+.icon-replace {
+  -webkit-mask-image: url('/assets/estimation/images/icon-replace.svg');
+  mask-image: url('/assets/estimation/images/icon-replace.svg');
+  min-height: 25px;
+  min-width: 25px;
+  margin-right: 8px;
+  background-size: 23px;
+  background-color: $col_gray_8;
+  &.btn-disabled {
+    background-color: $col_gray_2;
+  }
+ }
