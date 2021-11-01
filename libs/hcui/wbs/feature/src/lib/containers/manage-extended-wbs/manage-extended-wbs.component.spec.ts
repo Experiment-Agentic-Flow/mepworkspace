@@ -467,7 +467,7 @@ describe('ManageExtendedWbsComponent', () => {
       expect(emit[0]).toEqual(null);
     });
 
-    it('should not do anything if row type is not data', () => {
+    it('should not do anything if row type is not of type "data"', () => {
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
 
@@ -514,7 +514,7 @@ describe('ManageExtendedWbsComponent', () => {
       component.gridOptions.onRowClick = (event) => component.onRowClick(event);
       component.gridOptions.onRowClick(event);
 
-      expect(emit[0]).toEqual(null);
+      expect(emit[0]).toBeNull();
     });
 
     it('should not do anything if the row is editing', () => {
@@ -539,10 +539,10 @@ describe('ManageExtendedWbsComponent', () => {
       component.gridOptions.onRowClick = (event) => component.onRowClick(event);
       component.gridOptions.onRowClick(event);
 
-      expect(emit[0]).toEqual(null);
+      expect(emit[0]).toBeNull();
     });
 
-    it('should disable the trashcan button if the row of type data it is already selected and the row is not a placeholder or in editing', () => {
+    it('should disable the trashcan button if the row of type "data" it is already selected and the row is not a placeholder or in editing', () => {
       const selectedItemKey = 'id';
       const emit = [];
       component.selectedRowId$.subscribe((result) => emit.push(result));
@@ -590,7 +590,7 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
     });
 
-    it('should enable the trashcan button if the row of type data is not already selected and the row is not a placeholder or in editing', () => {
+    it('should enable the trashcan button if the row of type "data" is not already selected and the row is not a placeholder or in editing', () => {
       const translocoService = TestBed.inject(TranslocoService);
       spyOn(translocoService, 'translate').and.returnValue('deleteTagEnabled');
 
@@ -751,7 +751,7 @@ describe('ManageExtendedWbsComponent', () => {
 
       component.gridOptions.onSaved(event);
 
-      expect(selectedRowId[0]).toEqual(null);
+      expect(selectedRowId[0]).toBeNull();
       expect(event.changes[0].data.isNewNode).toEqual(false);
       expect(component.mepGrid.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
     });
