@@ -19,7 +19,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Route, RouterModule } from '@angular/router';
-import { CanvasModule } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -36,11 +36,10 @@ import { ContentSearchDialogComponent } from './components/content-search-dialog
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { ContentDataModule } from '@hcworkspace/content-data';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-providers/feature';
-import {SharedDrawingsFeatureModule} from '@hcworkspace/shared/drawings/feature';
+import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];
 
 export const ticksheetRoutes: Route[] = [
@@ -63,8 +62,7 @@ export const ticksheetRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UtilsCommonModule,
-    HcuiDrawingsFeatureModule,
-    CanvasModule,
+    SharedCanvasFrameworkFeatureModule,
     DxListModule,
     DxFormModule,
     DxNumberBoxModule,

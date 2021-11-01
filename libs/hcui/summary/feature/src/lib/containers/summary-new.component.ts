@@ -11,7 +11,7 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -27,7 +27,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   private isAlive = true;
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
@@ -61,7 +60,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
         this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
       });
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {

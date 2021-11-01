@@ -12,12 +12,12 @@
     "adder": "Addierer",
     "commit": "Verpflichten",
     "confirmAdderValue": "Addiererwert bestätigen",
-    "changeAdderValue": "Addiererwert ändern"
+    "changeAdderValue": "Addiererwert ändern",
+    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Übernehmen“"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
     "style": "Stil",
-    "annotationProperties": "Eigenschaften von Anmerkungen",
     "highlighter": "Freihand-Textmarker",
     "highlighterLine": "Linienmarker",
     "stickyNote": "Hinweis",
@@ -31,5 +31,10 @@
     "circle": "Zirkel",
     "user": "Benutzer",
     "unknown": "Unbekannt"
+  },
+  "sidebar": {
+    "annotation": "Anmerkung",
+    "apply": "Anwenden",
+    "close": "Schliessen"
   }
 }

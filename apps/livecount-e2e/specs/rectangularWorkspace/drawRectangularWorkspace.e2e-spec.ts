@@ -36,11 +36,11 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
     });
 
     it('should verify annotation Area property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(16688.22);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(16731.59);
     });
 
     it('should verify annotation Length property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(516.73);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(517.4);
     });
 
     it('should verify annotation Type property for placed Rectangular Workspace annotation with DEFAULT name and scale', async () => {
@@ -75,11 +75,11 @@ describe('Draw Rectangular Workspace annotation and verify annotation properties
     });
 
     it('should verify annotation Area property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(1937.96);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(1942.99);
     });
 
     it('should verify annotation Length property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(186.77);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(187.01);
     });
 
     it('should verify annotation Type property for placed Rectangular Workspace annotation with CUSTOM name and scale', async () => {

@@ -2,8 +2,8 @@
   <div class="col-4 grey-border-right">
     <div>
       <div class="final-pricing-title"> {{ t('finalPricingTab.general') }} <br>
-        <div *ngIf="!(isNewApplicationNavigationEnabled$ | async) || !isV2Estimate">{{ t('finalPricingTab.expenses') }} <span class="clickable-text view-button" (click)="onViewGeneralExpense()">({{ t('finalPricingTab.view') }})</span> </div>
-        <div *ngIf="(isNewApplicationNavigationEnabled$ | async) && isV2Estimate">{{ t('finalPricingTab.expenses') }} <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/general-expenses']">({{ t('finalPricingTab.view') }})</span> </div>
+        <div *ngIf="!isV2Estimate">{{ t('finalPricingTab.expenses') }} <span class="clickable-text view-button" (click)="onViewGeneralExpense()">({{ t('finalPricingTab.view') }})</span> </div>
+        <div *ngIf="isV2Estimate">{{ t('finalPricingTab.expenses') }} <span class="clickable-text view-button" [routerLink]="['/estimate-closeout/general-expenses']">({{ t('finalPricingTab.view') }})</span> </div>
       </div>
     </div>
   </div>
