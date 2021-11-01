@@ -8,7 +8,8 @@
   "manageLayer": {
     "name": "Nom",
     "defaultStyle": "Style par défaut",
-    "createLayer": "Créer un calque"
+    "createLayer": "Créer un calque",
+    "defaultLayer": "Par défaut"
   },
   "createLayer": {
     "name": "Nom",
