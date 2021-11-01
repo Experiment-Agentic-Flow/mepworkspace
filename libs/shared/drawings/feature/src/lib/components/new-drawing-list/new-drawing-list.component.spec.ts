@@ -46,6 +46,7 @@ describe('NewDrawingListComponent', () => {
     deleteDrawings: (deletdrawingIds: string[]) => { },
     getDrawingsWithAnnotations(estimateId: string) {},
     editMultipleDrawingsScale:()=>{},
+    selectDrawing: () => { }
   };
 
   const router: Router = <any>{
