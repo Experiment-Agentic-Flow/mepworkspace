@@ -20,7 +20,7 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation
+  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation, annotationWorkspaceDataChangedSuccess
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -113,9 +113,9 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case saveNonTakeoffAnnotationsSuccess.type:{
       const newState = {...state};
       const oldIndex = newState.annotationGroups.findIndex(a => a.id === action.payload.id);
-      if ( oldIndex > -1 ) {
-        newState.annotationGroups.splice(oldIndex, 1);
-      }
+      // if ( oldIndex > -1 ) {
+      //   newState.annotationGroups.splice(oldIndex, 1);
+      // }
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
@@ -250,6 +250,18 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         selectedAnnotationGroupId: null
+      };
+      break;
+    }
+    case annotationWorkspaceDataChangedSuccess.type: {
+      const groupIndex = state.annotationGroups.findIndex(x => x.id === state.selectedAnnotationGroupId);
+      const updatedList = [...state.annotationGroups];
+      updatedList[groupIndex].annotations[0].detailScale = action.workspaceData.detailScale as any;
+      updatedList[groupIndex].annotations[0].label = action.workspaceData.label;
+
+      state = {
+        ...state,
+        annotationGroups: updatedList,
       };
       break;
     }

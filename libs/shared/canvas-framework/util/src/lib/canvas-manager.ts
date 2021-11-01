@@ -968,6 +968,31 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
+  updateObjectWorkspace(properties: any) {
+    var objectGroup;
+    var objectsToSave = [];
+    if (properties.groupId) {
+      objectGroup = Selector.getObjectGroup(properties.groupId);
+    }
+    for (var obj in objectGroup) {
+      if (objectGroup.hasOwnProperty(obj)) {
+        objectGroup[obj as any].set({
+          label: properties.label,
+          detailScale: properties.detailScale
+        });
+
+        objectGroup[obj as any].dirty = true;
+
+        objectsToSave.push(objectGroup[obj as any]);
+      }
+    }
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
   convertSVGStringToObject(svgString: any) {
     fabric.loadSVGFromString(svgString, function (objects, options) {
       var obj = fabric.util.groupSVGElements(objects, options);
@@ -1282,11 +1307,11 @@ export class CanvasManager {
     ActiveCanvas.isIsoMode = isIsoMode;
   }
 
-  setPolarMode(active: boolean) {        
+  setPolarMode(active: boolean) {
     this.activeCanvasService.setPolarMode(active);
     ActiveCanvas.polarMode = active;
   }
-  
+
   getCurrentRun() {
     return ActiveRun.run;
   }
