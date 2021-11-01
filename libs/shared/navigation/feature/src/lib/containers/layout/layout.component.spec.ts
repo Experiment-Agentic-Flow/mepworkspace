@@ -47,7 +47,7 @@ describe('LayoutComponent', () => {
   beforeEach(() => {
     routes = [
       {
-        path: 'custom_topbar',
+        path: 'custom_route',
         component: StubComponent,
         data: {
           topBarElements: <TopBarElements>{
@@ -58,7 +58,7 @@ describe('LayoutComponent', () => {
           },
         },
       },
-      { path: 'default_topbar', component: StubComponent },
+      { path: 'default_route', component: StubComponent },
     ];
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -74,10 +74,6 @@ describe('LayoutComponent', () => {
       select: () => of(),
       dispatch: () => { },
       pipe: () => of(),
-    };
-
-    const aptrinsicServiceStub = {
-      initializeGainsight() { },
     };
 
     const activatedRouteStub: ActivatedRoute = <any>{
@@ -160,7 +156,7 @@ describe('LayoutComponent', () => {
   });
 
   describe('Constructor', () => {
-    it('should set topBarElements and menuType to undefined if the route has no data', fakeAsync(() => {
+    it('should set activeMenu and isSidebarShown to undefined if the route has no data', fakeAsync(() => {
       const router: Router = TestBed.inject(Router);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       (activatedRoute as any).firstChild.firstChild.snapshot.data = undefined;
@@ -169,13 +165,13 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      router.navigate(['/default_topbar']);
+      router.navigate(['/default_route']);
       tick();
-      expect(component.topBarElements).toBeUndefined();
-      expect(component.currentMenuType).toBeUndefined();
+      expect(component.activeMenu).toBeUndefined();
+      expect(component.isSidebarShown).toBeFalsy();
     }));
 
-    it('should set topBarElements and menuType to undefined if the activatedRoute has no child', fakeAsync(() => {
+    it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', fakeAsync(() => {
       const router: Router = TestBed.inject(Router);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       (activatedRoute as any).firstChild = undefined;
@@ -184,50 +180,10 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      router.navigate(['/default_topbar']);
+      router.navigate(['/default_route']);
       tick();
-      expect(component.topBarElements).toBeUndefined();
-      expect(component.currentMenuType).toBeUndefined();
-    }));
-
-    it('should set topBarElements for specific route', fakeAsync(() => {
-      const router: Router = TestBed.inject(Router);
-      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
-      const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
-      const expected: TopBarElements = {
-        isToggleAndTitleHidden: true,
-        isApplicationIconInteractive: true,
-        isGainsightHidden: true,
-        isUserSettingsHidden: true
-      };
-
-      spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'topBarElements').and.returnValue(expected);
-      navigationFacade.topbarElements$ = of(expected);
-
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      router.navigate(['/custom_topbar']);
-      tick();
-      expect(component.topBarElements).toEqual(expected);
-    }));
-
-    it('should set menuType for specific route', fakeAsync(() => {
-      const router: Router = TestBed.inject(Router);
-      const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
-      const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
-
-      spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'menuType').and.returnValue(HcuiMenuType.Home);
-      navigationFacade.menuType$ = of(HcuiMenuType.Home);
-
-      const fixture = TestBed.createComponent(LayoutComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      router.navigate(['/custom_topbar']);
-      tick();
-      expect(component.currentMenuType).toEqual(HcuiMenuType.Home);
+      expect(component.activeMenu).toBeUndefined();
+      expect(component.isSidebarShown).toBeFalsy();
     }));
 
     it('should set isSidebarShown to true when it is specified in route', fakeAsync(() => {
@@ -237,12 +193,13 @@ describe('LayoutComponent', () => {
 
       spyOnProperty(activatedRoute.firstChild.firstChild.snapshot.data, 'isSidebarShown').and.returnValue(true);
       navigationFacade.isSidebarShown$ = of(true);
+      navigationFacade.isSidebarShownLoaded$ = of(true);
 
       const fixture = TestBed.createComponent(LayoutComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      router.navigate(['/custom_topbar']);
+      router.navigate(['/custom_route']);
       tick();
       expect(component.isSidebarShown).toBeTruthy();
     }));
