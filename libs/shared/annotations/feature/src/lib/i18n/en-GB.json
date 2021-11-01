@@ -31,6 +31,7 @@
     "circle": "Circle",
     "user": "User",
     "unknown": "Unknown",
+    "totalLength": "Total Length",
     "nameLabel": "Name",
     "namePlaceholder": "Enter name",
     "nameRequired": "Name is required",

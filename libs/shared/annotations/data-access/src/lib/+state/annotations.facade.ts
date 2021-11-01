@@ -23,6 +23,7 @@ export class AnnotationsFacade {
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
   annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
+  annotationLength$ = this.store.select(annotationsQuery.getAnnotationLength);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
 

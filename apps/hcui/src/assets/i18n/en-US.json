@@ -803,6 +803,8 @@
     "DisabledDuplicateButtonTooltip": "To duplicate selection, select a row",
     "attachmentsButtonTooltip": "Attachments",
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
+    "enabledReplaceButtonTooltip": "Replace Item",
+    "disabledReplaceButtonTooltip": "To replace an item, select a row first",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",

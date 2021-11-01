@@ -20,6 +20,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
   annotationType: string;
+  annotationLength$: Observable<number>;
+  annotationLengthUom: string;
   scales$: Observable<Scale[]>;
   form: FormGroup;
 
@@ -37,7 +39,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       detailScale: [null, [Validators.required]],
     });
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
-
+    this.annotationLength$ = this.annotationsFacade.annotationLength$;
     const calibratedScale = {
       id: SCALE_TO_BE_CALIBRATED_ID,
       name: translocoService.translate('sharedAnnotations.canvas.calibratedScaleName'),
@@ -53,6 +55,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         this.setDetailScaleValue(this.annotationGroupDetails.annotations[0].detailScale as any); // Annotation model detailScale datatype is string but the value from state is object
         this.label.setValue(this.annotationGroupDetails.annotations[0].label);
       }
+    });
+
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
+      this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
     });
 
     this.annotationsFacade.annotationType$.pipe(takeWhile(() => this.alive)).subscribe(annotationType => {
