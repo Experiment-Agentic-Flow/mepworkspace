@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, PipeTransform } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
@@ -18,6 +18,7 @@ import { Guid } from 'guid-typescript';
 import { first } from 'rxjs/operators';
 import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
+import { ContentbrowserPropertiesPipe } from 'libs/teklamep/contentbrowser/util/src/lib/pipes/contentbrowser-properties.pipe';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -43,19 +44,22 @@ export class DetailsComponent implements OnInit {
   resetFiltersSubject = new Subject<any>();
   filterData = new FilterData();
   representationFiles: { trimbimUrl: string; image: string } = { image: undefined, trimbimUrl: undefined };
-
+  contentbrowserPropertiesPipe: PipeTransform;
+  
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly dataService: ContentDataService
-  ) {}
+  ) {
+    this.contentbrowserPropertiesPipe = new ContentbrowserPropertiesPipe(dataService);
+  }
 
   ngOnInit() {
     ContentDataService.components.haveloaded = false;
-    this.showListProperties = mapper.flangeListMap;
     this.setError();
     this.setFilters();
     this.initializeFilters();
+    this.setShowListProperties();
   }
 
   initializeFilters() {
@@ -93,6 +97,16 @@ export class DetailsComponent implements OnInit {
     this.filterData.dataSource.push(productSeriesDropdownFilter);
     this.filterData.dataSource.push(diametersDropdownFilter);
     this.filterData = { ...this.filterData };
+  }
+
+  private setShowListProperties() {
+    if (this.filterProperties?.productType.toLocaleUpperCase().includes('VALVE')) {
+      this.showListProperties = mapper.valvesListMap;
+    } else if (this.filterProperties?.productType.toLocaleUpperCase().includes('PUMP')) {
+      this.showListProperties = mapper.pumpsListMap;
+    } else {
+      this.showListProperties = mapper.flangeListMap;
+    }
   }
 
   /**

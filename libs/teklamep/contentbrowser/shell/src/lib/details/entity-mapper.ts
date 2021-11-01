@@ -6,171 +6,171 @@ import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 
 export const valvesDetailsMap: DetailProperty[] = [
   {
-    labelName: 'category',
-    objectPropertyName: 'category',
-  },
-  {
-    labelName: 'type',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.type',
+    labelName: 'Category',
+    objectPropertyName: 'product.componentGroup',
   },
   {
     labelName: 'manufacturer',
-    objectPropertyName: 'manufacturerName',
+    objectPropertyName: 'product.manufacturerName',
   },
   {
-    labelName: 'Diameter 1 Type',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1Description',
+    labelName: 'Specification',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
   },
   {
-    labelName: 'Diameter 1',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter1',
+    labelName: 'type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
   },
   {
-    labelName: 'Diameter 2 Type',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2Description',
+    labelName: 'Diameter',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
   },
   {
-    labelName: 'Diameter 2',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.diameter2',
+    labelName: 'Port-to-port length',
+    objectPropertyName: 'portToPortLength',
   },
   {
-    labelName: 'gtin',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.gtin',
+    labelName: 'Connection type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.connectionType1',
   },
   {
-    labelName: 'etim',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.etim',
-  },
-  {
-    labelName: 'Maximum Pressure Difference',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.maximumPressureDifference',
-  },
-  {
-    labelName: 'Minimum Medium Temperature',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.minimumMediumTemperature',
-  },
-  {
-    labelName: 'Maximum Medium Temperature',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.maximumMediumTemperature',
+    labelName: 'Control Type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
   },
   {
     labelName: 'Article Number',
-    objectPropertyName: 'contributors.stabi.data.templateAttributes.articleNumber',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
+  },
+  {
+    labelName: 'Gtin',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.gtin',
+  },
+  {
+    labelName: 'Etim',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etim',
+  },
+  {
+    labelName: 'Pressure stage',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.pressureStage',
+  },
+  {
+    labelName: 'Temperature range',
+    objectPropertyName: 'temperatureRange',
+  },
+  {
+    labelName: 'Maximum differential pressure at 20°C',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumPressureDifference',
   },
 ];
 export const valvesListMap: DetailProperty[] = [
   {
-    labelName: 'category',
-    objectPropertyName: 'category',
+    labelName: 'manufacturer',
+    objectPropertyName: 'product.manufacturerName',
   },
   {
     labelName: 'type',
-    objectPropertyName: 'type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
   },
   {
-    labelName: 'manufacturer',
-    objectPropertyName: 'manufacturerName',
+    labelName: 'Specification',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
   },
   {
-    labelName: 'Diameter 1 Type',
-    objectPropertyName: 'diameter1DisplayingValue',
+    labelName: 'Article Number',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
   },
   {
-    labelName: 'Diameter 1',
-    objectPropertyName: 'diameter1',
+    labelName: 'Diameter',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
   },
   {
-    labelName: 'Diameter 2 Type',
-    objectPropertyName: 'diameter2DisplayingValue',
-  },
-  {
-    labelName: 'Diameter 2',
-    objectPropertyName: 'diameter2',
+    labelName: 'Control Type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
   },
 ];
 
 export const pumpsDetailsMap: DetailProperty[] = [
   {
-    labelName: 'category',
-    objectPropertyName: 'category',
-  },
-  {
-    labelName: 'type',
-    objectPropertyName: 'type',
+    labelName: 'Category',
+    objectPropertyName: 'product.componentGroup',
   },
   {
     labelName: 'manufacturer',
-    objectPropertyName: 'manufacturerName',
+    objectPropertyName: 'product.manufacturerName',
   },
   {
-    labelName: 'Diameter 1 Type',
-    objectPropertyName: 'diameter1DisplayingValue',
+    labelName: 'Specification',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
   },
   {
-    labelName: 'Diameter 1',
-    objectPropertyName: 'diameter1',
+    labelName: 'type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
   },
   {
-    labelName: 'Diameter 2 Type',
-    objectPropertyName: 'diameter2DisplayingValue',
+    labelName: 'Diameter',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
   },
   {
-    labelName: 'Diameter 2',
-    objectPropertyName: 'diameter2',
+    labelName: 'Port-to-port length',
+    objectPropertyName: 'portToPortLength',
   },
   {
-    labelName: 'gtin',
-    objectPropertyName: 'gtin',
+    labelName: 'Connection type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.connectionType1',
   },
   {
-    labelName: 'etim',
-    objectPropertyName: 'etim',
-  },
-  {
-    labelName: 'Maximum Pressure Difference',
-    objectPropertyName: 'maximumPressureDifference',
-  },
-  {
-    labelName: 'Minimum Medium Temperature',
-    objectPropertyName: 'minimumMediumTemperature',
-  },
-  {
-    labelName: 'Maximum Medium Temperature',
-    objectPropertyName: 'maximumMediumTemperature',
+    labelName: 'Control Type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
   },
   {
     labelName: 'Article Number',
-    objectPropertyName: 'articleNumber',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
+  },
+  {
+    labelName: 'Gtin',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.gtin',
+  },
+  {
+    labelName: 'Etim',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.etim',
+  },
+  {
+    labelName: 'Pressure stage',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.pressureStage',
+  },
+  {
+    labelName: 'Temperature range',
+    objectPropertyName: 'temperatureRange',
+  },
+  {
+    labelName: 'Maximum differential pressure at 20°C',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.maximumPressureDifference',
   },
 ];
 export const pumpsListMap: DetailProperty[] = [
   {
-    labelName: 'category',
-    objectPropertyName: 'category',
+    labelName: 'manufacturer',
+    objectPropertyName: 'product.manufacturerName',
   },
   {
     labelName: 'type',
-    objectPropertyName: 'type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.type',
   },
   {
-    labelName: 'manufacturer',
-    objectPropertyName: 'manufacturerName',
+    labelName: 'Specification',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.specification',
   },
   {
-    labelName: 'Diameter 1 Type',
-    objectPropertyName: 'diameter1DisplayingValue',
+    labelName: 'Article Number',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.manufacturerArtNo',
   },
   {
-    labelName: 'Diameter 1',
-    objectPropertyName: 'diameter1',
+    labelName: 'Diameter',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.diameter2Description',
   },
   {
-    labelName: 'Diameter 2 Type',
-    objectPropertyName: 'diameter2DisplayingValue',
-  },
-  {
-    labelName: 'Diameter 2',
-    objectPropertyName: 'diameter2',
+    labelName: 'Control Type',
+    objectPropertyName: 'contributors[provider=stabi].data.templateAttributes.controlType',
   },
 ];
 

@@ -131,6 +131,15 @@ describe('DetailsComponent', () => {
     });
 
   using
+    .cases(['VALVE', mapper.valvesListMap], ['PUMP', mapper.pumpsListMap], ['FLANGE', mapper.flangeListMap])
+    .it('setShowListProperties', (category, expectedMap) => {
+      mockedFilterProperties['productType'] = category;
+      (component as any).filterProperties = mockedFilterProperties;
+      (component as any).setShowListProperties();
+      expect(component.showListProperties).toEqual(expectedMap);
+    });
+
+  using
     .cases(
       [
         {
