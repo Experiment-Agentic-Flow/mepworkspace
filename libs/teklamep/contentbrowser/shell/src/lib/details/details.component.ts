@@ -10,7 +10,7 @@ import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Observable, Subject } from 'rxjs';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
@@ -18,7 +18,6 @@ import { Guid } from 'guid-typescript';
 import { first } from 'rxjs/operators';
 import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
-import { ContentbrowserPropertiesPipe } from 'libs/teklamep/contentbrowser/util/src/lib/pipes/contentbrowser-properties.pipe';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
@@ -45,7 +44,7 @@ export class DetailsComponent implements OnInit {
   filterData = new FilterData();
   representationFiles: { trimbimUrl: string; image: string } = { image: undefined, trimbimUrl: undefined };
   contentbrowserPropertiesPipe: PipeTransform;
-  
+
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private contentBrowserFacade: ContentBrowserFacade,
@@ -102,10 +101,8 @@ export class DetailsComponent implements OnInit {
   private setShowListProperties() {
     if (this.filterProperties?.productType.toLocaleUpperCase().includes('VALVE')) {
       this.showListProperties = mapper.valvesListMap;
-    } else if (this.filterProperties?.productType.toLocaleUpperCase().includes('PUMP')) {
-      this.showListProperties = mapper.pumpsListMap;
     } else {
-      this.showListProperties = mapper.flangeListMap;
+      this.showListProperties = mapper.pumpsListMap;
     }
   }
 
@@ -138,11 +135,6 @@ export class DetailsComponent implements OnInit {
       case category.toLocaleUpperCase().includes('PUMP'):
         {
           this.showDetailProperties = mapper.pumpsDetailsMap;
-        }
-        break;
-      case category.toLocaleUpperCase().includes('FLANGE'):
-        {
-          this.showDetailProperties = mapper.flangeDetailsMap;
         }
         break;
     }
