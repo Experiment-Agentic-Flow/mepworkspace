@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ToolsService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -74,6 +74,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
   adderValue = 0;
+  activeTool: string;
+  SPACE_BAR: string = "Space";
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -117,10 +119,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService
-  ) {
+  ) 
+  {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+  }
 
-
+  @HostListener('window:keyup', ['$event'])
+  handleKeyUp(event: KeyboardEvent) {
+    if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder'){
+      this.toggleAdderMode(!this.isInAdderMode);
+    }
   }
 
   ngOnInit(): void {
@@ -285,12 +293,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.adderElevationMode = settings.verticalLength;
       });
 
-    this.activeCanvasService.activeTool
+    this.activeCanvasService.activeTool$
       .pipe(
         takeWhile(() => this.alive)
       )
       .subscribe((activeTool) => {
-        if(activeTool !== 'connectedLine') {
+        this.activeTool = activeTool;
+
+        if(this.activeTool !== 'connectedLine') {
           this.toggleAdderMode(false);
         }
       });
@@ -608,11 +618,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
-        break;
-      case CANVAS_CALLBACK.toggleAdderMode:
-        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder'){
-          this.toggleAdderMode(!this.isInAdderMode);
-        }
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.isAnnotationPropertiesOpen.next(false);
