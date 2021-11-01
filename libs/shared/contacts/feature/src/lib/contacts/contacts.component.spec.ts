@@ -192,24 +192,6 @@ describe('ContactsComponent', () => {
       expect(name).toEqual(expectedName);
     });
 
-  it('should navigate to details page when the create new button is pressed', () => {
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
-    component.createNew();
-    expect(router.navigate).toHaveBeenCalledWith(['contacts/details']);
-  });
-
-  it('should navigate to details page for selected contact', () => {
-    const selectedId = '__test__';
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
-    const event = {
-      data: { id: selectedId },
-    };
-    component.editSelectedContact(event);
-    expect(router.navigate).toHaveBeenCalledWith(['contacts/details'], { queryParams: { id: selectedId } });
-  });
-
   it('should open the contacts side panel and set the selected contact to empty values', () => {
     spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
     const expectedContact: Contact = {
