@@ -58,7 +58,6 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([allLayers, _]) => {
         this.gridOptions.dataSource = allLayers;
-        debugger;
         this.mepGrid?.dxGrid?.instance.refresh();
       });
   }
