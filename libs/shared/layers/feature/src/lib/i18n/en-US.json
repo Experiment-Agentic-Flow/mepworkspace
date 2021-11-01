@@ -8,7 +8,8 @@
   "manageLayer": {
     "name": "Name",
     "defaultStyle": "Default Style",
-    "createLayer": "Create Layer"
+    "createLayer": "Create Layer",
+    "defaultLayer": "Default"
   },
   "createLayer": {
     "name": "Name",
