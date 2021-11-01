@@ -11,6 +11,10 @@ export interface IEmbed {
   dimensions?: { width: string; height: string };
   /** Mandatory Field. The User's access token (TID Access Token) is to be passed from the parent application, if not the component will not be loaded  */
   accessToken: string;
+  /** Optional Field. Refresh token if passed TCWEB will handle refreshing the access token and pass back whenever the tokens are refreshed. */
+  refreshToken?: string;
+  /** Optional Field. ExpiresIn the access token expiry time. */
+  expiresIn?: number;
   /** Mandatory Field. Project ID that has to be loaded is to be passed here */
   projectId: string;
   /** Mandatory Field. Project's Root ID that has to be loaded is to be passed here. It is required by the folder tree to load  */
@@ -26,13 +30,17 @@ export interface IEmbed {
 }
 
 /**
- * These are the parameters accepeted in the object when passed to the communicator function, receieved in the promise.
+ * These are the parameters accepeted in the object when passed to the communicator function, received in the promise.
  */
 export interface IEmbedAcceptEvent {
   /** What action the integrator is trying to perform. It can be UPDATE_TOKEN | RQ_CHANGE_PROJECT | RQ_CHANGE_FOLDER  */
   action: string;
   /** If the Token has expired or passed as null string then the accessToken param can be used to send the token along with UPDATE_TOKEN action  */
   accessToken: string;
+  /** Token to refresh the access token */
+  refreshToken?: string;
+  /** The access token expiry */
+  expiresIn?: number;
   /** If the integrator wants to change the current folder, folderId param can be used to sent along with RQ_CHANGE_FOLDER action */
   folderId?: string;
   /** If the integrator wants to change the current project, they can pass the projectId param along with the RQ_CHANGE_PROJECT action  */
@@ -57,6 +65,8 @@ const messageEvent = (e: MessageEvent) => {
       {
         action: "ACCESS_TOKEN",
         accessToken: constantValues.accessToken,
+        refreshToken: constantValues.refreshToken,
+        expiresIn: constantValues.expiresIn,
         projectId: constantValues.projectId,
         rootId: constantValues.rootId,
         folderId: constantValues.folderId,
@@ -94,11 +104,18 @@ const getEnivornment = (env: string = "") => {
 const iframeCommunicator = (data: IEmbedAcceptEvent): void => {
   if (data.action === "UPDATE_TOKEN" && data.accessToken) {
     constantValues.accessToken = data.accessToken;
+    constantValues.refreshToken = data.refreshToken;
+    constantValues.expiresIn = data.expiresIn;
     if (element && Object.keys(element).length === 0 && !element.id)
       ConnectEmbed(constantValues, iframetarget);
     else if (element && element.contentWindow)
       element.contentWindow.postMessage(
-        { action: "UPDATE_TOKEN", accessToken: data.accessToken },
+        {
+          action: "UPDATE_TOKEN",
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+          expiresIn: data.expiresIn,
+        },
         "*"
       );
     return;
