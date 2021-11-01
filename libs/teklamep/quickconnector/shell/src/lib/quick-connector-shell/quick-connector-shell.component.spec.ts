@@ -106,29 +106,29 @@ describe('QuickConnectorShellComponent', () => {
 
   using
     .cases(
-      [null, undefined, 0],
-      [undefined, undefined, 0],
-      ['error', undefined, 0],
-      [{ errorMessage: 'error' }, undefined, 0],
+      [null, undefined, 0, 1],
+      [undefined, undefined, 0, 1],
+      ['error', undefined, 0, 1],
+      [{ errorMessage: 'error' }, undefined, 0, 1],
       [
         new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
         JSON.stringify(
           new HttpErrorResponse({ error: 'unauthorized', status: 401 })
         ),
-        1
+        1, 1
       ],
       [
         new HttpErrorResponse({ error: 'forbidden', status: 403 }),
         JSON.stringify(
           new HttpErrorResponse({ error: 'forbidden', status: 403 })
         ),
-        1
+        1, 1
       ],
-      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0]
+      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0, 0]
     )
     .it(
       'setError',
-      (mockedError, expectedCurrentError, setErrorCodeCalledTimes) => {
+      (mockedError, expectedCurrentError, setErrorCodeCalledTimes, handleErrorCalledTimes) => {
         store.setState({
           ...mockedState,
           Error: { error: mockedError }
@@ -155,7 +155,7 @@ describe('QuickConnectorShellComponent', () => {
         ).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
         expect(
           (component as any).handlerService.handleError
-        ).toHaveBeenCalledTimes(1);
+        ).toHaveBeenCalledTimes(handleErrorCalledTimes);
       }
     );
 });
