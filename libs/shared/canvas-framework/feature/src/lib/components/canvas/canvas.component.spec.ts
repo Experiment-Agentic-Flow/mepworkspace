@@ -344,6 +344,14 @@ describe('CanvasComponent', () => {
       expect(component.isCanvasRefreshEnabled).toEqual(true);
     });
 
+    it('should set adderValue on the options object to the value of the input value', () => {
+      component.adderValue = 20.25;
+
+      component.ngOnInit();
+
+      expect(component.options.adderValue).toEqual(20.25);
+    });
+
     it(' should set options using empty strings as default values', () => {
       component.appSettings = null;
       component.userSettings = null;

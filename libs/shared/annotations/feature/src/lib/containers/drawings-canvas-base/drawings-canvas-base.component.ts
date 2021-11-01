@@ -319,7 +319,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
-  onAdderValueSubmitted(adderValue){
+  onAdderOrElevationValueSubmitted(adderValue){
     this.adderValue = adderValue;
   }
 
