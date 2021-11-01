@@ -9,7 +9,9 @@ import * as fromQCState from '../+state/quick-connector-shell.reducer';
 import { NodeSolution } from '../util/element-model';
 import { UserConfig } from '../user-config/user-config';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
-import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
+import { UNAUTHORIZED, FORBIDDEN, NOT_FOUND } from 'http-status-codes';
+import { HttpErrorResponse } from '@angular/common/http';
+import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 
 @Component({
   selector: 'hcworkspace-quick-connector-shell',
@@ -57,7 +59,13 @@ export class QuickConnectorShellComponent implements OnInit {
    * Sets error
    */
   private setError() {
-    this.storeError.pipe(select(fromQCState.getError)).subscribe(error => {
+    this.storeError.pipe(select(fromQCState.getError)).subscribe(error => {      
+      if (error) {
+          if (error instanceof HttpErrorResponse || error.status !== undefined || error.status == NOT_FOUND) {
+          this.handlerService.showError(errorUtil.noDataError);
+          return;
+        }
+      }
       this.handlerService.handleError(error);
       if (!error || !error.status) {
         return;
