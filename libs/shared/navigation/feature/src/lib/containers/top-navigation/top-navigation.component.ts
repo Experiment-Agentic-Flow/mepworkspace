@@ -12,8 +12,7 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   styleUrls: ['./top-navigation.component.scss'],
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
-  private readonly unsubscribe$ = new Subject<void>();
-
+  unsubscribe$ = new Subject<void>();
   title$ = this.navigationFacade.title$;
   userName$: Observable<string>;
 
