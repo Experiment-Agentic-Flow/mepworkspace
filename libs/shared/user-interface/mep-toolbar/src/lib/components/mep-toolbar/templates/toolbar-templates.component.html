@@ -204,3 +204,25 @@
       > {{ action.text }}</a>
   </div>
 </div>
+
+<div *dxTemplate="let action of 'replaceAction'" id="replaceContainer" #replaceContainer>
+  <button *ngIf="!(action.hideItem$ | async)"
+    id="replaceButton"
+    class="icon-replace"    
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    type="button"
+    [disabled]="action.disableItem$ | async"
+    (click)="onItemClicked('replace', action)"
+  ></button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="replaceContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</div>

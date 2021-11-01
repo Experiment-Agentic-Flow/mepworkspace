@@ -28,6 +28,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     allowSorting: false,
     width: '60%',
     caption: this.translocoService.translate('layersFeature.manageLayer.name'),
+    calculateCellValue: (rowData) => { return rowData.nodeName === 'Default' ? this.translocoService.translate('layersFeature.manageLayer.defaultLayer') : rowData.nodeName }
   });
 
   defaultStyle = createColumnOptions({
