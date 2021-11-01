@@ -176,7 +176,7 @@ export class LayersEffects {
   
   checkAndCreateLayersTreeSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.checkAndCreateLayersTreeSuccess),
+      ofType(LayersActions.checkAndCreateLayersTreeSuccess, LayersActions.createLayerTreeSuccess),
       switchMap((action) => {
         return of(LayersActions.loadLayerNodes());
       })

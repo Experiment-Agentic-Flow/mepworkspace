@@ -26,8 +26,8 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
-import { StateService as CanvasStateServiceInterface } from '@hcworkspace/canvas';
-import { CanvasStateService } from './module-services/canvas-state.service';
+import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
+import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
@@ -99,8 +99,10 @@ import {
   StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { SharedContentProvidersTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/discovery/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
 import { myContentDataAccessConfig } from './module-configs/my-content-data-access.config';
 import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
@@ -308,8 +310,8 @@ import { NavigationStateService } from './module-services/navigation-state.servi
       useExisting: ProjectsFeatureStateService,
     },
     {
-      provide: CanvasStateServiceInterface,
-      useExisting: CanvasStateService,
+      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
+      useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
       provide: layersStateServiceInterface,
@@ -344,6 +346,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    SharedContentProvidersTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProvidersMyContentDataAccessModule.forRoot(myContentDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiSummaryDataAccessModule.forRoot(summaryConfig),

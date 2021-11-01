@@ -88,7 +88,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.pipe().subscribe((item) => {
+    options.api.events.searchItemAdded$.subscribe((item) => {
       this.favoritesService.addFavoriteListItemFromContentSearch(
         this.selectedFavorite.id,
         item,
