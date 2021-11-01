@@ -100,7 +100,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
-  public adderElevationMode: string = '';
+  public adderElevationMode = '';
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -123,9 +123,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
-      this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;
+    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe(enableAddersElevation => {
+      this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
+
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
@@ -316,7 +317,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onValueSubmitted($event){
-    this.isInAdderMode = false;
+    this.toggleAdderMode(false);
   }
 
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
@@ -606,8 +607,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleAutoCountPanel();
         break;
       case CANVAS_CALLBACK.toggleAdderMode:
-        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder'){
-          this.toggleAdderMode(!this.isInAdderMode);
+        if (this.isAddersAndElevationsEnabled){
+          if(this.adderElevationMode === 'Adder') {
+            this.toggleAdderMode(!this.isInAdderMode);
+          }
+          if(this.adderElevationMode === 'Elevation') {
+            this.setElevation(10);// to be changed to a dynamic value later
+          }
         }
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
@@ -798,6 +804,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
+  }
+
+  setElevation(elevation: number): void {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setElevation, elevation);
+    this.setActiveCommand(command);
   }
 
   updateAnnotationFilterCategories() {
