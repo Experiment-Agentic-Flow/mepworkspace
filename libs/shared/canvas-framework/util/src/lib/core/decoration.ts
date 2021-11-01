@@ -217,7 +217,7 @@ export default class Decoration {
         text = object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
         break;
       case 'elevationDecoration':
-        text = object.elevation + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
+        text = decoration.text; //update to current object elevation
         break;
       case 'areaDecoration':
         text = object.area + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object area
