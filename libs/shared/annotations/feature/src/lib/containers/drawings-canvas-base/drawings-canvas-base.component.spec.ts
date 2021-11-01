@@ -92,6 +92,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     @Input() notifyOnDelete: any;
     @Input() isCanvasRefreshEnabled: any;
     @Input() isInAdderMode: boolean;
+    @Input() adderValue: number;
     @Output() notificationEvent: EventEmitter<any> = new EventEmitter<any>();
     @Output() dataChangedEvent: EventEmitter<any> = new EventEmitter<any>();
     @Output() toggleCanvasRefresh: EventEmitter<any> = new EventEmitter<any>();
@@ -2264,10 +2265,10 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
     
-    describe('onAdderValueSubmitted', () => {
+    describe('onAdderOrElevationValueSubmitted', () => {
       it('Should set the adder value', () => {
         component.adderValue
-        component.onAdderValueSubmitted(10.25)
+        component.onAdderOrElevationValueSubmitted(10.25)
        
         expect(component.adderValue).toEqual(10.25);
       });
