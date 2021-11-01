@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -21,6 +21,8 @@ export class AutoCountSearchPopupComponent implements OnInit {
   customRotationStart = 0;
   customRotationEnd = 90;
   customRotationInterval = 5;
+
+  @Output() autoCountLaunchSearch = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
     this.rotationsList = [
@@ -57,6 +59,11 @@ export class AutoCountSearchPopupComponent implements OnInit {
   }
 
   cancel() {
+    this.reset();
+  }
+
+  editSelection() {
+    this.autoCountLaunchSearch.emit();
     this.reset();
   }
 

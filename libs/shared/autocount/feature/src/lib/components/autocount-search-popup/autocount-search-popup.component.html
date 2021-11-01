@@ -3,7 +3,7 @@
   class="autocount-search-dialog"
   [height]="'auto'"
   [width]="'800px'"
-  [showTitle]="true"
+  [showTitle]="false"
   title="{{ t('autoCountLabel') }}"
   [dragEnabled]="false"
   [shading]="true"
@@ -13,7 +13,8 @@
 >
   <div id="createSearchContainer">
     <div id="createSearchLeftSide">
-      <h3>{{ t('primarySearchLabel') }}</h3>
+      <h2>{{ t('autoCountLabel') }}</h2>
+      <h3 id="createSearchLabel">{{ t('primarySearchLabel') }}</h3>
 
       <form id="createSearchForm" [formGroup]="formGroup">
         <div class="form-group">
@@ -50,12 +51,14 @@
           <label for="createSearchRotationSelect" class="theme-input-label"> {{ t('rotationLabel') }} </label>
 
           <ng-select
-            id="createSearchRotationSelect"
+            id="createSearchRotationSelect" 
+            class="createSearchSelect"           
             [clearable]="false"
             [searchable]="false"
             formControlName="rotation"
             [items]="rotationsList"
             [(ngModel)]="selectedRotation"
+            appendTo="body"
           >
           </ng-select>
         </div>
@@ -100,7 +103,6 @@
             {{ t('customRotationWarning') }}
           </div>
         </div>
-
         <div class="dialog-buttons">
           <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
             {{ t('cancelButton') }}
@@ -111,6 +113,18 @@
         </div>
       </form>
     </div>
-    <div id="createSearchRightSide"></div>
+    <div id="createSearchRightSide">
+      <div id="createSearchGraphicalElement"></div>
+      <div class="dialog-buttons">
+        <button
+          id="createSearchEditSelectionButton"
+          type="button"
+          class="theme-button-outline"
+          (click)="editSelection()"
+        >
+          {{ t('editSelection') }}
+        </button>
+      </div>
+    </div>
   </div>
 </dx-popup>

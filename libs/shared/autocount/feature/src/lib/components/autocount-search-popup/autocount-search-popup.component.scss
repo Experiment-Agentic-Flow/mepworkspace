@@ -1,24 +1,39 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'theme.scss';
 
 #createSearchContainer {
   display: flex;
 }
 
+#createSearchLabel {
+  margin-top: -$spacing-03;
+}
+
 #createSearchLeftSide {
   width: 45%;
+  padding-right: $spacing-03;
 }
 
 #createSearchRightSide {
   width: 55%;
+  background-color: $col_gray_0;
+  padding-right: $spacing-03;
+  margin-top: -$spacing-03;
+  margin-bottom: -$spacing-03;
 }
 
-#createSearchForm {
+#createSearchForm,
+#createSearchRightSide {
   .dialog-buttons {
     margin-top: $spacing-05;
-    gap: $spacing-03;
+    gap: $spacing-02;
     display: flex;
     justify-content: end;
   }
+}
+
+#createSearchEditSelectionButton {
+  position: absolute;
+  bottom: $spacing-03;
 }
 
 #customRotationWarning {
@@ -27,15 +42,12 @@
 
 ::ng-deep .autocount-search-dialog {
   & .dx-popup-content {
-    padding-top: 0;
+    padding: 0 0 0 $spacing-03;
+    font-size: 14px;
   }
 }
 
 ::ng-deep #createSearchLeftSide {
-  .ng-dropdown-panel {
-    z-index: 10100; /* in front of .dx-overlay-wrapper */
-  }
-
   .dx-field .dx-slider {
     flex: 1;
     margin-top: 18px;
@@ -64,4 +76,8 @@
   .dx-slider-label {
     top: -27px;
   }
+}
+
+::ng-deep .createSearchSelect.ng-dropdown-panel {
+  z-index: 10100; /* in front of .dx-overlay-wrapper */
 }
