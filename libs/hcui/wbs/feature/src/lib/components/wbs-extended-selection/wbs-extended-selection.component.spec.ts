@@ -1181,4 +1181,82 @@ describe('WbsExtendedSelectionComponent', () => {
 
     expect(component.isAlive).toEqual(false);
   });
+
+  it('should set activeWbsNodesExtended and isSelected on true for the lastUsedWorkBreakdowns if the selectedItems input is not defined ', () => {
+    const wbsNodes = [
+      {
+        id: 'id',
+        nodeName: 'node1',
+        treeId: 'treeId1',
+        forestId: 'forestId',
+        treeName: 'Tree1',
+        color: 'blue',
+        isSelected: false,
+      },
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: 'treeId2',
+        forestId: 'forestId',
+        treeName: undefined,
+        color: undefined,
+        isSelected: false,
+      },
+    ];
+
+    const usedWorkBreakdowns = [
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: 'treeId2',
+        forestId: 'forestId',
+        treeName: 'Tree2',
+        color: 'red',
+        isSelected: false,
+      },
+    ];
+    const expectedNodes = [
+      {
+        id: 'id',
+        nodeName: 'node1',
+        treeId: 'treeId1',
+        forestId: 'forestId',
+        treeName: 'Tree1',
+        color: 'blue',
+        isSelected: false,
+      },
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: 'treeId2',
+        forestId: 'forestId',
+        treeName: 'Tree2',
+        color: 'red',
+        isSelected: true,
+      },
+    ];
+
+    fixture.detectChanges();
+
+    component.items = wbsNodes;
+    component.selectedItems = null;
+    component.isSimpleMode = true;
+
+    const wbsTrees: WorkBreakdownTree[] = [
+      { id: 'treeId1', name: 'Tree1', color: 'blue' },
+      { id: 'treeId2', name: 'Tree2', color: 'red' },
+    ];
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'lastUsedWorkBreakdowns$').and.returnValue(of(usedWorkBreakdowns));
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.dataSource).not.toBeNull();
+    expect(component.activeWbsNodesExtended).toEqual(expectedNodes);
+  });
 });

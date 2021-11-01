@@ -216,7 +216,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
-              if (changedProp.previousValue.objects.length > changedProp.currentValue.objects.length) {
+              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
