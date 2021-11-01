@@ -46,10 +46,12 @@ describe('AdderElevationPaneComponent', () => {
   });
   
   describe('ngOnInit()', () => {
-    it('should initialise form value for adderElevation form group', () => {     
-      const adderElevationFormGroup = component.adderElevationForm;
+    it('should initialise form value for adderElevation form group, setting the adderElevationValue to the input value', () => {     
+      component.adderOrElevationValue = 42.89;
+
+      component.ngOnInit();
       
-      expect(adderElevationFormGroup.value).toEqual({ adderElevationValue: 0 });
+      expect(component.adderElevationForm.value).toEqual({ adderElevationValue: 42.89 });
     });
   });
 
