@@ -923,6 +923,9 @@
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
     },
+    "replaceItem": {
+      "title": "Replace Item"
+    },
     "footer": {
       "nextSummary": "Next: Summary"
     },

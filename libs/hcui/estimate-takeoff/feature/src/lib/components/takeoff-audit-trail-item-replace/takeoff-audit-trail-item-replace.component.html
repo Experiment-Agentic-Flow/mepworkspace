@@ -1,0 +1,31 @@
+<div class="audittrail-item-replace-container" (click)="clickOnOutsideOfSliderPanel($event)">
+  <mep-slider-panel
+    id="estimateTakeoffAuditTrailItemReplace"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="true"
+    (close)="onCloseAuditTrailItemReplace()"
+    [panelHeight]="'70%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+    [showMepBusy]="isSpinnerVisible"
+    [mepBusySize]="'medium'"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ 'estimateTakeoff.replaceItem.title' | transloco }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <div class="audittrail-item-replace-panel">
+        <div class="audittrail-item-replace-toolbar">
+
+        </div>
+
+      </div>
+    </ng-template>
+  </mep-slider-panel>
+
+
+
+</div>

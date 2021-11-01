@@ -922,6 +922,9 @@
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
     },
+    "replaceItem": {
+      "title": "Replace Item"
+    },
     "footer": {
       "nextSummary": "Next: Summary"
     },
@@ -996,7 +999,7 @@
       "fitToWindow": "Fit to Window",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right",
-      "autoCount":"Auto Count", 
+      "autoCount":"Auto Count",
       "activatePolarMode": "Activate Polar Mode",
       "deactivatePolarMode": "Deactivate Polar Mode"
     },
