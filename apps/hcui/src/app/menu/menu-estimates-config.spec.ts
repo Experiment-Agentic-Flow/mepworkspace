@@ -9,7 +9,6 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { Menu } from './menu';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
-import { using } from 'jasmine-test-cases';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -90,7 +89,6 @@ describe('MenuEstimatesConfig', () => {
 
   const estimateFacadeStub = {
     selectedEstimate$: of(<any>{ physicalDrawings: [], version: undefined }),
-    estimateSetupUrlForEstimate$: of(undefined),
   };
 
   const drawingFacadeStub = {

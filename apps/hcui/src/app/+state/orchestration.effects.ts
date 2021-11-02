@@ -91,22 +91,6 @@ export class OrchestrationEffects {
   );
 
   @Effect({ dispatch: false })
-  navigateToEstimateSetup$ = this.actions$.pipe(
-    filter(
-      (action) =>
-        action.type === EstimateActions.createEstimateSuccess.type
-    ),
-    withLatestFrom(this.licenseFacade.featureDrawingList$),
-    tap(([drawingListFeatureFlag]) => {
-      if (drawingListFeatureFlag) {
-        this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
-      } else {
-        this.router.navigate(['drawings'], { state: { waitForResolver: false } });
-      }
-    })
-  );
-
-  @Effect({ dispatch: false })
   navigateToProjectEstimates$ = this.actions$.pipe(
     filter(
       (action) => action.type === createProjectSuccess.type
