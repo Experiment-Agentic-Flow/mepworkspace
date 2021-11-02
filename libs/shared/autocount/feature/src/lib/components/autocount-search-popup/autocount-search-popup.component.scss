@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 #createSearchContainer {
   display: flex;
@@ -43,11 +43,14 @@
 ::ng-deep .autocount-search-dialog {
   & .dx-popup-content {
     padding: 0 0 0 $spacing-03;
-    font-size: $font-size-regular;
   }
 }
 
 ::ng-deep #createSearchLeftSide {
+  .ng-value-container {
+    font-size: $font-size-regular;
+  }
+
   .dx-field .dx-slider {
     flex: 1;
     margin-top: 18px;

@@ -3,6 +3,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
+import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 
 describe('AutocountSearchPopupComponent', () => {
   let component: AutoCountSearchPopupComponent;
@@ -11,7 +12,7 @@ describe('AutocountSearchPopupComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
-      declarations: [AutoCountSearchPopupComponent],
+      declarations: [DxPopupTestDoubleComponent, AutoCountSearchPopupComponent],
       providers: [FormBuilder],
     }).compileComponents();
   });
@@ -92,6 +93,25 @@ describe('AutocountSearchPopupComponent', () => {
       const result = component.formatRangeSliderLabel(value);
 
       expect(result).toEqual('10');
+    });
+  });
+
+  describe('editSelection()', () => {
+    it('should hide modal dialog', () => {
+      component.display();
+      expect(component.isDisplayedModal).toBeTruthy();
+
+      component.editSelection();
+
+      expect(component.isDisplayedModal).toBeFalsy();
+    });
+
+    it('should emit autoCountLaunchSearch event', () => {
+      spyOn(component.autoCountLaunchSearch, 'emit');
+
+      component.editSelection();
+
+      expect(component.autoCountLaunchSearch.emit).toHaveBeenCalled();
     });
   });
 });
