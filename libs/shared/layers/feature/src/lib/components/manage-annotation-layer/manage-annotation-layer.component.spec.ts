@@ -157,24 +157,4 @@ describe('ManageAnnotationLayerComponent', () => {
 
     expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
-
-  describe('Node Name calculateCellValue', () => {
-    it(`should translate the node name based on the rowData when node name is Default`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (key) => {
-        return <any>'Default';
-      };
-
-      expect(component.name.calculateCellValue({ nodeName: 'Default' })).toEqual('Default');
-    });
-
-    it(`should set the node name based on the rowData when node name is not Default`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (key) => {
-        return <any>'Test';
-      };
-
-      expect(component.name.calculateCellValue({ nodeName: 'Test' })).toEqual('Test');
-    });
-  });
 });
