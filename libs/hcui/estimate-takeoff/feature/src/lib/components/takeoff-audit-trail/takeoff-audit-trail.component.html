@@ -21,12 +21,12 @@
   >
   </mep-takeoff-duplicate-item>
 
-  <mep-takeoff-audit-trail-item-replace
+  <mep-takeoff-replace-item
     *ngIf="isReplaceTakeoffPanelOpen"
 	  [replaceItem]="replaceItem"
     [(isOpen)]="isReplaceTakeoffPanelOpen"
     (closeAuditTrailItemReplace)="onAuditTrailItemReplaceClosed()"
-  ></mep-takeoff-audit-trail-item-replace>
+  ></mep-takeoff-replace-item>
 
   <mep-takeoff-audit-trail-attachments
     id="takeoffAuditTrailAttachments"

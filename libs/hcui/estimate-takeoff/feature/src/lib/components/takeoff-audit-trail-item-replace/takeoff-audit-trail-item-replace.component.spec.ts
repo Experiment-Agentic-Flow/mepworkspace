@@ -1,22 +1,10 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of, EMPTY, Subject, throwError } from 'rxjs';
-import { using } from 'jasmine-test-cases';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-  FilterOptions,
-  RequestOptions,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TakeoffAuditTrailItemReplaceComponent } from './takeoff-audit-trail-item-replace.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -33,43 +21,19 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
   @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }
 
-describe('TakeoffAuditTrailItemReplaceComponent', () => {
-  let component: TakeoffAuditTrailItemReplaceComponent;
-  let fixture: ComponentFixture<TakeoffAuditTrailItemReplaceComponent>;
+describe('TakeoffReplaceItemComponent', () => {
+  let component: TakeoffReplaceItemComponent;
+  let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
 
   beforeEach(async () => {
-    const stateServiceStub = MockService(StateService, {
-      assemblyAddItemFavoritesContentProviders$: of([
-        <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
-      ]),
-      contentProviders$: of([
-        <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
-        <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
-        <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
-      ]),
-      selectedEstimateId$: EMPTY,
-      accessToken$: EMPTY,
-      selectedDrawing$: of(<Drawing>{}),
-    });
-    const estimateTakeoffFacadeStub = <any>{
-      addAssemblyItem() {},
-    };
-    const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() {},
-      addAssemblyItem() {},
-    };
-    const toastServiceStub: ToastService = <any>{
-      success(): any {},
-      error(message: string) {},
-    };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffAuditTrailItemReplaceComponent, SliderPanelMockComponent],
+      declarations: [TakeoffReplaceItemComponent, SliderPanelMockComponent],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -112,34 +76,32 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
     });
 
     it("should close slider panel when slider panel's close icon clicked", () => {
-
-      spyOn(component.closeAuditTrailItemReplace, 'emit');
+      spyOn(component.closeReplaceItemSlider, 'emit');
 
       sliderPanelComponent.close.emit();
 
-      expect(component.closeAuditTrailItemReplace.emit).toHaveBeenCalled();
+      expect(component.closeReplaceItemSlider.emit).toHaveBeenCalled();
     });
   });
 
   describe('clickOnOutsideOfSliderPanel', () => {
     it('should close the slider panel if user click outside of slider panel', () => {
+      spyOn(component.closeReplaceItemSlider, 'emit');
 
-      spyOn(component.closeAuditTrailItemReplace, 'emit');
-
-      const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.audittrail-item-replace-container'))
+      const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.replace-item-container'))
         .nativeElement as HTMLDivElement;
       assemblyItemSearchContainer.click();
 
-      expect(component.closeAuditTrailItemReplace.emit).toHaveBeenCalled();
+      expect(component.closeReplaceItemSlider.emit).toHaveBeenCalled();
     });
 
     it('should not close the slider panel if user click inside of slider panel', () => {
-      spyOn(component.closeAuditTrailItemReplace, 'emit');
+      spyOn(component.closeReplaceItemSlider, 'emit');
 
       const sliderPanelComponent = fixture.debugElement.query(By.directive(SliderPanelComponent)).nativeElement;
       sliderPanelComponent.click();
 
-      expect(component.closeAuditTrailItemReplace.emit).not.toHaveBeenCalled();
+      expect(component.closeReplaceItemSlider.emit).not.toHaveBeenCalled();
     });
   });
 });
