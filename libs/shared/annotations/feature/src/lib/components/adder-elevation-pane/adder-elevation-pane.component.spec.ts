@@ -103,14 +103,30 @@ describe('AdderElevationPaneComponent', () => {
    });
 
   describe('onSubmit()', () => {
-    it('should emit valueSubmitted with the value of the adder input control', () => {      
+    it('should emit valueSubmitted with the value of the adder input control and should set the adderElevation Form to invalid', () => {      
       spyOn(component.valueSubmitted, 'emit');
+      spyOn(component.adderElevationForm,"setErrors");
       const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
       adderValueFormControl.setValue(25.06);
       component.onSubmit();
      
       expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);
+      expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
     });
+
+    it('should disable the commit button', waitForAsync(() => {
+      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
+      const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
+      adderValueFormControl.setValue(25.06);
+      
+      fixture.detectChanges();
+      expect(buttonElement.nativeElement.disabled).toEqual(false);
+      
+      component.onSubmit();
+      fixture.detectChanges();
+      
+      expect(buttonElement.nativeElement.disabled).toEqual(true);
+    }));
   });
 
   describe('Commit Button', () => {
