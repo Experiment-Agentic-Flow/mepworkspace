@@ -333,7 +333,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onAdderOrElevationValueSubmitted(adderValue){
-    this.adderValue = adderValue;
+    this.toggleAdderMode(false);
   }
 
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
