@@ -15,6 +15,7 @@ import {
   FavoritesContentProvider,
   AssemblyAddItemFavoritesContentProvider,
   DiscoveryNAElectricalContentProvider,
+  DiscoveryAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -42,7 +43,8 @@ export class ContentProviderFactory {
     private assembliesProvider: AssembliesContentProvider,
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
-    private assemblyAddItemFavoritesContentProvider: AssemblyAddItemFavoritesContentProvider
+    private assemblyAddItemFavoritesContentProvider: AssemblyAddItemFavoritesContentProvider,
+    private discoveryAssembliesProvider: DiscoveryAssembliesContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -115,7 +117,7 @@ export class ContentProviderFactory {
       }
 
       if (isAssembliesEnabled && (estimateVersion === 2 || estimateVersion === -1)) {
-        contentProviders.push(this.assembliesProvider);
+        contentProviders.push(isTopazDiscoveryEnabled ? this.discoveryAssembliesProvider : this.assembliesProvider);
       }
     } else {
       contentProviders.push(this.buildingDataProvider);

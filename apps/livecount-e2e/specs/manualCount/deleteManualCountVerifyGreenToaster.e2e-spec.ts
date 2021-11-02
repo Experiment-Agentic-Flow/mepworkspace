@@ -83,8 +83,8 @@ describe('Delete Manual Count annotation and verify green toaster', () => {
       ];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[1], yArray[1], 'delete');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[1], yArray[1], 'delete');
       await browser.sleep(500);
     });
 
