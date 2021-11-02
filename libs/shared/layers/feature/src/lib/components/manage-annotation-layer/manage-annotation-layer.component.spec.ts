@@ -11,6 +11,8 @@ import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
+import { StateService } from '../../application-services/state.service';
 
 
 @Directive({ selector: '[cdkTrapFocus]' })
@@ -23,6 +25,38 @@ const layersFacadeStub = {
   layers$: of([]),
   isPopupVisible$: of(),
   isLayerSaveInProgress$: of()
+};
+const stateServiceStub = {
+  styles$: of([]),
+};
+const layersGridConfigMock = {
+  getGridOptions() {
+    return {
+      sorting: {
+        mode: ""
+      },
+      editing: {
+        mode: ""
+      },
+      scrolling: {
+        showScrollbar: ""
+      },
+      paging: {
+        pageSize: 0,
+        enabled: false
+      },
+      selectedRowKeys: [],
+      selection: {
+        mode: "single",
+      },
+      remoteOperations: false,
+      dataSource: {
+        data: [{ id: "test" }]
+      },
+      hoverStateEnabled: false,
+      stateStoring: { storageKey: '' }
+    }
+  }
 };
 
 describe('ManageAnnotationLayerComponent', () => {
@@ -43,6 +77,8 @@ describe('ManageAnnotationLayerComponent', () => {
       ],
       providers: [
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -110,26 +146,15 @@ describe('ManageAnnotationLayerComponent', () => {
 
     component.onShowing(event);
     fixture.detectChanges();
-    console.log(JSON.stringify(event));
   });
+  
+  it('should call mepGrid refresh() on ngOnInit()', () => {
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    
+    component.ngOnInit();
+    fixture.detectChanges();
 
-  describe('Node Name calculateCellValue', () => {
-    it(`should translate the node name based on the rowData when node name is Default`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (key) => {
-        return <any>'Default';
-      };
-
-      expect(component.name.calculateCellValue({ nodeName: 'Default' })).toEqual('Default');
-    });
-
-    it(`should set the node name based on the rowData when node name is not Default`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (key) => {
-        return <any>'Test';
-      };
-
-      expect(component.name.calculateCellValue({ nodeName: 'Test' })).toEqual('Test');
-    });
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 });
