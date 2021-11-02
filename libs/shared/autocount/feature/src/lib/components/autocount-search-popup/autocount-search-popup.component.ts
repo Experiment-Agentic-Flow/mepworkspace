@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
@@ -29,6 +29,8 @@ export class AutoCountSearchPopupComponent {
   customRotationInterval = 5;
   private url: string;
   private area: PatternSearchArea;
+
+  @Output() editSearchArea = new EventEmitter();
 
   constructor(
     formBuilder: FormBuilder,
@@ -85,6 +87,11 @@ export class AutoCountSearchPopupComponent {
   }
 
   cancel() {
+    this.reset();
+  }
+
+  editSelection() {
+    this.editSearchArea.emit();
     this.reset();
   }
 
