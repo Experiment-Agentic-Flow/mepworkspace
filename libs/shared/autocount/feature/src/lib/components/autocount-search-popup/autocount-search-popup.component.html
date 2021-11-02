@@ -4,7 +4,6 @@
   [height]="'auto'"
   [width]="'800px'"
   [showTitle]="false"
-  title="{{ t('autoCountLabel') }}"
   [dragEnabled]="false"
   [shading]="true"
   [closeOnOutsideClick]="false"
@@ -51,8 +50,8 @@
           <label for="createSearchRotationSelect" class="theme-input-label"> {{ t('rotationLabel') }} </label>
 
           <ng-select
-            id="createSearchRotationSelect" 
-            class="createSearchSelect"           
+            id="createSearchRotationSelect"
+            class="createSearchSelect"
             [clearable]="false"
             [searchable]="false"
             formControlName="rotation"
