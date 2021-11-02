@@ -24,14 +24,26 @@ describe('Layers Selectors', () => {
             nodeName: "node-1",
             metadata: <LayerMetadata>{
               styleReferenceId: "style-ref-id"
-            }
+            },
+            deleted: false
+          },
+          <LayerNode>{
+            forestId: "f-id-2",
+            treeId: "t-id",
+            nodeName: "node-1",
+            metadata: <LayerMetadata>{
+              styleReferenceId: "style-ref-id"
+            },
+            deleted: true
           }
         ],
         treeLoaded: true,
         nodesLoaded: true,
         createLayerPopupVisible: false,
         manageLayersVisible: false,
-        isLayerSaveInProgress: false
+        isLayerSaveInProgress: false,
+        isLayerDeleteInProgress: false,
+        selectedLayerId: null
       }
     };
   });
@@ -58,7 +70,7 @@ describe('Layers Selectors', () => {
     });
 
     it('getLayers() should return list of layers available in state', () => {
-      const result = layersQuery.getLayers(storeState);
+      const result = layersQuery.getActiveLayers(storeState);
       const expected = <LayerNode[]>[
         <LayerNode>{
           forestId: "f-id",
@@ -66,7 +78,8 @@ describe('Layers Selectors', () => {
           nodeName: "node-1",
           metadata: <LayerMetadata>{
             styleReferenceId: "style-ref-id"
-          }
+          },
+          deleted: false
         }
       ];
       expect(result).toEqual(expected);

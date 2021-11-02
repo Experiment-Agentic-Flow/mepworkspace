@@ -9,7 +9,11 @@
     "name": "Name",
     "defaultStyle": "Default Style",
     "createLayer": "Create Layer",
-    "defaultLayer": "Default"
+    "defaultLayer": "Default",
+    "deleteLayer": "Delete",
+    "deleteConfirmationMessage": "Permanently Delete Item?",
+    "deleteConfirmation": "Yes, Delete",
+    "cancel": "Cancel"
   },
   "createLayer": {
     "name": "Name",

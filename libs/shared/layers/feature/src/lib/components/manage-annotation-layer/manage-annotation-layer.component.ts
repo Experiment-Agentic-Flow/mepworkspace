@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { createColumnOptions, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -19,6 +20,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   toolbarItems: MEPToolbarItem[];
   isLayerSaving$: Observable<boolean>;
+  isBusy$: Observable<boolean>;
 
   isPopupVisible$: Observable<boolean>;
 
@@ -43,17 +45,38 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     columns: [this.name, this.defaultStyle],
   });
 
-  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade) { }
+  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade, private confirmationDialog: ConfirmationDialog) {
+    this.configureGridOptions();
+  }
+  private configureGridOptions() {
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+  }
+
+  onSelectionChanged(event) {
+    if (event.selectedRowsData.length) {
+      this.layersFacade.setSelectedLayer(event.selectedRowsData[0].id);
+    } else {
+      this.layersFacade.clearSelectedLayer();
+    }
+  }
 
   ngOnInit(): void {
     this.gridOptions.editing.allowUpdating = false;
     this.isPopupVisible$ = this.layersFacade.isPopupVisible$;
+    this.isBusy$ = this.layersFacade.isBusy$;
     this.isLayerSaving$ = this.layersFacade.isLayerSaveInProgress$;
 
     this.layersFacade.layers$.pipe(takeWhile(() => this.alive)).subscribe(allLayers => {
       this.gridOptions.dataSource = allLayers
     });
     this.toolbarItems = [
+      {
+        location: 'after',
+        template: 'deleteAction',
+        disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
+        tooltipText: this.translocoService.translate('layersFeature.manageLayer.deleteLayer'),
+        //itemClicked: (_) => this.deleteStyle()
+      },
       {
         location: 'after',
         template: 'addAction',
@@ -68,6 +91,10 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
         this.onAddLayer();
         break;
       }
+      case 'delete': {
+        this.onDeleteLayer();
+        break;
+      }
       default: {
         break;
       }
@@ -76,6 +103,16 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   onAddLayer() {
     this.layersFacade.toggleCreateLayerDialog(true);
+  }
+  onDeleteLayer() {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+      if (deleteConfirmed) {
+        //this.stylesFacade.deleteStyle();
+        console.log('delete layer triggered');
+        this.layersFacade.deleteLayer()
+      }
+    });
   }
   onCreateLayerCanceled() {
     this.layersFacade.toggleCreateLayerDialog(false);

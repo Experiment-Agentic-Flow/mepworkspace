@@ -11,6 +11,7 @@
   [panelWidth]="382"
   [showCloseBtn]="true"
   (close)="onClose()"
+  [showMepBusy]="isBusy$ | async"
   >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'layersFeature.layerSection'">
     <h2 class="title">
