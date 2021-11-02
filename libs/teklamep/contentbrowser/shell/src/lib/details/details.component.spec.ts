@@ -124,10 +124,19 @@ describe('DetailsComponent', () => {
     });
 
   using
-    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap], ['FLANGE', mapper.flangeDetailsMap])
+    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap])
     .it('mapEntity', (category, expectedMap) => {
       (component as any).mapEntity(category);
       expect(component.showDetailProperties).toEqual(expectedMap);
+    });
+
+  using
+    .cases(['VALVE', mapper.valvesListMap], ['PUMP', mapper.pumpsListMap])
+    .it('setShowListProperties', (category, expectedMap) => {
+      mockedFilterProperties['productType'] = category;
+      (component as any).filterProperties = mockedFilterProperties;
+      (component as any).setShowListProperties();
+      expect(component.showListProperties).toEqual(expectedMap);
     });
 
   using
