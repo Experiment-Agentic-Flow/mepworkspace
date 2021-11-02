@@ -53,10 +53,15 @@
             <td
               class="productListDetail"
               [ngClass]="{
-                grayColor: product.data.type === 'unknown'
+                grayColor:
+                  ((customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                    | propertyPath: property.objectPropertyName) === unknown
               }"
             >
-              {{ product.data | propertyPath: property.objectPropertyName }}
+              {{
+                (customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                  | propertyPath: property.objectPropertyName
+              }}
             </td>
           </tr>
         </ng-container>
@@ -73,11 +78,14 @@
                 </tr>
                 <tr
                   [ngClass]="{
-                    grayColor: product.data.type === 'unknown'
+                    grayColor:
+                      ((customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                        | propertyPath: property.objectPropertyName) === unknown
                   }"
                 >
                   {{
-                    product.data | propertyPath: property.objectPropertyName
+                    (customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                      | propertyPath: property.objectPropertyName
                   }}
                 </tr>
               </td>
