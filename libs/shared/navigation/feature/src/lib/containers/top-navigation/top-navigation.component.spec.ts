@@ -1,50 +1,17 @@
-import { RouterTestingModule } from '@angular/router/testing';
-import { ActivatedRoute, Router, Routes } from '@angular/router';
-import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxTooltipComponent } from 'devextreme-angular';
-import { MockComponent, MockProvider } from 'ng-mocks';
-import { NAVIGATION_STATE_SERVICE, UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
-import { TopNavigationComponent } from './top-navigation.component';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
-import { TopBarElements } from '@hcworkspace/shared/navigation/model';
-
-@Component({ template: '' })
-class StubComponent {}
+import { NAVIGATION_STATE_SERVICE, UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
+import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockProvider, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { TopNavigationComponent } from './top-navigation.component';
 
 describe('TopNavigationComponent', () => {
-  const navigationFacadeStub = <any>{
-    setIsSidebarExpanded() {},
-    get menuType$() {
-      return of(HcuiMenuType.Estimates);
-    },
-    get homeRoute$() {
-      return of('/estimates');
-    },
-    get isSidebarExpanded$() {
-      return of(true);
-    },
-    topbarElements$: of({
-      isToggleAndTitleHidden: false,
-      isApplicationIconInteractive: false,
-      isGainsightHidden: false,
-      isUserSettingsHidden: false,
-    }),
-  };
-  let routes: Routes;
-
-  beforeEach(() => {
-    routes = [
-      {
-        path: 'custom_topbar',
-        component: StubComponent,
-      },
-      { path: 'default_topbar', component: StubComponent },
-    ];
-
+  beforeEach(async () => {
     const activatedRouteStub: ActivatedRoute = <any>{
       firstChild: {
         firstChild: {
@@ -70,13 +37,13 @@ describe('TopNavigationComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes)],
+    await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [
         TopNavigationComponent,
         MockComponent(DxTooltipComponent),
         MockComponent(UserSettingsMenuComponent),
-        StubComponent,
+        MockDirective(DxTemplateDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -84,14 +51,33 @@ describe('TopNavigationComponent', () => {
           provide: NAVIGATION_STATE_SERVICE,
           useFactory: () =>
             MockProvider(NAVIGATION_STATE_SERVICE, {
-              getHeaderIcon: () => 'test',
+              getHeaderIcon() {
+                return 'test';
+              },
               menuOptions$: of({
                 menuTop: [],
                 menuBottom: [],
               }),
             }),
         },
-        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+        {
+          provide: NavigationFacade,
+          useFactory: () =>
+            MockService(NavigationFacade, {
+              title$: EMPTY,
+              isTopbarElementsLoaded$: EMPTY,
+              menuType$: of(HcuiMenuType.Estimates),
+              homeRoute$: of('/estimates'),
+              isSidebarExpanded$: of(true),
+              topbarElements$: of({
+                isToggleAndTitleHidden: false,
+                isApplicationIconInteractive: false,
+                isGainsightHidden: false,
+                isUserSettingsHidden: false,
+              }),
+              setIsSidebarExpanded() {},
+            }),
+        },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     }).compileComponents();
@@ -100,18 +86,18 @@ describe('TopNavigationComponent', () => {
   it('should create the TopNavigationComponent', () => {
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const subject = fixture.componentInstance;
+
     expect(subject).toBeTruthy();
   });
-  describe('ngOnDestroy', () => {
-    it('should be call unsubscribe when ngOnDestroy is called', () => {
-      const fixture = TestBed.createComponent(TopNavigationComponent);
-      const component = fixture.componentInstance;
 
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+  it('should be call unsubscribe when ngOnDestroy is called', () => {
+    const fixture = TestBed.createComponent(TopNavigationComponent);
+    const component = fixture.componentInstance;
 
-      component.ngOnDestroy();
-      expect(unsubscribeSpy).toHaveBeenCalled();
-    });
+    const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 
   it('should call router.navigate when call goToHome', () => {
@@ -121,20 +107,22 @@ describe('TopNavigationComponent', () => {
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const subject = fixture.componentInstance;
     subject.userHome = 'userHome';
+
     subject.goToHome();
+
     expect(routerSpy).toHaveBeenCalled();
     expect(router.navigate).toHaveBeenCalledWith([subject.userHome]);
   });
 
   it('should set IsSidebarExpanded when toggleSidebar is called', () => {
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
+
     const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
     const setIsSidebarExpandedSpy = spyOn(navigationFacade, 'setIsSidebarExpanded');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const component = fixture.componentInstance;
-    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
-    stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
-
     component.isSidebarExpanded = false;
     fixture.detectChanges();
 
@@ -144,24 +132,26 @@ describe('TopNavigationComponent', () => {
   });
 
   it('should set header icon', () => {
-    const fixture = TestBed.createComponent(TopNavigationComponent);
-    const component = fixture.componentInstance;
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
-    component.ngOnInit();
+
+    const fixture = TestBed.createComponent(TopNavigationComponent);
     fixture.detectChanges();
+
     expect(stateService.getHeaderIcon).toHaveBeenCalled();
   });
 
   it('should set currentTopBarElements to default value if topBarElements$ is undefined', () => {
     const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
-    navigationFacade.topbarElements$ = of(null);
+    navigationFacade.topbarElements$ = of(undefined);
+    navigationFacade.isTopbarElementsLoaded$ = of(true);
+
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const subject = fixture.componentInstance;
-    subject.ngOnInit();
+    fixture.detectChanges();
 
     expect(subject.currentTopBarElements).toEqual({
       isToggleAndTitleHidden: false,
@@ -179,13 +169,14 @@ describe('TopNavigationComponent', () => {
       isGainsightHidden: true,
       isUserSettingsHidden: true,
     });
+    navigationFacade.isTopbarElementsLoaded$ = of(true);
 
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.getHeaderIcon = jasmine.createSpy('getHeaderIcon', () => 'test');
 
     const fixture = TestBed.createComponent(TopNavigationComponent);
     const subject = fixture.componentInstance;
-    subject.ngOnInit();
+    fixture.detectChanges();
 
     expect(subject.currentTopBarElements).toEqual({
       isToggleAndTitleHidden: true,

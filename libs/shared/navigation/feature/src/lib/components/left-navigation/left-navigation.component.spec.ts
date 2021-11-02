@@ -1,30 +1,22 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { MockComponent, MockProvider } from 'ng-mocks';
-import { of } from 'rxjs';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { AppMenuComponent } from '../app-menu/app-menu.component';
-import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { HcuiMenuType, Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MockComponent, MockProvider, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
+import { AppMenuComponent } from '../app-menu/app-menu.component';
 import { LeftNavigationComponent } from './left-navigation.component';
 
 describe('LeftNavigationComponent', () => {
-  let component: LeftNavigationComponent;
-  let fixture: ComponentFixture<LeftNavigationComponent>;
-  const navigationFacadeStub = <any>{
-    get menuType$() {
-      return of(HcuiMenuType.Estimates);
-    },
-  };
-
   beforeEach(async () => {
-    const config: NavigationConfig = <any>{};
-    config.isDevelopment = true;
-
     await TestBed.configureTestingModule({
       declarations: [LeftNavigationComponent, MockComponent(AppMenuComponent)],
       providers: [
-        { provide: NavigationConfig, useFactory: () => config },
+        {
+          provide: NavigationConfig,
+          useFactory: () => MockService(NavigationConfig, { isDevelopment: true }),
+        },
         {
           provide: NAVIGATION_STATE_SERVICE,
           useFactory: () =>
@@ -35,39 +27,71 @@ describe('LeftNavigationComponent', () => {
               }),
             }),
         },
-        { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
+        {
+          provide: NavigationFacade,
+          useFactory: () =>
+            MockService(NavigationFacade, { menuType$: of(HcuiMenuType.Estimates), isMenuTypeLoaded$: EMPTY }),
+        },
         {
           provide: Router,
-          useValue: {
-            url: 'test/estimates',
-          },
+          useValue: { url: 'test/estimates' },
         },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(LeftNavigationComponent);
-    component = fixture.componentInstance;
+  it('should create', () => {
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const component = fixture.componentInstance;
     fixture.detectChanges();
+
+    expect(component).toBeTruthy();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should not call setMenuOptions is menu type is not loaded', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.isMenuTypeLoaded$ = of(false);
+    navigationFacade.menuType$ = of(HcuiMenuType.Estimates);
+
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const component = fixture.componentInstance;
+    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => {});
+    fixture.detectChanges();
+
+    expect(setMenuOptionsSpy).not.toHaveBeenCalled();
+  });
+
+  it('should call setMenuOptions if menu type is loaded', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.isMenuTypeLoaded$ = of(true);
+    navigationFacade.menuType$ = of(HcuiMenuType.Estimates);
+
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const component = fixture.componentInstance;
+    const setMenuOptionsSpy = spyOn(component, 'setMenuOptions').and.callFake(() => {});
+    fixture.detectChanges();
+
+    expect(setMenuOptionsSpy).toHaveBeenCalled();
   });
 
   it('should display an error message when the menutype is not defined and enviroment is dev', () => {
     const config: NavigationConfig = TestBed.inject(NavigationConfig);
     config.isDevelopment = true;
+
+    const fixture = TestBed.createComponent(LeftNavigationComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     component.setMenuOptions(undefined);
-    const emissions = [];
-    component.menuOptions$.subscribe((v) => {
-      emissions.push(v);
+
+    const emits = [];
+    component.menuOptions$.subscribe((menuOptions) => {
+      emits.push(menuOptions);
     });
 
-    expect(emissions[0].menuTop).toEqual(undefined);
-    expect(emissions[0].menuBottom).toEqual(undefined);
-    expect(emissions[0].noMenuMessage).toEqual(
+    expect(emits[0].menuTop).toEqual(undefined);
+    expect(emits[0].menuBottom).toEqual(undefined);
+    expect(emits[0].noMenuMessage).toEqual(
       'The MenuType is not defined. Please set the MenuType property in app.routing.ts for the current route.'
     );
   });
@@ -83,7 +107,6 @@ describe('LeftNavigationComponent', () => {
       id: 'menuEstimates',
     };
     menuTopItems.push(menuEstimates);
-
     const menuOptions: MenuOptions = {
       menuTop: menuTopItems,
       menuBottom: [],
@@ -94,10 +117,13 @@ describe('LeftNavigationComponent', () => {
     const component = fixture.componentInstance;
     component.setMenuOptions(HcuiMenuType.Estimates);
 
-    component.menuOptions$.subscribe((v) => {
-      expect(v.menuTop.length).toEqual(1);
-      expect(v.menuBottom.length).toEqual(0);
-      expect(v.noMenuMessage).toEqual(undefined);
+    const emits = [];
+    component.menuOptions$.subscribe((menuOptions) => {
+      emits.push(menuOptions);
     });
+
+    expect(emits[0].menuTop.length).toEqual(1);
+    expect(emits[0].menuBottom.length).toEqual(0);
+    expect(emits[0].noMenuMessage).toEqual(undefined);
   });
 });

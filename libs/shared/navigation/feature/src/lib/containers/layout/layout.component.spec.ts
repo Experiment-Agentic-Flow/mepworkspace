@@ -1,51 +1,36 @@
 import { HttpClientModule } from '@angular/common/http';
-import { Component, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { ActivatedRoute, Router, Routes } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { of, EMPTY } from 'rxjs';
-import * as specLocalization from 'devextreme/localization';
-import { LayoutComponent } from './layout.component';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { MockComponent, MockService } from 'ng-mocks';
-import { By } from '@angular/platform-browser';
-import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { UserSettingsMenuComponent } from '@hcworkspace/shared/navigation/feature';
+import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-
-@Component({ selector: 'mep-user-settings-menu', template: '' })
-class SettingsMenuStubComponent {
-  @Input() isGainsightIconHidden;
-  @Input() isSettingsCogHidden;
-}
-
-@Component({ selector: 'hotkeys-cheatsheet', template: '' })
-class CheatSheetStubComponent { }
+import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
+import * as specLocalization from 'devextreme/localization';
+import { MockComponent, MockService } from 'ng-mocks';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { EMPTY, of } from 'rxjs';
+import { LeftNavigationComponent } from './../../components/left-navigation/left-navigation.component';
+import { TopNavigationComponent } from './../top-navigation/top-navigation.component';
+import { LayoutComponent } from './layout.component';
 
 @Component({ template: '' })
-class StubComponent { }
-
-@Component({ selector: 'mep-top-navigation', template: '' })
-class TopNavigationStubComponent {
-  @Input() topBarElements: TopBarElements;
-  @Input() title: string;
-}
-
-@Component({ selector: 'mep-left-navigation', template: '' })
-class LeftNavigationStubComponent { }
+class StubComponent {}
 
 describe('LayoutComponent', () => {
   let subject: LayoutComponent;
   let fixture: ComponentFixture<LayoutComponent>;
-  let routes: Routes;
 
-  beforeEach(() => {
-    routes = [
+  beforeEach(async () => {
+    const routes = [
       {
         path: 'custom_route',
         component: StubComponent,
@@ -54,27 +39,12 @@ describe('LayoutComponent', () => {
             isToggleAndTitleHidden: true,
             isApplicationIconInteractive: true,
             isGainsightHidden: true,
-            isUserSettingsHidden: true
+            isUserSettingsHidden: true,
           },
         },
       },
       { path: 'default_route', component: StubComponent },
     ];
-
-    const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
-      get sessionToken$() {
-        return of('token123');
-      },
-      get isLogRocketEnabled$() {
-        return EMPTY;
-      },
-    };
-
-    const storeStub = {
-      select: () => of(),
-      dispatch: () => { },
-      pipe: () => of(),
-    };
 
     const activatedRouteStub: ActivatedRoute = <any>{
       firstChild: {
@@ -86,7 +56,7 @@ describe('LayoutComponent', () => {
                   isToggleAndTitleHidden: true,
                   isApplicationIconInteractive: true,
                   isGainsightHidden: true,
-                  isUserSettingsHidden: true
+                  isUserSettingsHidden: true,
                 };
               },
               get menuType() {
@@ -101,7 +71,7 @@ describe('LayoutComponent', () => {
       },
     };
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
         HttpClientModule,
@@ -111,28 +81,40 @@ describe('LayoutComponent', () => {
       ],
       declarations: [
         LayoutComponent,
-        TopNavigationStubComponent,
-        LeftNavigationStubComponent,
         MockComponent(SpinnerDirective),
-        SettingsMenuStubComponent,
-        CheatSheetStubComponent,
+        MockComponent(UserSettingsMenuComponent),
+        MockComponent(TopNavigationComponent),
+        MockComponent(LeftNavigationComponent),
+        MockComponent(HotkeysCheatsheetComponent),
         StubComponent,
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: Store, useFactory: () => storeStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         {
-          provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, {
-            menuType$: EMPTY,
-            topbarElements$: EMPTY,
-            activeMenu$: EMPTY,
-            isSidebarExpanded$: EMPTY,
-            isSidebarShown$: EMPTY,
-            title$: EMPTY,
-            homeRoute$: EMPTY,
-            shouldChangeExpanded$: EMPTY
-          })
+          provide: Store,
+          useFactory: () => MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }),
+        },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () =>
+            MockService(MepAuthenticateFacade, {
+              sessionToken$: of(<any>'token123'),
+              isLogRocketEnabled$: EMPTY,
+            }),
+        },
+        {
+          provide: NavigationFacade,
+          useFactory: () =>
+            MockService(NavigationFacade, {
+              menuType$: EMPTY,
+              topbarElements$: EMPTY,
+              activeMenu$: EMPTY,
+              isSidebarExpanded$: EMPTY,
+              isSidebarShown$: EMPTY,
+              title$: EMPTY,
+              homeRoute$: EMPTY,
+              shouldChangeExpanded$: EMPTY,
+            }),
         },
         { provide: LoggerConfigService, useValue: {} },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },

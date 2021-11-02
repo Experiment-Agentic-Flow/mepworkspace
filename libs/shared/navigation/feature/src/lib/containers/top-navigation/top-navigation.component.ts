@@ -13,8 +13,8 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
 })
 export class TopNavigationComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();
+
   title$ = this.navigationFacade.title$;
-  userName$: Observable<string>;
 
   currentTopBarElements: TopBarElements;
   headerIcon: string;
