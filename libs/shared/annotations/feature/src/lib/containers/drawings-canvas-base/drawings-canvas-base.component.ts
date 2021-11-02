@@ -126,6 +126,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
+    console.log(event)
     if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder'){
       this.toggleAdderMode(!this.isInAdderMode);
     }
