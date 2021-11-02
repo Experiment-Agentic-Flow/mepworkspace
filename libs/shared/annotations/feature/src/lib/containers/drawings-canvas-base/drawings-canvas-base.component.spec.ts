@@ -32,8 +32,6 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
-import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
-import { using } from 'jasmine-test-cases';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -476,7 +474,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       it('should set the activeTool to the active canvas service activetool$', () => {
         const canvasService = TestBed.inject(ActiveCanvasService);
         canvasService.activeTool$.next("testTool");
-        
+
         expect(component.activeTool).toEqual("testTool");
       });
 
@@ -484,7 +482,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component,"toggleAdderMode");
         const canvasService = TestBed.inject(ActiveCanvasService);
         canvasService.activeTool$.next("testTool");
-        
+
         expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
       });
 
@@ -492,7 +490,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOn(component,"toggleAdderMode");
         const canvasService = TestBed.inject(ActiveCanvasService);
         canvasService.activeTool$.next("connectedLine");
-        
+
         expect(component.toggleAdderMode).not.toHaveBeenCalledWith(false);
       });
     });
@@ -1242,132 +1240,6 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('toggleAdderMode', () => {
-      it('should toggle the adder pane if user has adder featureflag, correct settings, and a correct active canvasCommand', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.enableAddersElevation$ = of(true);
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-        
-        expect(component.toggleAdderMode).toHaveBeenCalled();
-      });
-
-      it('should not toggle the adder pane if user doesnt have the adder featureflag', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.enableAddersElevation$ = of(false);
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        spyOn(component, 'toggleAdderMode').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-      });
-
-      it('should not toggle the adder pane if user has the adder featureflag but wrong adderElevationMode', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.enableAddersElevation$ = of(true);
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        component.adderElevationMode = 'Elevation';
-
-        spyOn(component, 'toggleAdderMode').and.returnValue();
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
-      });
-
-      it('should set isInAdderMode to the input value', () => {
-        component.isInAdderMode = false
-
-        component.toggleAdderMode(true);
-        expect(component.isInAdderMode).toEqual(true);
-
-        component.toggleAdderMode(true);
-        expect(component.isInAdderMode).toEqual(true);
-
-        component.toggleAdderMode(false);
-        expect(component.isInAdderMode).toEqual(false);
-      });
-    });
-
-    describe('setElevation', () => {
-      it('should call setElevation if user has elevation featureflag, correct settings, and a correct active canvasCommand', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.enableAddersElevation$ = of(true);
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-        const expectedValue = 10; // to be changed with addition of dynamic value
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'connectedLine'}}, executeImmediately: true };
-        fixture.detectChanges();
-
-        spyOn(component, 'setElevation');
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-        component.adderElevationMode = 'Elevation';
-
-        component.onNotifyUser(event);
-
-        expect(component.setElevation).toHaveBeenCalledWith(expectedValue);
-      });
-
-      it('should not call setElevation if user does not have elevation featureflag', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.enableAddersElevation$ = of(false);
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-        component.adderElevationMode = 'Elevation';
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'connectedLine'}}, executeImmediately: true };
-        fixture.detectChanges();
-
-        spyOn(component, 'setElevation');
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.setElevation).not.toHaveBeenCalled();
-      });
-
-      it('should not call setElevation if user has elevation featureflag but has wrong adderElevationMode', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.enableAddersElevation$ = of(false);
-        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-        const component = fixture.componentInstance;
-        component.adderElevationMode = 'Adder';
-
-        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'connectedLine'}}, executeImmediately: true };
-        fixture.detectChanges();
-
-        spyOn(component, 'setElevation');
-        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
-
-        component.onNotifyUser(event);
-
-        expect(component.setElevation).not.toHaveBeenCalled();
-      });
-
-      it('should call setActiveCommand with specified parameters', () => {
-        const toolsService = TestBed.inject(ToolsService);
-        const expectedValue = "testObject";
-        const elevation = 10;
-        const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
-        const setSpy = spyOn(component, 'setActiveCommand');
-
-        component.setElevation(elevation);
-
-        expect(toolSpy).toHaveBeenCalledWith(COMMAND.setElevation, elevation);
-        expect(setSpy).toHaveBeenCalledWith(expectedValue);
-      });
-    });
-
-
     describe('deleteAnnotationCallBack', () => {
       it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
         const event = { name: CANVAS_CALLBACK.deleteAnnotationCallBack, data: { takeoffId: '123456' } };
@@ -1471,33 +1343,62 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('handleKeyUp', () => {
-    it('should call toggleAdderMode when spacebar is pressed, the active tool is connected line, adders is enabled and adder mode is Adder', () => {
+    it('should call toggleAdderMode when spacebar is pressed, the active tool is connected line, adders is enabled and adderElevationMode is Adder', () => {
       spyOn(component,"toggleAdderMode");
       component.activeTool = "connectedLine";
       component.isAddersAndElevationsEnabled = true,
       component.adderElevationMode = "Adder";
 
-      window.dispatchEvent(new KeyboardEvent('keyup', {'code': "Space",cancelable: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', {'code': "Space", cancelable: true }));
 
       expect(component.toggleAdderMode).toHaveBeenCalled();
     });
 
-    using
-      .cases(
-      ["test","connectedLine",true,"Adder"],
-      ["Space","test",true,"Adder"],
-      ["Space","connectedLine",false,"Adder"],
-      ["Space","connectedLine",true,"test"],
-    )
-    .it('should not call toggleAdderMode', (keyCode,activeTool,addersEnabled,mode) => {
-      spyOn(component,"toggleAdderMode");
-      component.activeTool = activeTool;
-      component.isAddersAndElevationsEnabled = addersEnabled,
-      component.adderElevationMode = mode;
+    it('should call setElevation when spacebar is pressed, the active tool is connected line, adders is enabled and adderElevationMode is Elevation', () => {
+      spyOn(component,"setElevation");
+      component.activeTool = "connectedLine";
+      component.isAddersAndElevationsEnabled = true,
+      component.adderElevationMode = "Elevation";
 
-      window.dispatchEvent(new KeyboardEvent('keyup', {'code': keyCode,cancelable: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', {'code': "Space", cancelable: true }));
 
-      expect(component.toggleAdderMode).not.toHaveBeenCalled();
+      expect(component.setElevation).toHaveBeenCalled();
+    });
+
+    [
+      {keyCode: "test", activeTool: "connectedLine", addersEnabled: true, mode: "Adder"},
+      {keyCode: "Space", activeTool: "test", addersEnabled: true, mode: "Adder"},
+      {keyCode: "Space", activeTool: "connectedLine", addersEnabled: false, mode: "Adder"},
+      {keyCode: "Space", activeTool: "connectedLine", addersEnabled: true, mode: "test"},
+    ].forEach(({keyCode, activeTool, addersEnabled, mode}) => {
+      it('should not call toggleAdderMode', () => {
+        spyOn(component,"toggleAdderMode");
+        component.activeTool = activeTool;
+        component.isAddersAndElevationsEnabled = addersEnabled,
+        component.adderElevationMode = mode;
+
+        window.dispatchEvent(new KeyboardEvent('keyup', {'code': keyCode,cancelable: true }));
+
+        expect(component.toggleAdderMode).not.toHaveBeenCalled();
+      });
+    });
+
+    [
+      {keyCode: "test", activeTool: "connectedLine", addersEnabled: true, mode: "Elevation"},
+      {keyCode: "Space", activeTool: "test", addersEnabled: true, mode: "Elevation"},
+      {keyCode: "Space", activeTool: "connectedLine", addersEnabled: false, mode: "Elevation"},
+      {keyCode: "Space", activeTool: "connectedLine", addersEnabled: true, mode: "test"},
+    ].forEach(({keyCode, activeTool, addersEnabled, mode}) => {
+      it('should not call setElevation', () => {
+        spyOn(component,"setElevation");
+        component.activeTool = activeTool;
+        component.isAddersAndElevationsEnabled = addersEnabled,
+        component.adderElevationMode = mode;
+
+        window.dispatchEvent(new KeyboardEvent('keyup', {'code': keyCode,cancelable: true }));
+
+        expect(component.setElevation).not.toHaveBeenCalled();
+      });
     });
   });
 
@@ -1507,12 +1408,27 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.toggleAdderMode(true);
       expect(component.isInAdderMode).toEqual(true);
-      
+
       component.toggleAdderMode(true);
       expect(component.isInAdderMode).toEqual(true);
-      
+
       component.toggleAdderMode(false);
       expect(component.isInAdderMode).toEqual(false);
+    });
+  });
+
+  describe('setElevation', () => {
+    it('should call setActiveCommand with specified parameters', () => {
+      const toolsService = TestBed.inject(ToolsService);
+      const expectedValue = "testObject";
+      const elevation = 10;
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+      const setSpy = spyOn(component, 'setActiveCommand');
+
+      component.setElevation(elevation);
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.setElevation, elevation);
+      expect(setSpy).toHaveBeenCalledWith(expectedValue);
     });
   });
 
@@ -2403,12 +2319,12 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result[0].id).toBe('1');
       });
     });
-    
+
     describe('onAdderOrElevationValueSubmitted', () => {
       it('Should set the adder value', () => {
         component.adderValue = 0;
         component.onAdderOrElevationValueSubmitted(10.25);
-       
+
         expect(component.adderValue).toEqual(10.25);
       });
     });
