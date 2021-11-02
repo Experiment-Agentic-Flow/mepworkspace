@@ -135,37 +135,6 @@ describe('Orchestration effects', () => {
     expect(service).toBeTruthy();
   }));
 
-  describe('navigateToEstimateSetup$', () => {
-    it('should redirect to drawings when the createEstimateSuccess action is dispatched', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToEstimateSetup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
-    });
-
-    it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDrawingList$ = of(true);
-
-      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToEstimateSetup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
-    });
-  });
-
   describe('navigateToProjectEstimates$', () => {
     it('should redirect to ./estimates/{id} when the createProjectSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);

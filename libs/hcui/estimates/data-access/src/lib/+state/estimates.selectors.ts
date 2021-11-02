@@ -125,7 +125,6 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawingId,
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
-  getEstimateSetupNavigationUrl,
   getCurrentStatus,
   getCurrentLaborUnits,
   getRegion,
