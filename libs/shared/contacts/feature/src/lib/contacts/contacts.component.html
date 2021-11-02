@@ -1,49 +1,5 @@
 <div class="container-fluid p-0" *transloco="let t; read: 'contacts'">
 
-  <div *featureToggleWhenDisabled="'TruEst_Contacts_Slider'">
-
-    <div class="row contacts-header-space">
-      <h1 id="contacts-title">{{ t('title') }}</h1>
-    </div>
-
-    <div class="row contacts-header-space">
-      <button class="theme-button-primary" id="createNewContact" (click)="createNew()">
-        {{ t('createNew') }}
-      </button>
-    </div>
-
-    <div class="row">
-      <dx-data-grid
-        #gridContainerContacts
-        id="gridContacts"
-        noDataText="{{ t('noContact') }}"
-        columnAutoWidth="true"
-        [dataSource]="contacts$ | async"
-        [showColumnLines]="false"
-        [showRowLines]="true"
-        [showBorders]="true"
-        [hoverStateEnabled]="true"
-        (onRowClick)="editSelectedContact($event)"
-      >
-        <dxi-column id="sorter" [visible]="false" [calculateCellValue]="calculateName" sortOrder="asc"> </dxi-column>
-        <dxi-column [width]="64" id="spacer"></dxi-column>
-        <dxi-column
-          dataField="name"
-          caption="{{ t('name') }}"
-          [allowSorting]="false"
-          [calculateCellValue]="calculateName"
-          cssClass="header-column"
-        >
-        </dxi-column>
-        <dxi-column dataField="email" caption="{{ t('email') }}" [allowSorting]="false" cssClass="header-column">
-        </dxi-column>
-        <dxi-column dataField="company" caption="{{ t('company') }}" [allowSorting]="false" cssClass="header-column">
-        </dxi-column>
-      </dx-data-grid>
-    </div>
-  </div>
-
-  <div *featureToggle="'TruEst_Contacts_Slider'">
     <div class="row no-gutters p-2" id="contactsActionBar">
       <div class="col text-right">
         <button class="theme-button-primary" id="openSliderPanel" (click)="onOpenContactsPanel()">
@@ -95,5 +51,5 @@
         </mep-contacts-panel>
       </div>
     </div>
-  </div>
+
 </div>
