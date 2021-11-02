@@ -25,7 +25,6 @@ import { PicklisteditjobitemComponent } from './components/picklisteditjobitem/p
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TranslocoModule } from '@ngneat/transloco';
-import { AssignScheduleComponent } from './components/assign-schedule/assign-schedule.component';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -63,9 +62,8 @@ export const picklistRoutes: Route[] = [
     SystemselectorComponent,
     SystemUpdateComponent,
     PicklisteditComponent,
-    PicklisteditjobitemComponent,
-    AssignScheduleComponent,
+    PicklisteditjobitemComponent
   ],
-  exports: [AssignScheduleComponent],
+  exports: [],
 })
 export class HcuiPicklistFeatureModule {}
