@@ -13,7 +13,6 @@ export interface StateService {
   menuOptions$: Observable<MenuOptions>;
 
   logout(): void;
-
   getHeaderIcon(): string;
 }
 

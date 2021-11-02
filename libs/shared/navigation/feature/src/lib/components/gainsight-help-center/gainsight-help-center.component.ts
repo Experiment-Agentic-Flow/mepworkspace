@@ -66,13 +66,13 @@ export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
     });
   }
 
-  private startGainsightBotDone() {
+  startGainsightBotDone() {
     this.isGainsightBotStarted = true;
     this.navigationFacade.setUserSettingsPopover(false);
     this.navigationFacade.setGainsightPopover(true);
   }
 
-  private getGainsightBotDone() {
+  getGainsightBotDone() {
     this.navigationFacade.setUserSettingsPopover(false);
     this.navigationFacade.setGainsightPopover(true);
     this.aptrinsicService.aptrinsicBot('show');
