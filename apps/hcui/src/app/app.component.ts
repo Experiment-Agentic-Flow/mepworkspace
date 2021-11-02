@@ -47,9 +47,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private translocoLocaleService: TranslocoLocaleService,
-    private translocoService: TranslocoService,
-    private mepAuthenticationFacade: MepAuthenticateFacade
-  ) {}
+    private translocoService: TranslocoService
+  ) { }
 
   ngOnInit(): void {
     combineLatest([
@@ -91,7 +90,7 @@ export class AppComponent implements OnInit, OnDestroy {
             id: 'picklistMenuLink',
             link: '/adminpicklist',
             description: this.translocoService.translate('settingsMenu.picklistManagement'),
-            IsVisible$: this.mepAuthenticationFacade.isTrimbleAdmin$,
+            IsVisible$: this.mepAuthenticateFacade.isTrimbleAdmin$,
           },
           {
             id: 'companySettingsMenuLink',
