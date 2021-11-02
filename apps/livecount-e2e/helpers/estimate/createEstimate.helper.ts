@@ -26,15 +26,17 @@ export class CreateEstimateHelper {
     
     await this.EstimatesHelper.CreateFirstEstimate(this.Estimate);
     await new DrawingsPage().ClickContinueWithDrawingsLink();
-    await new DrawingsPage().UploadFile2(drawingName);
+    await new DrawingsPage().UploadFile(drawingName);
 
+    return this.Estimate;
   }
 
   public async CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale) {
-    await this.CreateNewProjectWithEstimateUploadDrawing(projectName, drawingName);
+    const estimate = await this.CreateNewProjectWithEstimateUploadDrawing(projectName, drawingName);
     await this.LeftHandMenuPage.ClickTakeoffLink();
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
+    return estimate;
   };
 
 } // end CreateEstimateHelper

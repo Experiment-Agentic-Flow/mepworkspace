@@ -23,6 +23,8 @@ import {
 } from '@hcworkspace/hcui/picklist/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
 
+const originalCustomDialog = dialog.custom;
+
 describe('AdminpicklistComponent', () => {
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
@@ -78,6 +80,8 @@ describe('AdminpicklistComponent', () => {
       setPartIsUnique(isUnique: boolean) { },
       updateAllPicklists(picklists: PickList[]) { }
     };
+
+    (dialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, RouterTestingModule, HttpClientTestingModule],
@@ -434,7 +438,7 @@ describe('AdminpicklistComponent', () => {
 
   it('should ask for confirmation prior to delete', fakeAsync(() => {
     const foo: SystemViewModel = <any>{ id: 'abc', };
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(false); } });
+    const confirmSpy = (dialog as any).custom = jasmine.createSpy('custom').and.returnValue({ show() { return Promise.resolve(false); } });
     const saveSpy = spyOn(component, 'onSaveSystems');
 
     component.onDeleteSystemSelected(foo);
@@ -447,7 +451,7 @@ describe('AdminpicklistComponent', () => {
   it('should call on save when delete confirmed', fakeAsync(() => {
     const foo: SystemViewModel = <any>{ id: 'abc', };
     component.systems = [foo];
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
+    const confirmSpy = (dialog as any).custom = jasmine.createSpy('custom').and.returnValue({ show() { return Promise.resolve(true); } });
     const saveSpy = spyOn(component, 'onSaveSystems');
 
     component.onDeleteSystemSelected(foo);
@@ -618,7 +622,7 @@ describe('AdminpicklistComponent', () => {
     const picklistService = TestBed.inject(PicklistService) as PicklistService;
     const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
     const fakeLog = TestBed.inject(LogsFacade);
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
+    const confirmSpy = (dialog as any).custom = jasmine.createSpy('custom').and.returnValue({ show() { return Promise.resolve(true); } });
     spyOn(adminPicklistService, 'setPicklistIsDeleted').and.callFake(a => { });
     spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => of(a));
     spyOn(adminPicklistService, 'deletePicklist').and.callFake(() => { });

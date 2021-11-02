@@ -19,6 +19,8 @@ import * as dialog from 'devextreme/ui/dialog';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
+const originalDialog = dialog.custom;
+
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
@@ -44,6 +46,7 @@ describe('NewDrawingListComponent', () => {
     deleteDrawings: (deletdrawingIds: string[]) => { },
     getDrawingsWithAnnotations(estimateId: string) {},
     editMultipleDrawingsScale:()=>{},
+    selectDrawing: () => { }
   };
 
   const router: Router = <any>{
@@ -140,6 +143,8 @@ describe('NewDrawingListComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
+    (dialog as any).custom = originalDialog;
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
       declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective],
@@ -647,7 +652,7 @@ describe('NewDrawingListComponent', () => {
       editingEvent.editorOptions.dataSource = [...component.scalesData, editingEvent.row.data?.scale]
       expect(editingEvent.editorOptions.dataSource).toEqual(scalesData);
     });
-    
+
 
     it('should check searchEnabled when dataField is other than status ', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -726,10 +731,17 @@ describe('NewDrawingListComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = spyOn(dialog, "custom").and.callThrough();
+      const alertSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
       component.deleteDrawings();
       expect(alertSpy).toHaveBeenCalled();
     });
+
     it('should dismiss custom dialog when click on ok button', () => {
       fixture = TestBed.createComponent(NewDrawingListComponent);
       component = fixture.componentInstance;
@@ -745,11 +757,18 @@ describe('NewDrawingListComponent', () => {
       };
       component.mepGrid.dxGrid.selectedRowKeys = ['drawing-id-1'];
       fixture.detectChanges();
-      const alertSpy = spyOn(dialog, "custom").and.callThrough();
+      const alertSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
       component.deleteDrawings();
       const okButtonResult = alertSpy.calls.first().args[0].buttons[0].onClick({});
       expect(okButtonResult).toBeTruthy();
     });
+
     it('should call drawingsFacade.deleteDrawings if dialogResult is true', () => {
       fixture = TestBed.createComponent(NewDrawingListComponent);
       component = fixture.componentInstance;
@@ -771,6 +790,7 @@ describe('NewDrawingListComponent', () => {
       component.deleteDrawings();
       expect(confirmationDialogStub.deleteConfirmation).toHaveBeenCalled();
     });
+
     it('should NOT call drawingsFacade.deleteDrawings if dialogResult is false', () => {
       fixture = TestBed.createComponent(NewDrawingListComponent);
       component = fixture.componentInstance;

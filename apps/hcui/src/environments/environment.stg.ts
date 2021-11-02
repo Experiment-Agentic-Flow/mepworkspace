@@ -64,7 +64,8 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -113,6 +114,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://stg-topaz.mepdevelopment.net',
+  topazAssemblyCloudURI: '',
   topazCloudURI: '',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:

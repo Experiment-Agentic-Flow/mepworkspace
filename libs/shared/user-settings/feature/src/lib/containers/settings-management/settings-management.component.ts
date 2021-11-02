@@ -22,6 +22,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   enableStylesFeature$: Observable<boolean>;
 
   popupVisible: boolean;
+  selectedTabIndex = 0;
 
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
@@ -77,7 +78,14 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         });
       }
     });
+    this.setTabIndex();
+  }
  
+  setTabIndex() {
+    if (history.state.tabName && this.tabs.length > 0) {
+      const tabIndex = this.tabs.findIndex(x => x.template === history.state.tabName);
+      this.selectedTabIndex = tabIndex > -1 ? tabIndex : 0;
+    }
   }
 
   onCanvasSettingsChanged(event) {

@@ -9,7 +9,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   CustomizeExcelCellOptions,
-  createScrollOptions
+  createScrollOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   EstimateLineItemSummaryService,
@@ -22,7 +22,7 @@ import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
-import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { formatDate } from '@angular/common';
 import { NumberTypes, TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
@@ -49,7 +49,7 @@ import { SummaryGridSwissConfig } from './configuration/summary-grid-swiss.confi
     SummaryGridUkConfig,
     SummaryGridSwissConfig,
     SummaryGridColumnDefinition,
-  ]
+  ],
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
@@ -66,8 +66,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   private priceUpdateItems: { [key: string]: boolean } = {};
   private updatePropertyName = '';
   private isColumnFilterActive = false;
-  private allDrawings: Drawing[]  = [];
-  
+  private allDrawings: Drawing[] = [];
+  private estimatePhysicalDrawings: PhysicalDrawing[] = [];
+
   constructor(
     private stateService: StateService,
     private gridConfigFactory: SummaryGridConfigFactory,
@@ -153,15 +154,23 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.stateService.allDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((drawings) => {
       this.allDrawings = drawings;
     });
+
+    this.stateService.estimatePhysicalDrawings$.pipe(takeWhile(() => this.isAlive)).subscribe((physicalDrawings) => {
+      this.estimatePhysicalDrawings = physicalDrawings;
+    });
   }
 
   loadCellLookupData = (cell) => {
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.drawing.dataField:
         const drawing = this.allDrawings.find((drawing) => drawing.id === cell.data.key);
+
+        //when a real drawing is not found, check against the estimate's Physical Drawings (which will work for MBE items also)
+        const drawingName = drawing?.name ?? this.estimatePhysicalDrawings.find((dr) => dr.id === cell.data.key)?.name;
+
         return {
           estimateId: this.requestOptions.estimateId,
-          drawingName: drawing?.name
+          drawingName: drawingName,
         };
     }
   };
@@ -220,8 +229,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         sortOrder: 'asc',
         sortIndex: this.summaryGridColumnDefinition.itemId.sortIndex,
       });
-    }
-    else if(event.fullName.match(/columns\[\d+].filterValue/)) {
+    } else if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     }
   };
@@ -236,10 +244,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
 
-      if(this.isColumnFilterActive) {
+      if (this.isColumnFilterActive) {
         replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataClearFiltersText')}`);
-      }
-      else {
+      } else {
         replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1_of_2')} `);
 
         const takeoffLink = document.createElement('a');
