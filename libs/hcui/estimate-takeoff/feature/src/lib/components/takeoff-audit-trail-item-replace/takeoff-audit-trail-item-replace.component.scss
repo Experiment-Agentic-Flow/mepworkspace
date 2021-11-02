@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.audittrail-item-replace-container {
+:host ::ng-deep .replace-item-container {
   position: fixed;
   left: 0;
   right: 0;
@@ -9,46 +9,45 @@
   height: 100%;
   z-index: 10012;
   background-color: rgba($col_gray_8, 0.6);
-}
+  & #replaceItemSlider {
+    .takeoff-toolbar-container .takeoff-dx-toolbar {
+      padding-left: 0px;
+    }
 
-:host ::ng-deep .audittrail-item-replace-container #estimateTakeoffAuditTrailItemReplace {
-  .takeoff-toolbar-container .takeoff-dx-toolbar {
-    padding-left: 0px;
-  }
-
-  #sidePanel {
-    width: 100% !important;
-    border-radius: 10px 10px 0 0;
-    bottom: 0px;
-
-    .header {
-      padding: 0 0 0 10px;
-      height: 42px;
+    #sidePanel {
+      width: 100% !important;
       border-radius: 10px 10px 0 0;
-      background-color: $col_gray_light;
-    }
+      bottom: 0px;
 
-    #closePanel {
-      padding: 0 5px 0 0;
-      font-size: 24px;
-      border-radius: 10px 10px 0 0;
-      background-color: $col_gray_light;
-    }
+      .header {
+        padding: 0 0 0 10px;
+        height: 42px;
+        border-radius: 10px 10px 0 0;
+        background-color: $col_gray_light;
+      }
 
-    .title {
-      font-size: 18px;
-      color: $col_gray_8;
-      padding: 8px;
-      margin: 4px 0 0 0;
-    }
+      #closePanel {
+        padding: 0 5px 0 0;
+        font-size: 24px;
+        border-radius: 10px 10px 0 0;
+        background-color: $col_gray_light;
+      }
 
-    .panel-content {
-      height: calc(100% - 42px);
-    }
+      .title {
+        font-size: 18px;
+        color: $col_gray_8;
+        padding: 8px;
+        margin: 4px 0 0 0;
+      }
 
-    .audittrail-item-replace-panel {
-      height: 100%;
-      padding: 12px;
+      .panel-content {
+        height: calc(100% - 42px);
+      }
+
+      .audittrail-item-replace-panel {
+        height: 100%;
+        padding: 12px;
+      }
     }
   }
 }
