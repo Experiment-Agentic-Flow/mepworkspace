@@ -1,6 +1,7 @@
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { annotationsQuery } from './annotations.selectors';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 describe('Annotations Selectors', () => {
   let storeState;
@@ -271,6 +272,71 @@ describe('Annotations Selectors', () => {
     });
 
   });
+  
+  describe('getAnnotationLength', () => {
+  it('should return selected annotation length', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: 'id-2',
+        annotationGroups: <AnnotationGroup[]>[{
+          id: 'id-1',
+          annotations: [
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 10, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 15, groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine }
+          ]
+        }, {
+          id: 'id-2',
+          annotations: [
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 10, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 15, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
+          ]
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getAnnotationLength(storeState);
+    expect(result).toEqual(25);
+  })
+
+  it('should return null when no groupType available', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: 'id-2',
+        annotationGroups: <AnnotationGroup[]>[{
+          id: 'id-1',
+          annotations: [
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 10 },
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 15 }
+          ]
+        }, {
+          id: 'id-2',
+          annotations: [
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 10, },
+            <Annotation>{ type: AnnotationsConstants.TYPE.line, length: 15 }
+          ]
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getAnnotationLength(storeState);
+    expect(result).toBeUndefined();
+  })
+
+  it('should return null when no annotations available for  getAnnotationLength', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: 'id-2',
+        annotationGroups: undefined
+      }
+    }
+
+    const result = annotationsQuery.getAnnotationLength(storeState);
+    expect(result).toBeUndefined();
+  });
+});
 
   it('should return annotationDetails', () => {
     storeState = {

@@ -2,6 +2,7 @@ import { COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 const getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
 
@@ -61,6 +62,17 @@ const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: A
 const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
+
+
+const getAnnotationLength = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+    return parseFloat(currentAnnotation.annotations
+      .filter((x) => x.length > 0 && x.type === AnnotationsConstants.TYPE.line)
+      .reduce((totalLength, annotation) => totalLength + annotation.length, 0).toFixed(2)
+    )
+  }
+});
+
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 
 export const annotationsQuery = {
@@ -76,6 +88,7 @@ export const annotationsQuery = {
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
   getAnnotationType,
+  getAnnotationLength,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId
 };
