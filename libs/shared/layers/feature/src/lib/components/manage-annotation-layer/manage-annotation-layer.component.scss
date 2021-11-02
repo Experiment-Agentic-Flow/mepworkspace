@@ -1,5 +1,9 @@
+::ng-deep .ngneat-dialog-backdrop {
+  z-index: 1502 !important;
+}
+
 .manage-layer-grid-container {
-  .panel-content {    
+  .panel-content {
     height: calc(100% - 95px);
   }
   ::ng-deep {

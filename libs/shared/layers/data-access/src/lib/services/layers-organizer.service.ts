@@ -55,9 +55,8 @@ export class LayersOrganizerService {
       },
     };
 
-    const createTreeResult = this.organizerClient.createTree(treeToCreate.forestId, treeRequest) as Promise<
-      TC.ServiceResponse<LayerTreeResponse>
-    >;
+    const createTreeResult = this.organizerClient
+      .createTree(treeToCreate.forestId, treeRequest) as Promise<TC.ServiceResponse<LayerTreeResponse>>;
     return from(createTreeResult);
   }
 

@@ -10,10 +10,7 @@
     "defaultStyle": "Style par défaut",
     "createLayer": "Créer un calque",
     "defaultLayer": "Par défaut",
-    "deleteLayer": "Supprimer",
-    "deleteConfirmationMessage": "Supprimer définitivement l'article ?",
-    "deleteConfirmation": "Oui, supprimer",
-    "cancel": "Annuler"
+    "deleteLayer": "Supprimer"
   },
   "createLayer": {
     "name": "Nom",

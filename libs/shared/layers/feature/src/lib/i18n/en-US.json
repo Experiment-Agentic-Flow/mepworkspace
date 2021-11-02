@@ -10,10 +10,7 @@
     "defaultStyle": "Default Style",
     "createLayer": "Create Layer",
     "defaultLayer": "Default",
-    "deleteLayer": "Delete",
-    "deleteConfirmationMessage": "Permanently Delete Item?",
-    "deleteConfirmation": "Yes, Delete",
-    "cancel": "Cancel"
+    "deleteLayer": "Delete"
   },
   "createLayer": {
     "name": "Name",
