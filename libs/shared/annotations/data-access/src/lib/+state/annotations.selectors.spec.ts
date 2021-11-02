@@ -338,6 +338,72 @@ describe('Annotations Selectors', () => {
   });
 });
 
+  describe('getAnnotationCount', () => {
+    it('should return selected annotation count', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-1',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }
+            ]
+          }, {
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationCount(storeState);
+      expect(result).toEqual({ counted: 2, totalCount: 2 });
+
+    })
+
+    it('should return null when no groupType available', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-1',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true }
+            ]
+          }, {
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationCount(storeState);
+      expect(result).toBeUndefined();
+    })
+
+    it('should return null when no annotations available for  getAnnotationCount', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          annotationGroups: undefined
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationCount(storeState);
+      expect(result).toBeUndefined();
+    });
+  });
+
   it('should return annotationDetails', () => {
     storeState = {
       annotations: {
