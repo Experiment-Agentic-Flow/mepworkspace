@@ -4,8 +4,10 @@ import { Pipe, PipeTransform } from '@angular/core';
   name: 'propertyPath',
 })
 export class PropertyPathPipe implements PipeTransform {
+  private readonly unknown = 'Unknown';
+  
   transform(value: any, path: string): any {
-    if (Array.isArray(value) || !(value instanceof Object) || !path) {
+    if (Array.isArray(value) || typeof value === 'string' || !(value instanceof Object) || !path) {
       return value;
     } else if (path.includes('.')) {
       const splitName: string[] = path.split(/\.(.+)/, 2);
@@ -28,7 +30,7 @@ export class PropertyPathPipe implements PipeTransform {
         const indexValue = path.substring(path.indexOf('[') + 1, path.indexOf(']'));
         return value[arrayName][indexValue];
       }
-      return value[path];
+      return typeof value[path] === 'undefined' || value[path] === null ? this.unknown : value[path];
     }
   }
 }

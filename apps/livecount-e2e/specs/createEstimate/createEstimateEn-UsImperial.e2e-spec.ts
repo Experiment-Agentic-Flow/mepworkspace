@@ -4,7 +4,7 @@ import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.help
 import { EstimatesPage } from '../../../hcui-e2e/page-models/estimates/estimates.page';
 
 describe('Create New Estimate en-US Imperial and verify estimate creation', () => {
-  const _estimate = new Estimate();
+  let _estimate: Estimate;
   const _estimatesPage = new EstimatesPage();
 
   const projectName = 'LCC Automation'
@@ -12,7 +12,7 @@ describe('Create New Estimate en-US Imperial and verify estimate creation', () =
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    _estimate = await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
