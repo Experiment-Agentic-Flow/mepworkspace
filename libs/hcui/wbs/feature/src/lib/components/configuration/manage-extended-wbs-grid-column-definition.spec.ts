@@ -5,13 +5,15 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from './manage-extended-wbs-grid-column-definition';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ManageExtendedWbsCellTemplateComponent } from '../templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
+import { ManageExtendedGroupingCellTemplateComponent } from '../templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 
 describe('ManageExtendedWbsGridColumnDefinition', () => {
-    const wbsStateServiceStub = {
-        get estimateWbsTreeList$() {
-          return of([]);
-        },
-      };
+  const wbsStateServiceStub = {
+    get estimateWbsTreeList$() {
+      return of([]);
+    },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -95,5 +97,52 @@ describe('ManageExtendedWbsGridColumnDefinition', () => {
 
     expect(definitions.wbsTreeList).toEqual(wbsTreeList);
     expect(result).toEqual('Work Breakdown');
+  });
+
+  describe('configure wbs extended grid columns', () => {
+    [
+      {
+        propertyName: 'tagName',
+        expected: {
+          dataField: 'nodeName',
+          allowEditing: true,
+          sortOrder: 'asc',
+          cssClass: 'read-only-cell',
+          caption: 'caption',
+          customCellTemplate: {
+            templateName: 'manageExtendedWbsCellTemplate',
+            component: ManageExtendedWbsCellTemplateComponent,
+          },
+        },
+      },
+      {
+        propertyName: 'category',
+        expected: {
+          dataField: 'treeId',
+          visible: false,
+          allowFiltering: true,
+          allowGrouping: true,
+          groupIndex: 0,
+          sortOrder: 'asc',
+          customGroupCellTemplate: {
+            templateName: 'customGroupCellTemplate',
+            component: ManageExtendedGroupingCellTemplateComponent,
+          },
+        },
+      },
+    ].forEach((testData) => {
+      it(`should provide the ${testData.propertyName} column`, () => {
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = () => {
+          return <any>'caption';
+        };
+
+        const definitions = TestBed.inject(ManageExtendedWbsGridColumnDefinition);
+
+        Object.keys(testData.expected).forEach((key) => {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        });
+      });
+    });
   });
 });

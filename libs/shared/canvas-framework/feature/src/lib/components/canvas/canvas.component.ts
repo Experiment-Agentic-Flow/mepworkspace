@@ -341,7 +341,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.loadAnnotations(this.activeAnnotations);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
-            this.canvasManager.loadDrawing(this.activeDrawing);
+            const activeDrawingClone = {...this.activeDrawing };
+            this.canvasManager.loadDrawing(activeDrawingClone);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
             this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
