@@ -103,11 +103,11 @@ describe('AdderElevationPaneComponent', () => {
    });
 
   describe('onSubmit()', () => {
-    it('should emit valueSubmitted with the value of the adder input control and should set the adderElevation Form to invalid', () => {      
+    it('should emit a numeric value of the adder input control and should set the adderElevation Form to invalid', () => {      
       spyOn(component.valueSubmitted, 'emit');
       spyOn(component.adderElevationForm,"setErrors");
       const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
-      adderValueFormControl.setValue(25.06);
+      adderValueFormControl.setValue("25.06");
       component.onSubmit();
      
       expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);

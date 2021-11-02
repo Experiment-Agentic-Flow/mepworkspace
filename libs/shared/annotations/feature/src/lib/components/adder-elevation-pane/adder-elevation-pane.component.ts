@@ -29,7 +29,9 @@ export class AdderElevationPaneComponent implements OnInit {
   }
 
   onSubmit(){
-    this.valueSubmitted.emit(this.adderElevationForm.get('adderElevationValue').value);
+    // Form value is a string, but we need a number
+    const numeric = Number(this.adderElevationForm.get('adderElevationValue').value);
+    this.valueSubmitted.emit(numeric);
     
     //To disable the commit button after a value is submitted
     this.adderElevationForm.setErrors({'incorrect': true});
