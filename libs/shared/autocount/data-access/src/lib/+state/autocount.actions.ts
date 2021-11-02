@@ -13,11 +13,3 @@ export const loadAutocountSuccess = createAction(
 );
 
 export const loadAutocountFailure = createAction('[Autocount] Load Autocount Failure', props<{ error: any }>());
-
-const allAnnotationActions = union({
-  loadSearchResults,
-  loadAutocountSuccess,
-  loadAutocountFailure,
-});
-
-export type AutocountActionsUnion = typeof allAnnotationActions;
