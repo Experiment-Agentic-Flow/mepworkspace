@@ -126,9 +126,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;
     });
-    if (history.state.selectedDrawingId) {
-      this.stateService.selectDrawing(history.state.selectedDrawingId);
-    }
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
