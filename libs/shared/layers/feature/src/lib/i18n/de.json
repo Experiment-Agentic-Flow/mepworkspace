@@ -9,7 +9,11 @@
     "name": "Name",
     "defaultStyle": "Standard-Stil",
     "createLayer": "Ebene erstellen",
-    "defaultLayer": "Standard"
+    "defaultLayer": "Standard",
+    "deleteLayer": "Löschen",
+    "deleteConfirmationMessage": "Artikel endgültig löschen?",
+    "deleteConfirmation": "Ja, löschen",
+    "cancel": "Abbrechen"
   },
   "createLayer": {
     "name": "Name",

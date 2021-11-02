@@ -72,7 +72,7 @@ export class LayersOrganizerService {
     };
     return from(this.organizerClient.listNodes(forestId, treeId, params));
   }
-  
+
   getTree(forestId: string, treeId: string): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     const getTreeResult = this.organizerClient
       .getTree(forestId, treeId) as Promise<TC.ServiceResponse<LayerTreeResponse>>;
@@ -103,6 +103,10 @@ export class LayersOrganizerService {
         return throwError(error);
       })
     );
+  }
+
+  deleteNode(forestId: string, treeId: string, nodeId: string): Observable<TC.ServiceResponse<NodeResponse>> {
+    return from(this.organizerClient.deleteNode(forestId, treeId, nodeId));
   }
 
   refreshClaimsCache() {

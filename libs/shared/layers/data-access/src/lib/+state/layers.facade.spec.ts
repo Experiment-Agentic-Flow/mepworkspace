@@ -44,7 +44,9 @@ describe('LayersFacade', () => {
     nodesLoaded: true,
     createLayerPopupVisible: false,
     isLayerSaveInProgress: false,
-    manageLayersVisible: false
+    manageLayersVisible: false,
+    isLayerDeleteInProgress: false,
+    selectedLayerId: null
   };
   let store: MockStore<LayersPartialState>;
 

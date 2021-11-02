@@ -83,6 +83,24 @@ export const toggleManageLayerSlider = createAction(
     '[Layers] Toggle Manage Layer Slider',
     props<{ state: boolean }>());
 
+export const setSelectedLayer = createAction(
+    '[Layers] Set Selected Layer',
+    props<{ layerId: string }>());
+
+export const clearSelectelayer = createAction(
+    '[Layers] Clear Selected Layer');
+
+export const deleteLayer = createAction(
+    '[Layers] Delete Layer');
+
+export const deleteLayerSuccess = createAction(
+    '[Layers] Delete Layer Success',
+    props<{ node: LayerNode }>());
+
+export const deleteLayerFailure = createAction(
+    '[Layers] Delete Layer',
+    props<{ error: any }>());
+
 const layersActions = union({
     initializeLayersForest,
     initializeLayersForestSuccess,
@@ -103,7 +121,12 @@ const layersActions = union({
     addLayerNodeSuccess,
     addLayerNodeFailure,
     toggleCreateLayerDialog,
-    toggleManageLayerSlider
+    toggleManageLayerSlider,
+    setSelectedLayer,
+    clearSelectelayer,
+    deleteLayer,
+    deleteLayerSuccess,
+    deleteLayerFailure
 });
 
 export type layersActionsUnion = typeof layersActions;
