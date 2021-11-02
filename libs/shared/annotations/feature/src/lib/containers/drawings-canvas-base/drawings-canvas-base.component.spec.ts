@@ -2279,12 +2279,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
     
     describe('onValueSubmitted', () => {
-      it('Should set isInAdderMode to false', () => {
-        component.isInAdderMode = true;
+      it('Should set the adder value', () => {
 
         component.onValueSubmitted(10.25)
        
-        expect(component.isInAdderMode).toEqual(false);
+        expect(component.adderValue).toEqual(10.25);
       });
     });
   });
