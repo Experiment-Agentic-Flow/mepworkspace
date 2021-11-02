@@ -5,8 +5,8 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
 import {
   DxPopupTestDoubleComponent,
-  DxSliderDoubleComponent,
-  DxoTooltipDoubleComponent,
+  DxSliderTestDoubleComponent,
+  DxoTooltipTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 
 describe('AutocountSearchPopupComponent', () => {
@@ -23,8 +23,8 @@ describe('AutocountSearchPopupComponent', () => {
       ],
       declarations: [
         DxPopupTestDoubleComponent,
-        DxSliderDoubleComponent,
-        DxoTooltipDoubleComponent,
+        DxSliderTestDoubleComponent,
+        DxoTooltipTestDoubleComponent,
         AutoCountSearchPopupComponent,
       ],
       providers: [FormBuilder, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
