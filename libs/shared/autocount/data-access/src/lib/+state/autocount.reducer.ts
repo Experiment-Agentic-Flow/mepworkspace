@@ -1,6 +1,7 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
-import { AutocountActionsUnion, loadAutocountSuccess, loadSearchResults } from './autocount.actions';
+import { Action, createReducer, on } from '@ngrx/store';
+import { loadAutocountSuccess, loadSearchResults } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
@@ -20,29 +21,29 @@ export const initialState: AutocountState = autocountAdapter.getInitialState({
   activeDrawingSearches: null,
 });
 
-// TODO: createReducer
-export function autocountReducer(state: AutocountState = initialState, action: AutocountActionsUnion): AutocountState {
-  switch (action.type) {
-    case loadSearchResults.type: {
-      if (action.drawingUrl !== state.activeDrawingUrl) {
-        state = {
-          ...state,
-          activeDrawingUrl: action.drawingUrl,
-          activeDrawingSearches: [],
-        };
-      }
-      break;
+const reducer = createReducer(
+  initialState,
+  on(loadSearchResults, (state, action) => {
+    if (action.drawingUrl !== state.activeDrawingUrl) {
+      state = {
+        ...state,
+        activeDrawingUrl: action.drawingUrl,
+        activeDrawingSearches: [],
+      };
     }
-    case loadAutocountSuccess.type: {
-      if (action.drawingUrl === state.activeDrawingUrl) {
-        state = {
-          ...state,
-          activeDrawingSearches: action.searchResults,
-        };
-      }
-      break;
+    return state;
+  }),
+  on(loadAutocountSuccess, (state, action) => {
+    if (action.drawingUrl === state.activeDrawingUrl) {
+      state = {
+        ...state,
+        activeDrawingSearches: action.searchResults,
+      };
     }
-  }
+    return state;
+  })
+);
 
-  return state;
+export function autocountReducer(state: AutocountState | undefined, action: Action) {
+  return reducer(state, action);
 }
