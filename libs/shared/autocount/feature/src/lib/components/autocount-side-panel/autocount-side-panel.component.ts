@@ -29,16 +29,13 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  /** TODO: maybe move this to drawing */
-  private readonly MOCK_URL =
-    'https://dev-content.mepdevelopment.com/mep-swag.yolo-07506a2db4834fb9800c1e7b38e921881.png';
   private url = null;
 
   private reloadTimeoutId: number = -1;
 
   ngOnInit(): void {
     this.stateService.activeDrawing$.pipe(takeWhile(() => this.alive)).subscribe((drawing) => {
-      const url = this.getUrlFromDrawing(drawing);
+      const url = drawing?.rasterImagePath;
       if (url === this.url) {
         return;
       }
@@ -78,15 +75,6 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
       this.autocountFacade.loadSearchResults(url);
     }, 4000);
-  }
-
-  /** TODO: maybe move this to drawing */
-  private getUrlFromDrawing(drawing: Drawing) {
-    if (!drawing?.id) {
-      return null;
-    }
-
-    return `${this.MOCK_URL}?drawingId=${drawing.id}`;
   }
 
   onPanelClosed() {
