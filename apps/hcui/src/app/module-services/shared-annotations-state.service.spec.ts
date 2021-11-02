@@ -233,6 +233,17 @@ describe('SharedAnnotationStateService', () => {
     );
   });
 
+  describe('enableUnlinkedFeature$', () => {
+    [[true, true], [true, false], [false, true], [false, false]].forEach((value) =>
+      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
+      })
+    );
+  });
+
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.saveCalibratedDrawingScale = () => { };

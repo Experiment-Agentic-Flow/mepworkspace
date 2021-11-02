@@ -29,7 +29,6 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   isPopupVisible$: Observable<boolean>;
   styles: Array<Style> = [];
-
   gridOptions: MEPGridOptions;
 
   constructor(
