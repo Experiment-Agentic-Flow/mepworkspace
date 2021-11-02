@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
-import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-autocount-side-panel',
@@ -20,10 +21,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   searchResults$: Observable<SearchResult[]>;
 
-  constructor(
-    private autocountFacade: AutocountFacade,
-    private drawingsFacade: DrawingsFacade // TODO: via state service
-  ) {
+  constructor(private autocountFacade: AutocountFacade, private stateService: StateService) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
   }
 
@@ -39,7 +37,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private reloadTimeoutId: number = -1;
 
   ngOnInit(): void {
-    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((drawing) => {
+    this.stateService.activeDrawing$.pipe(takeWhile(() => this.alive)).subscribe((drawing) => {
       const url = this.getUrlFromDrawing(drawing);
       if (url === this.url) {
         return;
