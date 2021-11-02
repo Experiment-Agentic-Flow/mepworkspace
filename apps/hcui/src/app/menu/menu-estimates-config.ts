@@ -38,7 +38,8 @@ export class MenuEstimatesConfig {
       map(([estimate, featureScheduleItems]) => {
         const entry = [];
 
-        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
+        const isEstimateNoPhysicalDrawings = estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
+        if ((isEstimateNoPhysicalDrawings && !featureScheduleItems) || estimate?.version === 2) {
           entry.push(this.menuDefinition.drawings());
         }
         return entry;
