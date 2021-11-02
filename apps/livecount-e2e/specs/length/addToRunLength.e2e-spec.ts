@@ -39,7 +39,7 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
       const xArray = [CoordinatesResources.XCoord200, CoordinatesResources.XCoord350];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord150];
 
-      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption(100, 85, 'addToRun');
+      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption('SingleClick', 100, 85, 'addToRun');
       await _annotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
       await _annotationHelper.endRun();
       await browser.sleep(500);

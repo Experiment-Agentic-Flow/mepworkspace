@@ -644,33 +644,6 @@
         }
       }
     },
-    "canvas": {
-      "projectType": "library",
-      "root": "libs/canvas",
-      "sourceRoot": "libs/canvas/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/canvas/tsconfig.lib.json", "libs/canvas/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/canvas/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/canvas/src/test.ts",
-            "tsConfig": "libs/canvas/tsconfig.spec.json",
-            "karmaConfig": "libs/canvas/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": ["trimbleThemes/hcui"]
-            }
-          },
-          "outputs": ["testreports/canvas"]
-        }
-      }
-    },
     "mepfeature": {
       "projectType": "library",
       "root": "libs/mepfeature",
@@ -4860,7 +4833,7 @@
             "tsConfig": "libs/teklamep/quickconnector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/quickconnector/shell/karma.conf.js"
           },
-          "outputs": "testreports/teklamep-quickconnector-shell"
+          "outputs": ["testreports/teklamep-quickconnector-shell"]
         }
       },
       "schematics": {
@@ -5397,6 +5370,36 @@
       "schematics": {
         "@schematics/angular:component": {
           "style": "scss"
+        }
+      }
+    },
+    "shared-canvas-framework-feature": {
+      "projectType": "library",
+      "root": "libs/shared/canvas-framework/feature",
+      "sourceRoot": "libs/shared/canvas-framework/feature/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/canvas-framework/feature/tsconfig.lib.json",
+              "libs/shared/canvas-framework/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/canvas-framework/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/canvas-framework/feature/src/test.ts",
+            "tsConfig": "libs/shared/canvas-framework/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/canvas-framework/feature/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": ["trimbleThemes/hcui"]
+            }
+          },
+          "outputs": ["testreports/shared-canvas-framework-feature"]
         }
       }
     },

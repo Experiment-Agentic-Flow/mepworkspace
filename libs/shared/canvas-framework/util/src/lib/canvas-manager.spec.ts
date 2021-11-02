@@ -266,6 +266,12 @@ describe('CanvasManager', () => {
       };
     });
 
+    it('should bind to document events', () => {
+      canvasManager.init(initOptions);
+
+      expect(keyboardEventsHandler.bindDocumentEvents).toHaveBeenCalled();
+    });
+
     it('should bind tools', () => {
       canvasManager.init(initOptions);
 
@@ -832,6 +838,14 @@ describe('CanvasManager', () => {
       expect(canvasManager.disableAll).toHaveBeenCalled();
       expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
       expect(ActiveCanvas.calibratingScale).toEqual(true);
+    });
+  });
+
+  describe('tearDown()', () => {
+    it('should unbind from document events', () => {
+      canvasManager.teardown();
+
+      expect(keyboardEventsHandler.unbindDocumentEvents).toHaveBeenCalled();
     });
   });
 

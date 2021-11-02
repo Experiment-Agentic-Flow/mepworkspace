@@ -805,6 +805,8 @@
     "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
     "attachmentsButtonTooltip": "Anhänge",
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
+    "enabledReplaceButtonTooltip": "[Replace Item]",
+    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
