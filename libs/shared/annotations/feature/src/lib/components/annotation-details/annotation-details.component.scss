@@ -20,19 +20,26 @@
     }
   }
 
-  #annotation-content .annotation-details {
-    margin: 9.5px 8px;
+  #annotation-content {
     font-weight: 400;
-    font-size: 12px;
     color: $col_black;
-    line-height: 18px;
 
-    label {
-      font-weight: 400;
+    .annotation-details {
+      margin: 9px 16px;
+      font-size: 12px;
+      line-height: 18px;
+      label {
+        margin-bottom: 0;
+      }
+      .annotation-detail-value {
+        padding-left: 5px;
+      }
     }
 
-    .user {
-      padding-left: 5px;
+    .annotation-type {
+      margin: 9px 16px;
+      font-size: 14px;
+      line-height: 21px;
     }
   }
 }

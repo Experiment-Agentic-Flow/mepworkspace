@@ -64,7 +64,8 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',

@@ -22,11 +22,11 @@ export class ManageExtendedWbsGridColumnDefinition {
     cssClass: 'read-only-cell',
     sortOrder: 'asc',
     caption: this.translocoService.translate('workBreakdownStructure.tagName'),
-    allowEditing: false,
     customCellTemplate: {
       templateName: 'manageExtendedWbsCellTemplate',
-      component: ManageExtendedWbsCellTemplateComponent,
+      component: ManageExtendedWbsCellTemplateComponent
     },
+    allowEditing: true,
   });
 
   category = createColumnOptions({
