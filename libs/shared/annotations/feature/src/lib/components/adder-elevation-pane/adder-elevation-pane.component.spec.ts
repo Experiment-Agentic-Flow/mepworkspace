@@ -101,14 +101,12 @@ describe('AdderElevationPaneComponent', () => {
    });
 
   describe('onSubmit()', () => {
-    it('should set the paneOpen to false and emit valueSubmitted with the value of the adder input control', () => {      
+    it('should emit valueSubmitted with the value of the adder input control', () => {      
       spyOn(component.valueSubmitted, 'emit');
-      component.paneOpen = true;
       const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
       adderValueFormControl.setValue(25.06);
       component.onSubmit();
-
-      expect(component.paneOpen).toEqual(false);
+     
       expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);
     });
   });

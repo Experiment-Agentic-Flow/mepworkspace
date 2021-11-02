@@ -56,26 +56,12 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    let breakdownTypeSel: BreakdownType = null;
     this.initShowDefineBreakdownDDL();
 
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       if (data) {
         if (data.selectedBreakdown !== null) {
-          breakdownTypeSel = data.selectedBreakdown; 
-          if (breakdownTypeSel.toString() === '0') {
-            this.selectedBreakdownVal = 'System';
-          } else if (breakdownTypeSel.toString() === '1') {
-            this.selectedBreakdownVal = 'Drawing';
-          } else if (breakdownTypeSel.toString() === '2') {
-            this.selectedBreakdownVal = 'Work Breakdown';
-          } else if (breakdownTypeSel.toString() === '3') {
-            this.selectedBreakdownVal = 'WorkBreakdown2';
-          } else if (breakdownTypeSel.toString() === '4') {
-            this.selectedBreakdownVal = 'WorkBreakdown3';
-          } else if (breakdownTypeSel.toString() === '5') {
-            this.selectedBreakdownVal = 'WorkBreakdown4';
-          }
+          this.selectedBreakdownVal = data.selectedBreakdown;
           this.enableDropdown = true;
           this.enableTrashIcon = true;
           this.closeoutFacade.BreakdownDefineDDLShow(true);

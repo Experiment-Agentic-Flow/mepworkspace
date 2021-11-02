@@ -50,16 +50,7 @@ export class NavigationHelper {
     region == null ? await this.Estimates() : await this.EstimatesViaRegion(email, password, region, industry);
     await this.EstimatesPage.ClickCreateEstimateButton();
   }
-
-  public async EditEstimate(estimateName: string) {
-    await this.DirectlyTo(PagesResources.Estimates);
-    await browser.sleep(500);
-    await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
-    // await browser.sleep(500);
-    await this.EstimatesPage.ClickEstimateRow();  
-    await this.EstimatesPage.ClickEditButton();  
-  }
-
+  
   public async Estimates() {
     await this.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     await browser.sleep(3000);
@@ -88,13 +79,13 @@ export class NavigationHelper {
   public async LogonToSite(email: string, password: string) {
     try {
       await this.Logon();
-      await browser.sleep(3500);
+      await browser.sleep(500);
       await this.LogonHelper.Logon(email, password);
-      await browser.sleep(5000);
+      await browser.sleep(500);
     } catch (e) {
       console.log('ERROR: ', e);
     }
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async Logout() {

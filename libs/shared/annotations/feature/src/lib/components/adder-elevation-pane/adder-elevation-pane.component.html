@@ -1,7 +1,17 @@
 <form [formGroup]="adderElevationForm" id="adderElevationForm">
     <div id="adderPanel" [class.open]="paneOpen" *transloco="let t; read: 'sharedAnnotations.adderElevationPane'" >
-        <div>
+        <div id="innerDiv">
             <label id="adderLabel"> {{ inAdderMode ? t('adder') : 'Elevation To Implement'  }}</label>
+            <dx-tooltip 
+                target="#adderLabel" 
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+                position="right"
+            >
+                <div *dxTemplate="let data of 'content'">
+                    {{ t('adderTooltipText') }}
+                </div>
+            </dx-tooltip>
 
             <input type="textbox" id="adderInput" formControlName="adderElevationValue" required [mepTwoDigitDecimalNumber] allowNegativeValues="{{!inAdderMode}}">
             <div id="commitButtonDiv">

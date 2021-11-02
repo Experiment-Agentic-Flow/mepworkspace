@@ -19,13 +19,29 @@ describe('WbsExtendedSelectionComponent', () => {
 
   const wbsFacadeStub = <any>{
     get customerWbsNodes$() {
-      return of([]);
+      return of([
+        <WbsNodeExtended>{
+          id: '9999',
+          nodeName: 'node1',
+          isSelected: true,
+          treeName: 'WorkBreakdown2',
+        },
+      ]);
     },
+    get lastUsedWorkBreakdowns$() {
+      return of([]);
+    }
   };
 
   const wbsStateService: WbsStateService = <any>{
     get estimateWbsTreeList$() {
-      return of([]);
+      return of([
+        <WorkBreakdownTree>{
+          id: '9999',
+          name: 'node1',
+          color: 'WorkBreakdown2',
+        },
+      ]);
     },
   };
 
@@ -114,6 +130,7 @@ describe('WbsExtendedSelectionComponent', () => {
     };
 
     fixture.detectChanges();
+
     const dropdown = fixture.debugElement.query(By.directive(DxDropDownBoxComponent))
       .componentInstance as DxDropDownBoxComponent;
     const contentElement = {
@@ -190,6 +207,32 @@ describe('WbsExtendedSelectionComponent', () => {
     component.onDropDownBoxOpened(event);
 
     expect(component.isDropDownOpened).toEqual(true);
+  });
+
+  it('should display the dropdown wbsDropdownBox when some tags are present for any wbs categories', () => {
+    fixture.detectChanges();
+
+    const selectionElement = fixture.debugElement.query(By.css('#wbsSelectionExtended')).nativeElement;
+    const addTagElement = fixture.debugElement.query(By.css('#manageWbsEmpty'));
+
+    expect(addTagElement).toBeNull();
+    expect(selectionElement).toBeDefined();
+  });
+
+  it('should not display the dropdown wbsDropdownBox when no tags for any wbs categories', () => {
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([]));
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([]));
+
+    fixture.detectChanges();
+
+    component.items = undefined;
+    const selectionElement = fixture.debugElement.query(By.css('#wbsSelectionExtended'));
+    const addTagElement = fixture.debugElement.query(By.css('#manageWbsEmpty')).nativeElement;
+
+    expect(addTagElement).toBeDefined();
+    expect(selectionElement).toBeNull();
   });
 
   it('the placeholder for manage work breakdown button should be translated', () => {
@@ -776,8 +819,10 @@ describe('WbsExtendedSelectionComponent', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
 
-      component.updateDataSource();
+      component.ngOnInit();
+      fixture.detectChanges();
 
+      expect(component.dataSource).not.toBeNull();
       expect(component.activeWbsNodesExtended).toEqual(testCase.expectedNodes);
     });
   });
@@ -1135,5 +1180,83 @@ describe('WbsExtendedSelectionComponent', () => {
     component.ngOnDestroy();
 
     expect(component.isAlive).toEqual(false);
+  });
+
+  it('should set activeWbsNodesExtended and isSelected on true for the lastUsedWorkBreakdowns if the selectedItems input is not defined ', () => {
+    const wbsNodes = [
+      {
+        id: 'id',
+        nodeName: 'node1',
+        treeId: 'treeId1',
+        forestId: 'forestId',
+        treeName: 'Tree1',
+        color: 'blue',
+        isSelected: false,
+      },
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: 'treeId2',
+        forestId: 'forestId',
+        treeName: undefined,
+        color: undefined,
+        isSelected: false,
+      },
+    ];
+
+    const usedWorkBreakdowns = [
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: 'treeId2',
+        forestId: 'forestId',
+        treeName: 'Tree2',
+        color: 'red',
+        isSelected: false,
+      },
+    ];
+    const expectedNodes = [
+      {
+        id: 'id',
+        nodeName: 'node1',
+        treeId: 'treeId1',
+        forestId: 'forestId',
+        treeName: 'Tree1',
+        color: 'blue',
+        isSelected: false,
+      },
+      {
+        id: 'id2',
+        nodeName: 'node2',
+        treeId: 'treeId2',
+        forestId: 'forestId',
+        treeName: 'Tree2',
+        color: 'red',
+        isSelected: true,
+      },
+    ];
+
+    fixture.detectChanges();
+
+    component.items = wbsNodes;
+    component.selectedItems = null;
+    component.isSimpleMode = true;
+
+    const wbsTrees: WorkBreakdownTree[] = [
+      { id: 'treeId1', name: 'Tree1', color: 'blue' },
+      { id: 'treeId2', name: 'Tree2', color: 'red' },
+    ];
+
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'lastUsedWorkBreakdowns$').and.returnValue(of(usedWorkBreakdowns));
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(component.dataSource).not.toBeNull();
+    expect(component.activeWbsNodesExtended).toEqual(expectedNodes);
   });
 });

@@ -637,4 +637,27 @@ export class WbsEffects {
       })
     )
   );
+
+  setLastUsedWorkBreakdowns$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.setLastUsedWorkBreakdowns),
+      withLatestFrom(this.wbsFacade.activeWbsNodes$),
+      map(([action, wbsNodes]) => {
+        const selectedNodes = [];
+        wbsNodes.forEach((node) => {
+          for (const treeNameKey in action.estimateLineItem.wbsMetadata) {
+            //add to the selectedNodes the nodes used in the estimateLineItem.
+            if (action.estimateLineItem.wbsMetadata[treeNameKey].nodeId === node.id) {
+              selectedNodes.push(node);
+            }
+          }
+        });
+        return WbsActions.setLastUsedWorkBreakdownsSuccess({ wbsNodes: selectedNodes });
+      }),
+      catchError((error) => {
+        this.logsFacade.saveLog(`${error.message}`, 'error');
+        return of(WbsActions.wbsError());
+      })
+    )
+  );
 }

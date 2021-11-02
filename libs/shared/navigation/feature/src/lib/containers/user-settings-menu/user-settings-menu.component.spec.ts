@@ -13,8 +13,12 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 
+const originalCustomDialog = dialog.custom;
+
 describe('UserSettingsMenuComponent', () => {
   beforeEach(async () => {
+    (dialog as any).custom = originalCustomDialog;
+
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule, TranslocoTestingModule],
       declarations: [UserSettingsMenuComponent, MockComponent(DxTooltipComponent)],
@@ -114,11 +118,11 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+    const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.returnValue({
       show() {
         return Promise.resolve(true);
       },
-    });
+    }));
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.logout = jasmine.createSpy('logout', () => {});
 
@@ -134,11 +138,11 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({
+    const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.returnValue({
       show() {
         return Promise.resolve(false);
       },
-    });
+    }));
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.logout = jasmine.createSpy('logout', () => {});
 

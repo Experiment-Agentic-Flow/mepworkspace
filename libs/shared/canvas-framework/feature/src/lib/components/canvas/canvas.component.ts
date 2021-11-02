@@ -1,0 +1,373 @@
+import {
+  Component,
+  OnInit,
+  OnChanges,
+  SimpleChange,
+  Input,
+  Output,
+  EventEmitter,
+  AfterViewInit,
+  OnDestroy,
+} from '@angular/core';
+import {
+  CanvasCallback,
+  CanvasCommand,
+  CANVAS_CALLBACK,
+  TOOL_TYPE,
+  COMMAND,
+  CANVAS_CALLBACK_TYPE,
+  linePatternMap,
+  PolarSettings,
+} from '@hcworkspace/data-models/estimate-models';
+import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
+import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
+
+@Component({
+  selector: 'mep-canvas',
+  templateUrl: './canvas.component.html',
+  styleUrls: ['./canvas.component.css'],
+})
+export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
+  private useCopyPasteAnnotationsFeature = false;
+  private isAlive = true;
+
+  foregroundCanvasVisible: boolean;
+
+  constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private annotationReverter: AnnotationReverter,
+    public canvasManager: CanvasManager,
+    private stateService: StateService,
+    private translocoService: TranslocoService
+  ) {
+    stateService.enableCopyPasteAnnotations$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((enableCopyPasteAnnotations) => {
+        this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+      });
+
+    stateService.polarSettings$.pipe(takeWhile(() => this.isAlive)).subscribe((polarSettings) => {
+      this.polarSettings = polarSettings;
+    });
+  }
+
+  @Input() userSettings: any;
+  @Input() appSettings: any;
+  @Input() activeAnnotations: any;
+  @Input() activeDrawing: any;
+  @Input() rotationChange: any;
+  @Input() tempAnnotations: any;
+  @Input() runValid: boolean;
+  @Input() isListExpanded: boolean;
+  @Input() isCanvasRefreshEnabled: boolean;
+  @Input() isInAdderMode: boolean;
+
+  @Input() canvasCommand: CanvasCommand;
+  @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
+  @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
+  @Output() notificationEvent = new EventEmitter<CanvasCallback>();
+  @Output() toggleCanvasRefresh = new EventEmitter<any>();
+
+  changeLog: string[] = [];
+  currentRotation = 0;
+  resizeId = null;
+  options = null;
+  currentViewport = null;
+  masterContainerElement;
+  polarSettings: PolarSettings;
+
+  // This was being used to get canvas/viewport size however at one point we were getting erroneous height values on resize
+  // Now using 'takeoffMasterContainer' div which seems to always have correct dimensions of the canvas
+  // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
+
+  ngOnInit() {
+    this.isCanvasRefreshEnabled = true;
+
+    // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
+    const viewport = { height: 1000, width: 1680 };
+
+    this.options = {
+      viewport: viewport,
+      canvasId: 'annotationCanvas',
+      drawingId: this.appSettings ? this.appSettings.drawingId : '',
+      drawingName: this.appSettings ? this.appSettings.drawingName : '',
+      jobId: this.appSettings ? this.appSettings.jobId : '',
+      jobName: this.appSettings ? this.appSettings.jobName : '',
+      activeUser: this.userSettings ? this.userSettings.userId : '',
+      detached: false,
+      activeIndustry: this.appSettings ? this.appSettings.activeIndustry : '',
+      activeLayer: this.appSettings ? this.appSettings.activeLayer : '',
+      keybindings: this.userSettings ? this.userSettings.keybindings : '',
+      polarCountEnabled: this.polarSettings.polarCountEnabled,
+      snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
+      adderValue: 10,
+      showAdderAndElevation: true,
+      canvasLock: false,
+      enableDevMode: true,
+      allowCanvasEdits: false,
+      showStaticContextMenu: false,
+      // one callback to rule them all
+      callback: this.callbackDelegate,
+      perimeter: this.translocoService.translate('canvas.perimeter'),
+      area: this.translocoService.translate('canvas.area'),
+      stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+    };
+
+    this.canvasManager.init(this.options);
+
+    this.annotationReverter.annotationsReverted$.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
+      this.canvasManager.clearSelection();
+      this.canvasManager.bindConnectedObjects();
+      this.canvasManager.bindObjectDecorations();
+    });
+
+    if(this.activeAnnotations){
+      this.processAnnotationsChange();
+    }
+
+    this.canvasManager.changeMode({ name: MODES.select });
+
+    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedStyle => {
+          selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
+          this.canvasManager.changeToolProperties(selectedStyle)
+      });
+  }
+
+  private getSnapAngles(interval) {
+    const snapAngles = [];
+    for (let i = 0; i <= 360; i += interval) {
+      snapAngles.push(i);
+    }
+
+    return snapAngles;
+  }
+
+  handleResize() {
+    this.onCanvasResize(null);
+  }
+
+  ngAfterViewInit() {
+    this.masterContainerElement = document.getElementById('takeoffMasterContainer');
+    this.currentViewport = this.calculateCanvasSize();
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+    this.canvasManager.teardown();
+  }
+
+  onCanvasResize(event: any) {
+    clearTimeout(this.resizeId);
+    this.resizeId = setTimeout(() => {
+      this.canvasResized();
+    }, 500);
+  }
+
+  canvasResized() {
+    this.currentViewport = this.calculateCanvasSize();
+    this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true);
+  }
+
+  calculateCanvasSize() {
+    const height = this.masterContainerElement.offsetHeight;
+    const width = this.masterContainerElement.offsetWidth;
+    return { width: width, height: height };
+  }
+
+  // simple little change tracker, copied verbatim from angular.io tutorials
+  // tracks initial and changed states of any @Input() variable
+  // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
+  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
+    const log: string[] = [];
+
+    for (const propName in changes) {
+      if (changes.hasOwnProperty(propName)) {
+        const changedProp = changes[propName];
+        const to = JSON.stringify(changedProp.currentValue);
+        if (changedProp.isFirstChange()) {
+          log.push(`Initial value of ${propName} set to ${to}`);
+        } else {
+          const from = JSON.stringify(changedProp.previousValue);
+          log.push(`${propName} changed from ${from} to ${to}`);
+          // console.log(log);
+        }
+        if (propName === 'canvasCommand') {
+          if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
+            this.processCommand(changedProp.currentValue);
+          }
+        }
+
+        if (propName === 'appSettings') {
+          this.processStateChange(changedProp.currentValue);
+        }
+
+        if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
+          if (JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)) {
+            if (this.isCanvasRefreshEnabled) {
+              // This is the old takeoff behavior to handle annotation changes (new graphical takeoff does need this for drawing change/load annotations)
+              this.currentRotation = 0;
+              this.processAnnotationsChange();
+              this.canvasManager.changeMode({ name: MODES.select });
+            } else {
+              // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
+              this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
+              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length) {
+                // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
+                this.canvasManager.clearSelection();
+              }
+              setTimeout(() => {
+                this.toggleCanvasRefresh.emit();
+              });
+            }
+          }
+        }
+
+        if (propName === 'rotationChange' && !changedProp.isFirstChange()) {
+          // this.currentRotation = 0;
+          this.processDrawingChange(this.activeDrawing);
+        }
+
+        if (propName === 'runValid') {
+          this.canvasManager.setRunValid(changedProp.currentValue);
+        }
+
+        if(propName === 'isInAdderMode') {
+          this.canvasManager.toggleAdderMode(changedProp.currentValue);
+        }
+      }
+    }
+    this.changeLog.push(log.join(', '));
+    // do something with the command log
+  }
+
+  // switch tool commands to activate the correct canvas behavior
+  processCommand(command: CanvasCommand) {
+    if (command !== null && command.type !== null) {
+      switch (command.type) {
+        case TOOL_TYPE.mode:
+          this.canvasManager.changeMode({ name: MODES[command.name] });
+          break;
+        case TOOL_TYPE.annotation:
+        case TOOL_TYPE.annotationList:
+          this.canvasManager.changeTool(command);
+          break;
+        case TOOL_TYPE.toggle:
+          this.toggleTool(command);
+          break;
+        case TOOL_TYPE.simple:
+          // executes command.command string on the canvasManager object, js treats it like a function call
+          this.canvasManager[command.command](command.commandArgs);
+          break;
+        default:
+          console.log('No handler for tool.type: ' + command.type);
+          break;
+      }
+    }
+  }
+
+  toggleTool(canvasCommand: CanvasCommand) {
+    switch (canvasCommand.command) {
+      case COMMAND.toggleAnnotations:
+        this.toggleAnnotations(canvasCommand.state);
+        break;
+      case COMMAND.toggleShadows:
+        this.canvasManager.toggleShadows(canvasCommand.state);
+        break;
+      case COMMAND.toggleMode:
+        this.canvasManager.changeMode(canvasCommand.tool);
+        break;
+      case COMMAND.togglePolar:
+        this.canvasManager.setPolarMode(!canvasCommand.state);
+        break;
+      default:
+        console.log('No handler for toggle tool.command: ' + canvasCommand.command);
+        break;
+    }
+  }
+
+  toggleAnnotations(state) {
+    if (state) {
+      this.canvasManager.hideAnnotations();
+    } else {
+      this.canvasManager.showAnnotations();
+    }
+  }
+
+  clearAnnotations() {
+    this.canvasManager.clearAnnotations();
+  }
+
+  loadAnnotations(annotations) {
+    this.canvasManager.loadAnnotations(annotations, null, null);
+  }
+
+  processAnnotationsChange() {
+    this.clearAnnotations();
+  }
+
+  processDrawingChange(drawing) {
+    if (drawing.rotation !== this.currentRotation && (!this.tempAnnotations || this.tempAnnotations.length === 0)) {
+      this.currentRotation = drawing.rotation;
+      this.activeAnnotations = [];
+      this.clearAnnotations();
+    }
+  }
+
+  processStateChange(change) {
+    // console.log(
+    //   'settings change handler'
+    // );
+  }
+
+  // a callbackEvent is an object returned from the canvas after a data change, request for input or notify event
+  // { name: "callbackName", type: ("data", "input", "notify"), action:"save/delete/etc" payload: varies }
+  public callbackDelegate = (callbackEvent: CanvasCallback): any => {
+    if (callbackEvent !== null && callbackEvent.type !== null) {
+      switch (callbackEvent.type) {
+        case CANVAS_CALLBACK_TYPE.data:
+          this.dataChangedEvent.emit(callbackEvent);
+          break;
+        case CANVAS_CALLBACK_TYPE.input:
+          this.inputRequiredEvent.emit(callbackEvent);
+          break;
+        case CANVAS_CALLBACK_TYPE.notify:
+          this.notificationEvent.emit(callbackEvent);
+          if (callbackEvent.name === CANVAS_CALLBACK.unloadAnnotationsCallback) {
+            this.loadAnnotations(this.activeAnnotations);
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
+            const activeDrawingClone = {...this.activeDrawing };
+            this.canvasManager.loadDrawing(activeDrawingClone);
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
+            this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
+          }
+          break;
+        case CANVAS_CALLBACK_TYPE.keyboard:
+          if (this.useCopyPasteAnnotationsFeature) {
+            if (callbackEvent.name === CANVAS_CALLBACK.copyAnnotationsCallback) {
+              this.annotationClipboard.copy();
+            }
+
+            if (callbackEvent.name === CANVAS_CALLBACK.pasteAnnotationsCallback) {
+              this.annotationClipboard.paste();
+            }
+          }
+
+          break;
+        case CANVAS_CALLBACK_TYPE.switchCanvas:
+          if (callbackEvent.name === CANVAS_CALLBACK.foregroundCanvasCallback) {
+            this.foregroundCanvasVisible = Boolean(callbackEvent.data.visibleForegroundCanvas);
+          }
+          break;
+        default:
+          console.log('Invalid callback event type');
+      }
+    }
+  };
+}

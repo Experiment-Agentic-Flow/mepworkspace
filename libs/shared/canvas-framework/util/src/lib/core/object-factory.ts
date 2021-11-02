@@ -17,7 +17,7 @@ import Utilities from './utilities';
  */
 export class ObjectFactory {
   static getDefaults() {
-    var defaults = {
+    const defaults = {
       id: '',
       groupId: '',
       groupType: '',
@@ -55,7 +55,7 @@ export class ObjectFactory {
       industry: ActiveCanvas.industry,
       layer: ActiveCanvas.layer,
       layerId: ActiveCanvas.layerId,
-      styleId: ActiveTool.properties.id,
+      styleId: ActiveTool.properties.styleId,
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
     };

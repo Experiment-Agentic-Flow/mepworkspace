@@ -1,17 +1,16 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
-import { take, takeWhile } from 'rxjs/operators';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
-import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-labor',
   templateUrl: './labor.component.html',
-  styleUrls: ['./labor.component.scss']
+  styleUrls: ['./labor.component.scss'],
 })
 export class LaborComponent implements OnInit, OnDestroy {
-
   @Input() currencySymbol$: Observable<string>;
   @Input() currency$: Observable<string>;
   @Input() subSection: string;
@@ -36,9 +35,14 @@ export class LaborComponent implements OnInit, OnDestroy {
   isUKLicense: boolean;
   isCHLicense: boolean;
   returnToLaborVisible: boolean;
+  estimateId: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private stateService: CloseoutStateService,
+    private estimatesFacade: EstimatesFacade
+  ) {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
       this.isUKLicense = featureFlagData.TruEst_UKLicense;
       this.isCHLicense = featureFlagData.TruEst_SwissLicense;
     });
@@ -64,7 +68,7 @@ export class LaborComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.closeoutFacade.DirectLaborTotalsShow(false);
-    this.closeoutFacade.onShowLaborLanding.pipe(takeWhile(() => this.alive)).subscribe(landedLabor => {
+    this.closeoutFacade.onShowLaborLanding.pipe(takeWhile(() => this.alive)).subscribe((landedLabor) => {
       this.isLaborLanded = landedLabor;
       if (this.isLaborLanded) {
         this.directLaborMenuVisible = true;
@@ -83,21 +87,24 @@ export class LaborComponent implements OnInit, OnDestroy {
 
     if (this.subSection) {
       switch (this.subSection) {
-        case "DirectLabor":
+        case 'DirectLabor':
           this.setVisibility('mep-crewrate');
           break;
-        case "BreakdownFactoring":
+        case 'BreakdownFactoring':
           this.setVisibility('mep-breakmaster');
           break;
-        case "IndirectLabor":
+        case 'IndirectLabor':
           this.setVisibility('mep-indirectlabor');
           break;
       }
     }
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate.id;
+    });
   }
 
   checkShowIndirectLaborTotals() {
-    this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
+    this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe((showDirectLabTots) => {
       //this.showDirectLaborTotal = showDirectLabTots;
       if (showDirectLabTots) {
         this.directLaborMenuVisible = true;
@@ -117,71 +124,73 @@ export class LaborComponent implements OnInit, OnDestroy {
   setVisibility(component) {
     this.closeoutFacade.DirectLaborTotalsShow(false);
     switch (component) {
-      case 'mep-crewrate':
-        {
-          this.directLaborMenuVisible = false;
-          this.crewRateVisible = true;
+      case 'mep-crewrate': {
+        this.directLaborMenuVisible = false;
+        this.crewRateVisible = true;
 
-          this.indirectLaborMenuVisible = false;
-          this.indirectLaborVisible = false;
+        this.indirectLaborMenuVisible = false;
+        this.indirectLaborVisible = false;
 
-          this.breakdownLaborMenuVisible = false;
-          this.breakMasterVisible = false;
+        this.breakdownLaborMenuVisible = false;
+        this.breakMasterVisible = false;
 
-          this.returnToLaborVisible = true;
+        this.returnToLaborVisible = true;
 
-          this.updateFooterNav.emit('mep-crewrate');
-          this.closeoutFacade.sectionStarted(LaborSection.Direct);
-          break;
-        }
-      case 'mep-indirectlabor':
-        {
-          this.directLaborMenuVisible = false;
-          this.crewRateVisible = false;
+        this.updateFooterNav.emit('mep-crewrate');
+        this.estimateVersion2
+          ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Direct, this.estimateId)
+          : this.closeoutFacade.sectionStarted(LaborSection.Direct);
+        break;
+      }
+      case 'mep-indirectlabor': {
+        this.directLaborMenuVisible = false;
+        this.crewRateVisible = false;
 
-          this.indirectLaborMenuVisible = false;
-          this.indirectLaborVisible = true;
+        this.indirectLaborMenuVisible = false;
+        this.indirectLaborVisible = true;
 
-          this.breakdownLaborMenuVisible = false;
-          this.breakMasterVisible = false;
+        this.breakdownLaborMenuVisible = false;
+        this.breakMasterVisible = false;
 
-          this.returnToLaborVisible = true;
+        this.returnToLaborVisible = true;
 
-          this.updateFooterNav.emit('mep-indirectlabor');
-          this.closeoutFacade.sectionStarted(LaborSection.Indirect);
-          break;
-        }
-      case 'mep-breakmaster':
-        {
-          this.crewRateVisible = false;
-          this.directLaborMenuVisible = false;
+        this.updateFooterNav.emit('mep-indirectlabor');
+        this.estimateVersion2
+          ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Indirect, this.estimateId)
+          : this.closeoutFacade.sectionStarted(LaborSection.Indirect);
+        break;
+      }
+      case 'mep-breakmaster': {
+        this.crewRateVisible = false;
+        this.directLaborMenuVisible = false;
 
-          this.indirectLaborMenuVisible = false;
-          this.indirectLaborVisible = false;
+        this.indirectLaborMenuVisible = false;
+        this.indirectLaborVisible = false;
 
-          this.breakdownLaborMenuVisible = false;
-          this.breakMasterVisible = true;
+        this.breakdownLaborMenuVisible = false;
+        this.breakMasterVisible = true;
 
-          this.returnToLaborVisible = true;
+        this.returnToLaborVisible = true;
 
-          this.updateFooterNav.emit('mep-breakmaster');
-          this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
-          break;
-        }
-      case 'mep-labor':
-        {
-          this.directLaborMenuVisible = true;
-          this.crewRateVisible = false;
+        this.updateFooterNav.emit('mep-breakmaster');
+        this.estimateVersion2
+          ? this.closeoutFacade.sectionStartedUsingLineItemData(LaborSection.Breakdown, this.estimateId)
+          : this.closeoutFacade.sectionStarted(LaborSection.Breakdown);
+        break;
+      }
+      case 'mep-labor': {
+        this.directLaborMenuVisible = true;
+        this.crewRateVisible = false;
 
-          this.indirectLaborMenuVisible = true;
-          this.indirectLaborVisible = false;
+        this.indirectLaborMenuVisible = true;
+        this.indirectLaborVisible = false;
 
-          this.breakdownLaborMenuVisible = true;
-          this.breakMasterVisible = false;
+        this.breakdownLaborMenuVisible = true;
+        this.breakMasterVisible = false;
 
-          this.returnToLaborVisible = false;
-          break;
-        }
+        this.returnToLaborVisible = false;
+        break;
+      }
     }
   }
 

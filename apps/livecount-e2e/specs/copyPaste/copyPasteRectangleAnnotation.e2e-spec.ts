@@ -38,8 +38,8 @@ describe('Copy Paste Rectangle Annotation and verify annotation properties', () 
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord200];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray, yArray, false);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(150, 150, 'copy');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(300, 150, 'paste');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 150, 150, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 300, 150, 'paste');
       await browser.sleep(1000);
     });
 
@@ -80,10 +80,10 @@ describe('Copy Paste Rectangle Annotation and verify annotation properties', () 
       const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord695];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray, yArray, false);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(550, 550, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 550, 550, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
       await browser.sleep(500);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(100, 100, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 100, 100, 'v');
       await browser.sleep(1000);
     });
 

@@ -7,6 +7,7 @@
   "FavoritesList": "/mycontent/favorites",
   "ItemManager": "/mycontent",
   "NewGraphicalTakeoff": "/graphical-takeoff",
+  "Projects": "/projects",
   "Region": "/region",  
   "Systems": "/systems",
   "Summary": "/summary",

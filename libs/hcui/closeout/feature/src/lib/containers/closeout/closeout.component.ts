@@ -1,14 +1,15 @@
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { getCurrencySymbol } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { takeWhile, map, take, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
+import { getCurrencySymbol } from '@angular/common';
+import { takeWhile, map, take, filter } from 'rxjs/operators';
+import { watch } from 'rxjs-watcher';
 import {
   FinalPricingPayloadModel,
   EquipmentPayloadModel,
@@ -16,8 +17,7 @@ import {
   LaborPayloadModel,
   LaborRateType,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { watch } from 'rxjs-watcher';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
@@ -80,7 +80,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private route: ActivatedRoute,
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private aptrinsic: AptrinsicService,

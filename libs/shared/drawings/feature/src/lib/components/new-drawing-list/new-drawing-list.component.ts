@@ -242,7 +242,8 @@ export class NewDrawingListComponent implements OnInit {
     if (e.rowType === "data" && e.row.data?.isConverting)
       return;
     if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
-      this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key} });
+      this.drawingsFacade.selectDrawing(e.key);
+      this.router.navigate(['/graphical-takeoff']);
     }
   }
 

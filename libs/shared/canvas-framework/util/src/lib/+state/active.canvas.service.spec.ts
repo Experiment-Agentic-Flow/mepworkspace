@@ -21,7 +21,7 @@ describe('ActiveCanvasService', () => {
   });
 
   describe('setAnnotationMode()', () => {
-    [MODES.autoCount, MODES.crosshair, MODES.pan, MODES.reviewOnDrawing, MODES.select].forEach((value) => {
+    [MODES.crosshair, MODES.pan, MODES.reviewOnDrawing, MODES.select].forEach((value) => {
       it(`should set the annotation mode to ${value}`, () => {
         spyOn(activeCanvasService.annotationMode, 'next');
 

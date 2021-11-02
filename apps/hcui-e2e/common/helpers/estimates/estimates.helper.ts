@@ -10,6 +10,8 @@ import { EstimateValidation } from '../../validation/estimates/estimate.validati
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 import { EstimateTakeoffPage } from '../../../page-models/estimates/takeoff/estimate-takeoff.page';
+import { ProjectsHelper } from '../../helpers/estimates/projects.helper';
+import { ProjectsPage } from '../../../page-models/estimates/projects.page';
 
 export class EstimatesHelper {
   constructor() {
@@ -19,6 +21,8 @@ export class EstimatesHelper {
     this.NavigationHelper = new NavigationHelper();
     this.bowserWaitHelper = new BrowserWaitHelper();
     this.EstimateTakeoffPage = new EstimateTakeoffPage();
+    this.ProjectsHelper = new ProjectsHelper();
+    this.ProjectsPage = new ProjectsPage();
   }
 
   CreateEstimatePage: CreateEstimatePage;
@@ -27,8 +31,8 @@ export class EstimatesHelper {
   NavigationHelper: NavigationHelper;
   bowserWaitHelper = new BrowserWaitHelper();
   EstimateTakeoffPage = new EstimateTakeoffPage();
-
-  EstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
+  ProjectsHelper: ProjectsHelper;
+  ProjectsPage: ProjectsPage;
 
   public async CreateEstimateTest(
     isFirst: boolean,
@@ -40,19 +44,22 @@ export class EstimatesHelper {
     isFirst ? await this.CreateFirstEstimate(estimate) : await this.CreateSubsequentEstimate(estimate);
     await browser.sleep(500);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
-    await browser.sleep(500);
-    if (resultType === ResultType.ValidParameters) {
-      await this.DeleteEstimate(estimate.EstimateName.trim());
-      await browser.sleep(500);
-    }
+    await browser.sleep(500);    
+    await this.ProjectsHelper.DeleteAllProjects();
+    await browser.sleep(5000);
   }
 
   public async CreateFirstEstimate(estimate: Estimate, company?: string, language?) {
+    await this.ProjectsHelper.CreateProject("Test Project");
+    await browser.sleep(8000);
     await this.EstimatesPage.ClickCreateEstimateButton();
     await this.CreateEstimate(estimate, company, language);
   }
 
   public async CreateSubsequentEstimate(estimate: Estimate) {
+    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
+    await browser.sleep(3000);
+    await this.ProjectsPage.DoubleClickFirstProject();
     await this.EstimatesPage.ClickCreateEstimateButton();
     await this.CreateEstimate(estimate);
   }
@@ -113,7 +120,7 @@ export class EstimatesHelper {
     }
   }
 
-  public async DeleteEstimate(estimateName: string) {
+  public async DeleteEstimate(estimateName: string) {    
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
     await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
@@ -127,13 +134,34 @@ export class EstimatesHelper {
   }
 
   public async EditEstimate(estimate: Estimate) {
+    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
+    await browser.sleep(3000);
+    await this.ProjectsPage.DoubleClickFirstProject();
+    await browser.sleep(3000);
+    await this.EstimatesPage.ClickEstimateRow();
+    await browser.sleep(3000);
+    await this.EstimatesPage.ClickEditButton();
+    await browser.sleep(3000);
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName, true);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId, true);
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
     await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();
-    await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);  
+    await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
     await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
     await this.CreateEstimatePage.ClickCreateButton();
+  }
+
+  public async CancelEdit() {
+    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
+    await browser.sleep(3000);
+    await this.ProjectsPage.DoubleClickFirstProject();
+    await browser.sleep(3000);
+    await this.EstimatesPage.ClickEstimateRow();
+    await browser.sleep(3000);
+    await this.EstimatesPage.ClickEditButton();
+    await browser.sleep(3000);
+    await this.CreateEstimatePage.ClickCancelButton();
+    await browser.sleep(3000);
   }
 
   public async EditEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: string) {
@@ -148,11 +176,6 @@ export class EstimatesHelper {
       return x;
     });
     return estimate;
-  }
-
-  public async ResetEstimate(newEstimate: Estimate, originalEstimate: Estimate) {
-    await this.NavigationHelper.EditEstimate(newEstimate.EstimateName);
-    await this.EditEstimate(originalEstimate);
   }
 
   private async ValidateEstimateTest(estimate: Estimate, resultType: ResultType, field?: string, value?: any) {

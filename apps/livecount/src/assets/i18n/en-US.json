@@ -47,13 +47,9 @@
   },
   "drawings": {
     "title": "Upload your drawings",
-    "takeOffWithDrawings": "Takeoff with drawings",
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
-    "takeOffWithoutDrawings": "Takeoff without drawings",
-    "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
-    "nextTakeOff": "Next: Begin Takeoff",
     "uploaded": "Uploaded",
     "editDrawingName": "Failed to update the drawing name to ",
     "deleteDrawing": "Delete drawing",
@@ -381,6 +377,24 @@
       "autoCount": "Auto Count",
       "newSearch":"New Search",
       "repeatSearch":"Repeat Search"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Cancel",
+      "searchButton": "Search",
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "New Primary Search",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "confidenceLabel": "Confidence",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Original Rotation",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Custom Rotations",
+      "customRotationLabel": "Custom Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "End",
+      "customRotationIntervalLabel": "Interval",
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute."
     }
   },
   "estimateTakeoff": {

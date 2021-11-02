@@ -44,6 +44,7 @@ export interface Breakdown
     globalAdjHoursDisplay: string;
     totalHours: number;
     adjHoursDisplay: string;
+    treeName?: string; // needed for WBS PRO
 }
 
 

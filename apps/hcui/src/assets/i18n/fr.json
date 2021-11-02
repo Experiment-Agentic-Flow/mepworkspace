@@ -389,15 +389,10 @@
   },
   "drawings": {
     "title": "Télécharger vos dessins",
-    "takeOffWithDrawings": "Télécharger vos dessins",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
     "browseFiles": "Parcourer les fichiers",
-    "takeOffWithoutDrawings": "Continuer sans les dessins",
-    "continue": "Continuer",
     "searchByDrawingName": "Chercher par nom de dessin",
     "uploaded": "Téléchargé",
-    "scheduleItems": "Suivant : Éléments du schéma",
-    "selectSystems": "Suivant : Systèmes",
     "continueWithoutDrawings": "Continuer sans dessin",
     "deleteDrawing": "Supprimer le dessin",
     "delete": "Supprimer",
@@ -411,7 +406,6 @@
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "nextTakeOff": "Suivant : Commencer la saisie",
     "calibrate": {
       "title": "Calibrer le dessin",
       "titleWorkspace": "Calibrer l'espace de travail",
@@ -766,15 +760,28 @@
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     },
-    "sidebar": {
-      "annotation": "Annotation",
-      "apply": "Appliquer",
-      "cancel": "Annuler"
-    },
     "autoCountPanel": {
       "autoCount": "Comptage automatique",
       "newSearch":"Nouvelle recherche",
       "repeatSearch":"Répéter la recherche"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Annuler",
+      "searchButton": "Rechercher",
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Nouvelle recherche primaire",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Entrer un nom",
+      "confidenceLabel": "Confiance",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Rotation d'origine",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Rotations personnalisées",
+      "customRotationLabel": "Rotation personnalisée",
+      "customRotationStartLabel": "Début",
+      "customRotationEndLabel": "Fin",
+      "customRotationIntervalLabel": "Intervalle",
+      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes."
     }
   },
   "estimateTakeoff": {
@@ -796,6 +803,8 @@
     "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
     "attachmentsButtonTooltip": "Pièces jointes",
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
+    "enabledReplaceButtonTooltip": "[Replace Item]",
+    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -834,7 +843,8 @@
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
       "noDrawing": "Aucun dessin",
-      "attachments": "Pièces jointes"
+      "attachments": "Pièces jointes",
+      "origin": "Origine"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -931,7 +941,6 @@
     "lengthBased": "Longueur",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
-    "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
     "drawingScaleMessage": "Vous devez définir l'échelle de votre dessin avant de",
     "canBeginTakeoff": "pouvoir commencer le sélection",
@@ -986,11 +995,6 @@
       "drawingCode": "Code",
       "drawingNameRequired": "Le nom du dessin est requis",
       "deleteDrawing": "Supprimer le dessin",
-      "uniqueDrawingName": "Ce nom de dessin et ce code ont déjà été utilisés",
-      "removeDrawing": "Supprimer le dessin",
-      "removeInUseDrawing": "Vous ne pouvez pas supprimer ce dessin car des saisies sont déjà associés.",
-      "removeSavedDrawingFirstPart": "Vous ne pouvez pas supprimer le dessin",
-      "removeSavedDrawingSecondPart": "car des saisies sont déjà associés.",
       "noDrawing": "Aucun dessin"
     },
     "drawingScale": {
@@ -1422,7 +1426,8 @@
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
       "manageWbsExtendedOption": "Ajouter ou supprimer des étiquettes",
-      "workBreakdownPlaceholderEditMode": "Sélectionner..."
+      "workBreakdownPlaceholderEditMode": "Sélectionner...",
+      "addTag": "Ajouter une étiquette"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",

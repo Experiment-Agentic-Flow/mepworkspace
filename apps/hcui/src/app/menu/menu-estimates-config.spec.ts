@@ -141,13 +141,14 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
+    expect(emissions[0].menuTop.length).toEqual(7);
     expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[3].id).toEqual('menuTicksheet');
-    expect(emissions[0].menuTop[4].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[5].id).toEqual('menuOldCloseout');
+    expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[4].id).toEqual('menuTicksheet');
+    expect(emissions[0].menuTop[5].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[6].id).toEqual('menuOldCloseout');
   });
 
   it('should show the estimate-closeout menu when featureScheduleItems$ is false and checkHideSystems() returns true and selectedEstimateVersion is 2', () => {
@@ -161,7 +162,7 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(6);
+    expect(emissions[0].menuTop.length).toEqual(7);
 
     let menuEstimateCloseout: Menu = undefined;
     emissions[0].menuTop.forEach((m: Menu) => {
@@ -197,13 +198,14 @@ describe('MenuEstimatesConfig', () => {
 
     expect(menuOldCloseout).toBeDefined();
     expect(menuOldCloseout.link).toEqual('/closeout');
-    expect(emissions[0].menuTop.length).toEqual(6);
+    expect(emissions[0].menuTop.length).toEqual(7);
     expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[3].id).toEqual('menuTicksheet');
-    expect(emissions[0].menuTop[4].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[5].id).toEqual('menuOldCloseout');
+    expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[4].id).toEqual('menuTicksheet');
+    expect(emissions[0].menuTop[5].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[6].id).toEqual('menuOldCloseout');
   });
 
   it('should include the Systems link when featureScheduleItems$ is false', () => {
@@ -226,14 +228,15 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop.length).toEqual(8);
     expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[3].id).toEqual('menuSystems');
-    expect(emissions[0].menuTop[4].id).toEqual('menuGraphicalTakeoff');
-    expect(emissions[0].menuTop[5].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[6].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
+    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
+    expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
   });
 
   it('should include the GraphicalTakeoff link when estimate version is 2 and has digital drawing', () => {
@@ -253,14 +256,15 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop.length).toEqual(8);
     expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[3].id).toEqual('menuSystems');
-    expect(emissions[0].menuTop[4].id).toEqual('menuGraphicalTakeoff');
-    expect(emissions[0].menuTop[5].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[6].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
+    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
+    expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
   });
 
   it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing', () => {
@@ -277,81 +281,75 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(7);
+    expect(emissions[0].menuTop.length).toEqual(8);
     expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[3].id).toEqual('menuSystems');
-    expect(emissions[0].menuTop[4].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[5].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[6].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
+    expect(emissions[0].menuTop[5].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
   });
 
   describe('attachments link', () => {
-    using
-    .cases([true, '123456'],[true, undefined], [true, null], [true, ""])
-    .it('should include the attachments link in the following scenarios',
-    (hasProjectAttachmentsFeature, projectId) => {
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+    ['123456', undefined, null, ""].forEach((projectId) =>
+      it('should include the attachments link in the following scenarios',() => {
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
 
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureProjectAttachments$ = of(hasProjectAttachmentsFeature);
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.selectedProjectId$ = of(projectId);
 
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProjectId$ = of(projectId);
+        const hideSystemsService = TestBed.inject(HideSystemsService);
+        spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
 
-      const hideSystemsService = TestBed.inject(HideSystemsService);
-      spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
+        const subject = TestBed.inject(MenuEstimatesConfig);
 
-      const subject = TestBed.inject(MenuEstimatesConfig);
+        const emissions = [];
+        subject.menuOptions$.subscribe((v) => {
+          emissions.push(v);
+        });
+        expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
+        expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+        expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+        expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+        expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
+        expect(emissions[0].menuTop[5].id).toEqual('menuEstimateTakeoff');
+        expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
+        expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
+      })
+    );
 
-      const emissions = [];
-      subject.menuOptions$.subscribe((v) => {
-        emissions.push(v);
-      });
-      expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-      expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
-      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-      expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
-      expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
-      expect(emissions[0].menuTop[5].id).toEqual('menuEstimateTakeoff');
-      expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
-      expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
-    });
+    ['noproject',"123456", null, ""].forEach((projectId) =>
+      it('should not include the attachments link in the following scenarios',() => {
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
 
-    using
-    .cases([true, 'noproject'],[false, "123456"], [false, null], [false, ""])
-    .it('should not include the attachments link in the following scenarios',
-    (hasProjectAttachmentsFeature, projectId) => {
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.selectedProjectId$ = of("123456");
 
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureProjectAttachments$ = of(false);
+        const hideSystemsService = TestBed.inject(HideSystemsService);
+        spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
 
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProjectId$ = of("123456");
+        const subject = TestBed.inject(MenuEstimatesConfig);
 
-      const hideSystemsService = TestBed.inject(HideSystemsService);
-      spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
+        const emissions = [];
+        subject.menuOptions$.subscribe((v) => {
+          emissions.push(v);
+        });
 
-      const subject = TestBed.inject(MenuEstimatesConfig);
-
-      const emissions = [];
-      subject.menuOptions$.subscribe((v) => {
-        emissions.push(v);
-      });
-
-      expect(emissions[0].menuTop.length).toEqual(7);
-      expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-      expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-      expect(emissions[0].menuTop[2].id).toEqual('menuDrawings');
-      expect(emissions[0].menuTop[3].id).toEqual('menuSystems');
-      expect(emissions[0].menuTop[4].id).toEqual('menuEstimateTakeoff');
-      expect(emissions[0].menuTop[5].id).toEqual('menuSummary');
-      expect(emissions[0].menuTop[6].id).toEqual('menuCloseout');
-    });
+        expect(emissions[0].menuTop.length).toEqual(8);
+        expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
+        expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+        expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+        expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+        expect(emissions[0].menuTop[4].id).toEqual('menuSystems');
+        expect(emissions[0].menuTop[5].id).toEqual('menuEstimateTakeoff');
+        expect(emissions[0].menuTop[6].id).toEqual('menuSummary');
+        expect(emissions[0].menuTop[7].id).toEqual('menuCloseout');
+      })
+    );
   });
 
   it('should include projects link when featureProjects$ is true', () => {
@@ -371,16 +369,17 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(9);
+    expect(emissions[0].menuTop.length).toEqual(10);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].id).toEqual('menuEstimates');
-    expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[5].id).toEqual('menuSystems');
-    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
+    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
   });
 
   it('should include distributor management link when featureDistributorManagement$ is true', () => {
@@ -424,15 +423,16 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(9);
+    expect(emissions[0].menuTop.length).toEqual(10);
     expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[2].link).toEqual('/estimates/123456');
-    expect(emissions[0].menuTop[3].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[4].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[5].id).toEqual('menuSystems');
-    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
+    expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[6].id).toEqual('menuSystems');
+    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
   });
 });

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 import { MockComponent } from 'ng-mocks';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
@@ -11,6 +11,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -58,6 +59,7 @@ describe('LaborComponent', () => {
     onShowDirectLaborTotals: of(dummyBoolean),
     DirectLaborTotalsShow(x: boolean) {},
     sectionStarted(x: any) {},
+    sectionStartedUsingLineItemData(x: any) {},
   };
 
   const featureToggleData: any = {
@@ -69,6 +71,15 @@ describe('LaborComponent', () => {
     get featureFlagData$() {
       return of(featureToggleData);
     },
+  };
+
+  const dummyEstimate = <any>{
+    version: 1,
+  };
+
+  let estimateFacadeStub: EstimatesFacade;
+  estimateFacadeStub = <any>{
+    selectedEstimate$: of(dummyEstimate),
   };
 
   beforeEach(() => {
@@ -85,6 +96,7 @@ describe('LaborComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
     }).compileComponents();
   });
@@ -133,6 +145,50 @@ describe('LaborComponent', () => {
     expect(component.directLaborMenuVisible).toBeTruthy();
 
     expect(component.returnToLaborVisible).toBeFalsy();
+  });
+
+  it('should call sectionStarted from closeoutFacade on setVisibility for v1 estimates', () => {
+    const fixture = TestBed.createComponent(LaborComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+    const estimateId = '123';
+    component.estimateId = estimateId;
+    component.estimateVersion2 = false;
+
+    spyOn(closeoutFacade, 'sectionStarted');
+
+    component.setVisibility('mep-crewrate');
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Direct);
+
+    component.setVisibility('mep-indirectlabor');
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Indirect);
+
+    component.setVisibility('mep-breakmaster');
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Breakdown);
+  });
+
+  it('should call sectionStartedUsingLineItemData from closeoutFacade on setVisibility for v2 estimates', () => {
+    const fixture = TestBed.createComponent(LaborComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+    const estimateId = '123';
+    component.estimateId = estimateId;
+    component.estimateVersion2 = true;
+
+    spyOn(closeoutFacade, 'sectionStartedUsingLineItemData');
+
+    component.setVisibility('mep-crewrate');
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Direct, estimateId);
+
+    component.setVisibility('mep-indirectlabor');
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Indirect, estimateId);
+
+    component.setVisibility('mep-breakmaster');
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Breakdown, estimateId);
   });
 
   describe('setVisibility() should be called correctly based on subSection', () => {

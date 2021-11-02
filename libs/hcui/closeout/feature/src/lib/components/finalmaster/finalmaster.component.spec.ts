@@ -67,7 +67,12 @@ describe('FinalmasterComponent', () => {
     updateLabor: function() {},
     updateRentalEquipment: function() {},
     updateGeneralExpense: function() {},
-    updateSubContractors: function() {}
+    updateSubContractors: function() {},
+    updateMaterialUsingLineItemData: function() {},
+    updateLaborUsingLineItemData: function() {},
+    updateRentalEquipmentUsingLineItemData: function() {},
+    updateGeneralExpenseUsingLineItemData: function() {},
+    updateSubContractorsUsingLineItemData: function() {}
   }
 
   const aptrinsicStub = <any> {
@@ -170,20 +175,36 @@ describe('FinalmasterComponent', () => {
       }
     );
 
-  it('should call facade updateMaterial with onMaterialChanged call', () => {
+  it('should call facade updateMaterial with onMaterialChanged call for v1 estimates', () => {
+    component.isV2Estimate = false;
     spyOn(closeoutFacadeStub, 'updateMaterial');
     component.onMaterialChanged({});
     expect(closeoutFacadeStub.updateMaterial).toHaveBeenCalled();
   });
 
-  it('should call facade updateLabor with onLaborChanged call', () => {
+  it('should call facade updateMaterialUsingLineItemData with onMaterialChanged call for v2 estimates', () => {
+    component.isV2Estimate = true;
+    spyOn(closeoutFacadeStub, 'updateMaterialUsingLineItemData');
+    component.onMaterialChanged({});
+    expect(closeoutFacadeStub.updateMaterialUsingLineItemData).toHaveBeenCalled();
+  });
+
+  it('should call facade updateLabor with onLaborChanged call for v1 estimates', () => {
+    component.isV2Estimate = false;
     spyOn(closeoutFacadeStub, 'updateLabor');
     component.onLaborChanged({});
     expect(closeoutFacadeStub.updateLabor).toHaveBeenCalled();
   });
 
-  it('should call facade updateRentalEquipment with onRentalEquipmentChanged call', () => {
+  it('should call facade updateLaborUsingLineItemData with onLaborChanged call for v2 estimates', () => {
+    component.isV2Estimate = true;
+    spyOn(closeoutFacadeStub, 'updateLaborUsingLineItemData');
+    component.onLaborChanged({});
+    expect(closeoutFacadeStub.updateLaborUsingLineItemData).toHaveBeenCalled();
+  });
 
+  it('should call facade updateRentalEquipment with onRentalEquipmentChanged call for v1 estimates', () => {
+    component.isV2Estimate = false;
     component.reModelState = {
       subtotal: 0,
       adjustment: 0,
@@ -201,8 +222,8 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateRentalEquipment).toHaveBeenCalled();
   });
 
-  it('should call facade updateRentalEquipment with onRentalEquipmentChanged call with reModelState.adjustment set to 1', () => {
-
+  it('should call facade updateRentalEquipment with onRentalEquipmentChanged call with reModelState.adjustment set to 1 for v1 estimates', () => {
+    component.isV2Estimate = false;
     component.reModelState = {
       subtotal: 0,
       adjustment: 1,
@@ -220,8 +241,26 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateRentalEquipment).toHaveBeenCalled();
   });
 
-  it('should call facade updateGeneralExpense with onGeneralExpenseChanged call', () => {
+  it('should call facade updateRentalEquipmentUsingLineItemData with onRentalEquipmentChanged call for v2 estimates', () => {
+    component.reModelState = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0
+    };
 
+    const eq : RentalEquipmentPricingModel = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0
+    };
+    component.isV2Estimate = true;
+    spyOn(closeoutFacadeStub, 'updateRentalEquipmentUsingLineItemData');
+    component.onRentalEquipmentChanged(eq);
+    expect(closeoutFacadeStub.updateRentalEquipmentUsingLineItemData).toHaveBeenCalled();
+  });
+
+  it('should call facade updateGeneralExpense with onGeneralExpenseChanged call for v1 estimates', () => {
+    component.isV2Estimate = false;
     component.geModelState  = {
       subtotal: 0,
       adjustment: 0,
@@ -233,8 +272,8 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateGeneralExpense).toHaveBeenCalled();
   });
 
-  it('should call facade updateGeneralExpense with onGeneralExpenseChanged call with geModelState.adjustment set to 1', () => {
-
+  it('should call facade updateGeneralExpense with onGeneralExpenseChanged call with geModelState.adjustment set to 1 for v1 estimates', () => {
+    component.isV2Estimate = false;
     component.geModelState  = {
       subtotal: 0,
       adjustment: 1,
@@ -246,7 +285,21 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateGeneralExpense).toHaveBeenCalled();
   });
 
-  it('should call facade updateSubContractors with onSubContractorsChanged call', () => {
+  it('should call facade updateGeneralExpenseUsingLineItemData with onGeneralExpenseChanged call for v2 estimates', () => {
+    component.isV2Estimate = true;
+    component.geModelState  = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0
+    };
+
+    spyOn(closeoutFacadeStub, 'updateGeneralExpenseUsingLineItemData');
+    component.onGeneralExpenseChanged({});
+    expect(closeoutFacadeStub.updateGeneralExpenseUsingLineItemData).toHaveBeenCalled();
+  });
+
+  it('should call facade updateSubContractors with onSubContractorsChanged call for v1 estimates', () => {
+    component.isV2Estimate = false;
     component.subModelState = {
       subtotal: 0,
       adjustment: 0,
@@ -258,7 +311,8 @@ describe('FinalmasterComponent', () => {
     expect(closeoutFacadeStub.updateSubContractors).toHaveBeenCalled();
   });
 
-  it('should call facade updateSubContractors with onSubContractorsChanged call with subModelState.adjustment set to 1', () => {
+  it('should call facade updateSubContractors with onSubContractorsChanged call with subModelState.adjustment set to 1 for v1 estimates', () => {
+    component.isV2Estimate = false;
     component.subModelState = {
       subtotal: 0,
       adjustment: 1,
@@ -268,6 +322,19 @@ describe('FinalmasterComponent', () => {
     spyOn(closeoutFacadeStub, 'updateSubContractors');
     component.onSubContractorsChanged({});
     expect(closeoutFacadeStub.updateSubContractors).toHaveBeenCalled();
+  });
+
+  it('should call facade updateSubContractorsUsingLineItemData with onSubContractorsChanged call for v2 estimates', () => {
+    component.isV2Estimate = true;
+    component.subModelState = {
+      subtotal: 0,
+      adjustment: 0,
+      total: 0
+
+    };
+    spyOn(closeoutFacadeStub, 'updateSubContractorsUsingLineItemData');
+    component.onSubContractorsChanged({});
+    expect(closeoutFacadeStub.updateSubContractorsUsingLineItemData).toHaveBeenCalled();
   });
 
   describe("aptrinsic", () => {

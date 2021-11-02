@@ -1,32 +1,30 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Router } from '@angular/router';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade} from '@hcworkspace/shared/styles/data-access';
-import { takeWhile} from 'rxjs/operators';
 
 @Component({
   selector: 'mep-style-selector',
   templateUrl: './style-selector.component.html',
   styleUrls: ['./style-selector.component.scss'],
 })
-export class StyleSelectorComponent implements OnInit, OnDestroy{
+export class StyleSelectorComponent {
   isAlive = true;
   _selectedStyleId: string;
-  manageStylesText = 'Manage Styles';
 
-  constructor(public stylesFacade: StylesFacade) {}
+  @Input() set selectedStyle(style){
+    this._selectedStyleId = style || 'default';
+  };
 
-  public ngOnInit(): void{
-    this.stylesFacade.activeStyleId$.pipe(takeWhile(_ => this.isAlive))
-        .subscribe( activeStyleId => this._selectedStyleId = activeStyleId);
-  }
+  @Output() styleSelectionChanged = new EventEmitter<string>();
+
+  constructor(public stylesFacade: StylesFacade, private router: Router) { }
 
   public onStyleSelectionChanged(style: Style){
-    this.stylesFacade.setActiveStyle(style.id);
+    this.styleSelectionChanged.emit(style.id);
   }
 
-  public ngOnDestroy(): void{
-    this.isAlive = false;
+  onManageStyleClicked() {
+    this.router.navigate(['/settings'], { state: { tabName: 'stylesList' } });
   }
-
-
 }

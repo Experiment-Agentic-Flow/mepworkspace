@@ -16,6 +16,7 @@ export class DrawingsHelper {
   }
 
   public async UploadAnyDrawingFile(drawingName) {
+    await this.DrawingsPage.ClickContinueWithDrawingsLink();
     await browser.sleep(3000);
     await this.DrawingsPage.UploadFile(drawingName);
     await browser.sleep(5000);

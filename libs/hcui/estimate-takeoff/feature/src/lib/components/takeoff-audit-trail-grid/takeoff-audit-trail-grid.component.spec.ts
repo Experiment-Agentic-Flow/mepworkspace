@@ -64,6 +64,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get estimateWbsTrees$() {
         return of(<any>[]);
       },
+      get isAutomaticFittingsEnabled$() {
+        return of(false);
+      },
+      get featureLineItemReplace$() {
+        return of();
+      }
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -1329,5 +1335,89 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.wbsTreeActiveNodesDictionary).toEqual(expectedResult);
+  });
+
+  describe('replace audit trail item button', () => {
+    [
+      { tooltip: 'estimateTakeoff.enabledReplaceButtonTooltip', state: 'enabled', selectedRowsData: [{}] },
+      { tooltip: 'estimateTakeoff.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
+    ].forEach((testcase) => {
+      it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+        
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+        let buttonTooltipText = '';
+        item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
+        mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
+
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(buttonTooltipText).toEqual('en.' + testcase.tooltip);
+      });
+    });
+
+    it('should be disabled if row has NOT been selected', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] });
+      fixture.detectChanges();
+      
+      expect(buttonIsDisabled).toEqual(true);
+    });
+
+    it('should be enabled if row has been selected', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      let buttonIsDisabled = false;
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });      
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toEqual(false);
+    });
+
+    it('should be visible if isLineItemReplaceEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+
+      expect(item.visible).toEqual(true);
+    });
+
+    it('should not be visible if isLineItemReplaceEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(false));
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+
+      expect(item.visible).toEqual(false);
+    });
   });
 });

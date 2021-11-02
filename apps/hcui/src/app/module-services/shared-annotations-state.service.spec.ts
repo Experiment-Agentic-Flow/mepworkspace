@@ -7,9 +7,11 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { DrawingsStateService } from './drawings-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -65,7 +67,19 @@ describe('SharedAnnotationStateService', () => {
   const scalesFacadeStub = {
     scales$: of()
   }
+
+  const stylesFacadeStub = {
+    activeStyleId$: of(),
+    setActiveStyle(){}
+  }
+
+
   beforeEach(() => {
+
+    const userSettingsFacadeStub = {
+      canvasSettings$: of({ verticalLength: 'Adder'})
+    }
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -77,8 +91,10 @@ describe('SharedAnnotationStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-        { provide: DrawingsStateService, useValue: {} },
-        { provide: ScalesFacade, useFactory: () => scalesFacadeStub }
+        { provide: SharedDrawingsStateService, useValue: {} },
+        { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
+        { provide: StylesFacade, useFactory:() => stylesFacadeStub },
+        { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub }
       ],
     });
   });
@@ -173,11 +189,11 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call canDeleteDrawing on the DrawingsStateService when canDeleteDrawing is called', () => {
-    const drawingsStateServiceStub = TestBed.inject(DrawingsStateService) as DrawingsStateService;
-    drawingsStateServiceStub.canDeleteDrawing = () => of();
+  it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
+    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
+    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
 
-    const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
+    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.canDeleteDrawing('test');
@@ -197,6 +213,15 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
+  it('should call the setActiveStyle on the stylesFacade when setActiveStyle is called', () => {
+    const stylesFacadeStub = TestBed.inject(StylesFacade) as StylesFacade;
+    const facadeSpy = spyOn(stylesFacadeStub, 'setActiveStyle');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.setActiveStyle('test');
+
+    expect(facadeSpy).toHaveBeenCalledWith('test');
+  });
   describe('enableNewScales$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -204,6 +229,17 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableUnlinkedFeature$', () => {
+    [[true, true], [true, false], [false, true], [false, false]].forEach((value) =>
+      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
       })
     );
   });

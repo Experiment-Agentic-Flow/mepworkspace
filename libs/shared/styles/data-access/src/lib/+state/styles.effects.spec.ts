@@ -1,3 +1,4 @@
+import {Style} from '@angular/cli/lib/config/schema';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { getTestScheduler, hot } from '@nrwl/angular/testing';
@@ -161,10 +162,11 @@ describe('StylesEffects', () => {
 
   describe('deleteStyle$', () => {
     it('should call deleteStyle() and dispatch the action deleteStyleSuccess', () => {
-      actions$ = hot('a', { a: StylesActions.deleteStyle() });
 
       const stylesService = TestBed.inject(StylesService);
       const stylesServiceSpy = spyOn(stylesService, 'deleteStyle').and.returnValue(<any>of(true));
+
+      actions$ = hot('a', { a: StylesActions.deleteStyle() });
 
       const subject: StylesEffects = TestBed.inject(StylesEffects);
       subject.deleteStyle$.subscribe();
@@ -172,7 +174,7 @@ describe('StylesEffects', () => {
 
       expect(stylesServiceSpy).toHaveBeenCalled();
     });
-    
+
     it('should fire a deleteStyleError action with deleteStyle returns false', () => {
       const stylesService = TestBed.inject(StylesService);
       actions$ = hot('a', { a: StylesActions.deleteStyle() });

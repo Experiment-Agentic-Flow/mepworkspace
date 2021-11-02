@@ -1,0 +1,219 @@
+import { using } from 'jasmine-test-cases';
+import * as LayersActions from './layers.actions';
+import { LayersState, initialState, reducer } from './layers.reducer';
+import { LayerNode } from '../models/layerNode';
+import { fakeAsync } from '@angular/core/testing';
+import { LayerTreeResponse } from '../models/layerTreeResponse';
+
+describe('Layers Reducer', () => {
+
+
+  beforeEach(() => { });
+
+
+  describe('unknown action', () => {
+    it('should return the previous state', () => {
+      const action = {} as any;
+      const result = reducer(initialState, action);
+      expect(result).toBe(initialState);
+    });
+  });
+
+  describe('Layer Actions to Verify', () => {
+    using.cases(true, false).it('toggleManageLayerSlider set value as given', fakeAsync((value) => {
+      const state = { manageLayersVisible: !value }
+      const result = reducer(<any>state, LayersActions.toggleManageLayerSlider({ state: value }));
+
+      expect(result.manageLayersVisible).toBe(value);
+    }));
+
+    using.cases(true, false).it('toggleCreateLayerDialog set value as given', fakeAsync((value) => {
+      const state = { createLayerPopupVisible: !value }
+      const result = reducer(<any>state, LayersActions.toggleCreateLayerDialog({ state: value }));
+
+      expect(result.createLayerPopupVisible).toBe(value);
+    }));
+
+    it('addLayerNodeSuccess should add new node with existing nodes', fakeAsync(() => {
+      const state = {
+        layers: [],
+        isLayerSaveInProgress: true,
+        createLayerPopupVisible: true
+      };
+
+      const newNode = <LayerNode>{
+        forestId: "forest-id",
+        treeId: "tree-id",
+        id: "id",
+        nodeName: "nodeName"
+      };
+
+      const result = reducer(<any>state, LayersActions.addLayerNodeSuccess({ node: newNode }));
+      const expectedLayers = <LayerNode[]>[newNode];
+
+      expect(result.layers).toEqual(expectedLayers);
+      expect(result.isLayerSaveInProgress).toBeFalsy();
+      expect(result.createLayerPopupVisible).toBeFalsy();
+    }));
+
+    it('addLayerNode should isLayerSaveInProgress to true', fakeAsync(() => {
+      const state = { isLayerSaveInProgress: false };
+      const result = reducer(<any>state, LayersActions.addLayerNode({ layerName: 'layerName', styleId: 'style-id' }));
+      expect(result.isLayerSaveInProgress).toBeTruthy();
+    }));
+
+    it('loadLayerNodesFailure should nodesLoaded to true', fakeAsync(() => {
+      const state = {
+        layers: [],
+        nodesLoaded: false
+      };
+      const result = reducer(<any>state, LayersActions.loadLayerNodesFailure({ error: <any>{} }));
+      expect(result.nodesLoaded).toBeTruthy();
+    }));
+
+    it('loadLayerNodesSuccess should nodesLoaded to true & set layers', fakeAsync(() => {
+      const state = {
+        layers: [],
+        nodesLoaded: false
+      };
+      const mockPayload: LayerNode[] = <any>[
+        {
+          id: 'id-1',
+          nodeName: 'Test',
+          metadata: { styleReferenceId: 'test-id' },
+          treeId: null,
+          forestId: null,
+          deleted: false
+        },
+      ];
+      const defaultLayerNode: LayerNode = {
+        id: 'default',
+        nodeName: 'Default',
+        metadata: { styleReferenceId: null },
+        treeId: null,
+        forestId: null,
+        deleted: false
+      };
+      const allLayerNodes = [defaultLayerNode, ...mockPayload];
+      const result = reducer(<any>state, LayersActions.loadLayerNodesSuccess({ layerNodes: mockPayload }));
+
+      expect(result.nodesLoaded).toBeTruthy();
+      expect(result.layers).toEqual(allLayerNodes);
+    }));
+
+
+    it('loadLayerNodes should nodesLoaded to false & clear layers', fakeAsync(() => {
+      const state = {
+        layers: [],
+        nodesLoaded: false
+      };
+      const result = reducer(<any>state, LayersActions.loadLayerNodes());
+      expect(result.nodesLoaded).toBeFalsy();
+      expect(result.layers).toEqual([]);
+    }));
+
+    it('createLayerTreeSuccess should set treeLoaded as true, currentTree & createLayerPopupVisible as false', fakeAsync(() => {
+      const state = {
+        currentTree: null,
+        treeLoaded: false,
+        createLayerPopupVisible: false
+      };
+      const treeInfo = <LayerTreeResponse>{
+        forestId: "forest-id",
+        treeId: "tree-id",
+        id: '1',
+        createdAt: 'date',
+        createdBy: 'created-id',
+        modifiedBy: 'user-id',
+        modifiedAt: 'modified-at',
+        v: 1,
+        name: 'estimate layer tree',
+        type: 'MEP Layer Tree'
+      };
+      const result = reducer(<any>state, LayersActions.createLayerTreeSuccess({ treeDetail: treeInfo }));
+      expect(result.treeLoaded).toBeTruthy();
+      expect(result.currentTree).toEqual(treeInfo);
+    }));
+
+    it('checkAndCreateLayersTreeSuccess should set treeLoaded as true, currentTree & createLayerPopupVisible as false', fakeAsync(() => {
+      const state = {
+        currentTree: null,
+        treeLoaded: false,
+        createLayerPopupVisible: false
+      };
+      const treeInfo = <LayerTreeResponse>{
+        forestId: "forest-id",
+        treeId: "tree-id",
+        id: '1',
+        createdAt: 'date',
+        createdBy: 'created-id',
+        modifiedBy: 'user-id',
+        modifiedAt: 'modified-at',
+        v: 1,
+        name: 'estimate layer tree',
+        type: 'MEP Layer Tree'
+      };
+      const result = reducer(<any>state, LayersActions.checkAndCreateLayersTreeSuccess({ treeDetail: treeInfo }));
+      expect(result.treeLoaded).toBeTruthy();
+      expect(result.currentTree).toEqual(treeInfo);
+    }));
+
+    it('checkAndCreateLayersTree should set treeLoaded as true, currentTree as null & set dialog/slider/saveinProgress as false', fakeAsync(() => {
+
+      const treeInfo = <LayerTreeResponse>{
+        forestId: "forest-id",
+        treeId: "tree-id",
+        id: '1',
+        createdAt: 'date',
+        createdBy: 'created-id',
+        modifiedBy: 'user-id',
+        modifiedAt: 'modified-at',
+        v: 1,
+        name: 'estimate layer tree',
+        type: 'MEP Layer Tree'
+      };
+
+      const state = {
+        currentTree: treeInfo,
+        treeLoaded: true,
+        layers: [],
+        createLayerPopupVisible: true,
+        isLayerSaveInProgress: true,
+        manageLayersVisible: true,
+      };
+
+      const result = reducer(<any>state, LayersActions.checkAndCreateLayersTree({ forestId: 'forest-id', treeId: 'tree-id' }));
+
+      expect(result.currentTree).toBeNull();
+      expect(result.treeLoaded).toBeFalsy();
+      expect(result.createLayerPopupVisible).toBeFalsy();
+      expect(result.isLayerSaveInProgress).toBeFalsy();
+      expect(result.manageLayersVisible).toBeFalsy();
+    }));
+
+    it('initializeEstimateTreeFailure should set estimateTreeId as null', fakeAsync(() => {
+      const state = { estimateTreeId: "some-id" };
+      const result = reducer(<any>state, LayersActions.initializeEstimateTreeFailure({ error: <any>{} }));
+      expect(result.estimateTreeId).toBeNull();
+    }));
+
+    it('initializeEstimateTreeSuccess should set estimateTreeId as given', fakeAsync(() => {
+      const state = { estimateTreeId: null };
+      const result = reducer(<any>state, LayersActions.initializeEstimateTreeSuccess({ treeId: "new-tree-id" }));
+      expect(result.estimateTreeId).toEqual("new-tree-id");
+    }));
+
+    it('initializeLayersForestFailure should set customerForestId as null', fakeAsync(() => {
+      const state = { customerForestId: "some-id" };
+      const result = reducer(<any>state, LayersActions.initializeLayersForestFailure({ error: <any>{} }));
+      expect(result.customerForestId).toBeNull();
+    }));
+
+    it('initializeLayersForestSuccess should set customerForestId as given', fakeAsync(() => {
+      const state = { customerForestId: null };
+      const result = reducer(<any>state, LayersActions.initializeLayersForestSuccess({ forestId: "new-forest-id" }));
+      expect(result.customerForestId).toEqual("new-forest-id");
+    }));
+
+  });
+});

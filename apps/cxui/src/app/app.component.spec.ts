@@ -68,7 +68,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -88,8 +88,8 @@ describe('AppComponent', () => {
 
     const fixture = TestBed.createComponent(AppComponent);
 
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
+    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => { });
+    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => { });
 
     fixture.detectChanges();
 
@@ -112,8 +112,8 @@ describe('AppComponent', () => {
 
     const fixture = TestBed.createComponent(AppComponent);
 
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
+    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => { });
+    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => { });
 
     fixture.detectChanges();
 

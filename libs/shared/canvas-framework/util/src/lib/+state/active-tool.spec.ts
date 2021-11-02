@@ -140,6 +140,18 @@ describe('ActiveTool', () => {
       ActiveTool.changeProperties({});
       expect(ActiveTool.properties.highlighterStroke).toBe('existingBase');
     });
+
+    it('should set styleId if given', () => {
+      ActiveTool.properties.styleId = 'default';
+      ActiveTool.changeProperties({ styleId: 'given' });
+      expect(ActiveTool.properties.styleId).toBe('given');
+    });
+
+    it('should NOT set styleId if NOT given', () => {
+      ActiveTool.properties.styleId = 'default';
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.styleId).toBe('default');
+    });
   });
 
   describe('setTool()', () => {
