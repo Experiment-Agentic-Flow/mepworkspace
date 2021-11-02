@@ -258,7 +258,7 @@ export class AnnotationsEffects {
     })
   ));
 
-  selectedAnnotationWorkspaceDataChanged$ = createEffect(() => this.actions$.pipe(
+  annotationWorkspaceDataChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationWorkspaceDataChange),
     withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
     concatMap(([action, selectedAnnotation]) => {

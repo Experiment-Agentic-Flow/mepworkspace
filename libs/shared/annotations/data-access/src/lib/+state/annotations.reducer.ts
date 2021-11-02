@@ -113,9 +113,9 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case saveNonTakeoffAnnotationsSuccess.type:{
       const newState = {...state};
       const oldIndex = newState.annotationGroups.findIndex(a => a.id === action.payload.id);
-      // if ( oldIndex > -1 ) {
-      //   newState.annotationGroups.splice(oldIndex, 1);
-      // }
+      if ( oldIndex > -1 ) {
+        newState.annotationGroups.splice(oldIndex, 1);
+      }
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
