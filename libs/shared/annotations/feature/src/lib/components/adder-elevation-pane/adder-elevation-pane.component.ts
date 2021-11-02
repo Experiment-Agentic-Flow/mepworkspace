@@ -30,6 +30,8 @@ export class AdderElevationPaneComponent implements OnInit {
 
   onSubmit(){
     this.valueSubmitted.emit(this.adderElevationForm.get('adderElevationValue').value);
+    
+    //To disable the commit button after a value is submitted
+    this.adderElevationForm.setErrors({'incorrect': true})
   }
-
 }
