@@ -118,13 +118,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
-    private userSettingsFacade: SharedUserSettingsFacade
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
   ngOnInit(): void {
-    this.userSettingsFacade.canvasSettings$.pipe(take(1)).subscribe(canvasSettings => {
+    this.sharedUserSettingsFacade.canvasSettings$.pipe(take(1)).subscribe(canvasSettings => {
       this.adderValue = canvasSettings.adderValue;
     });
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {

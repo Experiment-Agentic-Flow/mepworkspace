@@ -33,6 +33,7 @@ import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-sli
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
 import { FileUploadServerlessComponent } from 'libs/shared/drawings/feature/src/lib/components/file-upload-serverless/file-upload-serverless.component';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -41,6 +42,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
+  let sharedUserSettingsFacade: SharedUserSettingsFacade;
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -300,6 +302,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.isAnnotationScaleUpdated$ = of();
     spyOn(annotationsFacade, 'deleteAnnotationGroupById');
 
+
+    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
+    sharedUserSettingsFacade.canvasSettings$ = of({
+      verticalLength: '',
+      adderValue: 15,
+      showOnCanvas: true,
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -326,7 +336,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: ScalesService, useFactory: () => scalesService }
+        { provide: ScalesService, useFactory: () => scalesService },
+        { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacade }
       ]
     }).compileComponents();
 
@@ -347,6 +358,10 @@ describe('DrawingsCanvasBaseComponent', () => {
   it('scales$ should be stateService.allScales$', () => {
     // must be defined for use in template
     expect(component.scales$).toBe(scalesService.scales$);
+  });
+
+  it('adderValue should be initialized with the user settings adder value', () => {
+    expect(component.adderValue).toBe(15);
   });
 
   it('should create', () => {
