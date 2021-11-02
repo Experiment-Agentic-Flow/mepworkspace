@@ -180,6 +180,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       activeDrawingScale$: of(),
       currentDrawingScale$: of(),
       enableNewScales$: of(false),
+      enableAddersElevation$: of(true),
       userId$: of(),
       lcFeatures$: of(),
       allDrawings$: of([
@@ -1210,7 +1211,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     describe('toggleAdderMode', () => {
       it('should toggle the adder pane if user has adder featureflag, correct settings, and a correct active canvasCommand', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true })
+        stateService.enableAddersElevation$ = of(true);
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
 
@@ -1225,9 +1226,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.toggleAdderMode).toHaveBeenCalled();
       });
 
-      it('should not toggle the adder pane if user doesnt have the addder featureflag', () => {
+      it('should not toggle the adder pane if user doesnt have the adder featureflag', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: false })
+        stateService.enableAddersElevation$ = of(false);
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -1240,9 +1241,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
       });
 
-      it('should not toggle the adder pane if user has the addder featureflag but wrong adderElevationMode', () => {
+      it('should not toggle the adder pane if user has the adder featureflag but wrong adderElevationMode', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.featureFlagData$ = of(<any>{ TruEst_LC_AddersElevation: true })
+        stateService.enableAddersElevation$ = of(true);
         const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -1255,20 +1256,88 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
       });
-    });
 
-    describe('toggleAdderMode', () => {
       it('should set isInAdderMode to the input value', () => {
         component.isInAdderMode = false
 
         component.toggleAdderMode(true);
         expect(component.isInAdderMode).toEqual(true);
-        
+
         component.toggleAdderMode(true);
         expect(component.isInAdderMode).toEqual(true);
-        
+
         component.toggleAdderMode(false);
         expect(component.isInAdderMode).toEqual(false);
+      });
+    });
+
+    describe('setElevation', () => {
+      it('should call setElevation if user has elevation featureflag, correct settings, and a correct active canvasCommand', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableAddersElevation$ = of(true);
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        const expectedValue = 10; // to be changed with addition of dynamic value
+
+        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'connectedLine'}}, executeImmediately: true };
+        fixture.detectChanges();
+
+        spyOn(component, 'setElevation');
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
+        component.adderElevationMode = 'Elevation';
+
+        component.onNotifyUser(event);
+
+        expect(component.setElevation).toHaveBeenCalledWith(expectedValue);
+      });
+
+      it('should not call setElevation if user does not have elevation featureflag', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableAddersElevation$ = of(false);
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        component.adderElevationMode = 'Elevation';
+
+        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'connectedLine'}}, executeImmediately: true };
+        fixture.detectChanges();
+
+        spyOn(component, 'setElevation');
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
+
+        component.onNotifyUser(event);
+
+        expect(component.setElevation).not.toHaveBeenCalled();
+      });
+
+      it('should not call setElevation if user has elevation featureflag but has wrong adderElevationMode', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.enableAddersElevation$ = of(false);
+        const fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        const component = fixture.componentInstance;
+        component.adderElevationMode = 'Adder';
+
+        component.activeCommand = <CanvasCommand>{ id: 'test-command-id', commandArgs: { command: 'drawAnnotation', tool: { name: 'connectedLine'}}, executeImmediately: true };
+        fixture.detectChanges();
+
+        spyOn(component, 'setElevation');
+        const event = { name: CANVAS_CALLBACK.toggleAdderMode };
+
+        component.onNotifyUser(event);
+
+        expect(component.setElevation).not.toHaveBeenCalled();
+      });
+
+      it('should call setActiveCommand with specified parameters', () => {
+        const toolsService = TestBed.inject(ToolsService);
+        const expectedValue = "testObject";
+        const elevation = 10;
+        const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+        const setSpy = spyOn(component, 'setActiveCommand');
+
+        component.setElevation(elevation);
+
+        expect(toolSpy).toHaveBeenCalledWith(COMMAND.setElevation, elevation);
+        expect(setSpy).toHaveBeenCalledWith(expectedValue);
       });
     });
 
@@ -2262,13 +2331,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result[0].id).toBe('1');
       });
     });
-    
+
     describe('onValueSubmitted', () => {
       it('Should set isInAdderMode to false', () => {
         component.isInAdderMode = true;
 
         component.onValueSubmitted(10.25)
-       
+
         expect(component.isInAdderMode).toEqual(false);
       });
     });
