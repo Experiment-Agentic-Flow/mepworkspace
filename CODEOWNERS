@@ -73,8 +73,6 @@ libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	  @@Quantum
 libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
 libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/price-and-labor/	          @@Beethoven
-libs/hcui/shared/feature-flags/data-access/           	          @@Beethoven
-libs/hcui/shared/feature-flags/model/           	                @@Beethoven
 libs/hcui/summary/	                                              @@Willow
 libs/hcui/takeoff/	                                              @@EstimationGroup
 libs/hcui/wbs/	                                                  @@Quantum
@@ -92,6 +90,7 @@ libs/shared/canvas-framework/	                                  @@Panthers @@Pho
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
+libs/shared/feature-flags/                             	          @@Beethoven
 libs/shared/mep-authenticate/	                                    @@EstimationGroup
 libs/shared/sites/	                                              @@Bizet
 libs/shared/terms-of-service/	                                    @@Quantum
