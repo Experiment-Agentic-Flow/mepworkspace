@@ -15,7 +15,6 @@ describe('TakeoffOptionsComponent', () => {
   };
 
   const drawingsNavigationServiceStub = <any>{
-    menuEstimateSetupItems$: of([]),
     menuItems$: of([])
   };
 
