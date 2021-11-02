@@ -66,14 +66,6 @@ const getSelectedPhysicalDrawing = createSelector(
   }
 );
 
-const getEstimateSetupNavigationList = createSelector(
-  getEstimatesState,
-  getLoaded,
-  (state: EstimatesState, isLoaded) => {
-    return isLoaded && state.estimatesNavigationList ? state.estimatesNavigationList : {};
-  }
-);
-
 const getCurrentStatus = createSelector(getAllEstimates, (estimates: Estimate[]) => (id: string) => {
   const estimate = estimates.find((estimate) => estimate.id === id);
   return estimate ? estimate.status : '';
@@ -124,7 +116,6 @@ export const estimatesQuery = {
   getCurrency,
   getSelectedPhysicalDrawingId,
   getSelectedPhysicalDrawing,
-  getEstimateSetupNavigationList,
   getCurrentStatus,
   getCurrentLaborUnits,
   getRegion,

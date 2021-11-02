@@ -114,38 +114,6 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    describe('getEstimateSetupNavigationList()', () => {
-      it('should return the list of estimate set up navigation urls, for each estimate', () => {
-        const result = estimatesQuery.getEstimateSetupNavigationList(storeState);
-        expect(result).toEqual({
-          estimate1: 'estimate1-id',
-          estimate2: 'estimate2-id',
-        });
-      });
-
-      it('should return an empty list of the estimate is not loaded', () => {
-        const updatedState = {
-          estimates: {
-            loaded: false,
-          },
-        };
-
-        const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
-        expect(result).toEqual({});
-      });
-
-      it('should return an empty list if the navigation list is empty and an estimate is loaded', () => {
-        const updatedState = {
-          estimates: {
-            loaded: true,
-          },
-        };
-
-        const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
-        expect(result).toEqual({});
-      });
-    });
-
     it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
       storeState.estimates.selectedId = 'PRODUCT-BBB';
       storeState.selectedPhysicalDrawingId = 'drawing2';
