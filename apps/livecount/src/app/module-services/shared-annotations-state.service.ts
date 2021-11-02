@@ -31,6 +31,7 @@ export class SharedAnnotationStateService extends StateService {
   drawingsConvertURI = this.config.drawingsConvertURI;
   featureFlagData$: Observable<FeatureToggleData>;
   enableNewScales$: Observable<boolean>;
+  enableAddersElevation$: Observable<boolean>;
   enableUnlinkedFeature$ : Observable<boolean>;
   featureAnnotationProperties$: Observable<boolean>;
   featureLayers$: Observable<boolean>;
@@ -79,6 +80,7 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     const environmentFeatures = environment.features;
     this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
+    this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableUnlinkedFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data => (data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
       || (data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool))));
     this.featureAnnotationProperties$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties));
