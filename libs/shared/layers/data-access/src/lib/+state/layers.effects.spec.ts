@@ -423,11 +423,26 @@ describe('LayersEffects', () => {
       expect(effects.loadLayerNodes$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
+
+    it('should dispatch addLayerNodeFailure when addLayerNode API Error', fakeAsync(() => {
+
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(service, 'listNodes').and.returnValue(throwError('API Error'));
+
+      actions = hot('-a-|', { a: LayersActions.loadLayerNodes() });
+      
+      effects.loadLayerNodes$.subscribe((result) => expect(result.type).toEqual("[Layers] Load Layer Nodes Failure"));
+    }));
   });
 
   describe('deleteLayer$', () => {
 
     it('should dispatch deleteLayerSuccess', fakeAsync(() => {
+      var layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeForestId$ = of('active-forest-id');
+      layersFacadeStub.activeTreeId$ = of('active-tree-id');
+      layersFacadeStub.selectedLayerId$ = of('active-layer-id');
+
       const layerNode: LayerNode = <LayerNode>{
         forestId: 'forestId',
         treeId: 'treeId',
@@ -447,91 +462,48 @@ describe('LayersEffects', () => {
 
       actions = hot('-a-|', { a: LayersActions.deleteLayer() });
 
-      const expectedNode: LayerNode = <LayerNode>{
-        ...layerNode
-      };
-
-      const expected = hot('-a-|', { a: LayersActions.deleteLayerSuccess({ node: expectedNode }) });
-      effects.deleteLayer$.subscribe((result) => expect(result.type).toEqual(LayersActions.deleteLayerSuccess.toString()));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      effects.deleteLayer$.subscribe((result) => expect(result.type).toEqual("[Layers] Delete Layer Success"));
     }));
 
-    // it('should dispatch addLayerNodeSuccess with deleted as false', fakeAsync(() => {
-    //   const layerNode: LayerNode = <LayerNode>{
-    //     forestId: 'forestId',
-    //     treeId: 'treeId',
-    //     id: null,
-    //     nodeName: 'nodeName',
-    //     deleted: false,
-    //     metadata: <LayerMetadata>{
-    //       styleReferenceId: 'style-id-1'
-    //     }
-    //   };
-    //   const nodeId = '1235-5467';
-    //   const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
-    //     data: {
-    //       forestId: layerNode.forestId,
-    //       treeId: layerNode.treeId,
-    //       name: layerNode.nodeName,
-    //       id: nodeId,
-    //       deleted: undefined,
-    //       metadata: <LayerMetadata>{
-    //         styleReferenceId: 'style-id-1'
-    //       }
-    //     },
-    //     response: <any>{ ok: true, status: 200, statusText: 'OK' },
-    //   };
-    //   var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-    //   const serviceSpy = spyOn(service, 'createNode').and.returnValue(of(serviceResponse));
+    it('should dispatch deleteLayerFailure', fakeAsync(() => {
+      var layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeForestId$ = of('active-forest-id');
+      layersFacadeStub.activeTreeId$ = of('active-tree-id');
+      layersFacadeStub.selectedLayerId$ = of('active-layer-id');
 
-    //   actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: "nodeName", styleId: "style-id-1" }) });
+      const layerNode: LayerNode = <LayerNode>{
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId'
+      };
 
-    //   const expectedNode: LayerNode = <LayerNode>{
-    //     ...layerNode,
-    //     id: nodeId
-    //   };
+      const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+        response: <any>{ ok: false, status: 500, statusText: 'failure' },
+      };
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = spyOn(service, 'deleteNode').and.returnValue(of(serviceResponse));
 
-    //   const expected = hot('-a-|', { a: LayersActions.addLayerNodeSuccess({ node: expectedNode }) });
+      actions = hot('-a-|', { a: LayersActions.deleteLayer() });
 
-    //   expect(effects.createNode$).toBeObservable(expected);
-    //   expect(serviceSpy).toHaveBeenCalledTimes(1);
-    // }));
+      effects.deleteLayer$.subscribe((result) => expect(result.type).toEqual("[Layers] Delete Layer Failure"));
+    }));
 
-    // it('should dispatch addLayerNodeFailure when empty response', fakeAsync(() => {
-    //   const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
-    //     data: {},
-    //     response: <any>{ ok: false, status: 200, statusText: 'error' },
-    //   };
-    //   var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-    //   const serviceSpy = spyOn(service, 'createNode').and.returnValue(of(serviceResponse));
+    it('should dispatch deleteLayerFailure on API error', fakeAsync(() => {
+      var layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeForestId$ = of('active-forest-id');
+      layersFacadeStub.activeTreeId$ = of('active-tree-id');
+      layersFacadeStub.selectedLayerId$ = of('active-layer-id');
 
-    //   actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: "nodeName", styleId: "style-id-1" }) });
-    //   const expected = hot('-a-|', { a: LayersActions.addLayerNodeFailure({ error: 'error' }) });
-    //   effects.createNode$.subscribe((result) => expect(result.type).toEqual("[Layers] Add Layer Node Failure"));
-    // }));
+      const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+        response: <any>{ ok: false, status: 500, statusText: 'failure' },
+      };
+      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const serviceSpy = spyOn(service, 'deleteNode').and.returnValue(throwError('failed'));
 
-    // it('should dispatch addLayerNodeFailure when HTTP Error', fakeAsync(() => {
-    //   var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-    //   const serviceSpy = spyOn(service, 'createNode').and.returnValue(throwError(new HttpErrorResponse({ error: "Error" })));
-    //   actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: "nodeName", styleId: "style-id-1" }) });
-    //   effects.createNode$.subscribe((result) => expect(result.type).toEqual("[Layers] Add Layer Node Failure"));
-    // }));
+      actions = hot('-a-|', { a: LayersActions.deleteLayer() });
 
-    // it('should dispatch addLayerNodeFailure when addLayerNode failed', fakeAsync(() => {
-    //   const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
-    //     data: {},
-    //     response: <any>{ ok: false, status: 500, statusText: 'error' },
-    //   };
-    //   var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-    //   const serviceSpy = spyOn(service, 'createNode').and.returnValue(of(serviceResponse));
-
-    //   actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: "nodeName", styleId: "style-id-1" }) });
-
-    //   const expected = hot('-a-|', { a: LayersActions.addLayerNodeFailure({ error: 'error' }) });
-
-    //   expect(effects.createNode$).toBeObservable(expected);
-    //   expect(serviceSpy).toHaveBeenCalledTimes(1);
-    // }));
+      effects.deleteLayer$.subscribe((result) => expect(result.type).toEqual("[Layers] Delete Layer Failure"));
+    }));
 
   });
 

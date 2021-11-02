@@ -162,7 +162,3 @@ const layersReducer = createReducer(
 export function reducer(state: LayersState | undefined, action: Action) {
   return layersReducer(state, action);
 }
-function cloneDeep(layers: any[]) {
-  throw new Error('Function not implemented.');
-}
-

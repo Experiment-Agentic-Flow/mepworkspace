@@ -98,7 +98,7 @@ export const deleteLayerSuccess = createAction(
     props<{ node: LayerNode }>());
 
 export const deleteLayerFailure = createAction(
-    '[Layers] Delete Layer',
+    '[Layers] Delete Layer Failure',
     props<{ error: any }>());
 
 const layersActions = union({

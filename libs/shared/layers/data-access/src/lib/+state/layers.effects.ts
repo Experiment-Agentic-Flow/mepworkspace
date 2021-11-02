@@ -189,7 +189,7 @@ export class LayersEffects {
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([action, forestId, treeId]) => {
 
-        return this.organizerService.listNodes(forestId, treeId, false).pipe(
+        return this.organizerService.listNodes(forestId, treeId, true).pipe(
           map((result) => {
             if (result.response.ok) {
               const resultNode = result.data.items.map(
