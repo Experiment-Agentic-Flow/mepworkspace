@@ -1,9 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
-import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DxPopupTestDoubleComponent,
+  DxSliderDoubleComponent,
+  DxoTooltipDoubleComponent,
+} from '@hcworkspace/devextreme-test-doubles';
 
 describe('AutocountSearchPopupComponent', () => {
   let component: AutoCountSearchPopupComponent;
@@ -11,9 +15,19 @@ describe('AutocountSearchPopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
-      declarations: [DxPopupTestDoubleComponent, AutoCountSearchPopupComponent],
-      providers: [FormBuilder],
+      imports: [
+        TranslocoTestingModule,
+        NgSelectModule,
+        FormsModule,        
+        ReactiveFormsModule,
+      ],
+      declarations: [
+        DxPopupTestDoubleComponent,
+        DxSliderDoubleComponent,
+        DxoTooltipDoubleComponent,
+        AutoCountSearchPopupComponent,
+      ],
+      providers: [FormBuilder, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -106,7 +120,7 @@ describe('AutocountSearchPopupComponent', () => {
       expect(component.isDisplayedModal).toBeFalsy();
     });
 
-    it('should emit autoCountLaunchSearch event', () => {
+    it('should emit editSearchArea event', () => {
       spyOn(component.editSearchArea, 'emit');
 
       component.editSelection();
