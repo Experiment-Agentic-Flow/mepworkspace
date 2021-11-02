@@ -67,7 +67,8 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',

@@ -46,7 +46,8 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
@@ -95,6 +96,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://prod-topaz.trimbleplatform.net',
+  topazAssemblyCloudURI: '',
   topazCloudURI: '',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:

@@ -1,0 +1,120 @@
+import { TestBed } from '@angular/core/testing';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { hot } from 'jasmine-marbles';
+import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { of } from 'rxjs';
+
+describe('SharedCanvasFrameworkFeatureStateService', () => {
+  let licenseFacade: Partial<LicenseFacade>;
+
+  beforeEach(() => {
+    licenseFacade = {};
+    const sharedSettingsFacadeStub = <any>{
+      canvasSettings$: of(''),
+      polarSettings$: of(''),
+      saveUserSettings() {},
+    }
+    const stylesFacadeStub = {};
+    TestBed.configureTestingModule({
+      providers: [
+        SharedCanvasFrameworkFeatureStateService,
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub}
+      ],
+    });
+  });
+
+  describe('enableCopyPasteAnnotations$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableDimensionTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Dimension: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableDimensionTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableHighlighterTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Highlighter: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableHighlighterTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableRectangularWorkspaceTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_RectangularWorkspace: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableRectangularWorkspaceTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enablePolygonWorkspaceTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolygonWorkspace: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enablePolygonWorkspaceTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableManualCountTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableManualCountTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableLengthTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_LengthAnnotation: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableLengthTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableAutoCountTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableAutoCountTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableFilters$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Filters: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableFilters$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enablePolarModeTool$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enablePolarModeTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+});

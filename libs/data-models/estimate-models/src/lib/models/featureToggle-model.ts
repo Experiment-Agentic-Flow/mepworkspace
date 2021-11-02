@@ -7,11 +7,9 @@ export interface IFeatureToggle {
   TruEst_MCAA_Labor: boolean;
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
-  TruEst_ProjectAttachments: boolean;
-  TruEst_Dev_SetCountLength: boolean;
+ TruEst_Dev_SetCountLength: boolean;
   TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
-  TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
@@ -47,6 +45,8 @@ export interface IFeatureToggle {
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
+  TruEst_LC_MergeSplitAnnotations: boolean;
+  TruEst_ReplaceItem: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -59,13 +59,11 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_MCAA_Labor: boolean;
   TruEst_Schedule_Items: boolean;
   TruEst_Takeoff_FullPricing: boolean;
-  TruEst_ProjectAttachments: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
   TruEst_Dev_ProWBS: boolean;
   TruEst_ServerlessConversion: boolean;
   TruEst_Assemblies: boolean;
-  TruEst_Contacts_Slider: boolean;
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
   TruEst_ServerSideCalculations: boolean;
@@ -102,6 +100,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_TopazDiscovery: boolean;
   TruEst_CX_Supplier_Pricing: boolean;
   TruEst_AutomaticFittings: boolean;
+  TruEst_LC_MergeSplitAnnotations: boolean;
+  TruEst_ReplaceItem: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -114,13 +114,11 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_MCAA_Labor: false,
   TruEst_Schedule_Items: false,
   TruEst_Takeoff_FullPricing: false,
-  TruEst_ProjectAttachments: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
   TruEst_Dev_ProWBS: false,
   TruEst_ServerlessConversion: false,
   TruEst_Assemblies: false,
-  TruEst_Contacts_Slider: false,
   TruEst_LMP: false,
   TruEst_ContractManagement: false,
   TruEst_ServerSideCalculations: false,
@@ -156,5 +154,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_Filters: false,
   TruEst_TopazDiscovery: false,
   TruEst_CX_Supplier_Pricing: false,
-  TruEst_AutomaticFittings: false
+  TruEst_AutomaticFittings: false,
+  TruEst_LC_MergeSplitAnnotations: false,
+  TruEst_ReplaceItem: false,
 };

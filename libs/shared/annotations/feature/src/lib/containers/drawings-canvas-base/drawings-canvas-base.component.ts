@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsProvider, ToolsService } from '@hcworkspace/canvas';
+import { ToolsService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
   CanvasCommand, CANVAS_CALLBACK, COMMAND,
@@ -126,9 +126,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;
     });
-    if (history.state.selectedDrawingId) {
-      this.stateService.selectDrawing(history.state.selectedDrawingId);
-    }
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();

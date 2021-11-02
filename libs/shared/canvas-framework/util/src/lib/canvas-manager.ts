@@ -302,7 +302,7 @@ export class CanvasManager {
 
     //events
     this.objectEventsHandler.bindObjectEvents();
-    this.keyboardEventsHandler.bindKeyboardEvents();
+    this.keyboardEventsHandler.bindDocumentEvents();
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
@@ -349,7 +349,7 @@ export class CanvasManager {
     ActiveCanvas.canvas?.dispose();
     ActiveCanvas.foregroundCanvas?.dispose();
 
-    this.keyboardEventsHandler.unbindKeyboardEvents();
+    this.keyboardEventsHandler.unbindDocumentEvents();
   }
 
   setActiveRevisionId(revisionId: string) {

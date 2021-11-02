@@ -10,6 +10,8 @@ import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 import * as dialog from 'devextreme/ui/dialog';
 
+const originalAlertDialog = dialog.alert;
+
 describe('ManageDrawingComponent', () => {
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
@@ -18,6 +20,8 @@ describe('ManageDrawingComponent', () => {
   }
 
   beforeEach(waitForAsync(() => {
+    (dialog as any).alert = originalAlertDialog;
+
     TestBed.configureTestingModule({
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -574,7 +578,7 @@ describe('ManageDrawingComponent', () => {
     const fixture = TestBed.createComponent(ManageDrawingsComponent);
     fixture.detectChanges();
     const component = fixture.componentInstance;
-    const alertSpy = spyOn(dialog, "alert");
+    const alertSpy = (dialog as any).alert = jasmine.createSpy('alert');
 
     await component.checkIfDrawingInUse({ id: 'id-1', name: 'Drawing-1', code: 'code-1' } as PhysicalDrawing, true);
     fixture.detectChanges();

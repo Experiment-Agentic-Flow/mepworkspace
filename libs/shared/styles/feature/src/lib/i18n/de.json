@@ -58,5 +58,8 @@
     "cancel": "Abbrechen",
     "save": "Speichern",
     "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein"
+  },
+  "styleSelector": {
+    "manageStyles": "Verwalten von Stile"
   }
 }

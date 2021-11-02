@@ -10,15 +10,29 @@ export class ContextMenuHelper {
   AnnotationHelper: AnnotationHelper;
   ContextMenuPage: ContextMenuPage;
 
-  public async LaunchContextMenuAtLocationClickMenuOption(xCoord, yCoord, MenuOption) {
-    await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xCoord, yCoord);
+  public async LaunchContextMenuAtLocationClickMenuOption(ClickType, xCoord, yCoord, MenuOption) {
+    switch (ClickType) {
+      case 'SingleClick':
+        await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xCoord, yCoord);
+        break;
+      case 'DoubleClick':
+        await this.AnnotationHelper.MoveMouseToXYCoordDoubleLeftClick(xCoord, yCoord);
+        await this.AnnotationHelper.rightClick()
+        break;
+      default:
+        console.log('ClickType is invalid !!!' + ClickType);
+    };
     await this.ContextMenuPage.ClickContextMenuOption(MenuOption);
+
+
+    // await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xCoord, yCoord);
+    // await this.ContextMenuPage.ClickContextMenuOption(MenuOption);
   };
 
 
-  public async LaunchContextMenuAtLocationClickUndo(xCoord, yCoord, MenuOption, Count) {
+  public async LaunchContextMenuAtLocationClickUndo(ClickType, xCoord, yCoord, MenuOption, Count) {
     for (let i = 0; i < Count; i++) {
-      await this.LaunchContextMenuAtLocationClickMenuOption(xCoord, yCoord, MenuOption)
+      await this.LaunchContextMenuAtLocationClickMenuOption(ClickType, xCoord, yCoord, MenuOption)
     };
   };
 
