@@ -197,7 +197,9 @@
       "@hcworkspace/shared/content-providers/topaz/discovery/data-access": [
         "libs/shared/content-providers/topaz/discovery/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"]
+      "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
+      "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
+      "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
