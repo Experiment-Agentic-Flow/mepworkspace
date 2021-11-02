@@ -385,7 +385,7 @@ export class CanvasManager {
     ActiveCanvas.canvasLock = state;
   }
 
-  setAdder(adderValue: number) {
+  setAdderValue(adderValue: number) {
     ActiveCanvas.adderValue = adderValue;
   }
 
