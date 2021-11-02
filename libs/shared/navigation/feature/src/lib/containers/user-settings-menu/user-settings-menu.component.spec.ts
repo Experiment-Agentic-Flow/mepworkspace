@@ -1,17 +1,13 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { EMPTY } from 'rxjs';
-
-import { MockComponent, MockProvider, MockService } from 'ng-mocks';
-import { DxTooltipComponent } from 'devextreme-angular';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxTooltipComponent } from 'devextreme-angular';
 import * as dialog from 'devextreme/ui/dialog';
-
-import { AptrinsicService } from '@hcworkspace/gainsight';
-
-import { UserSettingsMenuComponent } from './user-settings-menu.component';
+import { MockComponent, MockProvider, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
+import { UserSettingsMenuComponent } from './user-settings-menu.component';
 
 describe('UserSettingsMenuComponent', () => {
   beforeEach(async () => {
@@ -31,12 +27,25 @@ describe('UserSettingsMenuComponent', () => {
               mcaaDetails$: EMPTY,
               showMyTrimbleAccountMenuLink$: EMPTY,
               myTrimbleAccountURI$: EMPTY,
-              isTrimbleAdmin$: EMPTY,
-              isSettingsEnabled$: EMPTY,
+              menuOptions$: EMPTY,
               logout() {},
+              getHeaderIcon() {
+                return '';
+              },
             }),
         },
-        { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService, { aptrinsicBot() {} }) },
+        {
+          provide: NavigationFacade,
+          useFactory: () =>
+            MockService(NavigationFacade, {
+              topbarElements$: EMPTY,
+              isUserSettingsPopoverVisible$: EMPTY,
+              userSettings$: EMPTY,
+              setGainsightPopover() {},
+              toggleUserSettingsPopover() {},
+              setUserSettingsPopover() {},
+            }),
+        },
       ],
     }).compileComponents();
   });
@@ -46,6 +55,43 @@ describe('UserSettingsMenuComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
+  });
+
+  it('should set gainsight observables to undefined when topbarElements is undefined', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.topbarElements$ = of(undefined);
+
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isGainsightHidden$.subscribe((isGainsightHidden) => emits.push(isGainsightHidden));
+    component.isUserSettingsHidden$.subscribe((isUserSettingsHidden) => emits.push(isUserSettingsHidden));
+
+    expect(emits[0]).toEqual(undefined);
+    expect(emits[1]).toEqual(undefined);
+  });
+
+  it('should set gainsight observables with values from navigation state', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.topbarElements$ = of({
+      isGainsightHidden: true,
+      isUserSettingsHidden: true,
+      isToggleAndTitleHidden: true,
+      isApplicationIconInteractive: true,
+    });
+
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isGainsightHidden$.subscribe((isGainsightHidden) => emits.push(isGainsightHidden));
+    component.isUserSettingsHidden$.subscribe((isUserSettingsHidden) => emits.push(isUserSettingsHidden));
+
+    expect(emits[0]).toEqual(true);
+    expect(emits[1]).toEqual(true);
   });
 
   it('should set clickedInside to true when clickedInside() is called', () => {
@@ -69,44 +115,38 @@ describe('UserSettingsMenuComponent', () => {
     expect(component.clickedInside).toBeFalsy();
   });
 
-  it('should set clickedInside to false when clickoutInFrame() is called', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-    component.clickedInside = true;
-
-    fixture.detectChanges();
-    component.clickoutInIframe();
-
-    expect(component.clickedInside).toBeFalsy();
-  });
-
-  it('should set clickedInside and userSettingsPopupVisible when clickout() is called and clickedInside is false', () => {
+  it('should set clickedInside and dispatch actions when clickout() is called and clickedInside is false', () => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);
     const component = fixture.componentInstance;
     component.clickedInside = false;
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
+    const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
 
     fixture.detectChanges();
     component.clickout();
 
     expect(component.clickedInside).toBeFalsy();
-    expect(component.userSettingsPopupVisible).toBeFalsy();
+    expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
+    expect(setGainsightPopoverSpy).toHaveBeenCalledWith(false);
   });
 
-  it('should invert popupvisible', () => {
+  it('should set clickedInside and not dispatch actions when clickout() is called and clickedInside is true', () => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
+    component.clickedInside = true;
 
-    component.closePopover();
-
-    fixture.detectChanges();
-    expect(component.userSettingsPopupVisible).toBeFalsy();
-
-    component.togglePopover();
-    fixture.detectChanges();
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
+    const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
 
     fixture.detectChanges();
-    expect(component.userSettingsPopupVisible).toBeTruthy();
+    component.clickout();
+
+    expect(component.clickedInside).toBeFalsy();
+    expect(setUserSettingsPopoverSpy).not.toHaveBeenCalled();
+    expect(setGainsightPopoverSpy).not.toHaveBeenCalled();
   });
 
   it('should logout using the state service logout method when dialog is confirmed', fakeAsync(() => {
@@ -149,202 +189,18 @@ describe('UserSettingsMenuComponent', () => {
     expect(stateService.logout).not.toHaveBeenCalled();
   }));
 
-  describe('Aptrinsic Bot', () => {
-    it('should call aptrinsicBot with parameter start', () => {
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.aptrinsicBot = jasmine.createSpy('aptrinsicBot', () => {});
+  it('should toggle the popover', () => {
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
 
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
+    const toggleUserSettingsPopoverSpy = spyOn(navigationFacade, 'toggleUserSettingsPopover').and.callFake(() => {});
 
-      component.startGainsightBot();
+    component.togglePopover();
+    fixture.detectChanges();
 
-      expect((aptrinsicService.aptrinsicBot as jasmine.Spy).calls.mostRecent().args[0]).toEqual('start');
-    });
-
-    it('should call aptrinsicBot with parameter get', () => {
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.aptrinsicBot = jasmine.createSpy('aptrinsicBot', () => {});
-
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      component.getGainsightBot();
-
-      expect((aptrinsicService.aptrinsicBot as jasmine.Spy).calls.mostRecent().args[0]).toEqual('get');
-    });
-
-    it('should call aptrinsicBot with parameter hide', () => {
-      const aptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.aptrinsicBot = jasmine.createSpy('aptrinsicBot', () => {});
-
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      component.hideGainsightBot();
-
-      expect((aptrinsicService.aptrinsicBot as jasmine.Spy).calls.mostRecent().args[0]).toEqual('hide');
-    });
-  });
-
-  describe('Gainsight Menu Booleans', () => {
-    it('should start the gainsight bot if it has not already started and should not call getGainsightBot', () => {
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      const startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {
-        component.isGainsightBotStarted = true;
-        component.isGainsightBotShown = true;
-      });
-
-      const getSpy = spyOn(component, 'getGainsightBot').and.callFake(() => {
-        component.isGainsightBotShown = true;
-      });
-
-      component.isGainsightBotStarted = false;
-      component.isGainsightBotShown = false;
-
-      fixture.detectChanges();
-
-      component.toggleGainsightBot();
-
-      fixture.detectChanges();
-
-      expect(component.isGainsightBotStarted).toBeTruthy();
-      expect(component.isGainsightBotShown).toBeTruthy();
-      expect(startSpy).toHaveBeenCalled();
-      expect(getSpy).not.toHaveBeenCalled();
-    });
-
-    it('should get the gainsight bot if it has already started but not shown and should not call startGainsightBot', () => {
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      const startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {
-        component.isGainsightBotStarted = true;
-        component.isGainsightBotShown = true;
-      });
-
-      const getSpy = spyOn(component, 'getGainsightBot').and.callFake(() => {
-        component.isGainsightBotShown = true;
-      });
-
-      component.isGainsightBotStarted = true;
-      component.isGainsightBotShown = false;
-
-      fixture.detectChanges();
-
-      component.toggleGainsightBot();
-
-      expect(component.isGainsightBotStarted).toBeTruthy();
-      expect(component.isGainsightBotShown).toBeTruthy();
-      expect(startSpy).not.toHaveBeenCalled();
-      expect(getSpy).toHaveBeenCalled();
-    });
-
-    it('should hide the gainsight bot if it is started and shown', () => {
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      const startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {
-        component.isGainsightBotStarted = true;
-        component.isGainsightBotShown = true;
-      });
-
-      const getSpy = spyOn(component, 'getGainsightBot').and.callFake(() => {
-        component.isGainsightBotShown = true;
-      });
-
-      const hideSpy = spyOn(component, 'hideGainsightBot').and.callFake(() => {
-        component.isGainsightBotShown = false;
-      });
-
-      component.isGainsightBotStarted = true;
-      component.isGainsightBotShown = true;
-      component.isGainsightHidden = false;
-
-      fixture.detectChanges();
-
-      component.toggleGainsightBot();
-
-      expect(component.isGainsightBotStarted).toBeTruthy();
-      expect(component.isGainsightBotShown).toBeFalsy();
-      expect(startSpy).not.toHaveBeenCalled();
-      expect(getSpy).not.toHaveBeenCalled();
-      expect(hideSpy).toHaveBeenCalled();
-    });
-
-    it('StartGainsightBotDone should set isGainsightBotStarted and isGainsightBotShown to true', () => {
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      component.isGainsightBotStarted = false;
-      component.isGainsightBotShown = false;
-
-      component.startGainsightBotDone();
-
-      expect(component.isGainsightBotStarted).toBeTruthy();
-      expect(component.isGainsightBotShown).toBeTruthy();
-    });
-
-    it('GetGainsightBotDone should set isGainsightBotShown to true', () => {
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      component.isGainsightBotStarted = false;
-      component.isGainsightBotShown = false;
-
-      component.getGainsightBotDone();
-
-      expect(component.isGainsightBotStarted).toBeFalsy();
-      expect(component.isGainsightBotShown).toBeTruthy();
-    });
-  });
-
-  describe('MCAA Settings', () => {
-    it('should call router.navigate when "addMcaaToken()" is called', () => {
-      const router = TestBed.inject(Router);
-      const navigateSpy = spyOn(router, 'navigate');
-
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.addMcaaToken();
-
-      expect(navigateSpy).toHaveBeenCalledWith(['/mcaaauthentication']);
-    });
-
-    it('should not call router.navigate when "addMcaaToken()" is called but user is on the same page', fakeAsync(() => {
-      const router = TestBed.inject(Router);
-      const navigateByUrlSpy = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
-
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-
-      spyOn<any>(component, 'getWindow').and.returnValue({ location: { href: 'mcaaauthentication' } });
-
-      fixture.detectChanges();
-      flush();
-
-      component.addMcaaToken();
-
-      expect(navigateByUrlSpy).toHaveBeenCalled();
-    }));
-
-    it('should set is popupvisible to false when  "addMcaaToken()" is called', () => {
-      const router = TestBed.inject(Router);
-      const navigateSpy = spyOn(router, 'navigate');
-
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-      component.userSettingsPopupVisible = true;
-      fixture.detectChanges();
-
-      component.addMcaaToken();
-
-      expect(component.userSettingsPopupVisible).toEqual(false);
-      expect(navigateSpy).toHaveBeenCalled();
-    });
+    expect(setGainsightPopoverSpy).toHaveBeenCalledWith(false);
+    expect(toggleUserSettingsPopoverSpy).toHaveBeenCalled();
   });
 });
