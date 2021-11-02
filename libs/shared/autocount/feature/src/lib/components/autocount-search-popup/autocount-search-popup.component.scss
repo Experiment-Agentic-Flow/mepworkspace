@@ -11,6 +11,7 @@
 #createSearchLeftSide {
   width: 45%;
   padding-right: $spacing-03;
+  padding-left: $spacing-03;
 }
 
 #createSearchRightSide {
@@ -21,14 +22,11 @@
   margin-bottom: -$spacing-03;
 }
 
-#createSearchForm,
-#createSearchRightSide {
-  .dialog-buttons {
-    margin-top: $spacing-05;
-    gap: $spacing-02;
-    display: flex;
-    justify-content: end;
-  }
+.dialog-buttons {
+  margin-top: $spacing-05;
+  gap: $spacing-02;
+  display: flex;
+  justify-content: flex-end;
 }
 
 #createSearchEditSelectionButton {
@@ -42,14 +40,12 @@
 
 ::ng-deep .autocount-search-dialog {
   & .dx-popup-content {
-    padding: 0 0 0 $spacing-03;
+    padding: 0;
   }
 }
 
 ::ng-deep #createSearchLeftSide {
-  .ng-value-container {
-    font-size: $font-size-regular;
-  }
+  font-size: $font-size-regular;
 
   .dx-field .dx-slider {
     flex: 1;

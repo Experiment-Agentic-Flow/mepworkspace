@@ -22,7 +22,7 @@ export class AutoCountSearchPopupComponent {
   customRotationEnd = 90;
   customRotationInterval = 5;
 
-  @Output() autoCountLaunchSearch = new EventEmitter();
+  @Output() editSearchArea = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
     this.rotationsList = [
@@ -61,7 +61,7 @@ export class AutoCountSearchPopupComponent {
   }
 
   editSelection() {
-    this.autoCountLaunchSearch.emit();
+    this.editSearchArea.emit();
     this.reset();
   }
 

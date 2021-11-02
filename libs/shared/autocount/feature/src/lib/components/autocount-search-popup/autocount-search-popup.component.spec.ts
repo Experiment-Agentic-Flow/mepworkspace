@@ -107,11 +107,11 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should emit autoCountLaunchSearch event', () => {
-      spyOn(component.autoCountLaunchSearch, 'emit');
+      spyOn(component.editSearchArea, 'emit');
 
       component.editSelection();
 
-      expect(component.autoCountLaunchSearch.emit).toHaveBeenCalled();
+      expect(component.editSearchArea.emit).toHaveBeenCalled();
     });
   });
 });
