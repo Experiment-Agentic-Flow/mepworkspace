@@ -615,24 +615,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack: {
-        const url = this.getUrlFromDrawing(this.activeDrawing);
+        const url = this.activeDrawing?.rasterImagePath;
         this.autoCountSearchPopupComponent.display(url, event.data);
         break;
       }
     }
-  }
-
-  /** TODO: maybe move this to drawing */
-  private readonly MOCK_URL =
-    'https://dev-content.mepdevelopment.com/mep-swag.yolo-07506a2db4834fb9800c1e7b38e921881.png';
-
-  /** TODO: maybe move this to drawing */
-  private getUrlFromDrawing(drawing: Drawing) {
-    if (!drawing?.id) {
-      return null;
-    }
-
-    return `${this.MOCK_URL}?drawingId=${drawing.id}`;
   }
 
   private deleteAnnotationGroup(annotationObject: { takeoffId: string; groupId: string }) {
