@@ -1,6 +1,8 @@
-import {COMMAND} from '@hcworkspace/data-models/estimate-models';
-import {createFeatureSelector, createSelector} from '@ngrx/store';
-import {ANNOTATIONS_FEATURE_KEY, AnnotationsState} from './annotations.reducer';
+import { COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 const getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
 
@@ -11,7 +13,7 @@ const getAnnotationsTemplate = createSelector(
 
 const getCurrentAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => state.currentAnnotation);
 
-const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) => {
+const getCurrentLineItemQuantity = createSelector(getAnnotationsState, (state) => {
   if (!state.currentAnnotation?.estimateLineItemId || !state.currentAnnotation.annotations) {
     return undefined;
   }
@@ -19,8 +21,8 @@ const getCurrentLineItemQuantity = createSelector(getAnnotationsState,(state) =>
   const isLengthBased = state.currentAnnotation.measureType === 'length';
   return isLengthBased
     ? state.currentAnnotation.annotations
-        .filter((x) => x.length > 0 && x.type === 'line')
-        .reduce((totalLength, annotation) => totalLength + annotation.length, 0)
+      .filter((x) => x.length > 0 && x.type === 'line')
+      .reduce((totalLength, annotation) => totalLength + annotation.length, 0)
     : state.currentAnnotation.annotations.length;
 });
 
@@ -48,14 +50,30 @@ export const getIsAnnotationScaleUpdated = createSelector(
   (state: AnnotationsState) => state.isAnnotationScaleUpdated
 );
 
-const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled );
+const getIsCanvasRefreshEnabled = createSelector(getAnnotationsState, (state: AnnotationsState) => state.isCanvasRefreshEnabled);
 const getActiveCanvasCommand = createSelector(getAnnotationsState, (state: AnnotationsState) => state.activeCommand);
 
 const getIsTakeoffActive = createSelector(getActiveCanvasCommand, (state) => state !== null && state.command === COMMAND.changeTool && state.name === 'command: add takeoff')
 
 const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: AnnotationsState) => {
-  return state.annotationGroups.find(x => x.id === state.selectedAnnotationGroupId);
+  return state.annotationGroups?.find(x => x.id === state.selectedAnnotationGroupId);
 });
+
+const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+  return currentAnnotation?.annotations[0].groupType;
+});
+
+
+const getAnnotationLength = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+    return parseFloat(currentAnnotation.annotations
+      .filter((x) => x.length > 0 && x.type === AnnotationsConstants.TYPE.line)
+      .reduce((totalLength, annotation) => totalLength + annotation.length, 0).toFixed(2)
+    )
+  }
+});
+
+const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -69,5 +87,8 @@ export const annotationsQuery = {
   getActiveCanvasCommand,
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
-  getSelectedAnnotationGroup
+  getAnnotationType,
+  getAnnotationLength,
+  getSelectedAnnotationGroup,
+  getSelectedAnnotationStyleId
 };

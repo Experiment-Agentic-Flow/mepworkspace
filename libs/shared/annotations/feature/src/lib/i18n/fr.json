@@ -12,11 +12,30 @@
     "adder": "Additionneur",
     "commit": "Valider",
     "confirmAdderValue": "Confirmer la valeur de l'additionneur",
-    "changeAdderValue": "Changer la valeur de l'additionneur"
+    "changeAdderValue": "Changer la valeur de l'additionneur",
+    "adderTooltipText": "Entrez la valeur de l'additionneur à appliquer au point suivant et cliquez sur le bouton «Valider»"
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
+    "style": "Style",
+    "highlighter": "Surligneur à main levée",
+    "highlighterLine": "Surligneur de ligne",
+    "stickyNote": "Note",
+    "rectangleWorkspace": "Espace de travail rectangulaire",
+    "polygonWorkspace": "Espace de travail polygone",
+    "dimensionLine": "Dimension",
+    "pointGroup": "Coût",
+    "connectedLine": "Longueur",
+    "connectedPolygon": "Polygone",
+    "rectangle": "Rectangle",
+    "circle": "Cercle",
     "user": "Utilisateur",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "totalLength": "Longueur totale"
+  },
+  "sidebar": {
+    "annotation": "Annotation",
+    "apply": "Appliquer",
+    "close": "Fermer"
   }
 }

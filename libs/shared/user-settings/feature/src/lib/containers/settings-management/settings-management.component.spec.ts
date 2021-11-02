@@ -1,8 +1,11 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Observable, of } from 'rxjs';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { of } from 'rxjs';
 import { SettingsManagementComponent } from './settings-management.component';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
@@ -55,15 +58,19 @@ describe('SettingsManagementComponent', () => {
       polarSettings$: of(''),
       saveUserSettings() { }
     };
+    history.pushState({ tabName: '' }, '');
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
-        HttpClientTestingModule
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        DevextremeTestDoublesModule
       ],
       declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
       .compileComponents();
@@ -72,6 +79,7 @@ describe('SettingsManagementComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
+    component.selectedTabIndex = 0;
     fixture.detectChanges();
   });
 
@@ -166,6 +174,21 @@ describe('SettingsManagementComponent', () => {
     expect(component.tabs.length).toEqual(0);
   });
 
+  it('should show usersettings features tab when one of feature flag is true', () => {
+    fixture = TestBed.createComponent(SettingsManagementComponent);
+    component = fixture.componentInstance;
+
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, "enableAddersElevationFeature$").and.returnValue(of(false));
+    spyOnProperty(stateService, "enablePolarModeSettingsfeature$").and.returnValue(of(true));
+    spyOnProperty(stateService, "enableShowOnDrawingFeature$").and.returnValue(of(false));
+    spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
+
+    fixture.detectChanges();
+    component.tabs = <any>[{ name: 'userSettings'}];
+    expect(component.tabs.length).toEqual(1);
+  });
+
   describe('styles feature', () => {
     it('should enable scales features tab when enableStylesFeature', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
@@ -195,5 +218,29 @@ describe('SettingsManagementComponent', () => {
     });
   });
   
+  describe('setTabIndex()', () => {
+    it('should call setTabIndex when history.state.tabName is other than stylesList', () => {
+      history.pushState({ tabName: 'style' }, '');
+      component.tabs = [{ name: 'scale', template: 'scale' }];
+
+      component.setTabIndex();
+      expect(component.selectedTabIndex).toBe(0);
+    });
+    it('should call setTabIndex when history.state.tabName is empty ', () => {
+      history.pushState({ tabsName: '' }, '');
+      component.tabs = [];
+
+      component.setTabIndex();
+      expect(component.selectedTabIndex).toBe(0);
+    });
+    it('should call setTabIndex when history.state.tabName is stylesList ', () => {
+      history.pushState({ tabName: 'stylesList' }, '');
+      component.tabs = [{ name: 'scale', template: 'scale' }, { name: 'style', template: 'stylesList' }];
+      component.setTabIndex();
+
+      expect(component.selectedTabIndex).toBe(1);
+    });
+  });
+
 });
 

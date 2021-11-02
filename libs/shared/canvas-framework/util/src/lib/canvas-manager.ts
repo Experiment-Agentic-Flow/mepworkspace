@@ -21,7 +21,7 @@ import { PositionSettings } from './extensions/fabric.extensions.annotation-canv
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
-import PatternSearchMode from './modes/pattern-search';
+import PatternSearchTool from './tools/pattern-search';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -76,8 +76,8 @@ export class CanvasManager {
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
 
-  bindConnectedObjects() {
-    const objects = ActiveCanvas.canvas.getObjects();
+  bindConnectedObjects(objs: any[] = null ) {
+    const objects = objs ? objs : ActiveCanvas.canvas.getObjects();
     this.connection.bindConnectedObjects(objects);
   }
 
@@ -302,7 +302,7 @@ export class CanvasManager {
 
     //events
     this.objectEventsHandler.bindObjectEvents();
-    this.keyboardEventsHandler.bindKeyboardEvents();
+    this.keyboardEventsHandler.bindDocumentEvents();
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
@@ -334,7 +334,7 @@ export class CanvasManager {
     ]);
 
     //modes
-    PatternSearchMode.bindModePatternSearch();
+    PatternSearchTool.bindModePatternSearch();
     PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 
@@ -349,7 +349,7 @@ export class CanvasManager {
     ActiveCanvas.canvas?.dispose();
     ActiveCanvas.foregroundCanvas?.dispose();
 
-    this.keyboardEventsHandler.unbindKeyboardEvents();
+    this.keyboardEventsHandler.unbindDocumentEvents();
   }
 
   setActiveRevisionId(revisionId: string) {
@@ -740,13 +740,13 @@ export class CanvasManager {
       ActiveMode.mode.name = mode.name;
     }
 
-    if (ActiveMode.mode.name === MODES.autoCount || ActiveMode.mode.name === MODES.reviewOnDrawing) {
+    if (ActiveMode.mode.name === MODES.reviewOnDrawing) {
       this.filterSearchResults();
     } else {
       this.showAnnotations();
     }
 
-    if (ActiveMode.mode.name === MODES.pan || ActiveMode.mode.name === MODES.autoCount) {
+    if (ActiveMode.mode.name === MODES.pan) {
       this.disableAll();
     } else {
       this.enableAll();

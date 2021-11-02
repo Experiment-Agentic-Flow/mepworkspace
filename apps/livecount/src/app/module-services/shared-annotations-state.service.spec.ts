@@ -6,11 +6,12 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { DrawingsStateService } from './drawings-state.service';
+import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { hot } from 'jasmine-marbles';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -65,6 +66,14 @@ describe('SharedAnnotationStateService', () => {
     featureFlagData$: of()
   }
 
+  const userSettingsFacade = <any>{
+    canvasSettings$: of()
+  }
+
+  const stylesFacadeStub = {
+    activeStyleId$: of(),
+    setActiveStyle(){}
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -78,8 +87,10 @@ describe('SharedAnnotationStateService', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-        { provide: DrawingsStateService, useValue: {} },
+        { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
+        { provide: StylesFacade, useFactory:() => stylesFacadeStub },
+        { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade }
       ],
     });
   });
@@ -163,11 +174,11 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  it('should call canDeleteDrawing on the DrawingsStateService when canDeleteDrawing is called', () => {
-    const drawingsStateServiceStub = TestBed.inject(DrawingsStateService) as DrawingsStateService;
-    drawingsStateServiceStub.canDeleteDrawing = () => of();
+  it('should call canDeleteDrawing on the SharedDrawingsStateService when canDeleteDrawing is called', () => {
+    const sharedDrawingsStateServiceStub = TestBed.inject(SharedDrawingsStateService) as SharedDrawingsStateService;
+    sharedDrawingsStateServiceStub.canDeleteDrawing = () => of();
 
-    const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
+    const serviceSpy = spyOn(sharedDrawingsStateServiceStub, 'canDeleteDrawing');
     const subject = TestBed.inject(SharedAnnotationStateService);
 
     subject.canDeleteDrawing('test');
@@ -194,6 +205,17 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableUnlinkedFeature$', () => {
+    [[true, true], [true, false], [false, true], [false, false]].forEach((value) =>
+      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
       })
     );
   });

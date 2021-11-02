@@ -29,9 +29,11 @@
       </ng-select>
     </div>
   </div>
-  <div class="control-section" *ngIf="(this.stateService.featureStyles$ | async)">
+  <div class="control-section" *ngIf="(enableStylesFeature$ | async)">
     <div class="inner-container right-separator styles-container">
-      <mep-style-selector></mep-style-selector>
+      <mep-style-selector
+          [selectedStyle]="this.stateService.activeStyleId$ | async"
+          (styleSelectionChanged)="this.stateService.setActiveStyle($event)"></mep-style-selector>
     </div>
   </div>
   <div class="control-section" *ngIf="workspaceTools.length > 0">

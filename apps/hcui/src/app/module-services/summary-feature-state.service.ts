@@ -10,7 +10,7 @@ import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { Contact, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
@@ -28,6 +28,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   datePriceUpdateAvailable$: Observable<Date>;
   drawings$: Observable<Drawing>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
+  estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
@@ -79,6 +80,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
+    this.estimatePhysicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
     this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;

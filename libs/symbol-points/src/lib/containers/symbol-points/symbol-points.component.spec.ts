@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ToolsService, ToolbarComponent } from '@hcworkspace/canvas';
+import { ToolsService, ToolbarComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
   TOOL_TYPE,

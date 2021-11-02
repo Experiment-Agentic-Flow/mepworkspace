@@ -162,6 +162,30 @@ describe('Connection', () => {
 
       expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
     });
+
+    it('should remove not found connections', () => {
+      const objects: { id: string; connectionIds?: ObjectConnectionIds[]; updateConnections?: Function }[] = [
+        {
+          id: 'circleId0',
+          connectionIds: [
+            { attach: 'start', lineId: 'lineId0' },
+            { attach: 'end', lineId: 'lineId1' },
+          ],
+          updateConnections: function () {},
+        },
+        { id: 'lineId0', updateConnections: function () {} },
+      ];
+      const circle = objects[0];
+      const line = objects[1];
+
+      (connection.connect as jasmine.Spy).and.callThrough();
+
+      connection.bindConnectedObjects([...objects]);
+
+      expect((connection.connect as jasmine.Spy).calls.count()).toBe(1);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(circle.connectionIds.length).toEqual(1);
+    });
   });
 
   describe('connect', () => {

@@ -1,12 +1,13 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
-import { Observable } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
-import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
-import * as _ from 'lodash';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
+import { Observable } from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CloseoutStateService } from '../../../application-services/closeout-state.service';
+import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-estimate-closeout-labor',
@@ -21,11 +22,13 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
   alive = true;
+  estimateId: string;
 
   constructor(
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService
+    private aptrinsic: AptrinsicService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit(): void {
@@ -40,6 +43,10 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
 
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((labor) => {
       this.laborState = _.cloneDeep(labor);
+    });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate.id;
     });
   }
 
@@ -133,7 +140,7 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
 
   onSaveLabor(e: LaborPayloadModel) {
     this.aptrinsicHandleLaborChange(e);
-    this.closeoutFacade.saveLabor(e);
+    this.closeoutFacade.saveLaborUsingLineItemData(e, this.estimateId);
   }
 
   ngOnDestroy(): void {

@@ -28,11 +28,20 @@ describe('Delete Manual Count annotation and verify green toaster', () => {
 
   describe('Delete Manual Count annotation with Shift Delete keys - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = CoordinatesResources.XCoord1000;
-      const yArray = CoordinatesResources.YCoord85;
+      const xArray = [
+        CoordinatesResources.XCoord85,
+        CoordinatesResources.XCoord100,
+        CoordinatesResources.XCoord150,
+      ];
+      const yArray = [
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord85,
+      ];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
-      await _annotationHelper.deleteAnnotationWithShiftDelete(xArray, yArray);
+      await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
+      await browser.sleep(500);
     });
     
     it('should Delete manual count annotation by shift delete keys - verify green toaster', () => {
@@ -42,11 +51,19 @@ describe('Delete Manual Count annotation and verify green toaster', () => {
 
   describe('Delete Manual Count annotation with Delete key - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = CoordinatesResources.XCoord1000;
-      const yArray = CoordinatesResources.YCoord150;
+      const xArray = [
+        CoordinatesResources.XCoord85,
+        CoordinatesResources.XCoord100,
+      ];
+      const yArray = [
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord85,
+      ];
   
       await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
-      await _annotationHelper.deleteAnnotationWithDeleteKey(xArray, yArray);
+      await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
+      await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[1], yArray[1]);
+      await browser.sleep(500);
     });
     
     it('should Delete manual count annotation by delete key - verify green toaster', async() => {
@@ -56,11 +73,19 @@ describe('Delete Manual Count annotation and verify green toaster', () => {
 
   describe('Delete Manual Count annotation with Right Click - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = CoordinatesResources.XCoord1000;
-      const yArray = CoordinatesResources.YCoord300;
+      const xArray = [
+        CoordinatesResources.XCoord150,
+        CoordinatesResources.XCoord200,
+      ];
+      const yArray = [
+        CoordinatesResources.YCoord85,
+        CoordinatesResources.YCoord85,
+      ];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, true);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray, yArray, 'delete');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[1], yArray[1], 'delete');
+      await browser.sleep(500);
     });
 
     it('should Delete manual count annotation by right click - verify green toaster', async() => {

@@ -15,17 +15,25 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   alive = true;
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
-
-  constructor(public stateService: StateService, private annotationsFacade: AnnotationsFacade) {
+  annotationType$: Observable<string>;
+  annotationLength$: Observable<number>;
+  annotationLengthUom: string;
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
+    this.annotationType$ = this.annotationsFacade.annotationType$;
+    this.annotationLength$ = this.annotationsFacade.annotationLength$;
   }
 
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
       this.annotationGroupDetails = annotationGroup;
     });
-  }
 
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
+      this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
+    });
+  }
+ 
   ngOnDestroy(): void {
     this.alive = false;
   }

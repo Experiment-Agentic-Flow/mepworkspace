@@ -33,9 +33,10 @@
   >
   </mep-canvas-toolbar>
   <mep-adder-elevation-pane
-    [paneOpen]="isAdderPaneOpen"
+    [paneOpen]="isInAdderMode"
     [inAdderMode]="true"
     [defaultValue]=10
+    (valueSubmitted)="onValueSubmitted($event)"
   >
   </mep-adder-elevation-pane>
 </div>
@@ -155,7 +156,8 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-
+  <mep-autocount-search-popup></mep-autocount-search-popup>
+ 
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
@@ -207,6 +209,7 @@
     (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
+    [isInAdderMode]="isInAdderMode"
   >
 
   </mep-canvas>
@@ -222,6 +225,7 @@
 <mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+  (autoCountLaunchSearch)="onAutoCountLaunchSearch()"
   >
 </mep-autocount-side-panel>
 

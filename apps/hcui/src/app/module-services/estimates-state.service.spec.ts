@@ -48,7 +48,8 @@ describe('EstimatesStateService', () => {
 
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry(){},
-      resetLastUserWbsNode(){}
+      resetLastUserWbsNode(){},
+      resetUsedWorkBreakdowns(){}
     };
 
     TestBed.configureTestingModule({
@@ -223,5 +224,27 @@ describe('EstimatesStateService', () => {
     subject.ngOnDestroy();
 
     expect(subject.alive).toBeFalsy();
+  });
+
+  it('should return isFeatureProWbsEnabled$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
+
+    const subject: EstimatesStateService = TestBed.inject(EstimatesStateService);
+
+    const emit = [];
+    subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should reset last used workbreakdowns', () => {
+    const wbsFacade = TestBed.inject(WbsFacade);
+    const stateService = TestBed.inject(EstimatesStateService);
+    spyOn(wbsFacade, 'resetUsedWorkBreakdowns');
+
+    stateService.resetUsedWorkBreakdowns();
+
+    expect(wbsFacade.resetUsedWorkBreakdowns).toHaveBeenCalled();
   });
 });

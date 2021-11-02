@@ -20,6 +20,7 @@ import {
   defaultDuplicateToolbarItem,
   defaultAttachmentsToolbarItem,
   MEPToolbarItem,
+  defaultReplaceToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
@@ -60,9 +61,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
+  isLineItemReplaceEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
+  @Input() gridStoreKey = 'audit-trail-grid';
 
   @Output() removeRow = new EventEmitter<any>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -87,13 +90,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         component: this.mepGrid.dxGrid.instance,
       });
     };
-
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        map((userId) => `audit-trail-grid-user-state-${userId}`)
-      )
-      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
   }
 
   private createGridOptions() {
@@ -174,6 +170,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: this.isLineItemAttachmentsEnabled,
       },
       {
+        ...defaultReplaceToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows.length > 0
+                ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+            )
+          ),
+        visible: this.isLineItemReplaceEnabled,
+      },
+      {
         ...defaultDuplicateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
         tooltipText$: this.selectedRows
@@ -230,6 +240,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
     });
+    this.stateService.featureLineItemReplace$.pipe(take(1)).subscribe((enabled) => {
+      this.isLineItemReplaceEnabled = enabled;
+    });
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `${this.gridStoreKey}-user-state-${userId}`)
+      )
+      .subscribe((gridStorageKey) => (this.gridOptions.stateStoring.storageKey = gridStorageKey));
     this.prepareGridToolBar();
   }
 
@@ -252,7 +271,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((featureLineItemAttachments) => {
         if (!featureLineItemAttachments) {
-          this.mepGrid.dxGrid.instance.columnOption('attachments', 'visible', false);
+          this.mepGrid?.dxGrid?.instance.columnOption('attachments', 'visible', false);
         }
       });
   }

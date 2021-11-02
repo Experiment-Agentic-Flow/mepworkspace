@@ -2,7 +2,7 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS.destination_branch_pattern release/*
 
 @@@OwnersGroup            adela_duna@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com emanuela_fenechiu@trimble.com
-@@@DaVinci                roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com mihai_costescu@trimble.com vlad_gabor@trimble.com
+@@@DaVinci                roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com vlad_gabor@trimble.com
 @@@EstimationGroup        matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
 @@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com simona_purcaroiu@trimble.com loredana_iosub@trimble.com
 @@@QAPanthersGroup        rich_olson@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com
@@ -16,7 +16,7 @@ CODEOWNERS.destination_branch_pattern release/*
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
 @@@CX                     nolan_brown@trimble.com patrick_treese@trimble.com steve_harding@tradeservice.com ilia_iliev@tradeservice.com iordan_iordanov@tradeservice.com dennis_ciorciari@trimble.com
-@@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com venkat_ramanchakravarthi@trimble.com
+@@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 
 
 CODEOWNERS               @@OwnersGroup
@@ -44,7 +44,6 @@ apps/cxui/                                                        @@Beethoven
 assets/estimation/                                                @@EstimationGroup
 
 libs/application-settings/                                        @@Quantum @@Phoenix
-libs/canvas/                                                      @@Panthers @@Phoenix william_thomas@trimble.com
 libs/content-data/                                                @@EstimationGroup
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
@@ -98,6 +97,7 @@ libs/shared/ui/	                                                  @@EstimationGr
 libs/shared/ui/src/lib/components/country-select/	                @@Bizet
 libs/shared/util/	                                                @@EstimationGroup
 libs/shared/navigation/	                                          @@Beethoven
+libs/shared/layers/	                                              @@Panthers @@Phoenix @@Galaxy
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup

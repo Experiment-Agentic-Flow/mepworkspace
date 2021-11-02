@@ -22,6 +22,11 @@ export class AnnotationsConstants {
     polygonWorkspaceCircle: 'polygonWorkspaceCircle',
   };
 
+  static TYPE = {
+    circle: 'circle',
+    line: 'line',
+  };
+
   static OBJECT_CONSTANTS = {
     DEFAULT: {
       RADIUS: 8,

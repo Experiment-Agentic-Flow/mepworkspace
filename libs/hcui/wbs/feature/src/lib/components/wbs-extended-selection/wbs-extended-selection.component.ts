@@ -4,7 +4,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
@@ -61,7 +61,23 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       categoryColumn.groupIndex = -1;
     }
 
-    this.updateDataSource();
+    this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => {
+      //if the selectedItems input is not defined,the lastUsedWorkBreakdowns from state will be used
+      if (this.selectedItems == null) {
+        this.selectedItems = items;
+      }
+    });
+
+    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([wbsTreeList, customerWbsNodes]) => {
+        this.activeWbsNodesExtended = this.items
+          ? this.mapExtendedNodes(wbsTreeList, this.items)
+          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
+        this.setSelectedNodes(this.activeWbsNodesExtended);
+        this.updateDataSource();
+      });
+
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
@@ -87,22 +103,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   updateDataSource() {
-    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([wbsTreeList, customerWbsNodes]) => {
-        this.activeWbsNodesExtended = this.items
-          ? this.mapExtendedNodes(wbsTreeList, this.items)
-          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
-        this.setSelectedNodes(this.activeWbsNodesExtended);
-
-        this.dataSource = new DataSource({
-          store: new ArrayStore({
-            key: 'id',
-            data: [...this.activeWbsNodesExtended],
-          }),
-        });
-        this.gridOptions.dataSource = this.dataSource;
-      });
+    this.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [...this.activeWbsNodesExtended],
+      }),
+    });
+    this.gridOptions.dataSource = this.dataSource;
   }
 
   private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
@@ -118,10 +125,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         isSelected: false,
       };
 
-      //mark selected tag
-      this.selectedItems?.some((selectedItem) =>
-        selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
-      );
+      nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
 
       return nodeExtended;
     });
