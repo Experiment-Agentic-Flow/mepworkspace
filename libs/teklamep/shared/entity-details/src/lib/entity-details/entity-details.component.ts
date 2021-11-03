@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild, ElementRef, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Input, PipeTransform } from '@angular/core';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { HttpClient } from '@angular/common/http';
 
@@ -22,6 +22,7 @@ import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esne
   styleUrls: ['./entity-details.component.scss'],
 })
 export class EntityDetailsComponent implements OnInit {
+  @Input() customPipe: PipeTransform;
   @Input() noSelectionText: string;
   @Input() label: string;
   @Input() set trimbimAndImage(value: { trimbimUrl: string; image: string }) {
@@ -49,11 +50,11 @@ export class EntityDetailsComponent implements OnInit {
   private readonly whiteColorHexaDecimal = '#FFFFFF';
   private readonly trimBimName = 'model.trb';
   private readonly blobType = 'blob';
+  private readonly unknown = 'Unknown';
   // selectedIndex is index3D because we want on first startup to be 3D used.
   selectedIndex = this.index3D;
   defaultIndex = this.index3D;
   showImage = true;
-  unknown = 'unknown';
 
   // Variable to determine which product properties are displayed. Order in array determines appearance order.
   properties: DetailProperty[][];

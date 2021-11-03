@@ -8,7 +8,7 @@ describe('PropertyPathPipe', () => {
   });
 
   using
-    .cases([['asd'], 'test.test'], [1, 'test.test'], [{ item: 'a' }, ''])
+    .cases([['asd'], 'test.test'], [1, 'test.test'], [{ item: 'a' }, ''], ['test', 'test'])
     .it('invalid Input parameters', (value, path) => {
       const pipe = new PropertyPathPipe();
 
@@ -16,6 +16,17 @@ describe('PropertyPathPipe', () => {
 
       expect(result).toEqual(value);
     });
+
+  it('unknown value', () => {
+    const expectedValue = 'Unknown';
+    const value = { item: expectedValue };
+    const path = 'test';
+    const pipe = new PropertyPathPipe();
+
+    const result = pipe.transform(value, path);
+
+    expect(result).toEqual(expectedValue);
+  });
 
   it('single path composition', () => {
     const expectedValue = 'test';
