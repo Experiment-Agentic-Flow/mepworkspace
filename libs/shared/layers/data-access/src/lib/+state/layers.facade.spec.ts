@@ -44,7 +44,9 @@ describe('LayersFacade', () => {
     nodesLoaded: true,
     createLayerPopupVisible: false,
     isLayerSaveInProgress: false,
-    manageLayersVisible: false
+    manageLayersVisible: false,
+    isLayerDeleteInProgress: false,
+    selectedLayerId: null
   };
   let store: MockStore<LayersPartialState>;
 
@@ -94,6 +96,43 @@ describe('LayersFacade', () => {
       subject.toggleManageLayerSlider(false);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.toggleManageLayerSlider({ state: false }));
+    });
+  });
+
+  describe('setSelectedLayer  ', () => {
+    it('should dispatch a setSelectedLayer action with layer id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+      const layerId = 'layer-id-1';
+
+      subject.setSelectedLayer(layerId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.setSelectedLayer({ layerId }));
+    });
+  });
+
+  describe('clearSelectedLayer  ', () => {
+    it('should dispatch a clearSelectedLayer action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.clearSelectedLayer();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.clearSelectelayer());
+    });
+  });
+
+  describe('deleteLayer  ', () => {
+    it('should dispatch a deleteLayer action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.deleteLayer();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.deleteLayer());
     });
   });
 

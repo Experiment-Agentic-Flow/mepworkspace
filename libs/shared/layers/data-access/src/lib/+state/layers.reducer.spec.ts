@@ -215,5 +215,65 @@ describe('Layers Reducer', () => {
       expect(result.customerForestId).toEqual("new-forest-id");
     }));
 
+    it('isLayerDeleteInProgress should set true when deleteLayer is received', fakeAsync(() => {
+      const state = { isLayerDeleteInProgress: false };
+      const result = reducer(<any>state, LayersActions.deleteLayer());
+      expect(result.isLayerDeleteInProgress).toBeTruthy();
+    }));
+
+    it('isLayerDeleteInProgress should set true when deleteLayerFailure is received', fakeAsync(() => {
+      const state = { isLayerDeleteInProgress: true };
+      const result = reducer(<any>state, LayersActions.deleteLayerFailure(<any>{}));
+      expect(result.isLayerDeleteInProgress).toBeFalsy();
+    }));
+
+    it('should set selectedLayerId with given id on setSelectedLayer', fakeAsync(() => {
+      const state = { selectedLayerId: null };
+      const layerId = 'layer-id1';
+      const result = reducer(<any>state, LayersActions.setSelectedLayer({ layerId }));
+      expect(result.selectedLayerId).toEqual(layerId);
+    }));
+
+    it('should set null to selectedLayerId on clearSelectelayer', fakeAsync(() => {
+      const layerId = 'layer-id1';
+      const state = { selectedLayerId: layerId };
+      const result = reducer(<any>state, LayersActions.clearSelectelayer());
+      expect(result.selectedLayerId).toBeNull();
+    }));
+
+    it('should update deleted as true when deleteLayerSuccess is received', fakeAsync(() => {
+      const state = {
+        layers: [<LayerNode>{
+          forestId: "forest-id",
+          treeId: "tree-id",
+          id: "layer-1",
+          nodeName: "nodeName",
+          deleted: false
+        }],
+        selectedLayerId: 'layer-1',
+        isLayerDeleteInProgress: true
+      };
+
+      const treeInfo = <LayerNode>{
+        forestId: "forest-id",
+        treeId: "tree-id",
+        id: "layer-1"
+      };
+      const result = reducer(<any>state, LayersActions.deleteLayerSuccess({ node: treeInfo }));
+
+      const expected = <any>{
+        layers: [<LayerNode>{
+          forestId: "forest-id",
+          treeId: "tree-id",
+          id: "layer-1",
+          nodeName: "nodeName",
+          deleted: true
+        }],
+        selectedLayerId: null,
+        isLayerDeleteInProgress: false
+      };
+      expect(result).toEqual(expected);
+    }));
+
   });
 });
