@@ -10,7 +10,7 @@ import { hot } from '@nrwl/angular/testing';
 
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade, estimateTakeoffQuery } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   AnnotationsFacade,
   AnnotationsService,
@@ -41,6 +41,7 @@ describe('GraphicalTakeoffEffects', () => {
       isLineItemError$: of(false),
       updateLineItemQuantity(itemId: string, quantity: number) {},
       isLineItemQuantityUpdated$: of(false),
+      resetAuditTrailLoaded() {},
     };
 
     const annotationsFacadeStub = {
@@ -68,7 +69,6 @@ describe('GraphicalTakeoffEffects', () => {
 
     const estimateLineItemServiceStub = {
       updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
-      reloadItems() {},
     };
 
     const toolsServiceStub = MockService(ToolsService);
@@ -455,15 +455,14 @@ describe('GraphicalTakeoffEffects', () => {
     it('should update annotations and audit trail', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
-
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
-      spyOn(estimateLineItemService, 'reloadItems');
-
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+ 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateScaleSuccess({ drawingId: 'drawing-id' }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
+      spyOn(estimateTakeoffFacade, 'resetAuditTrailLoaded');
 
       expect(effects.updateScaleSuccess$).toBeObservable(
         hot('(a)', {
@@ -472,7 +471,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
-      expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.resetAuditTrailLoaded).toHaveBeenCalled();
     });
   });
   //end describe updateScaleSuccess$
@@ -507,13 +506,11 @@ describe('GraphicalTakeoffEffects', () => {
 
     it('should call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantity is updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
       estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
 
-      spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'updateAnnotationGroup');
 
       actions$ = hot('a', {
@@ -539,13 +536,11 @@ describe('GraphicalTakeoffEffects', () => {
 
     it('should not call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantity update fails', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
 
       estimateTakeoffFacade.isLineItemError$ = of(true);
       estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(false);
 
-      spyOn(estimateLineItemService, 'reloadItems');
       spyOn(annotationsFacade, 'updateAnnotationGroup');
 
       actions$ = hot('a', {
@@ -570,7 +565,6 @@ describe('GraphicalTakeoffEffects', () => {
 
     it('should reload the audit trail and produce a success toast message if both the annotations and the estimate line item are updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
@@ -581,7 +575,6 @@ describe('GraphicalTakeoffEffects', () => {
 
       spyOn(toastService, 'success');
       spyOn(toastService, 'error');
-      spyOn(estimateLineItemService, 'reloadItems');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -598,14 +591,12 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(estimateLineItemService.reloadItems).toHaveBeenCalled();
       expect(toastService.success).toHaveBeenCalled();
       expect(toastService.error).not.toHaveBeenCalled();
     });
 
     it('should not reload the audit trail and should show a toast error if both the annotations and the estimate line item are not updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
@@ -616,7 +607,6 @@ describe('GraphicalTakeoffEffects', () => {
 
       spyOn(toastService, 'error');
       spyOn(toastService, 'success');
-      spyOn(estimateLineItemService, 'reloadItems');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -635,14 +625,12 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(estimateLineItemService.reloadItems).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalled();
       expect(toastService.success).not.toHaveBeenCalled();
     });
 
     it('should error if the annotations are not updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(ToastService);
 
@@ -653,7 +641,6 @@ describe('GraphicalTakeoffEffects', () => {
 
       spyOn(toastService, 'error');
       spyOn(toastService, 'success');
-      spyOn(estimateLineItemService, 'reloadItems');
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroup({
@@ -670,7 +657,6 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(estimateLineItemService.reloadItems).not.toHaveBeenCalled();
       expect(toastService.error).toHaveBeenCalled();
       expect(toastService.success).not.toHaveBeenCalled();
     });
@@ -679,7 +665,6 @@ describe('GraphicalTakeoffEffects', () => {
 
   describe('deleteTakeoff', () => {
     it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', () => {
-      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
 

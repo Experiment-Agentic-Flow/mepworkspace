@@ -19,6 +19,7 @@ export class EstimateTakeoffFacade {
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
+  auditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getAuditTrailLoaded);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -88,5 +89,9 @@ export class EstimateTakeoffFacade {
 
   buildLineItem(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
     this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
+  }
+
+  resetAuditTrailLoaded() {
+    this.store.dispatch(EstimateTakeoffActions.resetAuditTrailLoaded());
   }
 }

@@ -131,7 +131,7 @@ export class GraphicalTakeoffEffects {
       ofType(GraphicalTakeoffActions.updateScaleSuccess),
       switchMap((action) => {
         this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
-        this.estimateLineItemService.reloadItems();
+        this.estimateTakeoffFacade.resetAuditTrailLoaded();
         return of(GraphicalTakeoffActions.auditTrailRefreshed());
       })
     )
@@ -177,7 +177,6 @@ export class GraphicalTakeoffEffects {
           take(1),
           switchMap((val, index) => {
             this.toastService.success(this.translocoService.translate('graphicalTakeoff.takeoff.updateTakeoffSuccess'));
-            this.estimateLineItemService.reloadItems();
             return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
           }),
           catchError((err) => {

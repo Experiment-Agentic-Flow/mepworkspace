@@ -31,7 +31,9 @@ describe('EstimateTakeoffEffects', () => {
       updateEstimateItemsOnScaleChange() {
         return EMPTY;
       },
-      reloadItems() {},
+      getDataSourceConfiguration() {
+        return undefined;
+      }
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -271,7 +273,7 @@ describe('EstimateTakeoffEffects', () => {
       const emits = [];
       effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
+      expect(emits[0]).toEqual(EstimateTakeoffActions.resetAuditTrailLoaded());
       expect(serviceSpy).toHaveBeenCalledWith('12345');
     });
 
@@ -293,22 +295,6 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteLineItemSuccess$', () => {
-    it('should call reloadItems() method and dispatch deleteLineItemReloadSuccess()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'reloadItems');
-
-      actions$.next(EstimateTakeoffActions.deleteLineItemSuccess());
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.deleteEstimateLineItemSuccess$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemReloadSuccess());
-      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 

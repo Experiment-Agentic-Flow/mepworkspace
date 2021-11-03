@@ -116,11 +116,14 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
-
 export const buildLineItem = createAction(
   '[EstimateTakeoff] Build Line Item',
-  props<{ estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[] }>()
+  props<{ estimateLineItem: EstimateLineItem; wbsNodes: WbsNodeExtended[] }>()
 );
+
+export const resetAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Audit Trail Loaded');
+
+export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
 
 const estimateTakeoffActions = union({
   addAssemblyItem,
@@ -149,7 +152,9 @@ const estimateTakeoffActions = union({
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
-  updateAssemblyItem
+  updateAssemblyItem,
+  setAuditTrailLoaded: resetAuditTrailLoaded,
+  auditTrailLoadedSuccess,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
