@@ -183,97 +183,110 @@ describe('CanvasComponent', () => {
     expect(options.polarCountEnabled).toEqual(false);
   });
 
-  it('should handle canvas command changes', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.changeTool,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'mockymock',
-      cssIcon: 'far fa-meh',
-    };
-    component.canvasCommand = mockModeCommand;
 
-    component.ngOnChanges({
-      canvasCommand: new SimpleChange(null, component.canvasCommand, true),
+  describe('ngOnChanges()', () => {
+    it('should handle canvas command changes', () => {
+      const mockModeCommand: CanvasCommand = {
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.changeTool,
+        commandArgs: 'args',
+        category: TOOL_CATEGORY.commands,
+        name: 'mockymock',
+        cssIcon: 'far fa-meh',
+      };
+      component.canvasCommand = mockModeCommand;
+
+      component.ngOnChanges({
+        canvasCommand: new SimpleChange(null, component.canvasCommand, true),
+      });
+      fixture.detectChanges();
+      expect(component.processCommand).toHaveBeenCalled();
     });
-    fixture.detectChanges();
-    expect(component.processCommand).toHaveBeenCalled();
-  });
 
-  it('should handle appSettings changes', () => {
-    component.appSettings = {};
+    it('should handle appSettings changes', () => {
+      component.appSettings = {};
 
-    component.ngOnChanges({
-      appSettings: new SimpleChange(null, component.appSettings, true),
+      component.ngOnChanges({
+        appSettings: new SimpleChange(null, component.appSettings, true),
+      });
+      fixture.detectChanges();
+      expect(component.processStateChange).toHaveBeenCalled();
     });
-    fixture.detectChanges();
-    expect(component.processStateChange).toHaveBeenCalled();
-  });
 
-  it('should handle activeAnnotations changes (old takeoff behavior and for new graphical takeoff on drawing change)', () => {
-    component.activeAnnotations = [{ id: 'id' }];
-    component.isCanvasRefreshEnabled = true;
+    it('should handle activeAnnotations changes (old takeoff behavior and for new graphical takeoff on drawing change)', () => {
+      component.activeAnnotations = [{ id: 'id' }];
+      component.isCanvasRefreshEnabled = true;
 
-    component.ngOnChanges({
-      activeAnnotations: new SimpleChange([], component.activeAnnotations, false),
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange([], component.activeAnnotations, false),
+      });
+      fixture.detectChanges();
+      expect(component.currentRotation).toBe(0);
+      expect(component.canvasManager.changeMode).toHaveBeenCalled();
+      expect(component.processAnnotationsChange).toHaveBeenCalled();
     });
-    fixture.detectChanges();
-    expect(component.currentRotation).toBe(0);
-    expect(component.canvasManager.changeMode).toHaveBeenCalled();
-    expect(component.processAnnotationsChange).toHaveBeenCalled();
-  });
 
-  it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-    const oldAnnotations = { objects: [{ id: 'foo' }] };
-    const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-    component.isCanvasRefreshEnabled = false;
+    it('should handle activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+      const oldAnnotations = { objects: [{ id: 'foo' }] };
+      const newAnnotationsItemAdded = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      component.isCanvasRefreshEnabled = false;
 
-    component.ngOnChanges({
-      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, false),
+      });
+      flush();
+      fixture.detectChanges();
+
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
+      expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
+    }));
+
+    it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
+      const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
+      const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
+      component.isCanvasRefreshEnabled = false;
+
+      component.ngOnChanges({
+        activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
+      });
+      flush();
+      fixture.detectChanges();
+
+      expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
+      expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
+      expect(component.canvasManager.clearSelection).toHaveBeenCalled();
+    }));
+
+    it('should handle rotationChange changes', () => {
+      component.rotationChange = 90;
+      component.tempAnnotations = [];
+
+      component.ngOnChanges({
+        rotationChange: new SimpleChange(null, component.rotationChange, false),
+      });
+      fixture.detectChanges();
+      expect(component.processDrawingChange).toHaveBeenCalled();
     });
-    flush();
-    fixture.detectChanges();
 
-    expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemAdded, null);
-    expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
-  }));
+    it('should handle adderValue changes', () => {
+      component.appSettings = {};
 
-  it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
-    const oldAnnotations = { objects: [{ id: 'foo' }, { id: 'bar' }] };
-    const newAnnotationsItemDeleted = { objects: [{ id: 'foo' }] };
-    component.isCanvasRefreshEnabled = false;
-
-    component.ngOnChanges({
-      activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
+      component.ngOnChanges({
+        adderValue: new SimpleChange(null, 35.25, true),
+      });
+      fixture.detectChanges();
+      expect(component.canvasManager.setAdderValue).toHaveBeenCalledWith(35.25);
     });
-    flush();
-    fixture.detectChanges();
 
-    expect(component.canvasManager.loadAnnotationsWithoutRefresh).toHaveBeenCalledWith(newAnnotationsItemDeleted, null);
-    expect(component.toggleCanvasRefresh.emit).toHaveBeenCalled();
-    expect(component.canvasManager.clearSelection).toHaveBeenCalled();
-  }));
+    it('should handle isInAdderMode changes', () => {
+      component.appSettings = {};
 
-  it('should handle rotationChange changes', () => {
-    component.rotationChange = 90;
-    component.tempAnnotations = [];
-
-    component.ngOnChanges({
-      rotationChange: new SimpleChange(null, component.rotationChange, false),
+      component.ngOnChanges({
+        isInAdderMode: new SimpleChange(null, true, true),
+      });
+      fixture.detectChanges();
+      expect(component.canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
     });
-    fixture.detectChanges();
-    expect(component.processDrawingChange).toHaveBeenCalled();
-  });
-
-  it('should handle isInAdderMode changes', () => {
-    component.appSettings = {};
-
-    component.ngOnChanges({
-      isInAdderMode: new SimpleChange(null, true, true),
-    });
-    fixture.detectChanges();
-    expect(component.canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
   });
 
   it('processDrawingChange should call clearAnnotations, update values if tempAnnotations is null and rotation has changed', () => {
@@ -342,6 +355,14 @@ describe('CanvasComponent', () => {
       component.ngOnInit();
 
       expect(component.isCanvasRefreshEnabled).toEqual(true);
+    });
+
+    it('should set adderValue on the options object to the value of the input value', () => {
+      component.adderValue = 20.25;
+
+      component.ngOnInit();
+
+      expect(component.options.adderValue).toEqual(20.25);
     });
 
     it(' should set options using empty strings as default values', () => {

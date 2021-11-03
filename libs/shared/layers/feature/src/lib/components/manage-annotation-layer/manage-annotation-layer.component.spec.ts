@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
@@ -11,6 +11,8 @@ import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
+import { StateService } from '../../application-services/state.service';
 
 
 @Directive({ selector: '[cdkTrapFocus]' })
@@ -23,6 +25,38 @@ const layersFacadeStub = {
   layers$: of([]),
   isPopupVisible$: of(),
   isLayerSaveInProgress$: of()
+};
+const stateServiceStub = {
+  styles$: of([]),
+};
+const layersGridConfigMock = {
+  getGridOptions() {
+    return {
+      sorting: {
+        mode: ""
+      },
+      editing: {
+        mode: ""
+      },
+      scrolling: {
+        showScrollbar: ""
+      },
+      paging: {
+        pageSize: 0,
+        enabled: false
+      },
+      selectedRowKeys: [],
+      selection: {
+        mode: "single",
+      },
+      remoteOperations: false,
+      dataSource: {
+        data: [{ id: "test" }]
+      },
+      hoverStateEnabled: false,
+      stateStoring: { storageKey: '' }
+    }
+  }
 };
 
 describe('ManageAnnotationLayerComponent', () => {
@@ -43,6 +77,8 @@ describe('ManageAnnotationLayerComponent', () => {
       ],
       providers: [
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
@@ -110,6 +146,15 @@ describe('ManageAnnotationLayerComponent', () => {
 
     component.onShowing(event);
     fixture.detectChanges();
-    console.log(JSON.stringify(event));
+  });
+  
+  it('should call mepGrid refresh() on ngOnInit()', () => {
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 });

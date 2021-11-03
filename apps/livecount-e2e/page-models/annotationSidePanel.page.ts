@@ -9,9 +9,40 @@ export class AnnotationSidePanelPage {
 
   //element locators
   annotationSidePanelHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="title"]'));
-
+  annotationStyleHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[id="style-title"]'));
+  annotationLayerHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[id="layer-title"]'));
+  annotationPropertiesHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[id="annotation-title"]'));
+  annotationPropertiesDetailsAnnotation = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="annotation-details"]'));
+  annotationPropertiesDetailsUser = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="user"]'));
+  closeAnnotationSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
+  
+  
   public async GetTextAnnotationSidePanelHeader() {
     return await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
   };
 
+  public async GetTextAnnotationStyleHeader() {
+    return await this.EventHandler.GetElementText(this.annotationStyleHeader);
+  };
+
+  public async GetTextAnnotationLayerHeader() {
+    return await this.EventHandler.GetElementText(this.annotationLayerHeader);
+  };
+
+  public async GetTextAnnotationPropertiesHeader() {
+    return await this.EventHandler.GetElementText(this.annotationPropertiesHeader);
+  };
+
+  public async GetTextAnnotationPropertiesDetailsAnnotation() {
+    return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsAnnotation);
+  };
+
+  public async GetTextAnnotationPropertiesDetailsUser() {
+    return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsUser);
+  };
+
+  public async ClickCloseAnnotationSidePanel() {
+    return await this.EventHandler.Click(this.closeAnnotationSidePanel);
+  };
+  
 } // end AnnotationSidePanelPage
