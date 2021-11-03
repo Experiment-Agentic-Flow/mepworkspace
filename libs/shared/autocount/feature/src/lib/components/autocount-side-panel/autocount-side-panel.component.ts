@@ -58,7 +58,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
         return true;
       }
 
-      return search.subSearches.some((subSearch) => !subSearch.isAbandoned && !subSearch.isDone);
+      return search.subSearches?.some((subSearch) => !subSearch.isAbandoned && !subSearch.isDone);
     });
     if (!anyPending) {
       return;
