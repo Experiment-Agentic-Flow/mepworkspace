@@ -8,10 +8,10 @@ describe('Shared drawing feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const drawingsKeys = ["dragAndDrop", "browseFiles", "searchByDrawingName", "uploaded"];
-    const takeoffKeys =  ["uploadNewDrawing", "drawingScaleMessage", "canBeginTakeoff", "annotateOnDrawingMessage", "customDrawingNotification", "footer", "drawingPopup", "drawingScale"];
+    const drawingsKeys = ["dragAndDrop", "browseFiles", "searchByDrawingName", "uploaded", "takeOffWithDrawings", "takeOffWithoutDrawings", "continue", "scheduleItems", "selectSystems", "nextTakeOff"];
+    const takeoffKeys =  ["uploadNewDrawing", "drawingScaleMessage", "canBeginTakeoff", "manageDrawingList", "annotateOnDrawingMessage", "customDrawingNotification", "footer", "drawingPopup", "drawingScale"];
     const footerKeys = ["unableToRotate", "rotateLeft", "rotateRight"];
-    const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing"];
+    const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing", "uniqueDrawingName", "removeDrawing", "removeInUseDrawing", "removeSavedDrawingFirstPart", "removeSavedDrawingSecondPart"];
     const drawingScaleKeys = ["chooseAScale", "setScale", "or", "drawScale", "dimension", "noScale","unitOfMeasurement"];
     const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired","noScaleSelected", "drawingStatus", "editDrawingStatusError", "selectContextMenu", "hasAnnotationsTitle", "deleteDrawing", "setScale", "cannotSetScaleMultipleDrawings"]
 

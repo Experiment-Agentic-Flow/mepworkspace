@@ -11,7 +11,7 @@ export class AdderElevationPaneComponent implements OnInit {
 
   @Input() paneOpen: boolean;
   @Input() inAdderMode: boolean = true;
-  @Input() defaultValue: number = 0;
+  @Input() adderOrElevationValue: number = 0;
   @Output() valueSubmitted = new EventEmitter();
 
   adderElevationForm!: FormGroup;
@@ -20,7 +20,7 @@ export class AdderElevationPaneComponent implements OnInit {
 
   ngOnInit(): void {
     this.adderElevationForm = new FormGroup({
-      adderElevationValue: new FormControl(this.defaultValue, [
+      adderElevationValue: new FormControl(this.adderOrElevationValue, [
         Validators.required,
         Validators.minLength(1),
         Validators.min(0.01)      
@@ -29,8 +29,11 @@ export class AdderElevationPaneComponent implements OnInit {
   }
 
   onSubmit(){
-    this.paneOpen = false;
-    this.valueSubmitted.emit(this.adderElevationForm.get('adderElevationValue').value);
+    // Form value is a string, but we need a number
+    const numeric = Number(this.adderElevationForm.get('adderElevationValue').value);
+    this.valueSubmitted.emit(numeric);
+    
+    //To disable the commit button after a value is submitted
+    this.adderElevationForm.setErrors({'incorrect': true});
   }
-
 }

@@ -55,9 +55,9 @@ export class EstimateValidation {
         'estimateid',
         expectedEstimateId,
         index
-      );
+      );      
       expectedEstimate.EstimateId === ''
-        ? expect(estimateIdInState === null || estimateIdInState === '').toBe(false)
+        ? expect(estimateIdInState === null || estimateIdInState === '').toBe(true)
         : expect(estimateIdInState).toEqual(expectedEstimate.EstimateId.trim());
       // DueDate
       let bidDateInState = await this.GetEstimatePropertyValueInState(stateHandler, 'dueDate', null, index);
@@ -123,11 +123,10 @@ export class EstimateValidation {
 
   private async VerifyErrorMessage(error: string) {
     try {
-      expect(await this.ErrorHandler.IsErrorMessagePresent(error, this.CreateEstimatePage.ErrorMessages)).toEqual(
-        error
-      );
+      expect(await this.ErrorHandler.IsErrorMessagePresent(error, this.CreateEstimatePage.ErrorMessages)).toEqual(error);
     } catch (e) {
       console.log('ERROR: ', e);
+      expect('There was an error:' + e).toBe('To not have an error');
     }
   }
 

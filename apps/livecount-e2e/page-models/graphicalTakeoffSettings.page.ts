@@ -9,11 +9,21 @@ export class GraphicalTakeoffSettingsPage {
 
   //element locators
   GraphicalTakeoffSettingsLink = element(by.id('graphicalTakeoffSettingsMenuLink'));
-
+  StylesTab = element(by.xpath('//span[.=\'Styles\']'))
+  
   public async ClickGraphicalTakeoffSettingsLink() {
     await this.EventHandler.Click(this.GraphicalTakeoffSettingsLink);
   };
 
+  public async ClickUserSettingsTab(TabName) {
+    switch (TabName) {
+      case 'Styles':
+        await this.EventHandler.Click(this.StylesTab);
+        break;
+      default:
+        console.log('TabName is invalid !!!' + TabName);
+    }
+  };
 
 } // end GraphicalTakeoffSettingsPage
 

@@ -1,7 +1,7 @@
 import { MockComponent, MockService } from 'ng-mocks';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -50,13 +50,18 @@ import {
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListComponent, DrawingListItemComponent  } from '@hcworkspace/shared/drawings/feature';;
-import { DrawingSelectComponent  } from '@hcworkspace/hcui/drawings/feature';;
-import {DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } from '@hcworkspace/shared/drawings/feature';;
+import {
+  DrawingListComponent,
+  DrawingListItemComponent,
+  DrawingSelectComponent,
+  DrawingScaleComponent,
+  DrawingRotationComponent,
+  FileUploadComponent,
+} from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
-import { StateService as CanvasStateService } from '@hcworkspace/canvas'
+import { StateService as SharedCanvasFrameworkFeatureStateService } from '@hcworkspace/shared/canvas-framework/feature'
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ template: '' })
@@ -100,7 +105,7 @@ describe('TakeoffComponent', () => {
   let ticksheetStub: InstructionsService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
-  let canvasStateServiceStub: CanvasStateService;
+  let canvasStateServiceStub: SharedCanvasFrameworkFeatureStateService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -408,7 +413,7 @@ describe('TakeoffComponent', () => {
         DxTreeViewModule,
         NgSelectModule,
         HttpClientTestingModule,
-        CanvasModule,
+        SharedCanvasFrameworkFeatureModule,
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],
@@ -427,7 +432,7 @@ describe('TakeoffComponent', () => {
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useValue: takeoffStateServiceStub },
-        { provide: CanvasStateService, useValue: canvasStateServiceStub },
+        { provide: SharedCanvasFrameworkFeatureStateService, useValue: canvasStateServiceStub },
       ]
     }).compileComponents();
   }));

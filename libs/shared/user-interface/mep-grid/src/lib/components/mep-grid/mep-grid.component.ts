@@ -19,6 +19,9 @@ import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
+import DataSource from 'devextreme/data/data_source';
+import { Observable, ReplaySubject } from 'rxjs';
+import { map, tap } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-grid',
@@ -43,8 +46,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   _groupByColumns: string[] = [];
   private customCellTemplateComponents = [];
   isGroupingApplied = false;
+  isInfoGraphicVisible$: Observable<boolean>;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
+  constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -57,6 +61,41 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this.loadCustomCellTemplates(this.gridOptions.columns);
     this.applySummaryTotalsStyles();
     this.applyReadOnlyColumnStyles();
+    if (this.gridOptions.noDataInfoGraphic) {
+      this.setupInfoGraphic();
+    }
+  }
+
+  private setupInfoGraphic() {
+    let isInitialLoad = true;
+    const isDataGridEmpty$ = new ReplaySubject(1);
+    const setupDataGridEmpty = (dataSource) => {
+      if (dataSource instanceof DataSource) {
+        dataSource.on('changed', () => {
+          isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+        });
+      }
+      if (dataSource instanceof Array) {
+        isDataGridEmpty$.next(dataSource.length === 0);
+      }
+    };
+    setupDataGridEmpty(this.gridOptions.dataSource);
+
+    this.gridOptions.onOptionChanged = (e) => {
+      if (e.fullName !== 'dataSource') return;
+      setupDataGridEmpty(e.value);
+    };
+
+    this.isInfoGraphicVisible$ = isDataGridEmpty$.pipe(
+      map(
+        (isEmpty) =>
+          (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+          (isEmpty && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
+      ),
+      tap(() => {
+        isInitialLoad = false;
+      })
+    );
   }
 
   ngAfterViewInit() {
@@ -83,7 +122,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         customCellTemplates.push(column.customHeaderCellTemplate);
         column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
       }
-      if(column.customGroupCellTemplate) {
+      if (column.customGroupCellTemplate) {
         customCellTemplates.push(column.customGroupCellTemplate);
         column.groupCellTemplate = <any>column.customGroupCellTemplate.templateName;
       }

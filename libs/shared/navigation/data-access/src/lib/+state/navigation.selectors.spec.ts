@@ -22,7 +22,7 @@ describe('Navigation Selectors', () => {
     id: '',
     link: '',
     description: '',
-    IsVisible$: of(true),
+    isVisible$: of(true),
   }];
 
   beforeEach(() => {

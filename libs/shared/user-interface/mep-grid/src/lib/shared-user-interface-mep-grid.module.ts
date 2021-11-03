@@ -11,6 +11,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxCheckBoxModule, DxContextMenuModule, DxDataGridModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 
 @NgModule({
   imports: [
@@ -21,6 +22,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepToolbarModule,
     DxContextMenuModule,
     DxCheckBoxModule,
+    SharedUserInterfaceMepInfographicModule
   ],
   declarations:[
     MEPGridComponent,

@@ -1,0 +1,365 @@
+import { Injectable } from '@angular/core';
+import {
+  CanvasCommand,
+  CANVAS_OBJECT_GROUP_TYPE,
+  COMMAND,
+  KEY_BINDING_ACTION,
+  TOOL_CATEGORY,
+  TOOL_TYPE,
+} from '@hcworkspace/data-models/estimate-models';
+import { MODES, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ToolsProvider {
+  constructor(private translocoService: TranslocoService) {}
+
+  get zoomIn() {
+    return {
+      id: 'canvasToolZoomIn',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.changeZoom,
+      category: TOOL_CATEGORY.views,
+      commandArgs: 1.25,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.zoomIn'),
+      tool: { step: 0.25, scalePage: false, scaleFull: false },
+      cssIcon: 'ticons ticons-zoom_in',
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get zoomOut() {
+    return {
+      id: 'canvasToolZoomOut',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.changeZoom,
+      category: TOOL_CATEGORY.views,
+      commandArgs: -1.25,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.zoomOut'),
+      tool: { step: -0.25, scalePage: false, scaleFull: false },
+      cssIcon: 'ticons ticons-zoom_out',
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get pan() {
+    return {
+      id: 'canvasToolPan',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleMode,
+      category: TOOL_CATEGORY.views,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.pan'),
+      tool: { name: MODES.pan },
+      state: false,
+      cssIcon: 'ticons ticons-hand',
+      enabled: true,
+      default: false,
+      active: false,
+      allowAnnotations: false,
+      hotkey: KEY_BINDING_ACTION.pan,
+    };
+  }
+
+  get select() {
+    return {
+      id: 'canvasToolSelect',
+      type: TOOL_TYPE.toggle,
+      command: COMMAND.toggleMode,
+      category: TOOL_CATEGORY.views,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.select'),
+      tool: { name: MODES.select },
+      state: false,
+      cssIcon: 'ticons ticons-select_single',
+      enabled: true,
+      default: true,
+      active: true,
+      allowAnnotations: true,
+      hotkey: KEY_BINDING_ACTION.select,
+    };
+  }
+
+  get actualSize() {
+    return {
+      id: 'canvasToolZoomActualSize',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.setActualSize,
+      category: TOOL_CATEGORY.views,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.actualSize'),
+      cssIcon: 'ticons ticons-crop_original',
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get fitToWindow() {
+    return {
+      id: 'canvasToolFitToWindow',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.fitToViewport,
+      category: TOOL_CATEGORY.views,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.fitToWindow'),
+      svgIcon: this.assetPath('fitToWindow.svg'),
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get rectangle() {
+    return {
+      id: 'canvasToolRectangle',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.rectangle'),
+      tool: { name: 'rectangle' },
+      cssIcon: 'ticons ticons-draw_rectangle',
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get circle() {
+    return {
+      id: 'canvasToolCircle',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.circle'),
+      tool: { name: 'circle' },
+      cssIcon: 'ticons ticons-draw_circle',
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get stickyNote() {
+    return {
+      id: 'canvasToolNote',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.note'),
+      tool: { name: 'stickyNote' },
+      svgIcon: this.assetPath('stickyNote.svg'),
+      enabled: true,
+      active: false,
+      hotkey: null,
+    };
+  }
+
+  get polygon() {
+    return {
+      id: 'canvasToolPolygon',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.polygon'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.connectedPolygon },
+      svgIcon: this.assetPath('polygon.svg'),
+      enabled: true,
+      active: false,
+      hotkey: KEY_BINDING_ACTION.polygon,
+    };
+  }
+
+  get dimensionLine() {
+    return {
+      id: 'canvasToolDimensionLine',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.dimension'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.dimensionLine },
+      cssIcon: 'ticons ticons-measure_up',
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get highlighterLine() {
+    return {
+      id: 'canvasHighlighterLine',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.highlighter'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighterLine },
+      svgIcon: this.assetPath('highlighterLine.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get highlighter() {
+    return {
+      id: 'canvasFreeHandHighlighter',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.freeHandHighlighter'),
+      tool: { name: CANVAS_OBJECT_GROUP_TYPE.highlighter },
+      svgIcon: this.assetPath('highlighterFreehand.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get rectangleWorkspace() {
+    return {
+      id: 'canvasRectangleWorkspace',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.rectangleWorkspace'),
+      tool: {
+        name: 'rectangleWorkspace',
+        style: {
+          label: this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
+        },
+      },
+      cssIcon: 'ticons ticons-select_assembly',
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get polygonWorkspace() {
+    return {
+      id: 'canvasPolygonWorkspace',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.polygonWorkspace'),
+      tool: {
+        name: 'polygonWorkspace',
+        style: {
+          label: this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+        },
+      },
+      svgIcon: this.assetPath('polygonWorkspace.svg'),
+      enabled: true,
+      active: false,
+    };
+  }
+
+  get pointGroup() {
+    return {
+      id: 'canvasToolManualCount',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.count'),
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        isAddition: false,
+        groupId: '',
+      },
+      svgIcon: this.assetPath('pointGroup.svg'),
+      enabled: true,
+      active: false,
+      hotkey: KEY_BINDING_ACTION.count,
+    };
+  }
+
+  get connectedLine() {
+    return {
+      id: 'canvasToolLength',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.length'),
+      tool: {
+        name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+      },
+      svgIcon: this.assetPath('length.svg'),
+      enabled: true,
+      active: false,
+      hotkey: KEY_BINDING_ACTION.length,
+    };
+  }
+
+  get autoCount() {
+    return {
+      id: 'canvasToolAutoCount',
+      type: TOOL_TYPE.simple,
+      command: COMMAND.toggleAutoCountResults,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.autoCount'),
+      svgIcon: this.assetPath('autoCount.svg'),
+      enabled: true,
+      active: false,      
+    };
+  }
+
+  get polar(): CanvasCommand {
+    return {
+      id: 'canvasToolPolar',    
+      type: TOOL_TYPE.toggle,
+      command:  COMMAND.togglePolar,
+      category: TOOL_CATEGORY.modes,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
+      onName: this.translocoService.translate('takeoff.footer.deactivatePolarMode'),             
+      svgIcon: this.assetPath('polar.svg'),
+      enabled: true,
+      active: false,   
+      state: false,      
+    };
+  }
+
+  get autoCountSearchTool() {
+    return {
+      id: 'canvasToolAutoCount',
+      type: TOOL_TYPE.annotation,
+      command: COMMAND.drawAnnotation,
+      category: TOOL_CATEGORY.annotations,
+      executeImmediately: true,
+      name: this.translocoService.translate('takeoff.footer.autoCount'),
+      tool: {
+        name: TOOLS.autoCount,
+        isAddition: false,
+        groupId: '',
+        hoverCursor: 'default',
+      },
+      svgIcon: this.assetPath('autoCount.svg'),
+      enabled: true,
+      active: false,      
+    };
+  }
+
+  private assetPath(fileName: string) {
+    // this asset path must be set up to for the app in angular.json
+    return `/assets/estimation/images/${fileName}`;
+  }
+}

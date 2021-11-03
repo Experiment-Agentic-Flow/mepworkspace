@@ -4,5 +4,5 @@ export interface UserSetting {
   id: string;
   link: string;
   description: string;
-  IsVisible$: Observable<boolean>;
+  isVisible$: Observable<boolean>;
 }

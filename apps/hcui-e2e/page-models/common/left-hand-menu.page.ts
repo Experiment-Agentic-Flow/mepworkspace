@@ -38,7 +38,7 @@ export class LeftHandMenuPage {
 
   public async ClickTakeoffLink(fullScreen?) {
     fullScreen ? await this.EventHandler.Click(this.TakeoffFullScreenLink) : await this.EventHandler.Click(this.TakeoffGraphicalLink);
-  }
+    }
 
   
 } // end LeftHandMenuPage

@@ -74,14 +74,9 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const attachmentsLink$ = combineLatest([
-      this.licenseFacade.featureProjectAttachments$,
-      this.projectsFacade.selectedProjectId$,
-    ]).pipe(
-      map(([featureProjectAttachments, selectedProjectId]) => {
-        return featureProjectAttachments && !(selectedProjectId === NO_PROJECT)
-          ? [this.menuDefinition.attachments()]
-          : [];
+    const attachmentsLink$ = this.projectsFacade.selectedProjectId$.pipe(
+      map((selectedProjectId) => {
+        return !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
       })
     );
 

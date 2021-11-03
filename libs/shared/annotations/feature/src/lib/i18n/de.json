@@ -12,9 +12,30 @@
     "adder": "Addierer",
     "commit": "Verpflichten",
     "confirmAdderValue": "Addiererwert bestätigen",
-    "changeAdderValue": "Addiererwert ändern"
+    "changeAdderValue": "Addiererwert ändern",
+    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Übernehmen“"
   },
   "annotationDetails": {
-    "annotationProperties": "Eigenschaften von Anmerkungen"
+    "annotationProperties": "Eigenschaften von Anmerkungen",
+    "style": "Stil",
+    "highlighter": "Freihand-Textmarker",
+    "highlighterLine": "Linienmarker",
+    "stickyNote": "Hinweis",
+    "rectangleWorkspace": "Rechteckiger Arbeitsbereich",
+    "polygonWorkspace": "Polygon-Arbeitsbereich",
+    "dimensionLine": "Abmessung",
+    "pointGroup": "Anzahl",
+    "connectedLine": "Länge",
+    "connectedPolygon": "Polygon",
+    "rectangle": "Rechteck",
+    "circle": "Zirkel",
+    "user": "Benutzer",
+    "unknown": "Unbekannt",
+    "totalLength": "Gesamtlänge"
+  },
+  "sidebar": {
+    "annotation": "Anmerkung",
+    "apply": "Anwenden",
+    "close": "Schliessen"
   }
 }

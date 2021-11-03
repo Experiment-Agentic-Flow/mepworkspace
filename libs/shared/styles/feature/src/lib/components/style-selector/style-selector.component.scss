@@ -4,6 +4,12 @@
   background-repeat: no-repeat;
   background-position: 2px;
 }
-.ng-placeholder, .ng-value {
-  padding-left: 15px;
+:host ::ng-deep {
+  .ng-placeholder, .ng-value {
+    padding-left: 15px;
+  }
+}
+
+#manage-styles {
+  padding: 2px 7px;
 }

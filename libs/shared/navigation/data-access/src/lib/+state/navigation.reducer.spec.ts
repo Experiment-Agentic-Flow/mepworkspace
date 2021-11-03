@@ -118,9 +118,9 @@ describe('Navigation Reducer', () => {
           id: '1',
           link: 'localhost:4200/companysettings',
           description: 'User company settings',
-          IsVisible$: of(true),
+          isVisible$: of(true),
         },
-        { id: '2', link: 'localhost:4200/customers', description: 'Application customers', IsVisible$: of(false) },
+        { id: '2', link: 'localhost:4200/customers', description: 'Application customers', isVisible$: of(false) },
       ];
       const action = NavigationActions.setUserSettings({ userSettings: userSettings });
       const result: NavigationState = reducer(initialState, action);

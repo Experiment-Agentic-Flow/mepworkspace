@@ -41,6 +41,7 @@ export class FabricExtensionsObject {
           'supportHover',
           'svgPath',
           'systemId',
+          'styleId',
           'takeoffId',
           'userId',
           'userName',

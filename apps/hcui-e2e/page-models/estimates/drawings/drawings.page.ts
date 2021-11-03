@@ -9,8 +9,8 @@ export class DrawingPage {
   EventHandler: EventHandler;
 
   continueWithoutDrawingButton = element(by.id('btnNavigateTicksheet'));
-  drawingName = element.all(by.css('[data-test="drawing-name"]'));
-  drawingUploadedDateTime = element.all(by.css('div[data-test="drawing-upload-date"]'));
+  drawingName = element.all(by.css('[data-test-field="name"]'));
+  drawingUploadedDateTime = element.all(by.css('[data-test-field="createdDate"]'));
   yellowDrawingConversionSpinner = element(by.css('[data-test="drawing-converting-indicator"]'));
   
   async clickContinueWithoutDrawingButton() {

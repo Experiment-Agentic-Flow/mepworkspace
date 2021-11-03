@@ -60,6 +60,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isMCAAValid: boolean;
   isAlive: boolean;
   defaultMeasurementUnits: MeasurementUnits;
+  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -112,6 +113,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .subscribe((result) => {
         this.isMCAAValid = result;
       });
+
+    this.estimateStateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
+      this.isFeatureProWbsEnabled = result;
+    });
   }
 
   ngOnInit(): void {
@@ -302,7 +307,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
-      this.estimateStateService.resetLastUserWbsNode();
+      if (this.isFeatureProWbsEnabled) {
+        this.estimateStateService.resetUsedWorkBreakdowns();
+      } else {
+        this.estimateStateService.resetLastUserWbsNode();
+      }
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }

@@ -560,7 +560,7 @@ describe('ConnectedLineTool', () => {
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.adder).toEqual(45);
-        expect(addedCircle.counted).toEqual(false);
+        expect(addedCircle.counted).toEqual(true);
 
         const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
 

@@ -62,7 +62,7 @@
 }
 
 #commitButton{
-    width: 62px;
+    min-width: 62px;
     height: 0px;
     font-size: 12px;
     padding: 1.5px;
@@ -71,7 +71,6 @@
 }
 
 #adderLabel{
-    
     margin-bottom: 5px;
     font-family: Open Sans;
     font-style: normal;
@@ -93,4 +92,9 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type=number] {
   -moz-appearance: textfield;
+}
+
+#innerDiv{
+    position: absolute;
+    width: 97px;
 }

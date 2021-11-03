@@ -20,7 +20,7 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale
+  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -37,6 +37,7 @@ export interface AnnotationsState {
   isCanvasRefreshEnabled: boolean;
   activeCommand?: CanvasCommand;
   isAnnotationScaleUpdated: boolean;
+  selectedAnnotationGroupId: string;
 }
 
 export const initialState: AnnotationsState = {
@@ -49,7 +50,8 @@ export const initialState: AnnotationsState = {
   isAnnotationGroupError: false,
   isCanvasRefreshEnabled: true,
   activeCommand: null,
-  isAnnotationScaleUpdated: false
+  isAnnotationScaleUpdated: false,
+  selectedAnnotationGroupId: null
 };
 
 export interface AnnotationsPartialState {
@@ -66,7 +68,6 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         estimateId: action.payload.estimateId,
         estimateLineItemId: action.payload.estimateLineItemId,
         measureType: action.payload.measureType,
-        styleId: action.payload.styleId
       }
       state = {...state, currentAnnotation: newAnnotationGroup };
       break;
@@ -166,7 +167,8 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
         ...state,
         annotationGroups: [...listWithDeletedGroupRemoved],
         isAnnotationGroupDeleted: true,
-        isCanvasRefreshEnabled: false
+        isCanvasRefreshEnabled: false,
+        selectedAnnotationGroupId: null
       };
       break;
     }
@@ -234,6 +236,20 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         isAnnotationScaleUpdated: false
+      };
+      break;
+    }
+    case setSelectedAnnotation.type: {
+      state = {
+        ...state,
+        selectedAnnotationGroupId: action.annotationId
+      };
+      break;
+    }
+    case clearSelectedAnnotation.type: {
+      state = {
+        ...state,
+        selectedAnnotationGroupId: null
       };
       break;
     }

@@ -8,6 +8,11 @@ import { AnnotationLayerComponent } from './components/annotation-layer/annotati
 import { ManageAnnotationLayerComponent } from './components/manage-annotation-layer/manage-annotation-layer.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { DxPopupModule } from 'devextreme-angular';
+import { NewLayerComponent } from './components/new-layer/new-layer.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 @NgModule({
   imports: [
@@ -16,10 +21,13 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
     FormsModule,
     ReactiveFormsModule,
     NgSelectModule,
+    DxPopupModule,
+    SharedUiModule,
     SharedUserInterfaceMepSliderPanelModule,
-    SharedUserInterfaceMepGridModule
+    SharedUserInterfaceMepGridModule,
+    SharedUserInterfaceMepToolbarModule
   ],
-  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent],
+  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent],
   exports: [AnnotationLayerComponent],
   providers: [
     {
