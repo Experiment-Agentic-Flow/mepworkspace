@@ -1,10 +1,9 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { HcuiMenuType, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
-import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuProjectsConfig } from './menu-projects-config';
 
 describe('MenuConfigFactory', () => {
