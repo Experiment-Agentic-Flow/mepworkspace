@@ -216,9 +216,6 @@ export default class Decoration {
       case 'lengthDecoration':
         text = object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
         break;
-      case 'elevationDecoration':
-        text = decoration.text; //update to current object elevation
-        break;
       case 'areaDecoration':
         text = object.area + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object area
         break;
@@ -228,6 +225,7 @@ export default class Decoration {
       case 'adderDecoration':
         text = object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
         break;
+      case 'elevationDecoration':
       case 'textDecoration':
       case 'linkDecoration':
         text = decoration.text; //doesn't change
