@@ -256,15 +256,15 @@ describe('AutocountSidePanelComponent', () => {
     });
   });
 
-  describe('onLaunchNewSerach', () => {
-    it('should emit autoCountLaunchSearch', () => {
+  describe('onNewSearchClicked', () => {
+    it('should emit newSearchClicked', () => {
       initComponent();
-      const autoCountLaunchSearchSpy = spyOn(component.autoCountLaunchSearch, 'emit');
+      const newSearchClickedSpy = spyOn(component.newSearchClicked, 'emit');
 
-      component.onLaunchNewSerach();
+      component.onNewSearchClicked();
 
       fixture.detectChanges();
-      expect(autoCountLaunchSearchSpy).toHaveBeenCalled();
+      expect(newSearchClickedSpy).toHaveBeenCalled();
     });
   });
 });
