@@ -1,9 +1,9 @@
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
-import { takeWhile, map, delay, filter } from 'rxjs/operators';
+import { takeWhile, delay, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
@@ -34,40 +34,27 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   header: string;
   browserLang: string;
 
-  private activeArea$: Observable<{ id: string; isItemList: boolean; type: AreaType }>;
-
-
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private stateService: StateService,
     private translocoService: TranslocoService
   ) {
 
-    // NOTE: the code below including activeArea$ and observables that are based on activeArea$ is getting complicated.
-    // Seems we could simplify this (along with the template code) by using activecomponent.activeArea, or if we need observalbes do one subscribe in the code
-    // Also the use of delay() seems unessary and makes testing extra challenging would be good if we can remove those
-    // https://jira.trimble.tools/browse/HON-11056
-
-    // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
-    // The reason looks to be transloco delaying the initilization process until the translations are loaded. It then kicks of the change detection cycle itself.
-    // This differs from the default angular initalization process where all child components are constructed before the change detection cycle is kicked off.
-    //
-    // The delay added below works around this by allowing the cycle to have completed before propgating additional updates.
-    // To avoid having to do this we would need to move the setting of the active area out of the child constructor and base it on the route instead so it feeds in from the top level.
-    this.activeArea$ = this.itemManagerFacade.activeArea$.pipe(
-      filter((activeArea) => !!activeArea),
-      delay(5)
-    );
-
-    this.isItemListActive$ = this.activeArea$.pipe(map((activeArea) => activeArea.type === AreaType.ItemLists));
-    this.isFavoritesActive$ = this.activeArea$.pipe(map((activeArea) => [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(activeArea.type)));
-    this.isItemLibraryActive$ = this.activeArea$.pipe(map((activeArea) => activeArea.type === AreaType.ItemLibrary));
-    this.showNavSidebar$ = this.activeArea$.pipe(map((activeArea) => activeArea.type !== AreaType.ItemLists));
+    this.itemManagerFacade.activeArea$
+    .pipe(
+      takeWhile(() => this.alive),
+      filter((activeArea) => !!activeArea)
+    )
+    .subscribe(activeArea => {      
+      this.isItemListActive$ =  of(activeArea.type === AreaType.ItemLists);
+      this.isFavoritesActive$ = of([AreaType.FavoriteLists, AreaType.FavoriteItems].includes(activeArea.type));
+      this.isItemLibraryActive$ = of(activeArea.type === AreaType.ItemLibrary);
+      this.showNavSidebar$ = of(activeArea.type !== AreaType.ItemLists)
+    });
 
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(
-      filter((breadcrumbs) => !!breadcrumbs),
-      delay(5)
+      filter((breadcrumbs) => !!breadcrumbs)
     );
 
     this.header$ = itemManagerFacade.header$;
@@ -96,8 +83,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     this.header$.pipe(takeWhile(() => this.alive)).subscribe((header) => (this.header = header));
     this.browserLang = getBrowserCultureLang();
   }
-
-  ngAfterViewInit(): void {}
 
   onActionItemClicked(action: string) {
     switch (action) {
