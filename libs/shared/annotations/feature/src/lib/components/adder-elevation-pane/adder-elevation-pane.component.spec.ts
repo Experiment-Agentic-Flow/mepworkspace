@@ -46,10 +46,12 @@ describe('AdderElevationPaneComponent', () => {
   });
   
   describe('ngOnInit()', () => {
-    it('should initialise form value for adderElevation form group', () => {     
-      const adderElevationFormGroup = component.adderElevationForm;
+    it('should initialise form value for adderElevation form group, setting the adderElevationValue to the input value', () => {     
+      component.adderOrElevationValue = 42.89;
+
+      component.ngOnInit();
       
-      expect(adderElevationFormGroup.value).toEqual({ adderElevationValue: 0 });
+      expect(component.adderElevationForm.value).toEqual({ adderElevationValue: 42.89 });
     });
   });
 
@@ -101,14 +103,30 @@ describe('AdderElevationPaneComponent', () => {
    });
 
   describe('onSubmit()', () => {
-    it('should emit valueSubmitted with the value of the adder input control', () => {      
+    it('should emit a numeric value of the adder input control and should set the adderElevation Form to invalid', () => {      
       spyOn(component.valueSubmitted, 'emit');
+      spyOn(component.adderElevationForm,"setErrors");
       const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
-      adderValueFormControl.setValue(25.06);
+      adderValueFormControl.setValue("25.06");
       component.onSubmit();
      
       expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);
+      expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
     });
+
+    it('should disable the commit button', waitForAsync(() => {
+      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
+      const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
+      adderValueFormControl.setValue(25.06);
+      
+      fixture.detectChanges();
+      expect(buttonElement.nativeElement.disabled).toEqual(false);
+      
+      component.onSubmit();
+      fixture.detectChanges();
+      
+      expect(buttonElement.nativeElement.disabled).toEqual(true);
+    }));
   });
 
   describe('Commit Button', () => {

@@ -799,6 +799,15 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('sendElevationChange()', () => {
+    it(`it should fire sendElevationChange for each canvas`, () => {
+      canvasManager.sendElevationChange(1);
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
+      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
+    });
+  });
+
   describe('toggleAnnotationLock()', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
@@ -955,6 +964,14 @@ describe('CanvasManager', () => {
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
       });
+    });
+  });
+
+  describe('setAdderValue()', () => {
+    it('should set the canvas adder value to the passed in argument value', () => {
+      canvasManager.setAdderValue(89.41);
+
+      expect(ActiveCanvas.adderValue).toEqual(89.41);
     });
   });
 });
