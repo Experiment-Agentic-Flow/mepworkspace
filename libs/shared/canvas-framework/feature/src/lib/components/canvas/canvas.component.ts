@@ -65,6 +65,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() isListExpanded: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
   @Input() isInAdderMode: boolean;
+  @Input() adderValue: number;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -104,7 +105,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       keybindings: this.userSettings ? this.userSettings.keybindings : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-      adderValue: 10,
+      adderValue: this.adderValue,
       showAdderAndElevation: true,
       canvasLock: false,
       enableDevMode: true,
@@ -216,7 +217,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
-              if (changedProp.previousValue.objects.length > changedProp.currentValue.objects.length) {
+              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
@@ -238,6 +239,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
         if(propName === 'isInAdderMode') {
           this.canvasManager.toggleAdderMode(changedProp.currentValue);
+        }
+
+        if(propName === 'adderValue') {
+          this.canvasManager.setAdderValue(changedProp.currentValue);
         }
       }
     }
@@ -341,7 +346,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.loadAnnotations(this.activeAnnotations);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
-            this.canvasManager.loadDrawing(this.activeDrawing);
+            const activeDrawingClone = {...this.activeDrawing };
+            this.canvasManager.loadDrawing(activeDrawingClone);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
             this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom

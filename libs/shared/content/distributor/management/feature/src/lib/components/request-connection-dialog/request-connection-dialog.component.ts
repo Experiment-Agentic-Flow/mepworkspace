@@ -88,7 +88,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
 
   private setupSubmitRequestStream() {
     this.distributorManagementFacade.isSubmitConnectionRequestSuccess$
-      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((_) => {
         this.dialogRef.close();
         this.toastService.success(
@@ -97,7 +97,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
       });
 
     this.distributorManagementFacade.isSubmitConnectionRequestFailed$
-      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((_) => {
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')

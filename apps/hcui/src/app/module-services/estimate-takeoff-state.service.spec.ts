@@ -25,6 +25,9 @@ describe('EstimateTakeoffStateService', () => {
     get featureProFixedWBS$() {
       return of(false);
     },
+    get featureLineItemReplace$() {
+      return of(false);
+    },
   };
   const estimatesFacadeStub = <any>{
     get selectedEstimateRegion$() {
@@ -386,5 +389,16 @@ describe('EstimateTakeoffStateService', () => {
     expect(treesResult).toBeDefined();
     expect(treesResult.length).toEqual(wbsTreeList.length);
     expect(treesResult).toEqual(wbsTreeList);
+  });
+
+  it('should set featureLineItemReplace$ with the featureLineItemReplace$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureLineItemReplace$').and.returnValue(of(true));
+
+    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+    let result = false;
+    service.featureLineItemReplace$.subscribe((res) => result = res);
+
+    expect(result).toEqual(true);
   });
 });

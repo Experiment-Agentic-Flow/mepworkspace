@@ -12,6 +12,8 @@ import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 
+const originalCustomDialog = dialog.custom;
+
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
   @Input() materialInstallList;
@@ -52,6 +54,8 @@ describe('SystemUpdateComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
+    (dialog as any).custom = originalCustomDialog;
+
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [
@@ -247,7 +251,13 @@ describe('SystemUpdateComponent', () => {
 
   describe('removeSystemForEstimate', () => {
     it('should delete the system when click remove from dialog', (done) => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
       const deleteSystemSpy = spyOn(component.deleteSystem, 'emit');
       component.isUpdate = true;
       fixture.detectChanges();
@@ -284,7 +294,13 @@ describe('SystemUpdateComponent', () => {
     });
 
     it('should not delete the system when click cancel from dialog', (done) => {
-      const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+      const confirmSpy = ((dialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(false);
+          },
+        };
+      }));
       const deleteSystemSpy = spyOn(component.deleteSystem, 'emit');
       component.isUpdate = true;
       fixture.detectChanges();

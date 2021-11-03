@@ -94,6 +94,13 @@ describe('ContentService', () => {
     });
 
   it('getAllComponents', async () => {
+    const viewData = {
+      viewId: 'viewId',
+    };
+    const resultData = {
+      data: 'data',
+    };
+
     const viewBodyFilters: ViewBodyFilter[] = [
       {
         property: 'Property',
@@ -101,12 +108,20 @@ describe('ContentService', () => {
       },
     ];
 
-    spyOn(service, 'getComponents').and.returnValue(EMPTY);
+    spyOn(service as any, 'createViewBodyParameters').and.callFake(() => {});
+    spyOn(service as any, 'getViewCreationUrl').and.callFake(() => {});
+    spyOn((service as any).httpClient, 'post').and.returnValue(of(viewData));
+    spyOn(service as any, 'getComponentsUrl').and.callFake(() => {});
+    spyOn(service as any, 'getBatchData').and.returnValue(of(resultData));
 
-    service.getAllComponents(viewBodyFilters);
+    const result = await service.getAllComponents(viewBodyFilters).toPromise();
 
-    expect(service.getComponents).toHaveBeenCalledTimes(1);
-    expect(service.getComponents).toHaveBeenCalledWith(viewBodyFilters, []);
+    expect((service as any).createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
+    expect((service as any).getViewCreationUrl).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId);
+    expect((service as any).httpClient.post).toHaveBeenCalledTimes(1);
+    expect((service as any).getBatchData).toHaveBeenCalledTimes(1);
+    expect(result).toBe(resultData);
   });
 
   it('getComponents', async () => {
@@ -421,22 +436,32 @@ describe('ContentService', () => {
 
   it('httpGet', async () => {
     const url = 'testUrl';
+
+    const spy = spyOn((service as any).httpClient, 'get').and.callFake(() => {});
+
+    (service as any).httpGet(url);
+
+    expect(spy).toHaveBeenCalledWith(url);
+  });
+
+  it('httpPost', async () => {
+    const url = 'testUrl';
     const bodyParameters = 'testBodyParameters';
 
     const spy = spyOn((service as any).httpClient, 'post').and.callFake(() => {});
 
-    (service as any).httpGet(url, bodyParameters);
+    (service as any).httpPost(url, bodyParameters);
 
     expect(spy).toHaveBeenCalledWith(url, bodyParameters);
   });
 
-  it('getOnePage', async () => {
+  it('getOnePage-Post', async () => {
     const url = 'testUrl.com?pageNumber=1';
     const expectedUrl = 'testUrl.com?pageNumber=2';
     const bodyParameters = 'testBodyParameters';
     const data = { totalPages: 3, items: ['item1', 'item2'] };
 
-    const spy = spyOn(service as any, 'httpGet').and.returnValue(of(data));
+    const spy = spyOn(service as any, 'httpPost').and.returnValue(of(data));
 
     const result = await (service as any)
       .getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 })
@@ -450,12 +475,32 @@ describe('ContentService', () => {
     expect(result.nextParams.pageNumber).toEqual(3);
   });
 
+  it('getOnePage-Get', async () => {
+    const url = 'testUrl.com?pageNumber=1';
+    const expectedUrl = 'testUrl.com?pageNumber=2';
+    const bodyParameters = undefined;
+    const data = { totalPages: 3, items: ['item1', 'item2'] };
+
+    const spy = spyOn(service as any, 'httpGet').and.returnValue(of(data));
+
+    const result = await (service as any)
+      .getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 })
+      .toPromise();
+
+    expect(spy).toHaveBeenCalledWith(expectedUrl);
+    expect(result.data).toEqual(data.items);
+    expect(result.nextParams.url).toEqual(expectedUrl);
+    expect(result.nextParams.bodyParameters).toEqual(bodyParameters);
+    expect(result.nextParams.pageToken).toEqual(true);
+    expect(result.nextParams.pageNumber).toEqual(3);
+  });
+
   it('getOnePageUndefinedDataRetrieved', async () => {
     const url = 'testUrl.com?pageNumber=1';
     const expectedUrl = 'testUrl.com?pageNumber=2';
     const bodyParameters = 'testBodyParameters';
 
-    const spy = spyOn(service as any, 'httpGet').and.returnValue(of(undefined));
+    const spy = spyOn(service as any, 'httpPost').and.returnValue(of(undefined));
 
     const result = await (service as any)
       .getOnePage({ url, bodyParameters, pageToken: false, pageNumber: 2 })

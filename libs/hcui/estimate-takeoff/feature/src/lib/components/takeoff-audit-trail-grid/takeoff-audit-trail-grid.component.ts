@@ -20,6 +20,7 @@ import {
   defaultDuplicateToolbarItem,
   defaultAttachmentsToolbarItem,
   MEPToolbarItem,
+  defaultReplaceToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 import * as $ from 'jquery';
@@ -60,6 +61,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
+  isLineItemReplaceEnabled: boolean;
 
   @Input() dataSource: DataSource;
   @Input() hasGraphicalTakeoff: boolean;
@@ -68,6 +70,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() removeRow = new EventEmitter<any>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
+  @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -168,6 +171,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: this.isLineItemAttachmentsEnabled,
       },
       {
+        ...defaultReplaceToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows.length > 0
+                ? this.translocoService.translate('estimateTakeoff.enabledReplaceButtonTooltip')
+                : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
+            )
+          ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.replaceSelectedRow();
+        },
+        visible: this.isLineItemReplaceEnabled,
+      },
+      {
         ...defaultDuplicateToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length !== 1)),
         tooltipText$: this.selectedRows
@@ -223,6 +243,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     });
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
+    });
+    this.stateService.featureLineItemReplace$.pipe(take(1)).subscribe((enabled) => {
+      this.isLineItemReplaceEnabled = enabled;
     });
     this.stateService.userId$
       .pipe(
@@ -286,6 +309,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   duplicateSelectedRow() {
     this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+
+  replaceSelectedRow() {
+    this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
 
   openAttachmentsPanel() {
