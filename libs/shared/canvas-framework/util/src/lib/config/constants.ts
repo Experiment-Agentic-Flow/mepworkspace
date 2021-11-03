@@ -17,6 +17,7 @@ export enum CURSORS {
   activeTool = 'crosshair',
 }
 
+/** @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button */
 export enum MOUSE_EVENT_BUTTONS {
   /** Main button pressed, usually the left button or the un-initialized state */
   left = 0,
