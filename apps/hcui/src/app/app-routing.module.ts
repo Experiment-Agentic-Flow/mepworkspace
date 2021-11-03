@@ -29,7 +29,6 @@ import {
   LicenseExpiredComponent,
 } from '@hcworkspace/shared/mep-license/feature';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
-import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
 import {
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -333,7 +332,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'summary',
-    children: [...summaryRoutes],
+    loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
