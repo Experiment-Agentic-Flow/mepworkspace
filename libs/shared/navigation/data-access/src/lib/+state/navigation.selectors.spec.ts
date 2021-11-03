@@ -1,5 +1,4 @@
 import { TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
-import { of } from 'rxjs';
 import { navigationQuery } from './navigation.selectors';
 
 describe('Navigation Selectors', () => {
@@ -18,12 +17,14 @@ describe('Navigation Selectors', () => {
     isUserSettingsHidden: false,
   };
 
-  const testUserSettings: UserSetting[] = [{
-    id: '',
-    link: '',
-    description: '',
-    isVisible$: of(true),
-  }];
+  const testUserSettings: UserSetting[] = [
+    {
+      id: '',
+      link: '',
+      description: '',
+      isVisible: true,
+    },
+  ];
 
   beforeEach(() => {
     storeState = {
@@ -42,8 +43,7 @@ describe('Navigation Selectors', () => {
         isMenuTypeLoaded: false,
         isTopbarElementsLoaded: false,
         isSidebarShownLoaded: false,
-      }
-
+      },
     };
   });
 

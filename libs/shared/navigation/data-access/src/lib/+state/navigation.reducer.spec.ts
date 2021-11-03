@@ -1,18 +1,8 @@
 import { HcuiMenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
-import { of } from 'rxjs';
 import * as NavigationActions from './navigation.actions';
-import { NavigationEntity } from './navigation.models';
 import { initialState, NavigationState, reducer } from './navigation.reducer';
 
 describe('Navigation Reducer', () => {
-  const createNavigationEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as NavigationEntity);
-
-  beforeEach(() => {});
-
   describe('valid Navigation actions', () => {
     it('setMenuType should set menuType and isMenuTypeLoaded', () => {
       const action = NavigationActions.setMenuType({ menuType: HcuiMenuType.Home });
@@ -118,9 +108,9 @@ describe('Navigation Reducer', () => {
           id: '1',
           link: 'localhost:4200/companysettings',
           description: 'User company settings',
-          isVisible$: of(true),
+          isVisible: true,
         },
-        { id: '2', link: 'localhost:4200/customers', description: 'Application customers', isVisible$: of(false) },
+        { id: '2', link: 'localhost:4200/customers', description: 'Application customers', isVisible: false },
       ];
       const action = NavigationActions.setUserSettings({ userSettings: userSettings });
       const result: NavigationState = reducer(initialState, action);
