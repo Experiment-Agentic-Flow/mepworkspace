@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import { CustomerEffects } from './customer.effects';
 import {
   LoadCustomer,
