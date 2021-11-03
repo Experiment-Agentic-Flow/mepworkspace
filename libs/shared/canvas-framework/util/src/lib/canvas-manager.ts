@@ -385,7 +385,7 @@ export class CanvasManager {
     ActiveCanvas.canvasLock = state;
   }
 
-  setAdder(adderValue: number) {
+  setAdderValue(adderValue: number) {
     ActiveCanvas.adderValue = adderValue;
   }
 
@@ -1329,6 +1329,7 @@ export class CanvasManager {
 
   sendElevationChange(elevation: number) {
     ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {

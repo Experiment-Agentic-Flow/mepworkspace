@@ -347,4 +347,26 @@ describe('Decoration', () => {
       expect(result.y).toEqual(43);
     });
   });
+
+  describe('updateDecorationText', () => {
+    [
+      {specialType: 'lengthDecoration', isChanged: true},
+      {specialType: 'areaDecoration', isChanged: true},
+      {specialType: 'perimeterDecoration', isChanged: true},
+      {specialType: 'adderDecoration', isChanged: true},
+      {specialType: 'elevationDecoration', isChanged: false},
+      {specialType: 'textDecoration', isChanged: false},
+      {specialType: 'linkDecoration', isChanged: false},
+      {specialType: 'default', isChanged: false}
+    ].forEach(({specialType, isChanged}) => {
+      it(`should return ${isChanged} if decoration of type ${specialType} is changed by updateDecorationText`, () => {
+        const object = {length: 1, area: 1, permimeter: 1, adder: 1};
+        const decoration = {specialType: specialType, text: specialType};
+
+        const result = Decoration.updateDecorationText(object, decoration) !== specialType;
+
+        expect(result).toBe(isChanged);
+      });
+    });
+  });
 });
