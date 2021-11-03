@@ -537,15 +537,15 @@ describe('Annotations Reducer', () => {
 
   describe('annotationWorkspaceDataChangedSuccess', () => {
     it('should update detail scale and label of annotation group in annotationGroups', () => {
-      const mockWorkspace = { label: 'workspace 1', detailScale: {} };
       const mockNewAnnotationGroup: AnnotationGroup = {
         id: 'g1',
-        annotations: <any>[{ id: 'a1', mockWorkspace, groupId: 'g1' }],
+        annotations: <any>[{ id: 'a1', label: 'workspace 1', detailScale: {}, groupId: 'g1' }],
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
         measureType: null,
       };
+      const mockWorkspace = { label: 'workspace 1', detailScale: {} };
 
       initialState.selectedAnnotationGroupId = 'g1';
       const state = <any>{
