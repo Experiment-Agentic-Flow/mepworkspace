@@ -221,18 +221,6 @@ describe('AppComponent', () => {
       expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
     });
 
-    it('it should set the home page to projects if the featureProjects FF is true', () => {
-      const fixture = TestBed.createComponent(AppComponent);
-      const subject = fixture.componentInstance;
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureProjects$ = of(true);
-
-      fixture.detectChanges();
-
-      expect(subject.userHome).toEqual('projects');
-    });
-
     it('should disable gainsight tracking when logging is disabled', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
       mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
