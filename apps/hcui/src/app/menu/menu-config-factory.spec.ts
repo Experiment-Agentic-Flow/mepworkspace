@@ -4,7 +4,7 @@ import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { MenuHomeConfig } from './menu-home-config';
-import { MenuOptions } from './menu-options';
+import { MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuProjectsConfig } from './menu-projects-config';
 
 describe('MenuConfigFactory', () => {
@@ -29,9 +29,10 @@ describe('MenuConfigFactory', () => {
   }));
 
   it('should get the Home menu config when menu type is Home', () => {
-    const menuOptions = new MenuOptions();
-    menuOptions.menuTop = [];
-    menuOptions.menuBottom = [];
+    const menuOptions: MenuOptions = {
+      menuTop: [],
+      menuBottom: [],
+    };
 
     const menuEstimatesConfig = TestBed.inject(MenuEstimatesConfig);
     spyOnProperty(menuEstimatesConfig, 'menuOptions$').and.returnValue(of(menuOptions));
@@ -44,9 +45,10 @@ describe('MenuConfigFactory', () => {
   });
 
   it('should get the Estimates menu config when menu type is Estimates', () => {
-    const menuOptions = new MenuOptions();
-    menuOptions.menuTop = [];
-    menuOptions.menuBottom = [];
+    const menuOptions: MenuOptions = {
+      menuTop: [],
+      menuBottom: [],
+    };
 
     const menuEstimatesConfig = TestBed.inject(MenuEstimatesConfig);
     spyOnProperty(menuEstimatesConfig, 'menuOptions$').and.returnValue(of(menuOptions));
@@ -59,9 +61,10 @@ describe('MenuConfigFactory', () => {
   });
 
   it('should get the Projects menu config when menu type is Projects', () => {
-    const menuOptions = new MenuOptions();
-    menuOptions.menuTop = [];
-    menuOptions.menuBottom = [];
+    const menuOptions: MenuOptions = {
+      menuTop: [],
+      menuBottom: [],
+    };
 
     const menuProjectsConfig = TestBed.inject(MenuProjectsConfig);
     spyOnProperty(menuProjectsConfig, 'menuOptions$').and.returnValue(of(menuOptions));
