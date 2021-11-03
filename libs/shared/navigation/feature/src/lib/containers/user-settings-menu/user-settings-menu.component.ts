@@ -25,6 +25,7 @@ export class UserSettingsMenuComponent {
   mcaaDetails$ = this.stateService.mcaaDetails$;
   showMyTrimbleAccountMenuLink$ = this.stateService.showMyTrimbleAccountMenuLink$;
   myTrimbleAccountURI$ = this.stateService.myTrimbleAccountURI$;
+  isSettingsEnabled$ = this.stateService.isSettingsEnabled$;
   isTrimbleAdmin$ = this.stateService.isTrimbleAdmin$;
 
   isGainsightBotStarted = false;

@@ -36,6 +36,7 @@ describe('UserSettingsMenuComponent', () => {
               showMyTrimbleAccountMenuLink$: EMPTY,
               myTrimbleAccountURI$: EMPTY,
               isTrimbleAdmin$: EMPTY,
+              isSettingsEnabled$: EMPTY,
               logout() {},
             }),
         },

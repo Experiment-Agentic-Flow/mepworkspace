@@ -10,6 +10,7 @@ export interface StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$?: Observable<string>;
   isTrimbleAdmin$: Observable<boolean>;
+  isSettingsEnabled$?: Observable<boolean>;
 
   logout(): void;
 }

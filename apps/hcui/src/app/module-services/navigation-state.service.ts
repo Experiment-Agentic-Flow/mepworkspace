@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -22,6 +22,7 @@ export class NavigationStateService implements StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   isTrimbleAdmin$: Observable<boolean>;
+  isSettingsEnabled$: Observable<boolean>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for cxui or other new apps
   constructor(
@@ -58,6 +59,7 @@ export class NavigationStateService implements StateService {
     );
 
     this.isTrimbleAdmin$ = this.mepAuthenticationFacade.isTrimbleAdmin$;
+    this.isSettingsEnabled$ = of(environment.features.settings);
   }
 
   logout() {
