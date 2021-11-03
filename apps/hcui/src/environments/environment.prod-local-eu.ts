@@ -32,7 +32,6 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,

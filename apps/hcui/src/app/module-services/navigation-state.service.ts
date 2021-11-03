@@ -22,7 +22,6 @@ export class NavigationStateService implements StateService {
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$: Observable<string>;
   isTrimbleAdmin$: Observable<boolean>;
-  isSettingsEnabled$: Observable<boolean>;
 
   //using v2 licensing + application settings for hcui, should provided v3 for cxui or other new apps
   constructor(
@@ -59,9 +58,6 @@ export class NavigationStateService implements StateService {
     );
 
     this.isTrimbleAdmin$ = this.mepAuthenticationFacade.isTrimbleAdmin$;
-    this.isSettingsEnabled$ = this.licenseFacade.featureTruEstLcSettings$.pipe(
-      map((settings) => settings || environment.features.settings)
-    );
   }
 
   logout() {
