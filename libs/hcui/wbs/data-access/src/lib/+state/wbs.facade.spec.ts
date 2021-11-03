@@ -7,7 +7,6 @@ import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
 import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
-import { WbsReferenceData } from '../models/wbsReferenceData';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -233,6 +232,17 @@ describe('WbsFacade', () => {
     subject.resetLastUserWbsNode();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUserWbsNode());
+  });
+
+  it('createNode() should dispatch a createNode() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const wbsNode = <any>{ nodeName: 'testNode' };
+    subject.createNode(wbsNode);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.createNode({ node: wbsNode }));
   });
 
   describe('toggleManageWbsSlider', () => {
