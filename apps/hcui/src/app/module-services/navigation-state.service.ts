@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -59,9 +59,7 @@ export class NavigationStateService implements StateService {
     );
 
     this.isTrimbleAdmin$ = this.mepAuthenticationFacade.isTrimbleAdmin$;
-    this.isSettingsEnabled$ = this.licenseFacade.featureTruEstLcSettings$.pipe(
-      map((settings) => settings || environment.features.settings)
-    );
+    this.isSettingsEnabled$ = of(environment.features.settings);
   }
 
   logout() {
