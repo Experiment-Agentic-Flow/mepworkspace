@@ -152,6 +152,40 @@ describe('Orchestration effects', () => {
     });
   });
 
+  describe('navigateToDrawings$', () => {
+    it('should redirect to takeoff-options when the createEstimateSuccess action is dispatched and the drawingList feature flag is true', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDrawingList$ = of(true);
+
+      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['takeoff-options'], { state: { waitForResolver: false } });
+    });
+
+    it('should redirect to drawings when the createEstimateSuccess action is dispatched and the drawingList feature flag is false', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureDrawingList$ = of(false);
+
+      actions$ = hot('--a', { a: EstimateActions.createEstimateSuccess(<any>{}) });
+
+      const subject = TestBed.inject(OrchestrationEffects);
+      subject.navigateToDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
+    });
+  });
+
   it('should redirect to drawings when the selectEstimate action is dispatched', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
