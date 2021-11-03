@@ -1,0 +1,9 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep .price-setting-container {
+  height: 100%;
+  .title {
+    padding: 14px 14px 0px 14px;
+    border-bottom: 1px solid $col_gray_2;
+  }
+}

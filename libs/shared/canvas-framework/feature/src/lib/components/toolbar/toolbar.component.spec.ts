@@ -28,7 +28,7 @@ describe('ToolbarComponent', () => {
     waitForAsync(() => {
       activeCanvasService = MockService(ActiveCanvasService);
       activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
-      activeCanvasService.activeTool = new BehaviorSubject('');
+      activeCanvasService.activeTool$ = new BehaviorSubject('');
       activeCanvasService.polarMode$ = of(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
@@ -195,12 +195,12 @@ describe('ToolbarComponent', () => {
     });
 
     it('should set tool state value depending on active annotation tool (drawLine)', () => {
-      activeCanvasService.activeTool.next('drawLine');
+      activeCanvasService.activeTool$.next('drawLine');
 
       expect(selectTool.state).toBeTruthy();
       expect(annotationTool.state).toBeTruthy();
 
-      activeCanvasService.activeTool.next('select');
+      activeCanvasService.activeTool$.next('select');
 
       expect(selectTool.state).toBeTruthy();
       expect(annotationTool.state).toBeFalsy();
