@@ -81,6 +81,7 @@
       <div class="settings-menu">
         <!-- TODO: HON-11746: Every app should provide it's user settings' links via state, convert to ngFor at that point -->
         <a
+          *ngIf="isSettingsEnabled$ | async"
           id="graphicalTakeoffSettingsMenuLink"
           class="text-truncate"
           [routerLink]="['/settings']"
