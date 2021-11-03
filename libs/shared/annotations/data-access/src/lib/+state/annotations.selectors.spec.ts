@@ -363,7 +363,7 @@ describe('Annotations Selectors', () => {
       const result = annotationsQuery.getAnnotationCount(storeState);
       expect(result).toEqual({ counted: 2, totalCount: 2 });
 
-    })
+    });
 
     it('should return null when no groupType available', () => {
       storeState = {
@@ -388,7 +388,7 @@ describe('Annotations Selectors', () => {
 
       const result = annotationsQuery.getAnnotationCount(storeState);
       expect(result).toBeUndefined();
-    })
+    });
 
     it('should return null when no annotations available for  getAnnotationCount', () => {
       storeState = {
