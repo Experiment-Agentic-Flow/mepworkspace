@@ -92,13 +92,10 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
-    filter(
-      (action) =>
-        action.type === EstimateActions.createEstimateSuccess.type
-    ),
-   switchMapTo(combineLatest([this.licenseFacade.featureDrawingList$])),
-    tap(([drawingListFeatureFlag]) => {
-      if (drawingListFeatureFlag) {
+    ofType(EstimateActions.createEstimateSuccess),
+    switchMapTo(this.licenseFacade.featureDrawingList$),
+    tap((featureDrawingList) => {
+      if (featureDrawingList) {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
       } else {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
