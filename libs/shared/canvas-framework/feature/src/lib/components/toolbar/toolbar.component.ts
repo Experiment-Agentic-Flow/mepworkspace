@@ -44,7 +44,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       });
     });
 
-    this.activeCanvasService.activeTool.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+    this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.tools.forEach((tool) => {
         if (tool.command === COMMAND.drawAnnotation) {
           tool.state = value === tool.tool?.name;

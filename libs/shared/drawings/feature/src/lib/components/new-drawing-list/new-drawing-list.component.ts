@@ -30,6 +30,7 @@ export class NewDrawingListComponent implements OnInit {
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
+  oldScales: Array<Scale> = [];
   scalesMenuData;
   scaleMultiplier = null;
   selectAll = false;
@@ -65,24 +66,26 @@ export class NewDrawingListComponent implements OnInit {
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
 
-    combineLatest([this.drawings$, this.drawingsFacade.allScales$]).pipe(takeWhile(() => this.alive))
-      .subscribe(([allDrawings, oldScales]) => {
+    combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
+      .subscribe(([allDrawings, oldScales, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
+          const oldScale = oldScales.find(x => x.id === drawing?.scaleId);
+          const orphanedScale = this.oldScales.find(x => x.id === oldScale?.id);
+          const scale = allScales.find(x => x.id === drawing?.scaleId);
           if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
             return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected')}
           }
-          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
-            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
-            this.scalesData.push(oldScale);
+          if (!drawing.scale && drawing.scaleId !== 'Not Set' && !orphanedScale && oldScale && !scale) {
+            this.oldScales.push(oldScale);
           }
           return drawing;
         });
+        this.scalesData = [...this.oldScales, ...allScales];
+        this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource',  this.drawings);
       });
 
     this.scalesService.scales$.pipe(takeWhile(() => this.alive)).subscribe((scaleData) => {
-      this.scalesData = [...this.scalesData, ...scaleData];
-
       this.scalesMenuData = scaleData.map(scale => {
         return {
           id: scale.id,
@@ -90,7 +93,6 @@ export class NewDrawingListComponent implements OnInit {
           scale
         };
       })
-      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
     });
 
     this.stateService.selectedEstimateId$
@@ -231,9 +233,13 @@ export class NewDrawingListComponent implements OnInit {
     }
     else if (parentType === "dataRow" && dataField === "scaleId") {
       editorOptions.searchEnabled = false;
+      const orphanedScale = this.scalesData.find(drawing =>drawing.id === row.data?.scaleId);
       if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
           editorOptions.dataSource = [ ...this.scalesData, row.data?.scale]
         }
+      else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
+        editorOptions.dataSource = [row.data?.scale, ...this.scalesData];
+      }
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
   }
