@@ -22,6 +22,7 @@ import { GroupingService } from '../../services/grouping.service';
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 
 describe('SummaryGridComponent', () => {
   const mockGridOptions = () => {
@@ -42,6 +43,7 @@ describe('SummaryGridComponent', () => {
         selectedEstimateId$: EMPTY,
         sessionToken$: EMPTY,
         allDrawings$: EMPTY,
+        estimatePhysicalDrawings$: EMPTY,
         currencySymbol$: of('US'),
         isFeatureProWbsEnabled$: of(false),
         estimateWbsTrees$: of(<any>[]),
@@ -1336,7 +1338,7 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  it('loadCellLookupData() should return estimateId and drawingName if the case is "drawingId"', () => {
+  it('loadCellLookupData() should return the drawingName from allDrawings$ for "drawingId" case', () => {
     const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
       spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
         dataField: 'drawingId',
@@ -1344,12 +1346,12 @@ describe('SummaryGridComponent', () => {
 
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
-    const cell = { column: { dataField: 'drawingId',  }, data: { key: 'drawingId' } };
+    const cell = { column: { dataField: 'drawingId',  }, data: { key: '199900' } };
     const stateService = TestBed.inject(StateService);
 
     const estimateId = 'estimateId';
     const drawings = <any>[{
-      id: 'drawingId',
+      id: '199900',
       name: 'drawing test'
     }];
 
@@ -1360,5 +1362,37 @@ describe('SummaryGridComponent', () => {
     const result = component.loadCellLookupData(cell);
 
     expect(result).toEqual({ estimateId: estimateId, drawingName: drawings[0].name });
+  });
+
+  it('loadCellLookupData() should return the drawingName from estimate physicalDrawings$ for "drawingId" case', () => {
+    const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
+      spyOnProperty(columnDefinitions, 'drawing', 'get').and.returnValue({
+        dataField: 'drawingId',
+      });
+
+    const fixture = TestBed.createComponent(SummaryGridComponent);
+    const component = fixture.componentInstance;
+    const cell = { column: { dataField: 'drawingId',  }, data: { key: '199900' } };
+    const stateService = TestBed.inject(StateService);
+
+    const estimateId = 'estimateId';
+    const drawings = <any>[{
+      id: '2000',
+      name: 'drawing test'
+    }];
+
+    const physicalDrawings = [<PhysicalDrawing>{
+      id: "199900",
+      name: "drawingName",     
+    }];
+
+    stateService.allDrawings$ = of(drawings);
+    stateService.estimatePhysicalDrawings$ = of(physicalDrawings);    
+    component.requestOptions.estimateId = estimateId;
+
+    component.ngOnInit();
+    const result = component.loadCellLookupData(cell);
+
+    expect(result).toEqual({ estimateId: estimateId, drawingName: physicalDrawings[0].name });
   });
 });

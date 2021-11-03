@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, PipeTransform } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
@@ -10,7 +10,7 @@ import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Observable, Subject } from 'rxjs';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
@@ -43,19 +43,22 @@ export class DetailsComponent implements OnInit {
   resetFiltersSubject = new Subject<any>();
   filterData = new FilterData();
   representationFiles: { trimbimUrl: string; image: string } = { image: undefined, trimbimUrl: undefined };
+  contentbrowserPropertiesPipe: PipeTransform;
 
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly dataService: ContentDataService
-  ) {}
+  ) {
+    this.contentbrowserPropertiesPipe = new ContentbrowserPropertiesPipe(dataService);
+  }
 
   ngOnInit() {
     ContentDataService.components.haveloaded = false;
-    this.showListProperties = mapper.flangeListMap;
     this.setError();
     this.setFilters();
     this.initializeFilters();
+    this.setShowListProperties();
   }
 
   initializeFilters() {
@@ -95,6 +98,14 @@ export class DetailsComponent implements OnInit {
     this.filterData = { ...this.filterData };
   }
 
+  private setShowListProperties() {
+    if (this.filterProperties?.productType.toLocaleUpperCase().includes('VALVE')) {
+      this.showListProperties = mapper.valvesListMap;
+    } else {
+      this.showListProperties = mapper.pumpsListMap;
+    }
+  }
+
   /**
    * Sets error
    */
@@ -124,11 +135,6 @@ export class DetailsComponent implements OnInit {
       case category.toLocaleUpperCase().includes('PUMP'):
         {
           this.showDetailProperties = mapper.pumpsDetailsMap;
-        }
-        break;
-      case category.toLocaleUpperCase().includes('FLANGE'):
-        {
-          this.showDetailProperties = mapper.flangeDetailsMap;
         }
         break;
     }
