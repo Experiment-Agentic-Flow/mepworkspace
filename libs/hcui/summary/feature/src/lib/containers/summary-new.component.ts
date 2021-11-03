@@ -165,7 +165,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       .publishItemsForDistributorPricing(
         this.selectedItems.map((item) => ({
           applicationId: 'hcui',
-          parentId: item.estimateId,
+          aggregateId: item.estimateId,
           itemId: item.itemId,
           itemDescription: item.itemDescription,
           quantity: item.quantity,
@@ -173,9 +173,8 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
           priceLaborUnit: item.priceLaborUnitDisplayValue,
         }))
       )
-      .subscribe(() => {
-        this.router.navigate(['/summary/pricing']);
-      });
+      .subscribe();
+    this.router.navigate(['/summary/pricing']);
   }
 
   onCanDeactivateChanged(event) {

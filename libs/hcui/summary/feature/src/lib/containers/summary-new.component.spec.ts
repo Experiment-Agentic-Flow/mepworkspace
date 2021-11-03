@@ -676,7 +676,7 @@ describe('SummaryNewComponent', () => {
           size: '1',
           priceLaborUnit: '1',
           quantity: 1,
-          parentId: 'estimate-id-1',
+          aggregateId: 'estimate-id-1',
         },
       ]);
     });
