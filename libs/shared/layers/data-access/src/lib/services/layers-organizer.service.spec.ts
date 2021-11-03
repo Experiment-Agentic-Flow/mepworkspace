@@ -24,7 +24,8 @@ describe('LayersOrganizerService', () => {
     createTree() { },
     listNodes() { },
     getTree() { },
-    createNode() { }
+    createNode() { },
+    deleteNode() { }
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -324,7 +325,7 @@ describe('LayersOrganizerService', () => {
     expect(createTreeSpy).toHaveBeenCalledTimes(1);
     expect(refreshActivationsSpy).toHaveBeenCalledTimes(1);
     expect(refreshCacheSpy).toHaveBeenCalledTimes(1);
-  })); 
+  }));
 
   it('refreshClaimsCache should make a GET request to refresh claims cache', () => {
     const config: LayersConfig = TestBed.inject(LayersConfig);
@@ -349,5 +350,32 @@ describe('LayersOrganizerService', () => {
     const requestActivations = httpTestingController.expectOne(`${config.connectEcomURI}activations?refresh=true`);
     expect(requestActivations.request.method).toEqual('GET');
   });
+
+  it('deleteNode should delete a node and return it', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const nodeId = 'testNodeId';
+
+    const expectedServiceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+      data: { forestId: forestId, treeId: treeId, id: nodeId },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'deleteNode').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.deleteNode(forestId, treeId, nodeId).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, nodeId);
+  }));
 
 });
