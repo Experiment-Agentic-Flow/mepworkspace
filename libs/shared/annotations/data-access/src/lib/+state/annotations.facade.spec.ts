@@ -335,4 +335,16 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
     })
   });
+
+  describe('selectedAnnotationWorkspaceDataChange', () => {
+    it('should dispatch a annotationWorkspaceDataChange action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      const workspace = { label: 'workspace test', detailScale: {}};
+      facade.selectedAnnotationWorkspaceDataChange(<any>workspace);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationWorkspaceDataChange(<any>workspace));
+    })
+  });
 });
