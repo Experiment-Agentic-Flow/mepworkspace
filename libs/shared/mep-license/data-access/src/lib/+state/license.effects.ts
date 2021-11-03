@@ -24,7 +24,7 @@ import {
 } from './license.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
 import { RestLicenseService } from '../services/rest-license.service';
 

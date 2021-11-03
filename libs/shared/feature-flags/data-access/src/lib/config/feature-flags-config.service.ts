@@ -1,4 +1,4 @@
-import { MepFeatureConfig } from "./MepFeatureConfig";
+import { MepFeatureConfig } from "./feature-flags-config";
 import { InjectionToken } from "@angular/core";
 
 /**
