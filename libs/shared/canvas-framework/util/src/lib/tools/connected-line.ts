@@ -236,12 +236,6 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.moveToPointer(this.canvas.getPointer(event));
   }
 
-  onKeyUp(e){
-    if (e.which === Constants.KEY_CODES.spacebar){
-      CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAdderMode);
-    }
-  }
-
   onKeyDown(e) {
     if (e.which === Constants.KEY_CODES.Enter) {
       /* end run */

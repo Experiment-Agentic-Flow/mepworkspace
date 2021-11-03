@@ -6,7 +6,6 @@ import { MockModule } from 'ng-mocks';
 import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
 import { StateService } from '../../../application-services/state.service';
 import { Style } from '@hcworkspace/data-models/estimate-models';
-import CustomStore from 'devextreme/data/custom_store';
 
 
 describe('ManageAnnotationLayersGridColumnDefinition', () => {
@@ -82,5 +81,27 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
         definitions.ngOnDestroy()
         expect(definitions.isAlive).toBeFalsy();
     });
+
+    describe('Node Name calculateCellValue', () => {
+        it(`should translate the node name based on the rowData when node name is Default`, () => {
+            const definitions = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
+          const transloco = TestBed.inject(TranslocoService);
+          transloco.translate = (key) => {
+            return <any>'Default';
+          };
+    
+          expect(definitions.name.calculateCellValue({ nodeName: 'Default' })).toEqual('Default');
+        });
+    
+        it(`should set the node name based on the rowData when node name is not Default`, () => {
+            const definitions = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
+          const transloco = TestBed.inject(TranslocoService);
+          transloco.translate = (key) => {
+            return <any>'Test';
+          };
+    
+          expect(definitions.name.calculateCellValue({ nodeName: 'Test' })).toEqual('Test');
+        });
+      });
 
 });
