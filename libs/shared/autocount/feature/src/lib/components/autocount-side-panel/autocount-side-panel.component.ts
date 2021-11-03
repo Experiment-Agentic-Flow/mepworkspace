@@ -15,7 +15,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
 
   @Output() autoCountPanelCancelled = new EventEmitter();
-  @Output() autoCountLaunchSearch = new EventEmitter();
+  @Output() newSearchClicked = new EventEmitter();
 
   private alive = true;
 
@@ -85,7 +85,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.autoCountPanelCancelled.emit();
   }
 
-  onLaunchNewSerach() {
-    this.autoCountLaunchSearch.emit();
+  onNewSearchClicked() {
+    this.newSearchClicked.emit();
   }
 }

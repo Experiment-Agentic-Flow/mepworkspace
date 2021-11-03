@@ -2005,12 +2005,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('onAutoCountLaunchSearch', () => {
+    describe('activateAutoCountTool', () => {
       it('should call setActiveCommand with the Auto Count tool', () => {
         const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
         const autoCountSearchTool = toolsProvider.autoCountSearchTool;
 
-        component.onAutoCountLaunchSearch();
+        component.activateAutoCountTool();
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
