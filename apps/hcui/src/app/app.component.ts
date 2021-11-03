@@ -82,7 +82,7 @@ export class AppComponent implements OnInit, OnDestroy {
             id: 'graphicalTakeoffSettingsMenuLink',
             link: '/settings',
             description: this.translocoService.translate('settingsMenu.graphicalTakeoffSettings'),
-            IsVisible$: this.licenseFacade.featureTruEstLcSettings$.pipe(
+            isVisible$: this.licenseFacade.featureTruEstLcSettings$.pipe(
               map((settings) => settings || environment.features.settings)
             ),
           },
@@ -90,13 +90,13 @@ export class AppComponent implements OnInit, OnDestroy {
             id: 'picklistMenuLink',
             link: '/adminpicklist',
             description: this.translocoService.translate('settingsMenu.picklistManagement'),
-            IsVisible$: this.mepAuthenticateFacade.isTrimbleAdmin$,
+            isVisible$: this.mepAuthenticateFacade.isTrimbleAdmin$,
           },
           {
             id: 'companySettingsMenuLink',
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
-            IsVisible$: of(true),
+            isVisible$: of(true),
           },
         ]);
       });

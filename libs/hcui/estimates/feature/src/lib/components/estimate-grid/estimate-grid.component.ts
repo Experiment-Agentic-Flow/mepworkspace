@@ -15,7 +15,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
-import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
@@ -45,6 +45,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
+  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -60,13 +61,17 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.stateService.featureProjects$.pipe(takeUntil(this.unsubscribe$)).subscribe((flagSet) => {
       this.isProjectsFeatureEnabled = flagSet;
     });
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
+      this.isFeatureProWbsEnabled = result;
+    });
   }
 
   ngOnInit(): void {
     this.estimatesFacade.allEstimates$
       .pipe(
-        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$),
-        filter(([, , selectedProjectId]) => selectedProjectId !== undefined),
+        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$, this.stateService.featureProjects$),
+        filter(([, , selectedProjectId, featureProjects]) => selectedProjectId !== undefined || !featureProjects),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([allEstimates, loaded, projectId]) => {
@@ -99,7 +104,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   onRowDblClick = (e) => {
     this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(e.data.id);
-    this.stateService.resetLastUserWbsNode();
+    if(this.isFeatureProWbsEnabled) {
+      this.stateService.resetUsedWorkBreakdowns();
+    } else {
+      this.stateService.resetLastUserWbsNode();
+    }
   };
 
   private configureGridOptions() {

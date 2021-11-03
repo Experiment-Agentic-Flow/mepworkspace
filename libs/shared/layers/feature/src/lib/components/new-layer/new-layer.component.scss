@@ -1,0 +1,17 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+#new-layer-container {
+  display: flex;
+  min-height: 200px;
+  flex-direction: column;
+
+  #buttons-section {
+    margin-top: auto;
+    display: flex;
+    justify-content: flex-end;
+  
+    button {
+      margin-left: 12px !important;
+    }
+  }
+}

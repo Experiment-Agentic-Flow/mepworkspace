@@ -32,9 +32,9 @@ export class DrawingsPage {
   ContinueWithDrawingsLink = element(by.id('btnNavigateScheduledItems'));
   DrawingUploadDate = element(by.css('[data-test-field="createdDate"]'));
 
-  public async UploadFile(filePath: string): Promise<any> {
+  public async UploadFile(filePath: string): Promise<any> {    
     await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingUploadDateTime, 120000);
+    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingUploadDate, 120000);
   }
 
   public async GetNumberOfDrawingsInTheList(): Promise<any> {
@@ -107,12 +107,6 @@ export class DrawingsPage {
   // this method is used by the LCC team, because the Galaxi team has implemented a new feature for upload drawings. 
   public async ClickContinueWithDrawingsLink(): Promise<any> {
     await this.EventHandler.Click(this.ContinueWithDrawingsLink);
-  }
-
-  // this method is temporary and is used by the LCC team, because the Galaxi team has implemented a new feature for upload drawings. 
-  public async UploadFile2(filePath: string): Promise<any> {
-    await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingUploadDate, 120000);
   }
 
 } // end UploadDrawingsPage

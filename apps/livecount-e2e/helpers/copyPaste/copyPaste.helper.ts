@@ -19,8 +19,17 @@ export class CopyPasteHelper {
             .perform());
     };
 
-    public async CopyPasteAtLocationShortcutKey(xCopy, yCopy, ShortcutKey) {
-        await this.AnnotationHelper.moveMouseToXYCoordLeftClick(xCopy, yCopy);
+    public async CopyPasteAtLocationShortcutKey(ClickType, xCopy, yCopy, ShortcutKey) {
+      switch (ClickType) {
+        case 'SingleClick':
+          await this.AnnotationHelper.moveMouseToXYCoordLeftClick(xCopy, yCopy);
+          break;
+        case 'DoubleClick':
+          await this.AnnotationHelper.MoveMouseToXYCoordDoubleLeftClick(xCopy, yCopy);
+          break;
+        default:
+          console.log('ClickType is invalid !!!' + ClickType);
+      }
         await this.CopyPasteControlShortcutKey(ShortcutKey);
     };
     

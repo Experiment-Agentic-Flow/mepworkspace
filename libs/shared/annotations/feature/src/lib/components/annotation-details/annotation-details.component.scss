@@ -1,20 +1,45 @@
-@import "trimbleThemes/hcui/theme.scss";
+@import 'trimbleThemes/hcui/theme.scss';
 
-:host .annotation-section ::ng-deep .annotation-header {
+#annotation-section {
+  #annotation-header {
     display: flex;
     flex-direction: row;
     align-items: center;
     width: 100%;
     height: 40px;
     background-color: $col_gray_half;
-}
 
-:host .annotation-section ::ng-deep .annotation-title {
-    margin: 9.5px 8px;
-    font-family: Open Sans;
-    font-style: normal;
-    font-weight: 600;
-    font-size: 14px;
-    line-height: 21px;
-    color: $col_gray_8;
+    #annotation-title {
+      margin: 9.5px 8px;
+      font-family: Open Sans;
+      font-style: normal;
+      font-size: 14px;
+      line-height: 21px;
+      font-weight: bold;
+      color: $col_gray_8;
+    }
+  }
+
+  #annotation-content {
+    font-weight: 400;
+    color: $col_black;
+
+    .annotation-details {
+      margin: 9px 16px;
+      font-size: 12px;
+      line-height: 18px;
+      label {
+        margin-bottom: 0;
+      }
+      .annotation-detail-value {
+        padding-left: 5px;
+      }
+    }
+
+    .annotation-type {
+      margin: 9px 16px;
+      font-size: 14px;
+      line-height: 21px;
+    }
+  }
 }

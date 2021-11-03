@@ -15,7 +15,7 @@ import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-take
 import { EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/ui';
 import { ManageWorkBreakdownsComponent, ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { DrawingSelectComponent } from '@hcworkspace/shared/drawings/feature';
+import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Guid } from 'guid-typescript';
@@ -54,7 +54,7 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(TakeoffItemBasicDetailComponent),
           MockComponent(PricingLaborComponent),
           MockComponent(DxNumberBoxComponent),
-          MockComponent(DrawingSelectComponent),
+          MockComponent(DrawingSelectionComponent),
           MockDirective(ClearButtonDirective),
           MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(ManageWorkBreakdownsComponent),
@@ -267,7 +267,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         .and.returnValue('Assembly details retrieval failed');
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
-      
+
       component.itemChange$.next(component.duplicateItem);
       fixture.detectChanges();
 
@@ -1168,8 +1168,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       component.isOpen = true;
       fixture.detectChanges();
       const drawingSelection = fixture.debugElement
-        .query(By.directive(DrawingSelectComponent))
-        .injector.get(DrawingSelectComponent);
+        .query(By.directive(DrawingSelectionComponent))
+        .injector.get(DrawingSelectionComponent);
 
       expect(drawingSelection.selectedDrawingId).toEqual('1243');
     });
@@ -1181,8 +1181,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       component.isOpen = true;
       fixture.detectChanges();
       const drawingSelection = fixture.debugElement
-        .query(By.directive(DrawingSelectComponent))
-        .injector.get(DrawingSelectComponent);
+        .query(By.directive(DrawingSelectionComponent))
+        .injector.get(DrawingSelectionComponent);
 
       expect(drawingSelection.isDisabled).toBeTruthy();
     });
@@ -1195,8 +1195,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       component.isDrawingSelectionEnabled = true;
       fixture.detectChanges();
       const drawingSelection = fixture.debugElement
-        .query(By.directive(DrawingSelectComponent))
-        .injector.get(DrawingSelectComponent);
+        .query(By.directive(DrawingSelectionComponent))
+        .injector.get(DrawingSelectionComponent);
 
       expect(drawingSelection.isDisabled).toBeFalsy();
     });
@@ -1210,8 +1210,8 @@ describe('TakeoffDuplicateItemComponent', () => {
       fixture.detectChanges();
 
       const drawingSelection = fixture.debugElement
-        .query(By.directive(DrawingSelectComponent))
-        .injector.get(DrawingSelectComponent);
+        .query(By.directive(DrawingSelectionComponent))
+        .injector.get(DrawingSelectionComponent);
       drawingSelection.drawingSelectionChanged.emit({ id: 'drawingId', name: 'drawingName' });
 
       expect(component.duplicateItem).toEqual(
@@ -1515,7 +1515,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(estimateLineItemService.calculateAssemblyPriceLabor).not.toHaveBeenCalled();
     });
   });
-  
+
   describe('workbreakdowns details and wbsMetadata', () => {
     it('should set selected items when isFeatureProWbsEnabled is true ', () => {
       const workBreakdown2 = <any>{

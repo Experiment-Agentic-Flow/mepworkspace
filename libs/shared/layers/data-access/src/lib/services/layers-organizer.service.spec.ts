@@ -1,0 +1,353 @@
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { LayersOrganizerService } from './layers-organizer.service';
+import { LayersConfig } from '../config/layersConfig';
+import { OrganizerClient } from './organizer.client';
+import { LogsFacade } from '@hcworkspace/logger';
+import { LayerTreeResponse } from '../models/layerTreeResponse';
+import * as TC from 'trimble-connect-sdk';
+import { from, of, throwError } from 'rxjs';
+import { LayerTreeToCreate } from '../models/layerTreeToCreate';
+import { using } from 'jasmine-test-cases';
+import { LayerNode } from '../models/layerNode';
+
+describe('LayersOrganizerService', () => {
+  let service: LayersOrganizerService;
+
+  const layersConfig: LayersConfig = <any>{
+    organizerURI: 'https://org-test.uri.com',
+    environmentType: 'test'
+  };
+
+  const orgClientStub: OrganizerClient = <any>{
+    config: {},
+    createTree() { },
+    listNodes() { },
+    getTree() { },
+    createNode() { }
+  };
+
+  const logsFacade: LogsFacade = <any>{
+    saveLog() { },
+  };
+
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        LayersOrganizerService,
+        { provide: LayersConfig, useFactory: () => layersConfig },
+        { provide: OrganizerClient, useFactory: () => orgClientStub },
+        { provide: LogsFacade, useFactory: () => logsFacade }
+      ],
+    })
+  );
+
+  it('should be created', () => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    expect(service).toBeTruthy();
+  });
+
+  it('createTreeWithRetry should call createTree() using "forestId_environmentType" as forestName', () => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+    orgClient.config.credentials = { token: '12345' };
+
+    const LAYERS_FOREST = 'testLayerForest_123';
+    const resultResponse: TC.ServiceResponse<LayerTreeResponse> = <any>{
+      data: {
+        forestId: `${LAYERS_FOREST}_${layersConfig.environmentType}`,
+      },
+      response: {},
+    };
+
+    const serviceSpy = spyOn(service, 'createTree').and.returnValue(from(Promise.resolve(resultResponse)));
+    const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+
+    const layerTreeToCreate: LayerTreeToCreate = {
+      forestId: '1',
+      id: '3',
+      treeName: 'MEP Layer',
+      accountPolicyClaim: 'accounIdClaim',
+    };
+    service.createTreeWithRetry(layerTreeToCreate).subscribe((serviceResponse) => {
+      expect(serviceResponse).toBeTruthy();
+      expect(serviceResponse).toEqual(resultResponse);
+    });
+
+    expect(serviceSpy).toHaveBeenCalledTimes(1);
+    expect(logsFacadeSpy).not.toHaveBeenCalled();
+  });
+
+
+  using.cases(null, undefined).it('createTreeWithRetry should throw error when token is not valid', (tokenValue) => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: tokenValue };
+
+    const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+
+    const fakeError = 'requestAuthenticateWithLayersFailed';
+
+    const layerTreeToCreate: LayerTreeToCreate = {
+      forestId: '',
+      id: '3',
+      treeName: 'MEP Layers',
+      accountPolicyClaim: 'accounIdClaim',
+    };
+
+    expect(() => service.createTreeWithRetry(layerTreeToCreate)).toThrowError(fakeError);
+
+    expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const nodes = [
+      <LayerNode>{
+        forestId: forestId,
+        treeId: treeId,
+        nodeName: 'testNodeName',
+        id: 'testNodeId',
+      },
+    ];
+    const expectedServiceResponse: TC.ServiceResponse<TC.ListNodesResponse> = <any>{
+      data: { items: nodes },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'listNodes').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const deletedNodes = false;
+
+    const results = [];
+    service.listNodes(forestId, treeId, deletedNodes).subscribe((serviceResponse) => {
+      results.push(serviceResponse);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata' });
+  }));
+
+  it('createNode should create a new node using a layerNode as parameter', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const newNode: LayerNode = {
+      forestId: forestId,
+      treeId: treeId,
+      nodeName: 'testNodeName',
+      id: null,
+      metadata: {
+        styleReferenceId: 'style-id'
+      }
+    };
+    const expectedServiceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+      data: { forestId: newNode.forestId, treeId: newNode.treeId, name: newNode.nodeName, id: '1232-sdada' },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'createNode').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.createNode(newNode).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    const nodeRequest: TC.CreateNodeRequest = {
+      id: null,
+      name: newNode.nodeName,
+      metadata: {
+        styleReferenceId: 'style-id'
+      }
+    };
+    expect(orgClientSpy).toHaveBeenCalledWith(newNode.forestId, newNode.treeId, nodeRequest);
+  }));
+
+  it('createTree should create a new tree using forestId, treeId, treeName and accountPolicyClaim parameters', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: '12345' };
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const treeName = 'testreename';
+    const accountPolicyClaim = 'test_account';
+    const newTree: LayerTreeResponse = <any>{
+      id: treeId,
+      name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: `account:${accountPolicyClaim}`,
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+    };
+    const expectedServiceResponse: TC.ServiceResponse<TC.TreeResponse> = <any>{
+      data: newTree,
+      response: <any>{ ok: true, status: 200, statusText: 'OK' },
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    const treeToCreate: LayerTreeToCreate = {
+      forestId: forestId,
+      id: treeId,
+      treeName: treeName,
+      accountPolicyClaim: accountPolicyClaim,
+    };
+    service.createTree(treeToCreate).subscribe((result) => {
+      results.push(result);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+
+    const expectedTreeRequest: TC.CreateTreeRequest = {
+      id: treeId,
+      type: 'MEP Estimation Layers',
+      name: treeName,
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: `account:${accountPolicyClaim}`,
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
+    };
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, expectedTreeRequest);
+  }));
+
+  it('getTree should return a tree belongs to given forest id and tree id', fakeAsync(() => {
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+
+    const expectedServiceResponse: TC.ServiceResponse<LayerTreeResponse> = <any>{
+      data: {
+        forestId: `testForest`,
+      },
+      response: {},
+    };
+
+
+    const orgClientSpy = spyOn(orgClient, 'getTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const deletedNodes = false;
+
+    const results = [];
+    service.getTree(forestId, treeId).subscribe((serviceResponse) => {
+      results.push(serviceResponse);
+    });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+  }));
+
+  it('createTreeWithRetry should rethrow error in case the error does not have the 409 status code', () => {
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: '12345' };
+
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const expectedError = <any>{ response: { status: 500 } };
+    const createTreeSpy = spyOn(service, 'createTree').and.returnValue(throwError(expectedError));
+    const refreshActivationsSpy = spyOn(service, 'refreshConnectActivations');
+    const refreshCacheSpy = spyOn(service, 'refreshClaimsCache');
+
+    const errors = [];
+    const layerTreeToCreate: LayerTreeToCreate = {
+      forestId: 'testForest',
+      id: 'testtreeId',
+      treeName: 'testreename',
+      accountPolicyClaim: 'test_account',
+    };
+    service.createTreeWithRetry(layerTreeToCreate).subscribe({
+      error: (result) => {
+        errors.push(result);
+      },
+    });
+
+    expect(errors[0]).toEqual(expectedError);
+    expect(createTreeSpy).toHaveBeenCalledTimes(1);
+    expect(refreshActivationsSpy).not.toHaveBeenCalled();
+    expect(refreshCacheSpy).not.toHaveBeenCalled();
+  });
+
+  it('createTreeWithRetry should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when there is already an existing tree with the provided id', fakeAsync(() => {
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: '12345' };
+
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    const createTreeSpy = spyOn(service, 'createTree').and.returnValue(throwError(<any>{ response: { status: 409 } }));
+    const refreshActivationsSpy = spyOn(service, 'refreshConnectActivations').and.returnValue(of(<any>{}));
+    const refreshCacheSpy = spyOn(service, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+
+    const errors = [];
+    const layerTreeToCreate: LayerTreeToCreate = {
+      forestId: 'testForest',
+      id: 'testtreeId',
+      treeName: 'testreename',
+      accountPolicyClaim: 'test_account',
+    };
+    service.createTreeWithRetry(layerTreeToCreate).subscribe({
+      error: (result) => {
+        errors.push(result);
+      },
+    });
+
+    expect(errors[0]).toEqual(<any>{ retry: true });
+    expect(createTreeSpy).toHaveBeenCalledTimes(1);
+    expect(refreshActivationsSpy).toHaveBeenCalledTimes(1);
+    expect(refreshCacheSpy).toHaveBeenCalledTimes(1);
+  })); 
+
+  it('refreshClaimsCache should make a GET request to refresh claims cache', () => {
+    const config: LayersConfig = TestBed.inject(LayersConfig);
+    config.organizerURI = 'https://organizer.connect.test.com/';
+
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    service.refreshClaimsCache().subscribe();
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const requestCache = httpTestingController.expectOne(`${config.organizerURI}me?refresh=true`);
+    expect(requestCache.request.method).toEqual('GET');
+  });
+
+  it('refreshConnectActivations should make a GET request to get user activations', () => {
+    const config: LayersConfig = TestBed.inject(LayersConfig);
+    config.connectEcomURI = 'https://ecom.connect.test.com/';
+
+    const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+    service.refreshConnectActivations().subscribe();
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const requestActivations = httpTestingController.expectOne(`${config.connectEcomURI}activations?refresh=true`);
+    expect(requestActivations.request.method).toEqual('GET');
+  });
+
+});

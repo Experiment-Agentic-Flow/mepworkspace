@@ -29,15 +29,17 @@
       </ng-select>
     </div>
   </div>
-  <div class="control-section" *ngIf="(this.stateService.featureStyles$ | async)">
+  <div class="control-section" *ngIf="(enableStylesFeature$ | async)">
     <div class="inner-container right-separator styles-container">
-      <mep-style-selector></mep-style-selector>
+      <mep-style-selector
+          [selectedStyle]="this.stateService.activeStyleId$ | async"
+          (styleSelectionChanged)="this.stateService.setActiveStyle($event)"></mep-style-selector>
     </div>
   </div>
   <div class="control-section" *ngIf="workspaceTools.length > 0">
     <div class="inner-container right-separator">
       <canvas-toolbar
-        [readOnly]="false"
+        [readOnly]="!_selectedScaleId"
         [tools]="workspaceTools"
         [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
@@ -48,7 +50,7 @@
   <div class="control-section" *ngIf="takeoffTools.length > 0">
     <div class="inner-container right-separator">
       <canvas-toolbar
-        [readOnly]="false"
+        [readOnly]="!_selectedScaleId"
         [tools]="takeoffTools"
         [keybindings]="keybindings"
         [isAutoCountResultsEnabled]="isAutoCountResultsEnabled"
@@ -60,7 +62,7 @@
   <div class="control-section" *ngIf="nonTakeoffTools.length > 0">
     <div class="inner-container right-separator">
       <canvas-toolbar
-        [readOnly]="false"
+        [readOnly]="!_selectedScaleId"
         [tools]="nonTakeoffTools"
         [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"
@@ -71,7 +73,7 @@
   <div class="control-section" *ngIf="modeTools.length > 0">
     <div class="inner-container right-separator">
       <canvas-toolbar
-        [readOnly]="false"
+        [readOnly]="!_selectedScaleId"
         [tools]="modeTools"
         [keybindings]="keybindings"
         (toolSelectedEvent)="onToolSelected($event)"

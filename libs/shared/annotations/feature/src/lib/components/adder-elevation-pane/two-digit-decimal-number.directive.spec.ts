@@ -22,7 +22,7 @@ describe('TwoDigitDecimalNumberDirective', () => {
 
   describe('onKeyDown', () => {
     using
-     .cases(['Backspace'], ['Tab'], ['End'], ['Home'], ['ArrowLeft'], ['ArrowRight'], ['Del'], ['Delete'],[','])
+     .cases(['Backspace'], ['Tab'], ['End'], ['Home'], ['ArrowLeft'], ['ArrowRight'], ['Del'], ['Delete'])
       .it('should allow for special keys to be pressed', (specialKey) => {
         const subject = new TwoDigitDecimalNumberDirective(elementRef);
         const event = {
@@ -83,6 +83,35 @@ describe('TwoDigitDecimalNumberDirective', () => {
 
     it('should not allow any numbers after 2 decimal places', () => {
       elementRef.nativeElement.value = "1.56";
+      elementRef.nativeElement.selectionStart = 3;
+      const subject = new TwoDigitDecimalNumberDirective(elementRef);
+      const event = {
+        preventDefault(){},
+        key: "1"
+      }
+      spyOn(event, 'preventDefault');
+
+      subject.onKeyDown(<any>event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should only allow one comma instead of unlimited commas', () => {
+      elementRef.nativeElement.value = "1,";
+      const subject = new TwoDigitDecimalNumberDirective(elementRef);
+      const event = {
+        preventDefault(){},
+        key: ","
+      }
+      spyOn(event, 'preventDefault');
+
+      subject.onKeyDown(<any>event);
+
+      expect(event.preventDefault).toHaveBeenCalled();
+    });
+
+    it('should not allow any numbers after entering 2 numbers after one single comma ', () => {
+      elementRef.nativeElement.value = "1,56";
       elementRef.nativeElement.selectionStart = 3;
       const subject = new TwoDigitDecimalNumberDirective(elementRef);
       const event = {

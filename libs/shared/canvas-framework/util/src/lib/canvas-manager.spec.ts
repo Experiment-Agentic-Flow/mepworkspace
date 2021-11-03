@@ -25,7 +25,7 @@ import { FabricExtensionsAnnotationCanvas, PositionSettings } from './extensions
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
-import PatternSearchMode from './modes/pattern-search';
+import PatternSearchTool from './tools/pattern-search';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -156,7 +156,7 @@ describe('CanvasManager', () => {
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PanMode, 'bindPanMode');
-    spyOn(PatternSearchMode, 'bindModePatternSearch');
+    spyOn(PatternSearchTool, 'bindModePatternSearch');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
@@ -266,6 +266,12 @@ describe('CanvasManager', () => {
       };
     });
 
+    it('should bind to document events', () => {
+      canvasManager.init(initOptions);
+
+      expect(keyboardEventsHandler.bindDocumentEvents).toHaveBeenCalled();
+    });
+
     it('should bind tools', () => {
       canvasManager.init(initOptions);
 
@@ -314,11 +320,19 @@ describe('CanvasManager', () => {
   });
 
   describe('bindConnectedObjects', () => {
-    it('should bind all canvas connected objects', () => {
+    it('should bind all canvas connected objects when no other objects are specified ', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
       spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue([...objects] as any);
 
       canvasManager.bindConnectedObjects();
+
+      expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
+    });
+
+    it('should bind connected objects', () => {
+      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
+
+      canvasManager.bindConnectedObjects(objects);
 
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
     });
@@ -366,19 +380,6 @@ describe('CanvasManager', () => {
       expect(ActiveMode.mode.name).toEqual(MODES.select);
     });
 
-    it('should call filter search results when mode is Auto Count', () => {
-      const mode = { name: MODES.autoCount };
-      ActiveMode.mode.name = MODES.select;
-      ActiveRun.inProgress = false;
-
-      canvasManager.changeMode(mode);
-      expect(canvasManager.filterSearchResults).toHaveBeenCalled();
-      expect(canvasManager.disableAll).toHaveBeenCalled();
-      expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
-      expect(activeCanvasService.setAnnotationMode).toHaveBeenCalledWith(ActiveMode.mode.name);
-      expect(ActiveMode.mode.name).toEqual('Auto Count');
-    });
-
     [MODES.select].forEach((mode) =>
       it(`should enable selection if mode is "${mode}"`, () => {
         ActiveMode.mode.name = ('not' + mode) as any;
@@ -387,7 +388,7 @@ describe('CanvasManager', () => {
       })
     );
 
-    [MODES.pan, MODES.autoCount].forEach((mode) =>
+    [MODES.pan].forEach((mode) =>
       it(`should disable selection if mode is "${mode}"`, () => {
         ActiveMode.mode.name = ('not' + mode) as any;
         canvasManager.changeMode({ name: mode });
@@ -798,6 +799,15 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('sendElevationChange()', () => {
+    it(`it should fire sendElevationChange for each canvas`, () => {
+      canvasManager.sendElevationChange(1);
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
+      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
+    });
+  });
+
   describe('toggleAnnotationLock()', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
@@ -837,6 +847,14 @@ describe('CanvasManager', () => {
       expect(canvasManager.disableAll).toHaveBeenCalled();
       expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
       expect(ActiveCanvas.calibratingScale).toEqual(true);
+    });
+  });
+
+  describe('tearDown()', () => {
+    it('should unbind from document events', () => {
+      canvasManager.teardown();
+
+      expect(keyboardEventsHandler.unbindDocumentEvents).toHaveBeenCalled();
     });
   });
 
@@ -907,6 +925,10 @@ describe('CanvasManager', () => {
   });
 
   describe('setDrawingScale', () => {
+    afterEach(() => {
+      Config.SCALEMULTIPLIER = 1;
+    });
+
     [null, undefined].forEach(function (value) {
       it(`should set scale for scale = ${value}`, function () {
         canvasManager.setDrawingScale(value);
@@ -942,6 +964,14 @@ describe('CanvasManager', () => {
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
       });
+    });
+  });
+
+  describe('setAdderValue()', () => {
+    it('should set the canvas adder value to the passed in argument value', () => {
+      canvasManager.setAdderValue(89.41);
+
+      expect(ActiveCanvas.adderValue).toEqual(89.41);
     });
   });
 });

@@ -1,25 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {FormsModule} from '@angular/forms';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
-import {NgSelectModule} from '@ng-select/ng-select';
-import {of} from 'rxjs/internal/observable/of';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { of } from 'rxjs';
 
 import { StyleSelectorComponent } from './style-selector.component';
 
 describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
   let fixture: ComponentFixture<StyleSelectorComponent>;
+  const stylesFacadeStub = {
+    styles$: of()
+  };
+
+  const router: Router = <any>{
+    navigate() { }
+  };
 
   beforeEach(async () => {
-    const styleFacadeStub = {
-      activeStyleId$: of(),
-      setActiveStyle(styleId){}
-    };
     await TestBed.configureTestingModule({
-      imports: [NgSelectModule, FormsModule],
+      imports: [NgSelectModule, FormsModule, RouterTestingModule],
       declarations: [ StyleSelectorComponent ],
-      providers:[
-        { provide: StylesFacade, useFactory: () => styleFacadeStub}
+      providers: [
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub },
+        { provide: Router, useFactory: () => router }
       ]
     })
     .compileComponents();
@@ -35,18 +41,34 @@ describe('StyleSelectorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set the selected style when the selectedStyleId$ emits a value', () => {
-    const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.activeStyleId$ = of('style1');
-    component._selectedStyleId = '';
-    component.ngOnInit();
+  it('should set _selectedStyle for the input selectedStyle', () => {
+    component._selectedStyleId = null;
+    component.selectedStyle = 'test-scale';
     fixture.detectChanges();
-    expect(component._selectedStyleId).toEqual('style1');
-  })
-  it('onStyleSelectionChanged should call stylesFacade setActiveStyle method', () => {
-    const stylesFacade = TestBed.inject(StylesFacade);
-    spyOn(stylesFacade, 'setActiveStyle');
+    expect(component._selectedStyleId).toEqual('test-scale');
+  });
+
+  it('should set _selectedStyle for the input selectedStyle is empty', () => {
+    component._selectedStyleId = null;
+    component.selectedStyle =  null;
+    fixture.detectChanges();
+    expect(component._selectedStyleId).toEqual('default');
+  });
+
+
+  it('onStyleSelectionChanged should emit styleSelectionChanged event', () => {
+    spyOn(component.styleSelectionChanged, 'emit');
     component.onStyleSelectionChanged(<any>{id: 'style1'});
-    expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('style1');
+    expect(component.styleSelectionChanged.emit).toHaveBeenCalledWith('style1');
+  });
+
+  it('should call onManageStyleClicked', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    component.onManageStyleClicked();
+    fixture.detectChanges();
+
+    expect(routerSpy).toHaveBeenCalledWith(['/settings'], { state: { tabName: 'stylesList' } });
   });
 });

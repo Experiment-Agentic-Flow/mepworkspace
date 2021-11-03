@@ -20,7 +20,6 @@ export class ContextProcessor {
   buildContextInfo(pointer: { x: number; y: number }) {
     if (
       ActiveMode.mode.name === MODES.pan ||
-      ActiveMode.mode.name === 'Auto Count' ||
       ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing'
     ) {
       return null;

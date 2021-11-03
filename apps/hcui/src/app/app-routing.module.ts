@@ -17,12 +17,19 @@ import {
   LaborResolverService,
   SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
-import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/hcui/drawings/feature';
+import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import {
-  estimateTakeoffRoutes,
-  EstimateV2Guard,
-  WbsNodesResolverService,
-} from '@hcworkspace/hcui/estimate-takeoff/feature';
+    estimateTakeoffRoutes,
+    EstimateV2Guard,
+    WbsNodesResolverService,
+  } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import {
+  MepCustomerComponent,
+  CustomerResolverService,
+  LicenseExpiredComponent,
+} from '@hcworkspace/shared/mep-license/feature';
+import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
+import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
 import {
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -38,23 +45,16 @@ import {
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
-import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
 import {
   scheduleItemsRoutes,
   ScheduleItemsSavingGuard,
   UnassignedScheduleItemsGuard,
 } from '@hcworkspace/schedule-items';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
-import { distributorsFeatureRoutes } from '@hcworkspace/shared/distributor-management/feature';
+import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
-import {
-  CustomerResolverService,
-  LicenseExpiredComponent,
-  MepCustomerComponent,
-} from '@hcworkspace/shared/mep-license/feature';
 import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
-import { TakeoffGuard, TakeoffResolverService, takeoffRoutes, ticksheetRoutes } from '@hcworkspace/takeoff';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -459,9 +459,8 @@ const appRoutes: Routes = [
     path: 'attachments',
     component: AttachmentsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimatesProjectGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
-      featureFlagGuard: { name: 'TruEst_ProjectAttachments', redirectTo: '', useDefaultRedirect: true },
       menuType: HcuiMenuType.Projects,
       menuItemIds: ['menuAttachments'],
     },

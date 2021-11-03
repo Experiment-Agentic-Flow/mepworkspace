@@ -5,6 +5,7 @@ import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Guid } from "guid-typescript";
 
 @Injectable()
 export class AnnotationsFacade {
@@ -20,6 +21,10 @@ export class AnnotationsFacade {
   activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
   takeoffActive$ = this.store.select(annotationsQuery.getIsTakeoffActive);
   isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
+  annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
+  annotationLength$ = this.store.select(annotationsQuery.getAnnotationLength);
+  selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
+  selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -27,15 +32,19 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.loadAnnotationsTemplate());
   }
 
-  createAnnotationGroup(payload: any){
+  createAnnotationGroup(payload: any) {
+    if (payload) {
+      const groupId = Guid.create().toString();
+      payload.id = groupId;
+    }
     this.store.dispatch(AnnotationActions.createAnnotationGroup(payload));
   }
 
-  updateCurrentAnnotationGroup(partialGroup: Partial<AnnotationGroup>){
+  updateCurrentAnnotationGroup(partialGroup: Partial<AnnotationGroup>) {
     this.store.dispatch(AnnotationActions.updateCurrentAnnotationGroup(partialGroup));
   }
 
-  updateAnnotationGroup(annotationGroup: AnnotationGroup){
+  updateAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
   }
 
@@ -76,11 +85,23 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.setActiveCanvasCommand(command));
   }
 
-  clearActiveCanvasCommand(){
+  clearActiveCanvasCommand() {
     this.store.dispatch(AnnotationActions.clearActiveCanvasCommand());
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio ));
+    this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
+  }
+
+  setSelectedAnnotationGroup(annotationId: string) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationId));
+  }
+
+  clearSelectedAnnotationGroup() {
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
+  }
+
+  selectedAnnotationStyleChanged(styleId: string){
+    this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
 }

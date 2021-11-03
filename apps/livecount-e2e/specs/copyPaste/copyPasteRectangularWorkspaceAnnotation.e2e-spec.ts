@@ -46,8 +46,8 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(1000, 100, 'copy');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(700, 100, 'paste');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 1000, 100, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 700, 100, 'paste');
       await browser.sleep(1000);
     });
 
@@ -93,8 +93,8 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', '1/16" = 1\'');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(1000, 250, 'copy');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(700, 250, 'paste');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 1000, 250, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 700, 250, 'paste');
       await browser.sleep(1000);
     });
 
@@ -141,8 +141,8 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(1000, 350, 'copy');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(700, 350, 'paste');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 1000, 350, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 700, 350, 'paste');
       await browser.sleep(1000);
     });
 
@@ -186,10 +186,10 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 100, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 100, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
       await browser.sleep(500);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 100, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 100, 'v');
       await browser.sleep(1000);
     });
 
@@ -234,10 +234,10 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 1');
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', '1/16" = 1\'');
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 250, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 250, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3');
       await browser.sleep(500);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 250, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 250, 'v');
       await browser.sleep(1000);
     });
 
@@ -283,10 +283,10 @@ describe('Copy Paste Rectangular Workspace Annotation and verify annotation prop
       await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customRectWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 350, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 350, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3');
       await browser.sleep(500);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 350, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 350, 'v');
       await browser.sleep(1000);
     });
 

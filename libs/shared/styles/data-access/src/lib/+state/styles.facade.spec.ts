@@ -145,4 +145,15 @@ describe('StylesFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
+
+  describe('deleteStyle', () => {
+    it('should dispatch the action deleteStyle', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+      const subject = TestBed.inject(StylesFacade);
+      subject.deleteStyle();
+      const action = StylesActions.deleteStyle();
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
 });

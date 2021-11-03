@@ -69,7 +69,6 @@ describe('Annotations Reducer', () => {
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
-        styleId: 'default'
       }
 
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
@@ -87,7 +86,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: '999',
-        styleId: 'default',
         measureType: 'count'
       };
       const action = annotationsActions.createAnnotationGroup(mockNewAnnotationGroup);
@@ -176,7 +174,6 @@ describe('Annotations Reducer', () => {
         estimateId: '222',
         estimateLineItemId:'333',
         measureType: 'count',
-        styleId: 'default',
         annotations: [mockPayload]
       }
 
@@ -194,7 +191,6 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: '999',
-        styleId: 'default',
         measureType: 'count'
       }]
 
@@ -213,7 +209,6 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: '999',
-        styleId: 'default',
         measureType: 'count'
       }
 
@@ -257,7 +252,6 @@ describe('Annotations Reducer', () => {
           estimateId: '333',
           estimateLineItemId: '999',
           measureType: 'count',
-          styleId: 'default',
         },
         {
           id: '156',
@@ -266,7 +260,6 @@ describe('Annotations Reducer', () => {
           estimateId: '333',
           estimateLineItemId: '123456',
           measureType: 'count',
-          styleId: 'default',
         }],
         isAnnotationGroupDeleted: false
       };
@@ -281,7 +274,6 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: '999',
-        styleId: 'default',
         measureType: 'count'
       }]);
       expect(result.isCanvasRefreshEnabled).toBe(false);
@@ -321,7 +313,6 @@ describe('Annotations Reducer', () => {
         estimateId: '333',
         estimateLineItemId: '999',
         measureType: 'count',
-        styleId: 'default',
       },
       {
         id: '156',
@@ -329,7 +320,6 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: '123456',
-        styleId: 'default',
         measureType: 'count'
       }],
       isAnnotationGroupDeleted: false
@@ -346,7 +336,6 @@ describe('Annotations Reducer', () => {
           drawingId:'222',
           estimateId: '333',
           estimateLineItemId: '123456',
-          styleId: 'default',
           measureType: 'count'
         }
       ]);
@@ -363,7 +352,6 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: null,
-        styleId: 'default',
         measureType: null
       }
 
@@ -387,7 +375,6 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: null,
-        styleId: 'default',
         measureType: null
       }
 
@@ -425,7 +412,6 @@ describe('Annotations Reducer', () => {
         drawingId:'222',
         estimateId: '333',
         estimateLineItemId: null,
-        styleId: 'default',
         measureType: null
       }
 
@@ -533,4 +519,19 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('setSelectedAnnotation', () => {
+    it('should set selectedAnnotationGroupId', () => {
+      const action = annotationsActions.setSelectedAnnotation('id-123');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.selectedAnnotationGroupId).toEqual('id-123');
+    });
+  });
+
+  describe('clearSelectedAnnotation', () => {
+    it('should clear selectedAnnotationGroupId', () => {
+      const action = annotationsActions.clearSelectedAnnotation();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.selectedAnnotationGroupId).toBeNull();
+    });
+  });
 });
