@@ -30,6 +30,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   isPopupVisible$: Observable<boolean>;
   styles: Array<Style> = [];
   gridOptions: MEPGridOptions;
+  selectionChangedRaised = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -42,13 +43,24 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   private configureGridOptions() {
     this.gridOptions = this.layerGridConfig.getGridOptions();
+    this.gridOptions.onRowClick = this.onRowClick;
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
-
+  onRowClick = (event) => {
+    if (!this.selectionChangedRaised) {
+      const dataGrid = event.component;
+      const keys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(keys);
+    }
+    this.selectionChangedRaised = false;
+  }
   onSelectionChanged(event) {
-    if (event.selectedRowsData.length) {
+    this.selectionChangedRaised = true;
+    if (event.selectedRowsData.length && event.selectedRowsData[0].id) {
+      console.log('set selected layer');
       this.layersFacade.setSelectedLayer(event.selectedRowsData[0].id);
     } else {
+      console.log('clear selected layer');
       this.layersFacade.clearSelectedLayer();
     }
   }
