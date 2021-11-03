@@ -55,6 +55,7 @@ export class NavigationStateService implements StateService {
         return !(featureLMP && companySettings.region === 'UK');
       })
     );
+
     this.myTrimbleAccountURI$ = this.licenseFacade.featureLMP$.pipe(
       map((featureLMP) => (featureLMP ? environment.lmpURI : environment.ampURI))
     );
