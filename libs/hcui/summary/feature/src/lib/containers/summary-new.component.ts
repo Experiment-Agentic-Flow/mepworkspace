@@ -16,6 +16,7 @@ import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-summary-new',
@@ -30,7 +31,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   private isAlive = true;
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
-  selectedItemIds: string[][] = [];
+  selectedItems = [];
   isSupplierPricingEnabled$: Observable<boolean>;
   constructor(
     private summaryFacade: SummaryFacade,
@@ -39,6 +40,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     private priceUpdateService: PriceUpdateService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -87,14 +89,14 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     }
   };
 
-  onSelectionChanges(selectedRows: any) {
-    this.selectedItemIds = selectedRows.map((row) => row.id);
+  onSelectionChanges(selectedRows: any[]) {
+    this.selectedItems = selectedRows;
   }
 
   onQuotePanelSendQuoteClicked(sendQuoteModel) {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
-    this.selectedItemIds.forEach((ids) => ids.forEach((id) => itemIds.push(id)));
+    this.selectedItems.forEach((item) => itemIds.push(...item.id));
 
     combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
       .pipe(
@@ -155,6 +157,24 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       )
       .subscribe((quoteModel) => {
         this.newQuoteModel = quoteModel;
+      });
+  }
+
+  onGetPricesClicked() {
+    this.stateService
+      .publishItemsForDistributorPricing(
+        this.selectedItems.map((item) => ({
+          applicationId: 'hcui',
+          parentId: item.estimateId,
+          itemId: item.itemId,
+          itemDescription: item.itemDescription,
+          quantity: item.quantity,
+          size: item.sizeString,
+          priceLaborUnit: item.priceLaborUnitDisplayValue,
+        }))
+      )
+      .subscribe(() => {
+        this.router.navigate(['/summary/pricing']);
       });
   }
 

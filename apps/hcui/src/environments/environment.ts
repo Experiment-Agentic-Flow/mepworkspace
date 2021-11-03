@@ -255,5 +255,8 @@ export const environment: IEnvironment = {
   },
   get distributorManagementURI() {
     return 'http://dev-topaz.mepdevelopment.net/distributor-relationship';
+  },
+  get publishItemsDistributorPricingURI() {
+    return 'http://localhost:7071/api/PublishItemsForDistributorPricing';
   }
 };

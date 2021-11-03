@@ -4,10 +4,13 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { PricingServerlessService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Store } from '@ngrx/store';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { HideSystemsService } from '../services/hide-systems.service';
@@ -75,6 +78,10 @@ describe('SummaryFeatureStateService', () => {
       viewType$: EMPTY,
     };
 
+    const pricingServerlessServiceStub = MockService(PricingServerlessService, {
+      publishItemsForDistributorPricing: () => EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         SummaryFeatureStateService,
@@ -87,6 +94,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
+        { provide: PricingServerlessService, useFactory: () => pricingServerlessServiceStub },
       ],
     });
   });
@@ -171,7 +179,7 @@ describe('SummaryFeatureStateService', () => {
     subject.selectedEstimateId$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('Estimate Id 1');
-  }); 
+  });
 
   it('should set "selectedEstimate$" to value of "selectedEstimate$" observable in the estimates facade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -186,10 +194,12 @@ describe('SummaryFeatureStateService', () => {
 
   it('should set estimatePhysicalDrawings$ from estimatesFacade selectedEstimatePhysicalDrawings$', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    const expectedDrawings: PhysicalDrawing[] = [<PhysicalDrawing>{
-      name: "drawing1",
-      id: "1234"
-    }];
+    const expectedDrawings: PhysicalDrawing[] = [
+      <PhysicalDrawing>{
+        name: 'drawing1',
+        id: '1234',
+      },
+    ];
     estimatesFacade.selectedEstimatePhysicalDrawings$ = of(expectedDrawings);
 
     const emits = [];
@@ -468,5 +478,19 @@ describe('SummaryFeatureStateService', () => {
     subject.isSupplierPricingEnabled$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should publish items for getting distributor pricing', () => {
+    const pricingItems = [
+      <PricingItem>{ itemId: '1' },
+      <PricingItem>{ itemId: '2' },
+    ]
+    const pricingServerlessService = TestBed.inject(PricingServerlessService);
+    spyOn(pricingServerlessService, 'publishItemsForDistributorPricing').and.returnValue(of(true));
+
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.publishItemsForDistributorPricing(pricingItems);
+
+    expect(pricingServerlessService.publishItemsForDistributorPricing).toHaveBeenCalledWith(pricingItems);
   });
 });
