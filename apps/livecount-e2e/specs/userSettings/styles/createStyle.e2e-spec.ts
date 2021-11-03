@@ -96,7 +96,7 @@ describe('Create New Style and verify properties', () => {
       await _userSettingsStyleHelper.DeleteSelectedStyleRow();
       });
 
-    fit('should verify style created with valid attributes', async () => {
+    it('should verify style created with valid attributes', async () => {
       expect(await _userSettingsStylePage.ReturnStyleName(1)).toBe('LCC Valid Style');
       expect(await _userSettingsStylePage.ReturnPointSize(1)).toBe('15');
       expect(await _userSettingsStylePage.ReturnStrokeWidth(1)).toBe('20');
