@@ -1304,6 +1304,7 @@ export class CanvasManager {
 
   sendElevationChange(elevation: number) {
     ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {
