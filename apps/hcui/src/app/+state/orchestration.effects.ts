@@ -374,7 +374,6 @@ export class OrchestrationEffects {
   }
 
   private estimateLineItemsLaborUpdated() {
-    this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
     return [EstimateActions.changeLaborSavingStatus({change: false})];
   }
 
