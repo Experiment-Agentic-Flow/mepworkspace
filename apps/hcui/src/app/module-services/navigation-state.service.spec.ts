@@ -29,8 +29,7 @@ describe('NavigationStateService', () => {
           useFactory: () =>
             MockService(LicenseFacade, {
               featureMCAALabor$: EMPTY,
-              featureLMP$: EMPTY,
-              featureTruEstLcSettings$: EMPTY,
+              featureLMP$: EMPTY
             }),
         },
         {
@@ -102,20 +101,6 @@ describe('NavigationStateService', () => {
       const subject = TestBed.inject(NavigationStateService);
 
       expect(subject.myTrimbleAccountURI$).toBeObservable(cold('a', { a: uri }));
-    });
-  });
-
-  [
-    { featureTruEstLcSettings: true, isSettingsEnabled: true },
-    { featureTruEstLcSettings: false, isSettingsEnabled: false },
-  ].forEach(({ featureTruEstLcSettings, isSettingsEnabled }) => {
-    it(`should set isSettingsEnabled to ${isSettingsEnabled} when featureTruEstLcSettings is ${featureTruEstLcSettings}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureTruEstLcSettings$ = cold('a', { a: featureTruEstLcSettings });
-
-      const subject = TestBed.inject(NavigationStateService);
-
-      expect(subject.isSettingsEnabled$).toBeObservable(cold('a', { a: isSettingsEnabled }));
     });
   });
 

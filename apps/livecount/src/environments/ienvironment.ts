@@ -44,7 +44,6 @@ interface IEnvironmentFeatures {
   drawingList: boolean;
   newScales: boolean,
   addersElevation: boolean;
-  settings: boolean;
   dimensionTool: boolean;
   highlighterTool: boolean;
   rectangularWorkspaceTool: boolean;
