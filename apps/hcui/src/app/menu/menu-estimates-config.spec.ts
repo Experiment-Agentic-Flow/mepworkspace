@@ -142,8 +142,8 @@ describe('MenuEstimatesConfig', () => {
       const subject = TestBed.inject(MenuEstimatesConfig);
 
       const emissions = [];
-      subject.menuOptions$.subscribe((v: MenuOptions) => {
-        emissions.push(v);
+      subject.menuOptions$.subscribe((opt: MenuOptions) => {
+        emissions.push(opt);
       });
 
       expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
