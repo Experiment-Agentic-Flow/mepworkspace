@@ -25,14 +25,34 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     const gridInstance: dxDataGrid = groupingInfo.component;
     let existingCategoryItem: WbsNode;
 
-    if (groupingInfo.row.isExpanded) {
-      existingCategoryItem = groupingInfo.data.items[0];
-      this.addRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
-    } else {
-      existingCategoryItem = groupingInfo.data.collapsedItems[0];
-      gridInstance.expandRow([groupingInfo.data.key]).then(() => {
+    if (groupingInfo.data.items.length >= 1 && !groupingInfo.data.items[0].isPlaceholderRow) {
+      if (groupingInfo.row.isExpanded) {
+        existingCategoryItem = groupingInfo.data.items[0];
         this.addRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
-      });
+      } else {
+        existingCategoryItem = groupingInfo.data.collapsedItems[0];
+        gridInstance.expandRow([groupingInfo.data.key]).then(() => {
+          this.addRow(gridInstance, existingCategoryItem, groupingInfo.data.key);
+        });
+      }
+    } else {
+        const data = groupingInfo.data.items[0];
+        const newItem = {
+          id: data.id.value,
+          treeId: data.treeId,
+          treeName: groupingInfo.data.key,
+          forestId: data.forestId,
+          isNewNode: true,
+          isPlaceholderRow: false,
+        };
+        const dataSource = gridInstance.getDataSource();
+        dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
+        gridInstance.refresh(true).then(() => {
+          const noTagIndex = gridInstance.getVisibleRows().findIndex((x) => x.data.treeId === newItem.treeId);
+          gridInstance.editRow(noTagIndex);
+          gridInstance.getCellElement(noTagIndex, 'nodeName').click();
+          gridInstance.cellValue(noTagIndex, 'nodeName', '');
+        });
     }
   }
 
