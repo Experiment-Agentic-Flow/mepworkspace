@@ -1,5 +1,5 @@
 import { HttpClientModule } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, NgZone } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { By } from '@angular/platform-browser';
@@ -114,6 +114,7 @@ describe('LayoutComponent', () => {
               title$: EMPTY,
               homeRoute$: EMPTY,
               shouldChangeExpanded$: EMPTY,
+              isSidebarShownLoaded$: EMPTY,
             }),
         },
         { provide: LoggerConfigService, useValue: {} },
@@ -138,8 +139,10 @@ describe('LayoutComponent', () => {
   });
 
   describe('Constructor', () => {
-    it('should set activeMenu and isSidebarShown to undefined if the route has no data', fakeAsync(() => {
+    it('should set activeMenu and isSidebarShown to undefined if the route has no data', fakeAsync(async () => {
       const router: Router = TestBed.inject(Router);
+      const ngZone = TestBed.inject(NgZone);
+
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       (activatedRoute as any).firstChild.firstChild.snapshot.data = undefined;
 
@@ -147,14 +150,15 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      router.navigate(['/default_route']);
+      await ngZone.run(async () => await router.navigate(['/default_route']));
       tick();
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
     }));
 
-    it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', fakeAsync(() => {
+    it('should set activeMenu and isSidebarShown to undefined if the activatedRoute has no child', fakeAsync(async () => {
       const router: Router = TestBed.inject(Router);
+      const ngZone = TestBed.inject(NgZone);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       (activatedRoute as any).firstChild = undefined;
 
@@ -162,14 +166,15 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      router.navigate(['/default_route']);
+      await ngZone.run(async () => await router.navigate(['/default_route']));
       tick();
       expect(component.activeMenu).toBeUndefined();
       expect(component.isSidebarShown).toBeFalsy();
     }));
 
-    it('should set isSidebarShown to true when it is specified in route', fakeAsync(() => {
+    it('should set isSidebarShown to true when it is specified in route', fakeAsync(async () => {
       const router: Router = TestBed.inject(Router);
+      const ngZone = TestBed.inject(NgZone);
       const activatedRoute: ActivatedRoute = TestBed.inject(ActivatedRoute);
       const navigationFacade: NavigationFacade = TestBed.inject(NavigationFacade);
 
@@ -181,7 +186,7 @@ describe('LayoutComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      router.navigate(['/custom_route']);
+      await ngZone.run(async () => await router.navigate(['/custom_route']));
       tick();
       expect(component.isSidebarShown).toBeTruthy();
     }));

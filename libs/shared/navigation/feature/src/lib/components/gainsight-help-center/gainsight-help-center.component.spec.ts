@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { MockService } from 'ng-mocks';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GainsightHelpCenterComponent } from './gainsight-help-center.component';
 
 describe('GainsightHelpCenterComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [GainsightHelpCenterComponent],
+      declarations: [GainsightHelpCenterComponent, MockDirective(TranslocoDirective)],
       providers: [
         {
           provide: NavigationFacade,
