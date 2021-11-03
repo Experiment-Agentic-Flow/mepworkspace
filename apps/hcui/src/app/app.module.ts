@@ -43,7 +43,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
-import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace/mepfeature';
+import { MepFeatureApi, SharedFeatureFlagsDataAccessModule, MepFeatureAuthApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -371,7 +371,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
     GainsightModule.forRoot(gainsightConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    MepfeatureModule.forRoot(mepFeatureConfig),
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
     EstimateModelsModule,
     !env.environment.production ? StoreDevtoolsModule.instrument() : [],

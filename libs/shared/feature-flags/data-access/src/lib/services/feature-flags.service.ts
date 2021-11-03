@@ -1,10 +1,11 @@
-import { Injectable, Inject } from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
-import { MepFeatureConfigService } from '../config/MepFeatureConfigService';
-import { MepFeatureConfig } from '../config/MepFeatureConfig';
-import { throwError, of, Observable } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { Inject, Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+import { MepFeatureConfig } from '../config/feature-flags-config';
+import { MepFeatureConfigService } from '../config/feature-flags-config.service';
 
 @Injectable({
   providedIn: 'root',
