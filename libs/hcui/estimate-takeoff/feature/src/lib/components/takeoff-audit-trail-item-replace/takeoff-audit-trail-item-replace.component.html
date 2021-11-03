@@ -17,15 +17,52 @@
     </ng-template>
 
     <ng-template #panelContent>
+      <h2 class="findAMatchTitle" id="">{{ 'estimateTakeoff.replaceItem.findAMatchTitle' | transloco }}</h2>
       <div class="audittrail-item-replace-panel">
         <div class="audittrail-item-replace-toolbar">
-
+          <mep-takeoff-toolbar
+            [showAuditTrail]="false"
+            [activeToolbarItem]="activeToolbarItem$ | async"
+            (searchClicked)="onTakeoffToolbarItemClick($event)"
+            (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"
+            (addCustomItemClicked)="onTakeoffToolbarItemClick($event)"
+          >
+          </mep-takeoff-toolbar>
         </div>
-
+        <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
+          <ng-container
+            *ngSwitchCase="toolbarOptions.Favorites"
+            [ngTemplateOutlet]="replaceItemSearch"
+            [ngTemplateOutletContext]="{ dataTest: 'replace-item-search-favorites' }"
+          ></ng-container>
+          <ng-container
+            *ngSwitchCase="toolbarOptions.Search"
+            [ngTemplateOutlet]="replaceItemSearch"
+            [ngTemplateOutletContext]="{ dataTest: 'replace-item-search-library' }"
+          ></ng-container>
+          <ng-container
+            *ngSwitchCase="toolbarOptions.CustomItem"
+            [ngTemplateOutlet]="replaceItemSearchCustomItems"
+          ></ng-container>
+        </div>
       </div>
     </ng-template>
   </mep-slider-panel>
 
-
-
+  <ng-template #replaceItemSearch let-dataTest="dataTest">
+    <mep-content-search
+      [attr.data-test]="dataTest"
+      [options]="contentSearchOptions"
+    ></mep-content-search>
+  </ng-template>
+  <ng-template #replaceItemSearchCustomItems>
+    <mep-custom-item-grid
+      [dataSource]="itemsDataSource"
+      [isGridEditingDisabled]="true"
+      [isToolbarVisible]="false"
+      gridStoreKey="add-replace-custom-item-grid"
+      (selectionChanged)="onCustomItemSelectionChanged($event)"
+      [deselectRow]="shouldDeselectRow"
+    ></mep-custom-item-grid>
+  </ng-template>
 </div>
