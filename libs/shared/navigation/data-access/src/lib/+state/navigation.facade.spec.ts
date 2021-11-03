@@ -157,7 +157,7 @@ describe('NavigationFacade', () => {
         id: 'graphicalTakeoffSettingsMenuLink',
         link: '/settings',
         description: 'Graphical Takeoff Settings',
-        isVisible$: of(true),
+        isVisible: true,
       },
     ];
     spyOn(store, 'select').and.callFake((selector) => {
@@ -382,7 +382,7 @@ describe('NavigationFacade', () => {
         id: 'graphicalTakeoffSettingsMenuLink',
         link: '/settings',
         description: 'Graphical Takeoff Settings',
-        isVisible$: of(true),
+        isVisible: true,
       },
     ];
 

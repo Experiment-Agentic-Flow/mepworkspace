@@ -41,7 +41,7 @@
       <div class="settings-menu">
         <ng-container *ngFor="let setting of userSettings$ | async">
           <a
-            *ngIf="setting.isVisible$ | async"
+            *ngIf="setting.isVisible"
             id="{{ setting.id }}"
             class="text-truncate"
             [routerLink]="[setting.link]"

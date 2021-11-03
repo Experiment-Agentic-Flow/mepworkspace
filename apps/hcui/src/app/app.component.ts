@@ -1,28 +1,25 @@
 import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
-import { combineLatest, of, Subject } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-
-import { locale } from 'devextreme/localization';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { Store } from '@ngrx/store';
-import * as LogRocket from 'logrocket';
-
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import {
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-
-import { AppState, Storage } from './+state/app.reducer';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Store } from '@ngrx/store';
+import { locale } from 'devextreme/localization';
+import * as LogRocket from 'logrocket';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { environment } from '../environments/environment';
+import { AppState, Storage } from './+state/app.reducer';
 
 @Component({
   selector: 'mep-app',
@@ -48,18 +45,18 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly store: Store<AppState>,
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     combineLatest([
-      this.navigationFacade.menuType$,
+    this.navigationFacade.menuType$,
       this.estimatesFacade.selectedEstimate$,
       this.projectsFacade.selectedProject$,
       this.navigationFacade.isMenuTypeLoaded$,
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
+        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded),
       )
       .subscribe(([menuType, selectedEstimate, selectedProject]) => {
         if (menuType === HcuiMenuType.Projects && selectedProject) {
@@ -71,32 +68,34 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.translocoService.events$
+    combineLatest([
+      this.translocoService.events$,
+      this.licenseFacade.featureTruEstLcSettings$,
+      this.mepAuthenticateFacade.isTrimbleAdmin$,
+    ])
       .pipe(
-        filter((event) => event.type === 'translationLoadSuccess'),
+        filter(([event, featureTruEstLcSettings, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
         take(1)
       )
-      .subscribe(() => {
+      .subscribe(([event, featureTruEstLcSettings, isTrimbleAdmin]) => {
         this.navigationFacade.setUserSettings([
           {
             id: 'graphicalTakeoffSettingsMenuLink',
             link: '/settings',
             description: this.translocoService.translate('settingsMenu.graphicalTakeoffSettings'),
-            isVisible$: this.licenseFacade.featureTruEstLcSettings$.pipe(
-              map((settings) => settings || environment.features.settings)
-            ),
+            isVisible: featureTruEstLcSettings || environment.features.settings,
           },
           {
             id: 'picklistMenuLink',
             link: '/adminpicklist',
             description: this.translocoService.translate('settingsMenu.picklistManagement'),
-            isVisible$: this.mepAuthenticateFacade.isTrimbleAdmin$,
+            isVisible: isTrimbleAdmin,
           },
           {
             id: 'companySettingsMenuLink',
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
-            isVisible$: of(true),
+            isVisible: true,
           },
         ]);
       });

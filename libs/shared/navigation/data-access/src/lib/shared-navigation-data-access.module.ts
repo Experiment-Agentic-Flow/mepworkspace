@@ -19,7 +19,7 @@ export class SharedNavigationDataAccessModule {
   static forRoot(config: NavigationConfig): ModuleWithProviders<SharedNavigationDataAccessModule> {
     return {
       ngModule: SharedNavigationDataAccessModule,
-      providers: [{ provide: NavigationConfig, useValue: config }]
+      providers: [{ provide: NavigationConfig, useValue: config }],
     };
   }
 }
