@@ -28,7 +28,6 @@ import { AppState, Storage } from './+state/app.reducer';
 })
 export class AppComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
-  userHome: string;
   userName: string;
   userEmail: string;
 
@@ -110,10 +109,6 @@ export class AppComponent implements OnInit, OnDestroy {
         locale(language);
         this.translocoLocaleService.setLocale(language);
       });
-
-    this.licenseFacade.featureProjects$.pipe(take(1)).subscribe((featureProjects) => {
-      this.userHome = featureProjects ? 'projects' : 'estimates';
-    });
 
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
