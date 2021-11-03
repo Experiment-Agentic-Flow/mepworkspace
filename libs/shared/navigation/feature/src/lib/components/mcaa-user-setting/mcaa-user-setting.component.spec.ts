@@ -2,7 +2,8 @@ import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { MockProvider, MockService } from 'ng-mocks';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { MockDirective, MockProvider, MockService } from 'ng-mocks';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
 
@@ -10,7 +11,7 @@ describe('McaaUserSettingComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [McaaUserSettingComponent],
+      declarations: [McaaUserSettingComponent, MockDirective(TranslocoDirective)],
       providers: [
         {
           provide: NavigationConfig,

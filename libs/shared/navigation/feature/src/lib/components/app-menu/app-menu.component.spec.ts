@@ -1,11 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { fakeAsync, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { HcuiMenuType, Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { MockService } from 'ng-mocks';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AppMenuComponent } from './app-menu.component';
 
@@ -34,7 +35,7 @@ describe('AppMenuComponent', () => {
             }),
         },
       ],
-      declarations: [AppMenuComponent],
+      declarations: [AppMenuComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
 
@@ -165,7 +166,7 @@ describe('AppMenuComponent', () => {
       component.setActiveElement(undefined);
       fixture.detectChanges();
 
-      expect(true);
+      expect(true).toBeTruthy();
     });
 
     it('should remove menu-active class if element does not exist but active element is found', () => {
