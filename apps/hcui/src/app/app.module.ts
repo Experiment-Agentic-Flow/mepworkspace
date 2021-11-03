@@ -128,7 +128,10 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
-import { StateService as SharedDrawingsStateServiceInterface, DrawingsNavigationService } from '@hcworkspace/shared/drawings/feature';
+import {
+  StateService as SharedDrawingsStateServiceInterface,
+  DrawingsNavigationService,
+} from '@hcworkspace/shared/drawings/feature';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
@@ -170,7 +173,7 @@ import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { LayoutComponent } from './layout/layout.component';
-import { AppComponent} from './app.component';
+import { AppComponent } from './app.component';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { TopNavigationComponent } from './top-navigation/top-navigation.component';
 import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
@@ -212,14 +215,12 @@ import { layersConfig } from './module-configs/layers.config';
 import { LayersStateService as layersStateServiceInterface } from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 
-import {
-  NAVIGATION_STATE_SERVICE,
-  SharedNavigationFeatureModule,
-  StateService as NavigationStateServiceInterface,
-} from '@hcworkspace/shared/navigation/feature';
+import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 
 import { NavigationStateService } from './module-services/navigation-state.service';
+import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 
 @NgModule({
   declarations: [
@@ -409,6 +410,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule,
     SharedNavigationFeatureModule,
+    SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
   ],
   bootstrap: [AppComponent],
 })

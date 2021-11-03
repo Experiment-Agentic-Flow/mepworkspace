@@ -114,4 +114,5 @@ export const environment: IEnvironment = {
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
   distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
+  publishItemsDistributorPricingURI: '',
 };
