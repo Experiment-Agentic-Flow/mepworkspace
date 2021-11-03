@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -32,6 +32,7 @@ import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-tra
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -78,7 +79,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -271,6 +273,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngAfterViewInit() {
+    this.estimateTakeoffFacade.auditTrailLoaded$
+      .pipe(
+        filter((loaded) => !loaded),
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(() => {
+        this.mepGrid.dxGrid?.instance.refresh();
+      });
+
     this.stateService.featureLineItemAttachments$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((featureLineItemAttachments) => {
@@ -369,10 +380,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   clearRowSelection() {
     this.mepGrid.dxGrid?.instance.deselectAll();
-  }
-
-  refreshGrid() {
-    this.mepGrid.dxGrid?.instance.refresh();
   }
 
   getWbsTreeNameFromDatafield(dataField: string) {
