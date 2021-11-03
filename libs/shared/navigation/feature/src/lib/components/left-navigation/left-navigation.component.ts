@@ -40,7 +40,6 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
       };
 
       this.menuOptions$ = of(menuOptions);
-      console.error(menuOptions.noMenuMessage);
     } else {
       this.menuOptions$ = this.stateService.menuOptions$;
     }
