@@ -1,8 +1,9 @@
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { Component, Input } from '@angular/core';
 import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Guid } from 'guid-typescript';
+import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 
 @Component({
   selector: 'mep-manage-extended-grouping-cell-template',
@@ -10,7 +11,7 @@ import { Guid } from 'guid-typescript';
   styleUrls: ['./manage-extended-grouping-cell-template.component.scss'],
 })
 export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplateComponent {
-  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() extensionMethods: WBSGridExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
   constructor() {
@@ -42,7 +43,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       id: id,
       treeId: existingCategoryItem.treeId,
       treeName: key,
-      forestId: existingCategoryItem.forestId,
+      forestId: this.extensionMethods.getForestId(),
       isNewNode: true,
     };
 
