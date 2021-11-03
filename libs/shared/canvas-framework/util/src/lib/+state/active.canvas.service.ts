@@ -7,7 +7,7 @@ import { MODES } from '../config/constants';
 })
 export class ActiveCanvasService {
   public annotationMode = new BehaviorSubject(MODES.select);
-  public activeTool = new BehaviorSubject('');
+  public activeTool$ = new BehaviorSubject('');
 
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
@@ -17,7 +17,7 @@ export class ActiveCanvasService {
   }
 
   setActiveTool(tool: string) {
-    this.activeTool.next(tool);
+    this.activeTool$.next(tool);
   }
 
   setPolarMode(state: boolean) {
