@@ -785,7 +785,8 @@
       "customRotationStartLabel": "Début",
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
-      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes."
+      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
+      "editSelection":"Modifier la sélection"
     }
   },
   "source": {
