@@ -50,6 +50,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   userEmail$: Observable<string>;
   userId$: Observable<string>;
   userName$: Observable<string>;
+  isSupplierPricingEnabled$: Observable<boolean>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
@@ -77,6 +78,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
+    this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
