@@ -44,7 +44,6 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   isDropDownOpened = false;
   isAlive = true;
   isRepaint = false;
-  lastUsedWorkBreakdowns: WbsNode[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -62,7 +61,12 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       categoryColumn.groupIndex = -1;
     }
 
-    this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => (this.lastUsedWorkBreakdowns = items));
+    this.wbsFacade.lastUsedWorkBreakdowns$.pipe(take(1)).subscribe((items) => {
+      //if the selectedItems input is not defined,the lastUsedWorkBreakdowns from state will be used
+      if (this.selectedItems == null) {
+        this.selectedItems = items;
+      }
+    });
 
     combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
       .pipe(takeWhile(() => this.isAlive))
@@ -121,14 +125,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
         isSelected: false,
       };
 
-      if (this.selectedItems?.length > 0) {
-        //mark selected tag
-        this.selectedItems.some((selectedItem) =>
-          selectedItem.id === node.id ? (nodeExtended.isSelected = true) : (nodeExtended.isSelected = false)
-        );
-      } else {
-        this.selectedItems = this.lastUsedWorkBreakdowns;
-      }
+      nodeExtended.isSelected = this.selectedItems.some((selectedItem) => selectedItem.id === node.id);
 
       return nodeExtended;
     });

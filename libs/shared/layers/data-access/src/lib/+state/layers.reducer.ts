@@ -34,6 +34,15 @@ export const initialState: LayersState = {
   isLayerSaveInProgress: false,
 };
 
+const defaultLayerNode: LayerNode = {
+  id: 'default',
+  nodeName: 'Default',
+  metadata: { styleReferenceId: null },
+  treeId: null,
+  forestId: null,
+  deleted: false
+};
+
 const layersReducer = createReducer(
   initialState,
   on(LayersActions.initializeLayersForestSuccess, (state, action) => ({
@@ -77,11 +86,14 @@ const layersReducer = createReducer(
     ...state,
     nodesLoaded: false
   })),
-  on(LayersActions.loadLayerNodesSuccess, (state, action) => ({
-    ...state,
-    layers: action.layerNodes,
-    nodesLoaded: true
-  })),
+  on(LayersActions.loadLayerNodesSuccess, (state, action) => {
+    const allLayerNodes = [defaultLayerNode, ...action.layerNodes]
+    return {
+      ...state,
+      layers: allLayerNodes,
+      nodesLoaded: true
+    }
+  }),
   on(LayersActions.loadLayerNodesFailure, (state, action) => ({
     ...state,
     layers: [],

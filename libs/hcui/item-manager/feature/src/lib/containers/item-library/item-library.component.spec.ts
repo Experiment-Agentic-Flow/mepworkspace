@@ -22,6 +22,8 @@ import { NoItemsComponent } from '../../components/no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
+const originalCustomDialog = dxDialog.custom;
+
 describe('ItemLibraryComponent', () => {
 
   let mockFolderInfo: ItemManagerObject;
@@ -142,6 +144,8 @@ describe('ItemLibraryComponent', () => {
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       resetFolderState() { }
     };
+
+    (dxDialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule,
@@ -1390,7 +1394,13 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
-      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+      const dxCustomDialogSpy = ((dxDialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
 
       component.deleteItem();
 
@@ -1402,7 +1412,13 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
-      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+      const dxCustomDialogSpy = ((dxDialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
 
       component.deleteItem();
       const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
@@ -1466,7 +1482,7 @@ describe('ItemLibraryComponent', () => {
     it('should throw not implemented error', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-     
+
       expect(component.importFiles).toThrowError("Method not implemented.")
 
     });
