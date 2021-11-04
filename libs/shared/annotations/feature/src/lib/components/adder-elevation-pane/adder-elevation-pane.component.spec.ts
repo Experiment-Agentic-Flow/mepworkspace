@@ -47,7 +47,7 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('ngOnChanges()', () => {
-    it('should update the form value for adderElevation form group, setting the adderElevationValue to the input value', () => {
+    it('should update the form value for adderElevation form group input value change', () => {
       const changesObj = {
         adderOrElevationValue: new SimpleChange(42.89, 50.89, false),
       }     
