@@ -3,7 +3,7 @@
  */
 
 import { Observable, of } from 'rxjs';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
