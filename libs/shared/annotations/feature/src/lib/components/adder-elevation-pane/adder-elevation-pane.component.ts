@@ -1,13 +1,12 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { AnySoaRecord } from 'dns';
 
 @Component({
   selector: 'mep-adder-elevation-pane',
   templateUrl: './adder-elevation-pane.component.html',
   styleUrls: ['./adder-elevation-pane.component.scss']
 })
-export class AdderElevationPaneComponent implements OnInit {
+export class AdderElevationPaneComponent implements OnInit, OnChanges {
 
   @Input() paneOpen: boolean;
   @Input() inAdderMode: boolean = true;
@@ -18,7 +17,17 @@ export class AdderElevationPaneComponent implements OnInit {
   
   constructor() { }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if(changes.adderOrElevationValue?.currentValue) {
+      this.adderElevationForm?.patchValue({adderElevationValue: changes.adderOrElevationValue.currentValue});
+    }
+  } 
+
   ngOnInit(): void {
+   this.createAdderElevationForm();
+  }
+
+  createAdderElevationForm(): void {
     this.adderElevationForm = new FormGroup({
       adderElevationValue: new FormControl(this.adderOrElevationValue, [
         Validators.required,
