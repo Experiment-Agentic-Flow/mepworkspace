@@ -380,6 +380,10 @@
       "contacts": "Kontakte",
       "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
       "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
+    },
+    "pricing": {
+      "getPrice": "Preise erhalten",
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
     }
   },
   "error": {
@@ -762,8 +766,8 @@
     },
     "autoCountPanel": {
       "autoCount": "Automatische Zählung",
-      "newSearch":"Neue Suche",
-      "repeatSearch":"Suche wiederholen"
+      "newSearch": "Neue Suche",
+      "repeatSearch": "Suche wiederholen"
     },
     "autoCountSearch": {
       "cancelButton": "Abbrechen",
