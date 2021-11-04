@@ -99,7 +99,7 @@ export class AutoCountSearchPopupComponent {
     return value + '%';
   }
 
-  formatDegrease(value: number) {
+  formatDegrees(value: number) {
     return value + '°';
   }
 
