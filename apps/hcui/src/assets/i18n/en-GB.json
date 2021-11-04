@@ -379,6 +379,10 @@
       "contacts": "Contacts",
       "quoteRequestSuccessMessage": "Quote request sent",
       "quoteRequestFailedMessage": "Failed to send quote request"
+    },
+    "pricing": {
+      "getPrice": "Get Prices",
+      "selectToGetPrice": "To get prices, select an item(s) first"
     }
   },
   "error": {
@@ -780,7 +784,8 @@
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "End",
       "customRotationIntervalLabel": "Interval",
-      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute."
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
+      "editSelection":"Edit Selection"
     }
   },
   "estimateTakeoff": {
