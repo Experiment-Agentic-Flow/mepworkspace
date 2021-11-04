@@ -67,6 +67,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     '/apiError',
     '/licenseExpired'
   ];
+
   private readonly unsubscribe = new Subject<void>();
 
   constructor(
