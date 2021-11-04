@@ -51,7 +51,7 @@ class TopNavigationStubComponent {
 @Component({ selector: 'mep-left-navigation', template: '' })
 class LeftNavigationStubComponent {}
 
-const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings', '/apiError'];
+const routesWithoutSidebar = ['/customers', '/eula/download', '/eula', '/settings', '/apiError', '/licenseExpired'];
 
 describe('LayoutComponent', () => {
   let subject: LayoutComponent;
@@ -96,6 +96,7 @@ describe('LayoutComponent', () => {
       { path: 'drawings', component: StubComponent },
       { path: 'companysettings', component: StubComponent },
       { path: 'apiError', component: StubComponent },
+      { path: 'licenseExpired', component: StubComponent },
     ];
 
     const licenseFacadeStub = {
