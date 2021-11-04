@@ -507,6 +507,12 @@
     },
     "shared-content-providers-topaz-discovery-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-feature-flags-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-feature-flags-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

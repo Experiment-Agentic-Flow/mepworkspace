@@ -444,8 +444,6 @@ describe('Orchestration effects', () => {
 
   describe('Changing Labor Units', () => {
     it('should update existing estimate line items labor for US Mechanical estimate', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
         .withArgs('testid', [Catalog.BuildingData])
@@ -466,15 +464,7 @@ describe('Orchestration effects', () => {
       });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimates.editEstimateStatus')
-        .and.returnValue('Estimate edited successfully.');
-
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('a', { a: EstimateActions.changeLaborSavingStatus({ change: false }) })
-      );
-      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
+      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: EstimateActions.changeLaborSavingStatus({ change: false }) }));
     });
 
     it('should revert changed labor units for estimate if updating labor existing estimate line item failed', () => {
@@ -517,16 +507,12 @@ describe('Orchestration effects', () => {
     });
 
     it('should not change labor value if no line items available for an estimate', () => {
-      const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'success');
+
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
       spyOn(estimateLineItemSummaryService, 'getEstimateLineItemsForPriceUpdate')
         .withArgs('testid', [Catalog.BuildingData])
         .and.returnValue(of(undefined));
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('estimates.editEstimateStatus')
-        .and.returnValue('Estimate edited successfully.');
+
       const subject = TestBed.inject(OrchestrationEffects);
 
       actions$ = hot('a', {
@@ -536,10 +522,7 @@ describe('Orchestration effects', () => {
         }),
       });
 
-      expect(subject.laborUnitsChanged$).toBeObservable(
-        hot('a', { a: EstimateActions.changeLaborSavingStatus({ change: false }) })
-      );
-      expect(toastService.success).toHaveBeenCalledWith('Estimate edited successfully.');
+      expect(subject.laborUnitsChanged$).toBeObservable(hot('a', { a: EstimateActions.changeLaborSavingStatus({ change: false }) }));
     });
 
     it('should revert changed labor units for estimate if updating labor existing estimate line item failed', () => {

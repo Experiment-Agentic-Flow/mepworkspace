@@ -196,7 +196,7 @@ describe('WbsOrganizerService', () => {
     expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId, <any>{ deleted: deletedNodes, fields: 'metadata' });
   }));
 
-  it('createNode should create a new node using a wbsNode as parameter', fakeAsync(() => {
+  using.cases([null], ['test-sdada']).it('createNode should create a new node using a wbsNode as parameter', fakeAsync((id: string) => {
     const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
 
@@ -206,10 +206,10 @@ describe('WbsOrganizerService', () => {
       forestId: forestId,
       treeId: treeId,
       nodeName: 'testNodeName',
-      id: null,
+      id: id,
     };
     const expectedServiceResponse: TC.ServiceResponse<NodeResponse> = <any>{
-      data: { forestId: newNode.forestId, treeId: newNode.treeId, name: newNode.nodeName, id: '1232-sdada' },
+      data: { forestId: newNode.forestId, treeId: newNode.treeId, name: newNode.nodeName, id: id },
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
@@ -224,7 +224,7 @@ describe('WbsOrganizerService', () => {
     expect(results[0]).toEqual(expectedServiceResponse);
     expect(orgClientSpy).toHaveBeenCalledTimes(1);
     const nodeRequest: CreateNodeRequest = {
-      id: null,
+      id: id,
       name: newNode.nodeName,
     };
     expect(orgClientSpy).toHaveBeenCalledWith(newNode.forestId, newNode.treeId, nodeRequest);

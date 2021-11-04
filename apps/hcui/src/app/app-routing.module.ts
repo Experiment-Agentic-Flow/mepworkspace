@@ -7,7 +7,7 @@ import {
   SubResolverService,
 } from '@hcworkspace/hcui/closeout/feature';
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes, Route } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 import { estimatesRoutes, EstimateV1Guard, EstimatesResolverService } from '@hcworkspace/hcui/estimates/feature';
 import {
   MepCustomerComponent,
@@ -17,7 +17,6 @@ import {
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
 import { closeoutRoutes } from '@hcworkspace/hcui/closeout/feature';
-import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
 import {
   adminpicklistRoutes,
   ManufacturersResolveService,
@@ -253,7 +252,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'summary',
-    children: [...summaryRoutes],
+    loadChildren: () => import('@hcworkspace/hcui/summary/feature').then((m) => m.HcuiSummaryFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: MenuType.Estimates },
   },

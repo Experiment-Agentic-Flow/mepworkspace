@@ -377,6 +377,10 @@
       "contacts": "Kontakte",
       "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
       "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
+    },
+    "pricing": {
+      "getPrice": "Preise erhalten",
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
     }
   },
   "error": {
@@ -725,8 +729,8 @@
     },
     "autoCountPanel": {
       "autoCount": "Automatische Zählung",
-      "newSearch":"Neue Suche",
-      "repeatSearch":"Suche wiederholen"
+      "newSearch": "Neue Suche",
+      "repeatSearch": "Suche wiederholen"
     },
     "autoCountSearch": {
       "cancelButton": "Abbrechen",
@@ -744,7 +748,8 @@
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
-      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern."
+      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
+      "editSelection":"Auswahl bearbeiten"
     }
   },
   "estimateTakeoff": {
@@ -767,6 +772,8 @@
     "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
     "attachmentsButtonTooltip": "Anhänge",
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
+    "enabledReplaceButtonTooltip": "[Replace Item]",
+    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -873,6 +880,9 @@
     "updateItem": {
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
+    },
+    "replaceItem": {
+      "title": "[Replace Item]"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"

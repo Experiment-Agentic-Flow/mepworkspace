@@ -6,6 +6,7 @@
     (removeRow)="onRemoveRow($event)"
     (showAttachments)="onShowAttachments($event)"
     (duplicateSelectedRowClicked)="onAuditTrailGridDuplicateRowClicked($event)"
+    (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
   >
   </mep-takeoff-audit-trail-grid>
 
@@ -20,7 +21,14 @@
   >
   </mep-takeoff-duplicate-item>
 
-<mep-takeoff-audit-trail-attachments
+  <mep-takeoff-replace-item
+    *ngIf="isReplaceTakeoffPanelOpen"
+	  [replaceItem]="replaceItem"
+    [(isOpen)]="isReplaceTakeoffPanelOpen"
+    (closeAuditTrailItemReplace)="onAuditTrailItemReplaceClosed()"
+  ></mep-takeoff-replace-item>
+
+  <mep-takeoff-audit-trail-attachments
     id="takeoffAuditTrailAttachments"
     [isSliderOpened]="isAttachmentsSliderOpened$ | async"
     [panelHeight]="'calc(100% - 39px)'"

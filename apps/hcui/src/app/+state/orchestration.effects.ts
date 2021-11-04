@@ -317,6 +317,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(WbsActions.setLastUserWbsNode, WbsActions.createNodeSuccess),
       withLatestFrom(this.estimateTakeoffFacade.estimateItemToCreate$),
+      filter(([action, estimateItem]) => estimateItem != null),
       map(([action, estimateItem]) => {
         if (action.node && estimateItem) {
           this.buildWbsMetadataForItems(estimateItem, action.node);
@@ -366,7 +367,6 @@ export class OrchestrationEffects {
   }
 
   private estimateLineItemsLaborUpdated() {
-    this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
     return [EstimateActions.changeLaborSavingStatus({change: false})];
   }
 

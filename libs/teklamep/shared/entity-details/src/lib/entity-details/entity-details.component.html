@@ -68,11 +68,16 @@
                     <div
                       class="col-6 no-padding text-overflow align-to-bottom"
                       [ngClass]="{
-                        grayColor: entity[property.objectPropertyName] === unknown
+                        grayColor:
+                          ((customPipe ? customPipe.transform(entity, property.objectPropertyName) : entity)
+                            | propertyPath: property.objectPropertyName) === unknown
                       }"
                       placement="left"
                     >
-                      {{ entity | propertyPath: property.objectPropertyName }}
+                      {{
+                        (customPipe ? customPipe.transform(entity, property.objectPropertyName) : entity)
+                          | propertyPath: property.objectPropertyName
+                      }}
                     </div>
                   </div>
                 </ng-container>

@@ -18,6 +18,8 @@ export abstract class StateService {
     abstract activeDrawingScale$: Observable<Scale>;
     abstract currentDrawingScale$:Observable<any>;
     abstract enableNewScales$: Observable<boolean>;
+    abstract enableAddersElevation$: Observable<boolean>;
+    abstract enableUnlinkedFeature$ : Observable<boolean>;
     abstract featureAnnotationProperties$: Observable<boolean>;
     abstract featureLayers$: Observable<boolean>;
     abstract featureStyles$: Observable<boolean>;
