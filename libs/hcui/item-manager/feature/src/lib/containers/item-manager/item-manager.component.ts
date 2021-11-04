@@ -19,10 +19,10 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  isItemListActive$: Observable<boolean>;
-  isFavoritesActive$: Observable<boolean>;
-  isItemLibraryActive$: Observable<boolean>;
-  showNavSidebar$: Observable<boolean>;
+  isItemListActive: boolean;
+  isFavoritesActive: boolean;
+  isItemLibraryActive: boolean;
+  showNavSidebar: boolean;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
   activeArea: AreaType;
@@ -39,18 +39,6 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService
   ) {
-
-    this.itemManagerFacade.activeArea$
-    .pipe(
-      takeWhile(() => this.alive),
-      filter((activeArea) => !!activeArea)
-    )
-    .subscribe(activeArea => {      
-      this.isItemListActive$ =  of(activeArea.type === AreaType.ItemLists);
-      this.isFavoritesActive$ = of([AreaType.FavoriteLists, AreaType.FavoriteItems].includes(activeArea.type));
-      this.isItemLibraryActive$ = of(activeArea.type === AreaType.ItemLibrary);
-      this.showNavSidebar$ = of(activeArea.type !== AreaType.ItemLists)
-    });
 
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(
@@ -110,6 +98,11 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
 
   onActivate(componentReference) {
     this.activeComponent = componentReference;
+    const currentArea = this.activeComponent.activeArea.type;
+    this.isItemListActive =  currentArea === AreaType.ItemLists;
+    this.isFavoritesActive = [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(currentArea);
+    this.isItemLibraryActive = currentArea === AreaType.ItemLibrary;
+    this.showNavSidebar = currentArea !== AreaType.ItemLists;
   }
 
   ngOnDestroy(): void {
