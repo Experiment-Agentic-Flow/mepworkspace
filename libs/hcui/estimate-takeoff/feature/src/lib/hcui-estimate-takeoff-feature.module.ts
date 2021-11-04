@@ -9,7 +9,7 @@ import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favori
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { DxButtonModule, DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -33,6 +33,7 @@ import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/featur
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 export const estimateTakeoffRoutes: Route[] = [
@@ -120,6 +121,7 @@ export const estimateTakeoffRoutes: Route[] = [
     DxNumberBoxModule,
     SharedUiModule,
     SharedDrawingsFeatureModule,
+    RouterModule.forChild(estimateTakeoffRoutes),
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -135,7 +137,11 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffCreateCustomItemComponent,
     TakeoffReplaceItemComponent,
   ],
-  providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
+  providers: [
+    CustomItemGridConfigFactory,
+    TakeoffAuditTrailGridConfigFactory,
+    { provide: TRANSLOCO_SCOPE, useValue: { scope: scopeName, loader: scopeLoader }, multi: true },
+  ],
   exports: [
     TakeoffAuditTrailComponent,
     CustomItemGridComponent,
@@ -143,7 +149,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAddItemComponent,
     FavoritesTakeoffComponent,
     TakeoffSearchComponent,
-    CustomItemsOverviewComponent
+    CustomItemsOverviewComponent,
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {
@@ -152,5 +158,9 @@ export class HcuiEstimateTakeoffFeatureModule {
       ngModule: HcuiEstimateTakeoffFeatureModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }],
     };
+  }
+
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
   }
 }
