@@ -16,8 +16,6 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
   groupByColumns$;
-
-  activeArea$: Observable<ActiveArea>;
   itemListParts$: Observable<PartViewModel[]>;
   @Input() deselectRow: Observable<boolean>;
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();

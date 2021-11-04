@@ -128,7 +128,6 @@ describe('ItemManagerListComponent', () => {
       partList$: of([]),
       selectedItemId$: of(),
       selectedPartName$: of(),
-      activeArea$: of({}),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
       loadFolder() { },

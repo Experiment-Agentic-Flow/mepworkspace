@@ -97,7 +97,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   }
 
   onActivate(componentReference) {
-    this.activeComponent = componentReference;
+    this.activeComponent = componentReference;    
     const currentArea = this.activeComponent.activeArea.type;
     this.isItemListActive =  currentArea === AreaType.ItemLists;
     this.isFavoritesActive = [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(currentArea);
