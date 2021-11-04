@@ -76,8 +76,8 @@ export class AutoCountSearchPopupComponent {
     this.autocountFacade.createPatternSearch({
       x: this.area.patternX,
       y: this.area.patternY,
-      width: parseInt(`${this.area.patternWidth}`),
-      height: parseInt(`${this.area.patternHeight}`),
+      width: this.area.patternWidth,
+      height: this.area.patternHeight,
       confidence,
       rotations: [0 /*, 90*/], //TODO: use rotation from inputs
       url: this.url,
