@@ -13,7 +13,7 @@ import { StateService } from '@hcworkspace/content-data';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ContextSetting, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import { Guid } from 'guid-typescript';
 
 describe('SystemselectorComponent', () => {
