@@ -367,12 +367,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     this.tagNameColumn.validationRules = this.validationRules;
 
     this.gridOptions.extensionMethods = createExtensionMethods(<WBSGridExtensionMethods>{
-      getForestId: () => this.getForestId(),
+      customerForestId: this.customerForestId,
     });
-  }
-
-  private getForestId() {
-    return this.customerForestId;
   }
 
   ngOnDestroy() {
