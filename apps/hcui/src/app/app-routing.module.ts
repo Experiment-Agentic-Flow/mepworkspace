@@ -63,6 +63,7 @@ import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-se
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
+import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 
 const estimateSetupRoutes: Route[] = [
   {
@@ -478,6 +479,11 @@ const appRoutes: Routes = [
       menuType: HcuiMenuType.Projects,
       menuItemIds: ['menuAttachments'],
     },
+  },
+  {
+    path: '',
+    component: McaaUserSettingComponent,
+    outlet: 'mep-user-settings-menu-custom-content',
   },
 ];
 
