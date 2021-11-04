@@ -20,7 +20,7 @@ export class AutocountService {
       confidence: template.confidence,
       imageurl: template.url,
       rotations: template.rotations,
-      delta: template.delta,
+      delta: 50,
       points: template.points,
       name: template.name,
       styleId: template.styleId,

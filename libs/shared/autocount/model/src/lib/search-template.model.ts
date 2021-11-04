@@ -7,7 +7,6 @@ export interface SearchTemplate {
   confidence: number;
   url: string;
   rotations: number[];
-  delta: number;
   points?: { x: number; y: number }[];
   name: string;
   styleId?: string;
