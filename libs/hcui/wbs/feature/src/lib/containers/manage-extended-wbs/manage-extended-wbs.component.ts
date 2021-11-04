@@ -13,13 +13,14 @@ import {
   createRequiredRule,
   createCustomRule,
   MEPColumnOptions,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject, combineLatest } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
-import { Subject } from 'rxjs';
+import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -104,6 +105,8 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
             this.customerWbsNodes.push(newNode);
           });
 
+          //when a node is reactivated, the row key (represented by node id) has to be the same as the reactivated node
+          //without updating the data source manually, the node will have the id set with the key of the new added row
           if (this.emptyCategories.length > 0 || this.isNodeReactivated) {
             this.updateDataSource();
             this.isNodeReactivated = false;
@@ -336,16 +339,11 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   }
 
   validateExistingWbs(options: { data?: any; value: string }) {
-    const newNode: WbsNode = {
-      id: options.data.id,
-      forestId: options.data.forestId,
-      nodeName: options.value,
-      treeId: options.data.treeId,
-      deleted: false,
-      isDefaultNodeCopy: false,
-    };
-    const nodeNameTrimed = newNode.nodeName.replace(/\s{2,}/g, ' ').trim();
-    const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === newNode.treeId);
+    const nodeName = options.value;
+    const treeId = options.data.treeId;
+
+    const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim();
+    const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === treeId);
 
     const existingNode = activeNodes.find((node) => node.nodeName === nodeNameTrimed);
 
@@ -393,6 +391,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       (column) => column.dataField === this.columnDefinitions.tagName.dataField
     );
     this.tagNameColumn.validationRules = this.validationRules;
+
+    this.gridOptions.extensionMethods = createExtensionMethods(<WBSGridExtensionMethods>{
+      customerForestId: this.customerForestId,
+    });
   }
 
   ngOnDestroy() {
