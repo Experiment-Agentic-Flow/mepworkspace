@@ -5,7 +5,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
