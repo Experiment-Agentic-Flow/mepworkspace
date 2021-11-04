@@ -44,8 +44,8 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const systemsLink$ = combineLatest([this.hideSystems$]).pipe(
-      map(([hideSystems]) => {
+    const systemsLink$ = this.hideSystems$.pipe(
+      map((hideSystems) => {
         return hideSystems ? [] : [this.menuDefinition.systems()];
       })
     );
