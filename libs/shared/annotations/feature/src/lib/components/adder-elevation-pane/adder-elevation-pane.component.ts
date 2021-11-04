@@ -36,10 +36,6 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
         Validators.min(0.01)      
       ])    
     });
-    // On Load disable the commit button with default value. Once the formcontrol is changed then the form will be valid
-    setTimeout(() => {
-      this.disableCommitButton();
-    }, 10);
   }
 
   onSubmit(){
