@@ -104,7 +104,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
             this.customerWbsNodes.push(newNode);
           });
 
-          if(this.emptyCategories.length > 0 || this.isNodeReactivated) {
+          if (this.emptyCategories.length > 0 || this.isNodeReactivated) {
             this.updateDataSource();
             this.isNodeReactivated = false;
           }
@@ -182,11 +182,24 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       const rowKey = gridInstance.getSelectedRowKeys()[0];
       rowIndexToDelete = gridInstance.getRowIndexByKey(rowKey);
     }
-    let rowData = gridInstance.getSelectedRowsData();
 
-    if(!rowData[0]?.isPlaceholderRow) {
-      gridInstance.deleteRow(rowIndexToDelete);
+    const rows = gridInstance.getVisibleRows();
+    const row = rows[rowIndexToDelete];
+    const rowData = row.data;
+    //if the canceled editing row is part of an empty category, update it with the placeholder information
+    if (this.emptyCategories.some((category) => category.id === rowData?.treeId)) {
+      const newItem = rowData;
+      newItem.isPlaceholderRow = true;
+      newItem.nodeName = this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory');
+      const dataSource = gridInstance.getDataSource();
+      dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
+      gridInstance.refresh(true);
+      gridInstance.clearSelection();
+      this.selectedRowId.next(null);
+      return;
     }
+
+    gridInstance.deleteRow(rowIndexToDelete);
   }
 
   onEditorPrepared = (event) => {
@@ -302,7 +315,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         event.component.cancelEditData();
       }
 
-      if(event.selectedRowsData[0].isPlaceholderRow) {
+      if (event.selectedRowsData[0].isPlaceholderRow) {
         this.selectedRowId.next(null);
       }
     }
