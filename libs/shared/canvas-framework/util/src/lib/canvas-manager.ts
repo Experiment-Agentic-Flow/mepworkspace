@@ -124,7 +124,7 @@ export class CanvasManager {
     }
 
     function bindElevationIndicator(objects: any, obj: any) {
-      if (objects[obj].ordinal > 1 && objects[obj].elevation !== currentElevation) {
+      if (objects[obj].elevation !== currentElevation) {
         elevationChanged = true;
       } else {
         elevationChanged = false;
