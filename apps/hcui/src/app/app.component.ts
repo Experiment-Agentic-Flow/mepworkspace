@@ -73,10 +73,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.mepAuthenticateFacade.isTrimbleAdmin$,
     ])
       .pipe(
-        filter(
-          ([event, featureTruEstLcSettings, isTrimbleAdmin]) =>
-            event.type === 'translationLoadSuccess' && event.payload.scope === null
-        ),
+        filter(([event, featureTruEstLcSettings, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
         takeUntil(this.unsubscribe$)
       )
       .subscribe(([event, featureTruEstLcSettings, isTrimbleAdmin]) => {
