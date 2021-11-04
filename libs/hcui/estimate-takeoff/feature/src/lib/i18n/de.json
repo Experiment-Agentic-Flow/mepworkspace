@@ -1,0 +1,142 @@
+{
+  "addTakeoffButton": "Hinzufügen",
+  "deleteButtonTooltip": "Artikel löschen",
+  "selectItemToDeleteAuditTrailButtonTooltip": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+  "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
+  "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
+  "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
+  "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
+  "quantityMessage": "Die Menge muss eine Zahl zwischen -9999999999.999 und 9999999999.999 liegen",
+  "linkedAnnotation": "Dieser Wert ist mit einer Anmerkung verknüpft und kann nur in der Zeichnung bearbeitet werden.",
+  "assemblyQuantityMessage": "Menge kann nicht 0 sein",
+  "itemDescriptionRequired": "Die Bezeichnung ist erforderlich",
+  "itemDescriptionMustBeUnique": "Geben Sie bitte eine eindeutige Artikelbeschreibung ein",
+  "priceValidationMessage": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
+  "priceLaborValidationMessage": "Die Preis / Arbeitseinheit muss eine Zahl grösser als 0 sein",
+  "changeNotSavedMessage": "Änderungen konnten nicht gespeichert werden",
+  "duplicateButtonTooltip": "Auswahl duplizieren",
+  "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
+  "attachmentsButtonTooltip": "Anhänge",
+  "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
+  "enabledReplaceButtonTooltip": "[Replace Item]",
+  "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+  "grid": {
+    "source": "Quelle",
+    "catalogueNumber": "Katalognummer",
+    "itemDescription": "Artikel Bezeichnung",
+    "material": "Material",
+    "itemType": "Artikeltyp",
+    "manufacturer": "Hersteller",
+    "quantityIs": "Menge ist",
+    "size": "Abmessung",
+    "quantity": "Menge",
+    "price": "Preis",
+    "discountMultiplier": "Rabattfaktor",
+    "labor": "Arbeit",
+    "hrs": "Std",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "netPrice": "Nettopreis",
+    "pricePer": "Preis pro",
+    "totalPrice": "Gesamtpreis",
+    "totalLabor": "Gesamtarbeit",
+    "noData": "Keine Daten",
+    "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
+    "options": {
+      "reset": "Zurücksetzen",
+      "contains": "Enthält",
+      "notContains": "Enthält nicht",
+      "startsWith": "Beginnt mit",
+      "endsWith": "Endet mit",
+      "equals": "Ist gleich",
+      "notEquals": "Ist nicht gleich",
+      "lessThan": "Kleiner als",
+      "greaterThan": "Grösser als",
+      "lessThanOrEqual": "Kleiner oder gleich",
+      "greaterThanOrEqual": "Grösser oder gleich",
+      "between": "Zwischen"
+    },
+    "workBreakdown": "Gliederung",
+    "drawing": "Zeichnung",
+    "noDrawing": "Keine Zeichnung",
+    "attachments": "Anhänge",
+    "origin": "Ursprung"
+  },
+  "addItem": {
+    "takeoffItem": "Artikel hinzufügen",
+    "takeoffAssembly": " Start-Baugruppe",
+    "assemblyDescription": "Beschreibung der Baugruppe",
+    "assemblyDetails": "Baugruppeninformationen",
+    "assemblyItemDescription": "Artikel Bezeichnung",
+    "commit": "Übernehmen",
+    "cancel": "Abbrechen",
+    "itemDescription": "Artikel Bezeichnung",
+    "size": "Abmessung",
+    "sizePlaceHolder": "Abmessung auswählen",
+    "catalogNumber": "Katalognummer",
+    "noAssemblyItems": "Keine Baugruppenelemente gefunden",
+    "itemIs": "Artikel ist",
+    "assemblyIs": "Baugruppe ist",
+    "sizeRequired": "Abmessung ist erforderlich",
+    "addAssemblyItem": "Baugruppenelement hinzufügen",
+    "deleteAssemblyItem": "Baugruppenelement löschen",
+    "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+    "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
+    "deleteItemFromAssembly": "Element aus Baugruppe löschen?",
+    "delete": "Ja, löschen",
+    "descriptionRequired": "Die Bezeichnung ist erforderlich",
+    "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
+    "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
+    "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
+    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
+  },
+  "auditTrailAttachments": {
+    "title": "Anhänge"
+  },
+  "customItem": {
+    "customItemTitle": "Artikel erstellen und hinzufügen",
+    "commit": "Erstellen und festlegen",
+    "cancel": "Abbrechen",
+    "itemIs": "Artikel ist",
+    "takeoff": "Hinzufügen",
+    "createItem": "Artikel erstellen"
+  },
+  "deleteItem": {
+    "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
+    "successDeleteGeneric": "Erfolgreich gelöscht",
+    "failureDelete": "Fehler beim Löschen aus der Offerte"
+  },
+  "duplicateItem": {
+    "cancel": "Abbrechen",
+    "duplicate": "Duplizieren",
+    "duplicateItem": "Artikel duplizieren",
+    "quantity": "Menge",
+    "quantityPlaceholder": "Menge eingeben",
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn",
+    "drawing": "Zeichnung",
+    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
+    "successDuplicate": "{{itemDescription}} wurde dupliziert",
+    "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert",
+    "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut"
+  },
+  "insertItem": {
+    "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
+    "failedInsert": "Fehler beim Hinzufügen zur Stückliste"
+  },
+  "updateItem": {
+    "successUpdate": "Successfully updated the Audit Trail",
+    "failedUpdate": "Failed to update the Audit Trail"
+  },
+  "footer": {
+    "nextSummary": "Weiter: Zusammenfassung"
+  },
+  "assemblyItemSearch": {
+    "title": "Element zur Baugruppe hinzufügen",
+    "add": "Hinzufügen"
+  },
+  "takeoffItemBasicDetail": {
+    "description": "Artikel Bezeichnung",
+    "catalogNumber": "Katalognummer",
+    "size": "Abmessung"
+  }
+}
