@@ -98,6 +98,10 @@ describe('ManageExtendedWbsComponent', () => {
 
   describe('ngOnInit', () => {
     it('ngOnInit() should set the grid options', () => {
+      const customerForestId = 'id1234';
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
       component.gridOptions = <any>{
         columns: [
@@ -147,7 +151,9 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.gridOptions.onToolbarPreparing).toBeDefined();
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
       expect(component.gridOptions.extensionMethods).toBeDefined();
-      expect((component.gridOptions.extensionMethods as WBSGridExtensionMethods).getForestId).toBeDefined();
+      expect((component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId).toEqual(
+        customerForestId
+      );
     });
 
     it('should call updateDataSource when customerWbsNodes$ emits and isNodeReactivated is true', () => {
@@ -1048,7 +1054,7 @@ describe('ManageExtendedWbsComponent', () => {
     });
   });
 
-  it('should return the customer forest Id when the getForestId grid extension method is called', () => {
+  it('should set the customer forest Id on customerForestId extension property from gridOptions.extensionMethods', () => {
     const customerForestId = 'customer_ForestId';
     const wbsFacade = TestBed.inject(WbsFacade);
     spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
@@ -1057,7 +1063,7 @@ describe('ManageExtendedWbsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const forestId = (component.gridOptions.extensionMethods as WBSGridExtensionMethods).getForestId();
+    const forestId = (component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId;
 
     expect(forestId).toEqual(customerForestId);
   });

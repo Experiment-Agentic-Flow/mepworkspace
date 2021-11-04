@@ -9,7 +9,6 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
   let component: ManageExtendedGroupingCellTemplateComponent;
   let fixture: ComponentFixture<ManageExtendedGroupingCellTemplateComponent>;
   let areaNode: WbsNode;
-  let items;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -22,20 +21,6 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       nodeName: 'Area 1',
       treeId: 'areaTreeId',
     };
-    items = [
-      {
-        key: 'Area',
-        items: [areaNode],
-      },
-      {
-        key: 'Phase',
-        items: [],
-      },
-      {
-        key: 'System',
-        items: [],
-      },
-    ];
 
     fixture = TestBed.createComponent(ManageExtendedGroupingCellTemplateComponent);
     component = fixture.componentInstance;
@@ -92,7 +77,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
       const forestId = areaNode.forestId;
       component.extensionMethods = {
-        getForestId: jasmine.createSpy('getForestId').and.returnValue(forestId)
+        customerForestId: forestId,
       };
 
       const expectedNewRowInfo = {
@@ -154,7 +139,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
           const forestId = areaNode.forestId;
           component.extensionMethods = {
-            getForestId: jasmine.createSpy('getForestId').and.returnValue(forestId)
+            customerForestId: forestId,
           };
 
           const expectedNewRowInfo = {
@@ -223,7 +208,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
       const forestId = areaNode.forestId;
       component.extensionMethods = {
-        getForestId: jasmine.createSpy('getForestId').and.returnValue(forestId)
+        customerForestId: forestId,
       };
 
       const expectedNewRowInfo = {

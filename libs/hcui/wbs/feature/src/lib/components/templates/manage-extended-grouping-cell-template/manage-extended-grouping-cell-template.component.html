@@ -5,7 +5,7 @@
   [attr.data-test-group-value]="groupingInfo.key"
 >
   <div *transloco="let t; read: 'workBreakdownStructure'">
-    <div class="tree-name">
+    <div id="wbsGroupInfo" class="tree-name">
       {{ getTreeName(groupingInfo) }}
       <button id="{{ groupingInfo.key }}" class="add-tag-button" type="button" (click)="onAddRowClick(groupingInfo)">
         <i class="ticons ticons-add_circle_outline"></i>

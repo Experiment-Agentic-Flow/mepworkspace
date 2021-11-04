@@ -43,7 +43,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
       id: id,
       treeId: existingCategoryItem.treeId,
       treeName: key,
-      forestId: this.extensionMethods.getForestId(),
+      forestId: this.extensionMethods.customerForestId,
       isNewNode: true,
     };
 
