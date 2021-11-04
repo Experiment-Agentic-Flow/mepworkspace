@@ -19,10 +19,10 @@ import {
 } from '@hcworkspace/hcui/closeout/feature';
 import { drawingRoutes, DrawingsResolver, TakeoffOptionsComponent } from '@hcworkspace/shared/drawings/feature';
 import {
-    estimateTakeoffRoutes,
-    EstimateV2Guard,
-    WbsNodesResolverService,
-  } from '@hcworkspace/hcui/estimate-takeoff/feature';
+  estimateTakeoffRoutes,
+  EstimateV2Guard,
+  WbsNodesResolverService,
+} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import {
   MepCustomerComponent,
   CustomerResolverService,
@@ -411,7 +411,22 @@ const appRoutes: Routes = [
     },
     data: { context: 'SEED' },
   },
-  { path: 'licenseExpired', component: LicenseExpiredComponent },
+  {
+    path: 'licenseExpired',
+    component: LicenseExpiredComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isEstimateIconLinkActive: false,
+      },
+      isSidebarShown: false,
+    },
+  },
   {
     path: 'uicommon',
     children: [...uiCommonRoutes],
