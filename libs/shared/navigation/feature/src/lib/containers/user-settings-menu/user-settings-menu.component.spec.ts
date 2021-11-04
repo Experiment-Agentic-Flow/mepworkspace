@@ -27,8 +27,6 @@ describe('UserSettingsMenuComponent', () => {
               isAuthenticated$: EMPTY,
               userName$: EMPTY,
               companyName$: EMPTY,
-              showMcaa$: EMPTY,
-              mcaaDetails$: EMPTY,
               showMyTrimbleAccountMenuLink$: EMPTY,
               myTrimbleAccountURI$: EMPTY,
               menuOptions$: EMPTY,
