@@ -22,6 +22,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { SearchResult } from '@hcworkspace/shared/autocount/model';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -104,6 +105,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
   public adderElevationMode = '';
+  isAutoCountSearchResultVisible = false;
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -808,6 +810,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
 
     this.setActiveCommand(autoCountTool);
+  }
+
+  onShowAutoCountSearchResult(e: SearchResult):void {
+    this.isAutoCountSearchResultVisible = true;
   }
 
   toggleAdderMode(state: boolean): void {

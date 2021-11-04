@@ -159,6 +159,11 @@
   <mep-autocount-search-popup 
     (editSearchArea)="onAutoCountLaunchSearch()">
   </mep-autocount-search-popup>
+  <dx-popup 
+    [(visible)]="isAutoCountSearchResultVisible">
+    <mep-autocount-search-result>
+    </mep-autocount-search-result>  
+  </dx-popup>
  
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
@@ -229,6 +234,7 @@
   [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (autoCountLaunchSearch)="onAutoCountLaunchSearch()"
+  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   >
 </mep-autocount-side-panel>
 
