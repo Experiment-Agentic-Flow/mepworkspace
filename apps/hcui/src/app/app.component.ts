@@ -48,14 +48,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     combineLatest([
-    this.navigationFacade.menuType$,
+      this.navigationFacade.menuType$,
       this.estimatesFacade.selectedEstimate$,
       this.projectsFacade.selectedProject$,
       this.navigationFacade.isMenuTypeLoaded$,
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded),
+        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
       .subscribe(([menuType, selectedEstimate, selectedProject]) => {
         if (menuType === HcuiMenuType.Projects && selectedProject) {
@@ -73,8 +73,11 @@ export class AppComponent implements OnInit, OnDestroy {
       this.mepAuthenticateFacade.isTrimbleAdmin$,
     ])
       .pipe(
-        filter(([event, featureTruEstLcSettings, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
-        take(1)
+        filter(
+          ([event, featureTruEstLcSettings, isTrimbleAdmin]) =>
+            event.type === 'translationLoadSuccess' && event.payload.scope === null
+        ),
+        takeUntil(this.unsubscribe$)
       )
       .subscribe(([event, featureTruEstLcSettings, isTrimbleAdmin]) => {
         this.navigationFacade.setUserSettings([
