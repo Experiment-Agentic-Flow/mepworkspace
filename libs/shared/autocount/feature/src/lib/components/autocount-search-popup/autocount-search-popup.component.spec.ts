@@ -80,18 +80,14 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('formatConfidence()', () => {
-    it('confidence should contains %', () => {
-      const value = 80;
-
-      expect(component.formatConfidence(value)).toEqual(value + '%');
+    it('result should contain %', () => {
+      expect(component.formatConfidence(80)).toEqual('80%');
     });
   });
 
-  describe('formatDegrease()', () => {
-    it('the value should contains degrease char', () => {
-      const value = 10;
-
-      expect(component.formatDegrease(value)).toEqual(value + '°');
+  describe('formatDegrees()', () => {
+    it('result should contain degrees char', () => {
+      expect(component.formatDegrees(10)).toEqual('10°');
     });
   });
 
