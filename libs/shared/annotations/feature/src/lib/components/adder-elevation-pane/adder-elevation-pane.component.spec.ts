@@ -8,6 +8,7 @@ import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { MockDirective } from 'ng-mocks';
 import { TwoDigitDecimalNumberDirective } from './two-digit-decimal-number.directive';
+import { SimpleChange } from '@angular/core';
 
 
 describe('AdderElevationPaneComponent', () => {
@@ -43,6 +44,16 @@ describe('AdderElevationPaneComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnChanges()', () => {
+    it('should update the form value for adderElevation form group, setting the adderElevationValue to the input value', () => {
+      const changesObj = {
+        adderOrElevationValue: new SimpleChange(42.89, 50.89, false),
+      }     
+      component.ngOnChanges(changesObj);
+      expect(component.adderElevationForm.value).toEqual({ adderElevationValue: 50.89 });
+    });
   });
   
   describe('ngOnInit()', () => {
