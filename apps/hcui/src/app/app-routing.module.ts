@@ -277,8 +277,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'estimate-takeoff',
-    loadChildren: () =>
-      import('@hcworkspace/hcui/estimate-takeoff/feature').then((m) => m.HcuiEstimateTakeoffFeatureModule),
+    children: [...estimateTakeoffRoutes],
     canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
