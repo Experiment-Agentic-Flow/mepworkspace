@@ -1,9 +1,9 @@
 import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener, OnDestroy } from '@angular/core';
-import { takeWhile, delay, filter } from 'rxjs/operators';
+import { takeWhile, filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 
@@ -97,7 +97,7 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
   }
 
   onActivate(componentReference) {
-    this.activeComponent = componentReference;    
+    this.activeComponent = componentReference;
     const currentArea = this.activeComponent.activeArea.type;
     this.isItemListActive =  currentArea === AreaType.ItemLists;
     this.isFavoritesActive = [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(currentArea);
