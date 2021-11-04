@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 // diameter consts
 export const noPropValue = '-';
 export const stringEmpty = '';
