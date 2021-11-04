@@ -81,7 +81,6 @@ export class AutoCountSearchPopupComponent {
       confidence,
       rotations: [0 /*, 90*/], //TODO: use rotation from inputs
       url: this.url,
-      delta: 50, //TODO: do I need to give this from here?
       name,
     });
   }
