@@ -115,8 +115,6 @@ export class AutoCountSearchPopupComponent {
   };
 
   private reset() {
-    this.url = null;
-    this.area = null;
     this.searchName.setValue('');
     this.isDisplayedModal = false;
   }
