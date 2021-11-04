@@ -380,7 +380,19 @@ const appRoutes: Routes = [
     },
     data: { context: 'SEED' },
   },
-  { path: 'licenseExpired', component: LicenseExpiredComponent },
+  {
+    path: 'licenseExpired',
+    component: LicenseExpiredComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isGainsightIconHidden: true,
+        isSettingsCogHidden: true,
+        isMenuIconAndEstimateNameHidden: true,
+        isUserSettingsHidden: false,
+        isEstimateIconLinkActive: false,
+      },
+    },
+  },
   {
     path: 'uicommon',
     children: [...uiCommonRoutes],
