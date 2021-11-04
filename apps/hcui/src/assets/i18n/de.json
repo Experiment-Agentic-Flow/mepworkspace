@@ -380,6 +380,10 @@
       "contacts": "Kontakte",
       "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
       "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
+    },
+    "pricing": {
+      "getPrice": "Preise erhalten",
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
     }
   },
   "error": {
@@ -762,8 +766,8 @@
     },
     "autoCountPanel": {
       "autoCount": "Automatische Zählung",
-      "newSearch":"Neue Suche",
-      "repeatSearch":"Suche wiederholen"
+      "newSearch": "Neue Suche",
+      "repeatSearch": "Suche wiederholen"
     },
     "autoCountSearch": {
       "cancelButton": "Abbrechen",
@@ -781,7 +785,8 @@
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
-      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern."
+      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
+      "editSelection":"Auswahl bearbeiten"
     }
   },
   "estimateTakeoff": {
@@ -912,6 +917,9 @@
     "updateItem": {
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
+    },
+    "replaceItem": {
+      "title": "[Replace Item]"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
