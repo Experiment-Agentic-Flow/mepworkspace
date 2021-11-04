@@ -10,7 +10,7 @@ export class SharedFeatureFlagsDataAccessModule {
   static forRoot(config: MepFeatureConfig): ModuleWithProviders<SharedFeatureFlagsDataAccessModule> {
     return {
       ngModule: SharedFeatureFlagsDataAccessModule,
-      providers: [{ provide: MepFeatureConfigService, useValue: config }]
+      providers: [{ provide: MepFeatureConfigService, useValue: config }],
     };
   }
 }
