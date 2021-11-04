@@ -157,7 +157,7 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
   <mep-autocount-search-popup 
-    (editSearchArea)="onAutoCountLaunchSearch()">
+    (editSearchArea)="activateAutoCountTool()">
   </mep-autocount-search-popup>
   <dx-popup 
     [(visible)]="isAutoCountSearchResultVisible">
@@ -233,8 +233,8 @@
 <mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
-  (autoCountLaunchSearch)="onAutoCountLaunchSearch()"
+  (autoCountLaunchSearch)="activateAutoCountTool()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
+  (newSearchClicked)="activateAutoCountTool()"
   >
 </mep-autocount-side-panel>
-
