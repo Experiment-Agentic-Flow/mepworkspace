@@ -14,7 +14,6 @@ export class ItemManagerFacade {
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
   partList$ = this.store.pipe(select(itemManagerQuery.getPartList));
-  activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
   selectedItem$ = this.store.pipe(select(itemManagerQuery.getSelectedItem));
   selectedId$ = this.store.pipe(select(itemManagerQuery.getId));

@@ -60,7 +60,6 @@ describe('ItemManagerComponent', () => {
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of({}),
-      activeArea$: of({}),
       breadCrumbs$: of(""),
       loadFolder() { },
       saveFolder() { },
