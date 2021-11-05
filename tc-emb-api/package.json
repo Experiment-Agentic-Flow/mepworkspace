@@ -2,7 +2,7 @@
   "_from": "@twebcomponents/tc-emb-api",
   "_id": "@twebcomponents/tc-emb-api@0.0.9",
   "_inBundle": false,
-  "_integrity": "sha1-gTmyHsUKTzxsnRNs91di3pk/8bA=",
+  "_integrity": "sha1-lQjfMHExK14oCiXSaOrxPClYzbQ=",
   "_location": "/@twebcomponents/tc-emb-api",
   "_phantomChildren": {},
   "_requested": {
@@ -20,8 +20,8 @@
     "#USER",
     "/"
   ],
-  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/trimble-web-components-npm/@twebcomponents/tc-emb-api/-/@twebcomponents/tc-emb-api-0.0.9.tgz",
-  "_shasum": "8139b21ec50a4f3c6c9d136cf75762de993ff1b0",
+  "_resolved": "https://artifactory.trimble.tools/artifactory/api/npm/trimble-web-components-npm/@twebcomponents/tc-emb-api/-/@twebcomponents/tc-emb-api-0.0.10.tgz",
+  "_shasum": "9508df3071312b5e280a25d268eaf13c2958cdb4",
   "_spec": "@twebcomponents/tc-emb-api",
   "_where": "D:\\git\\workspace\\ui\\mepworkspace",
   "author": "",
@@ -56,5 +56,5 @@
     "push": "npm run build && npm publish",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "version": "0.0.9"
+  "version": "0.0.10"
 }
