@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-.dialog-buttons {
+#autoCountSearchResultButtons {
   margin-top: $spacing-05;
   gap: $spacing-02;
   display: flex;
@@ -19,31 +19,4 @@
   margin-top: 0; 
   color: $col_trimble_gray
 }
-
-#carsId, #carsId2  {
-  font-size: 12px;
-  // & .ng-option-label {
-  //   font-size: 12px;
-  // }
-}
-
-
-:host ::ng-deep .crasClass .ng-option-label {
-  font-size: 12px;  
-  background-color: lightgoldenrodyellow;
-}
-
-:host ::ng-deep .crasClass.ng-dropdown-panel {
-  z-index: 10100; /* in front of .dx-overlay-wrapper */
-}
-
-::ng-deep .crasClass2 .ng-option-label {
-  font-size: 12px;  
-  background-color: lightgoldenrodyellow;
-}
-
-::ng-deep .crasClass2.ng-dropdown-panel {
-  z-index: 10100; /* in front of .dx-overlay-wrapper */
-}
-
 

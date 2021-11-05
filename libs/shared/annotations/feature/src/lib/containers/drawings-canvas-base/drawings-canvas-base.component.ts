@@ -926,4 +926,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private isWorkspace(group: AnnotationGroup) {
     return group.annotations?.some(annotation => AnnotationObjectInfo.isWorkspace(annotation));
   }
+
+  //called when the dx-popup is shown
+  onContentReady(e) {
+    //Unable to remove padding without use of ng-deep (without :host)
+    //so I have to set it here to keep change local to component
+    if (e.element.id === 'autoCountSearchResultPopup') {
+      const contentElement = e.component.content();    
+      contentElement.style.padding = '0 16px';  
+    }
+  }
 }

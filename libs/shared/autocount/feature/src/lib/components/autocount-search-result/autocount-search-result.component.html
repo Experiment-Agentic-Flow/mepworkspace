@@ -4,32 +4,7 @@
   <h5 id="autoCountSearchResultDate">
     <strong>{{ searchResult?.startDate }}</strong>
   </h5>
-  <div class="dialog-buttons">
-    <ng-select
-      id="carsId"
-      class="crasClass"
-      [clearable]="false"
-      [searchable]="false"
-      bindLabel="name"
-      bindValue="id"
-      [items]="cars"
-      [(ngModel)]="selectedCar"
-      appendTo="body"
-    >
-    </ng-select>
-    <ng-select
-      id="carsId2"
-      class="crasClass2"
-      [clearable]="false"
-      [searchable]="false"
-      bindLabel="name"
-      bindValue="id"
-      [items]="cars"
-      [(ngModel)]="selectedCar"
-      appendTo="body"
-    >
-    </ng-select>
-
+  <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
