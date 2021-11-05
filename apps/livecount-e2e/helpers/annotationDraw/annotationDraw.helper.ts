@@ -84,7 +84,7 @@ export class AnnotationDrawHelper {
     }
   }
 
-  public async DrawLengthRunWithAdders(xArray, yArray , AdderValue, multipleAdders: boolean, xAddersArray?, yAddersArray?, count?) {
+  public async DrawLengthRunWithAdders(xArray, yArray , AdderValue, multipleAdders: boolean, xAddersArray?, yAddersArray?) {
     await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar('length');
 
     if (multipleAdders === false) {
@@ -94,7 +94,7 @@ export class AnnotationDrawHelper {
     };
 
     if (multipleAdders === true) {
-      for (let i = 0; i <= count; i++) {
+      for (let i = 0; i < xArray.length; i++) {
         await this.AnnotationHelper.mouseMoveToXYCoordClick(xArray[i], yArray[i]);
         await browser.sleep(300)
         await this.AddersHelper.LaunchAddersModeUpdateAndApplyAdderValue(AdderValue[i])

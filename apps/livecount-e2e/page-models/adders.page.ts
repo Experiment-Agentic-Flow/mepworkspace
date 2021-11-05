@@ -15,6 +15,10 @@ export class AddersPage {
     await this.EventHandler.sendKeys(AdderValue, this.adderTextBox);
   }
 
+  public async GetTextAdderTextBox() {
+    return await this.EventHandler.GetElementValue(this.adderTextBox);
+  }
+
   public async ClickChangeAdderValueButton() {
     await this.EventHandler.Click(this.changeAdderValueButton);
   }
