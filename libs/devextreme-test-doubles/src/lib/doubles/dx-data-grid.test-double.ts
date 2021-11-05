@@ -40,6 +40,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() columnResizingMode;
   @Output() onSelectionChanged = new EventEmitter<any>();
   @Output() onContentReady = new EventEmitter<any>();
+  @Output() onToolbarPreparing = new EventEmitter<any>();
 
   instance = {
     option() { }, //: jasmine.createSpy('option'),

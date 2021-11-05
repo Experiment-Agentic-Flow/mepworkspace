@@ -1,0 +1,15 @@
+
+ <dx-scroll-view>
+  <div class="items-container">
+    <div class="select-item" *ngFor="let item of items" data-id="{{ item.key }}" (click)="onItemClicked(item)" data-test="itemSelect">
+      <div class="theme-checkbox-input">
+        <input
+          type="checkbox"
+          [checked]="item.isSelected"
+          data-test="itemCheck"
+        />
+        <label class="theme-checkbox-label" data-test="itemText">{{ item.text }}</label>
+      </div>
+    </div>
+  </div>
+</dx-scroll-view>

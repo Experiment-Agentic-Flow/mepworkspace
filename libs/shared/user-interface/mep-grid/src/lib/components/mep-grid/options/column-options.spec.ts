@@ -54,5 +54,6 @@ describe('createColumnOptions', () => {
     expect(column.allowReordering).toBeFalsy();
     expect(column.cssClass).toEqual('row-selector');
     expect(column.width).toEqual('16px');
+    expect(column.showInColumnChooser).toEqual(false);
   })
 });

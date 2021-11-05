@@ -42,6 +42,7 @@ apps/livecount/                                                   @@Panthers
 apps/cxui/                                                        @@Beethoven
 
 assets/estimation/                                                @@EstimationGroup
+assets/shared/                                                    @@@OwnersGroup 
 
 libs/application-settings/                                        @@Quantum @@Phoenix
 libs/canvas/                                                      @@Panthers @@Phoenix william_thomas@trimble.com
@@ -54,7 +55,7 @@ libs/hcui/closeout/	                                              @@EstimationGr
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
 libs/hcui/estimate-export/	                                      @@Quantum
-libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven
+libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven @Willow
 libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/graphical-takeoff/	                                    @@Phoenix
 libs/hcui/item-manager/	                                          @@Phoenix
@@ -62,16 +63,11 @@ libs/hcui/mcaa/	                                                  @@EstimationGr
 libs/hcui/mep-license/	                                          @@EstimationGroup
 libs/hcui/picklist/	                                              @@EstimationGroup
 libs/hcui/shared/ui/	                                            @@EstimationGroup
-libs/hcui/shared/ui/src/lib/components/assembly-details/	        @@Quantum
 libs/hcui/shared/ui/src/lib/components/item-catalog-description/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/item-details/	            @@Quantum	@@Phoenix
 libs/hcui/shared/ui/src/lib/components/item-quantity/	            @@Quantum	@@Beethoven
 libs/hcui/shared/ui/src/lib/components/measure-type/	            @@Phoenix
-libs/hcui/shared/ui/src/lib/components/mep-grid/	                @@Willow
 libs/hcui/shared/ui/src/lib/components/pricing-labor/	            @@Beethoven
-libs/hcui/shared/ui/src/lib/components/slider-panel/	            @@Phoenix
-libs/hcui/shared/ui/src/lib/components/takeoff-add-custom-item/	  @@Quantum
-libs/hcui/shared/ui/src/lib/components/takeoff-add-item/	        @@Beethoven
 libs/hcui/shared/ui/src/lib/components/work-breakdown-selection/	@@Quantum
 libs/hcui/shared/ui/src/lib/components/price-and-labor/	          @@Beethoven
 libs/hcui/summary/	                                              @@Willow
@@ -84,7 +80,7 @@ libs/mepfeature/	                                                @@EstimationGro
 libs/persist/                                                     @@EstimationGroup
 libs/schedule-items/                                              @@EstimationGroup
 libs/share/                                                       @@EstimationGroup
-libs/shared/	                                                    @@EstimationGroup
+libs/shared/	                                                  @@EstimationGroup
 libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/drawings                                                @@EstimationGroup @@Galaxy
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
@@ -96,6 +92,7 @@ libs/shared/sites/	                                              @@Bizet
 libs/shared/terms-of-service/	                                    @@Quantum
 libs/shared/ui/	                                                  @@EstimationGroup
 libs/shared/ui/src/lib/components/country-select/	                @@Bizet
+libs/shared/user-interface                                        @@EstimationGroup
 libs/shared/util/	                                                @@EstimationGroup
 libs/shared/navigation/	                                          @@Beethoven
 libs/shared/layers/	                                              @@Panthers @@Phoenix @@Galaxy
