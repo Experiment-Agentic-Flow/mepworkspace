@@ -1,4 +1,3 @@
-import {Style} from '@angular/cli/lib/config/schema';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { getTestScheduler, hot } from '@nrwl/angular/testing';
