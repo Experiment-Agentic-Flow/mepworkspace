@@ -17,7 +17,7 @@
     </ng-template>
 
     <ng-template #panelContent>
-      <h2 class="findAMatchTitle" id="">{{ 'estimateTakeoff.replaceItem.findAMatchTitle' | transloco }}</h2>
+      <h2 class="matching-panel-title">{{ 'estimateTakeoff.replaceItem.findAMatchTitle' | transloco }}</h2>
       <div class="audittrail-item-replace-panel">
         <div class="audittrail-item-replace-toolbar">
           <mep-takeoff-toolbar
@@ -34,12 +34,10 @@
           <ng-container
             *ngSwitchCase="toolbarOptions.Favorites"
             [ngTemplateOutlet]="replaceItemSearch"
-            [ngTemplateOutletContext]="{ dataTest: 'replace-item-search-favorites' }"
           ></ng-container>
           <ng-container
             *ngSwitchCase="toolbarOptions.Search"
             [ngTemplateOutlet]="replaceItemSearch"
-            [ngTemplateOutletContext]="{ dataTest: 'replace-item-search-library' }"
           ></ng-container>
           <ng-container
             *ngSwitchCase="toolbarOptions.CustomItem"
@@ -50,9 +48,9 @@
     </ng-template>
   </mep-slider-panel>
 
-  <ng-template #replaceItemSearch let-dataTest="dataTest">
+  <ng-template #replaceItemSearch let-dataTest="replaceItemSearch">
     <mep-content-search
-      [attr.data-test]="dataTest"
+      [attr.data-test]="replaceItemSearch"
       [options]="contentSearchOptions"
     ></mep-content-search>
   </ng-template>

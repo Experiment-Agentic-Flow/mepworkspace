@@ -93,8 +93,8 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(sliderPanelComponent.slideDirection).toEqual('bottom');
     });
 
-    it('should show slider panel upto 70% height of screen', () => {
-      expect(sliderPanelComponent.panelHeight).toEqual('70%');
+    it('should show slider panel upto 82.8% height of screen', () => {
+      expect(sliderPanelComponent.panelHeight).toEqual('82.8%');
     });
 
     it('should show slider panel upto 100% width of screen', () => {
