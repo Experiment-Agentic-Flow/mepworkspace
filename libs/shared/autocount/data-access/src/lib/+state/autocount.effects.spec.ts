@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
 import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { cold, hot } from 'jasmine-marbles';
@@ -24,8 +25,9 @@ describe('AutocountEffects', () => {
     spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
+      imports: [NxModule.forRoot(), TranslocoTestingModule],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         AutocountEffects,
         provideMockActions(() => actions$),
         { provide: AutocountService, useValue: autocountService },
@@ -85,6 +87,7 @@ describe('AutocountEffects', () => {
           a: AutocountActions.loadSearches('test-url'),
         })
       );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.createSearchSuccess');
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
