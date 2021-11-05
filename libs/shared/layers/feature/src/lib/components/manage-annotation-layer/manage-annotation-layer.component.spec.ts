@@ -241,4 +241,33 @@ describe('ManageAnnotationLayerComponent', () => {
       expect(facadeSpy).toHaveBeenCalledWith('1');
     });
   });
+
+  describe('onRowClick', () => {
+    it('should deselect the rows on the data grid when selectionChangedRaised is false', () => {
+      const mockEvent = {
+        component: {
+          getSelectedRowKeys() { return 'test-id' },
+          deselectRows() { }
+        }
+      };
+
+      component.selectionChangedRaised = false;
+      spyOn(mockEvent.component, 'getSelectedRowKeys');
+      spyOn(mockEvent.component, 'deselectRows');
+
+      component.onRowClick(mockEvent);
+
+      expect(mockEvent.component.getSelectedRowKeys).toHaveBeenCalled();
+      expect(mockEvent.component.deselectRows).toHaveBeenCalled();
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+
+    it('should not deselect the rows on the data grid when selectionChangedRaised is true', () => {
+
+      component.selectionChangedRaised = true;
+      component.onRowClick(<any>{});
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+  });
+
 });
