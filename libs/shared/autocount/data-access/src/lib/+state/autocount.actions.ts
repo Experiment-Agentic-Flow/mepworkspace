@@ -13,3 +13,5 @@ export const loadSearchesSuccess = createAction(
 );
 
 export const loadSearchesFailure = createAction('[Autocount] Load Autocount Failure', props<{ error: any }>());
+
+export const createSearchesFailure = createAction('[Autocount] Create Autocount Failure', props<{ error: any }>());
