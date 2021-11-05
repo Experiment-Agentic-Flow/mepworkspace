@@ -787,6 +787,12 @@
       "customRotationIntervalLabel": "Intervalle",
       "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
       "editSelection":"Modifier la sélection"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Recherche primaire:",
+      "closeButton": "Fermer",
+      "drawResultsButton": "Dessiner les résultats"
     }
   },
   "estimateTakeoff": {
