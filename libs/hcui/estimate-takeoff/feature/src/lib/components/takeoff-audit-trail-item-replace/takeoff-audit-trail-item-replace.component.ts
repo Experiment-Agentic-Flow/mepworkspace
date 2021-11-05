@@ -20,7 +20,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   contentSearchOptions = new ContentSearchOptions();
-  FAVORITES_PROVIDER_KEY = 'favorites';
   isSpinnerVisible = false;
 
   @Input() isOpen = false;
