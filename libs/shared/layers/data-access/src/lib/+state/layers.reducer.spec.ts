@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import * as LayersActions from './layers.actions';
-import { LayersState, initialState, reducer } from './layers.reducer';
+import { initialState, reducer } from './layers.reducer';
 import { LayerNode } from '../models/layerNode';
 import { fakeAsync } from '@angular/core/testing';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
