@@ -525,7 +525,7 @@ export default class Utilities {
           addCountedLength = false;
         }
 
-        if (addCountedLength) {
+        if (addCountedLength && thisObject.counted === true) {
           length += thisObject.length;
           countedLength += thisObject.length;
         }
