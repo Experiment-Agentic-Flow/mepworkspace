@@ -333,6 +333,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+      expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
     });
     it('should set grid with the correct filter options for alphanumeric columns', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);

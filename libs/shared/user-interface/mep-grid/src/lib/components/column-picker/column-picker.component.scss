@@ -1,0 +1,23 @@
+@import 'trimbleThemes/hcui/theme';
+
+.items-container {
+    width: 312px;
+    max-height: 456px;
+    border-radius: 3px;
+}
+.select-item {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding-left: 12px;
+  
+  &:hover {
+    background: $col_blue_palest;
+    cursor: pointer;
+
+    .theme-checkbox-label {
+      font-weight: $font-weight-semi-bold;
+      cursor: pointer;
+    }
+  }
+}
