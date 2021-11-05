@@ -1,15 +1,15 @@
 import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
-import { createAction, props, union } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
-export const loadSearchResults = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
+export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
 
 export const createPatternSearch = createAction('[Autocount] Create Search', (template: SearchTemplate) => ({
   template,
 }));
 
-export const loadAutocountSuccess = createAction(
+export const loadSearchesSuccess = createAction(
   '[Autocount] Load Autocount Success',
   (payload: { drawingUrl: string; searchResults: SearchResult[] }) => payload
 );
 
-export const loadAutocountFailure = createAction('[Autocount] Load Autocount Failure', props<{ error: any }>());
+export const loadSearchesFailure = createAction('[Autocount] Load Autocount Failure', props<{ error: any }>());
