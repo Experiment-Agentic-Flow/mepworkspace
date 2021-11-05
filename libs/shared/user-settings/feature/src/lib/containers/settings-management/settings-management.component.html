@@ -8,6 +8,7 @@
       [loop]="false"
       [animationEnabled]="false"
       [swipeEnabled]="false"
+      [(selectedIndex)]="selectedTabIndex"
     >
     <div *dxTemplate="let tab of 'title'" id="tab-title">
       <span class="label-weight">{{t(tab.name)}}</span>

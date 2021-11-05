@@ -74,3 +74,7 @@ export const defaultDuplicateToolbarItem: MEPToolbarItem = createToolbarItem({
 export const defaultAttachmentsToolbarItem: MEPToolbarItem = createToolbarItem({
   template: 'attachmentsAction',
 });
+
+export const defaultReplaceToolbarItem: MEPToolbarItem = createToolbarItem({
+  template: 'replaceAction',
+});

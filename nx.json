@@ -49,9 +49,6 @@
     "content-data": {
       "tags": ["scope:legacy"]
     },
-    "canvas": {
-      "tags": ["scope:legacy"]
-    },
     "mepfeature": {
       "tags": ["scope:legacy"]
     },
@@ -342,6 +339,9 @@
     "shared-canvas-framework-util": {
       "tags": ["scope:shared", "type:util"]
     },
+    "shared-canvas-framework-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "teklamep-shared-entity-details": {
       "tags": []
     },
@@ -506,6 +506,15 @@
       "tags": ["scope:shared", "type:model"]
     },
     "shared-content-distributor-pricing-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-content-providers-topaz-discovery-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-feature-flags-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
     }
   }

@@ -12,7 +12,8 @@
     "adder": "Adder",
     "commit": "Commit",
     "confirmAdderValue": "Confirm adder value",
-    "changeAdderValue": "Change adder value"
+    "changeAdderValue": "Change adder value",
+    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button"
   },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
@@ -29,7 +30,8 @@
     "rectangle": "Rectangle",
     "circle": "Circle",
     "user": "User",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "totalLength": "Total Length"
   },
   "sidebar": {
     "annotation": "Annotation",

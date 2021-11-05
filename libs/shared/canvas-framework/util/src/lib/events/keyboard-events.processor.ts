@@ -79,10 +79,6 @@ export class KeyboardEventsProcessor {
   }
 
   onKeyUp(e) {
-    if (e.keyCode === Constants.KEY_CODES.spacebar) {
-      CallbackHandler.invokeNotify(Constants.CALLBACK.toggleAdderMode);
-    }
-    
     this.turnOffHotkeys(e);
 
     ActiveCanvas.canvas.fire('key:up', e);

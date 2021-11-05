@@ -2,7 +2,7 @@ CODEOWNERS.destination_branch_pattern develop
 CODEOWNERS.destination_branch_pattern release/*
 
 @@@OwnersGroup            adela_duna@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com emanuela_fenechiu@trimble.com
-@@@DaVinci                roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com mihai_costescu@trimble.com vlad_gabor@trimble.com
+@@@DaVinci                roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com vlad_gabor@trimble.com
 @@@EstimationGroup        matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
 @@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com simona_purcaroiu@trimble.com loredana_iosub@trimble.com
 @@@QAPanthersGroup        rich_olson@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com
@@ -45,7 +45,6 @@ assets/estimation/                                                @@EstimationGr
 assets/shared/                                                    @@@OwnersGroup 
 
 libs/application-settings/                                        @@Quantum @@Phoenix
-libs/canvas/                                                      @@Panthers @@Phoenix william_thomas@trimble.com
 libs/content-data/                                                @@EstimationGroup
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
@@ -87,6 +86,7 @@ libs/shared/canvas-framework/	                                  @@Panthers @@Pho
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
+libs/shared/feature-flags/                             	          @@Beethoven
 libs/shared/mep-authenticate/	                                    @@EstimationGroup
 libs/shared/sites/	                                              @@Bizet
 libs/shared/terms-of-service/	                                    @@Quantum

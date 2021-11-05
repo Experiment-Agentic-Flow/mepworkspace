@@ -123,23 +123,5 @@ describe('KeyboardEventsProcessor', () => {
       subject.onKeyUp(e);
       expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith('key:up', e);
     });
-   
-    it(`should invokeNotify CallbackHandler with name = "${Constants.CALLBACK.toggleAdderMode}" when "space" is pressed`, () => {
-      subject.onKeyUp({
-        keyCode: 32,
-        preventDefault(){}
-      });
-
-      expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.toggleAdderMode);
-    });
-
-    it(`should not invokeNotify CallbackHandler with name = "${Constants.CALLBACK.toggleAdderMode}" when "space" is not pressed`, () => {
-      subject.onKeyUp({
-        keyCode: 80,
-        preventDefault(){}
-      });
-
-      expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
-    });
   });
 });

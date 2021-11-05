@@ -1,10 +1,21 @@
 <div
+  id="wbsGroup"
   *dxTemplate="let groupingInfo of 'customGroupCellTemplate'"
   [attr.data-test-group-header]="groupingInfo.column.dataField"
   [attr.data-test-group-value]="groupingInfo.key"
-  style="position: relative"
 >
-  <div class="tree-name">
-    {{ getTreeName(groupingInfo) }}
+  <div *transloco="let t; read: 'workBreakdownStructure'">
+    <div id="wbsGroupInfo" class="tree-name">
+      {{ getTreeName(groupingInfo) }}
+      <button id="{{ groupingInfo.key }}" class="add-tag-button" type="button" (click)="onAddRowClick(groupingInfo)">
+        <i class="ticons ticons-add_circle_outline"></i>
+      </button>
+    </div>
+
+    <dx-tooltip target="#{{ groupingInfo.key }}" showEvent="dxhoverstart" hideEvent="dxhoverend" position="left">
+      <div>
+        <span>{{ t('addTag') }}</span>
+      </div>
+    </dx-tooltip>
   </div>
 </div>

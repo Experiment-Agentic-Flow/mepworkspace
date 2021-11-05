@@ -2,26 +2,30 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, PipeTransform } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { ScrollBarResult } from '@hcworkspace/teklamep/shared/entity-list';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
-import { Subject } from 'rxjs';
-import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import { Observable, Subject } from 'rxjs';
+import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
 import { first } from 'rxjs/operators';
+import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { SelectedPropertyFilter } from '../models/selected-property-filter';
 @Component({
   selector: 'mep-details',
   templateUrl: './details.component.html',
   styleUrls: ['./details.component.scss'],
 })
 export class DetailsComponent implements OnInit {
+  UpdateAvailableFiltersSubject = new Subject<any>();
+  selectedPropertyFilters: SelectedPropertyFilter[] = [];
   resetEntityListSubject = new Subject<any>();
 
   currentError: any;
@@ -39,19 +43,22 @@ export class DetailsComponent implements OnInit {
   resetFiltersSubject = new Subject<any>();
   filterData = new FilterData();
   representationFiles: { trimbimUrl: string; image: string } = { image: undefined, trimbimUrl: undefined };
+  contentbrowserPropertiesPipe: PipeTransform;
 
   constructor(
     private readonly errorStore: Store<fromSharedState.ErrorState>,
     private contentBrowserFacade: ContentBrowserFacade,
     private readonly dataService: ContentDataService
-  ) {}
+  ) {
+    this.contentbrowserPropertiesPipe = new ContentbrowserPropertiesPipe(dataService);
+  }
 
   ngOnInit() {
     ContentDataService.components.haveloaded = false;
-    this.showListProperties = mapper.flangeListMap;
     this.setError();
     this.setFilters();
     this.initializeFilters();
+    this.setShowListProperties();
   }
 
   initializeFilters() {
@@ -59,55 +66,44 @@ export class DetailsComponent implements OnInit {
       return;
     }
     this.filterData.dataSource = [];
-    if (this.filterProperties.manufacturers && this.filterProperties.manufacturers.length === 0) {
-      const manufacturersDropdownFilter = new DropdownFilter();
-      manufacturersDropdownFilter.filterType = FilterType.CheckboxDropdown;
-      manufacturersDropdownFilter.label = 'Manufacturers';
-
-      this.dataService
-        .getAllManufacturersForFilters(this.filterProperties)
-        .then(
-          (data) =>
-            (manufacturersDropdownFilter.data = [...new Set(data)].map(
-              (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
-            ))
-        )
-        .catch((error) => this.contentBrowserFacade.displayError(error));
+    if (this.filterProperties.manufacturers && !this.filterProperties.manufacturers.length) {
+      const manufacturersDropdownFilter = this.createDropdownFilter(
+        FilterType.CheckboxDropdown,
+        'Manufacturers',
+        this.dataService.getAllManufacturersForFilters(this.filterProperties),
+        ComponentPropertyPathConstants.ManufacturerNamePath,
+        false
+      );
 
       this.filterData.dataSource.push(manufacturersDropdownFilter);
     }
-    const productSeriesDropdownFilter = new DropdownFilter();
-    productSeriesDropdownFilter.filterType = FilterType.SearchDropdown;
-    productSeriesDropdownFilter.label = 'Product Series';
+    const productSeriesDropdownFilter = this.createDropdownFilter(
+      FilterType.SearchDropdown,
+      'Product Series',
+      this.dataService.getAllProductSeries(this.filterProperties),
+      ComponentPropertyPathConstants.productSeriesPath,
+      true
+    );
 
-    const diametersDropdownFilter = new DropdownFilter();
-    diametersDropdownFilter.filterType = FilterType.SearchDropdown;
-    diametersDropdownFilter.label = 'Diameters';
+    const diametersDropdownFilter = this.createDropdownFilter(
+      FilterType.SearchDropdown,
+      'Diameters',
+      this.dataService.getAllDiameters(this.filterProperties),
+      ComponentPropertyPathConstants.diameter1DescriptionPath,
+      true
+    );
 
-    this.dataService
-      .getAllProductSeries(this.filterProperties)
-      .pipe(first())
-      .subscribe(
-        (data) =>
-          (productSeriesDropdownFilter.data = [...new Set(data)].map(
-            (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
-          )),
-        (error) => this.contentBrowserFacade.displayError(error)
-      );
-
-    this.dataService
-      .getAllDiameters(this.filterProperties)
-      .pipe(first())
-      .subscribe(
-        (data) =>
-          (diametersDropdownFilter.data = [...new Set(data)].map(
-            (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
-          )),
-        (error) => this.contentBrowserFacade.displayError(error)
-      );
     this.filterData.dataSource.push(productSeriesDropdownFilter);
     this.filterData.dataSource.push(diametersDropdownFilter);
     this.filterData = { ...this.filterData };
+  }
+
+  private setShowListProperties() {
+    if (this.filterProperties?.productType.toLocaleUpperCase().includes('VALVE')) {
+      this.showListProperties = mapper.valvesListMap;
+    } else {
+      this.showListProperties = mapper.pumpsListMap;
+    }
   }
 
   /**
@@ -139,11 +135,6 @@ export class DetailsComponent implements OnInit {
       case category.toLocaleUpperCase().includes('PUMP'):
         {
           this.showDetailProperties = mapper.pumpsDetailsMap;
-        }
-        break;
-      case category.toLocaleUpperCase().includes('FLANGE'):
-        {
-          this.showDetailProperties = mapper.flangeDetailsMap;
         }
         break;
     }
@@ -208,18 +199,153 @@ export class DetailsComponent implements OnInit {
       case this.filterData.dataSource.find((item) => item.label === 'Manufacturers') === filter:
         {
           this.contentBrowserFacade.updateManufacturers(selection);
+          if (ContentDataService.components.haveloaded) {
+            this.updateAvailableFilterData(
+              ComponentPropertyPathConstants.ManufacturerNamePath,
+              false,
+              selection,
+              filter
+            );
+          }
         }
         break;
       case this.filterData.dataSource.find((item) => item.label === 'Product Series') === filter:
         {
           this.contentBrowserFacade.updateProductSeries(selection);
+          if (ContentDataService.components.haveloaded) {
+            this.updateAvailableFilterData(ComponentPropertyPathConstants.productSeriesPath, true, selection, filter);
+          }
         }
         break;
       case this.filterData.dataSource.find((item) => item.label === 'Diameters') === filter:
         {
           this.contentBrowserFacade.updateDiameter(selection);
+          if (ContentDataService.components.haveloaded) {
+            this.updateAvailableFilterData(
+              ComponentPropertyPathConstants.diameter1DescriptionPath,
+              true,
+              selection,
+              filter
+            );
+          }
         }
         break;
     }
+  }
+
+  private updateAvailableFilterData(propertyPath: string, isStabiProperty: boolean, selection: any, filter: any) {
+    const existingFilter = this.selectedPropertyFilters.find((item) => item.propertyPath === propertyPath);
+    //Check if the user deselects the entire filter
+    if (!selection || (Array.isArray(selection) && !selection.length)) {
+      this.selectedPropertyFilters = this.selectedPropertyFilters.filter((item) => item !== existingFilter);
+      this.UpdateAvailableFiltersSubject.next({
+        filters: this.selectedPropertyFilters,
+        selectionFilter: filter,
+        resetFilters: true,
+      });
+    } else if (
+      //Check if the user is changing selection
+      existingFilter
+    ) {
+      (existingFilter.values = Array.isArray(selection) ? selection : [selection]),
+        this.UpdateAvailableFiltersSubject.next({
+          filters: this.selectedPropertyFilters,
+          selectionFilter: filter,
+          resetFilters: true,
+        });
+    } else {
+      //user is selecting a filter
+      const propertyFilter = {
+        propertyPath,
+        isStabiProperty,
+        values: Array.isArray(selection) ? selection : [selection],
+      };
+
+      this.selectedPropertyFilters.push(propertyFilter);
+
+      this.UpdateAvailableFiltersSubject.next({
+        filters: [propertyFilter],
+        selectionFilter: filter,
+        resetFilters: false,
+      });
+    }
+  }
+
+  private createDropdownFilter(
+    filterType: FilterType,
+    filterLabel: string,
+    getDataFunction: Observable<any>,
+    filterPropertyPath: string,
+    isfilterPropertyStabi: boolean
+  ): DropdownFilter {
+    const dropdownFilter = new DropdownFilter();
+    dropdownFilter.filterType = filterType;
+    dropdownFilter.label = filterLabel;
+
+    getDataFunction.pipe(first()).subscribe(
+      (data) =>
+        (dropdownFilter.data = [...new Set(data)].map(
+          (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
+        )),
+      (error) => this.contentBrowserFacade.displayError(error)
+    );
+
+    this.UpdateAvailableFiltersSubject.subscribe((data) =>
+      this.filterDisabledFields(dropdownFilter, filterPropertyPath, isfilterPropertyStabi, data)
+    );
+
+    return dropdownFilter;
+  }
+
+  private filterDisabledFields(
+    filter: DropdownFilter,
+    filterPropertyPath: string,
+    isfilterPropertyStabi: boolean,
+    data: any
+  ) {
+    if (data.selectionFilter === filter && data.resetFilters === false) {
+      return;
+    }
+
+    if (data.resetFilters === true || (data.filters.length === 1 && data.filters[0].values.length >= 2)) {
+      filter.data.forEach((filterItem) => (filterItem.disabled = false));
+    }
+
+    const currentFilterSelectedValues = this.selectedPropertyFilters.find(
+      (filterData) => filterData.propertyPath === filterPropertyPath
+    )?.values;
+
+    const availableProperties = this.getAvailableProperties(data.filters, filterPropertyPath, isfilterPropertyStabi);
+    if (currentFilterSelectedValues) {
+      availableProperties.push(...currentFilterSelectedValues);
+    }
+
+    filter.data.forEach(
+      (filterItem) => (filterItem.disabled = !availableProperties.includes(filterItem.name) || filterItem.disabled)
+    );
+  }
+
+  private getAvailableProperties(
+    filters: { propertyPath: string; isStabiProperty: boolean; values: string[] }[],
+    property: string,
+    isStabiProperty: boolean
+  ) {
+    return ContentDataService.components.items
+      .filter((item) => {
+        let isValid = true;
+        for (const propertyFilter of filters) {
+          if (propertyFilter.propertyPath === property) {
+            continue;
+          }
+          if (!isValid) {
+            break;
+          }
+          isValid = propertyFilter.values.includes(
+            this.dataService.getProperty(item, propertyFilter.propertyPath, propertyFilter.isStabiProperty)
+          );
+        }
+        return isValid;
+      })
+      .map((element) => this.dataService.getProperty(element, property, isStabiProperty));
   }
 }
