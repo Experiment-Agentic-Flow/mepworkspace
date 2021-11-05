@@ -42,6 +42,7 @@ export class FabricExtensionsObject {
           'svgPath',
           'systemId',
           'styleId',
+          'circleStyle',
           'takeoffId',
           'userId',
           'userName',
@@ -89,6 +90,18 @@ export class FabricExtensionsObject {
         case 'rectangleWorkspace':
           resizeToBoundingBox(this);
           break;
+      }
+    };
+
+    //Todo C:\LiveCount-AngularJS\src\Trimble.Portal\Scripts\app\annotation\objects\object.custom.attributes.js
+    //Todo add the _requestRerender here from the above path
+
+
+    // @ts-ignore
+    fabric.Object.prototype._requestRerender = function () {
+      this.dirty = true;
+      if(this.canvas) {
+        this.canvas.requestRenderAll();
       }
     };
 

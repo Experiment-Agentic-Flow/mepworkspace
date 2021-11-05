@@ -1,6 +1,6 @@
+import { LinePatternType, PointStyleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
-import { createReducer, on, Action } from '@ngrx/store';
-import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
 
 export const STYLES_FEATURE_KEY = 'styles';
 export interface StylesState {
@@ -30,7 +30,7 @@ export interface StylesPartialState {
 const defaultStyle: Style = {
   id: 'default',
   name: 'Default',
-  pointStyle: null,
+  pointStyle: PointStyleType.Circle,
   linePattern: LinePatternType.Solid,
   pointSize: 10,
   strokeWidth: 3,
@@ -125,7 +125,7 @@ const stylesReducer = createReducer(
       selectedStyleId: null
     };
   }),
-  
+
   on(stylesActions.editStyle, (state) => ({
     ...state,
     isStyleSaving: true

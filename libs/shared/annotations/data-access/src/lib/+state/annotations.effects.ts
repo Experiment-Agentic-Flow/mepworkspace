@@ -239,18 +239,19 @@ export class AnnotationsEffects {
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
     concatMap(([action, styles, selectedAnnotation]) => {
       const selectedStyle = styles.find(s => s.id === action.selectedStyleId);
-      const { lineColor, fillColor, strokeWidth } = selectedStyle;
+      const { lineColor, fillColor, strokeWidth, pointStyle, pointColor } = selectedStyle;
       const linePattern = linePatternMap[selectedStyle.linePattern].strokeDashArray;
       const commandArgs = {
         groupId: selectedAnnotation.id,
-        baseVertexStroke: lineColor,
+        baseVertexStroke: pointColor,
         baseFill: fillColor,
         baseStrokeDashArray: linePattern,
         baseStroke: lineColor,
         stroke: lineColor,
         strokeWidth: strokeWidth,
-        vertexStroke: lineColor,
-        styleId: action.selectedStyleId
+        vertexStroke: pointColor,
+        styleId: action.selectedStyleId,
+        circleStyle: pointStyle
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;
