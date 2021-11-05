@@ -18,6 +18,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Output() newSearchClicked = new EventEmitter();
 
   private alive = true;
+  private url: string;
+  private reloadTimeoutId = -1;
 
   searchResults$: Observable<SearchResult[]>;
 
@@ -28,10 +30,6 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.alive = false;
   }
-
-  private url = null;
-
-  private reloadTimeoutId: number = -1;
 
   ngOnInit(): void {
     this.stateService.activeDrawing$.pipe(takeWhile(() => this.alive)).subscribe((drawing) => {
