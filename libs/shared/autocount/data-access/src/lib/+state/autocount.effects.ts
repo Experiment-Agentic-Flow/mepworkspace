@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, concatMap, map } from 'rxjs/operators';
@@ -11,7 +12,8 @@ export class AutocountEffects {
   constructor(
     private actions$: Actions,
     private autocountService: AutocountService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private translocoService: TranslocoService
   ) {}
 
   loadSearches$ = createEffect(() =>
@@ -41,10 +43,9 @@ export class AutocountEffects {
         const drawingUrl = action.template.url;
         return this.autocountService.createPatternSearch(action.template).pipe(
           map(() => {
-            //TODO: translate
-            this.toastService.success(
-              'Auto Count initiated, results can be found in the side panel when the search is complete'
-            );
+            const message = this.translocoService.translate('autoCount.createSearchSuccess');
+            this.toastService.success(message);
+
             return AutocountActions.loadSearches(drawingUrl);
           }),
           catchError((error) => {
