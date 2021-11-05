@@ -805,7 +805,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
-  toggleAutoCountPanel(): void {
+  private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 
