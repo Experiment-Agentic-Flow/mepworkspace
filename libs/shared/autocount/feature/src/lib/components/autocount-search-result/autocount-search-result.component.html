@@ -1,1 +1,40 @@
-<h2>AutoCount</h2>
+<div id="autoCountSearchResult" *transloco="let t; read: 'graphicalTakeoff.autoCountSearchResult'">
+  <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
+  <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }}{{ searchResult?.name }}</h3>
+  <h5 id="autoCountSearchResultDate">
+    <strong>{{ searchResult?.startDate }}</strong>
+  </h5>
+  <div class="dialog-buttons">
+    <ng-select
+      id="carsId"
+      class="crasClass"
+      [clearable]="false"
+      [searchable]="false"
+      bindLabel="name"
+      bindValue="id"
+      [items]="cars"
+      [(ngModel)]="selectedCar"
+      appendTo="body"
+    >
+    </ng-select>
+    <ng-select
+      id="carsId2"
+      class="crasClass2"
+      [clearable]="false"
+      [searchable]="false"
+      bindLabel="name"
+      bindValue="id"
+      [items]="cars"
+      [(ngModel)]="selectedCar"
+      appendTo="body"
+    >
+    </ng-select>
+
+    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
+      {{ t('closeButton') }}
+    </button>
+    <button id="autoCountSearchDrawResultsButton" type="submit" class="theme-button-primary">
+      {{ t('drawResultsButton') }}
+    </button>
+  </div>
+</div>

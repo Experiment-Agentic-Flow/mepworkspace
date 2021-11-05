@@ -160,11 +160,15 @@
     (editSearchArea)="activateAutoCountTool()">
   </mep-autocount-search-popup>
   <dx-popup 
-    [(visible)]="isAutoCountSearchResultVisible">
-    <mep-autocount-search-result>
-    </mep-autocount-search-result>  
+    [(visible)]="isAutoCountSearchResultVisible"      
+    [width]="'800px'"    
+    [height]="'500px'"
+    [showTitle]="false"
+    [closeOnOutsideClick]="false"
+    >
+      <mep-autocount-search-result (close)="closeAutoCountSearchResult()">
+      </mep-autocount-search-result>  
   </dx-popup>
- 
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
