@@ -54,7 +54,9 @@ import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hc
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
 import { annotationsConfig } from './module-configs/annotations.config';
+import { autocountConfig } from './module-configs/autocount.config';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
@@ -111,6 +113,7 @@ import { layersConfig } from './module-configs/layers.config';
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAutocountDataAccessModule.forRoot(autocountConfig),
     HotkeyModule.forRoot(),
     // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
