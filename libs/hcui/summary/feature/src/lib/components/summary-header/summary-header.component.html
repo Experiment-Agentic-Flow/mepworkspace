@@ -1,20 +1,40 @@
-<div class="header">  
+<div class="header">
+  <div class="action-button" id="getPriceDiv" #getPriceDiv *ngIf="showGetPriceButton">
+    <button
+      id="get-price-button-action"
+      class="theme-button-outline"
+      data-test="button-get-price"
+      [disabled]="disableGetPriceButton"
+      (click)="onGetPrice()"
+    >
+      {{ getPriceButtonText }}
+    </button>
+    <dx-tooltip target="#getPriceDiv" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+      <div *dxTemplate="let data of 'content'">
+        <p>{{ disableGetPriceButton ? getPriceButtonDisabledTooltip : getPriceButtonText }}</p>
+      </div>
+    </dx-tooltip>
+  </div>
   <div class="action-button" *ngIf="showSendQuoteButton">
-    <button  class="theme-button-outline" 
-      id="send-quote-button-action" 
-      [disabled]="disableSendQuoteButton" 
-      data-test="button-send-quote" 
-      (click)="onSendQuote()">
-      {{sendQuoteButtonText}}
+    <button
+      class="theme-button-outline"
+      id="send-quote-button-action"
+      [disabled]="disableSendQuoteButton"
+      data-test="button-send-quote"
+      (click)="onSendQuote()"
+    >
+      {{ sendQuoteButtonText }}
     </button>
   </div>
   <div class="action-button" *ngIf="showDownloadBomButton">
-    <button  class="theme-button-outline" 
-      id="download-bom-button-action" 
-      [disabled]="disableDownloadBomButton" 
-      data-test="button-download-bom" 
-      (click)="onDownloadBom()">
-      {{downloadBomButtonText}}
+    <button
+      class="theme-button-outline"
+      id="download-bom-button-action"
+      [disabled]="disableDownloadBomButton"
+      data-test="button-download-bom"
+      (click)="onDownloadBom()"
+    >
+      {{ downloadBomButtonText }}
     </button>
   </div>
 </div>

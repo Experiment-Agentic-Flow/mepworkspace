@@ -11,7 +11,7 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -31,14 +31,14 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   selectedItemIds: string[][] = [];
-
+  isSupplierPricingEnabled$: Observable<boolean>;
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private priceUpdateService: PriceUpdateService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
   ) {}
 
   ngOnInit() {
@@ -60,6 +60,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
         this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
       });
+    this.isSupplierPricingEnabled$ = this.stateService.isSupplierPricingEnabled$;
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {

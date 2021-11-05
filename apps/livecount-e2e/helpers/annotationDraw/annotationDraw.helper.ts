@@ -1,23 +1,32 @@
 import { browser, protractor } from 'protractor/built';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
+import { CanvasToolbarHelper } from '../canvas/canvasToolbar.helper';
 import { MenuPage } from '../../../hcui-e2e/page-models/common/menu.page';
 import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
+
 
 export class AnnotationDrawHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
     this.CanvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
+    this.CanvasToolbarHelper = new CanvasToolbarHelper();
     this.MenuPage = new MenuPage();
     this.LeftHandMenuPage = new LeftHandMenuPage();
   }
 
   AnnotationHelper: AnnotationHelper;
   CanvasAnnotationToolbarPage: CanvasAnnotationToolbarPage;
+  CanvasToolbarHelper: CanvasToolbarHelper;
   MenuPage: MenuPage;
   LeftHandMenuPage: LeftHandMenuPage;
 
-  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun:boolean) {
+  public async DrawAnyBasicAnnotation(annotationType, drawType, xArray, yArray, endRun:boolean, styleName?) {
+    if (styleName != null) {
+      await this.CanvasToolbarHelper.SelectNewStyleByName(styleName)
+    } else {
+      await console.log('Style Name not defined');
+    }
     await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
     switch (drawType) {
       case 'click':
