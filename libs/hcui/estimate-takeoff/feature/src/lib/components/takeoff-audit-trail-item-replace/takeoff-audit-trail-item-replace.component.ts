@@ -1,13 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable } from 'rxjs';
-import { switchMap, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { switchMap, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -33,10 +31,7 @@ export class TakeoffAuditTrailItemReplaceComponent implements OnInit {
 
   constructor(
     private stateService: StateService,
-    private translocoService: TranslocoService,
-    private estimateItemService: EstimateLineItemService,
-    private toastService: ToastService
-  ) { 
+    private estimateItemService: EstimateLineItemService  ) { 
       this.configureSearchProviders();
       combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
         .pipe(takeWhile(() => this.isAlive))
