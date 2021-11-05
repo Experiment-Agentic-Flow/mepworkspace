@@ -1,10 +1,10 @@
-<div class="audittrail-item-replace-container" (click)="clickOnOutsideOfSliderPanel($event)">
+<div class="replace-item-container" (click)="clickOnOutsideOfSliderPanel($event)">
   <mep-slider-panel
-    id="estimateTakeoffAuditTrailItemReplace"
+    id="replaceItemSlider"
     direction="bottom"
     [canTrapFocus]="true"
     [isOpen]="true"
-    (close)="onCloseAuditTrailItemReplace()"
+    (close)="onClose()"
     [panelHeight]="'70%'"
     [panelWidth]="'100%'"
     [showCloseBtn]="true"

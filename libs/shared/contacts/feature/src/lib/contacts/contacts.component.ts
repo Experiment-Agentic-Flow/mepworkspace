@@ -47,14 +47,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     return [contact.firstName, contact.lastName].join(' ').trim();
   }
 
-  createNew() {
-    this.router.navigate(['contacts/details']);
-  }
-
-  editSelectedContact(event) {
-    this.router.navigate(['contacts/details'], { queryParams: { id: event.data.id } });
-  }
-
   openContactPanelForEdit(event) {
     this.selectedContact = { ...event.data }; //need for detect changes when select again same row
     this.contactsFacade.openPanel();

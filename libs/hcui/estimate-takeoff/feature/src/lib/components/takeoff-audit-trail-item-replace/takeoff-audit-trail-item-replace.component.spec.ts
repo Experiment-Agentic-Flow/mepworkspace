@@ -5,7 +5,6 @@ import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TakeoffAuditTrailItemReplaceComponent } from './takeoff-audit-trail-item-replace.component';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
@@ -14,6 +13,7 @@ import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estim
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
+import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -30,9 +30,9 @@ export class SliderPanelMockComponent extends MockComponent(SliderPanelComponent
   @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }
 
-describe('TakeoffAuditTrailItemReplaceComponent', () => {
-  let component: TakeoffAuditTrailItemReplaceComponent;
-  let fixture: ComponentFixture<TakeoffAuditTrailItemReplaceComponent>;
+describe('TakeoffReplaceItemComponent', () => {
+  let component: TakeoffReplaceItemComponent;
+  let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
 
   beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
@@ -54,7 +54,7 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
     };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffAuditTrailItemReplaceComponent, SliderPanelMockComponent,
+      declarations: [TakeoffReplaceItemComponent, SliderPanelMockComponent,
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),],
@@ -63,11 +63,11 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         ],
-    }).compileComponents();
   });
+});
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -110,43 +110,41 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
     });
 
     it("should close slider panel when slider panel's close icon clicked", () => {
-
-      spyOn(component.closeAuditTrailItemReplace, 'emit');
+      spyOn(component.closeReplaceItemSlider, 'emit');
 
       sliderPanelComponent.close.emit();
 
-      expect(component.closeAuditTrailItemReplace.emit).toHaveBeenCalled();
+      expect(component.closeReplaceItemSlider.emit).toHaveBeenCalled();
     });
   });
 
   describe('clickOnOutsideOfSliderPanel', () => {
     it('should close the slider panel if user click outside of slider panel', () => {
+      spyOn(component.closeReplaceItemSlider, 'emit');
 
-      spyOn(component.closeAuditTrailItemReplace, 'emit');
-
-      const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.audittrail-item-replace-container'))
+      const assemblyItemSearchContainer = fixture.debugElement.query(By.css('.replace-item-container'))
         .nativeElement as HTMLDivElement;
       assemblyItemSearchContainer.click();
 
-      expect(component.closeAuditTrailItemReplace.emit).toHaveBeenCalled();
+      expect(component.closeReplaceItemSlider.emit).toHaveBeenCalled();
     });
 
     it('should not close the slider panel if user click inside of slider panel', () => {
-      spyOn(component.closeAuditTrailItemReplace, 'emit');
+      spyOn(component.closeReplaceItemSlider, 'emit');
 
       const sliderPanelComponent = fixture.debugElement.query(By.directive(SliderPanelComponent)).nativeElement;
       sliderPanelComponent.click();
 
-      expect(component.closeAuditTrailItemReplace.emit).not.toHaveBeenCalled();
+      expect(component.closeReplaceItemSlider.emit).not.toHaveBeenCalled();
     });
   });
 
   describe('Takeoff Toolbar', () => {
     let takeoffToolbarComponent: TakeoffToolbarComponent;
-    let fixture: ComponentFixture<TakeoffAuditTrailItemReplaceComponent>;
+    let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
 
     beforeEach(() => {
-      fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+      fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
       fixture.detectChanges();
       takeoffToolbarComponent = fixture.debugElement
         .query(By.directive(TakeoffToolbarComponent))
@@ -188,7 +186,7 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
   });
 
   it('should set selectedCustomItems with event data', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     const selectedCustomItems: any = [{ id: 1 }, { id: 2 }];
@@ -198,7 +196,7 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
   });
 
   it('should reset selectedCustomItems while onTakeoffToolbarItemClick called', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -215,7 +213,7 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
     stateService.accessToken$ = of('token');
     const estimateLineItemService = TestBed.inject(EstimateLineItemService);
     spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource)
-    const fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
     component.isAlive = true;
     fixture.detectChanges();

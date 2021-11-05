@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
@@ -19,6 +20,7 @@ describe('SummaryFeatureStateService', () => {
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
       featureProWBS$: EMPTY,
+      featureTruEstCXSupplierPricing$: EMPTY,
     };
 
     const hideSystemsServiceStub = <any>{
@@ -169,7 +171,7 @@ describe('SummaryFeatureStateService', () => {
     subject.selectedEstimateId$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('Estimate Id 1');
-  });
+  }); 
 
   it('should set "selectedEstimate$" to value of "selectedEstimate$" observable in the estimates facade', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
@@ -180,6 +182,21 @@ describe('SummaryFeatureStateService', () => {
     subject.selectedEstimate$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual({ id: 'Estimate Id 1', estimateid: 'Estimate Id 1' });
+  });
+
+  it('should set estimatePhysicalDrawings$ from estimatesFacade selectedEstimatePhysicalDrawings$', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const expectedDrawings: PhysicalDrawing[] = [<PhysicalDrawing>{
+      name: "drawing1",
+      id: "1234"
+    }];
+    estimatesFacade.selectedEstimatePhysicalDrawings$ = of(expectedDrawings);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.estimatePhysicalDrawings$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(expectedDrawings);
   });
 
   it('should set "luckinsDatePriceUpdateAvailable$" to value of "datePriceUpdateAvailable$" in the luckins facade', () => {
@@ -440,5 +457,16 @@ describe('SummaryFeatureStateService', () => {
     subject.isPriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
+  });
+
+  it('should set "isSupplierPricingEnabled$" to value of "featureTruEstCXSupplierPricing$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTruEstCXSupplierPricing$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isSupplierPricingEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 });

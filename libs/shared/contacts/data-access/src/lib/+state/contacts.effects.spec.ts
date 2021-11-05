@@ -6,7 +6,7 @@ import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsService } from '../contacts.service';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { ContactsFacade } from './contacts.facade';

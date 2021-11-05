@@ -510,7 +510,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           deselectAll: jasmine.createSpy('deselectAll'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
@@ -546,7 +546,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
         },
@@ -849,7 +849,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
         },
       };
@@ -877,7 +877,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           deselectAll: jasmine.createSpy('deselectAll'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
@@ -1420,7 +1420,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(item.visible).toEqual(false);
     });
 
-    it('should emit the selected rows when clicked', () => {
+    it('should emit the selected rows when replaceButton is clicked', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
@@ -1431,14 +1431,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
           data: mockData,
         },
       });
-      const stateService = TestBed.inject(StateService);
-      stateService.isDuplicateRowAuditTrailEnabled$ = of(true);
       fixture.detectChanges();
 
       component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
-      item.itemClicked(undefined);
+      item.itemClicked('test');
       fixture.detectChanges();
 
       expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
