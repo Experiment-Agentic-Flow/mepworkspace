@@ -98,7 +98,7 @@ describe('AutocountEffects', () => {
 
       expect(autocountEffects.createSearch$).toBeObservable(
         hot('-a', {
-          a: AutocountActions.loadSearchesFailure({ error: 'sad thing' }),
+          a: AutocountActions.createSearchesFailure({ error: 'sad thing' }),
         })
       );
     });

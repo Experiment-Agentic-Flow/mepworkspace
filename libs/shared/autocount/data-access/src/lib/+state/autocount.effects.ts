@@ -49,8 +49,7 @@ export class AutocountEffects {
             return AutocountActions.loadSearches(drawingUrl);
           }),
           catchError((error) => {
-            //TODO: CREATE failure
-            return of(AutocountActions.loadSearchesFailure({ error }));
+            return of(AutocountActions.createSearchesFailure({ error }));
           })
         );
       })
