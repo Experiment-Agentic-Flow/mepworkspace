@@ -1,3 +1,5 @@
+import { PointStyleType } from '@hcworkspace/data-models/estimate-models';
+
 export interface Annotation {
   id: string;
   adder?: number;
@@ -79,4 +81,5 @@ export interface Annotation {
   workspaceId?: string;
   highlighterPath?: string;
   styleId?: string;
+  circleStyle?: PointStyleType;
 }

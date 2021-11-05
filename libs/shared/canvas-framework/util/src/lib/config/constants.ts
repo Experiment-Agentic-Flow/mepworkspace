@@ -93,6 +93,7 @@ export default class Constants {
     newObjectAdded: 'custom:newObjectAdded',
   };
 
+  //Todo: Remove this and use the existin enum instead
   static CIRCLE_STYLES = {
     default: 'circle',
     circle: 'circle',

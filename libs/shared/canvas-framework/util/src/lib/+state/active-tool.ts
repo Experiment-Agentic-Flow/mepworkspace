@@ -1,3 +1,5 @@
+import { PointStyleType } from '@hcworkspace/data-models/estimate-models';
+
 export interface CanvasTool {
   name: string;
   selectMode: boolean;
@@ -54,7 +56,8 @@ export default class ActiveTool {
     calcLength: 0,
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
-    styleId: 'default'
+    styleId: 'default',
+    circleStyle: PointStyleType.Circle
   };
 
   static changeProperties(properties) {
@@ -86,6 +89,13 @@ export default class ActiveTool {
     if (props.hasOwnProperty('styleId')){
       ActiveTool.properties.styleId = props.styleId;
     }
+    if (props.hasOwnProperty('circleStyle')){
+      ActiveTool.properties.circleStyle = props.circleStyle;
+    }
+    if (props.hasOwnProperty('pointSize')){
+      ActiveTool.properties.radius = props.pointSize;
+    }
+
   }
 
   static setTool(tool: any) {
