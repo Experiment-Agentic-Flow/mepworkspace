@@ -32,6 +32,7 @@ describe('Delete Polygon annotation and verify green toaster', () => {
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85, CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
+      await browser.sleep(1000);
       await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
     });
     
@@ -46,6 +47,7 @@ describe('Delete Polygon annotation and verify green toaster', () => {
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord200, CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
   
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
+      await browser.sleep(1000);
       await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
     });
     
@@ -60,7 +62,11 @@ describe('Delete Polygon annotation and verify green toaster', () => {
       const yArray = [CoordinatesResources.YCoord350, CoordinatesResources.YCoord350, CoordinatesResources.YCoord500, CoordinatesResources.YCoord500];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(xArray[0], yArray[0], 'delete');
+<<<<<<< HEAD
+=======
+      await browser.sleep(1000);
+>>>>>>> develop
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
     });
 
     it('should Delete polygon annotation by right click - verify green toaster', async() => {

@@ -1,10 +1,14 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { createColumnOptions, createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 
 @Component({
   selector: 'mep-manage-annotation-layer',
@@ -12,6 +16,8 @@ import { takeWhile } from 'rxjs/operators';
   styleUrls: ['./manage-annotation-layer.component.scss'],
 })
 export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   @Input() isSliderOpened: boolean;
   @Output() sliderClosed = new EventEmitter();
 
@@ -19,52 +25,80 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   toolbarItems: MEPToolbarItem[];
   isLayerSaving$: Observable<boolean>;
+  isBusy$: Observable<boolean>;
 
   isPopupVisible$: Observable<boolean>;
+  styles: Array<Style> = [];
+  gridOptions: MEPGridOptions;
+  selectionChangedRaised = false;
 
-  name = createColumnOptions({
-    dataField: 'nodeName',
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    width: '60%',
-    caption: this.translocoService.translate('layersFeature.manageLayer.name'),
-  });
+  constructor(
+    private translocoService: TranslocoService,
+    private layersFacade: LayersFacade,
+    private layerGridConfig: ManageAnnotationLayersGridConfig,
+    private confirmationDialog: ConfirmationDialog,
+    private stateService: StateService) {
+    this.configureGridOptions();
+  }
 
-  defaultStyle = createColumnOptions({
-    dataField: 'metadata.styleReferenceId',
-    cssClass: 'read-only-cell',
-    allowSorting: false,
-    width: '40%',
-    caption: this.translocoService.translate('layersFeature.manageLayer.defaultStyle'),
-  });
-
-  gridOptions: MEPGridOptions = createGridOptions({
-    columns: [this.name, this.defaultStyle],
-  });
-
-  constructor(private translocoService: TranslocoService, private layersFacade: LayersFacade) { }
+  private configureGridOptions() {
+    this.gridOptions = this.layerGridConfig.getGridOptions();
+    this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+  }
+  onRowClick = (event) => {
+    if (!this.selectionChangedRaised) {
+      const dataGrid = event.component;
+      const keys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(keys);
+    }
+    this.selectionChangedRaised = false;
+  }
+  onSelectionChanged(event) {
+    this.selectionChangedRaised = true;
+    if (event.selectedRowsData.length && event.selectedRowsData[0].id) {
+      this.layersFacade.setSelectedLayer(event.selectedRowsData[0].id);
+    } else {
+      this.layersFacade.clearSelectedLayer();
+    }
+  }
 
   ngOnInit(): void {
-    this.gridOptions.editing.allowUpdating = false;
     this.isPopupVisible$ = this.layersFacade.isPopupVisible$;
+    this.isBusy$ = this.layersFacade.isBusy$;
     this.isLayerSaving$ = this.layersFacade.isLayerSaveInProgress$;
 
-    this.layersFacade.layers$.pipe(takeWhile(() => this.alive)).subscribe(allLayers => {
-      this.gridOptions.dataSource = allLayers
-    });
     this.toolbarItems = [
+      {
+        location: 'after',
+        template: 'deleteAction',
+        disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
+        tooltipText: this.translocoService.translate('layersFeature.manageLayer.deleteLayer'),
+      },
       {
         location: 'after',
         template: 'addAction',
         tooltipText: this.translocoService.translate('layersFeature.manageLayer.createLayer'),
       }
     ] as MEPToolbarItem[];
+
+    //Wanted to refresh the grid on any changes in layers or styles
+    combineLatest([this.layersFacade.layers$, this.stateService.styles$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([allLayers, _]) => {
+        this.gridOptions.dataSource = allLayers;
+        this.mepGrid?.dxGrid?.instance.refresh();
+      });
   }
 
   onActionItemClicked(action: string) {
     switch (action) {
       case 'add': {
         this.onAddLayer();
+        break;
+      }
+      case 'delete': {
+        this.onDeleteLayer();
         break;
       }
       default: {
@@ -75,6 +109,14 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   onAddLayer() {
     this.layersFacade.toggleCreateLayerDialog(true);
+  }
+  onDeleteLayer() {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+      if (deleteConfirmed) {
+        this.layersFacade.deleteLayer()
+      }
+    });
   }
   onCreateLayerCanceled() {
     this.layersFacade.toggleCreateLayerDialog(false);

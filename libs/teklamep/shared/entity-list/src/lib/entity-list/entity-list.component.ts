@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, PipeTransform, ViewChild } from '@angular/core';
 import * as util from '@hcworkspace/teklamep/productselector/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
@@ -16,6 +16,7 @@ import { Subject } from 'rxjs';
   styleUrls: ['./entity-list.component.scss'],
 })
 export class EntityListComponent implements OnInit {
+  @Input() customPipe: PipeTransform;
   @Input() pageSize = 11;
   constructor() {}
   @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
@@ -48,6 +49,7 @@ export class EntityListComponent implements OnInit {
   };
   private editProduct: any;
   private middleAditionalIndex: number;
+  private readonly unknown = 'Unknown';
 
   ngOnInit() {
     const halfDivider = 2;

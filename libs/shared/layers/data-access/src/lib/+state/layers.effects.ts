@@ -173,10 +173,10 @@ export class LayersEffects {
       })
     )
   );
-  
+
   checkAndCreateLayersTreeSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LayersActions.checkAndCreateLayersTreeSuccess),
+      ofType(LayersActions.checkAndCreateLayersTreeSuccess, LayersActions.createLayerTreeSuccess),
       switchMap((action) => {
         return of(LayersActions.loadLayerNodes());
       })
@@ -189,7 +189,7 @@ export class LayersEffects {
       withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$),
       switchMap(([action, forestId, treeId]) => {
 
-        return this.organizerService.listNodes(forestId, treeId, false).pipe(
+        return this.organizerService.listNodes(forestId, treeId, true).pipe(
           map((result) => {
             if (result.response.ok) {
               const resultNode = result.data.items.map(
@@ -213,6 +213,40 @@ export class LayersEffects {
           catchError((error) => {
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(LayersActions.loadLayerNodesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteLayer$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LayersActions.deleteLayer),
+      withLatestFrom(
+        this.layersFacade.activeForestId$,
+        this.layersFacade.activeTreeId$,
+        this.layersFacade.selectedLayerId$),
+      switchMap(([action, forestId, treeId, layerId]) => {
+
+        return this.organizerService.deleteNode(forestId, treeId, layerId).pipe(
+          map((result) => {
+            if (result.response.ok) {
+              const resultNode: LayerNode = <LayerNode>{
+                forestId: result.data.forestId,
+                treeId: result.data.treeId,
+                id: result.data.id,
+                nodeName: result.data.name
+              };
+              return LayersActions.deleteLayerSuccess({ node: resultNode });
+            } else {
+              const statusText = result.response.statusText;
+              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              return LayersActions.deleteLayerFailure({ error: statusText });
+            }
+          }),
+          catchError((error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(LayersActions.deleteLayerFailure({ error }));
           })
         );
       })

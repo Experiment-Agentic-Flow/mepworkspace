@@ -8,7 +8,9 @@
   "manageLayer": {
     "name": "Name",
     "defaultStyle": "Standard-Stil",
-    "createLayer": "Ebene erstellen"
+    "createLayer": "Ebene erstellen",
+    "defaultLayer": "Standard",
+    "deleteLayer": "Löschen"
   },
   "createLayer": {
     "name": "Name",

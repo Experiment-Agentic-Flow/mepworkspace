@@ -19,7 +19,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Route, RouterModule } from '@angular/router';
-import { CanvasModule } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule } from '@hcworkspace/shared/canvas-framework/feature';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -62,7 +62,7 @@ export const ticksheetRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UtilsCommonModule,
-    CanvasModule,
+    SharedCanvasFrameworkFeatureModule,
     DxListModule,
     DxFormModule,
     DxNumberBoxModule,

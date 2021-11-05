@@ -72,7 +72,9 @@ export class FavoritesTakeoffComponent implements OnInit {
   private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
     switch (addedItem.data.source) {
       case Catalog.Assemblies:
-        return 'assemblies';
+        return contentProviders.find(
+          (provider) => provider.providerKey === 'assemblies' || provider.providerKey === 'discovery-assemblies'
+        ).providerKey;
       case Catalog.BuildingData:
         return 'building-data';
       case Catalog.ItemLibrary:
@@ -83,7 +85,10 @@ export class FavoritesTakeoffComponent implements OnInit {
         return 'luckins-igh';
       case Catalog.TopazNaElectrical:
         return contentProviders.find(
-          (provider) => provider.providerKey === 'topaz-electrical-us' || provider.providerKey === 'topaz-electrical-ca'
+          (provider) =>
+            provider.providerKey === 'topaz-electrical-us' ||
+            provider.providerKey === 'topaz-electrical-ca' ||
+            provider.providerKey === 'discovery-na-electrical'
         ).providerKey;
     }
   }
