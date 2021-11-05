@@ -22,6 +22,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -118,7 +119,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
   )
   {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
@@ -140,6 +142,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.enableAddersElevation$.pipe(take(1)).subscribe(enableAddersElevation => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
+
+    this.setDefaultAddersValue();
 
     this.setDefaultAnnotationFilterState();
 
@@ -364,6 +368,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.canvasToolbar.openScaleSelector();
       }, 5);
     }
+    this.setDefaultAddersValue();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -912,5 +917,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private isWorkspace(group: AnnotationGroup) {
     return group.annotations?.some(annotation => AnnotationObjectInfo.isWorkspace(annotation));
+  }
+
+  private setDefaultAddersValue(): void {
+    this.sharedUserSettingsFacade.canvasSettings$.pipe(take(1)).subscribe(canvasSettings => {
+      this.adderValue = canvasSettings.adderValue;
+    });
   }
 }

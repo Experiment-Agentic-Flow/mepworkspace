@@ -24,7 +24,7 @@ import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-m
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import { DataPersistence } from '@nrwl/angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
