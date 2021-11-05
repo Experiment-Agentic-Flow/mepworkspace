@@ -1,51 +1,71 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, forwardRef, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { FormControl, FormGroup, NG_VALIDATORS, Validators } from '@angular/forms';
 
 @Component({
   selector: 'mep-adder-elevation-pane',
   templateUrl: './adder-elevation-pane.component.html',
-  styleUrls: ['./adder-elevation-pane.component.scss']
+  styleUrls: ['./adder-elevation-pane.component.scss'],
+  providers: [{
+    provide: NG_VALIDATORS,
+    useExisting: forwardRef(() => AdderElevationPaneComponent),
+    multi: true
+  }]
 })
 export class AdderElevationPaneComponent implements OnInit, OnChanges {
 
   @Input() paneOpen: boolean;
-  @Input() inAdderMode: boolean = true;
-  @Input() adderOrElevationValue: number = 0;
+  @Input() adderElevationValue: number = 0;
+  @Input() adderElevationMode: string;
   @Output() valueSubmitted = new EventEmitter();
 
   adderElevationForm!: FormGroup;
+
+  get adderElevationControl () {
+    return this.adderElevationForm.get('adderElevationValue');
+  }
   
   constructor() { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes.adderOrElevationValue?.currentValue) {
-      this.adderElevationForm?.patchValue({adderElevationValue: changes.adderOrElevationValue.currentValue});
-      this.disableCommitButton();
+    if(changes.adderElevationValue?.currentValue) {
+      this.adderElevationForm?.patchValue({adderElevationValue: changes.adderElevationValue.currentValue});
+      this.disableCommitButton(); // ensure adder-elevation pane is opened with commit button disabled
     }
   } 
 
   ngOnInit(): void {
-   this.createAdderElevationForm();
+    this.createAdderElevationForm();
   }
-
+  
   createAdderElevationForm(): void {
+    const validators = [
+      Validators.required, 
+      Validators.minLength(1),
+      Validators.max(9999)
+    ];
+    if (this.adderElevationMode === 'Adder') {
+      validators.push(Validators.min(0.01)); // ensure non-zero positive values
+    }
+    if (this.adderElevationMode === 'Elevation') {
+      validators.push(Validators.min(-9999));
+    }
+
     this.adderElevationForm = new FormGroup({
-      adderElevationValue: new FormControl(this.adderOrElevationValue, [
-        Validators.required,
-        Validators.minLength(1),
-        Validators.min(0.01)      
-      ])    
-    });
+      adderElevationValue: new FormControl(this.adderElevationValue, validators)
+    }); 
   }
 
   onSubmit(){
-    // Form value is a string, but we need a number
-    const numeric = Number(this.adderElevationForm.get('adderElevationValue').value);
-    this.valueSubmitted.emit(numeric);
+    this.valueSubmitted.emit(this.adderElevationControl.value);
   }
-
+  
   disableCommitButton(): void { 
     //To disable the commit button after a value is submitted
     this.adderElevationForm?.setErrors({'incorrect': true});
   }
+
+  onValueChanged(e){
+    this.adderElevationControl.setValue(e.value);
+  }
+
 }
