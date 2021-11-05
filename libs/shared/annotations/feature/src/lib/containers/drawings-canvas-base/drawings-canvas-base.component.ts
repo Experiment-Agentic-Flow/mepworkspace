@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { ToolsService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
@@ -22,6 +22,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -73,6 +74,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
+  adderValue = 0;
+  activeTool: string;
+  SPACE_BAR: string = "Space";
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -100,7 +104,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
-  public adderElevationMode: string = '';
+  public adderElevationMode = '';
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -115,17 +119,32 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
-    private activeCanvasService: ActiveCanvasService
-  ) {
+    private activeCanvasService: ActiveCanvasService,
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
+  )
+  {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
+  }
 
-
+  @HostListener('window:keyup', ['$event'])
+  handleKeyUp(event: KeyboardEvent) {
+    if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
+      if (this.adderElevationMode === 'Adder') {
+        this.toggleAdderMode(!this.isInAdderMode);
+      }
+      if (this.adderElevationMode === 'Elevation') {
+        this.setElevation(10);// to be changed to a dynamic value later
+      }
+    }
   }
 
   ngOnInit(): void {
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
-      this.isAddersAndElevationsEnabled = featureFlagData.TruEst_LC_AddersElevation;
+    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe(enableAddersElevation => {
+      this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
+
+    this.setDefaultAddersValue();
+
     this.setDefaultAnnotationFilterState();
 
     this.startSubscriptions();
@@ -281,12 +300,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.adderElevationMode = settings.verticalLength;
       });
 
-    this.activeCanvasService.activeTool
+    this.activeCanvasService.activeTool$
       .pipe(
         takeWhile(() => this.alive)
       )
       .subscribe((activeTool) => {
-        if(activeTool !== 'connectedLine') {
+        this.activeTool = activeTool;
+
+        if(this.activeTool !== 'connectedLine') {
           this.toggleAdderMode(false);
         }
       });
@@ -315,8 +336,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
-  onValueSubmitted($event){
-    this.isInAdderMode = false;
+  onAdderOrElevationValueSubmitted(adderValue){
+    this.adderValue = adderValue;
   }
 
   onDrawingUploadFailed(event: FileUploadErrorEvent) {
@@ -347,6 +368,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.canvasToolbar.openScaleSelector();
       }, 5);
     }
+    this.setDefaultAddersValue();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -605,11 +627,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
         this.toggleAutoCountPanel();
         break;
-      case CANVAS_CALLBACK.toggleAdderMode:
-        if (this.isAddersAndElevationsEnabled && this.adderElevationMode === 'Adder'){
-          this.toggleAdderMode(!this.isInAdderMode);
-        }
-        break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
@@ -800,6 +817,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isInAdderMode = state;
   }
 
+  setElevation(elevation: number): void {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setElevation, elevation);
+    this.setActiveCommand(command);
+  }
+
   updateAnnotationFilterCategories() {
     if (this.annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
@@ -895,5 +917,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private isWorkspace(group: AnnotationGroup) {
     return group.annotations?.some(annotation => AnnotationObjectInfo.isWorkspace(annotation));
+  }
+
+  private setDefaultAddersValue(): void {
+    this.sharedUserSettingsFacade.canvasSettings$.pipe(take(1)).subscribe(canvasSettings => {
+      this.adderValue = canvasSettings.adderValue;
+    });
   }
 }

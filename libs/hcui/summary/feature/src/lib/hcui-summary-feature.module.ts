@@ -47,7 +47,6 @@ import { SummaryNotificationsComponent } from './components/summary-notification
 import { NotificationService } from './services/notification.service';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SummaryHeaderComponent } from './components/summary-header/summary-header.component';
-import { BrowserModule } from '@angular/platform-browser';
 import { SummaryNotficationCellTemplateComponent } from './components/summary-grid/templates/summary-notification-cell-template.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SummaryDrawingGroupingTemplateComponent } from './components/summary-grid/templates/summary-drawing-grouping-template.component';
@@ -59,7 +58,14 @@ export const summaryRoutes: Route[] = [
     canActivate: [MepAuthenticateGuard],
     canDeactivate: [SharedCanDeactivateGuard],
     component: SummaryComponent,
-    resolve: [SummaryResolverService]
+    resolve: [SummaryResolverService],
+  },
+  {
+    path: 'pricing',
+    loadChildren: () =>
+      import('@hcworkspace/shared/content/distributor/pricing/feature').then(
+        (m) => m.SharedContentDistributorPricingFeatureModule
+      ),
   },
 ];
 @NgModule({
@@ -70,8 +76,7 @@ export const summaryRoutes: Route[] = [
     UtilsCommonModule,
     UiCommonModule,
     CommonModule,
-    BrowserModule,
-    RouterModule,
+    RouterModule.forChild(summaryRoutes),
     DxDataGridModule,
     DxCheckBoxModule,
     DxPopupModule,
@@ -111,7 +116,7 @@ export const summaryRoutes: Route[] = [
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
-    SummaryWorkBreakdownGroupingTemplateComponent
+    SummaryWorkBreakdownGroupingTemplateComponent,
   ],
   exports: [
     SummaryComponent,
@@ -122,7 +127,7 @@ export const summaryRoutes: Route[] = [
     SummaryPricePerUnitCellTemplateComponent,
     SummaryNotficationCellTemplateComponent,
     SummaryDrawingGroupingTemplateComponent,
-    SummaryWorkBreakdownGroupingTemplateComponent
+    SummaryWorkBreakdownGroupingTemplateComponent,
   ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })
