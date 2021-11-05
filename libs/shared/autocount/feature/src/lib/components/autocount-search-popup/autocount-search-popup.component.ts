@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './autocount-search-popup.component.html',
   styleUrls: ['./autocount-search-popup.component.scss'],
 })
-export class AutoCountSearchPopupComponent implements OnInit {
+export class AutoCountSearchPopupComponent {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
@@ -21,6 +21,8 @@ export class AutoCountSearchPopupComponent implements OnInit {
   customRotationStart = 0;
   customRotationEnd = 90;
   customRotationInterval = 5;
+
+  @Output() editSearchArea = new EventEmitter();
 
   constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
     this.rotationsList = [
@@ -45,9 +47,7 @@ export class AutoCountSearchPopupComponent implements OnInit {
       rotation: [this.selectedRotation, [Validators.required]],
     });
   }
-
-  ngOnInit(): void {}
-
+  
   display() {
     this.isDisplayedModal = true;
   }
@@ -57,6 +57,11 @@ export class AutoCountSearchPopupComponent implements OnInit {
   }
 
   cancel() {
+    this.reset();
+  }
+
+  editSelection() {
+    this.editSearchArea.emit();
     this.reset();
   }
 

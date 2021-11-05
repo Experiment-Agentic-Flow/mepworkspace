@@ -9,11 +9,11 @@ import { switchMap, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'mep-takeoff-audit-trail-item-replace',
+  selector: 'mep-takeoff-replace-item',
   templateUrl: './takeoff-audit-trail-item-replace.component.html',
   styleUrls: ['./takeoff-audit-trail-item-replace.component.scss'],
 })
-export class TakeoffAuditTrailItemReplaceComponent implements OnInit {
+export class TakeoffReplaceItemComponent implements OnInit {
   isAlive = true;
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
@@ -27,7 +27,7 @@ export class TakeoffAuditTrailItemReplaceComponent implements OnInit {
   @Input() replaceItem: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
-  @Output() closeAuditTrailItemReplace = new EventEmitter();
+  @Output() closeReplaceItemSlider = new EventEmitter();
 
   constructor(
     private stateService: StateService,
@@ -53,14 +53,14 @@ export class TakeoffAuditTrailItemReplaceComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  onCloseAuditTrailItemReplace() {
-    this.closeAuditTrailItemReplace.emit();
+  onClose() {
+    this.closeReplaceItemSlider.emit();
     this.closePanel();
   }
 
   clickOnOutsideOfSliderPanel(event: MouseEvent) {
     if (event.currentTarget === event.target) {
-      this.onCloseAuditTrailItemReplace();
+      this.onClose();
     }
   }
 

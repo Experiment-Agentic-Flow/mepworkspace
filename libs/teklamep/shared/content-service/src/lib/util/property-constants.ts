@@ -49,8 +49,19 @@ export class PropertyConstants {
   static width2 = 'width2';
   static width3Description = 'width3Description';
   static width3 = 'width3';
-
+  static length1 = 'length1';
+  static length2 = 'length2';
+  static externalLength1 = 'externalLength1';
+  static externalLength2 = 'externalLength2';
   static productSeries = 'productSeries';
+  static minimumMediumTemperature = 'minimumMediumTemperature';
+  static maximumMediumTemperature = 'maximumMediumTemperature';
+  static connectionType1 = 'connectionType1';
+  static maximumPressureDifference = 'maximumPressureDifference';
+  static controlType = 'controlType';
+  static portToPortLength = 'portToPortLength';
+  static temperatureRange = 'temperatureRange'
+  static pressureStage = 'pressureStage';
 }
 
 export class ComponentPropertyPathConstants {
@@ -88,6 +99,15 @@ export class ComponentPropertyPathConstants {
   static width2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width2}`;
   static width3DescriptionPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width3Description}`;
   static width3Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.width3}`;
-
+  static length1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.length1}`;
+  static length2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.length2}`;
+  static externalLength1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.externalLength1}`;
+  static externalLength2Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.externalLength2}`;
+  static minimumMediumTemperaturePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.minimumMediumTemperature}`;
+  static maximumMediumTemperaturePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumMediumTemperature}`;
+  static connectionType1Path = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.connectionType1}`;
+  static maximumPressureDifferencePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.maximumPressureDifference}`;
+  static controlTypePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.controlType}`;
   static productSeriesPath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.productSeries}`;
+  static pressureStagePath = `${ComponentPropertyPathConstants.baseCatalogPath}${PropertyConstants.pressureStage}`;
 }
