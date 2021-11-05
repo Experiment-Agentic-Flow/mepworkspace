@@ -67,7 +67,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isAutomaticFittingsEnabled$() {
         return of(false);
       },
-      get featureLineItemReplace$() {
+      get featureReplaceLineItem$() {
         return of();
       }
     };
@@ -1344,7 +1344,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
         const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+        spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
@@ -1364,7 +1364,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should be disabled if row has NOT been selected', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1381,7 +1381,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should be enabled if row has been selected', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1398,7 +1398,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should be visible if isLineItemReplaceEnabled is true', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1410,7 +1410,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should not be visible if isLineItemReplaceEnabled is false', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(false));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(false));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 

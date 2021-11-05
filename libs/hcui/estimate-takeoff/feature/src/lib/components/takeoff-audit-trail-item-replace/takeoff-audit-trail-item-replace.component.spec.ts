@@ -1,22 +1,19 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of, EMPTY, Subject, throwError } from 'rxjs';
-import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import {
-  EstimateLineItemService,
-  EstimateTakeoffFacade,
-  FilterOptions,
-  RequestOptions,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TakeoffAuditTrailItemReplaceComponent } from './takeoff-audit-trail-item-replace.component';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, ContentProvider, EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
-import { ToastService } from '@hcworkspace/utils-common';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -39,7 +36,7 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
 
   beforeEach(async () => {
     const stateServiceStub = MockService(StateService, {
-      assemblyAddItemFavoritesContentProviders$: of([
+      favoritesContentProviders$: of([
         <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
       ]),
       contentProviders$: of([
@@ -47,24 +44,25 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
         <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
         <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
       ]),
-      selectedEstimateId$: EMPTY,
-      accessToken$: EMPTY,
+      selectedEstimateId$: of(),
+      accessToken$: of(),
       selectedDrawing$: of(<Drawing>{}),
     });
-    const estimateTakeoffFacadeStub = <any>{
-      addAssemblyItem() {},
-    };
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
       getDataSourceConfiguration() {},
       addAssemblyItem() {},
     };
-    const toastServiceStub: ToastService = <any>{
-      success(): any {},
-      error(message: string) {},
-    };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffAuditTrailItemReplaceComponent, SliderPanelMockComponent],
+      declarations: [TakeoffAuditTrailItemReplaceComponent, SliderPanelMockComponent,
+        MockComponent(TakeoffToolbarComponent),
+        MockComponent(ContentSearchComponent),
+        MockComponent(CustomItemGridComponent),],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        ],
     }).compileComponents();
   });
 
@@ -141,5 +139,87 @@ describe('TakeoffAuditTrailItemReplaceComponent', () => {
 
       expect(component.closeAuditTrailItemReplace.emit).not.toHaveBeenCalled();
     });
+  });
+
+  describe('Takeoff Toolbar', () => {
+    let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let fixture: ComponentFixture<TakeoffAuditTrailItemReplaceComponent>;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+      fixture.detectChanges();
+      takeoffToolbarComponent = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+    });
+
+    it('should show the favorites tab', () => {
+      expect(takeoffToolbarComponent.showFavoritesTakeoff).toEqual(true);
+    });
+
+    it('should not show the audit trail tab', () => {
+      expect(takeoffToolbarComponent.showAuditTrail).toEqual(false);
+    });
+
+    it('should set the library search as default active tab', () => {
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+    });
+
+    it('should set library search as active tab when library search tab clicked', () => {
+      takeoffToolbarComponent.searchClicked.emit(ToolbarOptions.Search);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+    });
+
+    it('should set custom item as active tab when custom item tab clicked', () => {
+      takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.CustomItem);
+    });
+
+    it('should set favorites as active tab when favorites tab clicked', () => {
+      takeoffToolbarComponent.favoritesTakeoffClicked.emit(ToolbarOptions.Favorites);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
+    });
+  });
+
+  it('should set selectedCustomItems with event data', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const selectedCustomItems: any = [{ id: 1 }, { id: 2 }];
+    component.onCustomItemSelectionChanged(selectedCustomItems);
+
+    expect(component.selectedCustomItems).toEqual(selectedCustomItems);
+  });
+
+  it('should reset selectedCustomItems while onTakeoffToolbarItemClick called', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const toolbarItem: any = { id: 1 };
+    component.onTakeoffToolbarItemClick(toolbarItem);
+
+    expect(component.selectedCustomItems).toEqual([]);
+  });
+
+  it('constructor should set itemsDataSource', () => {
+    const dataSource: DataSource = <any>{};
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('id');
+    stateService.accessToken$ = of('token');
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource)
+    const fixture = TestBed.createComponent(TakeoffAuditTrailItemReplaceComponent);
+    const component = fixture.componentInstance;
+    component.isAlive = true;
+    fixture.detectChanges();
+
+    expect(component.itemsDataSource).toEqual(dataSource);
   });
 });
