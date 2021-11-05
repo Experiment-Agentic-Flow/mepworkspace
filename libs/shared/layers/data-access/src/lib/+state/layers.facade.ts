@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import * as fromLayers from './layers.reducer';
 import { layersQuery } from './layers.selectors';
 import * as LayersActions from './layers.actions';

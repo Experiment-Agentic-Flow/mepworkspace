@@ -57,10 +57,8 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   onSelectionChanged(event) {
     this.selectionChangedRaised = true;
     if (event.selectedRowsData.length && event.selectedRowsData[0].id) {
-      console.log('set selected layer');
       this.layersFacade.setSelectedLayer(event.selectedRowsData[0].id);
     } else {
-      console.log('clear selected layer');
       this.layersFacade.clearSelectedLayer();
     }
   }

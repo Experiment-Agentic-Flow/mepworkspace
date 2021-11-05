@@ -1,5 +1,3 @@
-import { LayersState, initialState, LAYERS_FEATURE_KEY } from './layers.reducer';
-import * as LayersSelectors from './layers.selectors';
 import { layersQuery } from './layers.selectors';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerMetadata, LayerNode } from '../models/layerNode';

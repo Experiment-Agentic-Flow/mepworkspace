@@ -1,6 +1,4 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-
 import * as LayersActions from './layers.actions';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerNode } from '../models/layerNode';
