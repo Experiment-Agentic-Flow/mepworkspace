@@ -1,17 +1,19 @@
-import { Component, EventEmitter } from '@angular/core';
+import { Component, EventEmitter, ViewChild } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { DxToolbarModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { By } from '@angular/platform-browser';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
-    <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
+    <mep-toolbar-templates id="templates" (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
   </dx-toolbar>`,
 })
 class WrapperComponent {
+  @ViewChild(ToolbarTemplatesComponent) targetComponent: ToolbarTemplatesComponent;
   hoverStateEnabled: boolean;
   toolbarItems = [];
   actionItemClicked: EventEmitter<any> = new EventEmitter();
@@ -377,7 +379,7 @@ describe('ToolbarTemplatesComponent', () => {
       });
 
       it('should style the popup so that the embedded template will take up 100% of the popup', () => {
-        const fixture = TestBed.createComponent(ToolbarTemplatesComponent);
+        const fixture = TestBed.createComponent(WrapperComponent);
 
         const popupWrapperEl = { style: { padding: '16' } }
         const popupContentEl = { style: { padding: '16' } };
@@ -389,8 +391,13 @@ describe('ToolbarTemplatesComponent', () => {
             _$content: [popupWrapperEl],
           },
         };
-        fixture.componentInstance.onActionPopupShowing(args);
+        fixture.detectChanges();
 
+        // Act
+        const targetComponent = fixture.componentInstance.targetComponent;
+        targetComponent.onActionPopupShowing(args);
+
+        // Asert
         expect(popupWrapperEl.style.padding).toEqual('0');
         expect(popupContentEl.style.padding).toEqual('0');
       });

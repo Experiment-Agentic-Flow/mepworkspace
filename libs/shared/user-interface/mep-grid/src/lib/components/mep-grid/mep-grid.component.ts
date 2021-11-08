@@ -203,7 +203,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private setupGridColumnPicker(gridToolbarItems: any[]) {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
-    
+
     gridToolbarItems.unshift({
       ...defaultCustomButtonToolbarItem,
       location: 'before',
@@ -230,12 +230,14 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
           isSelected: !!visibleColumns.find((vc) => vc.dataField === column.dataField),
         });
       });
+
+    this.columnPickerItems = this.columnPickerItems.sort((a, b) => a.text.localeCompare(b.text));
   }
 
   private setupConsumerToolbarItems(gridToolbarItems) {
-    const consumerToolbarItems = this.gridOptions.toolbarOptions.items.filter(item => {
-      return !gridToolbarItems.includes(item); 
-    })
+    const consumerToolbarItems = this.gridOptions.toolbarOptions.items.filter((item) => {
+      return !gridToolbarItems.includes(item);
+    });
     gridToolbarItems.unshift(...consumerToolbarItems);
   }
 
