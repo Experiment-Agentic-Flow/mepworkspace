@@ -19,6 +19,7 @@ describe('createColumnOptions', () => {
     expect(options.allowReordering).toBeTruthy();
     expect(options.allowResizing).toBeTruthy();
     expect(options.allowGrouping).toBeFalsy();
+    expect(options.showInColumnChooser).toBeTruthy();
   });
 
   it('should maintain configured column options over their defaults', () => {

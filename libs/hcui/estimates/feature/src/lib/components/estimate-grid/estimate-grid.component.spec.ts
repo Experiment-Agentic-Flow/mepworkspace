@@ -152,7 +152,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
   
       let expected: boolean;
-      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id =="deleteEstimate");
+      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
       deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged({});
   
@@ -175,7 +175,7 @@ describe('EstimateGridComponent', () => {
       fixture.detectChanges();
       
       let expected: boolean;
-      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id =="deleteEstimate");
+      const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
       deleteButton.disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
   
@@ -269,7 +269,7 @@ describe('EstimateGridComponent', () => {
         component.onSelectionChanged(selectedRows);
         fixture.detectChanges();
 
-        const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id =="deleteEstimate");
+        const deleteButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "deleteEstimate");
         deleteButton.itemClicked(undefined);
         fixture.detectChanges();
 
@@ -284,7 +284,7 @@ describe('EstimateGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       
-      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id =="createEstimate")
+      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "createEstimate")
 
       let expected: boolean;
       createButton.hideItem$.subscribe((hidden) => (expected = hidden));
@@ -299,7 +299,7 @@ describe('EstimateGridComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       
-      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id =="createEstimate");
+      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "createEstimate");
 
       let expected: boolean;
       createButton.hideItem$.subscribe((hidden) => (expected = hidden));
@@ -323,7 +323,7 @@ describe('EstimateGridComponent', () => {
       component.onSelectionChanged({});
       fixture.detectChanges();
 
-      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id =="createEstimate");
+      const createButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "createEstimate");
       createButton.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -363,7 +363,7 @@ describe('EstimateGridComponent', () => {
         component.onSelectionChanged(selectedRows);
         fixture.detectChanges();
 
-        const editButton = component.gridOptions.toolbarOptions.items.find(i => i.id =="editEstimate");
+        const editButton = component.gridOptions.toolbarOptions.items.find(i => i.id === "editEstimate");
         editButton.itemClicked(undefined);
         fixture.detectChanges();
 
