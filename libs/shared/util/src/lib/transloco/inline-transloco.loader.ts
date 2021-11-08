@@ -7,9 +7,9 @@ export const inlineTranslocoLoader = (importer, availableLangs = ['en-US', 'en-G
   }, {});
 };
 
-export const scopeLoader = (featureImporter: (lang, root) => Promise<any>, overrideTranslations?: any) => {
-  const importer = (lang, root) => {
-    return featureImporter(lang, root).then((data) => {
+export const scopeLoader = (importer, overrideTranslations?: any) => {
+  const importerWithOverrides = (lang, root) => {
+    return importer(lang, root).then((data) => {
       const cloneData = JSON.parse(JSON.stringify(data));
       
       if(overrideTranslations && overrideTranslations[lang]) {
@@ -21,5 +21,5 @@ export const scopeLoader = (featureImporter: (lang, root) => Promise<any>, overr
     });
   };
 
-  return inlineTranslocoLoader(importer);
+  return inlineTranslocoLoader(importerWithOverrides);
 };

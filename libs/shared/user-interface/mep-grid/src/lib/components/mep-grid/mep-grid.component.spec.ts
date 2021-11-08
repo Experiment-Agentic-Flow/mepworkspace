@@ -1218,16 +1218,19 @@ describe('MEPGridComponent', () => {
       it('should show columns that have been hidden as de-selected', () => {
         component.gridOptions.columns = [
           {
+            caption: '',
             dataField: 'columnA',
             showInColumnChooser: true,
             visible: true,
           },
           {
+            caption: '',
             dataField: 'columnB',
             showInColumnChooser: true,
             visible: true,
           },
           {
+            caption: '',
             dataField: 'columnC',
             showInColumnChooser: true,
             visible: true,
@@ -1253,11 +1256,13 @@ describe('MEPGridComponent', () => {
       it('should show columns that are currently visible as selected', () => {
         component.gridOptions.columns = [
           {
+            caption: '',
             dataField: 'columnA',
             showInColumnChooser: true,
             visible: true,
           },
           {
+            caption: '',
             dataField: 'columnB',
             showInColumnChooser: true,
             visible: true,
@@ -1279,6 +1284,39 @@ describe('MEPGridComponent', () => {
           jasmine.objectContaining({ key: 'columnA' }),
         ]);
       });
+
+      it('should provide the columns alphabetically sorted', () => {
+        component.gridOptions.columns = [
+          {
+            caption: 'columnC',
+            showInColumnChooser: true,
+            visible: true,
+          },
+          {
+            caption: 'columnA',
+            showInColumnChooser: true,
+            visible: true,
+          },
+          {
+            caption: 'columnB',
+            showInColumnChooser: true,
+            visible: true,
+          },
+        ];
+        fixture.detectChanges();
+
+        const grid = queryDxGrid();
+        grid.instance.getVisibleColumns = () => [];
+        const toolbarEventArg = { toolbarOptions: { items: [] } };
+        grid.onToolbarPreparing.next(toolbarEventArg);
+        
+        // Act
+        const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
+        columnPickerItem.itemClicked();
+
+        // Assert
+        expect(component.columnPickerItems.map(c => c.text)).toEqual(['columnA', 'columnB', 'columnC']);
+      })
     });
 
     describe('Columns selected', () => {
