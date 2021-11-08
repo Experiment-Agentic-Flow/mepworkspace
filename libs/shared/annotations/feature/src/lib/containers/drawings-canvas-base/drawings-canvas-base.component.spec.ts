@@ -32,6 +32,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -40,6 +41,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
+  let sharedUserSettingsFacade: SharedUserSettingsFacade;
   let activeCanvasService: ActiveCanvasService;
 
   @Directive({ selector: '[dxTemplate]' })
@@ -306,6 +308,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.isAnnotationScaleUpdated$ = of();
     spyOn(annotationsFacade, 'deleteAnnotationGroupById');
 
+
+    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
+    sharedUserSettingsFacade.canvasSettings$ = of({
+      verticalLength: '',
+      adderValue: 15,
+      showOnCanvas: true,
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -333,6 +343,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesService },
+        { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacade },
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService }
       ]
     }).compileComponents();
@@ -354,6 +365,10 @@ describe('DrawingsCanvasBaseComponent', () => {
   it('scales$ should be stateService.allScales$', () => {
     // must be defined for use in template
     expect(component.scales$).toBe(scalesService.scales$);
+  });
+
+  it('adderValue should be initialized with the user settings adder value', () => {
+    expect(component.adderValue).toBe(15);
   });
 
   it('should create', () => {
@@ -1917,7 +1932,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     }));
 
-    it('should set isScaleSet  to false when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
+    it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
       const selectedDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
@@ -1928,7 +1943,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       };
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
-      expect(component.isScaleSet).toBeFalsy;
+      expect(component.isScaleSet).toBeTruthy();
     }));
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change

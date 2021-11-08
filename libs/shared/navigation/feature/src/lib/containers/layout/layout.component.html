@@ -1,0 +1,19 @@
+<div fxFlexFill fxLayout="column" [mepSpinner]="showBusy$ | async" mepSpinnerSize="large" mepSpinnerPosition="centre"
+  *transloco="let t; read: 'menu'">
+  <div fxFlex="40px" fxLayoutAlign="start center">
+    <mep-top-navigation (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
+      (homeButtonClicked)="onHomeButtonClicked()"></mep-top-navigation>
+  </div>
+
+  <div fxFlex fxFlexFill fxLayout="row" id="centralContainer">
+    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth" [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : ''">
+      <mep-left-navigation></mep-left-navigation>
+    </div>
+    <div fxFlex id="mainContent">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>
+
+<!--<mep-version></mep-version> -->
+<hotkeys-cheatsheet></hotkeys-cheatsheet>
