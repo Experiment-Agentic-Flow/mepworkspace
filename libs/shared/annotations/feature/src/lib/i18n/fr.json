@@ -31,7 +31,9 @@
     "circle": "Cercle",
     "user": "Utilisateur",
     "unknown": "Inconnu",
-    "totalLength": "Longueur totale"
+    "totalLength": "Longueur totale",
+    "totalCount": "Nombre total",
+    "of": "sur"
   },
   "sidebar": {
     "annotation": "Annotation",

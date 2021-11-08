@@ -9,7 +9,7 @@ export class GraphicalTakeoffSettingsPage {
 
   //element locators
   GraphicalTakeoffSettingsLink = element(by.id('graphicalTakeoffSettingsMenuLink'));
-  StylesTab = element(by.xpath('//span[.=\'Styles\']'))
+  StylesTab = element(by.cssContainingText('span', 'Styles'));
   
   public async ClickGraphicalTakeoffSettingsLink() {
     await this.EventHandler.Click(this.GraphicalTakeoffSettingsLink);
