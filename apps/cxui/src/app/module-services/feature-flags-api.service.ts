@@ -1,0 +1,24 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+
+@Injectable({ providedIn: 'root' })
+export class FeatureFlagsApiService extends MepFeatureApi {
+  licenseCheckedOut$: Observable<boolean>;
+  sessionAcquired$: Observable<boolean>;
+  region$: Observable<string>;
+
+  constructor(
+    mepAuthenticateFacade: MepAuthenticateFacade,
+    appSettingsFacade: ApplicationSettingsFacade,
+    licenseFacade: LicenseFacade
+  ) {
+    super();
+    this.sessionAcquired$ = mepAuthenticateFacade.sessionAcquired$;
+    this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
+    this.region$ = appSettingsFacade.region$;
+  }
+}

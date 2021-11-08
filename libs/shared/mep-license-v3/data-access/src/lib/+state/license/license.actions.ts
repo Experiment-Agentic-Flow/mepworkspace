@@ -1,13 +1,27 @@
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { createAction, props } from '@ngrx/store';
 
-export const CheckoutLicense = createAction('[License] Checkout License', props<{ customerId: string }>());
-export const LicenseSelected = createAction('[License] License Selected', props<{ licenseId: string }>());
-export const CheckoutLicenseSuccess = createAction(
-  '[License] Load License Success',
-  props<{ license: TrimbleLicense }>()
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+
+export const loadLicense = createAction('[License] Load License', props<{ customerId: string }>());
+export const licenseSelected = createAction('[License] License Selected', props<{ licenseId: string }>());
+export const loadLicenseSuccess = createAction('[License] Load License Success', props<{ license: TrimbleLicense }>());
+export const loadLicenseFailure = createAction('[License] Load License Failure', props<{ error: any }>());
+export const newCustomerSelection = createAction('[License] New Customer Selection', props<{ customer: Customer }>());
+export const sameCustomerSelection = createAction('[License] Same Customer Selection');
+export const clearLicenseState = createAction('[License] Clear License State');
+export const loadInitialFeatureFlags = createAction('[License] Load Initial Feature Flags');
+export const loadInitialFeatureFlagsSuccess = createAction(
+  '[License] Load Initial Feature Flags Success',
+  props<{ flags: FeatureToggleData }>()
 );
-export const CheckoutLicenseFailure = createAction('[License] Load License Failure', props<{ error: any }>());
-export const NewCustomerSelection = createAction('[License] New Customer Selection', props<{ customer: Customer }>());
-export const SameCustomerSelection = createAction('[License] Same Customer Selection');
-export const ClearLicenseState = createAction('[License] Clear License State');
+export const loadFeatureFlagsByGroup = createAction(
+  '[License] Load Feature Flags By Group',
+  props<{ region: Region }>()
+);
+export const loadFeatureFlagsByGroupSuccess = createAction(
+  '[License] Load Feature Flags By Group Success',
+  props<{ flags: FeatureToggleData }>()
+);
+export const loadFeatureFlagsFailure = createAction('[License] Load Feature Flags Failure', props<{ error: any }>());
