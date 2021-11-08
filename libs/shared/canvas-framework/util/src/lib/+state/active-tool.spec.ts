@@ -1,3 +1,4 @@
+import { PointStyleType } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import ActiveTool, { CanvasTool } from './active-tool';
 import { ActiveCanvasService } from './active.canvas.service';
@@ -152,6 +153,31 @@ describe('ActiveTool', () => {
       ActiveTool.changeProperties({});
       expect(ActiveTool.properties.styleId).toBe('default');
     });
+
+    it('should set circleStyle if given', () => {
+      ActiveTool.properties.circleStyle = PointStyleType.Circle as PointStyleType;
+      ActiveTool.changeProperties({ circleStyle: PointStyleType.Triangle });
+      expect(ActiveTool.properties.circleStyle).toBe(PointStyleType.Triangle);
+    });
+
+    it('should NOT set circleStyle if NOT given', () => {
+      ActiveTool.properties.circleStyle = PointStyleType.Circle as PointStyleType;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.circleStyle).toBe(PointStyleType.Circle);
+    });
+
+    it('should set radius if given', () => {
+      ActiveTool.properties.radius = 3;
+      ActiveTool.changeProperties({ radius: 5 });
+      expect(ActiveTool.properties.radius).toBe(5);
+    });
+
+    it('should NOT set radius if NOT given', () => {
+      ActiveTool.properties.radius = 3;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.radius).toBe(3);
+    });
+
   });
 
   describe('setTool()', () => {
