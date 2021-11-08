@@ -120,6 +120,24 @@ describe('Navigation service', () => {
         const drawingLink = emissions[0].find(link => link.dataTest === 'drawings-link');
         expect(drawingLink).toEqual({ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' });
       });
+
+      it('should display the drawings link in the main menu if the selected estimate is version 2', () => {
+        const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimate$: of({ physicalDrawings: [], version : 2 }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ allDrawings$: of([]) },
+          <any>{ featureScheduleItems$: of(false) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
+          <any>{ checkHideSystems() { return of(false) } }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => {
+          emissions.push(v);
+        });
+        const drawingLink = emissions[0].find(link => link.dataTest === 'drawings-link');
+        expect(drawingLink).toEqual({ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' });
+      });
     });
 
     describe('Takeoff', () => {
