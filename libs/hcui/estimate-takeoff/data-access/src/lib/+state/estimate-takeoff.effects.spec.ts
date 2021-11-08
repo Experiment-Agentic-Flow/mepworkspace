@@ -259,13 +259,9 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('deleteEstimateLineItem$', () => {
-    it('should call deleteEstimateLineItem() method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
-      const estimateItem: EstimateLineItem = <any>{ id: '1' };
+    it('should call deleteEstimateLineItem() service method and dispatch resetAuditTrailLoaded() action when service result is valid', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
