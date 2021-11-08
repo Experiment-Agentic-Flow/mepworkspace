@@ -1,7 +1,7 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
-import { loadAutocountSuccess, loadSearchResults } from './autocount.actions';
+import { loadSearches, loadSearchesSuccess } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
@@ -23,7 +23,7 @@ export const initialState: AutocountState = autocountAdapter.getInitialState({
 
 const reducer = createReducer(
   initialState,
-  on(loadSearchResults, (state, action) => {
+  on(loadSearches, (state, action) => {
     if (action.drawingUrl !== state.activeDrawingUrl) {
       state = {
         ...state,
@@ -33,7 +33,7 @@ const reducer = createReducer(
     }
     return state;
   }),
-  on(loadAutocountSuccess, (state, action) => {
+  on(loadSearchesSuccess, (state, action) => {
     if (action.drawingUrl === state.activeDrawingUrl) {
       state = {
         ...state,

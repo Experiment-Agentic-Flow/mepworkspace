@@ -81,7 +81,6 @@ export class AutoCountSearchPopupComponent {
       confidence,
       rotations: [0 /*, 90*/], //TODO: use rotation from inputs
       url: this.url,
-      delta: 50, //TODO: do I need to give this from here?
       name,
     });
   }
@@ -99,7 +98,7 @@ export class AutoCountSearchPopupComponent {
     return value + '%';
   }
 
-  formatDegrease(value: number) {
+  formatDegrees(value: number) {
     return value + '°';
   }
 
@@ -116,8 +115,6 @@ export class AutoCountSearchPopupComponent {
   };
 
   private reset() {
-    this.url = null;
-    this.area = null;
     this.searchName.setValue('');
     this.isDisplayedModal = false;
   }

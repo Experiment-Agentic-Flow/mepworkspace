@@ -19,6 +19,7 @@ describe('AutocountSearchPopupComponent', () => {
   let autocountFacade: AutocountFacade;
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
@@ -66,6 +67,34 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.isDisplayedModal).toBeFalsy();
     });
+
+    it('should create pattern search', () => {
+      component.searchName.setValue('My Fixture');
+      component.selectedConfidence = 65;
+
+      component.display('test-url', {
+        canvasHeight: 0,
+        canvasWidth: 1,
+        canvasX: 2,
+        canvasY: 3,
+        patternHeight: 4,
+        patternWidth: 5,
+        patternX: 6,
+        patternY: 7,
+      });
+      component.search();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        x: 6,
+        y: 7,
+        width: 5,
+        height: 4,
+        confidence: 0.65,
+        rotations: [0],
+        url: 'test-url',
+        name: 'My Fixture',
+      });
+    });
   });
 
   describe('cancel()', () => {
@@ -77,21 +106,26 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.isDisplayedModal).toBeFalsy();
     });
-  });
 
-  describe('formatConfidence()', () => {
-    it('confidence should contains %', () => {
-      const value = 80;
+    it('should reset name', () => {
+      component.display('', {} as PatternSearchArea);
+      component.searchName.setValue('My Fixture');
 
-      expect(component.formatConfidence(value)).toEqual(value + '%');
+      component.cancel();
+
+      expect(component.searchName.value).toEqual('');
     });
   });
 
-  describe('formatDegrease()', () => {
-    it('the value should contains degrease char', () => {
-      const value = 10;
+  describe('formatConfidence()', () => {
+    it('result should contain %', () => {
+      expect(component.formatConfidence(80)).toEqual('80%');
+    });
+  });
 
-      expect(component.formatDegrease(value)).toEqual(value + '°');
+  describe('formatDegrees()', () => {
+    it('result should contain degrees char', () => {
+      expect(component.formatDegrees(10)).toEqual('10°');
     });
   });
 

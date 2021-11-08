@@ -1,54 +1,51 @@
-import { drawingsQuery } from './drawings.selectors';
+import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { Drawing } from '../models/drawing-model';
 import { Scale } from '../models/scale-model';
 import { UnitOfMeasure } from '../models/uom-model';
-import { StateService } from '../application-services/state.service';
-import { of } from 'rxjs';
-import { TestBed } from '@angular/core/testing';
+import { drawingsQuery } from './drawings.selectors';
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const createDrawings = (id: string, name = '', scaleId = ''): Drawing => (<any>{
-    id: id,
-    name: name,
-    scaleId: scaleId
-  });
+  const createDrawings = (id: string, name = '', scaleId = ''): Drawing =>
+    <any>{
+      id: id,
+      name: name,
+      scaleId: scaleId,
+    };
 
-  const createScales = (id: string, length: number = 0): Scale => (<any>{
-    id: id,
-    drawingLength: length,
-    drawingUoM: { isMetric: true }
-  });
+  const createScales = (id: string, length: number = 0): Scale =>
+    <any>{
+      id: id,
+      drawingLength: length,
+      drawingUoM: { isMetric: true },
+    };
 
-  const createUoMs = (id: string): UnitOfMeasure => (<any>{
-    id: id,
-    name: 'name',
-    abbreviation: 'abbr',
-    isMetric: true
-  })
+  const createUoMs = (id: string): UnitOfMeasure =>
+    <any>{
+      id: id,
+      name: 'name',
+      abbreviation: 'abbr',
+      isMetric: true,
+    };
 
   let storeState;
 
   beforeEach(() => {
-    const mockStateService: StateService = {
-      selectedEstimateId$: of('estimate-id-1'),
-      isometricScale$: of(false),
-      enableNewScales$: of(false)
-    };
+    const stateService = MockService(StateService);
+    stateService.selectedEstimateId$ = of('estimate-id');
+    stateService.isometricScale$ = of(false);
+    stateService.enableNewScales$ = of(false);
 
     TestBed.configureTestingModule({
-      providers: [
-        { provide: StateService, useFactory: () => mockStateService }
-      ]
+      providers: [{ provide: StateService, useFactory: () => stateService }],
     });
 
     storeState = {
       drawings: {
-        drawingsList: [
-          createDrawings('DRAWING-AAA'),
-          createDrawings('DRAWING-BBB'),
-          createDrawings('DRAWING-CCC')
-        ],
+        drawingsList: [createDrawings('DRAWING-AAA'), createDrawings('DRAWING-BBB'), createDrawings('DRAWING-CCC')],
         drawingsWithAnnotations: [],
         selectedId: 'DRAWING-BBB',
         error: ERROR_MSG,
@@ -56,32 +53,21 @@ describe('Drawings Selectors', () => {
         uomsLoaded: true,
         isDigitalDrawing: true,
         scalesLoaded: true,
-        convertingList: [
-          createDrawings('DRAWING-DDD'),
-          createDrawings('DRAWING-EEE')
-        ],
+        convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
         selectedDrawingScaleId: 'vidi',
         calibratedDrawingScale: createScales('vici'),
-        scales: [
-          createScales('veni', 5),
-          createScales('vidi', 50),
-          createScales('vici', 500)
-        ],
+        scales: [createScales('veni', 5), createScales('vidi', 50), createScales('vici', 500)],
         selectedUoMId: 'r2d2',
-        uoms: [
-          createUoMs('r2d2'),
-          createUoMs('c3p0'),
-        ],
+        uoms: [createUoMs('r2d2'), createUoMs('c3p0')],
         selectedDrawingIds: [],
         pendingConversions: [],
-        conversionResults: []
+        conversionResults: [],
       },
-      busy: false
+      busy: false,
     };
   });
 
   describe('Drawings Selectors', () => {
-
     describe('getAllDrawings()', () => {
       it('should return the list of drawings', () => {
         const results = drawingsQuery.getAllDrawings(storeState);
@@ -130,10 +116,9 @@ describe('Drawings Selectors', () => {
 
         expect(results.length).toEqual(2);
       });
-
     });
 
-    it("getConvertingDrawings() should return the converting list", () => {
+    it('getConvertingDrawings() should return the converting list', () => {
       const results = drawingsQuery.getConvertingDrawings(storeState);
       const selId = results[1].id;
 
@@ -161,16 +146,16 @@ describe('Drawings Selectors', () => {
     });
 
     describe('getIsDigitalDrawing()', () => {
-      it("should return true", () => {
-        const selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
+      it('should return true', () => {
+        const selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
         selDrawing.isDigitalDrawing = true;
         const result = drawingsQuery.getIsDigitalDrawing(storeState);
 
         expect(result).toEqual(true);
       });
 
-      it("should return false", () => {
-        const selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
+      it('should return false', () => {
+        const selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
         selDrawing.isDigitalDrawing = false;
         const result = drawingsQuery.getIsDigitalDrawing(storeState);
 
@@ -200,13 +185,13 @@ describe('Drawings Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it("getSelectedScaleId() should return the selected drawing scale ID", () => {
+    it('getSelectedScaleId() should return the selected drawing scale ID', () => {
       const result = drawingsQuery.getSelectedScaleId(storeState);
 
       expect(result).toEqual('vidi');
     });
 
-    it("getCalibratedDrawingScale() should return the calibrated drawing scale", () => {
+    it('getCalibratedDrawingScale() should return the calibrated drawing scale', () => {
       const result = drawingsQuery.getCalibratedDrawingScale(storeState);
 
       expect(result.id).toEqual('vici');
@@ -214,7 +199,7 @@ describe('Drawings Selectors', () => {
 
     describe('getActiveDrawingScale()', () => {
       it('should return the active drawing scale', () => {
-        let selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
+        let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
         selDrawing.scaleId = 'vici';
 
         const result = drawingsQuery.getActiveDrawingScale(storeState);
@@ -239,7 +224,6 @@ describe('Drawings Selectors', () => {
       });
     });
 
-    
     describe('getSelectedDrawingScale()', () => {
       it('should return the selected drawing scale', () => {
         const result = drawingsQuery.getSelectedDrawingScale(storeState);
@@ -305,7 +289,7 @@ describe('Drawings Selectors', () => {
       expect(results.length).toEqual(0);
     });
 
-    it('should return the busy status', () =>{
+    it('should return the busy status', () => {
       storeState.drawings.busy = true;
       const result = drawingsQuery.getBusy(storeState);
       expect(result).toBe(true);

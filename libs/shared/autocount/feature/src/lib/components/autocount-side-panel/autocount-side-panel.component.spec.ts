@@ -56,6 +56,12 @@ describe('AutocountSidePanelComponent', () => {
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
     });
 
+    it('should NOT load search results if there is not an active drawing', () => {
+      stateService.activeDrawing$ = of(null);
+      initComponent();
+      expect(autocountFacade.loadSearchResults).not.toHaveBeenCalledWith();
+    });
+
     it('should reload search results if the active drawing url has changed', () => {
       const activeDrawingSubject = new BehaviorSubject({ rasterImagePath: 'original-test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
@@ -80,6 +86,17 @@ describe('AutocountSidePanelComponent', () => {
     });
 
     describe('reloadPendingSearches', () => {
+      it('should NOT poll if there are no loaded active searches', () => {
+        autocountFacade.activeDrawingSearches$ = of(null);
+
+        (window.clearTimeout as jasmine.Spy).calls.reset();
+        ((window.setTimeout as any) as jasmine.Spy).calls.reset();
+        initComponent();
+
+        expect(window.setTimeout).not.toHaveBeenCalled();
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      });
+
       it('should poll for a pending search', () => {
         stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
         autocountFacade.activeDrawingSearches$ = of([
