@@ -36,8 +36,10 @@ export class CanvasRenderer {
     if (!offset) offset = {x: 0, y: 0};
     this.setStyle(fill, stroke);
 
-    this.ctx.beginPath();
-    this.ctx.arc(offset.x, offset.y, radius, 0, 2 * Math.PI);
+    this.renderPath(() =>{
+      this.ctx.arc(offset.x, offset.y, radius, 0, 2 * Math.PI);
+    })
+
     this.renderStyle(fill, stroke);
   }
 

@@ -1,6 +1,6 @@
+import {LinePatternType, PointStyleType, Style} from '@hcworkspace/data-models/estimate-models';
 import * as stylesActions from './styles.actions';
-import { reducer, StylesState, initialState } from './styles.reducer';
-import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
+import {initialState, reducer, StylesState} from './styles.reducer';
 
 describe('styles Reducer', () => {
   beforeEach(() => {});
@@ -23,7 +23,7 @@ describe('styles Reducer', () => {
       const defaultStyle: Style = {
         id: 'default',
         name: 'Default',
-        pointStyle: null,
+        pointStyle: PointStyleType.Circle,
         linePattern: LinePatternType.Solid,
         pointSize: 10,
         strokeWidth: 3,
