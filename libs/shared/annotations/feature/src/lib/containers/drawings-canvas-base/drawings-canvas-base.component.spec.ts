@@ -1932,7 +1932,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     }));
 
-    it('should set isScaleSet  to false when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
+    it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
       const selectedDrawing = {
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
@@ -1943,7 +1943,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       };
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
-      expect(component.isScaleSet).toBeFalsy;
+      expect(component.isScaleSet).toBeTruthy();
     }));
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
     // statisfied in an indirect way. The current approach is to onSelection set the active drawing state, listen to active drawing state change
