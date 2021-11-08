@@ -168,7 +168,7 @@
     [closeOnOutsideClick]="false"
     (onContentReady)="onContentReady($event)"
     >
-    <mep-autocount-search-result (close)="closeAutoCountSearchResult()">
+    <mep-autocount-search-result (close)="onCloseAutoCountSearchResult()">
     </mep-autocount-search-result>  
   </dx-popup>
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
