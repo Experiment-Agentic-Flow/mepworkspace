@@ -1,7 +1,8 @@
-import { Action, createReducer, on } from '@ngrx/store';
-import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+import { Action, createReducer, on, State } from '@ngrx/store';
 
 import * as LicenseActions from './license.actions';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 export const LICENSE_FEATURE_KEY = 'license';
 
@@ -16,6 +17,7 @@ export interface LicenseState {
   licenseId: string;
   flagsLoaded: boolean;
   flagsByGroupLoaded: boolean;
+  featureFlagsData: FeatureToggleData;
 }
 
 export const initialState: LicenseState = {
@@ -24,16 +26,27 @@ export const initialState: LicenseState = {
   licenseId: '',
   flagsLoaded: false,
   flagsByGroupLoaded: false,
+  featureFlagsData: null,
 };
 
 const licenseReducer = createReducer(
   initialState,
-  on(LicenseActions.CheckoutLicense, (state) => ({ ...state, loaded: false, error: null })),
-  on(LicenseActions.CheckoutLicenseSuccess, (state, { license }) => ({ ...state, license: license, loaded: true })),
-  on(LicenseActions.CheckoutLicenseFailure, (state, { error }) => ({ ...state, error })),
-  on(LicenseActions.LicenseSelected, (state, { licenseId }) => ({ ...state, licenseId: licenseId, loaded: true })),
-  on(LicenseActions.NewCustomerSelection, (state) => ({ ...state, loaded: false, license: null })),
-  on(LicenseActions.ClearLicenseState, (state) => ({ ...state, loaded: false, license: null })),
+  on(LicenseActions.loadLicense, (state) => ({ ...state, loaded: false, error: null })),
+  on(LicenseActions.loadLicenseSuccess, (state, { license }) => ({ ...state, license: license, loaded: true })),
+  on(LicenseActions.loadLicenseFailure, (state, { error }) => ({ ...state, error })),
+  on(LicenseActions.licenseSelected, (state, { licenseId }) => ({ ...state, licenseId: licenseId, loaded: true })),
+  on(LicenseActions.newCustomerSelection, (state) => ({ ...state, loaded: false, license: null })),
+  on(LicenseActions.clearLicenseState, (state) => ({ ...state, loaded: false, license: null })),
+  on(LicenseActions.loadInitialFeatureFlagsSuccess, (state, action) => ({
+    ...state,
+    flagsLoaded: true,
+    featureFlagsData: { ...action.flags },
+  })),
+  on(LicenseActions.loadFeatureFlagsByGroupSuccess, (state, action) => ({
+    ...state,
+    flagsByGroupLoaded: true,
+    featureFlagsData: { ...action.flags },
+  }))
 );
 
 export function reducer(state: LicenseState | undefined, action: Action) {
