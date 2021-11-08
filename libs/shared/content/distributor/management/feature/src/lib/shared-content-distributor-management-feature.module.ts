@@ -9,7 +9,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
@@ -22,21 +22,21 @@ export const distributorsFeatureRoutes: Route[] = [
     path: '',
     component: DistributorManagementComponent,
     data: {
-      menuType: MenuType.Home,
+      menuType: HcuiMenuType.Home,
     },
     children: [
       {
         path: '',
         component: DistributorsGridComponent,
         data: {
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
       {
         path: 'add',
         component: AddDistributorComponent,
         data: {
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
     ],

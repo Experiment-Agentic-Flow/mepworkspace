@@ -6,7 +6,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { Menu } from './menu';
+import { Menu } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { using } from 'jasmine-test-cases';
