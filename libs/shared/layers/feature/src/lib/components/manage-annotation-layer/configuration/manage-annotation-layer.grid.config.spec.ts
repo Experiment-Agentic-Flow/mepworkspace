@@ -1,14 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
-
-import { StateService } from '../../../application-services/state.service';
-import { Style } from '@hcworkspace/data-models/estimate-models';
 import { ManageAnnotationLayersGridConfig } from './manage-annotation-layer.grid.config';
 import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
-
 
 describe('ManageAnnotationLayersGridConfig', () => {
 
@@ -22,9 +17,6 @@ describe('ManageAnnotationLayersGridConfig', () => {
   };
 
   beforeEach(() => {
-    const stateServiceStub = {
-      styles$: of([]),
-    };
     TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
       providers: [

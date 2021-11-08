@@ -68,19 +68,26 @@ describe('Annotations Selectors', () => {
           expect(result).toEqual(2);
         });
 
-        it('should return the quantity for the current length based item', () => {
+        it('should return the quantity for the current length based item only if counted is true', () => {
           storeState = {
             annotations: {
               ...storeState.annotations,
               currentAnnotation: <AnnotationGroup>{
                 estimateLineItemId: 'takeoff-id',
                 measureType: 'length',
-                annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
+                annotations: [
+                  <Annotation>{ type: 'line', length: 1, counted: true }, 
+                  <Annotation>{ type: 'line', length: 10, counted: null }, 
+                  <Annotation>{ type: 'line', length: 100, counted: false }, 
+                  <Annotation>{ type: 'line', length: 1000, counted: true }, 
+                  <Annotation>{ type: 'line', length: 10000, counted: undefined }, 
+                  <Annotation>{ type: 'line', length: 100000 }, 
+                ],
               },
             },
           };
           const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
-          expect(result).toEqual(100);
+          expect(result).toEqual(1001);
         });
 
         it('should return undefined if currentAnnotation.annotations is not defined', () => {
