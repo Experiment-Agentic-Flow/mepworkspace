@@ -8,6 +8,7 @@ import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
 import { MockDirective } from 'ng-mocks';
 import { TwoDigitDecimalNumberDirective } from './two-digit-decimal-number.directive';
+import { SimpleChange } from '@angular/core';
 
 
 describe('AdderElevationPaneComponent', () => {
@@ -44,13 +45,27 @@ describe('AdderElevationPaneComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('ngOnChanges()', () => {
+    it('should update the form value for adderElevation form group input value change and disable the commit button', () => {
+      spyOn(component.adderElevationForm,"setErrors");
+      const changesObj = {
+        adderOrElevationValue: new SimpleChange(42.89, 50.89, false),
+      }  
+      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));   
+      component.ngOnChanges(changesObj);
+      expect(component.adderElevationForm.value).toEqual({ adderElevationValue: 50.89 });
+      expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
+      expect(buttonElement.nativeElement.disabled).toEqual(true);
+    });
+
+    
+  });
   
   describe('ngOnInit()', () => {
     it('should initialise form value for adderElevation form group, setting the adderElevationValue to the input value', () => {     
       component.adderOrElevationValue = 42.89;
-
       component.ngOnInit();
-      
       expect(component.adderElevationForm.value).toEqual({ adderElevationValue: 42.89 });
     });
   });
@@ -105,28 +120,13 @@ describe('AdderElevationPaneComponent', () => {
   describe('onSubmit()', () => {
     it('should emit a numeric value of the adder input control and should set the adderElevation Form to invalid', () => {      
       spyOn(component.valueSubmitted, 'emit');
-      spyOn(component.adderElevationForm,"setErrors");
       const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
       adderValueFormControl.setValue("25.06");
       component.onSubmit();
      
       expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);
-      expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
     });
 
-    it('should disable the commit button', waitForAsync(() => {
-      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
-      const adderValueFormControl = component.adderElevationForm.get('adderElevationValue');
-      adderValueFormControl.setValue(25.06);
-      
-      fixture.detectChanges();
-      expect(buttonElement.nativeElement.disabled).toEqual(false);
-      
-      component.onSubmit();
-      fixture.detectChanges();
-      
-      expect(buttonElement.nativeElement.disabled).toEqual(true);
-    }));
   });
 
   describe('Commit Button', () => {
