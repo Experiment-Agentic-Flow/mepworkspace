@@ -289,7 +289,6 @@ describe('ManageExtendedWbsComponent', () => {
     });
 
     it('should update the placeholder row when the canceled row is a placeholder', () => {
-
       const treeId1 = '123';
       const treeId2 = '1234';
       const rows = [
