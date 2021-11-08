@@ -259,7 +259,7 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('deleteEstimateLineItem$', () => {
-    it('should call deleteEstimateLineItem() service method and dispatch resetIsAuditTrailLoaded() action when service result is valid', () => {
+    it('should call deleteEstimateLineItem() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
 
@@ -269,7 +269,7 @@ describe('EstimateTakeoffEffects', () => {
       const emits = [];
       effect.deleteEstimateLineItem$.subscribe((action) => emits.push(action));
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.resetIsAuditTrailLoaded());
+      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemSuccess());
       expect(serviceSpy).toHaveBeenCalledWith('12345');
     });
 
