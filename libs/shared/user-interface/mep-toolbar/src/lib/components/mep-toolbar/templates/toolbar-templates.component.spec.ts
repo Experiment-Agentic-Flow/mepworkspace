@@ -446,8 +446,10 @@ describe('ToolbarTemplatesComponent', () => {
       });
 
       it('should display the tooltip text the first time its hovered over', () => {
+        fixture.detectChanges();
         const targetComponent = fixture.componentInstance.targetComponent;
-        expect(targetComponent.onShowing).toBeDefined();
+
+        expect(targetComponent.onShowing({})).not.toThrow();
       });
     });
   });
