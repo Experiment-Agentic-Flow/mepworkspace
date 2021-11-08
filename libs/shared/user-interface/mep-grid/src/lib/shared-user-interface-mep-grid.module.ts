@@ -13,7 +13,7 @@ import { DxCheckBoxModule, DxContextMenuModule, DxDataGridModule, DxScrollViewMo
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { MEPColumnPickerComponent } from './components/column-picker/column-picker.component';
-import { featureScopeLoader, featureScopeLoaderWithOverride, featureScopeName } from './transloco.scope';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
