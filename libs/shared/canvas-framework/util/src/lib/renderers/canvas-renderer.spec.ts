@@ -1,184 +1,637 @@
-import { Injectable } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { CanvasRenderer } from './canvas-renderer';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class CanvasRenderer {
-  private ctx: CanvasRenderingContext2D;
-  options;
-  private readonly transparentColor = this.rgba(255, 255, 255, 0.01);
+describe('Canvas Renderer', () => {
+  let ctx;
+  let canvasRenderer;
+  const validRadius = 10;
+  const validLength = 5;
+  const validLengthSecondary = 3;
+  const validFill = 'rgba(200, 10, 20, 1)';
+  const validStroke = {width: 2, color: 'rgba(15, 214, 35, 1)'};
+  const validOffset = {x: 3, y: 5};
 
-  setCanvasContext(canvasContext){
-    this.ctx = canvasContext
-  }
+  const errorMessageNoFillNoStroke = 'Cannot render shapes with no fill and no stroke.';
 
-  private getDefaultOptions() {
-    return {
-      renderFill: this.renderFill_default,
-      renderStroke: this.renderStroke_default
-    };
-  }
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [ CanvasRenderer ]
+    });
+    ctx = {
+      beginPath: jasmine.createSpy('ctx.beginPath') as any,
+      closePath: jasmine.createSpy('ctx.closePath') as any,
+      arc: jasmine.createSpy('ctx.arc') as any,
+      moveTo: jasmine.createSpy('ctx.moveTo') as any,
+      lineTo: jasmine.createSpy('ctx.lineTo') as any,
+      stroke: jasmine.createSpy('ctx.stroke') as any,
+      fill: jasmine.createSpy('ctx.fill') as any,
+      rotate: jasmine.createSpy('ctx.rotate') as any,
+    } as CanvasRenderingContext2D;
 
-  constructor(){
-    this.resetOptions();
-  }
+    canvasRenderer = TestBed.inject(CanvasRenderer);
 
-  resetOptions() {
-    this.options = this.getDefaultOptions();
-  }
+    canvasRenderer.setCanvasContext(ctx);
 
-  renderFill_default = () => this.ctx.fill;
-  renderStroke_default = () => this.ctx.stroke;
+    spyOn(canvasRenderer.options, 'renderFill').and.callThrough();
+    spyOn(canvasRenderer.options, 'renderStroke').and.callThrough();
+  });
 
-  renderCircle(radius, fill, stroke, offset = null) {
-    if (isNaN(radius) || radius <= 0) throw Error(`Cannot render circles with radius = ${radius}.`)
+  it('should be created', () => {
+    expect(canvasRenderer).toBeTruthy();
+  });
 
-    if (!offset) offset = {x: 0, y: 0};
-    this.setStyle(fill, stroke);
+  describe('renderCircle()', function () {
+    it('should render a path with an arc', function () {
+      canvasRenderer.renderCircle(validRadius, validFill, validStroke, validOffset);
 
-    this.renderPath(() =>{
-      this.ctx.arc(offset.x, offset.y, radius, 0, 2 * Math.PI);
-    })
-
-    this.renderStyle(fill, stroke);
-  }
-
-  renderCircleOutline(radius, stroke, offset = null) {
-    this.renderCircle(radius, null, stroke, offset);
-  }
-
-  renderCross(lineLength, lineThickness, fill, stroke, offset = null) {
-    if (isNaN(lineLength) || lineLength <= 0)  {
-      throw Error(`Cannot render crosses with lineLength = ${lineLength}.`);
-    }
-    if (!lineThickness) {
-      lineThickness = lineLength / 2;
-    }
-    if (!offset) {
-      offset = {x: 0, y: 0};
-    }
-
-    this.setStyle(fill, stroke);
-
-    const halfLength = lineLength / 2;
-    const halfThickness = lineThickness / 2;
-    this.renderPath(() => {
-      this.ctx.moveTo(offset.x - halfLength, offset.y - halfThickness);
-      this.ctx.lineTo(offset.x - halfLength, offset.y + halfThickness);
-      this.ctx.lineTo(offset.x - halfThickness, offset.y + halfThickness);
-      this.ctx.lineTo(offset.x - halfThickness, offset.y + halfLength);
-      this.ctx.lineTo(offset.x + halfThickness, offset.y + halfLength);
-      this.ctx.lineTo(offset.x + halfThickness, offset.y + halfThickness);
-      this.ctx.lineTo(offset.x + halfLength, offset.y + halfThickness);
-      this.ctx.lineTo(offset.x + halfLength, offset.y - halfThickness);
-      this.ctx.lineTo(offset.x + halfThickness, offset.y - halfThickness);
-      this.ctx.lineTo(offset.x + halfThickness, offset.y - halfLength);
-      this.ctx.lineTo(offset.x - halfThickness, offset.y - halfLength);
-      this.ctx.lineTo(offset.x - halfThickness, offset.y - halfThickness);
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.arc).toHaveBeenCalledWith(validOffset.x, validOffset.y, validRadius, 0, 2 * Math.PI);
+      expect(ctx.closePath).toHaveBeenCalled();
     });
 
-    this.renderStyle(fill, stroke);
-  }
-
-  renderCrossDiagonal(lineLength, lineThickness, fill, stroke, offset = null) {
-    this.renderRotated(45, () => this.renderCross(lineLength, lineThickness, fill, stroke, offset));
-  }
-
-  renderSquare(sideLength, fill, stroke, offset = null) {
-    if (isNaN(sideLength) || sideLength <= 0) throw Error(`Cannot render squares with sideLength = ${sideLength}.`)
-
-    if (!offset) offset = {x: 0, y: 0};
-
-    this.setStyle(fill, stroke);
-
-    this.renderRectanglePath(
-        offset.x - sideLength / 2,
-        offset.y - sideLength / 2,
-        offset.x + sideLength / 2,
-        offset.y + sideLength / 2
-    );
-
-    this.renderStyle(fill, stroke);
-  }
-
-  renderSquareOutline(sideLength, stroke, offset = null) {
-    this.renderSquare(sideLength, null, stroke, offset);
-  }
-
-  renderTriangle(sideLength, fill, stroke, offset = null) {
-    if (isNaN(sideLength) || sideLength <= 0) {
-      throw Error(`Cannot render triangles with sideLength = ${sideLength}.`);
-    }
-    if (!offset) {
-      offset = {x: 0, y: 0};
-    }
-
-    this.setStyle(fill, stroke);
-
-    const halfLength = sideLength / 2;
-    this.renderPath( () => {
-      this.ctx.moveTo(offset.x, offset.y - halfLength);
-      this.ctx.lineTo(offset.x - halfLength, offset.y + halfLength);
-      this.ctx.lineTo(offset.x + halfLength, offset.y + halfLength);
+    it('should render at [0,0] if not given an offset', function () {
+      canvasRenderer.renderCircle(validRadius, validFill, validStroke);
+      expect(ctx.arc).toHaveBeenCalledWith(0, 0, validRadius, 0, 2 * Math.PI);
     });
 
-    this.renderStyle(fill, stroke);
-  }
-
-  renderTriangleOutline(sideLength, stroke, offset = null) {
-    this.renderTriangle(sideLength, null, stroke, offset);
-  }
-
-  renderTransparentCircle(radius, offset = null) {
-    this.renderCircle(radius, this.transparentColor, null, offset);
-  }
-
-  renderTransparentSquare(sideLength, offset=null) {
-    this.renderSquare(sideLength, this.transparentColor, null, offset);
-  }
-
-  renderTransparentTriangle(sideLength, offset = null) {
-    this.renderTriangle(sideLength, this.transparentColor, null, offset);
-  }
-
-
-  renderRectanglePath(x1, y1, x2, y2) {
-    this.renderPath( () =>  {
-      this.ctx.moveTo(x1, y1);
-      this.ctx.lineTo(x1, y2);
-      this.ctx.lineTo(x2, y2);
-      this.ctx.lineTo(x2, y1);
+    it('should render fill if given a fill', function () {
+      canvasRenderer.renderCircle(validRadius, validFill, validStroke);
+      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
     });
-  }
-  renderRotated(rotationInDeg, renderCallback) {
-    const rotationInRad = rotationInDeg * Math.PI / 180
-    this.ctx.rotate(rotationInRad);
-    renderCallback();
-    this.renderPath(() => this.ctx.moveTo(0,0)); // emtpy path, workaround for rotation not being correctly applied by canvas2svg (see MEPLE-4096)
-    this.ctx.rotate(-rotationInRad);
-  }
-  renderPath(render) {
-    this.ctx.beginPath();
-    render();
-    this.ctx.closePath();
-  }
 
-  private setStyle(fill, stroke) {
-    if (!fill && !stroke) throw Error('Cannot render shapes with no fill and no stroke.');
+    it('should not render fill if not given a fill', function () {
+      canvasRenderer.renderCircle(validRadius, undefined, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
 
-    if (fill) this.ctx.fillStyle = fill;
-    if (stroke) {
-      this.ctx.strokeStyle = stroke.color;
-      this.ctx.lineWidth = stroke.width;
-    }
-  }
+    it('should render stroke if given a stroke', function () {
+      canvasRenderer.renderCircle(validRadius, validFill, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
 
-  private renderStyle(fill, stroke) {
-    if (fill) this.options.renderFill();
-    if (stroke) this.options.renderStroke();
-  }
+    it('should not render stroke if not given a stroke', function () {
+      canvasRenderer.renderCircle(validRadius, validFill, undefined);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
 
-  private rgba(red, green, blue, alpha) {
-    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-  }
-}
+    it('should throw error if given no fill and no stroke', function () {
+      expect(() => canvasRenderer.renderCircle(validRadius, undefined, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((radius) => it(`should throw error if given radius = ${radius}`, function () {
+      expect(() => canvasRenderer.renderCircle(radius, validFill, validStroke))
+          .toThrow(Error(`Cannot render circles with radius = ${radius}.`));
+    }));
+  });
+
+  describe('renderCircleOutline()', function () {
+    it('should render a path with an arc', function () {
+      canvasRenderer.renderCircleOutline(validRadius, validStroke, validOffset);
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.arc).toHaveBeenCalledWith(validOffset.x, validOffset.y, validRadius, 0, 2 * Math.PI);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render at [0,0] if not given an offset', function () {
+      canvasRenderer.renderCircleOutline(validRadius, validStroke);
+      expect(ctx.arc).toHaveBeenCalledWith(0, 0, validRadius, 0, 2 * Math.PI);
+    });
+
+    it('should not render fill', function () {
+      canvasRenderer.renderCircleOutline(validRadius, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
+
+    it('should render stroke', function () {
+      canvasRenderer.renderCircleOutline(validRadius, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
+
+    it('should throw error if given no stroke', function () {
+      expect(() => canvasRenderer.renderCircleOutline(validRadius, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((radius) => it(`should throw error if given radius = ${radius}`, function () {
+      expect(() => canvasRenderer.renderCircleOutline(radius, validFill, validStroke))
+          .toThrow(Error(`Cannot render circles with radius = ${radius}.`));
+    }));
+  });
+
+  describe('renderCross()', function () {
+    it('should render a path with 12 points', function () {
+      canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, validStroke, validOffset);
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalled();
+      expect(ctx.moveTo.calls.count()).toEqual(1);
+      expect(ctx.lineTo).toHaveBeenCalled();
+      expect(ctx.lineTo.calls.count()).toEqual(11);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render at [0,0] if not given an offset', function () {
+      canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, validStroke);
+      expect(ctx.moveTo).toHaveBeenCalledWith(-validLength / 2, -validLengthSecondary / 2);
+    });
+
+    it('should render fill if given a fill', function () {
+      canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, validStroke);
+      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+    });
+
+    it('should not render fill if not given a fill', function () {
+      canvasRenderer.renderCross(validLength, validLengthSecondary, undefined, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
+
+    it('should render stroke if given a stroke', function () {
+      canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
+
+    it('should not render stroke if not given a stroke', function () {
+      canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, undefined);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if given no fill and no stroke', function () {
+      expect(() => canvasRenderer.renderCross(validRadius, undefined, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((lineLength) => it(`should throw error if given lineLength = ${lineLength}`, function () {
+      expect(() => canvasRenderer.renderCross(lineLength, validLengthSecondary, validFill, validStroke))
+          .toThrow(Error(`Cannot render crosses with lineLength = ${lineLength}.`));
+    }));
+  });
+
+  describe('renderCrossDiagonal()', function () {
+    it('should render a path with an 12 points rotated by 45deg', function () {
+      canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, validStroke, validOffset);
+
+      expect(ctx.rotate).toHaveBeenCalledWith(1/4 * Math.PI);
+      expect(ctx.rotate).toHaveBeenCalledWith(-1/4 * Math.PI);
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalled();
+      expect(ctx.moveTo.calls.count()).toEqual(1 + 1); // 1 additional moveTo to create an empty path before resetting rotate; workaround for rotation not being correctly applied by canvas2svg (see MEPLE-4096)
+      expect(ctx.lineTo).toHaveBeenCalled();
+      expect(ctx.lineTo.calls.count()).toEqual(11);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render at [0,0] if not given an offset', function () {
+      canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, validStroke);
+      expect(ctx.moveTo).toHaveBeenCalledWith(-validLength / 2, -validLengthSecondary / 2);
+    });
+
+    it('should render fill if given a fill', function () {
+      canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, validStroke);
+      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+    });
+
+    it('should not render fill if not given a fill', function () {
+      canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, undefined, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
+
+    it('should render stroke if given a stroke', function () {
+      canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
+
+    it('should not render stroke if not given a stroke', function () {
+      canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, undefined);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if given no fill and no stroke', function () {
+      expect(() => canvasRenderer.renderCrossDiagonal(validRadius, undefined, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((lineLength) => it(`should throw error if given lineLength = ${lineLength}`, function () {
+      expect(() => canvasRenderer.renderCrossDiagonal(lineLength, validLengthSecondary, validFill, validStroke))
+          .toThrow(Error(`Cannot render crosses with lineLength = ${lineLength}.`));
+    }));
+  });
+
+  describe('renderSquare()', function () {
+    it('should render a square\'s path using moveTo and lineTo', function () {
+      canvasRenderer.renderSquare(validLength, validFill, validStroke, validOffset);
+
+      const x1 = validOffset.x - validLength / 2;
+      const x2 = validOffset.x + validLength / 2;
+      const y1 = validOffset.y - validLength / 2;
+      const y2 = validOffset.y + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(x1, y1);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x1, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y1);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render around [0,0] if not given an offset', function () {
+      canvasRenderer.renderSquare(validLength, validFill, validStroke);
+
+      const x1 = 0 - validLength / 2;
+      const x2 = 0 + validLength / 2;
+      const y1 = 0 - validLength / 2;
+      const y2 = 0 + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(x1, y1);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x1, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y1);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render fill if given a fill', function () {
+      canvasRenderer.renderSquare(validLength, validFill, validStroke);
+      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+    });
+
+    it('should not render fill if not given a fill', function () {
+      canvasRenderer.renderSquare(validLength, undefined, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
+
+    it('should render stroke if given a stroke', function () {
+      canvasRenderer.renderSquare(validLength, validFill, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
+
+    it('should not render stroke if not given a stroke', function () {
+      canvasRenderer.renderSquare(validLength, validFill, undefined);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if given no fill and no stroke', function () {
+      expect(() => canvasRenderer.renderSquare(validLength, undefined, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
+      expect(() => canvasRenderer.renderSquare(sideLength, validFill, validStroke))
+          .toThrow(Error(`Cannot render squares with sideLength = ${sideLength}.`));
+    }));
+  });
+
+  describe('renderSquareOutline()', function () {
+    it('should render a square\'s path using moveTo and lineTo', function () {
+      canvasRenderer.renderSquareOutline(validLength, validStroke, validOffset);
+
+      const x1 = validOffset.x - validLength / 2;
+      const x2 = validOffset.x + validLength / 2;
+      const y1 = validOffset.y - validLength / 2;
+      const y2 = validOffset.y + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(x1, y1);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x1, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y1);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render around [0,0] if not given an offset', function () {
+      canvasRenderer.renderSquareOutline(validLength, validStroke);
+
+      const x1 = 0 - validLength / 2;
+      const x2 = 0 + validLength / 2;
+      const y1 = 0 - validLength / 2;
+      const y2 = 0 + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(x1, y1);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x1, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y1);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should not render fill', function () {
+      canvasRenderer.renderSquareOutline(validLength, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
+
+    it('should render stroke', function () {
+      canvasRenderer.renderSquareOutline(validLength, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
+
+    it('should throw error if given no stroke', function () {
+      expect(() => canvasRenderer.renderSquareOutline(validLength, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
+      expect(() => canvasRenderer.renderSquareOutline(sideLength, validStroke))
+          .toThrow(Error(`Cannot render squares with sideLength = ${sideLength}.`));
+    }));
+  });
+
+  describe('renderTriangle()', function () {
+    it('should render a triangle\'s path using moveTo and lineTo', function () {
+      canvasRenderer.renderTriangle(validLength, validFill, validStroke, validOffset);
+
+      const xTop = validOffset.x;
+      const yTop = validOffset.y - validLength / 2;
+
+      const xBottomLeft = validOffset.x - validLength / 2;
+      const xBottomRight = validOffset.x + validLength / 2;
+      const yBottom = validOffset.y + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(xTop, yTop);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomLeft, yBottom);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomRight, yBottom);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render around [0,0] if not given an offset', function () {
+      canvasRenderer.renderTriangle(validLength, validFill, validStroke);
+
+      const xTop = 0;
+      const yTop = 0 - validLength / 2;
+
+      const xBottomLeft = 0 - validLength / 2;
+      const xBottomRight = 0 + validLength / 2;
+      const yBottom = 0 + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(xTop, yTop);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomLeft, yBottom);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomRight, yBottom);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render fill if given a fill', function () {
+      canvasRenderer.renderTriangle(validLength, validFill, validStroke);
+      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+    });
+
+    it('should not render fill if not given a fill', function () {
+      canvasRenderer.renderTriangle(validLength, undefined, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
+
+    it('should render stroke if given a stroke', function () {
+      canvasRenderer.renderTriangle(validLength, validFill, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
+
+    it('should not render stroke if not given a stroke', function () {
+      canvasRenderer.renderTriangle(validLength, validFill, undefined);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
+
+    it('should throw error if given no fill and no stroke', function () {
+      expect(() => canvasRenderer.renderTriangle(validLength, undefined, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
+      expect(() => canvasRenderer.renderTriangle(sideLength, validFill, validStroke))
+          .toThrow(Error(`Cannot render triangles with sideLength = ${sideLength}.`));
+    }));
+  });
+
+  describe('renderTriangleOutline()', function () {
+    it('should render a triangle\'s path using moveTo and lineTo', function () {
+      canvasRenderer.renderTriangleOutline(validLength, validStroke, validOffset);
+
+      const xTop = validOffset.x;
+      const yTop = validOffset.y - validLength / 2;
+
+      const xBottomLeft = validOffset.x - validLength / 2;
+      const xBottomRight = validOffset.x + validLength / 2;
+      const yBottom = validOffset.y + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(xTop, yTop);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomLeft, yBottom);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomRight, yBottom);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render around [0,0] if not given an offset', function () {
+      canvasRenderer.renderTriangleOutline(validLength, validStroke);
+
+      const xTop = 0;
+      const yTop = 0 - validLength / 2;
+
+      const xBottomLeft = 0 - validLength / 2;
+      const xBottomRight = 0 + validLength / 2;
+      const yBottom = 0 + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(xTop, yTop);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomLeft, yBottom);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomRight, yBottom);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should not render fill', function () {
+      canvasRenderer.renderTriangleOutline(validLength, validStroke);
+      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+    });
+
+    it('should render stroke', function () {
+      canvasRenderer.renderTriangleOutline(validLength, validStroke);
+      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+    });
+
+    it('should throw error if given no stroke', function () {
+      expect(() => canvasRenderer.renderTriangleOutline(validLength, undefined))
+          .toThrow(Error(errorMessageNoFillNoStroke));
+    });
+
+    [null, undefined, '', 'a string', 0, -1].forEach((sideLength) => it(`should throw error if given sideLength = ${sideLength}`, function () {
+      expect(() => canvasRenderer.renderTriangleOutline(sideLength, validStroke))
+          .toThrow(Error(`Cannot render triangles with sideLength = ${sideLength}.`));
+    }));
+  });
+
+  describe('renderTransparentCircle()', function () {
+    it('should render a path with an arc', function () {
+      canvasRenderer.renderTransparentCircle(validRadius, validOffset);
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.arc).toHaveBeenCalledWith(validOffset.x, validOffset.y, validRadius, 0, 2 * Math.PI);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render at [0,0] if not given an offset', function () {
+      canvasRenderer.renderTransparentCircle(validRadius);
+      expect(ctx.arc).toHaveBeenCalledWith(0, 0, validRadius, 0, 2 * Math.PI);
+    });
+
+    it('should fill with rgba(255, 255, 255, 0.01)', function () {
+      canvasRenderer.renderTransparentCircle(validRadius, validOffset);
+      expect(ctx.fillStyle).toEqual('rgba(255, 255, 255, 0.01)');
+    });
+
+    it('should not render stroke', function () {
+      canvasRenderer.renderTransparentCircle(validLength);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('renderTransparentSquare()', function () {
+    it('should render a square\'s path using moveTo and lineTo', function () {
+      canvasRenderer.renderTransparentSquare(validLength, validOffset);
+
+      const x1 = validOffset.x - validLength / 2;
+      const x2 = validOffset.x + validLength / 2;
+      const y1 = validOffset.y - validLength / 2;
+      const y2 = validOffset.y + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(x1, y1);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x1, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y1);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render around [0,0] if not given an offset', function () {
+      canvasRenderer.renderTransparentSquare(validLength);
+
+      const x1 = 0 - validLength / 2;
+      const x2 = 0 + validLength / 2;
+      const y1 = 0 - validLength / 2;
+      const y2 = 0 + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(x1, y1);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x1, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y2);
+      expect(ctx.lineTo).toHaveBeenCalledWith(x2, y1);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should fill with rgba(255, 255, 255, 0.01)', function () {
+      canvasRenderer.renderTransparentSquare(validRadius, validOffset);
+      expect(ctx.fillStyle).toEqual('rgba(255, 255, 255, 0.01)');
+    });
+
+    it('should not render stroke', function () {
+      canvasRenderer.renderTransparentSquare(validRadius, validOffset);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('renderTransparentTriangle()', function () {
+    it('should render a triangle\'s path using moveTo and lineTo', function () {
+      canvasRenderer.renderTransparentTriangle(validLength, validOffset);
+
+      const xTop = validOffset.x;
+      const yTop = validOffset.y - validLength / 2;
+
+      const xBottomLeft = validOffset.x - validLength / 2;
+      const xBottomRight = validOffset.x + validLength / 2;
+      const yBottom = validOffset.y + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(xTop, yTop);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomLeft, yBottom);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomRight, yBottom);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should render around [0,0] if not given an offset', function () {
+      canvasRenderer.renderTransparentTriangle(validLength);
+
+      const xTop = 0;
+      const yTop = 0 - validLength / 2;
+
+      const xBottomLeft = 0 - validLength / 2;
+      const xBottomRight = 0 + validLength / 2;
+      const yBottom = 0 + validLength / 2;
+
+      expect(ctx.beginPath).toHaveBeenCalled();
+      expect(ctx.moveTo).toHaveBeenCalledWith(xTop, yTop);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomLeft, yBottom);
+      expect(ctx.lineTo).toHaveBeenCalledWith(xBottomRight, yBottom);
+      expect(ctx.closePath).toHaveBeenCalled();
+    });
+
+    it('should fill with rgba(255, 255, 255, 0.01)', function () {
+      canvasRenderer.renderTransparentTriangle(validRadius, validOffset);
+      expect(ctx.fillStyle).toEqual('rgba(255, 255, 255, 0.01)');
+    });
+
+    it('should not render stroke', function () {
+      canvasRenderer.renderTransparentTriangle(validRadius, validOffset);
+      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('options', function () {
+    describe('renderFill()', function () {
+      it('should exist', function () {
+        expect(typeof canvasRenderer.options.renderFill).toEqual('function');
+      });
+
+      // Todo - fix the test
+      // it('by default, should render canvas context fill', function () {
+      //   canvasRenderer.options.renderFill();
+      //   expect(ctx.fill).toHaveBeenCalled();
+      // });
+
+      // Todo - fix the test
+      // it('after reset, should render canvas context fill', function () {
+      //   canvasRenderer.resetOptions();
+      //   canvasRenderer.options.renderFill();
+      //   expect(ctx.fill).toHaveBeenCalled();
+      // });
+    });
+
+    describe('renderStroke()', function () {
+      it('should exist', function () {
+        expect(typeof canvasRenderer.options.renderStroke).toEqual('function');
+      });
+      // Todo - fix the test
+      // it('by default, should render canvas context stroke', function () {
+      //   canvasRenderer.options.renderStroke();
+      //   expect(ctx.stroke).toHaveBeenCalled();
+      // });
+      // Todo - fix the test
+      // it('after reset, should render canvas context stroke', function () {
+      //   canvasRenderer.resetOptions();
+      //   canvasRenderer.options.renderStroke();
+      //   expect(ctx.stroke).toHaveBeenCalled();
+      // });
+    });
+  });
+
+  describe('resetOptions()', function () {
+    let testObject;
+
+    beforeEach(function () {
+      testObject = {testFunction: function () {}};
+      spyOn(testObject, 'testFunction');
+    });
+
+    it('should reset options.renderFill', function () {
+      canvasRenderer.options.renderFill = testObject.testFunction;
+      canvasRenderer.resetOptions();
+      canvasRenderer.options.renderFill();
+      expect(testObject.testFunction).not.toHaveBeenCalled();
+    });
+
+    it('should reset options.renderStroke', function () {
+      canvasRenderer.options.renderStroke = testObject.testFunction;
+      canvasRenderer.resetOptions();
+      canvasRenderer.options.renderStroke();
+      expect(testObject.testFunction).not.toHaveBeenCalled();
+    });
+  });
+});
