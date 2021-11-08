@@ -401,6 +401,22 @@ describe('ToolbarTemplatesComponent', () => {
         expect(popupWrapperEl.style.padding).toEqual('0');
         expect(popupContentEl.style.padding).toEqual('0');
       });
+
+      it('should hide the popup when clicked outside', () => {
+        component.toolbarItems = [popupButton, { ...popupButton, id: 'popupButtonB' }];
+        fixture.detectChanges();
+
+        const buttonA = fixture.debugElement.nativeElement.querySelector('#popupButtonA') as HTMLButtonElement;
+        buttonA.click();
+        fixture.detectChanges();
+
+        const targetComponent = fixture.componentInstance.targetComponent;
+        targetComponent.onActionPopupHidden();
+        fixture.detectChanges();
+
+        expect(targetComponent.activeItemId).toBeUndefined();
+        expect(targetComponent.activeActionPopupTarget).toBeUndefined();
+      });
     });
 
     describe('Tooltip', () => {

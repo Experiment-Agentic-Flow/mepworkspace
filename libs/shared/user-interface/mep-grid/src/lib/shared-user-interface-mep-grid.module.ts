@@ -54,17 +54,4 @@ import { featureScopeLoader, featureScopeLoaderWithOverride, featureScopeName } 
   ]
 })
 export class SharedUserInterfaceMepGridModule {
-  static overrideTranslations(translations): ModuleWithProviders<SharedUserInterfaceMepGridModule> {
-    return {
-      ngModule: SharedUserInterfaceMepGridModule,
-      providers: [{
-        provide: TRANSLOCO_SCOPE,
-        useValue: {
-          scope: featureScopeName,
-          loader: featureScopeLoaderWithOverride(translations)
-        },
-        multi: true
-      }]
-    };
-  }
 }
