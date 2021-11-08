@@ -338,10 +338,10 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('auditTrailLoaded$ should return true if audit trail loaded success has been called', () => {
+  it('isAuditTrailLoaded$ should return true if audit trail loaded success has been called', () => {
     const storeMock = TestBed.inject(Store);
     spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === EstimateTakeoffSelectors.getAuditTrailLoaded) {
+      if (selector === EstimateTakeoffSelectors.getIsAuditTrailLoaded) {
         return of(true);
       }
       return EMPTY;
@@ -350,20 +350,20 @@ describe('EstimateTakeoffFacade', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const emits = [];
-    subject.auditTrailLoaded$.subscribe((result) => emits.push(result));
+    subject.isAuditTrailLoaded$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
 
-  it('resetAuditTrailLoaded should dispatch resetAuditTrailLoaded action', () => {
+  it('resetIsAuditTrailLoaded should dispatch resetIsAuditTrailLoaded action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    subject.resetAuditTrailLoaded();
+    subject.resetIsAuditTrailLoaded();
     
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.resetAuditTrailLoaded(),
+      EstimateTakeoffActions.resetIsAuditTrailLoaded(),
     );
   });
 });

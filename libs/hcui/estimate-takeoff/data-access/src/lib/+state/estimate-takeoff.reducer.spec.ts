@@ -175,7 +175,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result).toBeDefined();
       expect(result.isEstimateItemDeleted).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
-      expect(result.auditTrailLoaded).toBe(false);
+      expect(result.isAuditTrailLoaded).toBe(false);
     });
   });
 
@@ -605,20 +605,20 @@ describe('EstimateTakeoff Reducer', () => {
   });
 
   describe('AuditTrailLoaded', () => {
-    it('resetAuditTrailLoaded should reset the audit trail loaded flag when called', () => {
-      const payload = { auditTrailLoaded: true };
-      const action = EstimateTakeoffActions.resetAuditTrailLoaded();
+    it('resetIsAuditTrailLoaded should reset the audit trail loaded flag when called', () => {
+      const payload = { isAuditTrailLoaded: true };
+      const action = EstimateTakeoffActions.resetIsAuditTrailLoaded();
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
-      expect(result.auditTrailLoaded).toBe(false);
+      expect(result.isAuditTrailLoaded).toBe(false);
     });
 
     it('auditTrailLoadedSuccess should set the audit trail loaded flag when called', () => {
-      const payload = { auditTrailLoaded: true };
+      const payload = { isAuditTrailLoaded: true };
       const action = EstimateTakeoffActions.auditTrailLoadedSuccess();
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
-      expect(result.auditTrailLoaded).toBe(true);
+      expect(result.isAuditTrailLoaded).toBe(true);
     });
   });
 });

@@ -10,6 +10,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 })
 export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
+  isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isEstimateTakeoffActivated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
@@ -19,7 +20,6 @@ export class EstimateTakeoffFacade {
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
-  auditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getAuditTrailLoaded);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -91,7 +91,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
   }
 
-  resetAuditTrailLoaded() {
-    this.store.dispatch(EstimateTakeoffActions.resetAuditTrailLoaded());
+  resetIsAuditTrailLoaded() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsAuditTrailLoaded());
   }
 }

@@ -117,7 +117,7 @@ export const buildLineItem = createAction(
   props<{ estimateLineItem: EstimateLineItem; wbsNodes: WbsNodeExtended[] }>()
 );
 
-export const resetAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Audit Trail Loaded');
+export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
 
@@ -147,7 +147,7 @@ const estimateTakeoffActions = union({
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
-  setAuditTrailLoaded: resetAuditTrailLoaded,
+  setIsAuditTrailLoaded: resetIsAuditTrailLoaded,
   auditTrailLoadedSuccess,
 });
 
