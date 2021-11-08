@@ -1,11 +1,12 @@
-import { HideSystemsService } from './../services/hide-systems.service';
 import { Injectable } from '@angular/core';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
-import { Observable } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { ContentProvider, FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { PicklistsFacade, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { Observable } from 'rxjs';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { HideSystemsService } from './../services/hide-systems.service';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffStateService extends StateService {

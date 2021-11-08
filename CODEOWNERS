@@ -79,7 +79,6 @@ libs/hcui/wbs/	                                                  @@Quantum
 libs/ipaddress/	                                                  @@Quantum
 libs/logger/	                                                    @@EstimationGroup
 libs/luckinsmodule/	                                              @@EstimationGroup
-libs/mepfeature/	                                                @@EstimationGroup
 libs/persist/                                                     @@EstimationGroup
 libs/schedule-items/                                              @@EstimationGroup
 libs/share/                                                       @@EstimationGroup
