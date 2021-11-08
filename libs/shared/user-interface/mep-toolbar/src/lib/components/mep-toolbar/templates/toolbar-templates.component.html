@@ -149,9 +149,9 @@
     [shading]="false"
     [showCloseButton]="false"
     [closeOnOutsideClick]="true"
+    [visible]="activeActionPopupTarget && action?.popupTemplateRef"
     (onHidden)="onActionPopupHidden($event)"
     (onShowing)="onActionPopupShowing($event)"
-    [visible]="activeActionPopupTarget && action.popupTemplateRef"
   >
     <dxo-position my="top left" at="left bottom" [of]="activeActionPopupTarget"></dxo-position>
     <ng-container [ngTemplateOutlet]="action.popupTemplateRef"></ng-container>
