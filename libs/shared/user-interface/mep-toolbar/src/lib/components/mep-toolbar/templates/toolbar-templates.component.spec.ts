@@ -449,7 +449,7 @@ describe('ToolbarTemplatesComponent', () => {
         fixture.detectChanges();
         const targetComponent = fixture.componentInstance.targetComponent;
 
-        expect(targetComponent.onShowing({})).not.toThrow();
+        expect(() => targetComponent.onShowing({})).not.toThrow();
       });
     });
   });
