@@ -79,6 +79,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   adderValue = 0;
   activeTool: string;
   SPACE_BAR: string = 'Space';
+  readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -924,15 +925,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onContentReady(e) {
     //Unable to remove padding without use of ng-deep (without :host)
     //so I have to set it here to keep change local to component
-    if (e.element.id === 'autoCountSearchResultPopup') {
+    if (e.element.id === this.autoCountSearchResultPopupId) {
       const contentElement = e.component.content();
       contentElement.style.padding = '0 16px';
     }
   }
 
   onShowAutoCountSearchResult(e: SearchResult): void {
-    this.autoCountSearchResultComponent.init(e);
-    this.isAutoCountSearchResultVisible = true;
+    if (e.isDone) {
+      this.autoCountSearchResultComponent.init(e);
+      this.isAutoCountSearchResultVisible = true;
+    }
   }
 
   onCloseAutoCountSearchResult(): void {

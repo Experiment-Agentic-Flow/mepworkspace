@@ -2408,8 +2408,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         subSearches: [],
       };
 
-      it('Should open search result dialog', () => {
+      it('Should open search result dialog if search is done', () => {
         component.isAutoCountSearchResultVisible = false;
+        searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
 
@@ -2418,13 +2419,35 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountSearchResultVisible).toEqual(true);
       });
 
-      it('Should initialize search result dialog', () => {
+      it('Should initialize search result dialog if search is done', () => {
+        searchResult.isDone = true;
         spyOn(component.autoCountSearchResultComponent, 'init');
 
         component.onShowAutoCountSearchResult(searchResult);
 
         expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult);
       });
+
+      it('Should not open search result dialog if search is not done', () => {
+        component.isAutoCountSearchResultVisible = false;
+        searchResult.isDone = false;
+
+        spyOn(component.autoCountSearchResultComponent, 'init');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.isAutoCountSearchResultVisible).toEqual(false);
+      });
+
+      it('Should not initialize search result dialog if search is not done', () => {
+        searchResult.isDone = false;
+        spyOn(component.autoCountSearchResultComponent, 'init');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.autoCountSearchResultComponent.init).not.toHaveBeenCalledWith(searchResult);
+      });
+
     });
   });
 
@@ -2439,7 +2462,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       const contentElement = { style: { padding: undefined } };
       const args = {
         component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchResultPopup' },
+        element: { id: component.autoCountSearchResultPopupId },
       };
 
       popup.onContentReady.emit(args);
