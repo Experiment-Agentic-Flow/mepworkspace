@@ -896,8 +896,9 @@ export class CanvasManager {
           strokeWidth: properties.strokeWidth,
           styleId: properties.styleId,
           layerId: properties.layerId,
-          circleStyle: properties.circleStyle,
+          circleStyle: objectGroup[obj].groupType !== "circle" ? properties.circleStyle : objectGroup[obj].circleStyle,
           vertexStroke: properties.vertexStroke,
+          radius: objectGroup[obj].groupType !== "circle" ? properties.radius : objectGroup[obj].radius
         });
 
         Utilities.setObjectSpecialStyle(objectGroup[obj as any]);

@@ -92,8 +92,8 @@ export default class ActiveTool {
     if (props.hasOwnProperty('circleStyle')){
       ActiveTool.properties.circleStyle = props.circleStyle;
     }
-    if (props.hasOwnProperty('pointSize')){
-      ActiveTool.properties.radius = props.pointSize;
+    if (props.hasOwnProperty('radius')){
+      ActiveTool.properties.radius = props.radius || 3;
     }
 
   }

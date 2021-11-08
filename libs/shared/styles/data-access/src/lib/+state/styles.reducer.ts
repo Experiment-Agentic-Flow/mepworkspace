@@ -32,7 +32,7 @@ const defaultStyle: Style = {
   name: 'Default',
   pointStyle: PointStyleType.Circle,
   linePattern: LinePatternType.Solid,
-  pointSize: 10,
+  pointSize: 3,
   strokeWidth: 3,
   highlighterWidth: 20,
   pointColor: '#084a91',
