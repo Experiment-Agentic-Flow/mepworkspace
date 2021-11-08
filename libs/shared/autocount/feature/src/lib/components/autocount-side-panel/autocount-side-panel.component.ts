@@ -14,8 +14,7 @@ import { StateService } from '../../application-services/state.service';
 export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
 
-  @Output() autoCountPanelCancelled = new EventEmitter();
-  @Output() autoCountLaunchSearch = new EventEmitter();
+  @Output() autoCountPanelCancelled = new EventEmitter();  
   @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
   @Output() newSearchClicked = new EventEmitter();
 
