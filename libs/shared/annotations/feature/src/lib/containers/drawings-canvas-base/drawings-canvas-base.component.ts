@@ -78,7 +78,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   annotationFiltersInUse = false;
   adderValue = 0;
   activeTool: string;
-  SPACE_BAR: string = "Space";
+  SPACE_BAR: string = 'Space';
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -86,7 +86,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @Output() afterCalibrationComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() canvasDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
-
 
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map((token) => ({ Authorization: `Bearer ${token}` })));
@@ -124,8 +123,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService,
     private sharedUserSettingsFacade: SharedUserSettingsFacade
-  )
-  {
+  ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
@@ -136,13 +134,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleAdderMode(!this.isInAdderMode);
       }
       if (this.adderElevationMode === 'Elevation') {
-        this.setElevation(10);// to be changed to a dynamic value later
+        this.setElevation(10); // to be changed to a dynamic value later
       }
     }
   }
 
   ngOnInit(): void {
-    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe(enableAddersElevation => {
+    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
       this.isAddersAndElevationsEnabled = enableAddersElevation;
     });
 
@@ -206,9 +204,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
             const oldScale = oldScales.find((x) => x.id === drawing.scaleId);
             return { ...drawing, scale: oldScale };
           }
-          return drawing
-
-        })
+          return drawing;
+        });
       })
     );
   }
@@ -262,7 +259,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (this.drawingChanged) {
         this.setDefaultAnnotationFilterState();
       }
-      this.onAnnotationFilterChange({state: this.annotationFilterState});
+      this.onAnnotationFilterChange({ state: this.annotationFilterState });
     });
 
     this.annotationsFacade.isCanvasRefreshEnabled$
@@ -295,25 +292,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.stateService.canvasSettings$
-      .pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe((settings) => {
-        this.adderElevationMode = settings.verticalLength;
-      });
+    this.stateService.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((settings) => {
+      this.adderElevationMode = settings.verticalLength;
+    });
 
-    this.activeCanvasService.activeTool$
-      .pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe((activeTool) => {
-        this.activeTool = activeTool;
+    this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
+      this.activeTool = activeTool;
 
-        if(this.activeTool !== 'connectedLine') {
-          this.toggleAdderMode(false);
-        }
-      });
+      if (this.activeTool !== 'connectedLine') {
+        this.toggleAdderMode(false);
+      }
+    });
   }
 
   streamActiveScale() {
@@ -339,7 +328,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
-  onAdderOrElevationValueSubmitted(adderValue){
+  onAdderOrElevationValueSubmitted(adderValue) {
     this.adderValue = adderValue;
   }
 
@@ -693,7 +682,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
     const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
-    const existingGroup = this.annotationGroups.find(g => g.id === objects[0].groupId);
+    const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
     let annotationGroup;
 
     if (existingGroup) {
@@ -830,24 +819,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
       const newStateUsers = {};
-      this.annotationGroups.forEach(group => {
+      this.annotationGroups.forEach((group) => {
         // if unknown user, i18n value for name will be set in filter panel component
         const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
-        const seen = foundUsers.some(user => user.id === tempUser.id);
+        const seen = foundUsers.some((user) => user.id === tempUser.id);
         if (!seen) {
           foundUsers.push(tempUser);
           newStateUsers[tempUser.id] = true;
         }
       });
-      this.annotationFilterState.users = {...newStateUsers, ...this.annotationFilterState.users};
+      this.annotationFilterState.users = { ...newStateUsers, ...this.annotationFilterState.users };
       this.annotationUsers = foundUsers;
     }
   }
 
   checkFiltersInUse() {
     const state = this.annotationFilterState;
-    const usersFiltered = Object.values(state.users).some(val => !val);
-    const othersFiltered = Object.values(state).some(val => typeof(val) === 'boolean' && !val);
+    const usersFiltered = Object.values(state.users).some((val) => !val);
+    const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
     if (this.annotationGroups?.length > 0) {
       return usersFiltered || othersFiltered;
     }
@@ -857,7 +846,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   setDefaultAnnotationFilterState() {
     this.annotationFilterState = new AnnotationFilterState();
     if (this.annotationUsers?.length > 0) {
-      this.annotationUsers.forEach(user => {
+      this.annotationUsers.forEach((user) => {
         this.annotationFilterState.users[user.id] = true;
       });
     }
@@ -868,8 +857,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const filteredAnnotationGroups = this.doAnnotationFiltering(changeEvent);
 
     const objects = filteredAnnotationGroups
-    .map((group) => this.annotationSerializer.ungroup(group))
-    .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+      .map((group) => this.annotationSerializer.ungroup(group))
+      .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
 
     // Change detection in canvas component will "batch" these together (canvasRefreshEnabled and activeAnnotations)
     // However, if we have loaded annotations when loading or changing drawing, the refresh value needs to be true
@@ -880,7 +869,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   doAnnotationFiltering(filterChangeEvent: AnnotationFilterChangeEvent): AnnotationGroup[] {
-    const filteredGroups = this.annotationGroups.filter(group => {
+    const filteredGroups = this.annotationGroups.filter((group) => {
       let shouldInclude = true;
 
       //Users
@@ -888,16 +877,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const matchesSelectedUser = !!group.user && !!filterChangeEvent.state.users[group.user.id];
       const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
 
-      if(!matchesSelectedUser && !matchesUnknownUser) {
+      if (!matchesSelectedUser && !matchesUnknownUser) {
         shouldInclude = false;
       }
 
       // Annotation Type
-      const matchesNonTakeoff = (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
+      const matchesNonTakeoff =
+        (this.isNonTakeoff(group) || this.isWorkspace(group)) && !!filterChangeEvent.state.showNonTakeoff;
       const matchesLinkedTakeoff = this.isLinked(group) && !!filterChangeEvent.state.showLinked;
       const matchesUnlinkedTakeoff = this.isUnlinked(group) && !!filterChangeEvent.state.showUnlinked;
 
-      if(!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
+      if (!matchesNonTakeoff && !matchesLinkedTakeoff && !matchesUnlinkedTakeoff) {
         shouldInclude = false;
       }
 
@@ -908,19 +898,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private isLinked(group: AnnotationGroup) {
-    return group.annotations?.some(annotation => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId);
+    return group.annotations?.some(
+      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !!annotation.takeoffId
+    );
   }
 
   private isUnlinked(group: AnnotationGroup) {
-    return group.annotations?.some(annotation => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId);
+    return group.annotations?.some(
+      (annotation) => AnnotationObjectInfo.prototype.isTakeoffType(annotation) && !annotation.takeoffId
+    );
   }
 
   private isNonTakeoff(group: AnnotationGroup) {
-    return group.annotations?.some(annotation => !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation));
+    return group.annotations?.some(
+      (annotation) =>
+        !AnnotationObjectInfo.isWorkspace(annotation) && !AnnotationObjectInfo.prototype.isTakeoffType(annotation)
+    );
   }
 
   private isWorkspace(group: AnnotationGroup) {
-    return group.annotations?.some(annotation => AnnotationObjectInfo.isWorkspace(annotation));
+    return group.annotations?.some((annotation) => AnnotationObjectInfo.isWorkspace(annotation));
   }
 
   //called when the dx-popup is shown
@@ -928,22 +925,22 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //Unable to remove padding without use of ng-deep (without :host)
     //so I have to set it here to keep change local to component
     if (e.element.id === 'autoCountSearchResultPopup') {
-      const contentElement = e.component.content();    
-      contentElement.style.padding = '0 16px';  
+      const contentElement = e.component.content();
+      contentElement.style.padding = '0 16px';
     }
   }
 
-  onShowAutoCountSearchResult(e: SearchResult):void {
+  onShowAutoCountSearchResult(e: SearchResult): void {
     this.autoCountSearchResultComponent.init(e);
     this.isAutoCountSearchResultVisible = true;
   }
 
-  onCloseAutoCountSearchResult():void {
+  onCloseAutoCountSearchResult(): void {
     this.isAutoCountSearchResultVisible = false;
   }
 
   private setDefaultAddersValue(): void {
-    this.sharedUserSettingsFacade.canvasSettings$.pipe(take(1)).subscribe(canvasSettings => {
+    this.sharedUserSettingsFacade.canvasSettings$.pipe(take(1)).subscribe((canvasSettings) => {
       this.adderValue = canvasSettings.adderValue;
     });
   }
