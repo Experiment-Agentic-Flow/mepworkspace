@@ -2381,11 +2381,10 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('AutoCountSearchResult', () => {
     it('Should close search result dialog', () => {
       component.isAutoCountSearchResultVisible = true;
-  
+
       component.onCloseAutoCountSearchResult();
 
       expect(component.isAutoCountSearchResultVisible).toEqual(false);
-
     });
 
     describe('onShowAutoCountSearchResult', () => {
@@ -2411,39 +2410,37 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('Should open search result dialog', () => {
         component.isAutoCountSearchResultVisible = false;
-          
-        spyOn(component.autoCountSearchResultComponent, "init");
-  
-        component.onShowAutoCountSearchResult(searchResult);
-  
-        expect(component.isAutoCountSearchResultVisible).toEqual(true);
-  
-      });  
 
+        spyOn(component.autoCountSearchResultComponent, 'init');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.isAutoCountSearchResultVisible).toEqual(true);
+      });
 
       it('Should initialize search result dialog', () => {
-                  
-        spyOn(component.autoCountSearchResultComponent, "init");
-  
-        component.onShowAutoCountSearchResult(searchResult);
-  
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult)
-  
-      });  
+        spyOn(component.autoCountSearchResultComponent, 'init');
 
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult);
+      });
     });
-  }) 
+  });
 
   describe('onContentReady', () => {
     it('should remove set padding for popup', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-  
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchResultPopup')).componentInstance as  DxPopupComponent;
+
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchResultPopup'))
+        .componentInstance as DxPopupComponent;
       const contentElement = { style: { padding: undefined } };
-      const args = { component: { _$content: [{ style: {} }], content: () => contentElement }, 
-          element: {id:'autoCountSearchResultPopup'} };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: 'autoCountSearchResultPopup' },
+      };
 
       popup.onContentReady.emit(args);
 
