@@ -2,10 +2,10 @@ import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import {
   CompanySettings,
   DiscriminatorIndustry,
-  FeatureToggleData,
   MeasurementUnits,
   Region,
   Tier,

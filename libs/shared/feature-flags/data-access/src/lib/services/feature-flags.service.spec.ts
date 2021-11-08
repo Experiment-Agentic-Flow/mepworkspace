@@ -1,11 +1,11 @@
-import { MepFeatureConfigService } from '../config/MepFeatureConfigService';
-import { TestBed, inject } from '@angular/core/testing';
-import { MepFeatureService } from './mep-feature.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { of } from 'rxjs';
+import { inject, TestBed } from '@angular/core/testing';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MepFeatureConfig } from '../config/MepFeatureConfig';
 import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
+import { MepFeatureConfig } from '../config/feature-flags-config';
+import { MepFeatureConfigService } from '../config/feature-flags-config.service';
+import { MepFeatureService } from './feature-flags.service';
 
 const config: MepFeatureConfig = <any>{};
 
