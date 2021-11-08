@@ -75,7 +75,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   annotationFiltersInUse = false;
   showAdderElevationPane = false;
   adderCanvasValue = 0;
-  adderElevationValue = 0;
+  adderOrElevationValue = 0;
   canvasSettingsAdderValue = 0;
   activeTool: string;
   SPACE_BAR: string = "Space";
@@ -341,7 +341,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onAdderOrElevationValueSubmitted(value){
-    this.adderElevationValue = value;
+    this.adderOrElevationValue = value;
     if (this.adderElevationMode === 'Adder') {
       this.adderCanvasValue = value;
     }
@@ -933,7 +933,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private setDefaultAddersValue(): void {
-    this.adderElevationValue = this.canvasSettingsAdderValue;
+    this.adderOrElevationValue = this.canvasSettingsAdderValue;
     this.adderCanvasValue = this.canvasSettingsAdderValue;
   }
 }

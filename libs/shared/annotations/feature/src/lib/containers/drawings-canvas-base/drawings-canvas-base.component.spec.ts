@@ -382,7 +382,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
   
       expect(component.canvasSettingsAdderValue).toBe(15);
-      expect(component.adderElevationValue).toBe(15);
+      expect(component.adderOrElevationValue).toBe(15);
       expect(component.adderCanvasValue).toBe(15);
     });
 
@@ -394,13 +394,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         adderValue: 999
       });
       component.canvasSettingsAdderValue = 15;
-      component.adderElevationValue = 15;
+      component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
       
       component.ngOnInit();
   
       expect(component.canvasSettingsAdderValue).toBe(15);
-      expect(component.adderElevationValue).toBe(15);
+      expect(component.adderOrElevationValue).toBe(15);
       expect(component.adderCanvasValue).toBe(15);
     });
   });
@@ -2019,7 +2019,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.onSelectedDrawingChanged(selectedDrawing);
 
       expect(component.adderCanvasValue).toEqual(42);
-      expect(component.adderElevationValue).toEqual(42);
+      expect(component.adderOrElevationValue).toEqual(42);
     });
 
     it('should not set adder value using the user\'s canvas adder value if not in "Adder" mode', () => {
@@ -2027,12 +2027,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.adderElevationMode = 'Elevation';
       component.canvasSettingsAdderValue = 0;
       component.adderCanvasValue = 22;
-      component.adderElevationValue = 22;
+      component.adderOrElevationValue = 22;
 
       component.onSelectedDrawingChanged(selectedDrawing);
 
       expect(component.adderCanvasValue).toEqual(22);
-      expect(component.adderElevationValue).toEqual(22);
+      expect(component.adderOrElevationValue).toEqual(22);
     });
 
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
@@ -2427,11 +2427,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     describe('onAdderOrElevationValueSubmitted', () => {
       it('should the adder-elevation form value', () => {
-        component.adderElevationValue = 0;
+        component.adderOrElevationValue = 0;
 
         component.onAdderOrElevationValueSubmitted(10.25);
 
-        expect(component.adderElevationValue).toEqual(10.25);
+        expect(component.adderOrElevationValue).toEqual(10.25);
       });
 
       it('should set adder value for the canvas if in "Adder" mode', () => {
