@@ -2,7 +2,7 @@
   <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
   <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }}{{ searchResult?.name }}</h3>
   <h5 id="autoCountSearchResultDate">
-    <strong>{{ searchResult?.startDate }}</strong>
+    <strong>{{ searchResult?.startDate | date: dateTimeFormat }}</strong>
   </h5>
   <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
