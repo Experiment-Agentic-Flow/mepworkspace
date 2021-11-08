@@ -2,7 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { CanvasRenderer } from './canvas-renderer';
 
 describe('Canvas Renderer', () => {
-  let ctx;
+  const ctx = <any> {
+    beginPath(){},
+    closePath(){},
+    arc(){},
+    moveTo(){},
+    lineTo(){},
+    stroke(){},
+    fill(){},
+    rotate(){},
+  } as CanvasRenderingContext2D;
+
   let canvasRenderer;
   const validRadius = 10;
   const validLength = 5;
@@ -14,24 +24,14 @@ describe('Canvas Renderer', () => {
   const errorMessageNoFillNoStroke = 'Cannot render shapes with no fill and no stroke.';
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [ CanvasRenderer ]
-    });
-    ctx = {
-      beginPath: jasmine.createSpy('ctx.beginPath') as any,
-      closePath: jasmine.createSpy('ctx.closePath') as any,
-      arc: jasmine.createSpy('ctx.arc') as any,
-      moveTo: jasmine.createSpy('ctx.moveTo') as any,
-      lineTo: jasmine.createSpy('ctx.lineTo') as any,
-      stroke: jasmine.createSpy('ctx.stroke') as any,
-      fill: jasmine.createSpy('ctx.fill') as any,
-      rotate: jasmine.createSpy('ctx.rotate') as any,
-    } as CanvasRenderingContext2D;
 
+    TestBed.configureTestingModule({
+      providers: [CanvasRenderer]
+    });
     canvasRenderer = TestBed.inject(CanvasRenderer);
 
     canvasRenderer.setCanvasContext(ctx);
-
+    spyOnAllFunctions(ctx);
     spyOn(canvasRenderer.options, 'renderFill').and.callThrough();
     spyOn(canvasRenderer.options, 'renderStroke').and.callThrough();
   });
@@ -125,10 +125,8 @@ describe('Canvas Renderer', () => {
       canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, validStroke, validOffset);
 
       expect(ctx.beginPath).toHaveBeenCalled();
-      expect(ctx.moveTo).toHaveBeenCalled();
-      expect(ctx.moveTo.calls.count()).toEqual(1);
-      expect(ctx.lineTo).toHaveBeenCalled();
-      expect(ctx.lineTo.calls.count()).toEqual(11);
+      expect(ctx.moveTo).toHaveBeenCalledTimes(1);
+      expect(ctx.lineTo).toHaveBeenCalledTimes(11);
       expect(ctx.closePath).toHaveBeenCalled();
     });
 
@@ -176,10 +174,8 @@ describe('Canvas Renderer', () => {
       expect(ctx.rotate).toHaveBeenCalledWith(-1/4 * Math.PI);
 
       expect(ctx.beginPath).toHaveBeenCalled();
-      expect(ctx.moveTo).toHaveBeenCalled();
-      expect(ctx.moveTo.calls.count()).toEqual(1 + 1); // 1 additional moveTo to create an empty path before resetting rotate; workaround for rotation not being correctly applied by canvas2svg (see MEPLE-4096)
-      expect(ctx.lineTo).toHaveBeenCalled();
-      expect(ctx.lineTo.calls.count()).toEqual(11);
+      expect(ctx.moveTo).toHaveBeenCalledTimes(1 + 1);
+      expect(ctx.lineTo).toHaveBeenCalledTimes(11);
       expect(ctx.closePath).toHaveBeenCalled();
     });
 
@@ -579,36 +575,12 @@ describe('Canvas Renderer', () => {
       it('should exist', function () {
         expect(typeof canvasRenderer.options.renderFill).toEqual('function');
       });
-
-      // Todo - fix the test
-      // it('by default, should render canvas context fill', function () {
-      //   canvasRenderer.options.renderFill();
-      //   expect(ctx.fill).toHaveBeenCalled();
-      // });
-
-      // Todo - fix the test
-      // it('after reset, should render canvas context fill', function () {
-      //   canvasRenderer.resetOptions();
-      //   canvasRenderer.options.renderFill();
-      //   expect(ctx.fill).toHaveBeenCalled();
-      // });
     });
 
     describe('renderStroke()', function () {
       it('should exist', function () {
         expect(typeof canvasRenderer.options.renderStroke).toEqual('function');
       });
-      // Todo - fix the test
-      // it('by default, should render canvas context stroke', function () {
-      //   canvasRenderer.options.renderStroke();
-      //   expect(ctx.stroke).toHaveBeenCalled();
-      // });
-      // Todo - fix the test
-      // it('after reset, should render canvas context stroke', function () {
-      //   canvasRenderer.resetOptions();
-      //   canvasRenderer.options.renderStroke();
-      //   expect(ctx.stroke).toHaveBeenCalled();
-      // });
     });
   });
 
