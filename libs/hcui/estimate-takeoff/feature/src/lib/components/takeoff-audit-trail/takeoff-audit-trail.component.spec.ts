@@ -264,6 +264,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
+      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -273,7 +274,7 @@ describe('TakeoffAuditTrailComponent', () => {
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
       const deselectSpy = spyOn(auditTrailGrid, 'clearRowSelection');
-      const gridRefreshSpy = spyOn(auditTrailGrid, 'refreshGrid');
+      const gridRefreshSpy = spyOn(auditTrailGrid.mepGrid.dxGrid.instance, 'refresh');
       duplicatePanel.duplicationSuccess.emit();
 
       expect(deselectSpy).toHaveBeenCalled();
@@ -284,6 +285,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const auditTrailGrid = fixture.debugElement
         .query(By.directive(TakeoffAuditTrailGridComponent))
         .injector.get(TakeoffAuditTrailGridComponent);
+      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
 
       // Act
       auditTrailGrid.duplicateSelectedRowClicked.emit(<any>{ description: 'item-description' });
@@ -292,7 +294,7 @@ describe('TakeoffAuditTrailComponent', () => {
       const duplicatePanel = fixture.debugElement
         .query(By.directive(TakeoffDuplicateItemComponent))
         .injector.get(TakeoffDuplicateItemComponent);
-      const gridRefreshSpy = spyOn(auditTrailGrid, 'refreshGrid');
+      const gridRefreshSpy = spyOn(auditTrailGrid.mepGrid.dxGrid.instance, 'refresh');
       duplicatePanel.duplicationSuccess.emit();
 
       expect(gridRefreshSpy).toHaveBeenCalled();
