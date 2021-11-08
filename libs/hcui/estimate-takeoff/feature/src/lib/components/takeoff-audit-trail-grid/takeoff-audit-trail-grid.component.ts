@@ -273,7 +273,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngAfterViewInit() {
-    this.estimateTakeoffFacade.auditTrailLoaded$
+    this.estimateTakeoffFacade.isAuditTrailLoaded$
       .pipe(
         filter((loaded) => !loaded),
         takeWhile(() => this.isAlive)
