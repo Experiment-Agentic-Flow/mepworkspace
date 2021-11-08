@@ -14,21 +14,21 @@ import { FormControl, FormGroup, NG_VALIDATORS, Validators } from '@angular/form
 export class AdderElevationPaneComponent implements OnInit, OnChanges {
 
   @Input() paneOpen: boolean;
-  @Input() adderElevationValue: number = 0;
+  @Input() adderOrElevationValue: number = 0;
   @Input() adderElevationMode: string;
   @Output() valueSubmitted = new EventEmitter();
 
   adderElevationForm!: FormGroup;
 
   get adderElevationControl () {
-    return this.adderElevationForm.get('adderElevationValue');
+    return this.adderElevationForm.get('adderOrElevationValue');
   }
   
   constructor() { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes.adderElevationValue?.currentValue) {
-      this.adderElevationForm?.patchValue({adderElevationValue: changes.adderElevationValue.currentValue});
+    if(changes.adderOrElevationValue?.currentValue) {
+      this.adderElevationForm?.patchValue({adderOrElevationValue: changes.adderOrElevationValue.currentValue});
       this.disableCommitButton(); // ensure adder-elevation pane is opened with commit button disabled
     }
   } 
@@ -51,7 +51,7 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
     }
 
     this.adderElevationForm = new FormGroup({
-      adderElevationValue: new FormControl(this.adderElevationValue, validators)
+      adderOrElevationValue: new FormControl(this.adderOrElevationValue, validators)
     }); 
   }
 

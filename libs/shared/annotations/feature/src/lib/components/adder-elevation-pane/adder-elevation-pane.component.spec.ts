@@ -41,24 +41,24 @@ describe('AdderElevationPaneComponent', () => {
     it('should update the form value for adderElevation form group input value change and disable the commit button', () => {
       spyOn(component.adderElevationForm,"setErrors").and.callThrough();
       const changesObj = {
-        adderElevationValue: new SimpleChange(42.89, 50.89, false),
+        adderOrElevationValue: new SimpleChange(42.89, 50.89, false),
       }  
       const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
 
       component.ngOnChanges(changesObj);
       fixture.detectChanges();
 
-      expect(component.adderElevationForm.value).toEqual({ adderElevationValue: 50.89 });
+      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: 50.89 });
       expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
       expect(buttonElement.nativeElement.disabled).toEqual(true);
     });
   });
   
   describe('ngOnInit()', () => {
-    it('should initialise form value for adderElevation form group, setting the adderElevationValue to the input value', () => {     
-      component.adderElevationValue = 42.89;
+    it('should initialise form value for adderElevation form group, setting the adderOrElevationValue to the input value', () => {     
+      component.adderOrElevationValue = 42.89;
       component.ngOnInit();
-      expect(component.adderElevationForm.value).toEqual({ adderElevationValue: 42.89 });
+      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: 42.89 });
     });
   });
 
