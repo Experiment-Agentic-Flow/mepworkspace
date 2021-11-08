@@ -9,7 +9,8 @@
     "name": "Name",
     "defaultStyle": "Default Style",
     "createLayer": "Create Layer",
-    "defaultLayer": "Default"
+    "defaultLayer": "Default",
+    "deleteLayer": "Delete"
   },
   "createLayer": {
     "name": "Name",

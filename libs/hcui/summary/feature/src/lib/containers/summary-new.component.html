@@ -7,6 +7,10 @@
     [showSendQuoteButton]="selectedItemIds.length > 0 && !isQuotePanelVisible"
     [disableSendQuoteButton]="false"
     (sendQuoteTriggered)="onHeaderSendQuoteClicked($event)"
+    [disableGetPriceButton]="!(selectedItemIds.length > 0)"
+    [showGetPriceButton]="isSupplierPricingEnabled$ | async"
+    [getPriceButtonText]="'newSummary.pricing.getPrice' | transloco"
+    [getPriceButtonDisabledTooltip]="'newSummary.pricing.selectToGetPrice' | transloco"
   >
   </mep-summary-header>
 
