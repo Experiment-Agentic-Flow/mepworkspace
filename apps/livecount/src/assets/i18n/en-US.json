@@ -404,6 +404,9 @@
       "drawResultsButton": "Draw Results"
     }
   },
+  "autoCount": {
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete"
+  },
   "estimateTakeoff": {
     "deleteItem": {
       "successDeleteGeneric": "Successfully deleted",

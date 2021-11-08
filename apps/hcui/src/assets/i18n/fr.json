@@ -795,6 +795,9 @@
       "drawResultsButton": "Dessiner les résultats"
     }
   },
+  "autoCount": {
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
+  },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
     "deleteButtonTooltip": "Supprimer l'article",

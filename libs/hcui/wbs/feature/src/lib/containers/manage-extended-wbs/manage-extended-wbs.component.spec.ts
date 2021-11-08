@@ -14,6 +14,7 @@ import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
+import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 import { ManageExtendedWbsComponent } from './manage-extended-wbs.component';
 
 describe('ManageExtendedWbsComponent', () => {
@@ -33,9 +34,6 @@ describe('ManageExtendedWbsComponent', () => {
     get deletedWbsNodes$() {
       return of([]);
     },
-    get estimateWbsTreeList$() {
-      return of([]);
-    },
     toggleManageWbsSlider() {},
     bulkUpdateNodes() {},
     createNode() {},
@@ -43,7 +41,7 @@ describe('ManageExtendedWbsComponent', () => {
 
   const wbsStateService = <any>{
     get estimateWbsTreeList$() {
-      return EMPTY;
+      return of([]);
     },
   };
 
@@ -100,6 +98,10 @@ describe('ManageExtendedWbsComponent', () => {
 
   describe('ngOnInit', () => {
     it('ngOnInit() should set the grid options', () => {
+      const customerForestId = 'id1234';
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
       component.gridOptions = <any>{
         columns: [
@@ -148,6 +150,10 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.gridOptions.onSelectionChanged).toBeDefined();
       expect(component.gridOptions.onToolbarPreparing).toBeDefined();
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+      expect(component.gridOptions.extensionMethods).toBeDefined();
+      expect((component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId).toEqual(
+        customerForestId
+      );
     });
 
     it('should call updateDataSource when customerWbsNodes$ emits and isNodeReactivated is true', () => {
@@ -1046,5 +1052,19 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.indexOfEditedRow).toEqual(-1);
       expect(event.component.cancelEditData).not.toHaveBeenCalled();
     });
+  });
+
+  it('should set the customer forest Id on customerForestId extension property from gridOptions.extensionMethods', () => {
+    const customerForestId = 'customer_ForestId';
+    const wbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+
+    fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const forestId = (component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId;
+
+    expect(forestId).toEqual(customerForestId);
   });
 });

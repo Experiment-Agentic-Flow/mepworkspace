@@ -34,6 +34,8 @@ import { AdderElevationPaneComponent } from '../../components/adder-elevation-pa
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -42,6 +44,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let annotationsFacade: AnnotationsFacade;
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
+  let sharedUserSettingsFacade: SharedUserSettingsFacade;
   let activeCanvasService: ActiveCanvasService;
 
   @Directive({ selector: '[dxTemplate]' })
@@ -308,6 +311,14 @@ describe('DrawingsCanvasBaseComponent', () => {
     annotationsFacade.isAnnotationScaleUpdated$ = of();
     spyOn(annotationsFacade, 'deleteAnnotationGroupById');
 
+
+    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
+    sharedUserSettingsFacade.canvasSettings$ = of({
+      verticalLength: '',
+      adderValue: 15,
+      showOnCanvas: true,
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
@@ -336,6 +347,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesService },
+        { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacade },
         { provide: ActiveCanvasService, useFactory: () => activeCanvasService }
       ]
     }).compileComponents();
@@ -357,6 +369,10 @@ describe('DrawingsCanvasBaseComponent', () => {
   it('scales$ should be stateService.allScales$', () => {
     // must be defined for use in template
     expect(component.scales$).toBe(scalesService.scales$);
+  });
+
+  it('adderValue should be initialized with the user settings adder value', () => {
+    expect(component.adderValue).toBe(15);
   });
 
   it('should create', () => {
@@ -1341,6 +1357,35 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onNotifyUser(event);
         expect(component.isAutoCountPanelOpen).toBeFalsy();
+      });
+    });
+
+    describe('patternSearchAreaCallBack', () => {
+      it('should display autocount search popup for the active drawing', () => {
+        component.activeDrawing = {
+          rasterImagePath: 'test-url'
+        } as Drawing;
+        const area: PatternSearchArea = {
+          canvasHeight: 1,
+          canvasWidth: 2,
+          canvasX: 3,
+          canvasY: 4,
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+        };
+        const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
+          By.directive(AutoCountSearchPopupComponent)
+        ).componentInstance;
+        spyOn(popup, 'display');
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.patternSearchAreaCallBack,
+          data: { ...area },
+        });
+
+        expect(popup.display).toHaveBeenCalledWith('test-url', { ...area });
       });
     });
   });
