@@ -812,15 +812,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
   }
 
-  onShowAutoCountSearchResult(e: SearchResult):void {
-    this.autoCountSearchResultComponent.init(e);
-    this.isAutoCountSearchResultVisible = true;
-  }
-
-  closeAutoCountSearchResult():void {
-    this.isAutoCountSearchResultVisible = false;
-  }
-
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
   }
@@ -936,4 +927,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       contentElement.style.padding = '0 16px';  
     }
   }
+
+  onShowAutoCountSearchResult(e: SearchResult):void {
+    this.autoCountSearchResultComponent.init(e);
+    this.isAutoCountSearchResultVisible = true;
+  }
+
+  onCloseAutoCountSearchResult():void {
+    this.isAutoCountSearchResultVisible = false;
+  }
+
 }

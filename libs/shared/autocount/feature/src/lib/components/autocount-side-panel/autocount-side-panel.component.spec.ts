@@ -267,4 +267,36 @@ describe('AutocountSidePanelComponent', () => {
       expect(newSearchClickedSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onShowSearchResult', () => {
+    it('should emit onShowSearchResult', () => {
+      initComponent();
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '08.11.2021',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
+      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
+
+      component.onShowSearchResult(searchResult);
+
+      fixture.detectChanges();
+
+      expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith(searchResult);
+    });
+  });
 });
