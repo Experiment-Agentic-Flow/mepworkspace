@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PhysicalDrawingsGuard } from './physical.drawings.guard';
 import {  of } from 'rxjs';
 import { Router } from '@angular/router';
@@ -25,23 +25,26 @@ describe('Physical Drawings Guard', () => {
     });
     
     describe('Physical Drawings Guard', () => {
+      [{ version: 1 }, { version: undefined }].forEach((testcase) => {
+        it('should return false, when the selected estimate has physical drawings and version is 1 or undefined', async () => {
+          const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+          estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
+          estimatesFacade.selectedEstimate$ = of(<Estimate>{ version: testcase.version });
 
-      it('should return false, when the selected estimate has physical drawings', async () => {
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
-        
-        const subject = TestBed.inject(PhysicalDrawingsGuard);
+          const subject = TestBed.inject(PhysicalDrawingsGuard);
 
-        const emissions = [];
-        subject.canActivate().subscribe(v => emissions.push(v));
+          const emissions = [];
+          subject.canActivate().subscribe((v) => emissions.push(v));
 
-        expect(emissions[0]).toEqual(false)
+          expect(emissions[0]).toEqual(false);
+        });
       });
 
       it('should return true, when the selected estimate has no physical drawings', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>[]);
-        
+        estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+
         const subject = TestBed.inject(PhysicalDrawingsGuard);
 
         const emissions = [];
