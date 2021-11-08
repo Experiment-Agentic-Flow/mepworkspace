@@ -197,7 +197,6 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       const dataSource = gridInstance.getDataSource();
       dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
       gridInstance.refresh(true);
-      gridInstance.clearSelection();
       this.selectedRowId.next(null);
       return;
     }
@@ -318,7 +317,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         event.component.cancelEditData();
       }
 
-      if (event.selectedRowsData[0].isPlaceholderRow) {
+      if (event.selectedRowsData[0]?.isPlaceholderRow) {
         this.selectedRowId.next(null);
       }
     }
