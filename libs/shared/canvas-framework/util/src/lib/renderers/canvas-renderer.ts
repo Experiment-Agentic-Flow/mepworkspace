@@ -20,7 +20,7 @@ export class CanvasRenderer {
   }
 
   constructor(){
-    this.resetOptions();
+    this.options = this.getDefaultOptions();
   }
 
   resetOptions() {
