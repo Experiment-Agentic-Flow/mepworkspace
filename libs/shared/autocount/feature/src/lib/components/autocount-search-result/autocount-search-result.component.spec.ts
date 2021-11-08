@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
 
@@ -9,7 +10,9 @@ describe('AutoCountSearchResultComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [AutoCountSearchResultComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -54,11 +57,10 @@ describe('AutoCountSearchResultComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
       };
-    
+
       component.init(searchResult);
 
       expect(component.searchResult).toEqual(searchResult);
     });
   });
-
 });
