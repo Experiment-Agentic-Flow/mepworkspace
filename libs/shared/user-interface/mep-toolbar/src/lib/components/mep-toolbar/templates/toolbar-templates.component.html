@@ -4,6 +4,74 @@
   IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
 -->
 
+<!-- HON-12955: Replace library specific actions to use custom action -->
+<div *dxTemplate="let action of 'duplicateAction'" id="duplicateContainer" #duplicateContainer>
+  <button
+    *ngIf="!(action.hideItem$ | async)"
+    id="duplicateButton"
+    type="button"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon ticons ticons-content_copy action-icon"
+    (click)="onItemClicked('duplicate', action)"
+  ></button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="duplicateContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</div>
+
+<div *dxTemplate="let action of 'attachmentsAction'" id="attachmentsContainer" #attachmentsContainer>
+  <button
+    *ngIf="!(action.hideItem$ | async)"
+    id="attachmentsButton"
+    type="button"
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    class="t-input-icon ticons ticons-attach_file action-icon"
+    (click)="onItemClicked('attachments', action)"
+  ></button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="attachmentsContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</div>
+
+<div *dxTemplate="let action of 'replaceAction'" id="replaceContainer" #replaceContainer>
+  <button *ngIf="!(action.hideItem$ | async)"
+    id="replaceButton"
+    class="icon-replace"    
+    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
+    type="button"
+    [disabled]="action.disableItem$ | async"
+    (click)="onItemClicked('replace', action)"
+  ></button>
+  <dx-tooltip
+    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
+    [target]="replaceContainer"
+    showEvent="dxhoverstart"
+    hideEvent="dxhoverend"
+    (onShowing)="onShowing($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
+    </div>
+  </dx-tooltip>
+</div>
+<!-- /HON-12955 -->
+
 <div *dxTemplate="let action of 'deleteAction'" id="deleteContainer" #deleteContainer>
   <button
     *ngIf="!(action.hideItem$ | async)"
@@ -158,50 +226,6 @@
   </dx-popup>
 </div>
 
-<div *dxTemplate="let action of 'duplicateAction'" id="duplicateContainer" #duplicateContainer>
-  <button
-    *ngIf="!(action.hideItem$ | async)"
-    id="duplicateButton"
-    type="button"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon ticons ticons-content_copy action-icon"
-    (click)="onItemClicked('duplicate', action)"
-  ></button>
-  <dx-tooltip
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="duplicateContainer"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
-</div>
-
-<div *dxTemplate="let action of 'attachmentsAction'" id="attachmentsContainer" #attachmentsContainer>
-  <button
-    *ngIf="!(action.hideItem$ | async)"
-    id="attachmentsButton"
-    type="button"
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon ticons ticons-attach_file action-icon"
-    (click)="onItemClicked('attachments', action)"
-  ></button>
-  <dx-tooltip
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="attachmentsContainer"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
-</div>
-
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
   <button
     *ngIf="!(action.hideItem$ | async)"
@@ -232,28 +256,6 @@
   <div class="linkContainer" *ngIf="!(action.hideItem$ | async)">
     <a class="link action-icon" id="{{ action.id }}" routerLink="{{ action.url }}"> {{ action.text }}</a>
   </div>
-</div>
-
-<div *dxTemplate="let action of 'replaceAction'" id="replaceContainer" #replaceContainer>
-  <button *ngIf="!(action.hideItem$ | async)"
-    id="replaceButton"
-    class="icon-replace"    
-    [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    type="button"
-    [disabled]="action.disableItem$ | async"
-    (click)="onItemClicked('replace', action)"
-  ></button>
-  <dx-tooltip
-    *ngIf="!!action.tooltipText || !!(action.tooltipText$ | async)"
-    [target]="replaceContainer"
-    showEvent="dxhoverstart"
-    hideEvent="dxhoverend"
-    (onShowing)="onShowing($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <span>{{ action.tooltipText ? action.tooltipText : (action.tooltipText$ | async) }}</span>
-    </div>
-  </dx-tooltip>
 </div>
 
 <!-- HON-12952: Update all actions to use template -->
