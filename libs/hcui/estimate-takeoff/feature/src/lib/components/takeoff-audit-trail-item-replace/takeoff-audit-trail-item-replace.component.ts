@@ -28,26 +28,24 @@ export class TakeoffReplaceItemComponent implements OnInit {
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
 
-  constructor(
-    private stateService: StateService,
-    private estimateItemService: EstimateLineItemService  ) { 
-      this.configureSearchProviders();
-      combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-        .pipe(takeWhile(() => this.isAlive))
-        .subscribe(([selectedEstimateId, accessToken]) => {
-          const filter: FilterOptions = {
-            estimateId: selectedEstimateId,
-            catalog: Catalog.Custom,
-          };
-          const requestOptions: RequestOptions = {
-            authorizationToken: accessToken,
-            filterOptions: filter,
-          };
-          this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
-            this.itemsDataSource,
-            requestOptions
-          );
-        });
+  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+    this.configureSearchProviders();
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const filter: FilterOptions = {
+          estimateId: selectedEstimateId,
+          catalog: Catalog.Custom,
+        };
+        const requestOptions: RequestOptions = {
+          authorizationToken: accessToken,
+          filterOptions: filter,
+        };
+        this.itemsDataSource = this.estimateItemService.getDataSourceConfiguration(
+          this.itemsDataSource,
+          requestOptions
+        );
+      });
   }
 
   ngOnInit(): void {}
