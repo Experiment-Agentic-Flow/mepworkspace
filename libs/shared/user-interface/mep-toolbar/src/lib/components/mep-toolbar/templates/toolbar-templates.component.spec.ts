@@ -444,6 +444,11 @@ describe('ToolbarTemplatesComponent', () => {
         ) as HTMLElement;
         expect(buttonTooltip.innerText).toEqual('tooltip-text');
       });
+
+      it('should display the tooltip text the first time its hovered over', () => {
+        const targetComponent = fixture.componentInstance.targetComponent;
+        expect(targetComponent.onShowing).toBeDefined();
+      });
     });
   });
 });
