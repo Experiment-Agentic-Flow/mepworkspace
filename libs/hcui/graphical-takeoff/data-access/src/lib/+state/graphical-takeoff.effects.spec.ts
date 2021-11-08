@@ -41,7 +41,7 @@ describe('GraphicalTakeoffEffects', () => {
       isLineItemError$: of(false),
       updateLineItemQuantity(itemId: string, quantity: number) {},
       isLineItemQuantityUpdated$: of(false),
-      resetAuditTrailLoaded() {},
+      resetIsAuditTrailLoaded() {},
     };
 
     const annotationsFacadeStub = {
@@ -462,7 +462,7 @@ describe('GraphicalTakeoffEffects', () => {
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      spyOn(estimateTakeoffFacade, 'resetAuditTrailLoaded');
+      spyOn(estimateTakeoffFacade, 'resetIsAuditTrailLoaded');
 
       expect(effects.updateScaleSuccess$).toBeObservable(
         hot('(a)', {
@@ -471,7 +471,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
 
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalled();
-      expect(estimateTakeoffFacade.resetAuditTrailLoaded).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.resetIsAuditTrailLoaded).toHaveBeenCalled();
     });
   });
   //end describe updateScaleSuccess$

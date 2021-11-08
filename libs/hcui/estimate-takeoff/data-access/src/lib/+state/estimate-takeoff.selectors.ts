@@ -53,9 +53,9 @@ const getEstimateItemToCreate = createSelector(
   (state: EstimateTakeoffState) => state.lineItemToCreate
 );
 
-export const getAuditTrailLoaded = createSelector(
+export const getIsAuditTrailLoaded = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.auditTrailLoaded
+  (state: EstimateTakeoffState) => state.isAuditTrailLoaded
 );
 
 export const estimateTakeoffQuery = {
@@ -69,5 +69,5 @@ export const estimateTakeoffQuery = {
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,
   getEstimateItemToCreate,
-  getAuditTrailLoaded,
+  getIsAuditTrailLoaded,
 };

@@ -81,10 +81,10 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toEqual(estimateItem);
   });
 
-  it("getAuditTrailLoaded() should return the current 'auditTrailLoaded' status", () => {
-    const storeState = { estimateTakeoff: { auditTrailLoaded: true } };
+  it("getIsAuditTrailLoaded() should return the current 'isAuditTrailLoaded' status", () => {
+    const storeState = { estimateTakeoff: { isAuditTrailLoaded: true } };
 
-    const result = estimateTakeoffQuery.getAuditTrailLoaded(storeState);
+    const result = estimateTakeoffQuery.getIsAuditTrailLoaded(storeState);
 
     expect(result).toBe(true);
   });

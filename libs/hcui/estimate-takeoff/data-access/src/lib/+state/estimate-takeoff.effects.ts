@@ -69,7 +69,7 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.estimateItemService.deleteEstimateLineItem(action.itemId).pipe(
           map((item) => {
-            return EstimateTakeoffActions.resetAuditTrailLoaded();
+            return EstimateTakeoffActions.resetIsAuditTrailLoaded();
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.deleteItem.failureDelete'));
