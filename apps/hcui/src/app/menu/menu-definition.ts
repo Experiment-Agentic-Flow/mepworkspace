@@ -1,246 +1,237 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Menu } from './menu';
+
+import { Menu } from '@hcworkspace/shared/navigation/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuDefinition {
   constructor(private translocoService: TranslocoService) {}
-  estimates() {
-    const menuEstimates = new Menu();
-    menuEstimates.text = this.translocoService.translate('leftNavigation.estimates');
-    menuEstimates.link = '/estimates';
-    menuEstimates.icon = 'icon-estimates.svg';
-    menuEstimates.items = [];
-    menuEstimates.id = 'menuEstimates';
-    return menuEstimates;
+
+  estimates(): Menu {
+    return {
+      id: 'menuEstimates',
+      text: this.translocoService.translate('leftNavigation.estimates'),
+      link: '/estimates',
+      icon: 'icon-estimates.svg',
+      items: [],
+    };
   }
 
-  estimatesHome() {
-    const menuEstimates = new Menu();
-    menuEstimates.text = this.translocoService.translate('leftNavigation.estimates');
-    menuEstimates.link = '/estimates';
-    menuEstimates.id = 'menuEstimates';
-    menuEstimates.icon = 'icon-estimates-home.svg';
-    menuEstimates.items = [];
-    return menuEstimates;
+  estimatesHome(): Menu {
+    return {
+      id: 'menuEstimates',
+      text: this.translocoService.translate('leftNavigation.estimates'),
+      link: '/estimates',
+      icon: 'icon-estimates-home.svg',
+      items: [],
+    };
   }
 
-  drawings() {
-    const menuDrawing = new Menu();
-    menuDrawing.text = this.translocoService.translate('leftNavigation.drawings');
-    menuDrawing.link = '/drawings';
-    menuDrawing.id = 'menuDrawings';
-    menuDrawing.icon = 'icon-drawings.svg';
-    menuDrawing.items = [];
-    return menuDrawing;
+  drawings(): Menu {
+    return {
+      id: 'menuDrawings',
+      text: this.translocoService.translate('leftNavigation.drawings'),
+      link: '/drawings',
+      icon: 'icon-drawings.svg',
+      items: [],
+    };
   }
 
-  systems() {
-    const menuSystems = new Menu();
-    menuSystems.text = this.translocoService.translate('leftNavigation.systems');
-    menuSystems.link = '/systems';
-    menuSystems.id = 'menuSystems';
-    menuSystems.icon = 'icon-systems.svg';
-    menuSystems.items = [];
-    return menuSystems;
+  systems(): Menu {
+    return {
+      id: 'menuSystems',
+      text: this.translocoService.translate('leftNavigation.systems'),
+      link: '/systems',
+      icon: 'icon-systems.svg',
+      items: [],
+    };
   }
 
-  takeoff() {
-    const menuTakeoff = new Menu();
-    menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
-    menuTakeoff.link = '/takeoff';
-    menuTakeoff.id = 'menuTakeoff';
-    menuTakeoff.icon = 'icon-takeoff.svg';
-    menuTakeoff.items = [];
-    return menuTakeoff;
+  takeoff(): Menu {
+    return {
+      id: 'menuTakeoff',
+      text: this.translocoService.translate('leftNavigation.takeoff'),
+      link: '/takeoff',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
   }
 
-  ticksheet() {
-    const menuTakeoff = new Menu();
-    menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
-    menuTakeoff.link = '/ticksheet';
-    menuTakeoff.id = 'menuTicksheet';
-    menuTakeoff.icon = 'icon-takeoff.svg';
-    menuTakeoff.items = [];
-    return menuTakeoff;
+  ticksheet(): Menu {
+    return {
+      id: 'menuTicksheet',
+      text: this.translocoService.translate('leftNavigation.takeoff'),
+      link: '/ticksheet',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
   }
 
-  graphicalTakeoff() {
-    const menuTakeoff = new Menu();
-    menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
-    menuTakeoff.link = '/graphical-takeoff';
-    menuTakeoff.id = 'menuGraphicalTakeoff';
-    menuTakeoff.icon = 'icon-takeoff.svg';
-    menuTakeoff.items = [];
-    return menuTakeoff;
+  graphicalTakeoff(): Menu {
+    return {
+      id: 'menuGraphicalTakeoff',
+      text: this.translocoService.translate('leftNavigation.takeoff'),
+      link: '/graphical-takeoff',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
   }
 
-  estimateTakeoff() {
-    const menuTakeoff = new Menu();
-    menuTakeoff.text = this.translocoService.translate('leftNavigation.takeoff');
-    menuTakeoff.link = '/estimate-takeoff/audit-trail';
-    menuTakeoff.id = 'menuEstimateTakeoff';
-    menuTakeoff.icon = 'icon-takeoff.svg';
-    menuTakeoff.items = [];
-    return menuTakeoff;
+  estimateTakeoff(): Menu {
+    return {
+      id: 'menuEstimateTakeoff',
+      text: this.translocoService.translate('leftNavigation.takeoff'),
+      link: '/estimate-takeoff/audit-trail',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
   }
 
-  summary() {
-    const menuSummary = new Menu();
-    menuSummary.text = this.translocoService.translate('leftNavigation.summary');
-    menuSummary.link = '/summary';
-    menuSummary.id = 'menuSummary';
-    menuSummary.icon = 'icon-summary.svg';
-    menuSummary.items = [];
-    return menuSummary;
+  summary(): Menu {
+    return {
+      id: 'menuSummary',
+      text: this.translocoService.translate('leftNavigation.summary'),
+      link: '/summary',
+      icon: 'icon-summary.svg',
+      items: [],
+    };
   }
 
-  myContent() {
-    const menuMyContent = new Menu();
-    menuMyContent.text = this.translocoService.translate('leftNavigation.myContent');
-    menuMyContent.link = '/mycontent';
-    menuMyContent.id = 'menuMycontent';
-    menuMyContent.icon = 'icon-mycontent.svg';
-    menuMyContent.items = [];
-    return menuMyContent;
+  myContent(): Menu {
+    return {
+      id: 'menuMycontent',
+      text: this.translocoService.translate('leftNavigation.myContent'),
+      link: '/mycontent',
+      icon: 'icon-mycontent.svg',
+      items: [],
+    };
   }
 
-  myDistributors() {
-    const menuMyDistributors = new Menu();
-    menuMyDistributors.text = this.translocoService.translate('leftNavigation.myDistributors');
-    menuMyDistributors.link = '/mydistributors';
-    menuMyDistributors.id = 'menuMyDistributors';
-    menuMyDistributors.icon = 'icon-mydistributors.svg';
-    menuMyDistributors.items = [];
-    return menuMyDistributors;
+  myDistributors(): Menu {
+    return {
+      id: 'menuMyDistributors',
+      text: this.translocoService.translate('leftNavigation.myDistributors'),
+      link: '/mydistributors',
+      icon: 'icon-mydistributors.svg',
+      items: [],
+    };
   }
 
-  sites() {
-    const menuSites = new Menu();
-    menuSites.text = this.translocoService.translate('leftNavigation.sites');
-    menuSites.link = '/sites';
-    menuSites.id = 'menuSites';
-    menuSites.icon = 'icon-sites.svg';
-    menuSites.items = [];
-    return menuSites;
+  sites(): Menu {
+    return {
+      id: 'menuSites',
+      text: this.translocoService.translate('leftNavigation.sites'),
+      link: '/sites',
+      icon: 'icon-sites.svg',
+      items: [],
+    };
   }
 
-  contacts() {
-    const menuContacts = new Menu();
-    menuContacts.text = this.translocoService.translate('leftNavigation.contacts');
-    menuContacts.link = '/contacts';
-    menuContacts.icon = 'icon-contacts.svg';
-    menuContacts.id = 'menuContacts';
-    menuContacts.items = [];
-    return menuContacts;
+  contacts(): Menu {
+    return {
+      id: 'menuContacts',
+      text: this.translocoService.translate('leftNavigation.contacts'),
+      link: '/contacts',
+      icon: 'icon-contacts.svg',
+      items: [],
+    };
   }
 
-  labor() {
-    const menuLabour = new Menu();
-    menuLabour.text = this.translocoService.translate('leftNavigation.labor');
-    menuLabour.link = '/estimate-closeout/labor';
-    menuLabour.id = 'menuLabor';
-    menuLabour.icon = 'icon-submenu.svg';
-    menuLabour.items = [];
-    return menuLabour;
+  labor(): Menu {
+    return {
+      id: 'menuLabor',
+      text: this.translocoService.translate('leftNavigation.labor'),
+      link: '/estimate-closeout/labor',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
   }
 
-  prelims() {
-    const menuPrelims = new Menu();
-    menuPrelims.text = this.translocoService.translate('leftNavigation.generalExpenses');
-    menuPrelims.link = '/estimate-closeout/general-expenses';
-    menuPrelims.id = 'menuGeneralExpenses';
-    menuPrelims.icon = 'icon-submenu.svg';
-    menuPrelims.items = [];
-    return menuPrelims;
+  prelims(): Menu {
+    return {
+      id: 'menuGeneralExpenses',
+      text: this.translocoService.translate('leftNavigation.generalExpenses'),
+      link: '/estimate-closeout/general-expenses',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
   }
 
-  rentalEquipment() {
-    const menuRentalEquipment = new Menu();
-    menuRentalEquipment.text = this.translocoService.translate('leftNavigation.rentalEquipment');
-    menuRentalEquipment.link = '/estimate-closeout/rental-equipment';
-    menuRentalEquipment.id = 'menuRentalEquipment';
-    menuRentalEquipment.icon = 'icon-submenu.svg';
-    menuRentalEquipment.items = [];
-    return menuRentalEquipment;
+  rentalEquipment(): Menu {
+    return {
+      id: 'menuRentalEquipment',
+      text: this.translocoService.translate('leftNavigation.rentalEquipment'),
+      link: '/estimate-closeout/rental-equipment',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
   }
 
-  subContractors() {
-    const menuSubContractors = new Menu();
-    menuSubContractors.text = this.translocoService.translate('leftNavigation.subContractors');
-    menuSubContractors.link = '/estimate-closeout/sub-contractors';
-    menuSubContractors.id = 'menuSubContractors';
-    menuSubContractors.icon = 'icon-submenu.svg';
-    menuSubContractors.items = [];
-    return menuSubContractors;
+  subContractors(): Menu {
+    return {
+      id: 'menuSubContractors',
+      text: this.translocoService.translate('leftNavigation.subContractors'),
+      link: '/estimate-closeout/sub-contractors',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
   }
 
-  finalPricing() {
-    const menuSubContractors = new Menu();
-    menuSubContractors.text = this.translocoService.translate('leftNavigation.finalPricing');
-    menuSubContractors.link = '/estimate-closeout/final-pricing';
-    menuSubContractors.id = 'menuFinalPricing';
-    menuSubContractors.icon = 'icon-submenu.svg';
-    menuSubContractors.items = [];
-    return menuSubContractors;
+  finalPricing(): Menu {
+    return {
+      id: 'menuFinalPricing',
+      text: this.translocoService.translate('leftNavigation.finalPricing'),
+      link: '/estimate-closeout/final-pricing',
+      icon: 'icon-submenu.svg',
+      items: [],
+    };
   }
 
-  closeout() {
-    const menuCloseOut = new Menu();
-    menuCloseOut.text = this.translocoService.translate('leftNavigation.closeout');
-    menuCloseOut.link = '/estimate-closeout';
-    menuCloseOut.id = 'menuCloseout';
-    menuCloseOut.icon = 'icon-closeout.svg';
-    menuCloseOut.items = [];
-    menuCloseOut.items.push(this.labor());
-    menuCloseOut.items.push(this.rentalEquipment());
-    menuCloseOut.items.push(this.prelims());
-    menuCloseOut.items.push(this.subContractors());
-    menuCloseOut.items.push(this.finalPricing());
-
-    return menuCloseOut;
+  closeout(): Menu {
+    return {
+      id: 'menuCloseout',
+      text: this.translocoService.translate('leftNavigation.closeout'),
+      link: '/estimate-closeout',
+      icon: 'icon-closeout.svg',
+      items: [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()],
+    };
   }
 
-  oldCloseout() {
-    const menuOldCloseOut = new Menu();
-    menuOldCloseOut.text = this.translocoService.translate('leftNavigation.closeout');
-
-    menuOldCloseOut.link = '/closeout';
-    menuOldCloseOut.id = 'menuCloseout';
-    menuOldCloseOut.icon = 'icon-closeout.svg';
-    menuOldCloseOut.items = [];
-
-    return menuOldCloseOut;
+  oldCloseout(): Menu {
+    return {
+      id: 'menuCloseout',
+      text: this.translocoService.translate('leftNavigation.closeout'),
+      link: '/closeout',
+      icon: 'icon-closeout.svg',
+      items: [],
+    };
   }
 
-  attachments() {
-    const menuAttachments = new Menu();
-    menuAttachments.text = this.translocoService.translate('leftNavigation.attachments');
-    menuAttachments.link = '/attachments';
-    menuAttachments.icon = 'icon-attachments.svg';
-    menuAttachments.items = [];
-    menuAttachments.id = 'menuAttachments';
-
-    return menuAttachments;
+  attachments(): Menu {
+    return {
+      id: 'menuAttachments',
+      text: this.translocoService.translate('leftNavigation.attachments'),
+      link: '/attachments',
+      icon: 'icon-attachments.svg',
+      items: [],
+    };
   }
 
-  projects() {
-    const menuProjects = new Menu();
-    menuProjects.text = this.translocoService.translate('leftNavigation.projects');
-    menuProjects.link = '/projects';
-    menuProjects.icon = 'icon-project.svg';
-    menuProjects.items = [];
-    menuProjects.id = 'menuProjects';
-
-    return menuProjects;
+  projects(): Menu {
+    return {
+      id: 'menuProjects',
+      text: this.translocoService.translate('leftNavigation.projects'),
+      link: '/projects',
+      icon: 'icon-project.svg',
+      items: [],
+    };
   }
 
-  separator() {
-    const menuSeparator = new Menu();
-    menuSeparator.isSeparator = true;
-
-    return menuSeparator;
+  separator(): Menu {
+    return <any>{
+      isSeparator: true,
+    };
   }
 }
