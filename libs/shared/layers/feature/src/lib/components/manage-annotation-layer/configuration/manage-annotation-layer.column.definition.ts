@@ -1,11 +1,10 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, map, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import CustomStore from 'devextreme/data/custom_store';
-import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 
 @Injectable({
     providedIn: 'root'
@@ -23,6 +22,7 @@ export class ManageAnnotationLayersGridColumnDefinition implements OnDestroy {
             allowSorting: false,
             width: '60%',
             caption: this.translocoService.translate('layersFeature.manageLayer.name'),
+            calculateCellValue: (rowData) => rowData.nodeName === 'Default' ? this.translocoService.translate('layersFeature.manageLayer.defaultLayer') : rowData.nodeName
         });
     }
 

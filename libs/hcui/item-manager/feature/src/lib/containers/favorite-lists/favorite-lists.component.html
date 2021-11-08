@@ -1,6 +1,6 @@
 <input #importFilePicker id="importFilePicker" type="file" accept=".json" hidden (change)="onFilesSelected($event)" multiple>
 
-<div class="favorite-lists-view-container" data-dismiss="selected" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
+<div class="favorite-lists-view-container" fxFlexFill fxLayout="column"  data-dismiss="selected" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
   <mep-grid *ngIf="hasFavourites; else showNoItems"
     id="favoriteListsGrid"
     [gridOptions]="gridOptions"
@@ -12,15 +12,15 @@
   </ng-template>
 </div>
 
-<dx-popup #ItemManagerModal [width]="295" [height]="modalHeight" 
+<dx-popup #ItemManagerModal [width]="295" [height]="modalHeight"
     [showTitle]="false" [dragEnabled]="false" [shading]="true"
     [closeOnOutsideClick]="false" class="favourite-dx-popup" [showCloseButton]="true"
     [visible]="modalParameters" (onHidden)="onModalHidden($event)"
 >
   <div *dxTemplate="let data of 'content'">
-    <mep-favorite-list-modal 
-      id="modalPopup" 
-      [formData]="modalParameters" 
+    <mep-favorite-list-modal
+      id="modalPopup"
+      [formData]="modalParameters"
       [industryList]="industryList"
       [contentLanguages]="contentLanguages"
     ></mep-favorite-list-modal>

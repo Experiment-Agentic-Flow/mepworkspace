@@ -24,6 +24,8 @@ export class CanvasAnnotationToolbarPage {
   lengthAnnotationButton = element(by.id('canvasToolLength'));
   freehandHighlighterAnnotationButton = element(by.id('canvasFreeHandHighlighter'));
   polarModeButton = element(by.id('canvasToolPolar'))
+  StyleDropdown = element(by.id('style-selector'));
+  ItemToSelectInStyleDropdown = element.all(by.css('[class="ng-option-label"]'));
 
   public async GetToolTipCanvasAnnotationToolbar(annotation) {
     let toolTip = '';
@@ -112,6 +114,14 @@ export class CanvasAnnotationToolbarPage {
         console.log('Annotation Type is invalid !!!' + annotationType);
     };
   };
+
+  public async ClickStyleDropdown() {
+    await this.EventHandler.Click(this.StyleDropdown);
+  };
+
+  public async ClickItemToSelectInStyleDropdown(StyleToSelect) {
+    await this.EventHandler.SelectValueFromElement(this.ItemToSelectInStyleDropdown, StyleToSelect);
+  }
 
 
 } // end CanvasAnnotationToolbarPage
