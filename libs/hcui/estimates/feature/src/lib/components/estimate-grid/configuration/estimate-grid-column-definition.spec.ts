@@ -94,6 +94,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSearch: true,
         allowFiltering: false,
         calculateCellValue: () => 'calculateCellValue',
+        width: 200,
       },
     },
     {
