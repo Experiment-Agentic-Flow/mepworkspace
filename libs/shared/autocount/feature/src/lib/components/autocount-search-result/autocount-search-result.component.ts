@@ -13,7 +13,7 @@ export class AutoCountSearchResultComponent {
   dateTimeFormat: string;
 
   constructor(private translocoService: TranslocoService) {
-    this.dateTimeFormat = this.translocoService.translate('dateTimeFormat')
+    this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
 
   onClose() {
@@ -21,6 +21,6 @@ export class AutoCountSearchResultComponent {
   }
 
   init(selectedSearchResult: SearchResult) {
-    this.searchResult = selectedSearchResult;    
+    this.searchResult = selectedSearchResult;
   }
 }
