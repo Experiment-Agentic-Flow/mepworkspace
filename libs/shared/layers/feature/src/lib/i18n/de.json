@@ -9,7 +9,8 @@
     "name": "Name",
     "defaultStyle": "Standard-Stil",
     "createLayer": "Ebene erstellen",
-    "defaultLayer": "Standard"
+    "defaultLayer": "Standard",
+    "deleteLayer": "Löschen"
   },
   "createLayer": {
     "name": "Name",

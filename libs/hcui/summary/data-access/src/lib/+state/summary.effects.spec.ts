@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import { SummaryEffects } from './summary.effects';
 import {
   SummaryLoaded,

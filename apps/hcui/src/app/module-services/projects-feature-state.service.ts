@@ -19,7 +19,7 @@ export class ProjectsFeatureStateService extends StateService {
     this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$;
     this.hasEstimatesWithoutAProject$ = this.estimateFacade.hasEstimatesWithoutAProject$;
     this.license$ = this.licenseFacade.license$;
-    this.userId$ = this.licenseFacade.license$.pipe(map(license => license.uuid));
+    this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
   }
 
   deleteAllEstimatesForProject(projectId: string) {
