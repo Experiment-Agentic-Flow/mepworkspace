@@ -1,19 +1,24 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { Observable } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-autocount-search-result',
   templateUrl: './autocount-search-result.component.html',
   styleUrls: ['./autocount-search-result.component.scss'],
 })
-export class AutoCountSearchResultComponent {
+export class AutoCountSearchResultComponent implements OnDestroy {
   @Output() close = new EventEmitter();
-  searchResult: SearchResult;
+  searchResult$: Observable<SearchResult>;
   dateTimeFormat: string;
-  isValidDate: boolean;
+  private searchResults$: Observable<SearchResult[]>;
+  private alive = true;
 
-  constructor(private translocoService: TranslocoService) {
+  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
+    this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
   }
 
@@ -21,12 +26,18 @@ export class AutoCountSearchResultComponent {
     this.close.emit();
   }
 
-  init(selectedSearchResult: SearchResult) {
-    this.searchResult = selectedSearchResult;        
-    this.isValidDate = this.IsValidDate(this.searchResult.startDate);
+  init(searchId: string) {
+    this.searchResult$ = this.searchResults$.pipe(
+      takeWhile(() => this.alive),
+      map((items) => items.find((item) => item.searchId === searchId))
+    );
   }
 
-  private IsValidDate(date) {
-    return (date) && !isNaN(new Date(date).getDate());
+  IsValidDate(date) {
+    return date && !isNaN(new Date(date).getDate());
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 }
