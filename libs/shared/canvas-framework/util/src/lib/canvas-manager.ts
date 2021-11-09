@@ -8,7 +8,7 @@ import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { CURSORS, MODES } from './config/constants';
 import Calculate from './core/calculate';
-import CallbackHandler from './core/callback-handler';
+import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
@@ -37,7 +37,7 @@ import StickyNoteTool from './tools/sticky-note';
 import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 import HighlighterLineTool from './tools/highlighter-line';
-import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationToolsHandler } from './tools/tools.handler';
@@ -76,12 +76,12 @@ export class CanvasManager {
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
 
-  bindConnectedObjects(objs: any[] = null ) {
+  bindConnectedObjects(objs: any[] = null) {
     const objects = objs ? objs : ActiveCanvas.canvas.getObjects();
     this.connection.bindConnectedObjects(objects);
   }
 
-  bindObjectDecorations(objectsToBind: Array<any> = null) {
+  bindObjectDecorations(objectsToBind: Array<any> = null ) {
     const _this = this;
 
     var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
@@ -968,29 +968,96 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectWorkspace(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
-    if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
+  updateObjectLabel(properties: any) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+
+    if (!properties.groupId) {
+      return;
     }
-    for (var obj in objectGroup) {
-      if (objectGroup.hasOwnProperty(obj)) {
-        objectGroup[obj as any].set({
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+    objectGroup.forEach((obj: any) => {
+      if (obj) {
+        obj.set({
           label: properties.label,
-          detailScale: properties.detailScale
         });
 
-        objectGroup[obj as any].dirty = true;
-
-        objectsToSave.push(objectGroup[obj as any]);
+        obj.dirty = true;
+        objectsToSave.push(obj);
       }
-    }
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
+  }
+
+  updateObjectDetailScale(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
+    let canSave = false;
+
+    if (!properties.groupId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+    objectGroup.forEach((obj: any) => {
+      if (obj) {
+        obj.set({
+          detailScale: properties.detailScale,
+        });
+
+        obj.dirty = true;
+
+        const workspace: SaveWorkspaceCallbackData = {
+          workspace: obj,
+          saveCallback: () => {
+            this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+          },
+          cancelCallback: () => {},
+        };
+
+        if (obj.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
+          CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
+        } else {
+          canSave = true;
+          objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
+        }
+      }
+    });
+
+    if (canSave) {
+      ActiveCanvas.canvas.requestRenderAll();
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+      this.bindObjectDecorations();
+    }
+  }
+
+  private prepareObjectDetailScaleToSave(obj: any, objectGroup: any[], objectsToSave: any[]) {
+    const collidingObjects = this.workspaceUtil.getCollidingObjects(obj);
+
+    if (collidingObjects.length > 0 && obj.detailScale?.drawingUoM?.isMetric) {
+      let changedObjects = this.workspaceUtil.updateAnnotationsScale(collidingObjects, obj.detailScale);
+
+      changedObjects = changedObjects.filter(
+        (a) =>
+          a.groupType !== AnnotationsConstants.GROUP_TYPE.polygonWorkspace &&
+          a.groupType !== AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+      );
+
+      objectGroup.push(...changedObjects);
+    }
+    objectsToSave = objectGroup;
+    return objectsToSave;
+  }
+
+  private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
+    objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
   }
 
   convertSVGStringToObject(svgString: any) {

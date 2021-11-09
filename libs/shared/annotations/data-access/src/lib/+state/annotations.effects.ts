@@ -258,18 +258,31 @@ export class AnnotationsEffects {
     })
   ));
 
-  annotationWorkspaceDataChanged$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.annotationWorkspaceDataChange),
+  annotationWorkspaceLabelChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationWorkspaceLabelChanged),
     withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
     concatMap(([action, selectedAnnotation]) => {
       const commandArgs = {
         groupId: selectedAnnotation.id,
-        label: action.workspaceData?.label,
-        detailScale: action.workspaceData?.detailScale
+        label: action.label,
       };
-      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectWorkspace, commandArgs);
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLabel, commandArgs);
       command.executeImmediately = true;
-      return of(AnnotationActions.setActiveCanvasCommand(command), AnnotationActions.annotationWorkspaceDataChangedSuccess(commandArgs));
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationWorkspaceDetailScaleChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationWorkspaceDetailScaleChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotation]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation.id,
+        detailScale: action.detailScale
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectDetailScale, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
 }

@@ -7,6 +7,8 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { ScalesService } from '../../services/scales.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -21,7 +23,8 @@ describe('AnnotationDetailsComponent', () => {
     annotationType$: of(),
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
-    selectedAnnotationWorkspaceDataChange() {}
+    selectedAnnotationWorkspaceLabelChanged() {},
+    selectedAnnotationWorkspaceDetailScaleChanged() {}
   }
 
   const scalesServiceStub: Partial<ScalesService> = {
@@ -138,8 +141,18 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
+  it('should include all state scales + calibrated scale', (done) => {
+    component.scales$.subscribe((scales) => {
+      expect(scales).toEqual([
+        { id: 'test' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
+      ]);
+      done();
+    });
+  });
+
   it('selectedAnnotationGroup$ should set detail scale and label value of workspace', () => {
-    const mockDetailScale = { id: '123', scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } } };
+    const mockDetailScale = { name: '1: 100' };
     const mockAnnotations = [{ detailScale: mockDetailScale, label: 'workspace 1' }];
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationGroup$ = of(<any>{
@@ -148,22 +161,20 @@ describe('AnnotationDetailsComponent', () => {
       annotations: mockAnnotations,
     });
 
-    const scalesService = TestBed.inject(ScalesService);
-    scalesService.scales$ = of(<any>[mockDetailScale]);
-
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
       expect(component.annotationGroupDetails).toEqual(data);
-      expect(component.detailScale.value).toEqual(data.annotations[0].detailScale);
+      const detailScale: Scale = data.annotations[0].detailScale as any;
+      expect(component.detailScale.value).toEqual(detailScale.name);
       expect(component.label.value).toBe(data.annotations[0].label);
     });
   });
 
-  it('selectedAnnotationGroup$ should not set detail scale if it is null', () => {
-    const mockAnnotations = [{ detailScale: null, label: 'workspace 1' }];
+  it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', () => {
+    const mockAnnotations = [{ detailScale: undefined, label: undefined }];
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
     annotationsFacade.selectedAnnotationGroup$ = of(<any>{
       id: '123',
@@ -176,7 +187,8 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
 
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
-      expect(component.detailScale.value).toEqual(null);
+      expect(component.detailScale.value).toEqual(data.annotations[0].detailScale);
+      expect(component.label.value).toEqual(data.annotations[0].label);
     });
   });
 
@@ -206,38 +218,33 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('onWorkspaceDataChange should call selectedAnnotationWorkspaceDataChange on facade to update workspace name', () => {
+  it('onWorkspaceLabelChanged should call selectedAnnotationWorkspaceLabelChanged on facade to update workspace name', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
-
-    const workspace = { label: 'workspace test', detailScale: undefined };
-    component.detailScale.setValue(undefined);
+    const label = 'workspace test';
 
     fixture.detectChanges();
-    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDataChange');
+    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
 
-    component.onWorkspaceDataChange(workspace.label);
+    component.onWorkspaceLabelChanged(label);
     fixture.detectChanges();
 
-    expect(annotationsFacadeSpy).toHaveBeenCalledWith(workspace);
+    expect(annotationsFacadeSpy).toHaveBeenCalledWith(label);
   });
 
-  it('onWorkspaceDataChange should call selectedAnnotationWorkspaceDataChange on facade to update workspace detail scale', () => {
+  it('onWorkspaceDetailScaleChanged should call selectedAnnotationWorkspaceDetailScaleChanged on facade to update workspace detail scale', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
-
     const mockDetailScale = { id: '123', scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } } };
-    const workspace = { label: 'workspace test 1', detailScale: mockDetailScale };
-    component.label.setValue(workspace.label);
 
     fixture.detectChanges();
-    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDataChange');
+    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
 
-    component.onWorkspaceDataChange(workspace.detailScale);
+    component.onWorkspaceDetailScaleChanged(mockDetailScale);
     fixture.detectChanges();
 
-    expect(annotationsFacadeSpy).toHaveBeenCalledWith(workspace);
+    expect(annotationsFacadeSpy).toHaveBeenCalledWith(mockDetailScale);
   });
 });
