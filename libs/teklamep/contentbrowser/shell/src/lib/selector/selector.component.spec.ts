@@ -151,7 +151,6 @@ describe('SelectorComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.hasPreviousSelection).toEqual(true);
     expect(component.selectedFilterIds).toEqual([filtersMock[1].id, filtersMock[1].children[0].id]);
   });
 
