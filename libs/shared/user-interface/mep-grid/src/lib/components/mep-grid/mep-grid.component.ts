@@ -26,7 +26,6 @@ import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/sha
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
-import { DxoToolbarComponent } from 'devextreme-angular/ui/nested';
 
 @Component({
   selector: 'mep-grid',
@@ -121,7 +120,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    * Consumers of mep-grid will handle the this event callback after all here are handled
    * **/
   onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
-    //console.log(e);
     if (this.gridOptions.toolbarOptions?.visible) {
       this.setupConsumerToolbarItems(e.toolbarOptions.items);
 
