@@ -138,7 +138,7 @@ describe('MEPColumnPickerComponent', () => {
       itemCheckBoxes[0].nativeElement.click();
 
       // Assert
-      expect(itemCheckBoxes[0].nativeElement.checked).toBeTruthy();
+      expect(itemCheckBoxes[0].nativeElement.checked).toBeFalsy();
     });
   });
 });
