@@ -21,7 +21,6 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   isAuthenticated$ = this.stateService.isAuthenticated$;
   userName$ = this.stateService.userName$;
   companyName$ = this.stateService.companyName$;
-  showMcaa$ = this.stateService.showMcaa$;
   showMyTrimbleAccountMenuLink$ = this.stateService.showMyTrimbleAccountMenuLink$;
   myTrimbleAccountURI$ = this.stateService.myTrimbleAccountURI$;
 

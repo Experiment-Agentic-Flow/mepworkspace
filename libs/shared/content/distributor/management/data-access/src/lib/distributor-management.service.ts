@@ -1,11 +1,11 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { filter, switchMapTo } from 'rxjs/operators';
+import { filter, map, switchMapTo } from 'rxjs/operators';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, PaginatedDistributors } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +31,9 @@ export class DistributorManagementService {
   }
 
   getMyDistributors(): Observable<Distributor[]> {
-    return this.httpClient.get<Distributor[]>(this.distributorManagementURI, this.headers);
+    return this.httpClient
+      .get<PaginatedDistributors>(this.distributorManagementURI, this.headers)
+      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
   searchDistributors(zipCode: string, distance: number, industry: string) {
@@ -42,7 +44,9 @@ export class DistributorManagementService {
       `${this.distributorManagementURI}?zipCode=${encodedZipCode}` +
       `&distance=${encodedDistance}` +
       `&industry=${encodedIndustry}`;
-    return this.httpClient.get<Distributor[]>(url, this.headers);
+    return this.httpClient
+      .get<PaginatedDistributors>(url, this.headers)
+      .pipe(map((pagedDistributorResponse) => pagedDistributorResponse.items));
   }
 
   deleteDistributor(id: string) {

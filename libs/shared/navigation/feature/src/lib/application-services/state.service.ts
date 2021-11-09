@@ -6,8 +6,6 @@ export interface StateService {
   isAuthenticated$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
-  showMcaa$: Observable<boolean>;
-  mcaaDetails$?: Observable<any>; // it's of type McaaAuthDetails but that model is in a hcui library atm
   showMyTrimbleAccountMenuLink$: Observable<boolean>;
   myTrimbleAccountURI$?: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
