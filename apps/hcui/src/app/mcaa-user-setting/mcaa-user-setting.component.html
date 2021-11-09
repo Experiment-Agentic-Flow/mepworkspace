@@ -1,5 +1,5 @@
-<ng-container *ngIf="showMcaa$ | async"
-  ><ng-container *transloco="let t; read: 'settingsMenu'">
+<ng-container *ngIf="showMcaa$ | async">
+  <ng-container *transloco="let t; read: 'settingsMenu'">
     <div id="mcaaTokenButton" class="mcaa-token" data-test="mcaa-token-button" (click)="addMcaaToken()">
       <div class="mcaa-token-description">
         <i *ngIf="(mcaaDetails$ | async).mcaaTokenExpired" id="expiredMcaaWarning" class="ticons ticons-warning"></i>
@@ -12,5 +12,5 @@
         </dx-tooltip>
       </div>
     </div>
-  </ng-container></ng-container
->
+  </ng-container>
+</ng-container>
