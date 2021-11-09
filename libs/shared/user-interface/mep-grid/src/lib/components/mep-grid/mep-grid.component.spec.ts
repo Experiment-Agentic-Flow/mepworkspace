@@ -1158,8 +1158,8 @@ describe('MEPGridComponent', () => {
       });
     });
 
-    describe('Configuration', () => {
-      it('should set the maximum height of the picker based on the available grid space that takes into account a static toolbar offset of 40px', () => {
+    describe('Sizing', () => {
+      it('should set the maximum height of the picker based on the initial size of the grid that takes into account a static toolbar offset of 40px', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
@@ -1168,6 +1168,20 @@ describe('MEPGridComponent', () => {
         expect(component.columnPickerMaxHeight).toEqual('60px');
       });
 
+      it('should set the maximum height of the picker based on the re-sized grid that takes into account a static toolbar offset of 40px', () => {
+        fixture.detectChanges();
+
+        const grid = queryDxGrid();
+        grid.onContentReady.emit({ element: { offsetHeight: 100 } });
+        fixture.componentInstance.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 }
+
+        window.dispatchEvent(new Event('resize'));
+
+        expect(component.columnPickerMaxHeight).toEqual('160px');
+      });
+    });
+
+    describe('Configuration', () => {
       it('should exclude columns that are configured NOT to be shown in the column chooser', () => {
         component.gridOptions.columns = [
           {
