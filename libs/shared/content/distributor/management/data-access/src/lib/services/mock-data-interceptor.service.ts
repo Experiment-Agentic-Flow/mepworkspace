@@ -24,7 +24,9 @@ export class MockDataInterceptService implements HttpInterceptor {
           return next.handle(finalRequest).pipe(
             filter((event) => event instanceof HttpResponse),
             delay(2000), // Simulate real-world delay
-            map((event: HttpResponse<any>) => event.clone({ body: this.applySearchQuery(event.body, queryString) }))
+            map((event: HttpResponse<any>) =>
+              event.clone({ body: { items: this.applySearchQuery(event.body, queryString) } })
+            )
           );
         }
 
@@ -43,11 +45,17 @@ export class MockDataInterceptService implements HttpInterceptor {
             })
           );
         }
+      } else {
+        if (finalRequest.method === 'GET') {
+          finalRequest = request.clone({ url: replaceUrl });
+          return next.handle(finalRequest).pipe(
+            filter((event) => event instanceof HttpResponse),
+            map((event: HttpResponse<any>) => event.clone({ body: { items: event.body } }))
+          );
+        }
       }
-
       finalRequest = request.clone({ url: replaceUrl + queryString });
     }
-
     return next.handle(finalRequest);
   }
 
