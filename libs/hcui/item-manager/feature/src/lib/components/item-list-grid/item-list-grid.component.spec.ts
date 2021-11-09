@@ -67,7 +67,6 @@ describe('ItemListGridComponent', () => {
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
-      setSelectedArea() { },
       setSelectedItem() { },
       loadItemList() {},
       loadItemListParts() {},
