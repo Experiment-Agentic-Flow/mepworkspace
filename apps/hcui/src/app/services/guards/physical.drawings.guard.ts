@@ -14,7 +14,12 @@ export class PhysicalDrawingsGuard implements CanActivate {
       this.estimatesFacade.selectedEstimatePhysicalDrawings$,
     ]).pipe(
       map(([selectedEstimate, physicalDrawings]) => {
-        if (physicalDrawings.length > 0 && (selectedEstimate.version === 1 || selectedEstimate.version == undefined)) {
+        if (
+          physicalDrawings.length > 0 &&
+          (selectedEstimate.version === 1 ||
+            selectedEstimate.version === null ||
+            selectedEstimate.version === undefined)
+        ) {
           this.router.navigate(['ticksheet']);
           return false;
         } else {
