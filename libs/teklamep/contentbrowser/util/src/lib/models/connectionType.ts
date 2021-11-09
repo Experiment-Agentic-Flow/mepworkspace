@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 export enum ConnectionType {
     Unknown = -1,
     Flange = 0,

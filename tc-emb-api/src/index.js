@@ -14,6 +14,8 @@ const messageEvent = (e) => {
         element.contentWindow.postMessage({
             action: "ACCESS_TOKEN",
             accessToken: constantValues.accessToken,
+            refreshToken: constantValues.refreshToken,
+            expiresIn: constantValues.expiresIn,
             projectId: constantValues.projectId,
             rootId: constantValues.rootId,
             folderId: constantValues.folderId,
@@ -51,10 +53,17 @@ const getEnivornment = (env = "") => {
 const iframeCommunicator = (data) => {
     if (data.action === "UPDATE_TOKEN" && data.accessToken) {
         constantValues.accessToken = data.accessToken;
+        constantValues.refreshToken = data.refreshToken;
+        constantValues.expiresIn = data.expiresIn;
         if (element && Object.keys(element).length === 0 && !element.id)
             exports.ConnectEmbed(constantValues, iframetarget);
         else if (element && element.contentWindow)
-            element.contentWindow.postMessage({ action: "UPDATE_TOKEN", accessToken: data.accessToken }, "*");
+            element.contentWindow.postMessage({
+                action: "UPDATE_TOKEN",
+                accessToken: data.accessToken,
+                refreshToken: data.refreshToken,
+                expiresIn: data.expiresIn,
+            }, "*");
         return;
     }
     if (data.action === "RQ_CHANGE_PROJECT") {
