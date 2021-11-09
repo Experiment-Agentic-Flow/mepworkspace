@@ -7,12 +7,13 @@ import { PointStyleRenderer } from '../renderers/point-style-renderer';
 })
 export class FabricExtensionsCircleStyled {
 
-  constructor(private pointStyleRenderer: PointStyleRenderer){ }
+  constructor(private pointStyleRenderer: PointStyleRenderer){
+  }
 
   initializeExtension(){
     const pointStyleRenderer = this.pointStyleRenderer;
 
-    fabric.Circle.prototype._render = function (ctx) {
+    fabric.Circle.prototype._render = function (ctx){
       const renderCanvas = {
         ctx,
         options: {
@@ -24,7 +25,7 @@ export class FabricExtensionsCircleStyled {
         circleStyle: this.circleStyle,
         size: this.radius * 2,
         fill: this.fill,
-        stroke: { width: this.strokeWidth, color: this.stroke },
+        stroke: {width: this.strokeWidth, color: this.stroke},
         cacheMissCallback: () => this._requestRerender()
       };
       pointStyleRenderer.render(renderCanvas, renderStyle);
