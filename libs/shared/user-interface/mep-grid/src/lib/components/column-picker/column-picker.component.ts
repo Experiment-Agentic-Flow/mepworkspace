@@ -22,8 +22,8 @@ export class MEPColumnPickerComponent implements OnInit {
   }
 
   onItemCheckChange(item, e) {
-    if(this.isLastSelectedItem(item) && !e.target.checked) {
-      e.target.checked = true
+    if (this.isLastSelectedItem(item) && !e.target.checked) {
+      e.target.checked = true;
     }
   }
 
