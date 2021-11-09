@@ -250,6 +250,6 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get distributorManagementURI() {
-    return 'https://dev-topaz.mepdevelopment.net/distributor-relationship';
+    return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   }
 };
