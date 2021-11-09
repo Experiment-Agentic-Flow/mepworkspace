@@ -1,8 +1,9 @@
-import { Component, HostListener, Inject } from '@angular/core';
+import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
-import { map } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
 @Component({
@@ -10,7 +11,9 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   templateUrl: './user-settings-menu.component.html',
   styleUrls: ['./user-settings-menu.component.scss'],
 })
-export class UserSettingsMenuComponent {
+export class UserSettingsMenuComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+
   isGainsightHidden$ = this.navigationFacade.topbarElements$.pipe(map((elements) => elements?.isGainsightHidden));
   isUserSettingsHidden$ = this.navigationFacade.topbarElements$.pipe(map((elements) => elements?.isUserSettingsHidden));
   isUserSettingsPopoverVisible$ = this.navigationFacade.isUserSettingsPopoverVisible$;
@@ -22,6 +25,8 @@ export class UserSettingsMenuComponent {
   myTrimbleAccountURI$ = this.stateService.myTrimbleAccountURI$;
 
   clickedInside = false;
+  isUserSettingsPopoverVisible = false;
+  isGainsightPopoverVisible = false;
 
   @HostListener('click')
   clickInside() {
@@ -41,6 +46,16 @@ export class UserSettingsMenuComponent {
     private translocoService: TranslocoService,
     private navigationFacade: NavigationFacade
   ) {}
+
+  ngOnInit(): void {
+    this.navigationFacade.isGainsightBotPopoverVisible$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isGainsightBotPopoverVisible) => (this.isGainsightPopoverVisible = isGainsightBotPopoverVisible));
+
+    this.navigationFacade.isUserSettingsPopoverVisible$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isUserSettingsPopoverVisible) => (this.isUserSettingsPopoverVisible = isUserSettingsPopoverVisible));
+  }
 
   togglePopover() {
     this.navigationFacade.setGainsightPopover(false);
@@ -78,7 +93,16 @@ export class UserSettingsMenuComponent {
   }
 
   closeAllPopups() {
-    this.navigationFacade.setUserSettingsPopover(false);
-    this.navigationFacade.setGainsightPopover(false);
+    if (this.isUserSettingsPopoverVisible) {
+      this.navigationFacade.setUserSettingsPopover(false);
+    }
+
+    if (this.isGainsightPopoverVisible) {
+      this.navigationFacade.setGainsightPopover(false);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }
