@@ -7,9 +7,9 @@ import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/
 export class AddDistributorGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  get distributorName(): MEPColumnOptions {
+  get name(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'distributorName',
+      dataField: 'name',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
       sortIndex: 0,
       sortOrder: 'asc',
@@ -27,6 +27,7 @@ export class AddDistributorGridColumnDefinition {
     return createColumnOptions({
       dataField: 'distributorAddress',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorAddress'),
+      calculateDisplayValue: this.getDistributorAddress.bind(this),
     });
   }
 
@@ -46,5 +47,9 @@ export class AddDistributorGridColumnDefinition {
       },
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
     });
+  }
+
+  getDistributorAddress(value) {
+    return value.address1 + (value.address2 != undefined ? ', ' + value.address2 : '');
   }
 }
