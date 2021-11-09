@@ -20,7 +20,6 @@ describe('EstimatesStateService', () => {
     const licenseFacadeStub: LicenseFacade = <any>{
       isUkLicense$: of(),
       isCHLicense$: of(),
-      featureScheduleItems$: of(),
       featureMCAALabor$: of(),
       isEUContent$: of(),
       featureFlagData$: of(),
@@ -61,7 +60,6 @@ describe('EstimatesStateService', () => {
 
   it('should call resetLastUserWbsNode()', () => {
     const stateService = TestBed.inject(EstimatesStateService);
-    stateService.resetUnassignedScheduleItems();
     stateService.resetLastUserWbsNode();
 
     expect(stateService).toBeTruthy();

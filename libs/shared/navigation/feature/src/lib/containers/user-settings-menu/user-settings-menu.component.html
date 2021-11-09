@@ -1,26 +1,12 @@
 <ng-container *transloco="let t; read: 'settingsMenu'">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
-    <!-- Cannot change id to camelCase notation because it is used internally or in the dashboard to render the gainsight knowledge bot overlay -->
-    <div
-      *ngIf="!isGainsightIconHidden"
-      id="gainsight-menu-bot"
-      class="settings-icon-holder gainsight-icon-holder"
-      [ngClass]="{ 'menu-active': isGainsightBotShown }"
-      (click)="toggleGainsightBot()"
-    >
-      <i class="ticons ticons-help_outline"></i>
-      <dx-tooltip target="#gainsight-menu-bot" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-        <div *dxTemplate="let data of 'content'">
-          <p>{{ t('tooltip.help') }}</p>
-        </div>
-      </dx-tooltip>
-    </div>
+    <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
 
     <div
-      *ngIf="!isUserSettingsHidden"
+      *ngIf="!(isUserSettingsHidden$ | async)"
       id="userSettings"
       class="settings-icon-holder"
-      [ngClass]="{ 'menu-active': userSettingsPopupVisible }"
+      [ngClass]="{ 'menu-active': isUserSettingsPopoverVisible$ | async }"
       (click)="togglePopover()"
     >
       <i class="ticons ticons-account_circle"></i>
@@ -31,7 +17,7 @@
       </dx-tooltip>
     </div>
 
-    <div id="userSettingsPopover" class="settings-popover" [hidden]="!userSettingsPopupVisible">
+    <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">
       <div class="user-settings">
         <i class="ticons ticons-account_circle user-photo"></i>
         <div class="user-details">
@@ -42,33 +28,7 @@
             {{ companyName$ | async }}
           </div>
 
-          <div
-            *ngIf="showMcaa$ | async"
-            id="mcaaTokenButton"
-            class="mcaa-token"
-            data-test="mcaa-token-button"
-            (click)="addMcaaToken()"
-          >
-            <div class="mcaa-token-description">
-              <i
-                *ngIf="(mcaaDetails$ | async).mcaaTokenExpired"
-                id="expiredMcaaWarning"
-                class="ticons ticons-warning"
-              ></i>
-              <div *ngIf="(mcaaDetails$ | async).mcaaToken === undefined">{{ t('setMcaaToken') }}</div>
-              <div *ngIf="(mcaaDetails$ | async).mcaaToken !== undefined">{{ t('updateMcaaToken') }}</div>
-              <dx-tooltip
-                target="#expiredMcaaWarning"
-                position="bottom"
-                showEvent="dxhoverstart"
-                hideEvent="dxhoverend"
-              >
-                <div *dxTemplate="let data of 'content'">
-                  <p>{{ t('tooltip.mcaaTokenExpired') }}</p>
-                </div>
-              </dx-tooltip>
-            </div>
-          </div>
+          <mep-mcaa-user-setting *ngIf="showMcaa$ | async"></mep-mcaa-user-setting>
 
           <div *ngIf="showMyTrimbleAccountMenuLink$ | async" class="trimble-account">
             <a id="myTrimbleAccountMenuLink" href="{{ myTrimbleAccountURI$ | async }}" target="_blank">{{
@@ -79,31 +39,17 @@
       </div>
 
       <div class="settings-menu">
-        <!-- TODO: HON-11746: Every app should provide it's user settings' links via state, convert to ngFor at that point -->
-        <a
-          *ngIf="isSettingsEnabled$ | async"
-          id="graphicalTakeoffSettingsMenuLink"
-          class="text-truncate"
-          [routerLink]="['/settings']"
-          (click)="closeAllPopups()"
-        >
-          {{ t('graphicalTakeoffSettings') }}
-        </a>
-        <a
-          *ngIf="isTrimbleAdmin$ | async"
-          id="picklistMenuLink"
-          class="text-truncate"
-          [routerLink]="['/adminpicklist']"
-          routerLinkActive="active"
-          >{{ t('picklistManagement') }}</a
-        >
-        <a
-          id="companySettingsMenuLink"
-          class="text-truncate"
-          [routerLink]="['/companysettings']"
-          (click)="closeAllPopups()"
-          >{{ t('companySettings') }}</a
-        >
+        <ng-container *ngFor="let setting of userSettings$ | async">
+          <a
+            *ngIf="setting.isVisible"
+            id="{{ setting.id }}"
+            class="text-truncate"
+            [routerLink]="[setting.link]"
+            (click)="closeAllPopups()"
+          >
+            {{ setting.description }}
+          </a>
+        </ng-container>
       </div>
 
       <div class="settings-logout">
