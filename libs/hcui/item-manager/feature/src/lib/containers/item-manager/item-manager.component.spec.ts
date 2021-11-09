@@ -62,7 +62,6 @@ describe('ItemManagerComponent', () => {
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
-      setSelectedArea() { },
       selectedItemId$: of(),
       header$: of()
     };
