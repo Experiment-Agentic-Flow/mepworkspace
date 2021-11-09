@@ -49,7 +49,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -105,7 +105,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
-  scheduleItemsURI: 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
@@ -120,5 +119,5 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
-  distributorManagementURI: 'http://dev-topaz.mepdevelopment.net/distributors',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
 };

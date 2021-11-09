@@ -21,7 +21,7 @@ const getCurrentLineItemQuantity = createSelector(getAnnotationsState, (state) =
   const isLengthBased = state.currentAnnotation.measureType === 'length';
   return isLengthBased
     ? state.currentAnnotation.annotations
-      .filter((x) => x.length > 0 && x.type === 'line')
+      .filter((x) => x.length > 0 && x.type === 'line' && x.counted === true)
       .reduce((totalLength, annotation) => totalLength + annotation.length, 0)
     : state.currentAnnotation.annotations.length;
 });
@@ -73,6 +73,14 @@ const getAnnotationLength = createSelector(getSelectedAnnotationGroup, (currentA
   }
 });
 
+const getAnnotationCount = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+    const totalCount = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle).length;
+    const countedAnnotations = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle && x.counted === true).length;
+    return { counted: countedAnnotations, totalCount: totalCount };
+  }
+});
+
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 
 export const annotationsQuery = {
@@ -89,6 +97,7 @@ export const annotationsQuery = {
   getIsAnnotationScaleUpdated,
   getAnnotationType,
   getAnnotationLength,
+  getAnnotationCount,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId
 };

@@ -70,6 +70,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() removeRow = new EventEmitter<any>();
   @Output() duplicateSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
+  @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -181,6 +182,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoff.disabledReplaceButtonTooltip')
             )
           ),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.replaceSelectedRow();
+        },
         visible: this.isLineItemReplaceEnabled,
       },
       {
@@ -240,7 +244,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
     });
-    this.stateService.featureLineItemReplace$.pipe(take(1)).subscribe((enabled) => {
+    this.stateService.featureReplaceLineItem$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemReplaceEnabled = enabled;
     });
     this.stateService.userId$
@@ -305,6 +309,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   duplicateSelectedRow() {
     this.duplicateSelectedRowClicked.emit(this.selectedRows.value[0]);
+  }
+
+  replaceSelectedRow() {
+    this.replaceSelectedRowClicked.emit(this.selectedRows.value[0]);
   }
 
   openAttachmentsPanel() {

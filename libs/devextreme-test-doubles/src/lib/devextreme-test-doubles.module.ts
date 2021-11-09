@@ -66,6 +66,8 @@ import { DxTreeViewTestDoubleComponent } from './doubles/dx-tree-view.test-doubl
 import { DxiButtonTestDoubleComponent } from './doubles/dxi-button.test-double';
 import { DxoAnimationTestDoubleComponent } from './doubles/dxo-animation.test-double';
 import { DxAccordionTestDoubleComponent } from './doubles/dx-accordion.test-double';
+import { DxSliderTestDoubleComponent } from './doubles/dx-slider.test-double';
+import { DxoTooltipTestDoubleComponent } from './doubles/dxo-tooltip.test-double';
 
 const exported = [
   DxDataGridTestDoubleComponent,
@@ -129,6 +131,8 @@ const exported = [
   DxiButtonTestDoubleComponent,
   DxoAnimationTestDoubleComponent,
   DxAccordionTestDoubleComponent,
+  DxSliderTestDoubleComponent,
+  DxoTooltipTestDoubleComponent
 ];
 
 @NgModule({
