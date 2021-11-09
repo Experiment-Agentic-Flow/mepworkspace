@@ -1,8 +1,8 @@
 <div id="autoCountSearchResult" *transloco="let t; read: 'graphicalTakeoff.autoCountSearchResult'">
   <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
-  <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }}{{ searchResult?.name }}</h3>
-  <h5 id="autoCountSearchResultDate" *ngIf="isValidDate">
-    <strong>{{ searchResult.startDate +'Z' | date: dateTimeFormat }}</strong>
+  <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }}{{ (searchResult$ | async)?.name }}</h3>
+  <h5 id="autoCountSearchResultDate" *ngIf="IsValidDate((searchResult$ | async)?.startDate)">
+    <strong>{{ (searchResult$ | async).startDate +'Z' | date: dateTimeFormat }}</strong>
   </h5>
   <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">

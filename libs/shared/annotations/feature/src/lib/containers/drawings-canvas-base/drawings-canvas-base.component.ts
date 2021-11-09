@@ -933,7 +933,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onShowAutoCountSearchResult(e: SearchResult): void {
     if (e.isDone) {
-      this.autoCountSearchResultComponent.init(e);
+      this.autoCountSearchResultComponent.init(e.searchId);
       this.isAutoCountSearchResultVisible = true;
     }
   }

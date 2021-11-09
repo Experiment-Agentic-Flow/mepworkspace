@@ -2425,7 +2425,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.onShowAutoCountSearchResult(searchResult);
 
-        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult);
+        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId);
       });
 
       it('Should not open search result dialog if search is not done', () => {

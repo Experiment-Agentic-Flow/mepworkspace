@@ -1,18 +1,31 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;
   let fixture: ComponentFixture<AutoCountSearchResultComponent>;
+  let autocountFacade: AutocountFacade;
 
   beforeEach(async () => {
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);    
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [AutoCountSearchResultComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: AutocountFacade,
+          useValue: autocountFacade,
+        },
+      ],
     }).compileComponents();
   });
 
@@ -61,22 +74,33 @@ describe('AutoCountSearchResultComponent', () => {
     });
 
     it('should set selected search result', () => {
-      component.init(searchResult);
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-      expect(component.searchResult).toEqual(searchResult);
+      component.init(searchResult.searchId);
+
+      const emits = [];
+      component.searchResult$.subscribe((item) => {
+        emits.push(item);
+      });
+      expect(emits[0]).toEqual(searchResult);
     });
+  });
 
-    it('should set date as valid', () => {
-      component.init(searchResult);
+  describe('IsValidDate', () => {
+    it('should be a valid date', () => {
+      const searchResult = {
+        startDate: '08.11.2021',
+      } as SearchResult;
 
-      expect(component.isValidDate).toEqual(true);
+      expect(component.IsValidDate(searchResult.startDate)).toEqual(true);
     });
 
     [null, undefined, '', '_test_'].forEach((value) =>
-      it('should set date as invalid', () => {
-        searchResult.startDate = value;
-        component.init(searchResult);
-        expect(component.isValidDate).toBeFalsy();
+      it('should be an invalid', () => {
+        expect(component.IsValidDate(value)).toBeFalsy();
       })
     );
   });
