@@ -37,8 +37,9 @@ describe('AutoCountSearchResultComponent', () => {
   });
 
   describe('init', () => {
-    it('should set selected search result', () => {
-      const searchResult: SearchResult = {
+    let searchResult: SearchResult;
+    beforeEach(() => {
+      searchResult = {
         searchId: '_searchId_',
         userId: '_userId_',
         url: '_url_',
@@ -57,10 +58,26 @@ describe('AutoCountSearchResultComponent', () => {
         styleId: '_styleId_',
         subSearches: [],
       };
+    });
 
+    it('should set selected search result', () => {
       component.init(searchResult);
 
       expect(component.searchResult).toEqual(searchResult);
     });
+
+    it('should set date as valid', () => {
+      component.init(searchResult);
+
+      expect(component.isValidDate).toEqual(true);
+    });
+
+    [null, undefined, '', '_test_'].forEach((value) =>
+      it('should set date as invalid', () => {
+        searchResult.startDate = value;
+        component.init(searchResult);
+        expect(component.isValidDate).toBeFalsy();
+      })
+    );
   });
 });

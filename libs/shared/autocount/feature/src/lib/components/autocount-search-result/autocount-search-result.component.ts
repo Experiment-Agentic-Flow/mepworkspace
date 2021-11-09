@@ -11,6 +11,7 @@ export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
   searchResult: SearchResult;
   dateTimeFormat: string;
+  isValidDate: boolean;
 
   constructor(private translocoService: TranslocoService) {
     this.dateTimeFormat = this.translocoService.translate('dateTimeFormat');
@@ -21,6 +22,11 @@ export class AutoCountSearchResultComponent {
   }
 
   init(selectedSearchResult: SearchResult) {
-    this.searchResult = selectedSearchResult;
+    this.searchResult = selectedSearchResult;        
+    this.isValidDate = this.IsValidDate(this.searchResult.startDate);
+  }
+
+  private IsValidDate(date) {
+    return (date) && !isNaN(new Date(date).getDate());
   }
 }
