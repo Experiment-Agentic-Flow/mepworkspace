@@ -1,4 +1,4 @@
-import { Observable } from 'rxjs';
+import { Observable, zip } from 'rxjs';
 import { filter, startWith, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
@@ -68,12 +68,12 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
     });
 
-    combineLatest([
+    zip(
       this.closeoutFacade.lineItemTotalLabor$,
       this.closeoutFacade.lineItemTotalPrice$,
       this.closeoutFacade.lineItemDrawingBreakdowns$,
       this.closeoutFacade.lineItemWbsBreakdowns$,
-    ])
+    )
       .pipe(takeWhile(() => this.alive))
       .subscribe(([totalLabor, totalPrice, drawingBreakdowns, wbsBreakdowns]) => {
         totalLabor = totalLabor ?? 0;
