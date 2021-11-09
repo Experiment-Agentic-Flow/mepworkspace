@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Observable, Subject } from 'rxjs';
@@ -25,7 +25,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationCount: {counted:number, totalCount:number};
   scales$: Observable<Scale[]>;
   form: FormGroup;
-  unsubscribe$ = new Subject();
+  unsubscribe = new Subject();
 
   get label() {
     return this.form.get('label');
@@ -69,7 +69,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       this.annotationCount = annotationCount;
     });
 
-    this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe$)).subscribe(annotationType => {
+    this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe(annotationType => {
       this.annotationType = annotationType;
     });
   }
@@ -84,6 +84,6 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
-    this.unsubscribe$.next();
+    this.unsubscribe.next();
   }
 }
