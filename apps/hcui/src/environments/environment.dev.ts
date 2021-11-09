@@ -65,7 +65,7 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     filters: false,
-    mergeSplit: false
+    mergeSplit: false,
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -121,5 +121,5 @@ export const environment: IEnvironment = {
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
   distributorManagementURI: 'http://dev-topaz.mepdevelopment.net/distributors',
-  publishItemsDistributorPricingURI: '',
+  distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
 };

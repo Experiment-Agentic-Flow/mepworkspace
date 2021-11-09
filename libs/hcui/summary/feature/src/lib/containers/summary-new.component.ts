@@ -173,7 +173,14 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
           priceLaborUnit: item.priceLaborUnitDisplayValue,
         }))
       )
-      .subscribe();
+      .subscribe(
+        (response) => {
+          console.log('Colleration Id: ' + response.collerationId);
+        },
+        (_) => {
+          this.toastService.error('Error occured on getting distributor prices for selected items');
+        }
+      );
     this.router.navigate(['/summary/pricing']);
   }
 

@@ -70,7 +70,7 @@ export interface IEnvironment {
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
   readonly distributorManagementURI: string;
-  readonly publishItemsDistributorPricingURI: string;
+  readonly distributorPricingURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -168,5 +168,5 @@ export class IEnvironmentTest implements IEnvironment {
   trimbleEcom = null;
   wbsReferenceDataURI = null;
   distributorManagementURI = null;
-  publishItemsDistributorPricingURI = null;
+  distributorPricingURI = null;
 }

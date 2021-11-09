@@ -4,7 +4,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { PricingServerlessService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -78,7 +78,7 @@ describe('SummaryFeatureStateService', () => {
       viewType$: EMPTY,
     };
 
-    const pricingServerlessServiceStub = MockService(PricingServerlessService, {
+    const distributorPricingServiceStub = MockService(DistributorPricingService, {
       publishItemsForDistributorPricing: () => EMPTY,
     });
 
@@ -94,7 +94,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
-        { provide: PricingServerlessService, useFactory: () => pricingServerlessServiceStub },
+        { provide: DistributorPricingService, useFactory: () => distributorPricingServiceStub },
       ],
     });
   });
@@ -485,12 +485,12 @@ describe('SummaryFeatureStateService', () => {
       <PricingItem>{ itemId: '1' },
       <PricingItem>{ itemId: '2' },
     ]
-    const pricingServerlessService = TestBed.inject(PricingServerlessService);
-    spyOn(pricingServerlessService, 'publishItemsForDistributorPricing').and.returnValue(of(true));
+    const distributorPricingService = TestBed.inject(DistributorPricingService);
+    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({collerationId: '1'}));
 
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.publishItemsForDistributorPricing(pricingItems);
 
-    expect(pricingServerlessService.publishItemsForDistributorPricing).toHaveBeenCalledWith(pricingItems);
+    expect(distributorPricingService.publishItemsForDistributorPricing).toHaveBeenCalledWith(pricingItems);
   });
 });

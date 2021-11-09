@@ -6,7 +6,7 @@ import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PricingItem, PublishItemsForDistributorPricingResponse } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 export abstract class StateService {
 
@@ -46,5 +46,5 @@ export abstract class StateService {
   abstract luckinsCheckForPriceUpdate();
   abstract openContactsPanel();
   abstract saveContact(contact);
-  abstract publishItemsForDistributorPricing(pricingItem: PricingItem[]): Observable<boolean>;
+  abstract publishItemsForDistributorPricing(pricingItem: PricingItem[]): Observable<PublishItemsForDistributorPricingResponse>;
 }
