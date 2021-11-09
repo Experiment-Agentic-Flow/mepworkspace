@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY } from 'rxjs';
-import { cold } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-
-import { NavigationStateService } from './navigation-state.service';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { cold } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { MenuConfigFactory } from '../menu/menu-config-factory';
+import { HcuiMenuType } from './../../../../../libs/shared/navigation/model/src/lib/models/application-menu-types/hcui-menu-type';
+import { NavigationStateService } from './navigation-state.service';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -37,6 +37,23 @@ describe('NavigationStateService', () => {
           useFactory: () => MockService(ApplicationSettingsFacade, { companySettings$: EMPTY }),
         },
         { provide: McaaFacade, useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }) },
+        {
+          provide: MenuConfigFactory,
+          useFactory: () =>
+            MockService(MenuConfigFactory, {
+              getMenuOptions() {
+                return EMPTY;
+              },
+            }),
+        },
+        {
+          provide: NavigationFacade,
+          useFactory: () =>
+            MockService(NavigationFacade, {
+              menuType$: EMPTY,
+              isMenuTypeLoaded$: EMPTY,
+            }),
+        },
       ],
     });
   });
@@ -48,6 +65,15 @@ describe('NavigationStateService', () => {
     const subject = TestBed.inject(NavigationStateService);
 
     expect(subject.companyName$).toBeObservable(cold('a', { a: 'test' }));
+  });
+
+  it('should set companyName to undefined if customer is undefined', () => {
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.selectedCustomer$ = cold('a', { a: undefined });
+
+    const subject = TestBed.inject(NavigationStateService);
+
+    expect(subject.companyName$).toBeObservable(cold('a', { a: undefined }));
   });
 
   [
@@ -112,5 +138,30 @@ describe('NavigationStateService', () => {
     subject.logout();
 
     expect(logoutSpy).toHaveBeenCalled();
+  });
+
+  it('should get the menuOptions when menu type is loaded', () => {
+    const menuConfigFactory = TestBed.inject(MenuConfigFactory);
+    const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.menuType$ = of(HcuiMenuType.Home);
+    navigationFacade.isMenuTypeLoaded$ = of(true);
+
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const emits = [];
+    subject.menuOptions$.subscribe((menuOptions) => emits.push(menuOptions));
+
+    expect(emits[0]).toEqual({});
+    expect(getMenuOptionsSpy).toHaveBeenCalled();
+  });
+
+  it('should get the header Icon', () => {
+    const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+
+    const result = subject.getHeaderIcon();
+
+    expect(result).toEqual('../assets/images/blueMidBkg_logoOnly.svg');
   });
 });
