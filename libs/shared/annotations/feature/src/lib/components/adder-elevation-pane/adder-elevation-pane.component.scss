@@ -1,6 +1,6 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-#adderPanel{
+#adderElevationPanel{
     position: relative;
     width: 113px;
     height: 0px;
@@ -15,7 +15,7 @@
     z-index: 0;
 }
 
-#adderPanel.open{
+#adderElevationPanel.open{
     top: 32px;
     transition: all 0.3s;
     visibility: visible;
@@ -33,17 +33,17 @@
         transition: all 0.3s;
         visibility: visible;
     } 
-    & #adderLabel{        
+    & #adderElevationLabel{        
         visibility: visible;
     }
-    & #adderInput{
+    & #adderElevationInput{
         visibility: visible;
 
     }
 }
 
 
-#adderInput{
+#adderElevationInput{
     height: 32px;
     border: 1px solid $col_gray_0;
     box-sizing: border-box;
@@ -70,7 +70,7 @@
     visibility: hidden;
 }
 
-#adderLabel{
+#adderElevationLabel{
     margin-bottom: 5px;
     font-family: Open Sans;
     font-style: normal;

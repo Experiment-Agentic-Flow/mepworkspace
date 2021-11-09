@@ -32,17 +32,15 @@
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
+
   <mep-adder-elevation-pane
-    [paneOpen]="isInAdderMode"
-    [inAdderMode]="true"
-    [adderOrElevationValue]="adderValue"
+    [paneOpen]="showAdderElevationPane"
+    [adderElevationMode]="adderElevationMode"
+    [adderOrElevationValue]="adderOrElevationValue"
     (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
   >
   </mep-adder-elevation-pane>
 </div>
-
-
-
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
@@ -156,7 +154,9 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-  <mep-autocount-search-popup></mep-autocount-search-popup>
+  <mep-autocount-search-popup 
+    (editSearchArea)="onAutoCountLaunchSearch()">
+  </mep-autocount-search-popup>
  
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
@@ -210,7 +210,7 @@
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
     [isInAdderMode]="isInAdderMode"
-    [adderValue]="adderValue"
+    [adderValue]="adderCanvasValue"
   >
 
   </mep-canvas>
