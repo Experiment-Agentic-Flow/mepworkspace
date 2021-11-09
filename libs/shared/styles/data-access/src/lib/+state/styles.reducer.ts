@@ -1,4 +1,4 @@
-import { LinePatternType, PointStyleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/data-models/estimate-models';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as stylesActions from './styles.actions';
 
@@ -30,7 +30,7 @@ export interface StylesPartialState {
 const defaultStyle: Style = {
   id: 'default',
   name: 'Default',
-  pointStyle: PointStyleType.Circle,
+  pointStyle: CIRCLE_STYLES.circle,
   linePattern: LinePatternType.Solid,
   pointSize: 3,
   strokeWidth: 3,
