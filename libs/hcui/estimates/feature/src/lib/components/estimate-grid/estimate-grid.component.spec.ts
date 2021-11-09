@@ -90,13 +90,9 @@ describe('EstimateGridComponent', () => {
     };
 
     const stateServiceStub = <any>{
-      get featureScheduleItems$() {
-        return of(true);
-      },
       featureProjects$: of(false),
       selectedProjectId$: of(''),
       isFeatureProWbsEnabled$: of(),
-      resetUnassignedScheduleItems: () => {},
       resetLastUserWbsNode: () => {},
       resetUsedWorkBreakdowns:() => {}
     };
@@ -143,7 +139,6 @@ describe('EstimateGridComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
@@ -202,7 +197,6 @@ describe('EstimateGridComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
@@ -227,7 +221,6 @@ describe('EstimateGridComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
@@ -251,7 +244,6 @@ describe('EstimateGridComponent', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-    spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
 
     const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
     spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
@@ -411,7 +403,6 @@ describe('EstimateGridComponent', () => {
       const selectEstimateSpy = spyOn(estimatesFacade, 'selectEstimate').and.callFake(() => {});
       const stateService: StateService = TestBed.inject(StateService);
       spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-      spyOn(stateService, 'resetUnassignedScheduleItems').and.callFake(() => {});
       stateService.isFeatureProWbsEnabled$ = of(false);
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
@@ -420,7 +411,6 @@ describe('EstimateGridComponent', () => {
 
       component.onRowDblClick(fakeEvent);
 
-      expect(stateService.resetUnassignedScheduleItems).toHaveBeenCalled();
       expect(selectEstimateSpy).toHaveBeenCalledWith(expectedEstimateid);
       expect(stateService.resetLastUserWbsNode).toHaveBeenCalled();
     });
