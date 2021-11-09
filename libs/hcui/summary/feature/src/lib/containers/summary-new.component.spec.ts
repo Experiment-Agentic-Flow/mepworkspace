@@ -646,7 +646,7 @@ describe('SummaryNewComponent', () => {
 
     it('should publish items for distributor pricing', () => {
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ collerationId: '1' }));
+      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
       const fixture = TestBed.createComponent(SummaryNewComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -685,7 +685,7 @@ describe('SummaryNewComponent', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ collerationId: '1' }));
+      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
       const fixture = TestBed.createComponent(SummaryNewComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;

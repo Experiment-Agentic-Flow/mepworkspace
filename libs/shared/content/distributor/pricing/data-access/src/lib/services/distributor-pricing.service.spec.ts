@@ -48,7 +48,7 @@ describe('PricingServerlessService', () => {
         method: 'POST',
         url: 'https://distributorPricing/publishitems',
       });
-      mockRequest.flush({collerationId: '1'});
+      mockRequest.flush({correlationId: '1'});
 
       expect(mockRequest.request.body).toEqual(<PricingItem[]>[
         {
@@ -61,7 +61,7 @@ describe('PricingServerlessService', () => {
           size: 'Size',
         },
       ]);
-      expect(result).toEqual({collerationId: '1'});
+      expect(result).toEqual({correlationId: '1'});
     });
   });
 });
