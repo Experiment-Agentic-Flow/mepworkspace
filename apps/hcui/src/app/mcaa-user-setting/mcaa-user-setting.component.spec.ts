@@ -1,10 +1,15 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { MockDirective, MockProvider, MockService } from 'ng-mocks';
-import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
+import { cold } from 'jasmine-marbles';
+import { MockDirective, MockService } from 'ng-mocks';
+import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
 
 describe('McaaUserSettingComponent', () => {
@@ -14,23 +19,23 @@ describe('McaaUserSettingComponent', () => {
       declarations: [McaaUserSettingComponent, MockDirective(TranslocoDirective)],
       providers: [
         {
-          provide: NavigationConfig,
-          useFactory: () =>
-            MockService(NavigationConfig, {
-              mcaaPageRoute: 'mcaaTestRoute',
-              mcaaPageReloadRoute: 'mcaaReloadTestRoute',
-            }),
-        },
-        {
-          provide: NAVIGATION_STATE_SERVICE,
-          useFactory: () => MockProvider(NAVIGATION_STATE_SERVICE),
-        },
-        {
           provide: NavigationFacade,
           useFactory: () =>
             MockService(NavigationFacade, {
               setUserSettingsPopover() {},
             }),
+        },
+        {
+          provide: McaaFacade,
+          useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }),
+        },
+        {
+          provide: LicenseFacade,
+          useFactory: () => MockService(LicenseFacade, { featureMCAALabor$: EMPTY }),
+        },
+        {
+          provide: ApplicationSettingsFacade,
+          useFactory: () => MockService(ApplicationSettingsFacade, { companySettings$: EMPTY }),
         },
       ],
     }).compileComponents();
@@ -54,7 +59,7 @@ describe('McaaUserSettingComponent', () => {
 
     component.addMcaaToken();
 
-    expect(navigateSpy).toHaveBeenCalledWith(['/mcaaTestRoute']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/mcaaauthentication']);
   });
 
   it('should not call router.navigate when "addMcaaToken()" is called but user is on the same page', fakeAsync(() => {
@@ -64,7 +69,7 @@ describe('McaaUserSettingComponent', () => {
     const fixture = TestBed.createComponent(McaaUserSettingComponent);
     const component = fixture.componentInstance;
 
-    spyOn<any>(component, 'getWindow').and.returnValue({ location: { href: 'mcaaTestRoute' } });
+    spyOn<any>(component, 'getWindow').and.returnValue({ location: { href: 'mcaaauthentication' } });
 
     fixture.detectChanges();
     flush();
@@ -89,5 +94,27 @@ describe('McaaUserSettingComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalled();
     expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
+  });
+
+  [
+    { featureMCAALabor: true, industry: DiscriminatorIndustry.Mechanical, showMcaa: true },
+    { featureMCAALabor: true, industry: DiscriminatorIndustry.Electrical, showMcaa: false },
+    { featureMCAALabor: false, industry: DiscriminatorIndustry.Mechanical, showMcaa: false },
+    { featureMCAALabor: false, industry: DiscriminatorIndustry.Electrical, showMcaa: false },
+  ].forEach(({ featureMCAALabor, industry, showMcaa }) => {
+    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor} and industry is ${industry}`, () => {
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = cold('a', { a: featureMCAALabor });
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.companySettings$ = cold('a', {
+        a: <any>{ industry: industry },
+      });
+
+      const fixture = TestBed.createComponent(McaaUserSettingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.showMcaa$).toBeObservable(cold('a', { a: showMcaa }));
+    });
   });
 });
