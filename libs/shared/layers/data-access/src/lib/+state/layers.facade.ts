@@ -12,6 +12,7 @@ export class LayersFacade {
   isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
   isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
+  //isLayerEditInProgress$ = this.store.select(layersQuery.isLayerEditInProgress)
   isBusy$ = this.store.select(layersQuery.isBusy);
   IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
   selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
@@ -22,6 +23,9 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
   }
 
+  editLayer(layerName: string, styleId: string) {
+    this.store.dispatch(LayersActions.editLayerNode({ layerName, styleId }));
+  }
   toggleCreateLayerDialog = (toggleDialog: boolean) =>
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
 

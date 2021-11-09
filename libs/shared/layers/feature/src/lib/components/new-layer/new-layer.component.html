@@ -38,7 +38,7 @@
                   {{t('cancel')}}
                 </button>
                 <button class="btn btn-primary" (click)="onCreateLayer()">
-                  {{t('create')}}
+                    {{ !layer ? t('create') : t('save') }}
                 </button>
               </div>
         </div>

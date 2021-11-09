@@ -2,6 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 import * as LayersActions from './layers.actions';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerNode } from '../models/layerNode';
+import { TRANSLOCO_FALLBACK_STRATEGY } from '@ngneat/transloco';
 
 export const LAYERS_FEATURE_KEY = 'layers';
 
@@ -17,6 +18,7 @@ export interface LayersState {
   manageLayersVisible: boolean;
   isLayerSaveInProgress: boolean;
   isLayerDeleteInProgress: boolean;
+  //isLayerEditInProgress: boolean;
   selectedLayerId: string;  
 }
 
@@ -33,6 +35,7 @@ export const initialState: LayersState = {
   manageLayersVisible: false,
   isLayerSaveInProgress: false,
   isLayerDeleteInProgress: false,
+  //isLayerEditInProgress: false,
   selectedLayerId: null
 };
 
@@ -154,6 +157,34 @@ const layersReducer = createReducer(
   on(LayersActions.deleteLayerFailure, (state, action) => ({
     ...state,
     isLayerDeleteInProgress: false
+  })),
+
+  //edit layer
+  on(LayersActions.editLayerNode, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: true
+  })),
+  on(LayersActions.editLayerNodeSuccess, (state, action) => {
+    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
+    const layer = state.layers[targetLayerIndex];
+    const updatedLayer = {
+      ...layer,
+      ...action.node
+    };
+
+    const updatedLayers = [...state.layers];
+    updatedLayers[targetLayerIndex] = updatedLayer;
+    return {
+      ...state,
+      layers: updatedLayers,
+      selectedLayerId: null,
+      isLayerSaveInProgress: false,
+      createLayerPopupVisible: false
+    };
+  }),
+  on(LayersActions.editLayerNodeFailure, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: false
   })),
 );
 
