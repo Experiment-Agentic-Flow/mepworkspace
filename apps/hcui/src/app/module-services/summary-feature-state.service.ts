@@ -16,8 +16,8 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { PricingServerlessService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { PricingItem, PublishItemsForDistributorPricingResponse } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -64,7 +64,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private hideSystemsService: HideSystemsService,
     private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService,
-    private pricingServerlessService: PricingServerlessService
+    private distributorPricingService: DistributorPricingService
   ) {
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
@@ -136,7 +136,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.contactsFacade.saveContact(contact);
   }
 
-  publishItemsForDistributorPricing(pricingItems: PricingItem[]): Observable<boolean> {
-    return this.pricingServerlessService.publishItemsForDistributorPricing(pricingItems);
+  publishItemsForDistributorPricing(pricingItems: PricingItem[]): Observable<PublishItemsForDistributorPricingResponse> {
+    return this.distributorPricingService.publishItemsForDistributorPricing(pricingItems);
   }
 }

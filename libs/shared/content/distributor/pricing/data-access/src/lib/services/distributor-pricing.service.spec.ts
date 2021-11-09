@@ -1,34 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 
-import { PricingServerlessService } from './pricing-serverless.service';
+import { DistributorPricingService } from './distributor-pricing.service';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
-import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { PricingItem, PublishItemsForDistributorPricingResponse } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 describe('PricingServerlessService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [PricingServerlessService, { provide: DistributorPricingDataAccessConfig, useFactory: () => ({}) }],
+      providers: [DistributorPricingService, { provide: DistributorPricingDataAccessConfig, useFactory: () => ({}) }],
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(PricingServerlessService);
+    const subject = TestBed.inject(DistributorPricingService);
     expect(subject).toBeDefined();
   });
 
   describe('publishItemsForDistributorPricing', () => {
     it('should make a request to the Building Data API for items based on the provided search filter', () => {
       const config = TestBed.inject(DistributorPricingDataAccessConfig);
-      config.publishItemsDistributorPricingURI = 'https://distributorPricing/publishItemsForDistributorPricing';
+      config.distributorPricingURI = 'https://distributorPricing';
 
       const httpTestingController = TestBed.inject(HttpTestingController);
 
-      const subject = TestBed.inject(PricingServerlessService);
+      const subject = TestBed.inject(DistributorPricingService);
 
       // Act
-      let result: boolean;
+      let result: PublishItemsForDistributorPricingResponse;
       subject
         .publishItemsForDistributorPricing(<PricingItem[]>[
           {
@@ -46,9 +46,9 @@ describe('PricingServerlessService', () => {
       // Assert
       const mockRequest = httpTestingController.expectOne({
         method: 'POST',
-        url: 'https://distributorPricing/publishItemsForDistributorPricing',
+        url: 'https://distributorPricing/publishitems',
       });
-      mockRequest.flush({});
+      mockRequest.flush({collerationId: '1'});
 
       expect(mockRequest.request.body).toEqual(<PricingItem[]>[
         {
@@ -61,7 +61,7 @@ describe('PricingServerlessService', () => {
           size: 'Size',
         },
       ]);
-      expect(result).toEqual(<any>{});
+      expect(result).toEqual({collerationId: '1'});
     });
   });
 });
