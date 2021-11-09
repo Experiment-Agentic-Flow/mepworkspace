@@ -2,16 +2,26 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
-import { EstimateModelsModule, MenuType } from '@hcworkspace/data-models/estimate-models';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxButtonModule, DxDataGridModule, DxFormModule, DxListModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxDataGridModule,
+  DxFormModule,
+  DxListModule,
+  DxNumberBoxModule,
+  DxPopupModule,
+  DxSelectBoxModule,
+  DxTextBoxModule,
+} from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { BlendedrateComponent } from './components/blendedrate/blendedrate.component';
 import { BreakWorkBreakdownStructureComponent } from './components/break-work-breakdown-structure/break-work-breakdown-structure.component';
@@ -53,7 +63,6 @@ import { SwitchRateComponent } from './components/switch-rate/switch-rate.compon
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { EstimateCloseoutComponent } from './containers/estimate-closeout/estimate-closeout.component';
 
-
 export const closeoutRoutes: Route[] = [
   { path: '', component: CloseoutComponent, canActivate: [MepAuthenticateGuard] },
 ];
@@ -73,7 +82,8 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuLabor', 'menuCloseout'],
         },
       },
       {
@@ -86,7 +96,8 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
         },
       },
       {
@@ -99,7 +110,8 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
         },
       },
       {
@@ -112,7 +124,8 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuSubContractors', 'menuCloseout'],
         },
       },
       {
@@ -125,10 +138,11 @@ export const estimateCloseoutRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuFinalPricing', 'menuCloseout'],
         },
       },
-    ]
+    ],
   },
 ];
 

@@ -1,11 +1,9 @@
-import { Component, HostListener, Inject, Input } from '@angular/core';
-import { Router } from '@angular/router';
-
+import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
-
-import { AptrinsicService } from '@hcworkspace/gainsight';
-
+import { Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
 
 @Component({
@@ -13,26 +11,23 @@ import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-servic
   templateUrl: './user-settings-menu.component.html',
   styleUrls: ['./user-settings-menu.component.scss'],
 })
-export class UserSettingsMenuComponent {
-  //TODO: HON-11746: These inputs should come from state
-  @Input() isGainsightIconHidden: boolean;
-  @Input() isUserSettingsHidden: boolean;
+export class UserSettingsMenuComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
 
+  isGainsightHidden$ = this.navigationFacade.topbarElements$.pipe(map((elements) => elements?.isGainsightHidden));
+  isUserSettingsHidden$ = this.navigationFacade.topbarElements$.pipe(map((elements) => elements?.isUserSettingsHidden));
+  isUserSettingsPopoverVisible$ = this.navigationFacade.isUserSettingsPopoverVisible$;
+  userSettings$ = this.navigationFacade.userSettings$;
   isAuthenticated$ = this.stateService.isAuthenticated$;
   userName$ = this.stateService.userName$;
   companyName$ = this.stateService.companyName$;
   showMcaa$ = this.stateService.showMcaa$;
-  mcaaDetails$ = this.stateService.mcaaDetails$;
   showMyTrimbleAccountMenuLink$ = this.stateService.showMyTrimbleAccountMenuLink$;
   myTrimbleAccountURI$ = this.stateService.myTrimbleAccountURI$;
-  isSettingsEnabled$ = this.stateService.isSettingsEnabled$;
-  isTrimbleAdmin$ = this.stateService.isTrimbleAdmin$;
 
-  isGainsightBotStarted = false;
-  isGainsightBotShown = false;
-  userSettingsPopupVisible = false;
   clickedInside = false;
-  showMcaaAuthenticationPopup = true;
+  isUserSettingsPopoverVisible = false;
+  isGainsightPopoverVisible = false;
 
   @HostListener('click')
   clickInside() {
@@ -47,34 +42,25 @@ export class UserSettingsMenuComponent {
     this.clickedInside = false;
   }
 
-  @HostListener('window:blur', ['$event'])
-  clickoutInIframe() {
-    if (!this.clickedInside) {
-      this.closeAllPopups();
-    }
-    this.clickedInside = false;
-  }
-
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
-    private router: Router,
     private translocoService: TranslocoService,
-    private aptrinsicService: AptrinsicService
+    private navigationFacade: NavigationFacade
   ) {}
 
-  //TODO: HON-11746: MCAA should be its own sub component once userSettingsPopupVisible is moved to state
-  addMcaaToken() {
-    const relativePath = 'mcaaauthentication';
-    const windowObject = this.getWindow();
-    if (windowObject.location.href.includes(relativePath)) {
-      this.router
-        .navigateByUrl('/mcaareload', { skipLocationChange: true })
-        .then(() => this.router.navigate([relativePath]));
-    } else {
-      this.router.navigate(['/' + relativePath]);
-    }
+  ngOnInit(): void {
+    this.navigationFacade.isGainsightBotPopoverVisible$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isGainsightBotPopoverVisible) => (this.isGainsightPopoverVisible = isGainsightBotPopoverVisible));
 
-    this.userSettingsPopupVisible = false;
+    this.navigationFacade.isUserSettingsPopoverVisible$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isUserSettingsPopoverVisible) => (this.isUserSettingsPopoverVisible = isUserSettingsPopoverVisible));
+  }
+
+  togglePopover() {
+    this.navigationFacade.setGainsightPopover(false);
+    this.navigationFacade.toggleUserSettingsPopover();
   }
 
   logout() {
@@ -107,74 +93,17 @@ export class UserSettingsMenuComponent {
     });
   }
 
-  togglePopover() {
-    const temp = this.userSettingsPopupVisible;
-    this.closeAllPopups();
-    this.userSettingsPopupVisible = !temp;
-  }
+  closeAllPopups() {
+    if (this.isUserSettingsPopoverVisible) {
+      this.navigationFacade.setUserSettingsPopover(false);
+    }
 
-  //TODO: HON-11746: All Gainsight functions and template should be in in another component once we have navigation state management
-  toggleGainsightBot() {
-    if (!this.isGainsightBotStarted) {
-      this.startGainsightBot();
-    } else if (!this.isGainsightBotShown) {
-      this.getGainsightBot();
-    } else {
-      // must be started and shown, so only remaining intention is to hide
-      this.hideGainsightBot();
+    if (this.isGainsightPopoverVisible) {
+      this.navigationFacade.setGainsightPopover(false);
     }
   }
 
-  startGainsightBot() {
-    this.closeAllPopups();
-
-    this.aptrinsicService.aptrinsicBot('start', {
-      id: this.aptrinsicService.ID_KnowledgeBot,
-      fetchDefault: true,
-      onDone: this.startGainsightBotDone(),
-      onError: console.error,
-    });
-  }
-
-  getGainsightBot() {
-    this.closeAllPopups();
-
-    this.aptrinsicService.aptrinsicBot('get', {
-      fetchDefault: true,
-      id: this.aptrinsicService.ID_KnowledgeBot,
-      onDone: this.getGainsightBotDone(),
-      onError: console.error,
-    });
-  }
-
-  hideGainsightBot() {
-    this.aptrinsicService.aptrinsicBot('hide');
-    this.isGainsightBotShown = false;
-  }
-
-  startGainsightBotDone() {
-    this.isGainsightBotStarted = true;
-    this.isGainsightBotShown = true;
-  }
-
-  getGainsightBotDone() {
-    this.isGainsightBotShown = true;
-    this.aptrinsicService.aptrinsicBot('show');
-  }
-
-  closeAllPopups() {
-    this.closePopover();
-    this.hideGainsightBot();
-  }
-
-  closePopover() {
-    this.userSettingsPopupVisible = false;
-  }
-
-  // needed for code coverage, while definitely not the cleanest way to do it, it gets the job done with minimal overhead
-  // this is a matter of taste, some would argue that no one should use the browser objects directly but instead
-  // provide them via an InjectionToken to also facilitate mocking them, but this would be overkill at this point for us
-  private getWindow() {
-    return window;
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

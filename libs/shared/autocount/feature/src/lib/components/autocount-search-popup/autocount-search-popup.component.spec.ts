@@ -1,8 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
+import {
+  DxPopupTestDoubleComponent,
+  DxSliderTestDoubleComponent,
+  DxoTooltipTestDoubleComponent,
+} from '@hcworkspace/devextreme-test-doubles';
 
 describe('AutocountSearchPopupComponent', () => {
   let component: AutoCountSearchPopupComponent;
@@ -10,9 +15,19 @@ describe('AutocountSearchPopupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
-      declarations: [AutoCountSearchPopupComponent],
-      providers: [FormBuilder],
+      imports: [
+        TranslocoTestingModule,
+        NgSelectModule,
+        FormsModule,        
+        ReactiveFormsModule,
+      ],
+      declarations: [
+        DxPopupTestDoubleComponent,
+        DxSliderTestDoubleComponent,
+        DxoTooltipTestDoubleComponent,
+        AutoCountSearchPopupComponent,
+      ],
+      providers: [FormBuilder, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
 
@@ -92,6 +107,25 @@ describe('AutocountSearchPopupComponent', () => {
       const result = component.formatRangeSliderLabel(value);
 
       expect(result).toEqual('10');
+    });
+  });
+
+  describe('editSelection()', () => {
+    it('should hide modal dialog', () => {
+      component.display();
+      expect(component.isDisplayedModal).toBeTruthy();
+
+      component.editSelection();
+
+      expect(component.isDisplayedModal).toBeFalsy();
+    });
+
+    it('should emit editSearchArea event', () => {
+      spyOn(component.editSearchArea, 'emit');
+
+      component.editSelection();
+
+      expect(component.editSearchArea.emit).toHaveBeenCalled();
     });
   });
 });
