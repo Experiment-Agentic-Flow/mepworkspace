@@ -33,7 +33,7 @@ export const loadThumbNailsSuccess = createAction(
 
 export const createEstimate = createAction(
   '[Estimates] Create Estimate',
-  props<{ estimate: Estimate; featureScheduleItems: boolean }>()
+  props<{ estimate: Estimate; }>()
 );
 
 export const createEstimateSuccess = createAction(
@@ -55,7 +55,7 @@ export const updateEstimates = createAction('[Estimates] Update Estimates', prop
 
 export const editEstimate = createAction(
   '[Estimates] Edit Estimate',
-  props<{ estimate: Estimate; featureScheduleItems: boolean }>()
+  props<{ estimate: Estimate; }>()
 );
 
 export const editEstimateSuccess = createAction('[Estimates] Edit Estimate Success', props<{ estimate: Estimate }>());
@@ -81,7 +81,7 @@ export const changeLaborUnits = createAction(
 
 export const revertEditedEstimateLaborUnits = createAction(
   '[Estimates] Revert Edited Estimate Labor Units',
-  props<{ estimate: Estimate; featureScheduleItems: boolean }>()
+  props<{ estimate: Estimate; }>()
 );
 
 export const deleteAllEstimatesForProject = createAction(
