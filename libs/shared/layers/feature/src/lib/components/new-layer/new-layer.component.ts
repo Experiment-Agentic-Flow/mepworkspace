@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -15,7 +15,7 @@ export class NewLayerComponent implements OnInit {
   layers$: Observable<LayerNode[]>;
   submitted = false;
   styles$ : Observable<Style[]>;
-  
+  @Input() layer: LayerNode;
   constructor(
     public formBuilder: FormBuilder, 
     private layersFacade: LayersFacade,
@@ -23,8 +23,8 @@ export class NewLayerComponent implements OnInit {
 
   ngOnInit(): void {
     this.createLayerForm = this.formBuilder.group({
-      name: ['', Validators.required],
-      layerDefaultStyle: [null],      
+      name: [this.layer?.nodeName ?? '', Validators.required],
+      layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],      
     });
     this.layers$ = this.layersFacade.layers$;
     this.styles$ = this.stateService.styles$;
@@ -40,11 +40,18 @@ export class NewLayerComponent implements OnInit {
   }
 
   onCreateLayer() {
+    
     this.submitted = true;
     if (this.createLayerForm.invalid) {
       return;
     }
-    
-    this.layersFacade.createLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
+    if(!this.layer){
+      this.layersFacade.createLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
+    }
+    else{
+      console.log("ss",this.createLayerForm.value);
+      this.layersFacade.editLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
+    }
+   
   }
 }
