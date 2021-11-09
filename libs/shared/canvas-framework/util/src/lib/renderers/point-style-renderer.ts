@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { PointStyleType } from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { CanvasRenderer } from './canvas-renderer';
 
@@ -35,31 +35,31 @@ export class PointStyleRenderer {
 
   _render(circleStyle, size, fill, stroke, cacheMissCallback) {
     switch (circleStyle) {
-      case PointStyleType.CircleOutline:
+      case CIRCLE_STYLES.circleOutline:
         this.canvasRenderer.renderTransparentCircle(size / 2);
         this.canvasRenderer.renderCircleOutline(size / 2, stroke);
         break;
-      case PointStyleType.Cross:
+      case CIRCLE_STYLES.cross:
         this.canvasRenderer.renderCross(size, size / 3, fill, stroke);
         break;
-      case PointStyleType.DiagonalCross:
+      case CIRCLE_STYLES.crossDiagonal:
         this.canvasRenderer.renderCrossDiagonal(size, size / 3, fill, stroke);
         break;
-      case PointStyleType.Square:
+      case CIRCLE_STYLES.square:
         this.canvasRenderer.renderSquare(size, fill, stroke);
         break;
-      case PointStyleType.SquareOutline:
+      case CIRCLE_STYLES.squareOutline:
         this.canvasRenderer.renderTransparentSquare(size);
         this.canvasRenderer.renderSquareOutline(size, stroke);
         break;
-      case PointStyleType.Triangle:
+      case CIRCLE_STYLES.triangle:
         this.canvasRenderer.renderTriangle(size, fill, stroke);
         break;
-      case PointStyleType.TriangleOutline:
+      case CIRCLE_STYLES.triangleOutline:
         this.canvasRenderer.renderTransparentTriangle(size);
         this.canvasRenderer.renderTriangleOutline(size, stroke);
         break;
-      case PointStyleType.Circle:
+      case CIRCLE_STYLES.circle:
       default:
         this.canvasRenderer.renderCircle(size / 2, fill, stroke);
         break;

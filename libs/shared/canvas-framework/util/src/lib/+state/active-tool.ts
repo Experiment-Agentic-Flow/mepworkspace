@@ -1,4 +1,4 @@
-import { PointStyleType } from '@hcworkspace/data-models/estimate-models';
+import Constants from '../config/constants';
 
 export interface CanvasTool {
   name: string;
@@ -57,7 +57,7 @@ export default class ActiveTool {
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
     styleId: 'default',
-    circleStyle: PointStyleType.Circle
+    circleStyle: Constants.CIRCLE_STYLES.circle
   };
 
   static changeProperties(properties) {

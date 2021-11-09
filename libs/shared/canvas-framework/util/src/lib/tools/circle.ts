@@ -1,4 +1,3 @@
-import { PointStyleType } from '@hcworkspace/data-models/estimate-models';
 import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -29,7 +28,7 @@ export default class CircleTool {
       groupType: 'circle',
       detailScaleMultiplier: 0,
       workspaceId: '',
-      circleStyle: PointStyleType.Circle,
+      circleStyle: Constants.CIRCLE_STYLES.circle,
     };
 
     var mouseState: any;
