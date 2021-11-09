@@ -35,9 +35,8 @@ export class EstimateService {
     return this.httpClient.post<DrawingView[]>(this.env.drawingsURI + '/drawing/list', payload);
   }
 
-  createEstimate(estimate: Estimate, featureScheduleItems: boolean): Observable<Estimate> {
-        const url = this.env.estimateURI + '?copyJobItems=' + !featureScheduleItems;
-        return this.httpClient.post<Estimate>(url, estimate);
+  createEstimate(estimate: Estimate): Observable<Estimate> {
+        return this.httpClient.post<Estimate>(this.env.estimateURI, estimate);
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {

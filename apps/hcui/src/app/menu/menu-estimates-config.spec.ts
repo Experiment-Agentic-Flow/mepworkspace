@@ -6,11 +6,10 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { Menu } from './menu';
+import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { MenuOptions } from './menu-options';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -91,7 +90,6 @@ describe('MenuEstimatesConfig', () => {
 
   const estimateFacadeStub = {
     selectedEstimate$: of(<any>{ physicalDrawings: [], version: undefined }),
-    estimateSetupUrlForEstimate$: of(undefined),
   };
 
   const drawingFacadeStub = {
@@ -102,7 +100,6 @@ describe('MenuEstimatesConfig', () => {
   const licenseFacadeStub = {
     featureProjectAttachments$: of(false),
     featureProjects$: of(false),
-    featureScheduleItems$: of(false),
     featureDistributorManagement$: of(false),
   };
 
@@ -173,7 +170,7 @@ describe('MenuEstimatesConfig', () => {
     })
   );
 
-  it('should not include the Systems link when featureScheduleItems$ is false and checkHideSystems() returns true', () => {
+  it('should not include the Systems link when checkHideSystems() returns true', () => {
     const subject = TestBed.inject(MenuEstimatesConfig);
 
     const emissions = [];
@@ -191,7 +188,7 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[6].id).toEqual('menuOldCloseout');
   });
 
-  it('should show the estimate-closeout menu when featureScheduleItems$ is false and checkHideSystems() returns true and selectedEstimateVersion is 2', () => {
+  it('should show the estimate-closeout menu when checkHideSystems() returns true and selectedEstimateVersion is 2', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
 
@@ -221,7 +218,7 @@ describe('MenuEstimatesConfig', () => {
     expect(menuEstimateCloseout.items[4].id).toEqual('menuFinalPricing');
   });
 
-  it('should show the old closeout when featureScheduleItems$ is false and checkHideSystems() returns true and selectedEstimateVersion is 1', () => {
+  it('should show the old closeout when checkHideSystems() returns true and selectedEstimateVersion is 1', () => {
     const subject = TestBed.inject(MenuEstimatesConfig);
 
     const emissions = [];
@@ -248,12 +245,9 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[6].id).toEqual('menuOldCloseout');
   });
 
-  it('should include the Systems link when featureScheduleItems$ is false', () => {
+  it('should include the Systems link', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: [], version: 2 });
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureScheduleItems$ = of(false);
 
     const hideSystemsService = TestBed.inject(HideSystemsService);
     spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
