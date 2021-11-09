@@ -77,8 +77,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     });
 
     let id = this.route.snapshot.paramMap.get('listId');
-    this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists}
-    this.itemManagerFacade.setSelectedArea(this.activeArea);
+    this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists};
 
     this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive),
       distinctUntilChanged((previous, current) => {
@@ -107,6 +106,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
   ngOnInit() {
     this.isDataLoaded = false;
+    
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
     this.itemManagerFacade.loadItemListParts(this.activeArea.id);
 
