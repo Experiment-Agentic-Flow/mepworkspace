@@ -33,7 +33,6 @@ export const gainsightConfig: GainsightConfig = {
   GridSuffix_Changed: 'Changed',
   Trigger: 'Trigger',
 
-  SI_MoveScheduleItems: "Schedule List Assign To System",
   Action: "Action",
   ListNum: "# Lists",
 

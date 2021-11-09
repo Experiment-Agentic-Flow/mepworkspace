@@ -8,7 +8,7 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { DrawingSelectComponent } from '../drawing-select/drawing-select.component';
 import { StateService } from '../../application-services/state.service';
 import { FormsModule } from '@angular/forms';
-import { of, BehaviorSubject, EMPTY } from 'rxjs'
+import { of, BehaviorSubject } from 'rxjs'
 import { By } from '@angular/platform-browser';
 import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -78,7 +78,6 @@ describe('DrawingSelectComponent', () => {
             selectedPhysicalDrawings() { },
             physicalDrawings$: of([]),
             userId$: of(''),
-            get featureScheduleItems$() { return EMPTY }
           }
         }
       ]
@@ -908,9 +907,6 @@ describe('DrawingSelectComponent', () => {
       stateService.saveEstimate = jasmine.createSpy('saveEstimate');
       stateService.selectedEstimate$ = <any>of({ id: 'estimate-id' });
 
-      const featureScheduleItems = false;
-      spyOnProperty(stateService, 'featureScheduleItems$').and.returnValue(of(featureScheduleItems));
-
       const fixture = TestBed.createComponent(DrawingSelectComponent);
       fixture.detectChanges();
       const subject = fixture.componentInstance;
@@ -918,7 +914,7 @@ describe('DrawingSelectComponent', () => {
       subject.savePhysicalDrawings([{ id: 'drawing-id' }]);
 
       // Assert
-      expect(stateService.saveEstimate).toHaveBeenCalledWith({ id: 'estimate-id', physicalDrawings: [{ id: 'drawing-id' }] }, featureScheduleItems);
+      expect(stateService.saveEstimate).toHaveBeenCalledWith({ id: 'estimate-id', physicalDrawings: [{ id: 'drawing-id' }] });
     });
 
     it('should close the manage drawings dialog when closePhysicalDrawings is called', () => {
