@@ -25,7 +25,7 @@ describe('Physical Drawings Guard', () => {
     });
     
     describe('Physical Drawings Guard', () => {
-      [{ version: 1 }, { version: undefined }].forEach((testcase) => {
+      [{ version: 1 }, { version: undefined }, { version: null }].forEach((testcase) => {
         it('should return false, when the selected estimate has physical drawings and version is 1 or undefined', async () => {
           const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
           estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
@@ -44,6 +44,19 @@ describe('Physical Drawings Guard', () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>[]);
         estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+
+        const subject = TestBed.inject(PhysicalDrawingsGuard);
+
+        const emissions = [];
+        subject.canActivate().subscribe(v => emissions.push(v));
+
+        expect(emissions[0]).toEqual(true)
+      });
+
+      it('should return true, when the selected estimate has physical drawings but is a v2 estimate', () => {
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
+        estimatesFacade.selectedEstimate$ = of(<Estimate>{ version: 2 });
 
         const subject = TestBed.inject(PhysicalDrawingsGuard);
 

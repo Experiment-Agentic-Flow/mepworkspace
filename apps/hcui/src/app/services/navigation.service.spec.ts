@@ -1,5 +1,6 @@
 import { NavigationService } from "./navigation.service";
 import { of } from "rxjs";
+import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 
 describe('Navigation service', () => {
 
@@ -89,17 +90,28 @@ describe('Navigation service', () => {
       it('should NOT display the drawings link in the main menu if there are physical drawings present on the estimate', () => {
         const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
         const subject = new NavigationService(
-          <any>{ selectedEstimate$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{
+            selectedEstimate$: of({ physicalDrawings: ['physicalDrawing1'] }),
+            estimateSetupUrlForEstimate$: of(undefined),
+          },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(true) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-          <any>{ checkHideSystems() { return of(false) } }
+          <any>{
+            selectTranslateObject() {
+              return of(setupTranslationsMenu);
+            },
+          },
+          <any>{
+            checkHideSystems() {
+              return of(false);
+            },
+          }
         );
 
         const emissions = [];
-        subject.menuItems$.subscribe(v => emissions.push(v));
+        subject.menuItems$.subscribe((v) => emissions.push(v));
 
-        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.drawings);
+        const staticItems = emissions[0].filter((emission) => emission.text === setupTranslationsMenu.drawings);
         expect(staticItems).toEqual([]);
       });
 
@@ -109,35 +121,121 @@ describe('Navigation service', () => {
           <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(false) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-          <any>{ checkHideSystems() { return of(false) } }
+          <any>{
+            selectTranslateObject() {
+              return of(setupTranslationsMenu);
+            },
+          },
+          <any>{
+            checkHideSystems() {
+              return of(false);
+            },
+          }
         );
 
         const emissions = [];
-        subject.menuItems$.subscribe(v => {
+        subject.menuItems$.subscribe((v) => {
           emissions.push(v);
         });
-        const drawingLink = emissions[0].find(link => link.dataTest === 'drawings-link');
+        const drawingLink = emissions[0].find((link) => link.dataTest === 'drawings-link');
         expect(drawingLink).toEqual({ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' });
       });
 
       it('should display the drawings link in the main menu if the selected estimate is version 2', () => {
         const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
         const subject = new NavigationService(
-          <any>{ selectedEstimate$: of({ physicalDrawings: [], version : 2 }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{
+            selectedEstimate$: of({ physicalDrawings: [], version: 2 }),
+            estimateSetupUrlForEstimate$: of(undefined),
+          },
           <any>{ allDrawings$: of([]) },
           <any>{ featureScheduleItems$: of(false) },
-          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
-          <any>{ checkHideSystems() { return of(false) } }
+          <any>{
+            selectTranslateObject() {
+              return of(setupTranslationsMenu);
+            },
+          },
+          <any>{
+            checkHideSystems() {
+              return of(false);
+            },
+          }
         );
 
         const emissions = [];
-        subject.menuItems$.subscribe(v => {
+        subject.menuItems$.subscribe((v) => {
           emissions.push(v);
         });
-        const drawingLink = emissions[0].find(link => link.dataTest === 'drawings-link');
+        const drawingLink = emissions[0].find((link) => link.dataTest === 'drawings-link');
         expect(drawingLink).toEqual({ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' });
       });
+
+      [<PhysicalDrawing>{ name: 'name', id: '123' }, []].forEach((phDrawings) =>
+        it('should include the Drawings link when estimate version is 2 and it has or not physical drawings', () => {
+          const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
+          debugger;
+          const subject = new NavigationService(
+            <any>{
+              selectedEstimate$: of({ physicalDrawings: phDrawings, version: 2 }),
+              estimateSetupUrlForEstimate$: of(undefined),
+            },
+            <any>{ allDrawings$: of([]) },
+            <any>{ featureScheduleItems$: of(true) },
+            <any>{
+              selectTranslateObject() {
+                return of(setupTranslationsMenu);
+              },
+            },
+            <any>{
+              checkHideSystems() {
+                return of(false);
+              },
+            }
+          );
+
+          const emissions = [];
+          subject.menuItems$.subscribe((v) => emissions.push(v));
+
+          const drawingLink = emissions[0].find((link) => link.text === setupTranslationsMenu.drawings);
+          expect(drawingLink).toEqual({
+            text: setupTranslationsMenu.drawings,
+            link: '/drawings',
+            dataTest: 'drawings-link',
+          });
+        })
+      );
+
+      [1, undefined, null].forEach((estimateVersion) =>
+        it('should not include the Drawings link for v1 estimates with physical drawings', () => {
+          const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
+
+          const subject = new NavigationService(
+            <any>{
+              selectedEstimate$: of({
+                physicalDrawings: [<PhysicalDrawing>{ name: 'name', id: '123' }],
+                version: estimateVersion,
+              }),
+            },
+            <any>{ allDrawings$: of([]) },
+            <any>{ featureScheduleItems$: of(true) },
+            <any>{
+              selectTranslateObject() {
+                return of(setupTranslationsMenu);
+              },
+            },
+            <any>{
+              checkHideSystems() {
+                return of(false);
+              },
+            }
+          );
+
+          const emissions = [];
+          subject.menuItems$.subscribe((v) => emissions.push(v));
+
+          expect(emissions).toEqual([]);
+        })
+      );
     });
 
     describe('Takeoff', () => {
