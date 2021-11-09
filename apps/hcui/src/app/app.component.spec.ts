@@ -61,7 +61,6 @@ describe('AppComponent', () => {
     }
 
     const licenseFacadeStub = <LicenseFacade>{
-      featureTruEstLcSettings$: of(false),
       featureProjects$: of(false)
     }
 

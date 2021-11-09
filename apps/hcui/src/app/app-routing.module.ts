@@ -458,7 +458,6 @@ const appRoutes: Routes = [
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
     data: {
-      featureFlagGuard: { name: 'TruEst_LC_Settings', redirectTo: '', useDefaultRedirect: true },
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
@@ -467,7 +466,7 @@ const appRoutes: Routes = [
       },
       isSidebarShown: false,
     },
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
   },
   {
     path: 'attachments',
