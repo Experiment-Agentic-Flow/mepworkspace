@@ -86,6 +86,7 @@ exports.config = {
     // './specs/annotationSidePanel/selectAnnotationsVerifySidePanel.e2e-spec.ts',
     // './specs/manualCount/multipleSelectMoveCountAnnotation.e2e-spec.ts'
     // './specs/manualCount/multipleSelectDeleteCountAnnotation.e2e-spec.ts'
+    // './specs/primaryAutoCount/autoCountNewPrimarySearchVerifyModal.e2e-spec.ts'
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

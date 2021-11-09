@@ -24,6 +24,7 @@ export class CanvasAnnotationToolbarPage {
   lengthAnnotationButton = element(by.id('canvasToolLength'));
   freehandHighlighterAnnotationButton = element(by.id('canvasFreeHandHighlighter'));
   polarModeButton = element(by.id('canvasToolPolar'))
+  autoCountAnnotationButton = element(by.id('canvasToolAutoCount'))
 
   public async GetToolTipCanvasAnnotationToolbar(annotation) {
     let toolTip = '';
@@ -61,6 +62,9 @@ export class CanvasAnnotationToolbarPage {
         break;
       case 'freehandHighlighter':
         toolTip = await this.EventHandler.GetElementAttribute(this.freehandHighlighterAnnotationButton, 'title');
+        break;
+      case 'autoCount':
+        toolTip = await this.EventHandler.GetElementAttribute(this.autoCountAnnotationButton, 'title');
         break;
       default:
         console.log('Annotation Type is invalid !!!' + annotation);
@@ -108,6 +112,9 @@ export class CanvasAnnotationToolbarPage {
       case 'polarMode':
         await this.EventHandler.Click(this.polarModeButton);
         break;
+      case 'autoCount':
+        await this.EventHandler.Click(this.autoCountAnnotationButton);
+        break;  
       default:
         console.log('Annotation Type is invalid !!!' + annotationType);
     };
