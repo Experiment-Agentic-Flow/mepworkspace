@@ -173,7 +173,6 @@ describe('Navigation service', () => {
       [<PhysicalDrawing>{ name: 'name', id: '123' }, []].forEach((phDrawings) =>
         it('should include the Drawings link when estimate version is 2 and it has or not physical drawings', () => {
           const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
-          debugger;
           const subject = new NavigationService(
             <any>{
               selectedEstimate$: of({ physicalDrawings: phDrawings, version: 2 }),
