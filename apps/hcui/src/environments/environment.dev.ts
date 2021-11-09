@@ -105,7 +105,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
-  scheduleItemsURI: 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
