@@ -1,0 +1,48 @@
+<header *transloco="let t; read: 'settingsMenu'">
+  <div id="topNavigation" class="row nav fixed-top p-2">
+    <div id="leftSideTopNavigation" class="col-10">
+      <img
+        *ngIf="!currentTopBarElements.isToggleAndTitleHidden"
+        id="topNavigationHamburger"
+        src="./assets/images/hamburger.svg"
+        (click)="toggleSidebar()"
+      />
+
+      <img
+        *ngIf="!currentTopBarElements.isApplicationIconInteractive"
+        id="logoImg"
+        class="appIcon"
+        [src]="headerIcon"
+      />
+      <a id="goToHomeLink" *ngIf="currentTopBarElements.isApplicationIconInteractive" (click)="goToHome($event)"
+        ><img id="logo" class="appIcon" [src]="headerIcon"
+      /></a>
+      <ng-container *ngIf="!currentTopBarElements.isToggleAndTitleHidden">
+        <div *ngIf="title$ | async" id="verticalLine"></div>
+        <div class="title text-truncate">{{ title$ | async }}</div>
+      </ng-container>
+
+      <dx-tooltip target="#topNavigationHamburger" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('tooltip.mainMenu') }}</p>
+        </div>
+      </dx-tooltip>
+
+      <dx-tooltip target="#logo" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('tooltip.home') }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
+    <!-- Leaving these commented in case logs/socket info would help development
+          <div class="col-1 text-right">
+            <mep-socket></mep-socket>
+        </div>
+        <div class="col-1 text-right">
+          <mep-logs></mep-logs>
+        </div> -->
+    <div class="col-2 text-right">
+      <mep-user-settings-menu></mep-user-settings-menu>
+    </div>
+  </div>
+</header>
