@@ -1259,4 +1259,27 @@ describe('WbsExtendedSelectionComponent', () => {
     expect(component.dataSource).not.toBeNull();
     expect(component.activeWbsNodesExtended).toEqual(expectedNodes);
   });
+
+  it('should display the manageWbsEmpty if isSimpleMode is false and there are no active nodes', () => {
+    const wbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([]));
+    
+    const fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
+    const component = fixture.componentInstance;
+    component.isSimpleMode = false;
+    fixture.detectChanges();
+
+    const manageWbsEmpty = fixture.debugElement.query(By.css('#manageWbsEmpty')).nativeElement;
+    expect(manageWbsEmpty.innerText).toEqual('en.workBreakdownStructure.workBreakdownSelection.addTag');
+  });
+
+  it('should display the manageWbsEmpty if isSimpleMode is false and there are active nodes', () => {
+    const fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
+    const component = fixture.componentInstance;
+    component.isSimpleMode = false;
+    fixture.detectChanges();
+
+    const manageWbsEmpty = fixture.debugElement.query(By.css('#manageWbsEmpty'));
+    expect(manageWbsEmpty).toBeNull();
+  });
 });

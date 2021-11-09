@@ -487,35 +487,6 @@
         }
       }
     },
-    "schedule-items": {
-      "root": "libs/schedule-items",
-      "sourceRoot": "libs/schedule-items/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/schedule-items/src/test.ts",
-            "tsConfig": "libs/schedule-items/tsconfig.spec.json",
-            "karmaConfig": "libs/schedule-items/karma.conf.js"
-          },
-          "outputs": ["testreports/schedule-items"]
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/schedule-items/tsconfig.lib.json", "libs/schedule-items/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      },
-      "schematics": {
-        "@nrwl/schematics:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "ui-common": {
       "root": "libs/ui-common",
       "sourceRoot": "libs/ui-common/src",
@@ -6808,7 +6779,7 @@
       "projectType": "library",
       "root": "libs/shared/navigation/data-access",
       "sourceRoot": "libs/shared/navigation/data-access/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -6840,7 +6811,7 @@
       "projectType": "library",
       "root": "libs/shared/navigation/feature",
       "sourceRoot": "libs/shared/navigation/feature/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -6872,7 +6843,7 @@
       "projectType": "library",
       "root": "libs/shared/navigation/model",
       "sourceRoot": "libs/shared/navigation/model/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
