@@ -8,13 +8,19 @@
   position: relative;
   width: 100% !important;
 }
-
-.add-tag {
+.add-tag-button {
   position: absolute;
-  right: 0px;
+  right: 0;
   height: 20px;
   width: 20px;
   margin-right: 10px;
-  font-size: 18px;
-  color: $col_trimble_blue_mid;
+  border: 0;
+  padding: 0;
+  background-color: transparent;
+  outline: none;
+  & i {
+    margin-right: 10px;
+    font-size: 18px;
+    color: $col_trimble_blue_mid;
+  }
 }

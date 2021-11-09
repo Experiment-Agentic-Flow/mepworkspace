@@ -9,6 +9,7 @@
             <div class="annotation-type" *ngIf="!!(annotationType$ | async)"><span>{{ t(annotationType$ | async) }}</span></div>
             <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>
             <div class="annotation-details" *ngIf="!!(annotationLength$ | async)"><label>{{ t('totalLength') }}: </label> <span class="annotation-detail-value">  {{annotationLength$ | async }} {{ annotationLengthUom}} </span></div>
+            <div class="annotation-details" *ngIf="annotationCount"><label>{{ t('totalCount') }}: </label> <span class="annotation-detail-value">  {{annotationCount.counted}} {{ t('of') }} {{annotationCount.totalCount}} </span></div>
         </div>
     </div>
 </div>
