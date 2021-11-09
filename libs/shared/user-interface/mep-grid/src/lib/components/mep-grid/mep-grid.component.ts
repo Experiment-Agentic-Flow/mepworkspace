@@ -137,7 +137,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   @HostListener('window:resize', ['$event'])
   onResize(e) {
-    console.log("resized");
     this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
   }
 
