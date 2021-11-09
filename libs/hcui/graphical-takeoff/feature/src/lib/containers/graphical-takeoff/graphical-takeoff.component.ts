@@ -50,6 +50,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.graphicalTakeoffFacade.updateScaleSuccess$
+      .pipe(
+        filter((updated) => updated),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.takeoffBottomPanel.auditTrail.refreshAuditTrail();
+      });
+
     this.stateService.currentAnnotation$
       .pipe(takeWhile(() => this.alive))
       .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));

@@ -36,6 +36,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       const graphicalTakeoffFacadeStub = MockService(GraphicalTakeoffFacade, {
         saveAnnotationsSuccess$: EMPTY,
+        updateScaleSuccess$: EMPTY,
         deleteTakeoff: () => {},
         saveAnnotations: () => {},
         updateAnnotationGroup: () => {},
@@ -105,6 +106,42 @@ describe('GraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(component.activeDrawing).toEqual(drawing);
+  });
+
+  it('should refresh audit trail when scale was updated successfully', () => {
+    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const updatedSubject = new BehaviorSubject(false);
+    graphicalTakeoffFacade.updateScaleSuccess$ = updatedSubject.asObservable();
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {}
+    };
+    const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+    fixture.componentInstance.ngOnInit();
+    updatedSubject.next(true);
+
+    expect(refreshAuditTrailSpy).toHaveBeenCalled();
+  });
+
+  it('should not refresh audit trail when scale was not updated successfully', () => {
+    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
+
+    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {}
+    };
+    const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+    fixture.componentInstance.ngOnInit();
+
+    expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
   });
 
   describe('onActiveToolbarItemChange', () => {

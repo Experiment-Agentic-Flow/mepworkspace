@@ -102,6 +102,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onDuplicationSuccess() {
     this.auditTrailGrid.clearRowSelection();
-    this.auditTrailGrid.mepGrid.dxGrid.instance.refresh();
+    this.refreshAuditTrail();
+  }
+
+  refreshAuditTrail() {
+    this.auditTrailGrid.refreshGrid();
   }
 }

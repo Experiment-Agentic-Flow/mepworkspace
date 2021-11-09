@@ -301,12 +301,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const refreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-    component.mepGrid.dxGrid.instance.refresh();
+    const refreshGridSpy = spyOn(component, 'refreshGrid');
+    component.refreshGrid();
 
     fixture.detectChanges();
-    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    expect(refreshGridSpy).toHaveBeenCalledTimes(1);
   });
+
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
