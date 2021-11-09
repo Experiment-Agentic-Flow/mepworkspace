@@ -13,7 +13,7 @@ export class MockDataInterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
-    const distributorUrl = 'dev-topaz.mepdevelopment.net/distributor-relationship/v3';
+    const distributorUrl = 'cloud.dev.api.trimblecloud.com/topaz/distributor-relationship/v3';
     const index = request.url.indexOf(distributorUrl);
     if (index >= 0) {
       const replaceUrl = 'api/distributors';
