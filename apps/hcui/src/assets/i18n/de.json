@@ -785,7 +785,8 @@
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
-      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern."
+      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
+      "editSelection":"Auswahl bearbeiten"
     }
   },
   "estimateTakeoff": {
@@ -1425,7 +1426,7 @@
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Bereich",
-      "emptyCategory": "[Please add a tag to this category]"
+      "emptyCategory": "Fügen Sie bitte einen Tag zu dieser Kategorie hinzu"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
