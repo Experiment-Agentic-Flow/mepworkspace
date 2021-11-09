@@ -19,18 +19,18 @@ import { PriceUpdateService } from '../services/price-update.service';
 import { SummaryNewComponent } from './summary-new.component';
 
 describe('SummaryNewComponent', () => {
-  const stateServiceStub = <any>{
-    sessionToken$: of({ name: 'test', email: 'test@test.test' }),
-    contentViewType$: EMPTY,
-    selectedEstimate$: EMPTY,
-    selectedEstimateId$: EMPTY,
-    selectedCustomer$: EMPTY,
-    isSupplierPricingEnabled$: EMPTY,
-    publishItemsForDistributorPricing: () => EMPTY,
-  };
-
   beforeEach(
     waitForAsync(() => {
+      const stateServiceStub = <any>{
+        sessionToken$: of({ name: 'test', email: 'test@test.test' }),
+        contentViewType$: EMPTY,
+        selectedEstimate$: EMPTY,
+        selectedEstimateId$: EMPTY,
+        selectedCustomer$: EMPTY,
+        isSupplierPricingEnabled$: EMPTY,
+        publishItemsForDistributorPricing: () => EMPTY,
+      };
+
       const summaryFacadeStub = {
         loadSummaryNotifications() {},
         loadEstimateLineItemsForPriceUpdate() {},
@@ -608,7 +608,8 @@ describe('SummaryNewComponent', () => {
 
   describe('get Price', () => {
     it('should show only if supplier pricing feature is enabled', () => {
-      stateServiceStub.isSupplierPricingEnabled$ = of(true);
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(true);
       const fixture = TestBed.createComponent(SummaryNewComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -617,7 +618,8 @@ describe('SummaryNewComponent', () => {
     });
 
     it('should NOT show if supplier pricing feature is not enabled', () => {
-      stateServiceStub.isSupplierPricingEnabled$ = of(false);
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(false);
       const fixture = TestBed.createComponent(SummaryNewComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -646,6 +648,7 @@ describe('SummaryNewComponent', () => {
 
     it('should publish items for distributor pricing', () => {
       const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id-1');
       spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
       const fixture = TestBed.createComponent(SummaryNewComponent);
       fixture.detectChanges();
@@ -668,15 +671,15 @@ describe('SummaryNewComponent', () => {
       fixture.detectChanges();
       summaryHeaderComponent.getPricesTriggered.emit();
 
-      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith(<PricingItem[]>[
+      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('hcui', 'estimate-id-1', <
+        PricingItem[]
+      >[
         {
           itemId: 'item-id-1',
           itemDescription: 'item-description-1',
-          applicationId: 'hcui',
           size: '1',
           priceLaborUnit: '1',
           quantity: 1,
-          aggregateId: 'estimate-id-1',
         },
       ]);
     });

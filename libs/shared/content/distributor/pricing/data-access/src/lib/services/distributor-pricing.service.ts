@@ -1,7 +1,10 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
-import { PricingItem, PublishItemsForDistributorPricingResponse } from '@hcworkspace/shared/content/distributor/pricing/model';
+import {
+  PricingItem,
+  PublishItemsForDistributorPricingResponse,
+} from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -15,7 +18,15 @@ export class DistributorPricingService {
     private httpClient: HttpClient
   ) {}
 
-  publishItemsForDistributorPricing(pricingItems: PricingItem[]): Observable<PublishItemsForDistributorPricingResponse> {
-    return this.httpClient.post<PublishItemsForDistributorPricingResponse>(`${this.env.distributorPricingURI}/publishitems`, pricingItems, this.headers);
+  publishItemsForDistributorPricing(
+    applicationId: string,
+    aggregateId: string,
+    pricingItems: PricingItem[]
+  ): Observable<PublishItemsForDistributorPricingResponse> {
+    return this.httpClient.post<PublishItemsForDistributorPricingResponse>(
+      `${this.env.distributorPricingURI}/publishitems`,
+      { applicationId, aggregateId, pricingItems },
+      this.headers
+    );
   }
 }

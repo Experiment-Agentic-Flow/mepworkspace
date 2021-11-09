@@ -481,16 +481,17 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should publish items for getting distributor pricing', () => {
-    const pricingItems = [
-      <PricingItem>{ itemId: '1' },
-      <PricingItem>{ itemId: '2' },
-    ]
+    const pricingItems = [<PricingItem>{ itemId: '1' }, <PricingItem>{ itemId: '2' }];
     const distributorPricingService = TestBed.inject(DistributorPricingService);
-    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({correlationId: '1'}));
+    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
 
     const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.publishItemsForDistributorPricing(pricingItems);
+    subject.publishItemsForDistributorPricing('hcui', 'estimate-id-1', pricingItems);
 
-    expect(distributorPricingService.publishItemsForDistributorPricing).toHaveBeenCalledWith(pricingItems);
+    expect(distributorPricingService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+      'hcui',
+      'estimate-id-1',
+      pricingItems
+    );
   });
 });
