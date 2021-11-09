@@ -1,23 +1,59 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { NAVIGATION_FEATURE_KEY, State, NavigationPartialState, navigationAdapter } from './navigation.reducer';
+import { NavigationState, NAVIGATION_FEATURE_KEY } from './navigation.reducer';
 
 // Lookup the 'Navigation' feature state managed by NgRx
-export const getNavigationState = createFeatureSelector<NavigationPartialState, State>(NAVIGATION_FEATURE_KEY);
+const getNavigationState = createFeatureSelector<NavigationState>(NAVIGATION_FEATURE_KEY);
 
-const { selectAll, selectEntities } = navigationAdapter.getSelectors();
+const getMenuType = createSelector(getNavigationState, (state: NavigationState) => state.menuType);
 
-export const getNavigationLoaded = createSelector(getNavigationState, (state: State) => state.loaded);
+const getTopbarElements = createSelector(getNavigationState, (state: NavigationState) => state.topbarElements);
 
-export const getNavigationError = createSelector(getNavigationState, (state: State) => state.error);
+const getActiveMenu = createSelector(getNavigationState, (state: NavigationState) => state.activeMenu);
 
-export const getAllNavigation = createSelector(getNavigationState, (state: State) => selectAll(state));
+const getIsSidebarExpanded = createSelector(getNavigationState, (state: NavigationState) => state.isSidebarExpanded);
 
-export const getNavigationEntities = createSelector(getNavigationState, (state: State) => selectEntities(state));
-
-export const getSelectedId = createSelector(getNavigationState, (state: State) => state.selectedId);
-
-export const getSelected = createSelector(
-  getNavigationEntities,
-  getSelectedId,
-  (entities, selectedId) => selectedId && entities[selectedId]
+const getIsSidebarShown = createSelector(getNavigationState, (state: NavigationState) => state.isSidebarShown);
+const getTitle = createSelector(getNavigationState, (state: NavigationState) => state.title);
+const getHomeRoute = createSelector(getNavigationState, (state: NavigationState) => state.homeRoute);
+const getShouldChangeExpanded = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.shouldChangeExpanded
 );
+
+const getIsUserSettingsPopoverVisible = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isUserSettingsPopoverVisible
+);
+
+const getIsGainsightBotPopoverVisible = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isGainsightBotPopoverVisible
+);
+
+const getUserSettings = createSelector(getNavigationState, (state: NavigationState) => state.userSettings);
+const getIsMenuTypeLoaded = createSelector(getNavigationState, (state: NavigationState) => state.isMenuTypeLoaded);
+const getIsTopbarElementsLoaded = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isTopbarElementsLoaded
+);
+const getIsSidebarShownLoaded = createSelector(
+  getNavigationState,
+  (state: NavigationState) => state.isSidebarShownLoaded
+);
+
+export const navigationQuery = {
+  getMenuType,
+  getTopbarElements,
+  getActiveMenu,
+  getIsSidebarExpanded,
+  getIsSidebarShown,
+  getTitle,
+  getHomeRoute,
+  getShouldChangeExpanded,
+  getIsUserSettingsPopoverVisible,
+  getIsGainsightBotPopoverVisible,
+  getUserSettings,
+  getIsMenuTypeLoaded,
+  getIsTopbarElementsLoaded,
+  getIsSidebarShownLoaded,
+};

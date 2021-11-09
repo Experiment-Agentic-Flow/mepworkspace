@@ -1,10 +1,11 @@
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromNavigation from './+state/navigation.reducer';
 import { NavigationEffects } from './+state/navigation.effects';
 import { NavigationFacade } from './+state/navigation.facade';
+import { NavigationConfig } from './config/navigation-config';
 
 @NgModule({
   imports: [
@@ -14,4 +15,11 @@ import { NavigationFacade } from './+state/navigation.facade';
   ],
   providers: [NavigationFacade],
 })
-export class SharedNavigationDataAccessModule {}
+export class SharedNavigationDataAccessModule {
+  static forRoot(config: NavigationConfig): ModuleWithProviders<SharedNavigationDataAccessModule> {
+    return {
+      ngModule: SharedNavigationDataAccessModule,
+      providers: [{ provide: NavigationConfig, useValue: config }],
+    };
+  }
+}

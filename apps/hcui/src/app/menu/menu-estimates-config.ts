@@ -7,9 +7,8 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { Menu } from '@hcworkspace/shared/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
-import { MenuOptions } from './menu-options';
 
 @Injectable({
   providedIn: 'root',
@@ -75,16 +74,19 @@ export class MenuEstimatesConfig {
       })
     );
 
-    const attachmentsLink$ =  this.projectsFacade.selectedProjectId$.pipe(
-      map( selectedProjectId => {
-        return  !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
+    const attachmentsLink$ = this.projectsFacade.selectedProjectId$.pipe(
+      map((selectedProjectId) => {
+        return !(selectedProjectId === NO_PROJECT) ? [this.menuDefinition.attachments()] : [];
       })
     );
 
-    const estimatesLink$ = combineLatest([this.licenseFacade.featureProjects$, this.projectsFacade.selectedProjectId$]).pipe(
+    const estimatesLink$ = combineLatest([
+      this.licenseFacade.featureProjects$,
+      this.projectsFacade.selectedProjectId$,
+    ]).pipe(
       map(([featureProjects, selectedProjectId]) => {
         const estimatesMenu = this.menuDefinition.estimates();
-        if(featureProjects) {
+        if (featureProjects) {
           estimatesMenu.link += `/${selectedProjectId}`;
         }
         return [estimatesMenu];
@@ -129,12 +131,13 @@ export class MenuEstimatesConfig {
         const menuButtomItems: Menu[] = [].concat(
           this.menuDefinition.myContent(),
           distributorManagement,
-          this.menuDefinition.contacts(),
+          this.menuDefinition.contacts()
         );
 
-        const menuOptions = new MenuOptions();
-        menuOptions.menuTop = menuTopItems;
-        menuOptions.menuBottom = menuButtomItems;
+        const menuOptions: MenuOptions = {
+          menuTop: menuTopItems,
+          menuBottom: menuButtomItems,
+        };
 
         return menuOptions;
       })
