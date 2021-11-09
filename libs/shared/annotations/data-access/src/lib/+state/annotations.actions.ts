@@ -157,14 +157,14 @@ export const annotationStyleChanged = createAction(
     (selectedStyleId: string) => ({ selectedStyleId })
 );
 
-export const annotationWorkspaceDataChange = createAction(
-  '[Annotations] Workspace data Change',
-  (workspaceData: { label: string, detailScale: Scale }) => ({ workspaceData })
+export const annotationWorkspaceLabelChanged = createAction(
+  '[Annotations] Workspace label Changed',
+  (label: string) => ({ label })
 );
 
-export const annotationWorkspaceDataChangedSuccess = createAction(
-  '[Annotations] Workspace data Changed Success',
-  (workspaceData: { label: string, detailScale: Scale }) => ({ workspaceData })
+export const annotationWorkspaceDetailScaleChanged = createAction(
+  '[Annotations] Workspace detail scale Changed',
+  (detailScale: Scale) => ({ detailScale })
 );
 
 const allAnnotationActions = union({
@@ -201,8 +201,8 @@ const allAnnotationActions = union({
   setSelectedAnnotation,
   clearSelectedAnnotation,
   annotationStyleChanged,
-  annotationWorkspaceDataChange,
-  annotationWorkspaceDataChangedSuccess
+  annotationWorkspaceLabelChanged,
+  annotationWorkspaceDetailScaleChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

@@ -534,39 +534,4 @@ describe('Annotations Reducer', () => {
       expect(result.selectedAnnotationGroupId).toBeNull();
     });
   });
-
-  describe('annotationWorkspaceDataChangedSuccess', () => {
-    it('should update detail scale and label of annotation group in annotationGroups', () => {
-      const mockNewAnnotationGroup: AnnotationGroup = {
-        id: 'g1',
-        annotations: <any>[{ id: 'a1', label: 'workspace 1', detailScale: {}, groupId: 'g1' }],
-        drawingId: '222',
-        estimateId: '333',
-        estimateLineItemId: null,
-        measureType: null,
-      };
-      const mockWorkspace = { label: 'workspace 1', detailScale: {} };
-
-      initialState.selectedAnnotationGroupId = 'g1';
-      const state = <any>{
-        ...initialState,
-        annotationGroups: [
-          {
-            ...mockNewAnnotationGroup,
-            annotations: [
-              { id: 'a1', label: 'workspace 2', detailScale: { id: '124', scale: { id: 's1' } }, groupId: 'g1' },
-            ],
-          },
-          { ...mockNewAnnotationGroup, id: 'g2' },
-        ],
-      };
-
-      const action = annotationsActions.annotationWorkspaceDataChangedSuccess(<any>mockWorkspace);
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result).toBeDefined();
-      expect(result.annotationGroups.length).toEqual(2);
-      expect(result.annotationGroups[0]).toEqual(mockNewAnnotationGroup);
-    });
-  });
 });

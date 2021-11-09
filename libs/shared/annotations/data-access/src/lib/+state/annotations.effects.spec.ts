@@ -641,53 +641,53 @@ describe('AnnotationEffects', () => {
     });
   });
 
-  describe('annotationWorkspaceDataChanged$', () => {
-    it('should dispatch setActiveCanvasCommand and annotationWorkspaceDataChangedSuccess actions', () => {
+  describe('annotationWorkspaceLabelChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const workspace = { label: 'workspace test', detailScale: {} };
+      const label = 'workspace test';
 
       const mockCommand = <any>{
-        command: 'updateObjectWorkspace',
+        command: 'updateObjectLabel',
         commandArgs: {
           groupId: 'group-id',
-          label: workspace.label,
-          detailScale: workspace.detailScale,
+          label: label,
         },
         executeImmediately: true,
       };
 
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
-      actions$ = hot('(a|)', { a: AnnotationsActions.annotationWorkspaceDataChange(<any>workspace) });
+      actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceLabelChanged(label) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationWorkspaceDataChanged$).toBeObservable(
-        hot('(ab|)', {
+      expect(annotationsEffects.annotationWorkspaceLabelChanged$).toBeObservable(
+        hot('a', {
           a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-          b: AnnotationsActions.annotationWorkspaceDataChangedSuccess(mockCommand.commandArgs),
         })
       );
     });
+  });
 
-    it('should dispatch setActiveCanvasCommand with undefined if action payload is undefined', () => {
+  describe('annotationWorkspaceDetailScaleChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const detailScale = { id: '1', name: '1: 100' };
+
       const mockCommand = <any>{
-        command: 'updateObjectWorkspace',
+        command: 'updateObjectDetailScale',
         commandArgs: {
           groupId: 'group-id',
-          label: undefined,
-          detailScale: undefined,
+          detailScale: detailScale,
         },
         executeImmediately: true,
       };
 
       annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
       mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
-      actions$ = hot('(a|)', { a: AnnotationsActions.annotationWorkspaceDataChange(undefined) });
+      actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceDetailScaleChanged(detailScale) });
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.annotationWorkspaceDataChanged$).toBeObservable(
-        hot('(ab|)', {
+      expect(annotationsEffects.annotationWorkspaceDetailScaleChanged$).toBeObservable(
+        hot('a', {
           a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
-          b: AnnotationsActions.annotationWorkspaceDataChangedSuccess(mockCommand.commandArgs),
         })
       );
     });

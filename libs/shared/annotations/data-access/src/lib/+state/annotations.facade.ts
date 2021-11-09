@@ -107,7 +107,11 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
 
-  selectedAnnotationWorkspaceDataChange(workspaceData: { label: string, detailScale: Scale }) {
-    this.store.dispatch(AnnotationActions.annotationWorkspaceDataChange(workspaceData));
+  selectedAnnotationWorkspaceLabelChanged(label: string) {
+    this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
+  }
+
+  selectedAnnotationWorkspaceDetailScaleChanged(detailScale: Scale) {
+    this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
   }
 }
