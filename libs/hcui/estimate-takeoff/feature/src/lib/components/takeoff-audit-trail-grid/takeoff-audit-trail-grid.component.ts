@@ -279,7 +279,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         takeWhile(() => this.isAlive)
       )
       .subscribe(() => {
-        this.mepGrid.dxGrid?.instance.refresh();
+        this.refreshGrid();
       });
 
     this.stateService.featureLineItemAttachments$
@@ -380,6 +380,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   clearRowSelection() {
     this.mepGrid.dxGrid?.instance.deselectAll();
+  }
+
+  refreshGrid() {
+    this.mepGrid.dxGrid?.instance.refresh();
   }
 
   getWbsTreeNameFromDatafield(dataField: string) {

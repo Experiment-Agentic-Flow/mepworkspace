@@ -131,7 +131,6 @@ export class GraphicalTakeoffEffects {
       ofType(GraphicalTakeoffActions.updateScaleSuccess),
       switchMap((action) => {
         this.annotationsFacade.loadAnnotationsForDrawing(action.drawingId);
-        this.estimateTakeoffFacade.resetIsAuditTrailLoaded();
         return of(GraphicalTakeoffActions.auditTrailRefreshed());
       })
     )
