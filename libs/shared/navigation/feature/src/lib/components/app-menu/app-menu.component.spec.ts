@@ -330,7 +330,7 @@ describe('AppMenuComponent', () => {
     expect(component.clickedInside).toBeFalsy();
   });
 
-  it('should set clickedInside to false and isSidebarExpanded to fase  when clickout() is called and isSidebarExpanded is false and isSubMenuExpanded is true ', () => {
+  it('should set clickedInside to false and isSidebarExpanded to false when clickout() is called and isSidebarExpanded is false and isSubMenuExpanded is true ', () => {
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
     component.clickedInside = false;
