@@ -42,7 +42,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -57,7 +57,8 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
@@ -97,7 +98,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://services.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
-  scheduleItemsURI: 'https://services.trimbleplatform.com/estimates/scheduleitem',
   sitesURI: 'https://services.trimbleplatform.com/sites/site',
   symbolPointsURI: 'https://livecount.trimble.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
@@ -106,6 +106,8 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://prod-topaz.trimbleplatform.net',
+  topazAssemblyCloudURI: '',
+  topazCloudURI: '',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',

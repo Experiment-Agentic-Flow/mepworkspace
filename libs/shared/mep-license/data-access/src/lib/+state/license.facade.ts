@@ -25,17 +25,14 @@ export class LicenseFacade {
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
   isCHLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_SwissLicense));
   featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
-  featureScheduleItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Schedule_Items));
   isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
-  featureProjectAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProjectAttachments));
   hideSystems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hide_Systems));
   featureProWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_ProWBS));
   featureAssemblies$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Assemblies));
   featureContractManagement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ContractManagement));
   featureServerSideCalculations$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ServerSideCalculations));
   featureEditCustomItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Dev_EditCustomItems));
-  featureTruEstLcSettings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_Settings));
   featureCustomizeAssembly$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CustomizeAssembly));
   featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
   featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS));
@@ -44,9 +41,11 @@ export class LicenseFacade {
   featureProjects$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Projects));
   featureDistributorManagement$ = this.featureFlagData$.pipe(map((data) => data.CX_Distributor_Management));
   featureDrawingList$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList));
+  featureTopazDiscovery$ = this.featureFlagData$.pipe(map((data) => data.TruEst_TopazDiscovery));
   featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
   featureTruEstCXSupplierPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Supplier_Pricing));
   featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));
+  featureReplaceLineItem$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ReplaceItem));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
 

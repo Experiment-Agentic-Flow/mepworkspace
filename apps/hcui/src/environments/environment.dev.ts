@@ -49,7 +49,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -64,7 +64,8 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -104,7 +105,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://dev-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://dev-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
-  scheduleItemsURI: 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://dev-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary',
@@ -113,9 +113,11 @@ export const environment: IEnvironment = {
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://dev-topaz.mepdevelopment.net',
+  topazAssemblyCloudURI: 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3',
+  topazCloudURI: 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
-  distributorManagementURI: 'http://dev-topaz.mepdevelopment.net/distributors',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
 };

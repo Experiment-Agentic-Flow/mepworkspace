@@ -11,8 +11,13 @@
   "adderElevationPane": {
     "adder": "Adder",
     "commit": "Commit",
+    "elevation": "Elevation",
     "confirmAdderValue": "Confirm adder value",
-    "changeAdderValue": "Change adder value"
+    "changeAdderValue": "Change adder value",
+    "confirmElevationValue": "Confirm elevation value",
+    "changeElevationValue": "Change elevation value",
+    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button",
+    "elevationTooltipText": "Enter elevation value of this point and click the Commit button"
   },
   "annotationDetails": {
     "annotationProperties": "Annotation Properties",
@@ -29,7 +34,10 @@
     "rectangle": "Rectangle",
     "circle": "Circle",
     "user": "User",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "totalLength": "Total Length",
+    "totalCount": "Total Count",
+    "of": "of"
   },
   "sidebar": {
     "annotation": "Annotation",

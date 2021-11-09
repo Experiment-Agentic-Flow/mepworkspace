@@ -40,10 +40,12 @@ describe('Decoration', () => {
         {
           id: 'decoration-0-id',
           sendToBack: jasmine.createSpy('decoration 0 sendToBack'),
+          set: () => {}
         },
         {
           id: 'decoration-1-id',
           sendToBack: jasmine.createSpy('decoration 1 sendToBack'),
+          set: () => {}
         },
       ];
 
@@ -62,6 +64,13 @@ describe('Decoration', () => {
 
         expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
         expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[1]);
+      });
+
+      it('should call object.updateDecorations(true)', function () {
+        spyOn(objWithDecorations, 'updateDecorations').and.callThrough();
+        objWithDecorations.showDecorations(true);
+
+        expect(objWithDecorations.updateDecorations).toHaveBeenCalledWith(true);
       });
 
       describe('if object is visible (object.visible truthy)', function () {
@@ -336,6 +345,28 @@ describe('Decoration', () => {
 
       expect(result.x).toEqual(9);
       expect(result.y).toEqual(43);
+    });
+  });
+
+  describe('updateDecorationText', () => {
+    [
+      {specialType: 'lengthDecoration', isChanged: true},
+      {specialType: 'areaDecoration', isChanged: true},
+      {specialType: 'perimeterDecoration', isChanged: true},
+      {specialType: 'adderDecoration', isChanged: true},
+      {specialType: 'elevationDecoration', isChanged: false},
+      {specialType: 'textDecoration', isChanged: false},
+      {specialType: 'linkDecoration', isChanged: false},
+      {specialType: 'default', isChanged: false}
+    ].forEach(({specialType, isChanged}) => {
+      it(`should return ${isChanged} if decoration of type ${specialType} is changed by updateDecorationText`, () => {
+        const object = {length: 1, area: 1, permimeter: 1, adder: 1};
+        const decoration = {specialType: specialType, text: specialType};
+
+        const result = Decoration.updateDecorationText(object, decoration) !== specialType;
+
+        expect(result).toBe(isChanged);
+      });
     });
   });
 });

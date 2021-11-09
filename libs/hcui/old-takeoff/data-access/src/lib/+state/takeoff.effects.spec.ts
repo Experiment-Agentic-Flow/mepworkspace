@@ -27,7 +27,7 @@ import {
 } from './takeoff.actions';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   TakeoffDataModel,
   TakeoffView,

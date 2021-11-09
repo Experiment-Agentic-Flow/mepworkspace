@@ -109,10 +109,4 @@ export class DrawingsPage {
     await this.EventHandler.Click(this.ContinueWithDrawingsLink);
   }
 
-  // this method is temporary and is used by the LCC team, because the Galaxi team has implemented a new feature for upload drawings. 
-  public async UploadFile2(filePath: string): Promise<any> {
-    await this.SelectFilesButton.sendKeys(await require('path').resolve('common_e2e_files/pdfs', filePath));
-    await _browserWaitHelper.BrowserWaitUntilPresenceOf(this.DrawingUploadDate, 120000);
-  }
-
 } // end UploadDrawingsPage

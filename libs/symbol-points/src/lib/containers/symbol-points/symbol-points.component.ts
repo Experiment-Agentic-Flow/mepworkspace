@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, KEY_BINDING_ACTION, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';

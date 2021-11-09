@@ -18,18 +18,16 @@ describe('LicenseFacade', () => {
         'TruEst_UKLicense',
         'TruEst_SwissLicense',
         'TruEst_MCAA_Labor',
-        'TruEst_Schedule_Items',
         'TruEst_IndustrySetting',
         'TruEst_CompanySetting',
-        'TruEst_ProjectAttachments',
         'TruEst_Dev_SetCountLength',
         'TruEst_Assemblies',
         'TruEst_ContractManagement',
         'TruEst_ServerSideCalculations',
-        'TruEst_LC_Settings',
         'TruEst_Dev_EditCustomItems',
         'TruEst_Projects',
         'CX_Distributor_Management',
+        'TruEst_TopazDiscovery',
         'TruEst_LMP',
       ]),
     };
@@ -146,24 +144,6 @@ describe('LicenseFacade', () => {
       expect(emits).toEqual([true]);
     });
 
-    it('featureScheduleItems$ should return whether the current user has the TruEst_Schedule_Items feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagsAcquired) {
-          return of(true);
-        }
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>(<unknown>{ TruEst_Schedule_Items: true }));
-        }
-      });
-      const facade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureScheduleItems$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
     it('flagsLoaded$ should return true when a FeatureFlagSuccess action was dipatched', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -196,21 +176,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.isUkLicenseFlag$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureProjectAttachments$ should return whether the current user has the TruEst_ProjectAttachments feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_ProjectAttachments: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureProjectAttachments$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -282,21 +247,6 @@ describe('LicenseFacade', () => {
 
       const emits = [];
       facade.featureServerSideCalculations$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([true]);
-    });
-
-    it('featureTruEstLcSettings$ should return whether the current user has the TruEst_LC_Settings feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_LC_Settings: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-
-      const emits = [];
-      facade.featureTruEstLcSettings$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([true]);
     });
@@ -476,6 +426,21 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
+  it('featureTopazDiscovery$ should return whether the current user has the TruEst_TopazDiscovery feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_TopazDiscovery: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureTopazDiscovery$.subscribe((data) => emits.push(data));
+    
+    expect(emits).toEqual([true]);
+  });
+
   it('featureAutomaticFittings$ should return whether the current user has the TruEst_AutomaticFittings feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake((selector) => {
@@ -487,6 +452,21 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureAutomaticFittings$.subscribe((data) => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureReplaceLineItem$ should return whether the current user has the TruEst_ReplaceItem feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake((selector) => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_ReplaceItem: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureReplaceLineItem$.subscribe((data) => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

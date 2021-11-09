@@ -11,6 +11,7 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -71,7 +72,14 @@ describe('SharedAnnotationStateService', () => {
     activeStyleId$: of(),
     setActiveStyle(){}
   }
+
+
   beforeEach(() => {
+
+    const userSettingsFacadeStub = {
+      canvasSettings$: of({ verticalLength: 'Adder'})
+    }
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -85,7 +93,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
-        { provide: StylesFacade, useFactory:() => stylesFacadeStub }
+        { provide: StylesFacade, useFactory:() => stylesFacadeStub },
+        { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub }
       ],
     });
   });
@@ -220,6 +229,28 @@ describe('SharedAnnotationStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
         expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableAddersElevation$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableUnlinkedFeature$', () => {
+    [[true, true], [true, false], [false, true], [false, false]].forEach((value) =>
+      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
       })
     );
   });

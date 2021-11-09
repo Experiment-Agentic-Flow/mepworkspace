@@ -49,7 +49,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -64,7 +64,8 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false
   },
 
   get ampURI() {
@@ -200,10 +201,6 @@ export const environment: IEnvironment = {
     return "https://dev-services.trimbleplatform.ninja/drawings/scales";
     //return 'http://localhost:29791/drawings/scales';
   },
-  get scheduleItemsURI() {
-    return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
-    //return 'http://localhost:50012/estimates/scheduleitem';
-  },
   get sitesURI() {
     return "https://dev-services.trimbleplatform.ninja/sites/site";
     //return "http://localhost:47000/sites/site";
@@ -230,12 +227,21 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return "";
   },
+
   get topazAssemblyURI() {
     return "https://dev-topaz.mepdevelopment.net"
   },
+  get topazAssemblyCloudURI() {
+    return "https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3"
+  },
+
   get topazURI() {
     return "https://dev-topaz.mepdevelopment.net/consumer/v3";
   },
+  get topazCloudURI() {
+    return "https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3";
+  },
+
   get trimbleEcom() {
     return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
   },
@@ -244,6 +250,6 @@ export const environment: IEnvironment = {
     //return "http://localhost:50291/wbsreferencedata";
   },
   get distributorManagementURI() {
-    return 'http://dev-topaz.mepdevelopment.net/distributor-relationship';
+    return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   }
 };

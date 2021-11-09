@@ -55,7 +55,6 @@ export interface IEnvironment {
   readonly picklistURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly scheduleItemsURI: string;
   readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
@@ -64,7 +63,9 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
+  readonly topazAssemblyCloudURI: string;
   readonly topazURI: string;
+  readonly topazCloudURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
   readonly distributorManagementURI: string;
@@ -91,6 +92,7 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   filters: boolean;
+  mergeSplit: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -149,7 +151,6 @@ export class IEnvironmentTest implements IEnvironment {
   picklistURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  scheduleItemsURI = null;
   sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
@@ -158,7 +159,9 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   toolsURI = null;
   topazAssemblyURI = null;
+  topazAssemblyCloudURI = null;
   topazURI = null;
+  topazCloudURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
   distributorManagementURI = null;
