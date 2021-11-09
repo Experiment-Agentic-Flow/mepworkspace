@@ -76,12 +76,12 @@ export class CanvasManager {
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
 
-  bindConnectedObjects(objs: any[] = null) {
+  bindConnectedObjects(objs: any[] = null ) {
     const objects = objs ? objs : ActiveCanvas.canvas.getObjects();
     this.connection.bindConnectedObjects(objects);
   }
 
-  bindObjectDecorations(objectsToBind: Array<any> = null ) {
+  bindObjectDecorations(objectsToBind: Array<any> = null) {
     const _this = this;
 
     var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
@@ -1005,9 +1005,11 @@ export class CanvasManager {
     objectGroup = Selector.getObjectGroup(properties.groupId);
     objectGroup.forEach((obj: any) => {
       if (obj) {
-        obj.set({
-          detailScale: properties.detailScale,
-        });
+        if (properties.detailScale?.id !== SCALE_TO_BE_CALIBRATED_ID) {
+          obj.set({
+            detailScale: properties.detailScale,
+          });
+        };
 
         obj.dirty = true;
 
@@ -1019,7 +1021,7 @@ export class CanvasManager {
           cancelCallback: () => {},
         };
 
-        if (obj.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
+        if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
           CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
         } else {
           canSave = true;
