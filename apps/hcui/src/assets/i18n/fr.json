@@ -1426,7 +1426,7 @@
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone",
-      "emptyCategory": "[Please add a tag to this category]"
+      "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",

@@ -9,6 +9,7 @@
             <div class="annotation-type" *ngIf="!!annotationType"><span>{{ t(annotationType) }}</span></div>
             <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>
             <div class="annotation-details" *ngIf="!!(annotationLength$ | async)"><label>{{ t('totalLength') }}: </label> <span class="annotation-detail-value">  {{annotationLength$ | async }} {{ annotationLengthUom}} </span></div>
+            <div class="annotation-details" *ngIf="annotationCount"><label>{{ t('totalCount') }}: </label> <span class="annotation-detail-value">  {{annotationCount.counted}} {{ t('of') }} {{annotationCount.totalCount}} </span></div>
             <form id="updateWorkspaceForm" [formGroup]="form" *ngIf="annotationType?.includes('Workspace')">
               <div class="form-group">
                 <label for="updateWorkspaceNameInput" class="theme-input-label">
@@ -43,8 +44,8 @@
                 >
                   <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
                     {{ scale.name }}
-                  </ng-option>
                 </ng-select>
+                  </ng-option>
               </div>
             </form>
         </div>
