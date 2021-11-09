@@ -30,6 +30,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
   private isAlive = true;
   private estimateId: string;
+  private applicationId = 'hcui';
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   selectedItems = [];
@@ -167,7 +168,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   onGetPricesClicked() {
     this.stateService
       .publishItemsForDistributorPricing(
-        'hcui',
+        this.applicationId,
         this.estimateId,
         this.selectedItems.map((item) => ({
           itemId: item.itemId,
