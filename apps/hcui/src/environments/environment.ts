@@ -50,7 +50,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -201,10 +201,6 @@ export const environment: IEnvironment = {
   get scalesURI() {
     return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
     //return 'http://localhost:29791/drawings/scales';
-  },
-  get scheduleItemsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem';
-    //return 'http://localhost:50012/estimates/scheduleitem';
   },
   get sitesURI() {
     return 'https://dev-services.trimbleplatform.ninja/sites/site';

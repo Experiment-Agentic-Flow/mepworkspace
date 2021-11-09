@@ -47,15 +47,10 @@ import { MepFeatureApi, MepfeatureModule, MepFeatureAuthApi } from '@hcworkspace
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
-import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
-import { scheduleItemConfig } from './module-configs/schedule-items.config';
-import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
-import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
-import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
@@ -75,7 +70,6 @@ import {
 } from '@hcworkspace/hcui/item-manager/feature';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { closeoutConfig } from './module-configs/closeout.config';
@@ -220,14 +214,12 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
 @NgModule({
   declarations: [
     ApierrorComponent,
-    EstimateSetupComponent,
     AppComponent,
   ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
-    { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     {
@@ -257,10 +249,6 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
-    {
-      provide: ScheduleItemsNavigationService,
-      useExisting: NavigationService,
-    },
     {
       provide: DrawingsNavigationService,
       useExisting: NavigationService,
@@ -327,7 +315,6 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
     TakeoffModule,
     HcuiOldTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
-    ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
     HcuiAdminpicklistModule,

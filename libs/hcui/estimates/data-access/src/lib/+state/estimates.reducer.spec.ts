@@ -1,5 +1,3 @@
-import { ROUTER_NAVIGATED } from '@ngrx/router-store';
-
 import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { Currency } from '@hcworkspace/utils-common';
@@ -174,44 +172,6 @@ describe('Estimates Reducer', () => {
       const result = estimatesReducer(<any>state, EstimateActions.selectPhysicalDrawing({ drawingId: 'drawing-id' }));
       expect(result).toEqual(<any>{
         selectedPhysicalDrawingId: 'drawing-id',
-      });
-    });
-  });
-
-  describe('ROUTER_NAVIGATED', () => {
-    it('Should add the current estimates estimate setup url when the router navigates to a link which starts with /estimate-setup', () => {
-      const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: [] };
-      const result = estimatesReducer(
-        <any>state,
-        <any>{
-          type: ROUTER_NAVIGATED,
-          payload: {
-            routerState: { url: '/estimate-setup/testurl' },
-          },
-        }
-      );
-
-      expect(result).toEqual(<any>{
-        selectedId: 'selectedEstimateId',
-        estimatesNavigationList: { selectedEstimateId: '/estimate-setup/testurl' },
-      });
-    });
-
-    it('Should not add the current estimates estimate setup url when the router navigates to a link which doesnt start with /estimate-setup', () => {
-      const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: [] };
-      const result = estimatesReducer(
-        <any>state,
-        <any>{
-          type: ROUTER_NAVIGATED,
-          payload: {
-            routerState: { url: '/otherStartValue/testurl' },
-          },
-        }
-      );
-
-      expect(result).toEqual(<any>{
-        selectedId: 'selectedEstimateId',
-        estimatesNavigationList: [],
       });
     });
   });
@@ -477,7 +437,6 @@ describe('Estimates Reducer', () => {
           'estimatorname',
           new Date()
         ),
-        featureScheduleItems: false,
       })
     );
 
@@ -504,7 +463,6 @@ describe('Estimates Reducer', () => {
           'estimatorname',
           new Date()
         ),
-        featureScheduleItems: false,
       })
     );
 
