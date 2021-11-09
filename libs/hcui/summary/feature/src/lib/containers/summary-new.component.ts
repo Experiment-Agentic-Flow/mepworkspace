@@ -175,7 +175,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       )
       .subscribe(
         (response) => {
-          console.log('Colleration Id: ' + response.collerationId);
+          console.log('Correlation Id: ' + response.correlationId);
         },
         (_) => {
           this.toastService.error('Error occured on getting distributor prices for selected items');

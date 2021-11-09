@@ -254,7 +254,7 @@ export const environment: IEnvironment = {
     return 'http://dev-topaz.mepdevelopment.net/distributor-relationship';
   },
   get distributorPricingURI() {
-    //return "https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing"
-    return 'http://localhost:50015/contentpricingmanager/distributorpricing';
+    return "https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing"
+    //return 'http://localhost:50015/contentpricingmanager/distributorpricing';
   },
 };

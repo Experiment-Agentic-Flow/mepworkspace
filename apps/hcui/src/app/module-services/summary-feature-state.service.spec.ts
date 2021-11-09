@@ -486,7 +486,7 @@ describe('SummaryFeatureStateService', () => {
       <PricingItem>{ itemId: '2' },
     ]
     const distributorPricingService = TestBed.inject(DistributorPricingService);
-    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({collerationId: '1'}));
+    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({correlationId: '1'}));
 
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.publishItemsForDistributorPricing(pricingItems);
