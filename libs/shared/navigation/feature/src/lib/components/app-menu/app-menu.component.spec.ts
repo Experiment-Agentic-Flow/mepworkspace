@@ -340,6 +340,7 @@ describe('AppMenuComponent', () => {
     expect(component.isSidebarExpanded).toBeFalsy();
     expect(component.clickedInside).toBeFalsy();
   });
+
   it('subMenuNavigateTo should call router navigate and set isSubMenuExpanded to false when isSidebarExpanded is false', () => {
     const router = TestBed.inject(Router);
 
