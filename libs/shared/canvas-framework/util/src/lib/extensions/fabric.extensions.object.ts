@@ -93,7 +93,6 @@ export class FabricExtensionsObject {
       }
     };
 
-    // @ts-ignore
     fabric.Object.prototype._requestRerender = function () {
       this.dirty = true;
       if(this.canvas) {
@@ -122,6 +121,7 @@ declare global {
        * recalculating bounding box where necessary
        */
       resizeToScale(): void;
+      _requestRerender(): void;
     }
   }
 }

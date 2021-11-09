@@ -575,11 +575,30 @@ describe('Canvas Renderer', () => {
       it('should exist', function () {
         expect(typeof canvasRenderer.options.renderFill).toEqual('function');
       });
+      it('by default, should render canvas context fill', function () {
+        canvasRenderer.options.renderFill();
+        expect(ctx.fill).toHaveBeenCalled();
+      });
+      it('after reset, should render canvas context fill', function () {
+        canvasRenderer.resetOptions();
+        canvasRenderer.options.renderFill();
+        expect(ctx.fill).toHaveBeenCalled();
+      });
     });
 
     describe('renderStroke()', function () {
       it('should exist', function () {
         expect(typeof canvasRenderer.options.renderStroke).toEqual('function');
+      });
+
+      it('by default, should render canvas context stroke', function () {
+        canvasRenderer.options.renderStroke();
+        expect(ctx.stroke).toHaveBeenCalled();
+      });
+      it('after reset, should render canvas context stroke', function () {
+        canvasRenderer.resetOptions();
+        canvasRenderer.options.renderStroke();
+        expect(ctx.stroke).toHaveBeenCalled();
       });
     });
   });

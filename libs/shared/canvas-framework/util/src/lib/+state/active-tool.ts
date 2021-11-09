@@ -93,7 +93,7 @@ export default class ActiveTool {
       ActiveTool.properties.circleStyle = props.circleStyle;
     }
     if (props.hasOwnProperty('radius')){
-      ActiveTool.properties.radius = props.radius || 3;
+      ActiveTool.properties.radius = props.radius;
     }
 
   }
