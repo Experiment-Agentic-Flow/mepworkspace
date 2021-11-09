@@ -27,8 +27,6 @@ describe('UserSettingsMenuComponent', () => {
               isAuthenticated$: EMPTY,
               userName$: EMPTY,
               companyName$: EMPTY,
-              showMcaa$: EMPTY,
-              mcaaDetails$: EMPTY,
               showMyTrimbleAccountMenuLink$: EMPTY,
               myTrimbleAccountURI$: EMPTY,
               menuOptions$: EMPTY,
@@ -44,6 +42,7 @@ describe('UserSettingsMenuComponent', () => {
             MockService(NavigationFacade, {
               topbarElements$: EMPTY,
               isUserSettingsPopoverVisible$: EMPTY,
+              isGainsightBotPopoverVisible$: EMPTY,
               userSettings$: EMPTY,
               setGainsightPopover() {},
               toggleUserSettingsPopover() {},
@@ -75,6 +74,28 @@ describe('UserSettingsMenuComponent', () => {
 
     expect(emits[0]).toEqual(undefined);
     expect(emits[1]).toEqual(undefined);
+  });
+
+  it('should set isGainsightBotPopoverVisible with value from state', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.isGainsightBotPopoverVisible$ = of(true);
+
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isGainsightPopoverVisible).toEqual(true);
+  });
+
+  it('should set isUserSettingsPopoverVisible with value from state', () => {
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    navigationFacade.isUserSettingsPopoverVisible$ = of(true);
+
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isUserSettingsPopoverVisible).toEqual(true);
   });
 
   it('should set gainsight observables with values from navigation state', () => {
@@ -129,11 +150,30 @@ describe('UserSettingsMenuComponent', () => {
     const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
 
     fixture.detectChanges();
+    component.isUserSettingsPopoverVisible = true;
+    component.isGainsightPopoverVisible = true;
     component.clickout();
 
     expect(component.clickedInside).toBeFalsy();
     expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
     expect(setGainsightPopoverSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set clickedInside and not dispatch actions when clickout() is called and clickedInside is false and popovers are already hidden', () => {
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+    component.clickedInside = false;
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
+    const setGainsightPopoverSpy = spyOn(navigationFacade, 'setGainsightPopover').and.callFake(() => {});
+
+    fixture.detectChanges();
+    component.clickout();
+
+    expect(component.clickedInside).toBeFalsy();
+    expect(setUserSettingsPopoverSpy).not.toHaveBeenCalled();
+    expect(setGainsightPopoverSpy).not.toHaveBeenCalled();
   });
 
   it('should set clickedInside and not dispatch actions when clickout() is called and clickedInside is true', () => {
@@ -152,6 +192,7 @@ describe('UserSettingsMenuComponent', () => {
     expect(setUserSettingsPopoverSpy).not.toHaveBeenCalled();
     expect(setGainsightPopoverSpy).not.toHaveBeenCalled();
   });
+
 
   it('should logout using the state service logout method when dialog is confirmed', fakeAsync(() => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);

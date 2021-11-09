@@ -32,21 +32,21 @@ export class MenuEstimatesConfig {
   private getMenuItems() {
     const drawingsLink$ = combineLatest([
       this.estimateFacade.selectedEstimate$,
-      this.licenseFacade.featureScheduleItems$,
     ]).pipe(
-      map(([estimate, featureScheduleItems]) => {
+      map(([estimate]) => {
         const entry = [];
 
-        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
+        const isEstimateNoPhysicalDrawings = estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
+        if (isEstimateNoPhysicalDrawings || estimate?.version === 2) {
           entry.push(this.menuDefinition.drawings());
         }
         return entry;
       })
     );
 
-    const systemsLink$ = combineLatest([this.licenseFacade.featureScheduleItems$, this.hideSystems$]).pipe(
-      map(([featureScheduleItems, hideSystems]) => {
-        return featureScheduleItems || hideSystems ? [] : [this.menuDefinition.systems()];
+    const systemsLink$ = this.hideSystems$.pipe(
+      map((hideSystems) => {
+        return hideSystems ? [] : [this.menuDefinition.systems()];
       })
     );
 
