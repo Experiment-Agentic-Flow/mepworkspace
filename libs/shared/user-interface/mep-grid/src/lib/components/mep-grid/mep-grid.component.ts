@@ -3,7 +3,9 @@ import {
   Component,
   ComponentFactoryResolver,
   ContentChildren,
+  ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnInit,
   Output,
@@ -34,6 +36,7 @@ import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 })
 export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
+  @ViewChild('grid', {read: ElementRef}) dxGridElementRef: ElementRef<HTMLElement>;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
@@ -109,7 +112,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -131,6 +133,12 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   onToolbarItemClicked(e) {
     this.gridOptions.toolbarOptions.toolbarItemClicked?.call(e);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(e) {
+    console.log("resized");
+    this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
   }
 
   private addSummaryTotalsLabel(event: any, totalLabelText: string) {
