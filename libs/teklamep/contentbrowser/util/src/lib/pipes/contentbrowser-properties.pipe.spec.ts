@@ -1,0 +1,206 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ComponentPropertyPathConstants, PropertyConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { using } from 'jasmine-test-cases';
+import { ContentDataService } from '../content-data.service';
+import { ConnectionType } from '../models/connectionType';
+import { ControlType } from '../models/controlType';
+import { ContentbrowserPropertiesPipe } from './contentbrowser-properties.pipe';
+
+describe('ContentbrowserPropertiesPipe', () => {
+  let pipe: ContentbrowserPropertiesPipe;
+  let contentDataService: ContentDataService;
+  const unknown = 'Unknown';
+  const noPropValue = '-';
+
+  const contentDataServiceStub = {
+    getProperty(source: any, propertyPath: string, isStabiProperty: boolean = false): string {
+      return '';
+    },
+  };
+
+  const mockedProduct = {
+    componentProperty: '2',
+    minimumMediumTemperature: '0',
+    maximumMediumTemperature: '100',
+    connectionType: '1',
+    length1: '1',
+    length2: '2',
+    externalLength1: '1',
+    externalLength2: '2',
+    pressureStage: '10',
+    diameter2Description: '12',
+    diameter2DescriptionDN: 'DN12',
+    diameter2DescriptionIN: "12''",
+    maximumPressureDifference: '100',
+  };
+
+  const mockedCatalog = {
+    contributors: [
+      { provider: 'stabi' },
+      {
+        data: {
+          templateAttributes: {},
+        },
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ContentDataService, useFactory: () => contentDataServiceStub },
+        { provide: 'topazV3ApiUrl', useValue: 'mockedURL' },
+      ],
+      imports: [HttpClientTestingModule],
+    });
+    contentDataService = TestBed.inject(ContentDataService);
+    pipe = new ContentbrowserPropertiesPipe(contentDataService);
+  });
+
+  it('create an instance', () => {
+    expect(pipe).toBeTruthy();
+  });
+
+  using
+    .cases([noPropValue, unknown], [mockedProduct['controlType'], ControlType[mockedProduct['controlType']]])
+    .it('should return the correct controlType value from the enum', (mockedReturnProperty, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
+        mockedReturnProperty
+      );
+      const path = ComponentPropertyPathConstants.controlTypePath;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases([noPropValue, unknown], [mockedProduct['maximumMediumTemperature'], '100 bar'])
+    .it('should return the correct maximum medium temperature value', (mockedReturnProperty, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
+        mockedReturnProperty
+      );
+      const path = ComponentPropertyPathConstants.maximumMediumTemperaturePath;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases([noPropValue, unknown], [mockedProduct['connectionType'], ConnectionType[mockedProduct['connectionType']]])
+    .it('should return the correct connectionType value from the enum', (mockedReturnProperty, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
+        mockedReturnProperty
+      );
+      const path = ComponentPropertyPathConstants.connectionType1Path;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases([{}, unknown], [mockedProduct, '6 mm'])
+    .it('should return the correct port to port length value', (product, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.length1Path, true)
+        .and.returnValue(product['length1'])
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.length2Path, true)
+        .and.returnValue(product['length2'])
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.externalLength1Path, true)
+        .and.returnValue(product['externalLength1'])
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.externalLength2Path, true)
+        .and.returnValue(product['externalLength2']);
+
+      const path = PropertyConstants.portToPortLength;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledTimes(4);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases(
+      [{ minimumMediumTemperature: noPropValue, maximimumMediumTemperature: noPropValue }, unknown],
+      [mockedProduct, '0 °C - 100 °C']
+    )
+    .it('should return the correct temperature range values', (product, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty')
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.minimumMediumTemperaturePath, true)
+        .and.returnValue(product['minimumMediumTemperature'])
+        .withArgs(mockedCatalog, ComponentPropertyPathConstants.maximumMediumTemperaturePath, true)
+        .and.returnValue(product['maximumMediumTemperature']);
+
+      const path = PropertyConstants.temperatureRange;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledTimes(2);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases([noPropValue, unknown], [mockedProduct['pressureStage'], 'PN 10'])
+    .it('should return the correct pressure stage value', (mockedReturnProperty, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
+        mockedReturnProperty
+      );
+      const path = ComponentPropertyPathConstants.pressureStagePath;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases(
+      [noPropValue, unknown],
+      [mockedProduct['diameter2Description'], '12 mm'],
+      [mockedProduct['diameter2DescriptionDN'], 'DN 12'],
+      [mockedProduct['diameter2DescriptionIN'], '12 in']
+    )
+    .it('should return the correct diameter value', (mockedReturnProperty, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
+        mockedReturnProperty
+      );
+      const path = ComponentPropertyPathConstants.diameter2DescriptionPath;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  using
+    .cases([noPropValue, unknown], [mockedProduct['maximumPressureDifference'], '100 bar'])
+    .it('should return the correct maximum medium temperature', (mockedReturnProperty, expectedReturnValue) => {
+      const contentDataServiceStubSpy = spyOn(contentDataServiceStub, 'getProperty').and.returnValue(
+        mockedReturnProperty
+      );
+      const path = ComponentPropertyPathConstants.maximumPressureDifferencePath;
+
+      const result = pipe.transform(mockedCatalog, path);
+
+      expect(contentDataServiceStubSpy).toHaveBeenCalledWith(mockedCatalog, path, true);
+      expect(result).toEqual(expectedReturnValue);
+    });
+
+  it('should return received catalog value otherwise', () => {
+    const path = 'random';
+
+    const result = pipe.transform(mockedCatalog, path);
+
+    expect(result).toEqual(mockedCatalog);
+  });
+});

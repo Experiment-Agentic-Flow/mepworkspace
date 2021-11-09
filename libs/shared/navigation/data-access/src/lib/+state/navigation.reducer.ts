@@ -1,37 +1,126 @@
+import { MenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
 import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-
 import * as NavigationActions from './navigation.actions';
-import { NavigationEntity } from './navigation.models';
 
 export const NAVIGATION_FEATURE_KEY = 'navigation';
 
-export interface State extends EntityState<NavigationEntity> {
-  selectedId?: string | number; // which Navigation record has been selected
-  loaded: boolean; // has the Navigation list been loaded
-  error?: string | null; // last known error (if any)
+export interface NavigationState {
+  menuType: MenuType;
+  topbarElements: TopBarElements;
+  activeMenu: string[];
+  isSidebarExpanded: boolean;
+  isSidebarShown: boolean;
+  title: string;
+  homeRoute: string;
+  shouldChangeExpanded: boolean;
+  isUserSettingsPopoverVisible: boolean;
+  isGainsightBotPopoverVisible: boolean;
+  userSettings: UserSetting[];
+  isMenuTypeLoaded: boolean;
+  isTopbarElementsLoaded: boolean;
+  isSidebarShownLoaded:boolean;
 }
 
 export interface NavigationPartialState {
-  readonly [NAVIGATION_FEATURE_KEY]: State;
+  readonly [NAVIGATION_FEATURE_KEY]: NavigationState;
 }
 
-export const navigationAdapter: EntityAdapter<NavigationEntity> = createEntityAdapter<NavigationEntity>();
-
-export const initialState: State = navigationAdapter.getInitialState({
-  // set initial required properties
-  loaded: false,
-});
+export const initialState: NavigationState = {
+  menuType: undefined,
+  topbarElements: undefined,
+  activeMenu: [],
+  isSidebarExpanded: true,
+  isSidebarShown: false,
+  title: undefined,
+  homeRoute: '',
+  shouldChangeExpanded: false,
+  isUserSettingsPopoverVisible: false,
+  isGainsightBotPopoverVisible: false,
+  userSettings: undefined,
+  isMenuTypeLoaded: false,
+  isTopbarElementsLoaded: false,
+  isSidebarShownLoaded: false,
+};
 
 const navigationReducer = createReducer(
   initialState,
-  on(NavigationActions.loadNavigation, (state) => ({ ...state, loaded: false, error: null })),
-  on(NavigationActions.loadNavigationSuccess, (state, { navigation }) =>
-    navigationAdapter.setAll(navigation, { ...state, loaded: true })
-  ),
-  on(NavigationActions.loadNavigationFailure, (state, { error }) => ({ ...state, error }))
+  on(NavigationActions.setMenuType, (state, action) => {
+    return {
+      ...state,
+      menuType: action.menuType,
+      isMenuTypeLoaded: true,
+    };
+  }),
+  on(NavigationActions.setTopbarElements, (state, action) => {
+    return {
+      ...state,
+      topbarElements: action.topbarElements,
+      isTopbarElementsLoaded: true,
+    };
+  }),
+  on(NavigationActions.setActiveMenu, (state, action) => {
+    return {
+      ...state,
+      activeMenu: action.activeMenu,
+    };
+  }),
+  on(NavigationActions.setIsSidebarExpanded, (state, action) => {
+    return {
+      ...state,
+      isSidebarExpanded: action.isSidebarExpanded,
+    };
+  }),
+  on(NavigationActions.setIsSidebarShown, (state, action) => {
+    return {
+      ...state,
+      isSidebarShown: action.isSidebarShown,
+      isSidebarShownLoaded: true,
+    };
+  }),
+  on(NavigationActions.setShouldChangeExpanded, (state, action) => {
+    return {
+      ...state,
+      shouldChangeExpanded: action.shouldChangeExpanded,
+    };
+  }),
+  on(NavigationActions.setTitle, (state, action) => {
+    return {
+      ...state,
+      title: action.title,
+    };
+  }),
+  on(NavigationActions.setHomeRoute, (state, action) => {
+    return {
+      ...state,
+      homeRoute: action.homeRoute,
+    };
+  }),
+  on(NavigationActions.setUserSettingsPopover, (state, action) => {
+    return {
+      ...state,
+      isUserSettingsPopoverVisible: action.isUserSettingsPopoverVisible,
+    };
+  }),
+  on(NavigationActions.toggleUserSettingsPopover, (state) => {
+    return {
+      ...state,
+      isUserSettingsPopoverVisible: !state.isUserSettingsPopoverVisible,
+    };
+  }),
+  on(NavigationActions.setGainsightPopover, (state, action) => {
+    return {
+      ...state,
+      isGainsightBotPopoverVisible: action.isGainsightBotPopoverVisible,
+    };
+  }),
+  on(NavigationActions.setUserSettings, (state, action) => {
+    return {
+      ...state,
+      userSettings: action.userSettings,
+    };
+  })
 );
 
-export function reducer(state: State | undefined, action: Action) {
+export function reducer(state: NavigationState | undefined, action: Action): NavigationState {
   return navigationReducer(state, action);
 }

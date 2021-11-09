@@ -278,6 +278,23 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('annotationCount$', () => {
+    it('should return current annotation count', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getAnnotationCount) {
+          return of({ counted: 2, totalCount: 2 });
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.annotationCount$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual({ counted: 2, totalCount: 2 });
+    });
+  });
 
   describe('annotationDetails$', () => {
     it('should return current annotation', () => {

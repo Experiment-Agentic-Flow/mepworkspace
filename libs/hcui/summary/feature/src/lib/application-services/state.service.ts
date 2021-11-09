@@ -37,6 +37,7 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+  abstract isSupplierPricingEnabled$: Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();

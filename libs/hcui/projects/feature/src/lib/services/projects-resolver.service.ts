@@ -14,8 +14,8 @@ export class ProjectsResolverService implements Resolve<boolean> {
 
   resolve() {
     this.stateService.license$.subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
-      this.projectsFacade.loadCustomerProjects(license.accountId);
+      this.projectsFacade.setCustomersConnectLicenseId(license?.accountId, license?.productSku);
+      this.projectsFacade.loadCustomerProjects(license?.accountId);
     });
 
     const success$ = this.actions$.pipe(ofType(loadProjectsSuccess), mapTo(true));
