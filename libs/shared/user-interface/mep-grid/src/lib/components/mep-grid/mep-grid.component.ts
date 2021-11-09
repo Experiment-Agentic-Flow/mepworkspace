@@ -26,6 +26,7 @@ import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/sha
 import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
+import { DxoToolbarComponent } from 'devextreme-angular/ui/nested';
 
 @Component({
   selector: 'mep-grid',
@@ -51,10 +52,16 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   isGroupingApplied = false;
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
+  get columnPickerMaxHeight() {
+    return `${this.renderedGridHeight - this.toolbarHeightOffset}px`
+  }
+
   private customCellTemplateComponents = [];
+  private renderedGridHeight;
+  private readonly toolbarHeightOffset = 40;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
-
+  
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
@@ -73,7 +80,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dxGrid.instance.on('contentReady', this.onContentReady);
     this.dxGrid.instance.on('cellClick', this.onCellClick);
   }
 
@@ -102,7 +108,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     });
   }
 
-  onContentReady = (event: any) => {
+  onGridContentReady = (event: any) => {
+    this.renderedGridHeight = event.element?.offsetHeight;
+
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -113,6 +121,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
    * Consumers of mep-grid will handle the this event callback after all here are handled
    * **/
   onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
+    //console.log(e);
     if (this.gridOptions.toolbarOptions?.visible) {
       this.setupConsumerToolbarItems(e.toolbarOptions.items);
 
