@@ -27,6 +27,8 @@ describe('Shared annotations feature transloco scope', () => {
       "user",
       "unknown",
       "totalLength",
+      "totalCount",
+      "of",
       "nameLabel",
       "namePlaceholder",
       "nameRequired",

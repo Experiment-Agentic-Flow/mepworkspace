@@ -22,6 +22,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationType: string;
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
+  annotationCount: {counted:number, totalCount:number};
   scales$: Observable<Scale[]>;
   form: FormGroup;
 
@@ -60,6 +61,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
       this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
+    });
+
+    this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationCount => {
+      this.annotationCount = annotationCount;
     });
 
     this.annotationsFacade.annotationType$.pipe(takeWhile(() => this.alive)).subscribe(annotationType => {
