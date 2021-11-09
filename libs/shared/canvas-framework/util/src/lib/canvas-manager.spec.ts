@@ -266,6 +266,12 @@ describe('CanvasManager', () => {
       };
     });
 
+    it('should bind to document events', () => {
+      canvasManager.init(initOptions);
+
+      expect(keyboardEventsHandler.bindDocumentEvents).toHaveBeenCalled();
+    });
+
     it('should bind tools', () => {
       canvasManager.init(initOptions);
 
@@ -325,11 +331,11 @@ describe('CanvasManager', () => {
 
     it('should bind connected objects', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
-      
+
       canvasManager.bindConnectedObjects(objects);
 
       expect(connection.bindConnectedObjects).toHaveBeenCalledWith(objects);
-    });    
+    });
   });
 
   describe('changeMode', () => {
@@ -793,6 +799,15 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('sendElevationChange()', () => {
+    it(`it should fire sendElevationChange for each canvas`, () => {
+      canvasManager.sendElevationChange(1);
+
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
+      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
+    });
+  });
+
   describe('toggleAnnotationLock()', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'saveObjects');
@@ -832,6 +847,14 @@ describe('CanvasManager', () => {
       expect(canvasManager.disableAll).toHaveBeenCalled();
       expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
       expect(ActiveCanvas.calibratingScale).toEqual(true);
+    });
+  });
+
+  describe('tearDown()', () => {
+    it('should unbind from document events', () => {
+      canvasManager.teardown();
+
+      expect(keyboardEventsHandler.unbindDocumentEvents).toHaveBeenCalled();
     });
   });
 
@@ -902,6 +925,10 @@ describe('CanvasManager', () => {
   });
 
   describe('setDrawingScale', () => {
+    afterEach(() => {
+      Config.SCALEMULTIPLIER = 1;
+    });
+
     [null, undefined].forEach(function (value) {
       it(`should set scale for scale = ${value}`, function () {
         canvasManager.setDrawingScale(value);
@@ -937,6 +964,14 @@ describe('CanvasManager', () => {
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
       });
+    });
+  });
+
+  describe('setAdderValue()', () => {
+    it('should set the canvas adder value to the passed in argument value', () => {
+      canvasManager.setAdderValue(89.41);
+
+      expect(ActiveCanvas.adderValue).toEqual(89.41);
     });
   });
 });

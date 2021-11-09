@@ -260,6 +260,42 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('annotationLength$', () => {
+    it('should return current annotation length', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getAnnotationLength) {
+          return of(25.12);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.annotationLength$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(25.12);
+    });
+  });
+
+  describe('annotationCount$', () => {
+    it('should return current annotation count', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getAnnotationCount) {
+          return of({ counted: 2, totalCount: 2 });
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.annotationCount$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual({ counted: 2, totalCount: 2 });
+    });
+  });
+
   describe('annotationDetails$', () => {
     it('should return current annotation', () => {
       const groupDetail = <AnnotationGroup>{

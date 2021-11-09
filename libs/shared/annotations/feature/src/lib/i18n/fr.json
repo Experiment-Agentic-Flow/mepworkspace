@@ -11,8 +11,13 @@
   "adderElevationPane": {
     "adder": "Additionneur",
     "commit": "Valider",
+    "elevation": "Élévation",
     "confirmAdderValue": "Confirmer la valeur de l'additionneur",
-    "changeAdderValue": "Changer la valeur de l'additionneur"
+    "changeAdderValue": "Changer la valeur de l'additionneur",
+    "confirmElevationValue": "Confirmer la valeur d'élévation",
+    "changeElevationValue": "Modifier la valeur d'élévation",
+    "adderTooltipText": "Entrez la valeur de l'additionneur à appliquer au point suivant et cliquez sur le bouton «Valider»",
+    "elevationTooltipText": "Entrez la valeur d'élévation de ce point et cliquez sur le bouton «Valider»"
   },
   "annotationDetails": {
     "annotationProperties": "Propriétés des annotations",
@@ -29,7 +34,10 @@
     "rectangle": "Rectangle",
     "circle": "Cercle",
     "user": "Utilisateur",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "totalLength": "Longueur totale",
+    "totalCount": "Nombre total",
+    "of": "sur"
   },
   "sidebar": {
     "annotation": "Annotation",

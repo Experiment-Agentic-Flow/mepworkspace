@@ -124,7 +124,7 @@ export class CanvasManager {
     }
 
     function bindElevationIndicator(objects: any, obj: any) {
-      if (objects[obj].ordinal > 1 && objects[obj].elevation !== currentElevation) {
+      if (objects[obj].elevation !== currentElevation) {
         elevationChanged = true;
       } else {
         elevationChanged = false;
@@ -302,7 +302,7 @@ export class CanvasManager {
 
     //events
     this.objectEventsHandler.bindObjectEvents();
-    this.keyboardEventsHandler.bindKeyboardEvents();
+    this.keyboardEventsHandler.bindDocumentEvents();
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
@@ -349,7 +349,7 @@ export class CanvasManager {
     ActiveCanvas.canvas?.dispose();
     ActiveCanvas.foregroundCanvas?.dispose();
 
-    this.keyboardEventsHandler.unbindKeyboardEvents();
+    this.keyboardEventsHandler.unbindDocumentEvents();
   }
 
   setActiveRevisionId(revisionId: string) {
@@ -385,7 +385,7 @@ export class CanvasManager {
     ActiveCanvas.canvasLock = state;
   }
 
-  setAdder(adderValue: number) {
+  setAdderValue(adderValue: number) {
     ActiveCanvas.adderValue = adderValue;
   }
 
@@ -1304,6 +1304,7 @@ export class CanvasManager {
 
   sendElevationChange(elevation: number) {
     ActiveCanvas.canvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
+    ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.setElevation, { elevation: elevation });
   }
 
   deleteAnnotation(deleteObject: any, removeGroup: boolean) {

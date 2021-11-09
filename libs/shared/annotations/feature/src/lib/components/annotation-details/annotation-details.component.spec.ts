@@ -11,11 +11,13 @@ describe('AnnotationDetailsComponent', () => {
 
   const stateServiceStub = {
     featureAnnotationProperties$: of(),
+    selectedDrawing$: of()
   };
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
     annotationType$: of(),
-    selectedAnnotationGroup$: of()
+    selectedAnnotationGroup$: of(),
+    annotationCount$: of()
   }
 
   beforeEach(async () => {
@@ -54,4 +56,76 @@ describe('AnnotationDetailsComponent', () => {
       expect(component.annotationGroupDetails).toEqual(data);
     });
   });
+
+  it('should get annotationCount on ngOnInit()', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.annotationCount$ = of(
+      {
+        counted: 2, totalCount: 2
+      })
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    annotationsFacade.annotationCount$.subscribe((data) => {
+      expect(component.annotationCount).toEqual(data);
+    });
+  });
+
+  describe('selectedDrawing$', () => {
+    it('should get selectedDrawing on ngOnInit()', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(
+        <any>{
+          id: '123',
+          scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } }
+        })
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      stateService.selectedDrawing$.subscribe((data) => {
+        expect(component.annotationLengthUom).toEqual('cm');
+      });
+    });
+
+    it('should return undefined when drawing does not having UOM', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(
+        <any>{
+          id: '123',
+          scale: { id: 'id' }
+        })
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      stateService.selectedDrawing$.subscribe((data) => {
+        expect(component.annotationLengthUom).toBeUndefined()
+      });
+    });
+
+    it('should return undefined when drawing does not having scale', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(
+        <any>{
+          id: '123'
+        })
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      stateService.selectedDrawing$.subscribe((data) => {
+        expect(component.annotationLengthUom).toBeUndefined()
+      });
+    });
+
+    it('should return undefined when drawing is null', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedDrawing$ = of(undefined)
+      
+      component.ngOnInit();
+      fixture.detectChanges();
+      stateService.selectedDrawing$.subscribe((data) => {
+        expect(component.annotationLengthUom).toBeUndefined()
+      });
+    });
+  });
+
 });

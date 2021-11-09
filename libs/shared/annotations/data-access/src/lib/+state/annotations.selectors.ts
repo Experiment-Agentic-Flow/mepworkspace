@@ -2,6 +2,7 @@ import { COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 const getAnnotationsState = createFeatureSelector<AnnotationsState>(ANNOTATIONS_FEATURE_KEY);
 
@@ -20,7 +21,7 @@ const getCurrentLineItemQuantity = createSelector(getAnnotationsState, (state) =
   const isLengthBased = state.currentAnnotation.measureType === 'length';
   return isLengthBased
     ? state.currentAnnotation.annotations
-      .filter((x) => x.length > 0 && x.type === 'line')
+      .filter((x) => x.length > 0 && x.type === 'line' && x.counted === true)
       .reduce((totalLength, annotation) => totalLength + annotation.length, 0)
     : state.currentAnnotation.annotations.length;
 });
@@ -61,6 +62,25 @@ const getSelectedAnnotationGroup = createSelector(getAnnotationsState, (state: A
 const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   return currentAnnotation?.annotations[0].groupType;
 });
+
+
+const getAnnotationLength = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+    return parseFloat(currentAnnotation.annotations
+      .filter((x) => x.length > 0 && x.type === AnnotationsConstants.TYPE.line)
+      .reduce((totalLength, annotation) => totalLength + annotation.length, 0).toFixed(2)
+    )
+  }
+});
+
+const getAnnotationCount = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
+  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+    const totalCount = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle).length;
+    const countedAnnotations = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.circle && x.counted === true).length;
+    return { counted: countedAnnotations, totalCount: totalCount };
+  }
+});
+
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 
 export const annotationsQuery = {
@@ -76,6 +96,8 @@ export const annotationsQuery = {
   getIsTakeoffActive,
   getIsAnnotationScaleUpdated,
   getAnnotationType,
+  getAnnotationLength,
+  getAnnotationCount,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId
 };

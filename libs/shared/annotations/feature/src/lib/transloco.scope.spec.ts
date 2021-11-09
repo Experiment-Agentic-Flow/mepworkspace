@@ -25,7 +25,10 @@ describe('Shared annotations feature transloco scope', () => {
       "rectangle",
       "circle",
       "user",
-      "unknown"
+      "unknown",
+      "totalLength",
+      "totalCount",
+      "of"
     ];
     const sidebar = ["annotation", "apply", "close"];
 

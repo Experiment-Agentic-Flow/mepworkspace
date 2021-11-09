@@ -127,7 +127,13 @@ export class ContentService implements IContentService {
    * @param viewBodyFilters
    */
   getAllComponents(viewBodyFilters: ViewBodyFilter[]) {
-    return this.getComponents(viewBodyFilters, []);
+    const bodyParameters = this.createViewBodyParameters(viewBodyFilters);
+    return this.httpClient.post<any>(this.getViewCreationUrl(), bodyParameters).pipe(
+      concatMap((result) => {
+        ContentService.viewId = result.viewId;
+        return this.getBatchData(this.getComponentsUrl(result.viewId), null);
+      })
+    );
   }
 
   /**
@@ -406,12 +412,21 @@ export class ContentService implements IContentService {
   }
 
   /**
+   * Http post
+   * @param url
+   * @param bodyParameters
+   */
+  private httpPost(url: string, bodyParameters: any) {
+    return this.httpClient.post(url, bodyParameters);
+  }
+
+  /**
    * Http get
    * @param url
    * @param bodyParameters
    */
-  private httpGet(url: string, bodyParameters: any) {
-    return this.httpClient.post(url, bodyParameters);
+  private httpGet(url: string) {
+    return this.httpClient.get(url);
   }
 
   /**
@@ -426,7 +441,7 @@ export class ContentService implements IContentService {
 
     url = url.replace(regex, `pageNumber=${String(pageNumber)}`);
 
-    return this.httpGet(url, bodyParameters).pipe(
+    return (bodyParameters ? this.httpPost(url, bodyParameters) : this.httpGet(url)).pipe(
       map((data: any) => {
         if (!data) {
           data = { items: [], totalPages: pageNumber };

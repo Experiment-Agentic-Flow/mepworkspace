@@ -1,0 +1,3 @@
+import { HcuiMenuType } from '../application-menu-types/hcui-menu-type';
+
+export type MenuType = HcuiMenuType //| CxuiMenuType | ...

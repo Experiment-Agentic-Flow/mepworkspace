@@ -17,6 +17,8 @@ import { ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
 import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { EMPTY, of } from 'rxjs';
+import { DropdownFilter, FilterType } from '@hcworkspace/teklamep/shared/filters';
+import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -85,49 +87,26 @@ describe('DetailsComponent', () => {
 
   it('initializeFilters', () => {
     const expectedFiltersLength = 3;
+    const testFilter = new DropdownFilter();
     component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
-    spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(['manufacturerMock']));
-    spyOn(service, 'getAllProductSeries').and.returnValue(of(['item1', 'item2']));
-    spyOn(service, 'getAllDiameters').and.returnValue(of(['item1', 'item2', 'item2']));
+    const spy = spyOn(component as any, 'createDropdownFilter').and.returnValue(testFilter);
 
     component.initializeFilters();
 
     expect(component.filterData.dataSource.length).toEqual(expectedFiltersLength);
-    expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
-    expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
-    expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
-  });
-
-  it('initializeFilters with errors', () => {
-    const expectedFiltersLength = 3;
-    component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
-    spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(EMPTY));
-    spyOn(service, 'getAllProductSeries').and.returnValue(EMPTY);
-    spyOn(service, 'getAllDiameters').and.returnValue(EMPTY);
-    spyOn((component as any).contentBrowserFacade, 'displayError');
-
-    component.initializeFilters();
-
-    expect(component.filterData.dataSource.length).toEqual(expectedFiltersLength);
-    expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
-    expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
-    expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
-    expect((component as any).contentBrowserFacade.displayError).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalledTimes(expectedFiltersLength);
   });
 
   it('initializeFilters with manufacturers', () => {
     const expectedFiltersLength = 2;
     component.filterProperties = mockedFilterProperties;
-    spyOn(service, 'getAllManufacturersForFilters').and.returnValue(Promise.resolve(['manufacturerMock']));
-    spyOn(service, 'getAllProductSeries').and.returnValue(EMPTY);
-    spyOn(service, 'getAllDiameters').and.returnValue(EMPTY);
+    const testFilter = new DropdownFilter();
+    const spy = spyOn(component as any, 'createDropdownFilter').and.returnValue(testFilter);
 
     component.initializeFilters();
 
     expect(component.filterData.dataSource.length).toEqual(expectedFiltersLength);
-    expect(service.getAllManufacturersForFilters).toHaveBeenCalledTimes(0);
-    expect(service.getAllProductSeries).toHaveBeenCalledTimes(1);
-    expect(service.getAllDiameters).toHaveBeenCalledTimes(1);
+    expect(spy).toHaveBeenCalledTimes(expectedFiltersLength);
   });
 
   using
@@ -145,10 +124,19 @@ describe('DetailsComponent', () => {
     });
 
   using
-    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap], ['FLANGE', mapper.flangeDetailsMap])
+    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap])
     .it('mapEntity', (category, expectedMap) => {
       (component as any).mapEntity(category);
       expect(component.showDetailProperties).toEqual(expectedMap);
+    });
+
+  using
+    .cases(['VALVE', mapper.valvesListMap], ['PUMP', mapper.pumpsListMap])
+    .it('setShowListProperties', (category, expectedMap) => {
+      mockedFilterProperties['productType'] = category;
+      (component as any).filterProperties = mockedFilterProperties;
+      (component as any).setShowListProperties();
+      expect(component.showListProperties).toEqual(expectedMap);
     });
 
   using
@@ -325,4 +313,341 @@ describe('DetailsComponent', () => {
       expect(contentBrowserFacade.updateProductSeries).toHaveBeenCalledTimes(facadeCalls.productSeriesCalls);
       expect(contentBrowserFacade.updateDiameter).toHaveBeenCalledTimes(facadeCalls.diametersCalls);
     });
+  using
+    .cases(
+      [
+        {
+          selection: {
+            name: 'manufacturer',
+          },
+          filter: dataSourceMock[0],
+        },
+        {
+          manufacturersCalls: 1,
+          productSeriesCalls: 0,
+          diametersCalls: 0,
+          updateAvailableFilterDataCalls: 1,
+        },
+      ],
+      [
+        {
+          selection: {
+            name: 'product series',
+          },
+          filter: dataSourceMock[1],
+        },
+        {
+          manufacturersCalls: 0,
+          productSeriesCalls: 1,
+          diametersCalls: 0,
+          updateAvailableFilterDataCalls: 1,
+        },
+      ],
+      [
+        {
+          selection: [{ name: 'diameter1' }, { name: 'diameter2' }],
+          filter: dataSourceMock[2],
+        },
+        {
+          manufacturersCalls: 0,
+          productSeriesCalls: 0,
+          diametersCalls: 1,
+          updateAvailableFilterDataCalls: 1,
+        },
+      ],
+      [
+        {
+          selection: undefined,
+          filter: undefined,
+        },
+        {
+          manufacturersCalls: 0,
+          productSeriesCalls: 0,
+          diametersCalls: 0,
+          updateAvailableFilterDataCalls: 0,
+        },
+      ]
+    )
+    .it('updateFilters', (event, calls) => {
+      ContentDataService.components.haveloaded = true;
+      component.filterData.dataSource = dataSourceMock;
+      spyOn(contentBrowserFacade, 'updateManufacturers').and.callFake(() => {});
+      spyOn(contentBrowserFacade, 'updateProductSeries').and.callFake(() => {});
+      spyOn(contentBrowserFacade, 'updateDiameter').and.callFake(() => {});
+      spyOn(component as any, 'updateAvailableFilterData').and.callFake(() => {});
+
+      component.updateFilters(event);
+
+      expect(contentBrowserFacade.updateManufacturers).toHaveBeenCalledTimes(calls.manufacturersCalls);
+      expect(contentBrowserFacade.updateProductSeries).toHaveBeenCalledTimes(calls.productSeriesCalls);
+      expect(contentBrowserFacade.updateDiameter).toHaveBeenCalledTimes(calls.diametersCalls);
+      expect((component as any).updateAvailableFilterData).toHaveBeenCalledTimes(calls.updateAvailableFilterDataCalls);
+    });
+
+  using
+    .cases(
+      ['test', ['test']],
+      [
+        ['test1', 'test2'],
+        ['test1', 'test2'],
+      ]
+    )
+    .it('updateAvailableFilterData-FirstSelection', (selection, expectedSelection) => {
+      const propertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+      const isStabiProperty = false;
+      const selectionfilter = {};
+
+      spyOn(component.UpdateAvailableFiltersSubject, 'next').and.callFake(() => {});
+
+      (component as any).updateAvailableFilterData(propertyPath, isStabiProperty, selection, selectionfilter);
+
+      expect(component.selectedPropertyFilters.length).toEqual(1);
+      expect(component.selectedPropertyFilters[0].isStabiProperty).toEqual(false);
+      expect(component.selectedPropertyFilters[0].propertyPath).toEqual(propertyPath);
+      expect(component.selectedPropertyFilters[0].values).toEqual(expectedSelection);
+      expect(component.UpdateAvailableFiltersSubject.next).toHaveBeenCalledTimes(1);
+      expect(component.UpdateAvailableFiltersSubject.next).toHaveBeenCalledWith({
+        filters: [component.selectedPropertyFilters[0]],
+        selectionFilter: selectionfilter,
+        resetFilters: false,
+      });
+    });
+
+  using
+    .cases(
+      ['test', ['test']],
+      [
+        ['test1', 'test2'],
+        ['test1', 'test2'],
+      ]
+    )
+    .it('updateAvailableFilterData-ChangingSelection', (selection, expectedSelection) => {
+      const propertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+      component.selectedPropertyFilters.push({ isStabiProperty: false, propertyPath, values: ['someValue'] });
+      const isStabiProperty = false;
+      const selectionfilter = {};
+
+      spyOn(component.UpdateAvailableFiltersSubject, 'next').and.callFake(() => {});
+
+      (component as any).updateAvailableFilterData(propertyPath, isStabiProperty, selection, selectionfilter);
+
+      expect(component.selectedPropertyFilters.length).toEqual(1);
+      expect(component.selectedPropertyFilters[0].isStabiProperty).toEqual(false);
+      expect(component.selectedPropertyFilters[0].propertyPath).toEqual(propertyPath);
+      expect(component.selectedPropertyFilters[0].values).toEqual(expectedSelection);
+      expect(component.UpdateAvailableFiltersSubject.next).toHaveBeenCalledTimes(1);
+      expect(component.UpdateAvailableFiltersSubject.next).toHaveBeenCalledWith({
+        filters: component.selectedPropertyFilters,
+        selectionFilter: selectionfilter,
+        resetFilters: true,
+      });
+    });
+
+  using.cases([''], [[]], [undefined]).it('updateAvailableFilterData-Deselection', (selection) => {
+    const propertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    component.selectedPropertyFilters.push({ isStabiProperty: false, propertyPath, values: ['someValue'] });
+    const isStabiProperty = false;
+    const selectionfilter = {};
+
+    spyOn(component.UpdateAvailableFiltersSubject, 'next').and.callFake(() => {});
+
+    (component as any).updateAvailableFilterData(propertyPath, isStabiProperty, selection, selectionfilter);
+
+    expect(component.selectedPropertyFilters.length).toEqual(0);
+    expect(component.UpdateAvailableFiltersSubject.next).toHaveBeenCalledTimes(1);
+    expect(component.UpdateAvailableFiltersSubject.next).toHaveBeenCalledWith({
+      filters: component.selectedPropertyFilters,
+      selectionFilter: selectionfilter,
+      resetFilters: true,
+    });
+  });
+
+  it('createDropdownFilter', () => {
+    const filterType = FilterType.CheckboxDropdown;
+    const filterLabel = 'Label';
+    const getDataFunction = EMPTY;
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const isfilterPropertyStabi = false;
+
+    const filter = (component as any).createDropdownFilter(
+      filterType,
+      filterLabel,
+      getDataFunction,
+      filterPropertyPath,
+      isfilterPropertyStabi
+    );
+
+    expect(filter).toBeDefined();
+    expect(filter.filterType).toEqual(filterType);
+    expect(filter.label).toEqual(filterLabel);
+  });
+
+  it('filterDisabledFields-noChange', () => {
+    const filter = new DropdownFilter();
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const isfilterPropertyStabi = false;
+    const data = {
+      filters: [],
+      selectionFilter: filter,
+      resetFilters: false,
+    };
+
+    spyOn(component as any, 'getAvailableProperties').and.callFake(() => {});
+
+    (component as any).filterDisabledFields(filter, filterPropertyPath, isfilterPropertyStabi, data);
+
+    expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(0);
+  });
+
+  it('filterDisabledFields-allItemsAvailable', () => {
+    const filter = new DropdownFilter();
+    filter.data = [
+      { disabled: true, id: 'someID', name: 'item1' },
+      { disabled: true, id: 'someID2', name: 'item2' },
+    ];
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const isfilterPropertyStabi = false;
+    const selectionFilter = filter;
+    const data = {
+      filters: [],
+      selectionFilter: selectionFilter,
+      resetFilters: true,
+    };
+
+    spyOn(component as any, 'getAvailableProperties').and.returnValue(['item1', 'item2']);
+
+    (component as any).filterDisabledFields(filter, filterPropertyPath, isfilterPropertyStabi, data);
+
+    expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(1);
+    filter.data.forEach((item) => {
+      expect(item.disabled).toBeFalsy();
+    });
+  });
+
+  it('filterDisabledFields-onlyFilterItemsAvailable', () => {
+    const filter = new DropdownFilter();
+    filter.data = [
+      { disabled: true, id: 'someID', name: 'item1' },
+      { disabled: true, id: 'someID2', name: 'item2' },
+    ];
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const isfilterPropertyStabi = false;
+    const selectionFilter = new DropdownFilter();
+    const data = {
+      filters: [{ values: ['1', '2'] }],
+      selectionFilter: selectionFilter,
+      resetFilters: false,
+    };
+    component.selectedPropertyFilters.push({
+      isStabiProperty: false,
+      propertyPath: filterPropertyPath,
+      values: ['item1'],
+    });
+
+    spyOn(component as any, 'getAvailableProperties').and.returnValue([]);
+
+    (component as any).filterDisabledFields(filter, filterPropertyPath, isfilterPropertyStabi, data);
+
+    expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(1);
+    filter.data.forEach((item) => {
+      if (item.name === 'item1') {
+        expect(item.disabled).toBeFalsy();
+      } else {
+        expect(item.disabled).toBeTruthy();
+      }
+    });
+  });
+
+  it('filterDisabledFields-filterAlreadyDisabledItems', () => {
+    const filter = new DropdownFilter();
+    filter.data = [
+      { disabled: true, id: 'someID', name: 'item1' },
+      { disabled: false, id: 'someID2', name: 'item2' },
+      { disabled: false, id: 'someID3', name: 'item3' },
+    ];
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const isfilterPropertyStabi = false;
+    const selectionFilter = new DropdownFilter();
+    const data = {
+      filters: [],
+      selectionFilter: selectionFilter,
+      resetFilters: false,
+    };
+
+    spyOn(component as any, 'getAvailableProperties').and.returnValue(['item1', 'item2']);
+
+    (component as any).filterDisabledFields(filter, filterPropertyPath, isfilterPropertyStabi, data);
+
+    expect((component as any).getAvailableProperties).toHaveBeenCalledTimes(1);
+    filter.data.forEach((item) => {
+      if (item.name === 'item2') {
+        expect(item.disabled).toBeFalsy();
+      } else {
+        expect(item.disabled).toBeTruthy();
+      }
+    });
+  });
+
+  it('getAvailableProperties', () => {
+    ContentDataService.components.items = [
+      {
+        product: {
+          manufacturerName: 'manufacturer2',
+          productName: 'name',
+          productClass: 'class',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'manufacturer',
+          productName: 'name',
+          productClass: 'class',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'manufacturer',
+          productName: 'name2',
+          productClass: 'class',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'manufacturer3',
+          productName: 'name3',
+          productClass: 'class',
+        },
+      },
+      {
+        product: {
+          manufacturerName: 'manufacturer',
+          productName: 'name3',
+          productClass: 'class',
+        },
+      },
+    ];
+    const filtersParam: { propertyPath: string; isStabiProperty: boolean; values: string[] }[] = [
+      {
+        propertyPath: ComponentPropertyPathConstants.ManufacturerNamePath,
+        isStabiProperty: false,
+        values: ['manufacturer'],
+      },
+      {
+        propertyPath: ComponentPropertyPathConstants.ProductNamePath,
+        isStabiProperty: false,
+        values: ['name', 'name3'],
+      },
+      {
+        propertyPath: ComponentPropertyPathConstants.ProductClassPath,
+        isStabiProperty: false,
+        values: ['class'],
+      },
+    ];
+    const filterPropertyPath = ComponentPropertyPathConstants.ManufacturerNamePath;
+    const isfilterPropertyStabi = false;
+
+    const result = (component as any).getAvailableProperties(filtersParam, filterPropertyPath, isfilterPropertyStabi);
+
+    expect(result).toEqual(['manufacturer2', 'manufacturer', 'manufacturer3', 'manufacturer']);
+  });
 });
