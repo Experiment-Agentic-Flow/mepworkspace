@@ -16,7 +16,10 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { PricingItem, PublishItemsForDistributorPricingResponse } from '@hcworkspace/shared/content/distributor/pricing/model';
+import {
+  PricingItem,
+  PublishItemsForDistributorPricingResponse,
+} from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -136,7 +139,11 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.contactsFacade.saveContact(contact);
   }
 
-  publishItemsForDistributorPricing(pricingItems: PricingItem[]): Observable<PublishItemsForDistributorPricingResponse> {
-    return this.distributorPricingService.publishItemsForDistributorPricing(pricingItems);
+  publishItemsForDistributorPricing(
+    applicationId: string,
+    aggregateId: string,
+    pricingItems: PricingItem[]
+  ): Observable<PublishItemsForDistributorPricingResponse> {
+    return this.distributorPricingService.publishItemsForDistributorPricing(applicationId, aggregateId, pricingItems);
   }
 }

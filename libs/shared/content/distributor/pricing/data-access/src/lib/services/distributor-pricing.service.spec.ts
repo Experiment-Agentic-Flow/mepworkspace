@@ -3,7 +3,10 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 
 import { DistributorPricingService } from './distributor-pricing.service';
 import { DistributorPricingDataAccessConfig } from '../config/distributor-pricing-data-access.config';
-import { PricingItem, PublishItemsForDistributorPricingResponse } from '@hcworkspace/shared/content/distributor/pricing/model';
+import {
+  PricingItem,
+  PublishItemsForDistributorPricingResponse,
+} from '@hcworkspace/shared/content/distributor/pricing/model';
 
 describe('PricingServerlessService', () => {
   beforeEach(() => {
@@ -30,12 +33,10 @@ describe('PricingServerlessService', () => {
       // Act
       let result: PublishItemsForDistributorPricingResponse;
       subject
-        .publishItemsForDistributorPricing(<PricingItem[]>[
+        .publishItemsForDistributorPricing('hcui', 'estimate-id-1', <PricingItem[]>[
           {
             itemId: 'ItemId',
             itemDescription: 'ItemDescription',
-            applicationId: 'ApplicationId',
-            aggregateId: 'ParentId',
             priceLaborUnit: '1',
             quantity: 1,
             size: 'Size',
@@ -48,20 +49,22 @@ describe('PricingServerlessService', () => {
         method: 'POST',
         url: 'https://distributorPricing/publishitems',
       });
-      mockRequest.flush({correlationId: '1'});
+      mockRequest.flush({ correlationId: '1' });
 
-      expect(mockRequest.request.body).toEqual(<PricingItem[]>[
-        {
-          itemId: 'ItemId',
-          itemDescription: 'ItemDescription',
-          applicationId: 'ApplicationId',
-          aggregateId: 'ParentId',
-          priceLaborUnit: '1',
-          quantity: 1,
-          size: 'Size',
-        },
-      ]);
-      expect(result).toEqual({correlationId: '1'});
+      expect(mockRequest.request.body).toEqual({
+        applicationId: 'hcui',
+        aggregateId: 'estimate-id-1',
+        pricingItems: <PricingItem[]>[
+          {
+            itemId: 'ItemId',
+            itemDescription: 'ItemDescription',
+            priceLaborUnit: '1',
+            quantity: 1,
+            size: 'Size',
+          },
+        ],
+      });
+      expect(result).toEqual({ correlationId: '1' });
     });
   });
 });

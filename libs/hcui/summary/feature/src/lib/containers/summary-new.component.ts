@@ -29,6 +29,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
   private isAlive = true;
+  private estimateId: string;
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   selectedItems = [];
@@ -63,6 +64,9 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
       });
     this.isSupplierPricingEnabled$ = this.stateService.isSupplierPricingEnabled$;
+    this.stateService.selectedEstimateId$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((estimateId) => (this.estimateId = estimateId));
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -163,9 +167,9 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   onGetPricesClicked() {
     this.stateService
       .publishItemsForDistributorPricing(
+        'hcui',
+        this.estimateId,
         this.selectedItems.map((item) => ({
-          applicationId: 'hcui',
-          aggregateId: item.estimateId,
           itemId: item.itemId,
           itemDescription: item.itemDescription,
           quantity: item.quantity,
