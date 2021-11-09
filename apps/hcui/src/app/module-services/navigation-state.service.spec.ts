@@ -29,8 +29,7 @@ describe('NavigationStateService', () => {
           useFactory: () =>
             MockService(LicenseFacade, {
               featureMCAALabor$: EMPTY,
-              featureLMP$: EMPTY,
-              featureTruEstLcSettings$: EMPTY,
+              featureLMP$: EMPTY
             }),
         },
         {
