@@ -23,9 +23,9 @@ describe('DistributorsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'distributorName',
+        propertyName: 'name',
         expected: {
-          dataField: 'distributorName',
+          dataField: 'name',
           sortIndex: 0,
           sortOrder: 'asc',
         },
@@ -37,7 +37,7 @@ describe('DistributorsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'statusChangeDate',
+        propertyName: 'statusDate',
         expected: {
           dataType: 'datetime',
         },
@@ -66,6 +66,15 @@ describe('DistributorsGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+
+    it('should set full address of the distributor', () => {
+      const definitions = TestBed.inject(DistributorsGridColumnDefinition);
+
+      expect(definitions.getDistributorAddress({ address1: 'address1', address2: 'address2' })).toEqual(
+        'address1, address2'
+      );
+      expect(definitions.getDistributorAddress({ address1: 'address1' })).toEqual('address1');
     });
   });
 });

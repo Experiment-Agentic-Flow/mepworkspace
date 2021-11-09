@@ -77,26 +77,6 @@ describe('NavigationStateService', () => {
   });
 
   [
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Mechanical, showMcaa: true },
-    { featureMCAALabor: true, industry: DiscriminatorIndustry.Electrical, showMcaa: false },
-    { featureMCAALabor: false, industry: DiscriminatorIndustry.Mechanical, showMcaa: false },
-    { featureMCAALabor: false, industry: DiscriminatorIndustry.Electrical, showMcaa: false },
-  ].forEach(({ featureMCAALabor, industry, showMcaa }) => {
-    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor} and industry is ${industry}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureMCAALabor$ = cold('a', { a: featureMCAALabor });
-      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      applicationSettingsFacade.companySettings$ = cold('a', {
-        a: <any>{ industry: industry },
-      });
-
-      const subject = TestBed.inject(NavigationStateService);
-
-      expect(subject.showMcaa$).toBeObservable(cold('a', { a: showMcaa }));
-    });
-  });
-
-  [
     { featureLMP: true, region: 'UK', showMyTrimbleAccountMenuLink: false },
     { featureLMP: true, region: 'US', showMyTrimbleAccountMenuLink: true },
     { featureLMP: false, region: 'UK', showMyTrimbleAccountMenuLink: true },

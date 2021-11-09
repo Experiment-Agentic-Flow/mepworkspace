@@ -6,9 +6,10 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { Menu } from '@hcworkspace/shared/navigation/model';
+import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -129,6 +130,45 @@ describe('MenuEstimatesConfig', () => {
   it('should create', inject([MenuEstimatesConfig], (service: MenuEstimatesConfig) => {
     expect(service).toBeTruthy();
   }));
+
+  [<PhysicalDrawing>{ name: 'name', id: '123' }, []].forEach((phDrawings) =>
+    it('should include the Drawings link when estimate version is 2 and it has or not physical drawings', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{ physicalDrawings: phDrawings, version: 2 });
+
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((opt: MenuOptions) => {
+        emissions.push(opt);
+      });
+
+      expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
+      expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
+    })
+  );
+
+  [1, undefined, null].forEach((estimateVersion) =>
+    it('should not include the Drawings link for v1 estimates with physical drawings', () => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<any>{
+        physicalDrawings: [<PhysicalDrawing>{ name: 'name', id: '123' }],
+        version: estimateVersion,
+      });
+
+      const subject = TestBed.inject(MenuEstimatesConfig);
+
+      const emissions = [];
+      subject.menuOptions$.subscribe((v: MenuOptions) => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0].menuTop[3].id).not.toEqual('menuDrawings');
+      expect(emissions[0].menuTop[3].id).toEqual('menuTicksheet');
+    })
+  );
 
   it('should not include the Systems link when checkHideSystems() returns true', () => {
     const subject = TestBed.inject(MenuEstimatesConfig);
