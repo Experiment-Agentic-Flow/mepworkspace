@@ -52,6 +52,6 @@ export class DistributorsGridColumnDefinition {
   }
 
   getDistributorAddress(value) {
-    return value.address1 + (value.address2 != undefined ? ', ' + value.address2 : '');
+    return value.address1 + (value.address2? ', ' + value.address2 : '');
   }
 }
