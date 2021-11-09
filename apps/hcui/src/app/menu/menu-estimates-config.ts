@@ -36,7 +36,8 @@ export class MenuEstimatesConfig {
       map(([estimate]) => {
         const entry = [];
 
-        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
+        const isEstimateNoPhysicalDrawings = estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
+        if (isEstimateNoPhysicalDrawings || estimate?.version === 2) {
           entry.push(this.menuDefinition.drawings());
         }
         return entry;
