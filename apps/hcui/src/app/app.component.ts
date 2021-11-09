@@ -69,20 +69,19 @@ export class AppComponent implements OnInit, OnDestroy {
 
     combineLatest([
       this.translocoService.events$,
-      this.licenseFacade.featureTruEstLcSettings$,
       this.mepAuthenticateFacade.isTrimbleAdmin$,
     ])
       .pipe(
-        filter(([event, featureTruEstLcSettings, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
+        filter(([event, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(([event, featureTruEstLcSettings, isTrimbleAdmin]) => {
+      .subscribe(([event, isTrimbleAdmin]) => {
         this.navigationFacade.setUserSettings([
           {
             id: 'graphicalTakeoffSettingsMenuLink',
             link: '/settings',
             description: this.translocoService.translate('settingsMenu.graphicalTakeoffSettings'),
-            isVisible: featureTruEstLcSettings || environment.features.settings,
+            isVisible: environment.features.settings,
           },
           {
             id: 'picklistMenuLink',

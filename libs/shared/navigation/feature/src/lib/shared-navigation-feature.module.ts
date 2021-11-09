@@ -11,7 +11,6 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { AppMenuComponent } from './components/app-menu/app-menu.component';
 import { GainsightHelpCenterComponent } from './components/gainsight-help-center/gainsight-help-center.component';
 import { LeftNavigationComponent } from './components/left-navigation/left-navigation.component';
-import { McaaUserSettingComponent } from './components/mcaa-user-setting/mcaa-user-setting.component';
 import { LayoutComponent } from './containers/layout/layout.component';
 import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
@@ -35,7 +34,6 @@ import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-
     AppMenuComponent,
     UserSettingsMenuComponent,
     GainsightHelpCenterComponent,
-    McaaUserSettingComponent,
   ],
   exports: [
     LayoutComponent,

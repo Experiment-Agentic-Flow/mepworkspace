@@ -184,11 +184,10 @@ describe('SharedDrawingsStateService', () => {
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const estimate = <any>{};
-    const featureScheduleItems = true;
 
-    subject.saveEstimate(estimate, featureScheduleItems);
+    subject.saveEstimate(estimate);
 
-    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems);
+    expect(editEstimateSpy).toHaveBeenCalledWith(estimate);
   });
 
   it('should loadEstimate', () => {
