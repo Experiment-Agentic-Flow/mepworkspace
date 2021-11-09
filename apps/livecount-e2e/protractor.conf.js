@@ -94,6 +94,7 @@ exports.config = {
     // './specs/freehandHighlighter/drawFreehandHighlighterWithCustomStyle.e2e-spec.ts',
     // './specs/polygonWorkspace/drawPolygonWorkspaceWithCustomStyle.e2e-spec.ts',
     // './specs/rectangularWorkspace/drawRectangularWorkspaceWithCustomStyle.e2e-spec.ts',
+    // './specs/length/drawLengthRunWithAdders.e2e-spec.ts'
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
