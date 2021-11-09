@@ -65,22 +65,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     //insert a new row for the grouping category
     dataSource.store().push([{ type: 'insert', data: newItem, key: id }]);
 
-    //remove the row for a new node which was not committed
-    const selectedRowData = gridInstance.getSelectedRowsData();
-    this.removeEditingRow(dataSource, selectedRowData);
-
-    //update the row for the new node from an empty category which was not committed => reactivate the placeholder row
-    if (selectedRowData[0]?.isPlaceholderRow) {
-      const newItem = {
-        id: selectedRowData[0].id,
-        treeId: selectedRowData[0].treeId,
-        treeName: key,
-        forestId: selectedRowData[0].forestId,
-        nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
-        isPlaceholderRow: true,
-      };
-      dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
-    }
+    this.updatePlaceholderRow(gridInstance, dataSource, key);
 
     //refresh the datagrid and start editing the new row
     this.refreshDataGrid(gridInstance, newItem.id);
@@ -105,9 +90,7 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     //update the placeholder row for the empty grouping category
     dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
 
-    //remove the row for a new node which was not committed
-    const selectedRowData = gridInstance.getSelectedRowsData();
-    this.removeEditingRow(dataSource, selectedRowData);
+    this.updatePlaceholderRow(gridInstance, dataSource, key);
 
     //refresh the datagrid and start editing the new updated row
     this.refreshDataGrid(gridInstance, newItem.id);
@@ -134,6 +117,25 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     ) {
       const selectedKey = selectedRowData[0].id;
       dataSource.store().push([{ type: 'remove', key: selectedKey }]);
+    }
+  }
+
+  private updatePlaceholderRow(gridInstance: dxDataGrid, dataSource: DataSource, newRowKey: string) {
+    //remove the row for a new node which was not committed
+    const selectedRowData = gridInstance.getSelectedRowsData();
+    this.removeEditingRow(dataSource, selectedRowData);
+
+    //update the row for the new node from an empty category which was not committed => reactivate the placeholder row
+    if (selectedRowData[0]?.isPlaceholderRow) {
+      const newItem = {
+        id: selectedRowData[0].id,
+        treeId: selectedRowData[0].treeId,
+        treeName: newRowKey,
+        forestId: selectedRowData[0].forestId,
+        nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+        isPlaceholderRow: true,
+      };
+      dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
     }
   }
 }
