@@ -50,7 +50,6 @@
     "idNumberJob": "Numéro de l'offre",
     "idUsed": "Le numéro est déjà utilisé. Entrez un numéro d'offre unique.",
     "whatToCopy": "Eléments à copier",
-    "scheduleItems": "Éléments du schéma",
     "systems": "Systèmes",
     "closeoutInfo": "Informations sur les offres",
     "laborUnits": "Unités de main d'œuvre",
@@ -164,9 +163,7 @@
     "closeout": "Finalisation",
     "backToEstimates": "Retour aux offres",
     "myContent": "Mes catalogues",
-    "menu": "Menu",
-    "estimateSetup": "Créer une offre",
-    "scheduleItems": "Éléments du schéma"
+    "menu": "Menu"
   },
   "summary": {
     "hrs": "hrs",
@@ -471,41 +468,7 @@
     "removeSystemQuestion": "Êtes-vous sûr de vouloir supprimer ce système ?",
     "saveChanges": "Enregistrer les modifications",
     "itemLists": "Listes d'articles",
-    "scheduleItemTitle": "Assigner votre schéma à un système",
-    "scheduleItemNote": "Il existe des listes définies dans votre section Schéma. Elles doivent être affectées à un système de lancement.",
-    "dragItemInfo": "Cliquer ou glisser ici pour assigner à ce système",
-    "scheduleItemLists": "Listes de schémas"
-  },
-  "scheduleitems": {
-    "addScheduleItem": "Ajouter un élément de schéma",
-    "noItems": "Aucun élément",
-    "title": "Ajouter des éléments depuis les schémas",
-    "symbol": "Symbole",
-    "description": "Description",
-    "itemType": "Type d'article",
-    "labor": "Main d'œuvre",
-    "price": "Prix",
-    "quantityIs": "La quantité est",
-    "deleteItem": "Supprimer les articles",
-    "countBased": "Coût basé sur",
-    "lengthBased": "Longueur basée sur",
-    "symbolRequiredValidation": "Le symbole est requis",
-    "symbolUniqueValidation": "Le symbole doit être unique",
-    "descriptionRequiredValidation": "La description est requise",
-    "itemTypeRequiredValidation": "Le type d'article est requis",
-    "quantityTypeRequiredValidation": "Le type de quantité est requis",
-    "laborRangeValidation": "La main d'œuvre doit un nombre supérieur ou égal à 0.00",
-    "priceRangeValidation": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
-    "symbolPlaceholder": "Entrer un symbole",
-    "descriptionPlaceholder": "Entrer une description",
-    "itemTypePlaceholder": "Entrer un type d'article",
-    "loadError": "Les éléments de schémas peuvent ne pas être téléchargés",
-    "saveError": "Les éléments de schémas ne peuvent pas être enregistrés",
-    "exportScheduleItems": "Exporter les éléments du schéma",
-    "enterOrTabToCreate": "Cliquer sur Entrée ou Tab pour créer",
-    "nextSystems": "Suivant : Systèmes",
-    "scheduleItems": "Éléments du schéma",
-    "nextTakeOff": "Suivant : Commencer la saisie"
+    "dragItemInfo": "Cliquer ou glisser ici pour assigner à ce système"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -1426,7 +1389,7 @@
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone",
-      "emptyCategory": "[Please add a tag to this category]"
+      "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",

@@ -102,7 +102,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onRowDblClick = (e) => {
-    this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(e.data.id);
     if(this.isFeatureProWbsEnabled) {
       this.stateService.resetUsedWorkBreakdowns();

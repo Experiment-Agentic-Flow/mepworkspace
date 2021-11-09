@@ -50,7 +50,6 @@
     "idNumberJob": "ID für den Offerte",
     "idUsed": "Diese ID wird bereits verwendet. Geben Sie eine andere Offerten-ID ein.",
     "whatToCopy": "Was ist zu kopieren",
-    "scheduleItems": "Zeitplanelemente",
     "systems": "Systeme",
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
@@ -164,9 +163,7 @@
     "closeout": "Ausschreibung",
     "backToEstimates": "Zurück zu den Offerten",
     "myContent": "Meine Kataloge",
-    "menu": "Menü",
-    "estimateSetup": "Offerte einrichten",
-    "scheduleItems": "Zeitplanelemente"
+    "menu": "Menü"
   },
   "summary": {
     "hrs": "Std",
@@ -471,41 +468,7 @@
     "removeSystemQuestion": "Möchten Sie dieses System wirklich entfernen?",
     "saveChanges": "Änderungen speichern",
     "itemLists": "Artikellisten",
-    "scheduleItemTitle": "Weisen Sie Ihren Zeitplan einem System zu",
-    "scheduleItemNote": "Dies sind die Listen, die in Ihrem Zeitplanabschnitt definiert sind. Sie müssen einem System zur Abnahme zugewiesen werden.",
-    "dragItemInfo": "Hier klicken oder ziehen, um zu diesem System zuzuweisen",
-    "scheduleItemLists": "Zeitplanlisten"
-  },
-  "scheduleitems": {
-    "addScheduleItem": "Zeitplanelementen hinzufügen",
-    "noItems": "Keine Artikeln",
-    "title": "Artikeln aus Zeitplänen hinzufügen",
-    "symbol": "Symbol",
-    "description": "Bezeichnung",
-    "itemType": "Artikeltyp",
-    "labor": "Arbeit",
-    "price": "Preis",
-    "quantityIs": "Menge ist",
-    "deleteItem": "Artikel löschen",
-    "countBased": "Anzahl basiert",
-    "lengthBased": "Länge basiert",
-    "symbolRequiredValidation": "Das Symbol ist erforderlich",
-    "symbolUniqueValidation": "Das Symbol muss eindeutig sein",
-    "descriptionRequiredValidation": "Die Bezeichnung ist erforderlich",
-    "itemTypeRequiredValidation": "Der Artikeltyp ist erforderlich",
-    "quantityTypeRequiredValidation": "Die Mengenart ist erforderlich",
-    "laborRangeValidation": "Arbeit muss eine Zahl grösser oder gleich 0.000 sein",
-    "priceRangeValidation": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
-    "symbolPlaceholder": "Ein Symbol eingeben",
-    "descriptionPlaceholder": "Eine Bezeichnung eingeben",
-    "itemTypePlaceholder": "Einen Artikeltyp eingeben",
-    "loadError": "Zeitplanelemente konnten nicht geladen werden",
-    "saveError": "Zeitplanelement konnte nicht gespeichert werden",
-    "exportScheduleItems": "Zeitplanelemente exportieren",
-    "enterOrTabToCreate": "Zum Erstellen Eingabe- oder Tabulatortaste drücken",
-    "nextSystems": "Weiter: Systeme",
-    "scheduleItems": "Zeitplanelemente",
-    "nextTakeOff": "Weiter: Stückliste erstellen"
+    "dragItemInfo": "Hier klicken oder ziehen, um zu diesem System zuzuweisen"
   },
   "closeout": {
     "totalHours": "Gesamtstunden",
@@ -1426,7 +1389,7 @@
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Bereich",
-      "emptyCategory": "[Please add a tag to this category]"
+      "emptyCategory": "Fügen Sie bitte einen Tag zu dieser Kategorie hinzu"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
