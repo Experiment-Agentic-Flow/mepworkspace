@@ -9,7 +9,6 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
   let component: ManageExtendedGroupingCellTemplateComponent;
   let fixture: ComponentFixture<ManageExtendedGroupingCellTemplateComponent>;
   let areaNode: WbsNode;
-  let items;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -22,20 +21,6 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       nodeName: 'Area 1',
       treeId: 'areaTreeId',
     };
-    items = [
-      {
-        key: 'Area',
-        items: [areaNode],
-      },
-      {
-        key: 'Phase',
-        items: [],
-      },
-      {
-        key: 'System',
-        items: [],
-      },
-    ];
 
     fixture = TestBed.createComponent(ManageExtendedGroupingCellTemplateComponent);
     component = fixture.componentInstance;
@@ -90,11 +75,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       const rowId = '1234';
       Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
+      const forestId = areaNode.forestId;
+      component.extensionMethods = {
+        customerForestId: forestId,
+      };
+
       const expectedNewRowInfo = {
         id: rowId,
         treeId: areaNode.treeId,
         treeName: groupingKey,
-        forestId: areaNode.forestId,
+        forestId: forestId,
         isNewNode: true,
       };
 
@@ -111,62 +101,69 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       ]);
     }));
 
-    [[], [null], [{ id: '321', treeId: '1_Phase', treeName: 'Phase', isNewNode: false }]].forEach((selectedRowsData) => {
-      it('should add a new row to the correct category when the grouping row is already expanded and not remove any selected row', fakeAsync(() => {
-        const groupingKey = 'Area';
-        const newRowIndex = 1;
-        const groupingInfo = {
-          component: {
-            beginUpdate: jasmine.createSpy('beginUpdate'),
-            endUpdate: jasmine.createSpy('endUpdate'),
-            getCellElement() {
-              return {
-                click() {},
-              };
-            },
-            getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-            selectRows: jasmine.createSpy('selectRows'),
-            editRow: jasmine.createSpy('editRow'),
-            getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(selectedRowsData),
-            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
-              store: jasmine.createSpy('store').and.returnValue({
-                push: jasmine.createSpy('push'),
+    [[], [null], [{ id: '321', treeId: '1_Phase', treeName: 'Phase', isNewNode: false }]].forEach(
+      (selectedRowsData) => {
+        it('should add a new row to the correct category when the grouping row is already expanded and not remove any selected row', fakeAsync(() => {
+          const groupingKey = 'Area';
+          const newRowIndex = 1;
+          const groupingInfo = {
+            component: {
+              beginUpdate: jasmine.createSpy('beginUpdate'),
+              endUpdate: jasmine.createSpy('endUpdate'),
+              getCellElement() {
+                return {
+                  click() {},
+                };
+              },
+              getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
+              selectRows: jasmine.createSpy('selectRows'),
+              editRow: jasmine.createSpy('editRow'),
+              getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(selectedRowsData),
+              getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+                store: jasmine.createSpy('store').and.returnValue({
+                  push: jasmine.createSpy('push'),
+                }),
               }),
-            }),
-            refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
-          },
-          data: {
-            items: [areaNode],
-            key: groupingKey,
-          },
-          row: {
-            isExpanded: true,
-          },
-        };
+              refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
+            },
+            data: {
+              items: [areaNode],
+              key: groupingKey,
+            },
+            row: {
+              isExpanded: true,
+            },
+          };
 
-        const rowId = '1234';
-        Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
-        const expectedNewRowInfo = {
-          id: rowId,
-          treeId: areaNode.treeId,
-          treeName: groupingKey,
-          forestId: areaNode.forestId,
-          isNewNode: true,
-        };
+          const rowId = '1234';
+          Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
+          const forestId = areaNode.forestId;
+          component.extensionMethods = {
+            customerForestId: forestId,
+          };
 
-        component.onAddRowClick(groupingInfo);
-        tick();
+          const expectedNewRowInfo = {
+            id: rowId,
+            treeId: areaNode.treeId,
+            treeName: groupingKey,
+            forestId: forestId,
+            isNewNode: true,
+          };
 
-        expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
-        expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
-        expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
-        expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
-        expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledTimes(1);
-        expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledWith([
-          { type: 'insert', data: expectedNewRowInfo, key: rowId },
-        ]);
-      }));
-    });
+          component.onAddRowClick(groupingInfo);
+          tick();
+
+          expect(groupingInfo.component.beginUpdate).toHaveBeenCalled();
+          expect(groupingInfo.component.endUpdate).toHaveBeenCalled();
+          expect(groupingInfo.component.editRow).toHaveBeenCalledWith(newRowIndex);
+          expect(groupingInfo.component.getSelectedRowsData).toHaveBeenCalled();
+          expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledTimes(1);
+          expect(groupingInfo.component.getDataSource().store().push).toHaveBeenCalledWith([
+            { type: 'insert', data: expectedNewRowInfo, key: rowId },
+          ]);
+        }));
+      }
+    );
 
     it('should add a new row to the correct category and remove the previous selected new row if isNewNode is true', fakeAsync(() => {
       const groupingKey = 'Area';
@@ -209,11 +206,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       const rowId = '1234';
       Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
+      const forestId = areaNode.forestId;
+      component.extensionMethods = {
+        customerForestId: forestId,
+      };
+
       const expectedNewRowInfo = {
         id: rowId,
         treeId: areaNode.treeId,
         treeName: groupingKey,
-        forestId: areaNode.forestId,
+        forestId: forestId,
         isNewNode: true,
       };
 
