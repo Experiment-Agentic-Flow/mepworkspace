@@ -26,7 +26,7 @@
           [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
         >
           <li class="sub-menu" *ngFor="let children of menuTop.items">
-            <a *ngIf="isSubMenuExpanded" routerLink="{{ children.link }}" id="{{ children.id }}">
+            <a *ngIf="isSubMenuExpanded"  (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}">
               <div class="menu-item-content">
                 <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
               </div>
@@ -96,7 +96,7 @@
         [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
       >
         <li class="sub-menu" *ngFor="let children of menuBottom.items">
-          <a *ngIf="isSubMenuExpanded" routerLink="{{ children.link }}" id="{{ children.id }}">
+          <a *ngIf="isSubMenuExpanded" (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}">
             <div class="menu-item-content">
               <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
             </div>
