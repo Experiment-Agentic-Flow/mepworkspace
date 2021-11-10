@@ -65,7 +65,11 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     //insert a new row for the grouping category
     dataSource.store().push([{ type: 'insert', data: newItem, key: id }]);
 
-    this.updatePlaceholderRow(gridInstance, dataSource, key);
+    //remove the row for a new node which was not committed
+    const selectedRowData = gridInstance.getSelectedRowsData();
+    this.removeEditingRow(dataSource, selectedRowData);
+
+    this.updatePlaceholderRow(selectedRowData, dataSource, key);
 
     //refresh the datagrid and start editing the new row
     this.refreshDataGrid(gridInstance, newItem.id);
@@ -90,7 +94,11 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     //update the placeholder row for the empty grouping category
     dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
 
-    this.updatePlaceholderRow(gridInstance, dataSource, key);
+    //remove the row for a new node which was not committed
+    const selectedRowData = gridInstance.getSelectedRowsData();
+    this.removeEditingRow(dataSource, selectedRowData);
+
+    this.updatePlaceholderRow(selectedRowData, dataSource, key);
 
     //refresh the datagrid and start editing the new updated row
     this.refreshDataGrid(gridInstance, newItem.id);
@@ -120,13 +128,9 @@ export class ManageExtendedGroupingCellTemplateComponent extends BaseCellTemplat
     }
   }
 
-  private updatePlaceholderRow(gridInstance: dxDataGrid, dataSource: DataSource, newRowKey: string) {
-    //remove the row for a new node which was not committed
-    const selectedRowData = gridInstance.getSelectedRowsData();
-    this.removeEditingRow(dataSource, selectedRowData);
-
+  private updatePlaceholderRow(selectedRowData: any[], dataSource: DataSource, newRowKey: string) {
     //update the row for the new node from an empty category which was not committed => reactivate the placeholder row
-    if (selectedRowData[0]?.isPlaceholderRow) {
+    if (selectedRowData[0]?.isPlaceholderRow && selectedRowData[0]?.treeName !== newRowKey) {
       const newItem = {
         id: selectedRowData[0].id,
         treeId: selectedRowData[0].treeId,
