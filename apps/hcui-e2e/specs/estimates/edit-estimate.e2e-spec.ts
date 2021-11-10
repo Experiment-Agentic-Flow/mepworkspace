@@ -20,6 +20,7 @@ describe('Edit Estimate', () => {
   let _estimate;
   const _estimatesHelper = new EstimatesHelper();
   const _navigationHelper = new NavigationHelper();
+  const _itemManagerHelper = new ItemManagerHelper();
 
   beforeAll(async () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
@@ -28,13 +29,13 @@ describe('Edit Estimate', () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
     }
-    await new ItemManagerHelper().Cleanup();
+    await _itemManagerHelper.Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();
     await _estimatesHelper.CreateFirstEstimate(_estimate);
   });
 
   afterAll(async () => {
-    await new ItemManagerHelper().Cleanup();
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -309,6 +310,11 @@ describe('Edit Estimate', () => {
   });
 
   describe('Cancel button', () => {
+    
+    afterEach(async () => {
+      await _itemManagerHelper.Cleanup();      
+    });
+
     const _createEstimatePage = new CreateEstimatePage();
     it('Cancel', async () => {
       await _estimatesHelper.CancelEdit();

@@ -2,9 +2,7 @@ import { loadStyles } from '@hcworkspace/shared/styles/data-access';
 import { Action, createReducer, on } from '@ngrx/store';
 import * as MccaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as OrchestrationAction from './orchestration.actions';
-import * as UserSettingsActions from '@hcworkspace/shared/user-settings/data-access';
 import * as SymbolPointsAction from '@hcworkspace/shared/symbol-points/data-access';
-import * as ScalesAction from '@hcworkspace/shared/scales/data-access';
 import * as LayersAction from '@hcworkspace/shared/layers/data-access';
 
 // OrchestrationState is used to manage actions which have to be dispatched based on a feature flag in the login+customer selection process
@@ -41,18 +39,8 @@ export const initialState: OrchestrationState = {
       isExecuted: false,
     },
     {
-      flag: 'TruEst_LC_Settings',
-      action: ScalesAction.loadScales(),
-      isExecuted: false,
-    },
-    {
       flag: 'TruEst_MCAA_Labor',
       action: MccaActions.authenticateMcaaTokenOnLogin(),
-      isExecuted: false,
-    },
-    {
-      flag: 'TruEst_LC_Settings',
-      action: UserSettingsActions.LoadUserSettings(),
       isExecuted: false,
     },
     {

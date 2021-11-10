@@ -30,7 +30,6 @@ export class EstimatesFacade {
   selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
 
   estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
-  estimateSetupUrlForEstimate$ = this.store.select(estimatesQuery.getEstimateSetupNavigationUrl);
   currency$ = this.store.select(estimatesQuery.getCurrency);
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
   wbsTreeList$ = this.store.select(estimatesQuery.getWbsTreeList);
@@ -54,12 +53,12 @@ export class EstimatesFacade {
     this.store.dispatch(EstimateActions.loadThumbNails({ estimateIds }));
   }
 
-  createEstimate(estimate: Estimate, featureScheduleItems: boolean = true) {
-    this.store.dispatch(EstimateActions.createEstimate({ estimate, featureScheduleItems }));
+  createEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.createEstimate({ estimate }));
   }
 
-  editEstimate(estimate: Estimate, featureScheduleItems: boolean = true) {
-    this.store.dispatch(EstimateActions.editEstimate({ estimate, featureScheduleItems }));
+  editEstimate(estimate: Estimate) {
+    this.store.dispatch(EstimateActions.editEstimate({ estimate }));
   }
 
   selectEstimate(id: string) {
