@@ -20,8 +20,6 @@ const isManageLayersVisible = createSelector(getLayersState, (state: LayersState
 
 const isLayerSaveInProgress = createSelector(getLayersState, (state: LayersState) => state.isLayerSaveInProgress);
 
-//const isLayerEditInProgress = createSelector(getLayersState, (state: LayersState) => state.isLayerEditInProgress);
-
 const getSelectedLayerId = createSelector(getLayersState, (state: LayersState) => state.selectedLayerId);
 
 const IsDisableDeleteOrEdit = createSelector(getSelectedLayerId, (layerId) => layerId === null || layerId === 'default');
@@ -41,6 +39,5 @@ export const layersQuery = {
     isLayerSaveInProgress,
     getSelectedLayerId,
     IsDisableDeleteOrEdit,
-    isBusy,
-   // isLayerEditInProgress
+    isBusy
 }
