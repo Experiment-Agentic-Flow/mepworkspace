@@ -112,6 +112,7 @@
 .btn-link:hover {
   border-bottom: 2px solid $col_blue_light;
   color:$col_blue_light;
+
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
@@ -121,6 +122,7 @@
 .btn-link.focus, .btn-link:focus {
   border-bottom: 2px solid $col_blue_light;
   color:$col_blue_light;
+
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
@@ -139,6 +141,7 @@
   border-bottom: none;
   padding: 0;
   color:$col-white;
+  
   font-weight: $font-weight-regular;
   border-radius: 0;
   text-decoration: underline;

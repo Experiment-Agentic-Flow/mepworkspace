@@ -12,7 +12,7 @@ describe('MenuHomeConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  fit('should get the home menu empty', () => {
+  it('should get the home menu empty', () => {
     const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
