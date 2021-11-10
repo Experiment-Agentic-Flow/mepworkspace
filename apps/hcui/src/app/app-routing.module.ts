@@ -344,14 +344,6 @@ const appRoutes: Routes = [
     component: LicenseExpiredComponent,
     data: {
       topBarElements: <TopBarElements>{
-<<<<<<< HEAD
-        isGainsightIconHidden: true,
-        isSettingsCogHidden: true,
-        isMenuIconAndEstimateNameHidden: true,
-        isUserSettingsHidden: false,
-        isEstimateIconLinkActive: false,
-      },
-=======
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
@@ -361,7 +353,6 @@ const appRoutes: Routes = [
         isEstimateIconLinkActive: false,
       },
       isSidebarShown: false,
->>>>>>> develop
     },
   },
   {
