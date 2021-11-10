@@ -101,7 +101,6 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   }
 
   onActionItemClicked(action: string) {
-   // console.log(action)
     switch (action) {
       case 'add': {
         this.onAddLayer();
@@ -125,10 +124,12 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     this.layer = null;
     this.layersFacade.toggleCreateLayerDialog(true);
   }
+
   onEditLayer(){
     this.layer = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
     this.layersFacade.toggleCreateLayerDialog(true);
   }
+
   onDeleteLayer() {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe(deleteConfirmed => {

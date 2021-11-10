@@ -89,7 +89,6 @@ export class LayersOrganizerService {
 
   editNode(layerNode: LayerNode): Observable<TC.ServiceResponse<TC.NodeResponse>> {
     const nodeRequest: TC.UpdateNodeRequest = {
-      // v: layerNode.id,
       name: layerNode.nodeName,
       metadata: layerNode.metadata
     };

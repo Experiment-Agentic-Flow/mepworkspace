@@ -173,8 +173,8 @@ export class LayersEffects {
       })
     )
   );
-//editnodelayer
-  editNode$ = createEffect(() =>
+
+  editLayerNode$ = createEffect(() =>
   this.actions$.pipe(
     ofType(LayersActions.editLayerNode),
     withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$, this.layersFacade.selectedLayerId$),
@@ -189,7 +189,6 @@ export class LayersEffects {
           styleReferenceId: action.styleId
         }
       };
-
       return this.organizerService.editNode(nodeToCreate).pipe(
         map((result) => {
           if (result.response.ok) {
@@ -200,7 +199,6 @@ export class LayersEffects {
               nodeName: result.data.name,
               metadata: nodeToCreate.metadata
             };
-
             return LayersActions.editLayerNodeSuccess({ node: resultNode });
           } else {
             const statusText = result.response.statusText;

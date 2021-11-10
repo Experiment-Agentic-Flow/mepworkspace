@@ -39,8 +39,7 @@ export class NewLayerComponent implements OnInit {
     this.layersFacade.toggleCreateLayerDialog(false);
   }
 
-  onCreateLayer() {
-    
+  onCreateOrEditLayer() {
     this.submitted = true;
     if (this.createLayerForm.invalid) {
       return;
@@ -49,7 +48,6 @@ export class NewLayerComponent implements OnInit {
       this.layersFacade.createLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
     }
     else{
-      console.log("ss",this.createLayerForm.value);
       this.layersFacade.editLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
     }
    
