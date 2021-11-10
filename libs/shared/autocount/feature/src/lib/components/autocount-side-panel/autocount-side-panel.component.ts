@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -18,9 +17,10 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
   @Output() newSearchClicked = new EventEmitter();
 
-  private alive = true;
   private url: string;
   private reloadTimeoutId = -1;
+
+  private readonly unsubscribe = new Subject();
 
   searchResults$: Observable<SearchResult[]>;
 
@@ -29,11 +29,11 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 
   ngOnInit(): void {
-    this.stateService.activeDrawing$.pipe(takeWhile(() => this.alive)).subscribe((drawing) => {
+    this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
       const url = drawing?.rasterImagePath;
       if (url === this.url) {
         return;
@@ -42,7 +42,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       this.url = url;
       this.autocountFacade.loadSearchResults(this.url);
     });
-    this.searchResults$.pipe(takeWhile(() => this.alive)).subscribe((searches) => {
+    this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
       this.reloadPendingSearches(searches);
     });
   }

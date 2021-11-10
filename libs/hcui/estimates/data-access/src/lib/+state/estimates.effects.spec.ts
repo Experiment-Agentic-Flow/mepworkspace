@@ -200,9 +200,8 @@ describe('EstimatesEffects', () => {
 
       const createdEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
       spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
-      const featureScheduleItems = false;
       actions$ = hot('-a', {
-        a: EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' }, featureScheduleItems }),
+        a: EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' } }),
       });
 
       expect(subject.createEstimate$).toBeObservable(
@@ -217,9 +216,8 @@ describe('EstimatesEffects', () => {
       const createEstimateResponse = cold('#', null, 'error');
       spyOn(serviceStub, 'createEstimate').and.returnValue(createEstimateResponse);
 
-      const featureScheduleItems = false;
       actions$ = hot('-a', {
-        a: EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' }, featureScheduleItems }),
+        a: EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' } }),
       });
 
       expect(subject.createEstimate$).toBeObservable(
@@ -233,9 +231,8 @@ describe('EstimatesEffects', () => {
       const subject = TestBed.inject(EstimatesEffects);
       const createdEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
       const serviceSpy = spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
-      const featureScheduleItems = false;
-      actions$ = of(EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' }, featureScheduleItems }));
 
+      actions$ = of(EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' } }));
       subject.createEstimate$.subscribe();
 
       expect(serviceSpy).toHaveBeenCalled();
@@ -268,8 +265,7 @@ describe('EstimatesEffects', () => {
 
       actions$ = of(
         EstimateActions.createEstimate({
-          estimate: <any>{ id: '12345', workBreakdownTreeList: wbsReferenceTrees },
-          featureScheduleItems: false,
+          estimate: <any>{ id: '12345', workBreakdownTreeList: wbsReferenceTrees }
         })
       );
 
@@ -295,9 +291,8 @@ describe('EstimatesEffects', () => {
         .withArgs('estimates.saveEstimateError')
         .and.returnValue('Failed to save estimate');
 
-      const featureScheduleItems = false;
       actions$ = hot('-a', {
-        a: EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' }, featureScheduleItems }),
+        a: EstimateActions.createEstimate({ estimate: <any>{ id: 'estimate-id' } }),
       });
 
       expect(subject.createEstimate$).toBeObservable(
@@ -337,7 +332,6 @@ describe('EstimatesEffects', () => {
             industry: DiscriminatorIndustry.Mechanical,
             version: 2,
           },
-          featureScheduleItems: false,
         }),
       });
 
@@ -398,7 +392,6 @@ describe('EstimatesEffects', () => {
             industry: DiscriminatorIndustry.Mechanical,
             version: 2,
           },
-          featureScheduleItems: false,
         }),
       });
 
@@ -450,7 +443,6 @@ describe('EstimatesEffects', () => {
             industry: DiscriminatorIndustry.Mechanical,
             version: 1,
           },
-          featureScheduleItems: false,
         }),
       });
 
@@ -501,7 +493,6 @@ describe('EstimatesEffects', () => {
             industry: DiscriminatorIndustry.Electrical,
             version: 2,
           },
-          featureScheduleItems: false,
         }),
       });
 
@@ -549,7 +540,6 @@ describe('EstimatesEffects', () => {
             id: 'estimate-id-1',
             region: 'UK',
           },
-          featureScheduleItems: false,
         }),
       });
 
@@ -575,9 +565,8 @@ describe('EstimatesEffects', () => {
 
       const subject = TestBed.inject(EstimatesEffects);
 
-      const featureScheduleItems = false;
       actions$ = hot('-a', {
-        a: EstimateActions.editEstimate({ estimate: <any>{ id: 'estimate-id' }, featureScheduleItems }),
+        a: EstimateActions.editEstimate({ estimate: <any>{ id: 'estimate-id' } }),
       });
 
       expect(subject.editEstimate$).toBeObservable(
@@ -605,7 +594,6 @@ describe('EstimatesEffects', () => {
             industry: DiscriminatorIndustry.Electrical,
             version: 2,
           },
-          featureScheduleItems: false,
         })
       );
 
@@ -623,11 +611,9 @@ describe('EstimatesEffects', () => {
 
       const subject = TestBed.inject(EstimatesEffects);
 
-      const featureScheduleItems = false;
       actions$ = hot('-a', {
         a: EstimateActions.revertEditedEstimateLaborUnits({
           estimate: <any>{ id: 'estimate-id' },
-          featureScheduleItems,
         }),
       });
 
@@ -644,11 +630,9 @@ describe('EstimatesEffects', () => {
 
       const subject = TestBed.inject(EstimatesEffects);
 
-      const featureScheduleItems = false;
       actions$ = hot('-a', {
         a: EstimateActions.revertEditedEstimateLaborUnits({
           estimate: <any>{ id: 'estimate-id' },
-          featureScheduleItems,
         }),
       });
 
@@ -663,9 +647,8 @@ describe('EstimatesEffects', () => {
       const subject = TestBed.inject(EstimatesEffects);
       const editedEstimateResponse = cold('a', { a: <any>{ id: 'estimate-id' } });
       const serviceSpy = spyOn(serviceStub, 'updateEstimate').and.returnValue(editedEstimateResponse);
-      const featureScheduleItems = false;
       actions$ = of(
-        EstimateActions.revertEditedEstimateLaborUnits({ estimate: <any>{ id: 'estimate-id' }, featureScheduleItems })
+        EstimateActions.revertEditedEstimateLaborUnits({ estimate: <any>{ id: 'estimate-id' } })
       );
 
       subject.revertEditedEstimateLaborUnits$.subscribe();
