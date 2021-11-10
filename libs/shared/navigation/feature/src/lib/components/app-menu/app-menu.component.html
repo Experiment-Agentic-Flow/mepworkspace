@@ -26,7 +26,7 @@
           [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
         >
           <li class="sub-menu" *ngFor="let children of menuTop.items">
-            <a *ngIf="isSubMenuExpanded" routerLink="{{ children.link }}" id="{{ children.id }}">
+            <a *ngIf="isSubMenuExpanded"  (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}">
               <div class="menu-item-content">
                 <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
               </div>
@@ -48,16 +48,18 @@
           </div>
         </dx-tooltip>
 
-        <ng-container *ngIf="menuTop.items.length !== 0"
+        <ng-container *ngIf="menuTop.items.length !== 0 && isSubMenuExpanded === true"
           ><dx-tooltip
             *ngFor="let children of menuTop.items"
+
             target="#{{ children.id }}"
             position="right"
             showEvent="dxhoverstart"
             hideEvent="dxhoverend"
+
           >
             <div *dxTemplate="let data of 'content'">
-              <p>{{ children.text }}</p>
+              <p >{{ children.text }}</p>
             </div>
           </dx-tooltip>
         </ng-container>
@@ -96,7 +98,7 @@
         [ngClass]="{ 'menu-children-expanded': isSubMenuExpanded }"
       >
         <li class="sub-menu" *ngFor="let children of menuBottom.items">
-          <a *ngIf="isSubMenuExpanded" routerLink="{{ children.link }}" id="{{ children.id }}">
+          <a *ngIf="isSubMenuExpanded" (click)="subMenuNavigateTo(children.link)" id="{{ children.id }}">
             <div class="menu-item-content">
               <span class="menu-text sub-menu-text menu-text-children text-truncate">{{ children.text }}</span>
             </div>
@@ -118,7 +120,7 @@
         </div>
       </dx-tooltip>
 
-      <ng-container *ngIf="menuBottom.items.length !== 0"
+      <ng-container *ngIf="menuBottom.items.length !== 0 && isSubMenuExpanded === true"
         ><dx-tooltip
           *ngFor="let children of menuBottom.items"
           target="#{{ children.id }}"
