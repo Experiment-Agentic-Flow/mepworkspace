@@ -1,11 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import * as LogRocket from 'logrocket';
 import { merge, Observable, of, race, Subject } from 'rxjs';
 import { delay, distinct, filter, mapTo, switchMapTo, takeUntil, withLatestFrom } from 'rxjs/operators';
 
-import * as LogRocket from 'logrocket';
 
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'mep-root',

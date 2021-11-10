@@ -5,6 +5,7 @@ import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 export interface IEnvironment {
   applicationHome: string;
   readonly production: boolean;
+  readonly type: string;
   applicationId: string;
   tpassUrl: string;
   redirectUrl: string;
@@ -20,6 +21,7 @@ export interface IEnvironment {
   readonly applicationSettingsURI: string;
   readonly regionLocales: LocalesRecord;
   featureFlagURI: string;
+  readonly aptrinsicKey: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -27,6 +29,7 @@ export interface IEnvironment {
 export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   production = null;
+  type = null;
   applicationId = null;
   tpassUrl = null;
   redirectUrl = null;
@@ -42,4 +45,5 @@ export class IEnvironmentTest implements IEnvironment {
   applicationSettingsURI = null;
   regionLocales = null;
   featureFlagURI = null;
+  aptrinsicKey = null;
 }

@@ -1,0 +1,171 @@
+.btn{
+  font-size: 14px;
+  font-weight: 600;
+  height: 40px;
+  padding: $space $space*2;
+  border: none;
+  border-radius: 2px;
+
+  &:disabled{
+    opacity: 0.5;
+  }
+
+  &.--small{
+    font-size: 12px;
+    height: 32px;
+    line-height: 1;
+  }
+}
+
+//Primary button
+.btn-primary:not(:disabled):not(.disabled).active,
+.btn-primary:not(:disabled):not(.disabled):active,
+.show>.btn-primary.dropdown-toggle {
+  background-color: $col_blue_dark;
+  &:focus{
+    box-shadow: none;
+  }
+}
+
+.btn-primary{
+  background-color: $col_blue;
+  color: $col_white;
+
+  &:hover:enabled{
+    background-color: $col_blue_dark;
+  }
+
+  &:focus{
+    box-shadow: none;
+  }
+}
+
+//Secondary button
+.btn-secondary{
+  background-color: $col_gray_1;
+  color: $col_trimble_gray;
+
+  &:hover:enabled{
+    background-color: $col_gray_2;
+    color: $col_trimble_gray;
+  }
+}
+
+.glyph-btn {
+  cursor: pointer;
+
+  &.glyph-btn-secondary {
+    color: $col_gray_6;
+
+    &:hover{
+      color: $col_gray_9;
+    }
+  }
+  &.glyph-btn-delete {
+    color: $col_red;
+    &:hover{
+      color: $col_red_dark;
+    }
+  }
+}
+
+//Special button
+.btn-special{
+  color: $col_trimble_gray;
+  background-color: $col_yellow;
+
+  &:hover:enabled{
+    background-color: $col_yellow_dark;
+    color: $col_trimble_gray;
+  }
+}
+
+//Delete button
+.btn-delete{
+  background-color: $col_red;
+  color: $col_white;
+
+  &:hover:enabled{
+    background-color: $col_red_dark;
+    color: $col_white;
+  }
+  &:hover:disabled{
+    color: $col_white;
+  }
+}
+
+//Below was pulled from bootstrap-overrides file in App directory
+.btn-light{
+  background-color: $col_white;
+  border-color: $col_white;
+  color: $col_trimble_gray;
+}
+
+.btn-link {
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  color: $col_trimble_gray;
+  height: 44px;
+  padding-top: 12px;
+}
+
+.btn-link:hover {
+  border-bottom: 2px solid $col_blue_light;
+  color:$col_blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+
+.btn-link.focus, .btn-link:focus {
+  border-bottom: 2px solid $col_blue_light;
+  color:$col_blue_light;
+  font-weight: $font-weight-bold;
+  border-radius: 0;
+  text-decoration: none;
+}
+
+.btn-link-header{
+  border-bottom: none;
+  color: $col-white;
+  padding: 0;
+  text-decoration: underline;
+  width: 75px;
+  height: 35px;
+}
+
+.btn-link-header:hover {
+  border-bottom: none;
+  padding: 0;
+  color:$col-white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
+  width: 75px;
+  height: 35px;
+}
+
+.btn-link-header.focus, .btn-link-header:focus {
+  border-bottom: none;
+  color:$col-white;
+  font-weight: $font-weight-regular;
+  border-radius: 0;
+  text-decoration: underline;
+}
+
+//Dashed button
+.btn-dashed {
+  border: 1px dashed $col_blue_light;
+  border-radius: 5px;
+  color: $col_blue_light;
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  &:hover{
+    border-color: $col_trimble_blue;
+    color: $col_trimble_blue;
+  }
+}
