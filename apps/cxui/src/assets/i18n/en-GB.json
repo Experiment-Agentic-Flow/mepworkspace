@@ -7,5 +7,18 @@
     "chooseYourCompany": "Choose Your Company",
     "company": "Company",
     "continue": "Continue"
+  },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "companySettings": "Company Settings",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
   }
 }
