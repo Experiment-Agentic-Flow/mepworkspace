@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
@@ -144,7 +144,7 @@ describe('ItemManagerComponent', () => {
     });
   });
 
-  describe('isAreaActive', () => {
+  describe('onActivate', () => {
     let fixture;
     let component;
     beforeEach(() => {
@@ -155,6 +155,18 @@ describe('ItemManagerComponent', () => {
       component.isFavoritesActive = false;
     });
 
+    it('should set the activeComponent to the current child component', fakeAsync(() => {
+      const childComponent = <any>{
+        activeArea: {type: null}
+      };
+      component.activeComponent = null;
+
+      component.onActivate(childComponent);
+      flush();
+
+      expect(component.activeComponent).toEqual(childComponent);
+    }));
+
     [
       {active: true, area: AreaType.ItemLists, variable: "isItemListActive"},
       {active: false, area: AreaType.ItemLibrary, variable: "isItemListActive"},
@@ -164,15 +176,17 @@ describe('ItemManagerComponent', () => {
       {active: false, area: AreaType.ItemLibrary, variable: "isFavoritesActive"},
       {active: true, area: AreaType.FavoriteItems, variable: "isFavoritesActive"},
       {active: false, area: AreaType.ItemLibrary, variable: "isFavoritesActive"},
-
+      {active: false, area: AreaType.ItemLists, variable: "showNavSidebar"},
+      {active: true, area: AreaType.ItemLibrary, variable: "showNavSidebar"},
     ].forEach(({active, area, variable}) => {
-      it(`should be ${active} if active area is ${area}`, () => {
+      it(`should set ${variable} to ${active} if active area is ${AreaType[area]}`, fakeAsync(() => {
         const componentReference = {activeArea: {type: area}};
+
         component.onActivate(componentReference);
-        console.error("variable check", variable, area, active);
+        flush();
 
         expect(component[variable]).toBe(active);
-      });
+      }));
     });
   });
 
@@ -217,22 +231,6 @@ describe('ItemManagerComponent', () => {
       const addNewButton = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNew');
       expect(addNewButton).toBeNull();
     });
-
-    // it('should show the Create Item button when Item List is the active area', () =>{
-    //   const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-    //   itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
-    //   const fixture = TestBed.createComponent(ItemManagerComponent);
-    //   const component = fixture.componentInstance;
-    //   component.header$ = of('');
-    //   component.activeComponent = <any>{ toolbarItems: [{id: "123456"}] };
-    //   component.isItemListActive$ = of(true);
-
-    //   fixture.detectChanges();
-    //   await fixture.whenStable();
-
-    //   const createButton = fixture.debugElement.nativeElement.querySelector('#btnCreateCustomItem');
-    //   expect(createButton).toBeTruthy();
-    // });
 
     it('should have a dropdown when the active area is Item Library ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
@@ -343,21 +341,6 @@ describe('ItemManagerComponent', () => {
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
     }));
 
-  });
-
-  describe('onActivate', () => {
-    it('should set the activeComponent to the current child component', () => {
-      const childComponent = {
-        activeArea: {type: null}
-      };
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-
-      component.activeComponent = null;
-      component.onActivate(childComponent);
-
-      expect(component.activeComponent).toEqual(<any>childComponent);
-    });
   });
 
   describe('onDestroy', () => {

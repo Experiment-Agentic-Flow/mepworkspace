@@ -96,13 +96,17 @@ export class ItemManagerComponent implements OnInit, OnDestroy {
     }
   }
 
-  onActivate(componentReference) {
-    this.activeComponent = componentReference;
-    const currentArea = this.activeComponent.activeArea.type;
-    this.isItemListActive =  currentArea === AreaType.ItemLists;
-    this.isFavoritesActive = [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(currentArea);
-    this.isItemLibraryActive = currentArea === AreaType.ItemLibrary;
-    this.showNavSidebar = currentArea !== AreaType.ItemLists;
+  onActivate(componentReference: ItemManagerChildComponent) {
+    // This runs after contentInit but before viewInit, and we can't set these values in onInit.
+    // The component and view have not finished updating, so use setTimeout to avoid expression changed error
+    setTimeout(() => {
+      this.activeComponent = componentReference;
+      const currentArea = componentReference.activeArea.type;
+      this.isItemListActive = currentArea === AreaType.ItemLists;
+      this.isFavoritesActive = [AreaType.FavoriteLists, AreaType.FavoriteItems].includes(currentArea);
+      this.isItemLibraryActive = currentArea === AreaType.ItemLibrary;
+      this.showNavSidebar = currentArea !== AreaType.ItemLists;
+    });
   }
 
   ngOnDestroy(): void {
