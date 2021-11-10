@@ -27,10 +27,9 @@ export class NavigationStateService implements StateService {
     this.userName$ = this.mepAuthenticationFacade.userName$;
     this.companyName$ = this.customerFacade.selectedCustomer$.pipe(map((customer) => customer?.name));
 
-
     this.menuOptions$ = combineLatest([this.navigationFacade.menuType$, this.navigationFacade.isMenuTypeLoaded$]).pipe(
       filter(([menuType, isLoaded]) => menuType && isLoaded),
-      switchMap(([menuType,isLoaded] ) => this.menuConfigFactory.getMenuOptions(menuType as CxuiMenuType))
+      switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType as CxuiMenuType))
     );
   }
 
@@ -39,6 +38,6 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return '../assets/images/blueMidBkg_logoOnly.svg';
+    return '../assets/images/cxuiLogo.svg';
   }
 }
