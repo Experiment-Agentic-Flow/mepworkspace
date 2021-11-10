@@ -23,6 +23,7 @@ describe('GraphicalTakeoffComponent', () => {
     waitForAsync(() => {
       const stateServiceStub = MockService(StateService, {
         currentAnnotation$: EMPTY,
+        isAnnotationGroupUpdated$: EMPTY,
         currentLineItemQuantity$: EMPTY,
         selectedDrawing$: EMPTY,
         selectedEstimateId$: EMPTY,
@@ -108,40 +109,82 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.activeDrawing).toEqual(drawing);
   });
 
-  it('should refresh audit trail when scale was updated successfully', () => {
-    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    const updatedSubject = new BehaviorSubject(false);
-    graphicalTakeoffFacade.updateScaleSuccess$ = updatedSubject.asObservable();
+  describe('Refresh audit trail', () => {
+    it('should refresh audit trail when scale was updated successfully', () => {
+      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      const updatedSubject = new BehaviorSubject(false);
+      graphicalTakeoffFacade.updateScaleSuccess$ = updatedSubject.asObservable();
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupUpdated$ = of(false);
 
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    component.takeoffBottomPanel.auditTrail = <any>{
-        refreshAuditTrail() {}
-    };
-    const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
-    fixture.componentInstance.ngOnInit();
-    updatedSubject.next(true);
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.componentInstance.ngOnInit();
+      updatedSubject.next(true);
 
-    expect(refreshAuditTrailSpy).toHaveBeenCalled();
-  });
+      expect(refreshAuditTrailSpy).toHaveBeenCalled();
+    });
 
-  it('should not refresh audit trail when scale was not updated successfully', () => {
-    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
+    it('should refresh audit trail when annotation group was updated', () => {
+      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
+      const stateService = TestBed.inject(StateService);
+      const updatedSubject = new BehaviorSubject(false);
+      stateService.isAnnotationGroupUpdated$ = updatedSubject.asObservable();
 
-    const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    component.takeoffBottomPanel.auditTrail = <any>{
-        refreshAuditTrail() {}
-    };
-    const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
-    fixture.componentInstance.ngOnInit();
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.componentInstance.ngOnInit();
+      updatedSubject.next(true);
 
-    expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
+      expect(refreshAuditTrailSpy).toHaveBeenCalled();
+    });
+
+    it('should not refresh audit trail when scale was not updated successfully', () => {
+      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+      graphicalTakeoffFacade.updateScaleSuccess$ = of(false);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.componentInstance.ngOnInit();
+
+      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not refresh audit trail when annotation group was not updated', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isAnnotationGroupUpdated$ = of(false);
+
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.takeoffBottomPanel.auditTrail = <any>{
+        refreshAuditTrail() {},
+      };
+      const refreshAuditTrailSpy = spyOn(component.takeoffBottomPanel.auditTrail, 'refreshAuditTrail');
+      fixture.componentInstance.ngOnInit();
+
+      expect(refreshAuditTrailSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('onActiveToolbarItemChange', () => {
