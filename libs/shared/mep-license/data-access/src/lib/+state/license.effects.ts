@@ -120,6 +120,7 @@ export class LicenseEffects {
           data.forEach(function(item) {
             featureData[item] = true;
           });
+          featureData['TruEst_ProFixedWBS'] = true;
           return new FeatureFlagsByGroupSuccess(featureData);
         }),
         catchError(() => of(new FeatureFlagError()))

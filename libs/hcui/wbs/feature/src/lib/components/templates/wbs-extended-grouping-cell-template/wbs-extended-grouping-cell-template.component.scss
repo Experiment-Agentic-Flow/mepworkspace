@@ -9,4 +9,11 @@
     -ms-transform: translateY(-50%);
     transform: translateY(-50%);
   }
+
+  p {
+    border-radius: 2px;
+    height: 8px;
+    width: 12px;
+    margin-left: 3px !important;
+  }
 }

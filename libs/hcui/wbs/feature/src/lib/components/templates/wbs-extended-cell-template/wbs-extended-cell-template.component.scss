@@ -13,3 +13,9 @@
     padding-right: 5px;
   }
 } 
+
+::ng-deep #wbsExtendedGrid .dx-datagrid-rowsview .dx-row td:first-child {   
+  padding: 0px!important;
+  width: 2px!important; 
+  min-width: 2px!important;   
+}

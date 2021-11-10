@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take, takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { FormGroup, FormControl } from '@angular/forms';
@@ -48,9 +48,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private columnDefinitions: WbsSelectionGridColumnDefinition,
-    private wbsStateService: WbsStateService
-  ) {}
+    private columnDefinitions: WbsSelectionGridColumnDefinition  ) {}
 
   ngOnInit() {
     const categoryColumn = this.gridOptions.columns.find((col) => {
@@ -68,12 +66,12 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
+    combineLatest([this.wbsFacade.allWbsReferenceData$, this.wbsFacade.customerWbsNodes$])
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([wbsTreeList, customerWbsNodes]) => {
+      .subscribe(([wbsReferenceData, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
-          ? this.mapExtendedNodes(wbsTreeList, this.items)
-          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
+          ? this.mapExtendedNodes(wbsReferenceData, this.items)
+          : this.mapExtendedNodes(wbsReferenceData, customerWbsNodes);
         this.setSelectedNodes(this.activeWbsNodesExtended);
         this.updateDataSource();
       });
@@ -82,6 +80,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
     this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.onRowPrepared = this.onRowPrepared;
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
@@ -112,15 +111,15 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
+  private mapExtendedNodes(wbsReferenceData: WbsReferenceData[], nodes: WbsNode[]) {
     return nodes.map((node) => {
-      const treeInfo = estimateTrees.find((tree) => tree.id === node.treeId);
+      const treeInfo = wbsReferenceData.find((referenceData) => referenceData.treeId === node.treeId);
       const nodeExtended: WbsNodeExtended = {
         id: node.id,
         nodeName: node.nodeName,
         treeId: node.treeId,
         forestId: node.forestId,
-        treeName: treeInfo?.name,
+        treeName: treeInfo?.treeName,
         color: treeInfo?.color,
         isSelected: false,
       };
@@ -204,6 +203,13 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       this.getTranslatedTreeName(a.treeName).localeCompare(this.getTranslatedTreeName(b.treeName))
     );
   }
+
+  onRowPrepared = (e) => {  
+    if (e && e.data && e.rowType == 'data') {  
+         e.cells[0].cellElement.style.borderLeft = '4px solid';      
+         e.cells[0].cellElement.style.borderLeftColor = e.data.color;
+     }  
+  }  
 
   onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
     removedNode.isSelected = false; //set as false, so the checkbox is removed
