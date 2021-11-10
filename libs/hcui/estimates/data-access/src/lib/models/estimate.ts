@@ -86,12 +86,10 @@ export class DuplicateEstimateViewModel {
   dueDate: Date;
   estimatorName: string;
   name: string; // name of the new estimate
-  scheduleItems: boolean;
   systems: boolean;
   closeout: boolean;
   laborColumn: boolean;
   duplicate: boolean;
-  scheduleItemsFlagSet: boolean;
   isMCaaAuthenticated: boolean;
   contentLanguage: string;
   version?: number;
@@ -101,7 +99,6 @@ export class DuplicateEstimateViewModel {
     this.estimatorName = user;
     this.contentLanguage = contentLanguage;
     this.name = '';
-    this.scheduleItems = true;
     this.systems = true;
     this.closeout = true;
     this.laborColumn = true;

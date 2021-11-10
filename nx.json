@@ -58,9 +58,6 @@
     "gainsight": {
       "tags": ["scope:legacy"]
     },
-    "schedule-items": {
-      "tags": ["scope:legacy"]
-    },
     "estimate-models": {
       "tags": ["scope:shared", "type:model"]
     },
