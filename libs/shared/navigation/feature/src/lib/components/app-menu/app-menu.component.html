@@ -48,16 +48,18 @@
           </div>
         </dx-tooltip>
 
-        <ng-container *ngIf="menuTop.items.length !== 0"
+        <ng-container *ngIf="menuTop.items.length !== 0 && isSubMenuExpanded === true"
           ><dx-tooltip
             *ngFor="let children of menuTop.items"
+
             target="#{{ children.id }}"
             position="right"
             showEvent="dxhoverstart"
             hideEvent="dxhoverend"
+
           >
             <div *dxTemplate="let data of 'content'">
-              <p>{{ children.text }}</p>
+              <p >{{ children.text }}</p>
             </div>
           </dx-tooltip>
         </ng-container>
@@ -118,7 +120,7 @@
         </div>
       </dx-tooltip>
 
-      <ng-container *ngIf="menuBottom.items.length !== 0"
+      <ng-container *ngIf="menuBottom.items.length !== 0 && isSubMenuExpanded === true"
         ><dx-tooltip
           *ngFor="let children of menuBottom.items"
           target="#{{ children.id }}"
