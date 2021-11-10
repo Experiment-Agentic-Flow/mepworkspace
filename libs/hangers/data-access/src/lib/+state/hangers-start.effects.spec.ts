@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold, hot } from 'jasmine-marbles';
 
 import { HangersStartEffects } from './hangers-start.effects';
 import * as startActions from './hangers-start.actions';

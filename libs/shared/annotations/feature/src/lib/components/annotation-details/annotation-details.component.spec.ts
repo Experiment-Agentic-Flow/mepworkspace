@@ -16,7 +16,8 @@ describe('AnnotationDetailsComponent', () => {
 
   const annotationsFacadeStub: AnnotationsFacade = <any>{
     annotationType$: of(),
-    selectedAnnotationGroup$: of()
+    selectedAnnotationGroup$: of(),
+    annotationCount$: of()
   }
 
   beforeEach(async () => {
@@ -53,6 +54,20 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
       expect(component.annotationGroupDetails).toEqual(data);
+    });
+  });
+
+  it('should get annotationCount on ngOnInit()', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.annotationCount$ = of(
+      {
+        counted: 2, totalCount: 2
+      })
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    annotationsFacade.annotationCount$.subscribe((data) => {
+      expect(component.annotationCount).toEqual(data);
     });
   });
 

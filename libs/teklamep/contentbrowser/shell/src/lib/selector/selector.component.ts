@@ -6,11 +6,8 @@ import { Component, OnInit } from '@angular/core';
 import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
-import { Router } from '@angular/router';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { select, Store } from '@ngrx/store';
-import { TreeViewState } from '../+state/content-browser.reducer';
 
 @Component({
   selector: 'mep-selector',
@@ -25,9 +22,10 @@ export class SelectorComponent implements OnInit {
 
   constructor(
     private contentBrowserFacade: ContentBrowserFacade,
-    private readonly errorStore: Store<fromSharedState.ErrorState>,
-    private router: Router
-  ) {
+    private readonly errorStore: Store<fromSharedState.ErrorState>
+  ) {}
+
+  ngOnInit(): void {
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -38,9 +36,7 @@ export class SelectorComponent implements OnInit {
       this.showLoadingScreenOnTreeView = loadingState;
       this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
-  }
 
-  ngOnInit(): void {
     if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
       this.contentBrowserFacade.loadManufacturersAndDisciplines();
     }

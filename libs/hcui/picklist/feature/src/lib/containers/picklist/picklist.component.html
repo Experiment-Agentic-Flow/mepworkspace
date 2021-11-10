@@ -1,19 +1,24 @@
-<div class="systems-page flex-container" [ngClass]="{'card card-large' : !router.url.includes('estimate-setup')}"
-  *transloco="let t; read:'systems'">
-
+<div
+  class="systems-page flex-container card card-large"
+  *transloco="let t; read: 'systems'"
+>
   <div class="card-outer-body">
-    <div class="card-inner-body" [ngClass]="{'background-edit': newSystemAddVisible}">
-
+    <div class="card-inner-body" [ngClass]="{ 'background-edit': newSystemAddVisible }">
       <div #usca *ngIf="isRegionUSCA; else ukch">
         <div class="card-body-header" id="usca-card">
           <div>
-              <div id="us-ca-systems">
-                <div id="txtSelectSystem" class="page-module-titles title-left">{{ t('title') }}</div>
-              </div>
+            <div id="us-ca-systems">
+              <div id="txtSelectSystem" class="page-module-titles title-left">{{ t('title') }}</div>
+            </div>
           </div>
           <div class="sticky-button-holder">
-            <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()"
-              [disabled]="((canAddNewSystem$ | async) === false) || selectedScheduleItems.length > 0" id="btnAddSystem">
+            <dx-button
+              #btnAddSystem
+              text="{{ 'systems.addNewSystem' | transloco }}"
+              (onClick)="addSystem()"
+              [disabled]="!(canAddNewSystem$ | async)"
+              id="btnAddSystem"
+            >
             </dx-button>
           </div>
         </div>
@@ -28,44 +33,58 @@
             </div>
           </div>
           <div class="sticky-button-holder">
-            <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()"
-              [disabled]="((canAddNewSystem$ | async) === false) || selectedScheduleItems.length > 0" id="btnAddSystem">
+            <dx-button
+              #btnAddSystem
+              text="{{ 'systems.addNewSystem' | transloco }}"
+              (onClick)="addSystem()"
+              [disabled]="!(canAddNewSystem$ | async)"
+              id="btnAddSystem"
+            >
             </dx-button>
           </div>
         </div>
       </ng-template>
 
-      <div class="card-body-main-no-systems"
-        *ngIf="systemSetupViewModelsForEstimateCopy.length === 0 && !newSystemAddVisible; else showSystems">
+      <div
+        class="card-body-main-no-systems"
+        *ngIf="systemSetupViewModelsForEstimateCopy.length === 0 && !newSystemAddVisible; else showSystems"
+      >
         <span id="no-systems-txt" [innerHTML]="t('noSystemsPlaceholder')"></span>
       </div>
 
       <ng-template #showSystems>
         <div class="card-body-main">
           <div id="addNewSystems" *ngIf="newSystemAddVisible">
-            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)"
-              (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
-              (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid"
-              [nextAvailableColor]="nextAvailableColor" [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy"
-              [estimateIndustry]="selectedEstimate ? selectedEstimate.industry : null">
+            <mep-systemhost
+              (cancelSystemEdit)="onCancelNewSystem($event)"
+              (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)"
+              (saveSystem)="onSaveNewSystem($event)"
+              (removeSystemPicklist)="onRemoveSystemPicklist($event)"
+              [beforeSavingSystem]="isValid"
+              [nextAvailableColor]="nextAvailableColor"
+              [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy"
+              [estimateIndustry]="selectedEstimate ? selectedEstimate.industry : null"
+            >
             </mep-systemhost>
           </div>
 
           <div id="systemsList" *ngIf="systemSetupViewModelsForEstimateCopy.length > 0">
-            <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
-              [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large"
-              mepBusyPosition="centre" [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy"
-              (isUpdating)="onUpdating($event)" (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)"
-              (saveSystem)="onSaveSystem($event)" (moveScheduleItems)="onMoveScheduleItems($event)"
-              [selectedScheduleItems]="selectedScheduleItems" [estimateIndustry]="selectedEstimate ? selectedEstimate.industry : null">
+            <mep-systemhostlist
+              [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
+              [inAddMode]="newSystemAddVisible"
+              [mepBusy]="creating$ | async"
+              mepBusySize="large"
+              mepBusyPosition="centre"
+              [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy"
+              (isUpdating)="onUpdating($event)"
+              (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)"
+              (saveSystem)="onSaveSystem($event)"
+              [estimateIndustry]="selectedEstimate ? selectedEstimate.industry : null"
+            >
             </mep-systemhostlist>
           </div>
         </div>
       </ng-template>
-
     </div>
   </div>
-
 </div>
-
-<mep-assign-schedule></mep-assign-schedule>

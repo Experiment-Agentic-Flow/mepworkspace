@@ -50,7 +50,6 @@
     "idNumberJob": "ID number for job",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
-    "scheduleItems": "Schedule Items",
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
@@ -164,9 +163,7 @@
     "closeout": "Closeout",
     "backToEstimates": "Back to estimates",
     "myContent": "My Content",
-    "menu": "Menu",
-    "estimateSetup": "Estimate Setup",
-    "scheduleItems": "Schedule Items"
+    "menu": "Menu"
   },
   "summary": {
     "hrs": "hrs",
@@ -471,41 +468,7 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
     "itemLists": "Item Lists",
-    "scheduleItemTitle": "Assign your schedule to a system",
-    "scheduleItemNote": "These are the lists defined in your schedule section. They must be assigned to a system for takeoff.",
-    "dragItemInfo": "Click or drag here to assign to this system",
-    "scheduleItemLists": "Schedule Lists"
-  },
-  "scheduleitems": {
-    "addScheduleItem": "Add a Schedule Item",
-    "noItems": "No Items",
-    "title": "Add items from schedules",
-    "symbol": "Symbol",
-    "description": "Description",
-    "itemType": "Item Type",
-    "labor": "Labor",
-    "price": "Price",
-    "quantityIs": "Quantity is",
-    "deleteItem": "Delete Item",
-    "countBased": "Count based",
-    "lengthBased": "Length based",
-    "symbolRequiredValidation": "Symbol is required",
-    "symbolUniqueValidation": "Symbol must be unique",
-    "descriptionRequiredValidation": "Description is required",
-    "itemTypeRequiredValidation": "Item type is required",
-    "quantityTypeRequiredValidation": "Quantity type is required",
-    "laborRangeValidation": "Labor must be a number greater than or equal to 0.000",
-    "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
-    "symbolPlaceholder": "Enter a symbol",
-    "descriptionPlaceholder": "Enter a description",
-    "itemTypePlaceholder": "Enter an item type",
-    "loadError": "Schedule items could not be loaded",
-    "saveError": "Schedule item could not be saved",
-    "exportScheduleItems": "Export schedule items",
-    "enterOrTabToCreate": "Enter or tab to create",
-    "nextSystems": "Next: Systems",
-    "scheduleItems": "Schedule Items",
-    "nextTakeOff": "Next: Begin Takeoff"
+    "dragItemInfo": "Click or drag here to assign to this system"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -918,7 +881,8 @@
       "failedUpdate": "Failed to update the Audit Trail"
     },
     "replaceItem": {
-      "title": "Replace Item"
+      "title": "Replace Item",
+      "findAMatchTitle": "Find A Match"
     },
     "footer": {
       "nextSummary": "Next: Summary"
