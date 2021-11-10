@@ -55,10 +55,8 @@ export const getSelectedIsItemList = createSelector(getSelectedItem,
 });
 
 export const getCachedCreateCustomItemData = createSelector(getItemManagerState, (state) => {  
-    const cachedForm = state.createCustomItemFormState.find(formState => formState.itemListId === state.id);
-  return state.id && cachedForm ?
-      cachedForm.formState
-      : null;
+  const cachedForm = state.createCustomItemFormState.find(formState => formState.itemListId === state.id);
+  return state.id && cachedForm ? cachedForm.formState : null;
 });
 
 export const getBreadcrumbs = createSelector(getItemManagerState, (state) => state.breadCrumbs);
