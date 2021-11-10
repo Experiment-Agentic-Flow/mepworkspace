@@ -1,3 +1,4 @@
+import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { navigationConfig } from './module-configs/navigation.config';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
@@ -212,6 +213,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 @NgModule({
   declarations: [
     ApierrorComponent,
+    McaaUserSettingComponent,
     AppComponent,
   ],
   providers: [
