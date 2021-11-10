@@ -13,7 +13,7 @@ export class MockDataInterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
-    const distributorUrl = 'dev-topaz.mepdevelopment.net/distributor-relationship/v3';
+    const distributorUrl = 'cloud.dev.api.trimblecloud.com/topaz/distributor-relationship/v3';
     const index = request.url.indexOf(distributorUrl);
     if (index >= 0) {
       const replaceUrl = 'api/distributors';
@@ -24,7 +24,9 @@ export class MockDataInterceptService implements HttpInterceptor {
           return next.handle(finalRequest).pipe(
             filter((event) => event instanceof HttpResponse),
             delay(2000), // Simulate real-world delay
-            map((event: HttpResponse<any>) => event.clone({ body: this.applySearchQuery(event.body, queryString) }))
+            map((event: HttpResponse<any>) =>
+              event.clone({ body: { items: this.applySearchQuery(event.body, queryString) } })
+            )
           );
         }
 
@@ -43,11 +45,17 @@ export class MockDataInterceptService implements HttpInterceptor {
             })
           );
         }
+      } else {
+        if (finalRequest.method === 'GET') {
+          finalRequest = request.clone({ url: replaceUrl });
+          return next.handle(finalRequest).pipe(
+            filter((event) => event instanceof HttpResponse),
+            map((event: HttpResponse<any>) => event.clone({ body: { items: event.body } }))
+          );
+        }
       }
-
       finalRequest = request.clone({ url: replaceUrl + queryString });
     }
-
     return next.handle(finalRequest);
   }
 

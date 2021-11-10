@@ -1,4 +1,4 @@
-import { browser } from 'protractor/built';
+import { browser, protractor } from 'protractor/built';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
@@ -111,7 +111,6 @@ export class FavoritesListsHelper {
       return x1;
     });
     await browser.sleep(500);
-
     
     for (let i = 0; i < (await countOfFavorites); i++) {
       await this.FavoritesListPage.ClickDataTestFieldName(i);

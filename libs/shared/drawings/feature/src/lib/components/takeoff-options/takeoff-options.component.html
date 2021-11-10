@@ -10,7 +10,7 @@
                 <div class="takeoff-holder">
                     <div class="takeoff-continue-wrapper text-center">
                         <div class="takeoff-continue-container"></div>
-                        <dx-button id="btnNavigateScheduledItems" class="btn btn-primary" routerLink="/drawings">
+                        <dx-button id="btnNavigateDrawings" class="btn btn-primary" routerLink="/drawings">
                             {{ t('continue') }}
                         </dx-button>
                     </div>
@@ -30,17 +30,13 @@
                     <div class="takeoff-without-wrapper text-center">
                         <div class="takeoff-without-container"></div>
                         <div>
-                            <dx-button id="btnNavigateScheduledItems" class="btn btn-primary"
-                                *ngIf="scheduleItemsFeatureFlag$ | async" routerLink="/estimate-setup/scheduleitems">
-                                {{ t('continue') }}
-                            </dx-button>
                             <dx-button id="btnNavigateSystems" class="btn btn-primary"
-                                *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
+                                *ngIf="!(hideSystems$ | async)"
                                 routerLink="/systems">
                                 {{ t('continue') }}
                             </dx-button>
                             <dx-button id="btnNavigateTicksheet" class="btn btn-primary"
-                                *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
+                                *ngIf="(hideSystems$ | async)"
                                 routerLink="/ticksheet">
                                 {{ t('continue') }}
                             </dx-button>

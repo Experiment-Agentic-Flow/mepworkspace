@@ -66,26 +66,6 @@ describe('EstimatesFacade', () => {
     facade = TestBed.inject(EstimatesFacade);
   });
 
-  describe('estimateSetupUrlForEstimate$', () => {
-    it('should provide the selected estimate, current estimate setup url from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getEstimateSetupNavigationUrl) {
-          return of('/estimate-setup/test-link');
-        }
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-
-      const emits = [];
-      subject.estimateSetupUrlForEstimate$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toBe('/estimate-setup/test-link');
-    });
-  });
-
   describe('selectedEstimateId$', () => {
     it('should provide the selected estimate id from state', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -408,45 +388,22 @@ describe('EstimatesFacade', () => {
   it('createEstimate should dispatch CreateEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-    const featureScheduleItems = false;
-    facade.createEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
-  });
-
-  it('createEstimate should dispatch CreateEstimate action with featureScheduleItems set default value(true)', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    const featureScheduleItems = true;
     facade.createEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
+    expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
+
 
   it('editEstimate should dispatch EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-    const featureScheduleItems = false;
-    facade.editEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
-  });
-
-  it('editEstimate should dispatch EditEstimate action with featureScheduleItems default value(true)', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    const featureScheduleItems = true;
     facade.editEstimate(<Estimate>{ id: '1' });
 
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' }, featureScheduleItems }));
+    expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
 
   it('selectEstimate should dispatch a EstimateSelected action', () => {

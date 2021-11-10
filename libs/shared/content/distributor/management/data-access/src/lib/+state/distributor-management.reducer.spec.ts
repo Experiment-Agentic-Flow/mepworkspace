@@ -39,11 +39,11 @@ describe('DistributorManagement Reducer', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
           distributorId: '1',
-          distributorName: 'Distributor one',
+          name: 'Distributor one',
         },
         {
           distributorId: '2',
-          distributorName: 'Distributor two',
+          name: 'Distributor two',
         },
       ];
 
@@ -87,11 +87,11 @@ describe('DistributorManagement Reducer', () => {
       const distributors = <Distributor[]>[
         {
           distributorId: '1',
-          distributorName: 'Distributor one',
+          name: 'Distributor one',
         },
         {
           distributorId: '2',
-          distributorName: 'Distributor two',
+          name: 'Distributor two',
         },
       ];
 
@@ -106,7 +106,7 @@ describe('DistributorManagement Reducer', () => {
       expect(newState.myDistributors).toEqual(<Distributor[]>[
         {
           distributorId: '2',
-          distributorName: 'Distributor two',
+          name: 'Distributor two',
         },
       ]);
     });
@@ -115,11 +115,11 @@ describe('DistributorManagement Reducer', () => {
       const distributors = <Distributor[]>[
         {
           distributorId: '1',
-          distributorName: 'Distributor one',
+          name: 'Distributor one',
         },
         {
           distributorId: '2',
-          distributorName: 'Distributor two',
+          name: 'Distributor two',
         },
       ];
 
@@ -172,11 +172,11 @@ describe('DistributorManagement Reducer', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
           distributorId: '1',
-          distributorName: 'Distributor one',
+          name: 'Distributor one',
         },
         {
           distributorId: '2',
-          distributorName: 'Distributor two',
+          name: 'Distributor two',
         },
       ];
 
@@ -192,11 +192,11 @@ describe('DistributorManagement Reducer', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
           distributorId: '1',
-          distributorName: 'Distributor one',
+          name: 'Distributor one',
         },
         {
           distributorId: '2',
-          distributorName: 'Distributor two',
+          name: 'Distributor two',
         },
       ];
 
@@ -238,7 +238,7 @@ describe('DistributorManagement Reducer', () => {
     it('should not affect searched distributors on submit connection request', () => {
       const dummyDistributor: Distributor = <any>{
         distributorId: '1',
-        distributorName: 'Distributor one',
+        name: 'Distributor one',
       };
       const payload = { distributor: dummyDistributor, accountNumber: '123', distributorMessage: 'Test' };
 
@@ -256,7 +256,7 @@ describe('DistributorManagement Reducer', () => {
     it('should not affect searched distributors on submit connection request success', () => {
       const dummyDistributor: Distributor = <any>{
         distributorId: '1',
-        distributorName: 'Distributor one',
+        name: 'Distributor one',
       };
       const newState = distributorManagementReducer(
         {
