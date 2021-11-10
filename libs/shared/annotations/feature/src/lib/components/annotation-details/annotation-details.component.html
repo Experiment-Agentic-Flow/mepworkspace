@@ -10,6 +10,10 @@
             <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>
             <div class="annotation-details" *ngIf="!!(annotationLength$ | async)"><label>{{ t('totalLength') }}: </label> <span class="annotation-detail-value">  {{annotationLength$ | async }} {{ annotationLengthUom}} </span></div>
             <div class="annotation-details" *ngIf="annotationCount"><label>{{ t('totalCount') }}: </label> <span class="annotation-detail-value">  {{annotationCount.counted}} {{ t('of') }} {{annotationCount.totalCount}} </span></div>
+           <div *ngIf="annotationGroupDetails?.annotations[0].groupType === 'circle' || annotationGroupDetails?.annotations[0].groupType === 'rectangle' || annotationGroupDetails?.annotations[0].groupType === 'connectedPolygon'">
+            <div class="annotation-details"><label>{{ t('area') }}: </label> <span class="annotation-detail-value">  {{annotationGroupDetails.annotations[0].area.toFixed(2)}}  {{annotationLengthUom}}</span></div>
+            <div class="annotation-details"><label>{{ t('perimeter') }}: </label> <span class="annotation-detail-value">  {{annotationGroupDetails.annotations[0].length.toFixed(2)}} {{annotationLengthUom}}</span></div>
+           </div>
         </div>
     </div>
 </div>
