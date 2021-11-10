@@ -6,7 +6,6 @@ import { PicklistsPartialState } from './picklists.reducer';
 import * as PicklistsActions from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/logger';
 import { PicklistsFacade } from './picklists.facade';
-import { ScheduleItemsFacade, loadUnassignedScheduleItems } from '@hcworkspace/schedule-items';
 import { PicklistService } from '../services/picklist.service';
 import { SystemSetupPayload } from '../models/system-setup-payload.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
@@ -62,7 +61,6 @@ export class PicklistsEffects {
       };
       return this.picklistService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
         map(data => {
-          this.scheduleItemsFacade.loadUnassignedScheduleItems();
           this.picklistsFacade.setIsModifyingSystem(false);
           return new PicklistsActions.CreateSystemCreated(data);
         })
@@ -85,10 +83,7 @@ export class PicklistsEffects {
       return this.picklistService
         .saveEstimateSystemSetup(systemSetupPayloadRec)
         .pipe(
-          switchMap(() => [
-            new PicklistsActions.DeleteSystemDeleted(systemSetupPayloadRec.systems),
-            loadUnassignedScheduleItems()
-          ])
+          switchMap(() => [new PicklistsActions.DeleteSystemDeleted(systemSetupPayloadRec.systems)])
         );
     },
     onError: (action: PicklistsActions.DeleteSystem, error) => {
@@ -242,7 +237,6 @@ export class PicklistsEffects {
     private logsFacade: LogsFacade,
     private picklistService: PicklistService,
     private dataPersistence: DataPersistence<PicklistsPartialState>,
-    private scheduleItemsFacade: ScheduleItemsFacade,
     private picklistsFacade: PicklistsFacade
   ) { }
 }

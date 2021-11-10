@@ -89,46 +89,6 @@ describe('EstimateService', () => {
     });
   });
 
-  describe('createEstimate', () => {
-    it('should pass "copyJobItems=false" in the URI when featureScheduleItems is enabled', () => {
-      config.estimateURI = 'http://service/estimates/estimate';
-
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateService);
-
-      const emissions = [];
-      const featureScheduleItems = true;
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimates/estimate?copyJobItems=false',
-        method: 'POST',
-      });
-      req.flush({ id: 'estimate-id' });
-
-      expect(emissions[0]).toEqual({ id: 'estimate-id' });
-    });
-
-    it('should pass "copyJobItems=true" in the URI when featureScheduleItems is not enabled', () => {
-      config.estimateURI = 'http://service/estimates/estimate';
-
-      const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateService);
-
-      const emissions = [];
-      const featureScheduleItems = false;
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe((e) => emissions.push(e));
-
-      const req = httpTestController.expectOne({
-        url: 'http://service/estimates/estimate?copyJobItems=true',
-        method: 'POST',
-      });
-      req.flush({ id: 'estimate-id' });
-
-      expect(emissions[0]).toEqual({ id: 'estimate-id' });
-    });
-  });
-
   describe('getFirstDrawingForEstimate', () => {
     it('should make get request to the correct endpoint', inject(
       [EstimateService],

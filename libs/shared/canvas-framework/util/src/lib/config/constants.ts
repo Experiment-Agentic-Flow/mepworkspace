@@ -31,6 +31,17 @@ export enum MOUSE_EVENT_BUTTONS {
   fifth = 4,
 }
 
+/** @see https://pretagteam.com/question/fabricjs-right-mouse-click */
+export enum FABRIC_MOUSE_EVENT_BUTTONS {
+  /** left button */
+  left = 1,
+  /** middle button */
+  middle = 2,
+  /** right button */
+  right = 3,
+}
+
+
 export default class Constants {
   static KEY_CODES = {
     E: 69,

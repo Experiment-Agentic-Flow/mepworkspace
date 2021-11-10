@@ -38,7 +38,6 @@ export class AptrinsicService {
   GridSuffix_Changed: string;
   Trigger: string;
 
-  SI_MoveScheduleItems: string;
   Action: string;
   ListNum: string;
 
@@ -78,8 +77,6 @@ export class AptrinsicService {
     this.GridSuffix_Added = config.GridSuffix_Added;
     this.GridSuffix_Changed = config.GridSuffix_Changed;
     this.Trigger = config.Trigger;
-
-    this.SI_MoveScheduleItems = config.SI_MoveScheduleItems;
     this.Action = config.Action;
     this.ListNum = config.ListNum;
 
