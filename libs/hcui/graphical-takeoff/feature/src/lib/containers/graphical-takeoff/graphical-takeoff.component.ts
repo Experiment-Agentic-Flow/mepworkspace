@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CANVAS_CALLBACK, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -50,13 +50,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.graphicalTakeoffFacade.updateScaleSuccess$
+    combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
       .pipe(
-        filter((updated) => updated),
+        filter(([updateScaleSuccess, isAnnotationGroupUpdated]) => updateScaleSuccess || isAnnotationGroupUpdated),
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
-        this.takeoffBottomPanel.auditTrail.refreshAuditTrail();
+        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
       });
 
     this.stateService.currentAnnotation$
