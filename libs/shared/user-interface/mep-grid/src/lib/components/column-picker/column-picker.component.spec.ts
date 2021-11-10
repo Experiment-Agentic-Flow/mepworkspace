@@ -47,7 +47,7 @@ describe('MEPColumnPickerComponent', () => {
       expect(item.checked).toBeTruthy();
     });
 
-    it('should NOT display the column as selected when marked as hidden', () => {
+    it('should NOT display the item as selected when marked as hidden', () => {
       const fixture = TestBed.createComponent(MEPColumnPickerComponent);
       fixture.componentInstance.items = [{ key: '1', text: 'item-text', isSelected: false }];
       
@@ -75,7 +75,7 @@ describe('MEPColumnPickerComponent', () => {
       });
     });
 
-    it('should emit a selection changed event containing the datafield when de-selected', () => {
+    it('should emit a selection changed event containing the key when de-selected', () => {
       const fixture = TestBed.createComponent(MEPColumnPickerComponent);
       fixture.componentInstance.items = [{ key: '1', isSelected: true }, { key: '2', isSelected: true }] as any;
       fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
@@ -91,7 +91,7 @@ describe('MEPColumnPickerComponent', () => {
       });
     });
 
-    it('should NOT allow the last remaining column to be de-selected', () => {
+    it('should NOT allow the last remaining item to be de-selected when clicked', () => {
       const fixture = TestBed.createComponent(MEPColumnPickerComponent);
       fixture.componentInstance.items = [{ key: '1', text: 'item-text', isSelected: true }, { key: '2', text: '', isSelected: true }];
       fixture.detectChanges();
@@ -105,7 +105,40 @@ describe('MEPColumnPickerComponent', () => {
       
       // Assert
       const itemCheckBox = fixture.debugElement.query(By.css("[data-test='itemCheck'] ")).nativeElement as HTMLInputElement;
+
       expect(itemCheckBox.checked).toBeTruthy();
+      expect(fixture.componentInstance.selectionChanged.emit).toHaveBeenCalledTimes(1);
+    });
+
+    it('should keep the item selected when the item checkbox is clicked and it is the last remaining item', () => {
+      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
+      fixture.componentInstance.items = [{ key: '1', text: 'item-text', isSelected: true }, { key: '2', text: '', isSelected: true }];
+      fixture.detectChanges();
+
+      fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
+      let itemCheckBoxes = fixture.debugElement.queryAll(By.css("[data-test='itemCheck']")) as DebugElement[];
+      itemCheckBoxes[0].nativeElement.click();
+      
+      // Act
+      itemCheckBoxes[1].nativeElement.click();
+
+      // Assert
+      expect(itemCheckBoxes[1].nativeElement.checked).toBeTruthy();
+    });
+
+    it('should NOT keep the item selected when the item checkbox is clicked and it is NOT the last remaining item', () => {
+      const fixture = TestBed.createComponent(MEPColumnPickerComponent);
+      fixture.componentInstance.items = [{ key: '1', text: 'item-text', isSelected: true }, { key: '2', text: '', isSelected: true }];
+      fixture.detectChanges();
+
+      fixture.componentInstance.selectionChanged.emit = jasmine.createSpy('emit');
+      let itemCheckBoxes = fixture.debugElement.queryAll(By.css("[data-test='itemCheck']")) as DebugElement[];
+      
+      // Act
+      itemCheckBoxes[0].nativeElement.click();
+
+      // Assert
+      expect(itemCheckBoxes[0].nativeElement.checked).toBeFalsy();
     });
   });
 });
