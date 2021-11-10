@@ -15,15 +15,16 @@ describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;
   let fixture: ComponentFixture<MepCustomerComponent>;
   const newCustomer = (id: string) =>
-    ({
-      id: id,
-      name: undefined,
-      ebsAccountNumber: '',
-    } as Customer);
+  ({
+    id: id,
+    name: undefined,
+    ebsAccountNumber: '',
+    sku: `sku-product-${id}`
+  } as Customer);
 
   const licenseFacade = {
-    sameCustomerSelection() {},
-    newCustomerSelection() {},
+    sameCustomerSelection() { },
+    newCustomerSelection() { },
   };
   const customerFacadeStub = {
     allCustomer$: of(<any>[{}]),
@@ -58,6 +59,7 @@ describe('MepCustomerComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  
   it('should sort companies by name', () => {
     const customer0 = newCustomer('0');
     customer0.name = 'bTest';
@@ -88,7 +90,7 @@ describe('MepCustomerComponent', () => {
     const customerArray = new Array<Customer>(customer0, customer1);
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.allCustomer$ = of(customerArray);
-    const customer = <any>{ id: '0' };
+    const customer = <Customer>{ id: '0' };
     customerFacade.selectedCustomer$ = of(customer);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -99,7 +101,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should trigger mousedownEvent onSelectClicked and localName is ng-select', () => {
-    const dispatchEventFunction = (event) => {};
+    const dispatchEventFunction = (event) => { };
     const event = { target: { localName: 'ng-select', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -112,7 +114,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should NOT trigger mousedownEvent onSelectClicked and localName is NOT ng-select', () => {
-    const dispatchEventFunction = (event) => {};
+    const dispatchEventFunction = (event) => { };
     const event = { target: { localName: 'test', firstElementChild: { dispatchEvent: dispatchEventFunction } } };
     const eventSpy = spyOn(event.target.firstElementChild, 'dispatchEvent');
 
@@ -126,7 +128,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call sameCustomerSelection when the same customer was selected', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    const customer = <any>{ id: '1234' };
+    const customer = <Customer>{ id: '1234' };
     customerFacade.selectedCustomer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const sameCustomerSelectionSpy = spyOn(licenseFacade, 'sameCustomerSelection');
@@ -143,7 +145,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call newCustomerSelection when the customer selected is different from the current one', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    const currentCustomer = <any>{ id: '1234' };
+    const currentCustomer = <Customer>{ id: '1234' };
     customerFacade.selectedCustomer$ = of(currentCustomer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const newCustomerSelectionSpy = spyOn(licenseFacade, 'newCustomerSelection');
@@ -151,7 +153,7 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const selectedCustomer = <any>{ id: '4321' };
+    const selectedCustomer = <Customer>{ id: '4321' };
     component.onValueChanged(selectedCustomer);
     component.onCompanySelectionFormSubmit(<any>{});
 
@@ -168,7 +170,7 @@ describe('MepCustomerComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const selectedCustomer = <any>{ id: '4321' };
+    const selectedCustomer = <Customer>{ id: '4321' };
     component.onValueChanged(selectedCustomer);
     component.onCompanySelectionFormSubmit(<any>{});
 
@@ -188,7 +190,7 @@ describe('MepCustomerComponent', () => {
   it('should not select the first customer initially if it is already set', () => {
     fixture = TestBed.createComponent(MepCustomerComponent);
     component = fixture.componentInstance;
-    component.selectedCustomer = <any>{};
+    component.selectedCustomer = <Customer>{};
     fixture.detectChanges();
 
     expect(component.selectedCustomer).toEqual(<any>{});
