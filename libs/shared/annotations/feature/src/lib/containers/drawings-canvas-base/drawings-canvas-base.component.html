@@ -32,17 +32,15 @@
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
+
   <mep-adder-elevation-pane
-    [paneOpen]="isInAdderMode"
-    [inAdderMode]="true"
-    [adderOrElevationValue]="adderValue"
+    [paneOpen]="showAdderElevationPane"
+    [adderElevationMode]="adderElevationMode"
+    [adderOrElevationValue]="adderOrElevationValue"
     (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
   >
   </mep-adder-elevation-pane>
 </div>
-
-
-
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
@@ -212,7 +210,7 @@
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
     [isInAdderMode]="isInAdderMode"
-    [adderValue]="adderValue"
+    [adderValue]="adderCanvasValue"
   >
 
   </mep-canvas>

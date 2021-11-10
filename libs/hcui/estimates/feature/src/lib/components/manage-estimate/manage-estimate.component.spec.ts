@@ -26,7 +26,7 @@ describe('ManageEstimateComponent', () => {
     isUkLicense$: EMPTY,
     isCHLicense$: EMPTY,
     companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
-    featureFlagData$: of({ TruEst_Schedule_Items: false }),
+    featureFlagData$: of(),
     estimateWbsReferenceTrees$: EMPTY,
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
@@ -813,6 +813,7 @@ describe('ManageEstimateComponent', () => {
         component.setDefaultValues();
 
         component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel.version = 2;
         component.isNewEstimate = false;
         component.projectId = 'test';
         component.estimateForm.get('estimateName').setValue('test_estimate_name');
@@ -996,7 +997,7 @@ describe('ManageEstimateComponent', () => {
             treeName: 'WorkBreakdown',
           },
         ];
-    
+
         const expectedWbsTreeList = [
           <WorkBreakdownTree>{
             color: 'red',

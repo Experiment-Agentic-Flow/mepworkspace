@@ -11,9 +11,13 @@
   "adderElevationPane": {
     "adder": "Addierer",
     "commit": "Verpflichten",
+    "elevation": "Höhe",
     "confirmAdderValue": "Addiererwert bestätigen",
     "changeAdderValue": "Addiererwert ändern",
-    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Übernehmen“"
+    "confirmElevationValue": "Höhenwert bestätigen",
+    "changeElevationValue": "Höhenwert ändern",
+    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Verpflichten“",
+    "elevationTooltipText": "Geben Sie den Höhenwert dieses Punktes ein und klicken Sie auf die Schaltfläche „Verpflichten“"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
@@ -31,7 +35,9 @@
     "circle": "Zirkel",
     "user": "Benutzer",
     "unknown": "Unbekannt",
-    "totalLength": "Gesamtlänge"
+    "totalLength": "Gesamtlänge",
+    "totalCount": "Gesamtanzahl",
+    "of": "von"
   },
   "sidebar": {
     "annotation": "Anmerkung",
