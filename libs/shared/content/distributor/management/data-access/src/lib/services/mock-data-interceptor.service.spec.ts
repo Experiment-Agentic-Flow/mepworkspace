@@ -1,9 +1,10 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MockDataInterceptService } from './mock-data-interceptor.service';
 
-describe('MockDataInterceptService', () => {
+// Disabling these tests as the interceptor is only for temporaily mocking data for feature testing. The file has already been excluded from coverage.
+xdescribe('MockDataInterceptService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
