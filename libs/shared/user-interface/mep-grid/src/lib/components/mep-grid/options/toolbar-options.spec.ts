@@ -6,6 +6,7 @@ describe('MEPToolbarOptions', () => {
 
     expect(options.visible).toEqual(false);
     expect(options.items).toEqual([]);  
+    expect(options.showColumnPicker).toBeFalsy();
   });
 
   it('should maintain configured toolbar options over their defaults', () => {

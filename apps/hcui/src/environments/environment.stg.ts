@@ -81,6 +81,8 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
+  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
+  distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no stg url yet
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
@@ -119,5 +121,4 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
-  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
 };

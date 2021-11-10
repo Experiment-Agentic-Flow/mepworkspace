@@ -90,6 +90,24 @@ button.theme-input-icon {
   }
 }
 
+.theme-checkbox-input {
+  input[type='checkbox'] {
+    vertical-align: middle;
+    position: relative;
+    accent-color: $col_trimble_blue_mid;
+    width: 16px;
+    height: 16px;
+    bottom: 2px;
+  }
+
+  .theme-checkbox-label {
+    margin: 0 0 0 8px;
+    font-size: $font-size-14;
+    font-weight: $font-weight-regular;
+    color: $col_trimble_gray;
+  }
+}
+
 .theme-radio-input {
   margin-bottom: $spacing-02;
   input[type='radio'] {
