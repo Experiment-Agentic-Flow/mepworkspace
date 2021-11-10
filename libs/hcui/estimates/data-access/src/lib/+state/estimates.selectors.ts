@@ -1,6 +1,7 @@
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState, ESTIMATE_FEATURE_KEY } from './estimates.reducer';
-import { MeasurementSystem, Estimate } from '../models';
+import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimates/model';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>(ESTIMATE_FEATURE_KEY);
@@ -87,7 +88,7 @@ const getIndustry = createSelector(getSelectedEstimate, getLoaded, (estimate: Es
 });
 
 const getWbsTreeList = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
-  const selectedEstimateWbsTreeList = isLoaded && estimate ? estimate.workBreakdownTreeList : [];
+  const selectedEstimateWbsTreeList = isLoaded && estimate ? (estimate as HcuiEstimate).workBreakdownTreeList : [];
   return selectedEstimateWbsTreeList;
 });
 
@@ -98,7 +99,7 @@ const getActionResultState = createSelector(getEstimatesState, (state) => state.
 const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 
 const getHasEstimatesWithoutAProject = createSelector(getAllEstimates, (estimates) => {
-  const result = estimates.some((x) => !x.projectId);
+  const result = estimates.some((estimate) => !(estimate as HcuiEstimate).projectId);
   return result;
 });
 

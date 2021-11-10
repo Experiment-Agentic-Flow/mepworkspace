@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { Estimate } from '../models';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { DrawingView, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 export const apiErrorEstimates = createAction('[Estimates] API Error Estimates', props<{ error: any }>());

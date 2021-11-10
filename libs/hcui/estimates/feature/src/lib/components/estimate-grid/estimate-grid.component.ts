@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -20,6 +20,7 @@ import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
+import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -35,11 +36,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   estimates: DataSource;
   toolbarItems = [];
   user: string;
-  estimateViewModel: EstimateViewModel;
+  estimateViewModel: HcuiEstimateViewModel;
   isNewEstimate: boolean;
   projectId: string;
   isProjectsFeatureEnabled = false;
-  private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
+  private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
@@ -79,10 +80,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         if (loaded) {
           if (this.isProjectsFeatureEnabled && this.projectId) {
             if (this.projectId === NO_PROJECT) {
-              allEstimates = allEstimates.filter((e) => !e.projectId);
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               this.hideCreateEstimateButton$.next(true);
             } else {
-              allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
             }
           }
@@ -129,7 +130,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   createEstimate() {
     this.isNewEstimate = true;
-    this.estimateViewModel = new EstimateViewModel(this.user);
+    this.estimateViewModel = new HcuiEstimateViewModel(this.user);
     this.isCreateEstimatePopUpVisible = true;
   }
 
@@ -181,7 +182,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     );
   }
 
-  deleteSelectedEstimate(estimate: EstimateViewModel) {
+  deleteSelectedEstimate(estimate: HcuiEstimateViewModel) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {

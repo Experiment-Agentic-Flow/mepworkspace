@@ -6,12 +6,9 @@ import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, skipUntil} from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
-import { combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 
-import {
-  Estimate,
-  EstimateActions
-} from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -46,6 +43,8 @@ import {
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -289,8 +288,8 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimatesSuccess),
       map((action) => {
-        const allEstimates: Estimate[] = cloneDeep(action.estimates);
-        allEstimates.forEach((estimate: Estimate) => {
+        const allEstimates: HcuiEstimate[] = cloneDeep(action.estimates);
+        allEstimates.forEach((estimate: HcuiEstimate) => {
           if (estimate.workBreakdownTreeList.length === 0) {
             return this.updateEstimateWbsTreeList(estimate);
           }
@@ -344,7 +343,7 @@ export class OrchestrationEffects {
   }
 
   //after all estimates are loaded: set the workBreakdownTreeList in state
-  private updateEstimateWbsTreeList(estimate: Estimate) {
+  private updateEstimateWbsTreeList(estimate: HcuiEstimate) {
     const wbsFilter: WbsTreeFilter = {
       industry: estimate.industry,
       region: estimate.region,

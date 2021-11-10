@@ -4,8 +4,8 @@ import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hc
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { NavigationEnd, Router } from '@angular/router';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/gainsight';

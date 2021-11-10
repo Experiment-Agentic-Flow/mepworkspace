@@ -1,9 +1,9 @@
-
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/content-data';
-import { EstimatesFacade, Estimate } from "@hcworkspace/hcui/estimates/data-access";
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ContentDataStateService extends StateService {
@@ -14,9 +14,9 @@ export class ContentDataStateService extends StateService {
 
   constructor(private licenseFacade: LicenseFacade, private estimateFacade: EstimatesFacade) {
     super();
-    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
-    this.isEUContent$ = licenseFacade.isEUContent$;
-    this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.selectedEstimate$ = estimateFacade.selectedEstimate$;
+    this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
+    this.isEUContent$ = this.licenseFacade.isEUContent$;
+    this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
+    this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
   }
 }
