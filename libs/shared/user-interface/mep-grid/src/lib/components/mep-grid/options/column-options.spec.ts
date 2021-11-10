@@ -19,6 +19,7 @@ describe('createColumnOptions', () => {
     expect(options.allowReordering).toBeTruthy();
     expect(options.allowResizing).toBeTruthy();
     expect(options.allowGrouping).toBeFalsy();
+    expect(options.showInColumnChooser).toBeTruthy();
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -54,5 +55,6 @@ describe('createColumnOptions', () => {
     expect(column.allowReordering).toBeFalsy();
     expect(column.cssClass).toEqual('row-selector');
     expect(column.width).toEqual('16px');
+    expect(column.showInColumnChooser).toEqual(false);
   })
 });
