@@ -5,6 +5,7 @@
   [dataSource]="gridOptions?.dataSource"
   (onSelectionChanged)="onSelectionChanged($event)"
   (onToolbarPreparing)="onToolbarPreparing($event)"
+  (onContentReady)="onGridContentReady($event)"
 >
   <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text=""></dxo-load-panel>
 
@@ -44,6 +45,7 @@
 
 <ng-template #columnPickerPopupTemplate>
   <mep-grid-column-picker
+    [maxHeight]="columnPickerMaxHeight"
     [items]="columnPickerItems"
     (selectionChanged)="onColumnPickerSelectionChanged($event)"
   ></mep-grid-column-picker>

@@ -3,7 +3,9 @@ import {
   Component,
   ComponentFactoryResolver,
   ContentChildren,
+  ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnInit,
   Output,
@@ -34,6 +36,7 @@ import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 })
 export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
+  @ViewChild('grid', {read: ElementRef}) dxGridElementRef: ElementRef<HTMLElement>;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
@@ -51,10 +54,16 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   isGroupingApplied = false;
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
+  get columnPickerMaxHeight() {
+    return `${this.renderedGridHeight - this.toolbarHeightOffset}px`
+  }
+
   private customCellTemplateComponents = [];
+  private renderedGridHeight;
+  private readonly toolbarHeightOffset = 40;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
-
+  
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
@@ -73,7 +82,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.dxGrid.instance.on('contentReady', this.onContentReady);
     this.dxGrid.instance.on('cellClick', this.onCellClick);
   }
 
@@ -102,7 +110,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     });
   }
 
-  onContentReady = (event: any) => {
+  onGridContentReady = (event: any) => {
+    this.renderedGridHeight = event.element?.offsetHeight;
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -124,6 +133,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   onToolbarItemClicked(e) {
     this.gridOptions.toolbarOptions.toolbarItemClicked?.call(e);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(e) {
+    this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
   }
 
   private addSummaryTotalsLabel(event: any, totalLabelText: string) {

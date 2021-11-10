@@ -28,6 +28,7 @@ import Store from 'devextreme/data/abstract_store';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { createGridOptions } from '../../..';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MEPColumnPickerComponent } from '../column-picker/column-picker.component';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
@@ -69,7 +70,9 @@ describe('MEPGridComponent', () => {
   let component: MEPGridComponent;
 
   const queryDxGrid = () => {
-    return fixture.debugElement.query(By.directive(DxDataGridComponent)).injector.get(DxDataGridComponent);
+    return fixture.debugElement
+      .query(By.directive(DxDataGridTestDoubleComponent))
+      .injector.get(DxDataGridTestDoubleComponent);
   };
 
   beforeEach(
@@ -374,7 +377,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.gridOptions = <any>{ summary: { totalsLabelText: 'Totals' }, columns: [] };
       fixture.detectChanges();
 
-      fixture.componentInstance.onContentReady(contentReadyEventArgs);
+      fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
       tick(5);
 
       expect(totalLabelContainer.innerText).toEqual('Totals');
@@ -402,7 +405,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.gridOptions = <any>{ summary: null, columns: [] };
       fixture.detectChanges();
 
-      fixture.componentInstance.onContentReady(contentReadyEventArgs);
+      fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
       tick(5);
 
       expect(totalLabelContainer.innerText).toEqual('');
@@ -1087,9 +1090,7 @@ describe('MEPGridComponent', () => {
         grid.onToolbarPreparing.next(toolbarEventArg);
 
         const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
-        expect(columnPickerItem).toEqual(
-          jasmine.objectContaining({ id: columnPickerActionId, location: 'before' })
-        );
+        expect(columnPickerItem).toEqual(jasmine.objectContaining({ id: columnPickerActionId, location: 'before' }));
       });
 
       it('should display the column picker image', () => {
@@ -1115,7 +1116,7 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
         const grid = queryDxGrid();
         const toolbarEventArg = { toolbarOptions: { items: [] } };
-        
+
         // Act
         grid.onToolbarPreparing.next(toolbarEventArg);
 
@@ -1154,6 +1155,29 @@ describe('MEPGridComponent', () => {
             tooltipText: 'translated-tooltip',
           })
         );
+      });
+    });
+
+    describe('Sizing', () => {
+      it('should set the maximum height of the picker based on the initial size of the grid that takes into account a static toolbar offset of 40px', () => {
+        fixture.detectChanges();
+
+        const grid = queryDxGrid();
+        grid.onContentReady.emit({ element: { offsetHeight: 100 } });
+
+        expect(component.columnPickerMaxHeight).toEqual('60px');
+      });
+
+      it('should set the maximum height of the picker based on the re-sized grid that takes into account a static toolbar offset of 40px', () => {
+        fixture.detectChanges();
+
+        const grid = queryDxGrid();
+        grid.onContentReady.emit({ element: { offsetHeight: 100 } });
+        fixture.componentInstance.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 }
+
+        window.dispatchEvent(new Event('resize'));
+
+        expect(component.columnPickerMaxHeight).toEqual('160px');
       });
     });
 
@@ -1204,7 +1228,7 @@ describe('MEPGridComponent', () => {
         grid.instance.getVisibleColumns = () => [{ dataField: 'columnA' }];
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
-        
+
         // Act
         const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
@@ -1242,7 +1266,7 @@ describe('MEPGridComponent', () => {
         grid.instance.getVisibleColumns = () => [{ dataField: 'columnA' }, { dataField: 'columnB' }];
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
-        
+
         // Act
         const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
@@ -1274,7 +1298,7 @@ describe('MEPGridComponent', () => {
         grid.instance = { getVisibleColumns: () => [{ dataField: 'columnA' }] } as any;
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
-        
+
         // Act
         const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
@@ -1309,21 +1333,21 @@ describe('MEPGridComponent', () => {
         grid.instance.getVisibleColumns = () => [];
         const toolbarEventArg = { toolbarOptions: { items: [] } };
         grid.onToolbarPreparing.next(toolbarEventArg);
-        
+
         // Act
         const columnPickerItem = toolbarEventArg.toolbarOptions.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
         // Assert
-        expect(component.columnPickerItems.map(c => c.text)).toEqual(['columnA', 'columnB', 'columnC']);
-      })
+        expect(component.columnPickerItems.map((c) => c.text)).toEqual(['columnA', 'columnB', 'columnC']);
+      });
     });
 
     describe('Columns selected', () => {
       it('should show columns that have been selected', () => {
         fixture.detectChanges();
         component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
-        
+
         // Act
         component.onColumnPickerSelectionChanged({
           selection: [
@@ -1342,7 +1366,7 @@ describe('MEPGridComponent', () => {
       it('should hide columns that have been de-selected', () => {
         fixture.detectChanges();
         component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
-        
+
         // Act
         component.onColumnPickerSelectionChanged({
           selection: [

@@ -1,6 +1,6 @@
 
  <dx-scroll-view>
-  <div class="items-container">
+  <div class="items-container" [style.max-height]="maxHeight" data-test="itemsContainer">
     <div class="select-item" *ngFor="let item of items" data-id="{{ item.key }}" (click)="onItemClicked(item)" data-test="itemSelect">
       <div class="theme-checkbox-input">
         <input
