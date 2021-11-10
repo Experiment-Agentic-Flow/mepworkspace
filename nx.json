@@ -513,6 +513,15 @@
     },
     "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-estimates-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-estimates-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-estimates-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }
