@@ -29,7 +29,7 @@ export class DrawingsPage {
   TakeoffLink = element(by.id('takeoff-link'));
   SummaryLink = element(by.id('summary-link'));
   CloseoutLink = element(by.id('closeout-link'));
-  ContinueWithDrawingsLink = element(by.id('btnNavigateScheduledItems'));
+  ContinueWithDrawingsLink = element(by.id('btnNavigateDrawings'));
   DrawingUploadDate = element(by.css('[data-test-field="createdDate"]'));
 
   public async UploadFile(filePath: string): Promise<any> {    
