@@ -47,8 +47,6 @@ describe('Create favorite list takeoff', () => {
   });
 
   afterEach(async () => {
-    await _favoritesListsHelper.DeleteFavoritesList();
-    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -396,12 +394,12 @@ describe('Create favorite list takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('10mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('24.92');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
     });
 
@@ -433,12 +431,12 @@ describe('Create favorite list takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('10mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('24.92');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
     });
 
@@ -469,12 +467,12 @@ describe('Create favorite list takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('10mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('24.92');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
     });
 
@@ -506,12 +504,12 @@ describe('Create favorite list takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Polypipe PB1010 90Deg 10mm Elbow&Sleeve');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('10mm');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('4.00');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('5.88');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('6.23');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('0.170');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('1');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('23.52');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('24.92');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.680');
     });
   });

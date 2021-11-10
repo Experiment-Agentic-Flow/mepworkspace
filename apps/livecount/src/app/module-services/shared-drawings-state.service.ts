@@ -25,7 +25,6 @@ export class SharedDrawingsStateService extends StateService {
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureServerlessConversion$: Observable<boolean>;
-  featureScheduleItems$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
   isSelectedEstimateImperial$: Observable<boolean>;
@@ -52,7 +51,6 @@ export class SharedDrawingsStateService extends StateService {
     this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureServerlessConversion$ = this.licenseFacade.featureServerlessConversion$;
     this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
   }
@@ -79,8 +77,8 @@ export class SharedDrawingsStateService extends StateService {
     this.mepAuthenticateFacade.clearToken();
   }
 
-  saveEstimate(estimate: Estimate, featureScheduleItems: boolean) {
-    this.estimatesFacade.editEstimate(estimate, featureScheduleItems);
+  saveEstimate(estimate: Estimate) {
+    this.estimatesFacade.editEstimate(estimate);
   }
 
   loadEstimate(id: string) {
