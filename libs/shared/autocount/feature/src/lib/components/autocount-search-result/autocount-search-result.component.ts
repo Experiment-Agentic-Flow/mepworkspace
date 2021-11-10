@@ -33,7 +33,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
     );
   }
 
-  IsValidDate(date) {
+  isValidDate(date: string): boolean {
     return date && !isNaN(new Date(date).getDate());
   }
 
