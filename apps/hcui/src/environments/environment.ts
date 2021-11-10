@@ -115,6 +115,13 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
   },
+  get distributorManagementURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
+  },
+  get distributorPricingURI() {
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
+    //return 'http://localhost:50015/contentpricingmanager/distributorpricing';
+  },
   get drawingConvertServerlessURI() {
     return 'https://dev-mepplatform.azure-api.net/conversionserverless';
   },
@@ -249,12 +256,5 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "http://localhost:50291/wbsreferencedata";
-  },
-  get distributorManagementURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
-  },
-  get distributorPricingURI() {
-    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing';
-    //return 'http://localhost:50015/contentpricingmanager/distributorpricing';
   },
 };
