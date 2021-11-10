@@ -45,7 +45,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { GainsightModule } from '@hcworkspace/gainsight';
 
-
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
   imports: [
