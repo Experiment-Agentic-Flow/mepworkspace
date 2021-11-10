@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
@@ -59,7 +59,7 @@ describe('AutocountSidePanelComponent', () => {
     it('should NOT load search results if there is not an active drawing', () => {
       stateService.activeDrawing$ = of(null);
       initComponent();
-      expect(autocountFacade.loadSearchResults).not.toHaveBeenCalledWith();
+      expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
     });
 
     it('should reload search results if the active drawing url has changed', () => {
@@ -83,6 +83,7 @@ describe('AutocountSidePanelComponent', () => {
       activeDrawingSubject.next({ rasterImagePath: 'test-path' } as Drawing);
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([['test-path']]);
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
     });
 
     describe('reloadPendingSearches', () => {
@@ -97,27 +98,30 @@ describe('AutocountSidePanelComponent', () => {
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
       });
 
-      it('should poll for a pending search', () => {
-        stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: false,
-          } as SearchResult,
-        ]);
+      it(
+        'should poll for a pending search',
+        waitForAsync(() => {
+          stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+          autocountFacade.activeDrawingSearches$ = of([
+            {
+              isAbandoned: false,
+              isDone: false,
+            } as SearchResult,
+          ]);
 
-        (window.clearTimeout as jasmine.Spy).calls.reset();
-        ((window.setTimeout as any) as jasmine.Spy).calls.reset();
-        initComponent();
-        (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
+          (window.clearTimeout as jasmine.Spy).calls.reset();
+          ((window.setTimeout as any) as jasmine.Spy).calls.reset();
+          initComponent();
+          (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
-        expect(window.setTimeout).toHaveBeenCalled();
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-        const timeoutArgs = ((window.setTimeout as any) as jasmine.Spy).calls.mostRecent().args;
-        expect(timeoutArgs[1]).toBe(4000);
-        timeoutArgs[0]();
-        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
-      });
+          expect(window.setTimeout).toHaveBeenCalled();
+          expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+          const timeoutArgs = ((window.setTimeout as any) as jasmine.Spy).calls.mostRecent().args;
+          expect(timeoutArgs[1]).toBe(4000);
+          timeoutArgs[0]();
+          expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+        })
+      );
 
       it('should NOT poll for an abandoned search', () => {
         autocountFacade.activeDrawingSearches$ = of([
@@ -151,28 +155,31 @@ describe('AutocountSidePanelComponent', () => {
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
       });
 
-      it('should poll for a pending sub-search', () => {
-        stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: true,
-            subSearches: [{ isAbandoned: false, isDone: false }],
-          } as SearchResult,
-        ]);
+      it(
+        'should poll for a pending sub-search',
+        waitForAsync(() => {
+          stateService.activeDrawing$ = of({ rasterImagePath: 'test-path' } as Drawing);
+          autocountFacade.activeDrawingSearches$ = of([
+            {
+              isAbandoned: false,
+              isDone: true,
+              subSearches: [{ isAbandoned: false, isDone: false }],
+            } as SearchResult,
+          ]);
 
-        (window.clearTimeout as jasmine.Spy).calls.reset();
-        ((window.setTimeout as any) as jasmine.Spy).calls.reset();
-        initComponent();
-        (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
+          (window.clearTimeout as jasmine.Spy).calls.reset();
+          ((window.setTimeout as any) as jasmine.Spy).calls.reset();
+          initComponent();
+          (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
-        expect(window.setTimeout).toHaveBeenCalled();
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-        const timeoutArgs = ((window.setTimeout as any) as jasmine.Spy).calls.mostRecent().args;
-        expect(timeoutArgs[1]).toBe(4000);
-        timeoutArgs[0]();
-        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
-      });
+          expect(window.setTimeout).toHaveBeenCalled();
+          expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+          const timeoutArgs = ((window.setTimeout as any) as jasmine.Spy).calls.mostRecent().args;
+          expect(timeoutArgs[1]).toBe(4000);
+          timeoutArgs[0]();
+          expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+        })
+      );
 
       it('should NOT poll for an abandoned sub-search', () => {
         autocountFacade.activeDrawingSearches$ = of([
