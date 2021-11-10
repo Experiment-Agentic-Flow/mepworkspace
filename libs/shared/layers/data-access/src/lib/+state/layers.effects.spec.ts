@@ -357,7 +357,7 @@ describe('LayersEffects', () => {
 
   describe('editLayerNode$', () => {
     it('should dispatch editLayerNodeSuccess', fakeAsync(() => {
-      var layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
       layersFacadeStub.activeForestId$ = of('active-forest-id');
       layersFacadeStub.activeTreeId$ = of('active-tree-id');
       layersFacadeStub.selectedLayerId$ = of('active-layer-id');
@@ -376,7 +376,7 @@ describe('LayersEffects', () => {
         },
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
-      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
       const serviceSpy = spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.editLayerNode({ layerName: "nodeName", styleId: "style-id-1" }) });
@@ -385,7 +385,7 @@ describe('LayersEffects', () => {
     }));
 
     it('should dispatch editLayerNodeFailure', fakeAsync(() => {
-      var layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
       layersFacadeStub.activeForestId$ = of('active-forest-id');
       layersFacadeStub.activeTreeId$ = of('active-tree-id');
       layersFacadeStub.selectedLayerId$ = of('active-layer-id');
@@ -399,7 +399,7 @@ describe('LayersEffects', () => {
       const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
         response: <any>{ ok: false, status: 500, statusText: 'failure' },
       };
-      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
       const serviceSpy = spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.editLayerNode({ layerName: "nodeName", styleId: "style-id-1" }) });
@@ -408,7 +408,7 @@ describe('LayersEffects', () => {
     }));
 
     it('should dispatch editLayerNodeFailure on API error', fakeAsync(() => {
-      var layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
       layersFacadeStub.activeForestId$ = of('active-forest-id');
       layersFacadeStub.activeTreeId$ = of('active-tree-id');
       layersFacadeStub.selectedLayerId$ = of('active-layer-id');
@@ -416,7 +416,7 @@ describe('LayersEffects', () => {
       const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
         response: <any>{ ok: false, status: 500, statusText: 'failure' },
       };
-      var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
       const serviceSpy = spyOn(service, 'editNode').and.returnValue(throwError('failed'));
 
       actions = hot('-a-|', { a: LayersActions.editLayerNode({ layerName: "nodeName", styleId: "style-id-1" }) });
