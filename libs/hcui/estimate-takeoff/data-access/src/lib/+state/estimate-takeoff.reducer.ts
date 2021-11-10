@@ -40,13 +40,6 @@ export function estimatesTakeoffReducer(
   action: EstimateTakeoffActions.EstimateTakeoffActionsUnion
 ): EstimateTakeoffState {
   switch (action.type) {
-    case EstimateTakeoffActions.setActivateTakeoff.type: {
-      state = {
-        ...state,
-        activated: action.activated,
-      };
-      break;
-    }
     case EstimateTakeoffActions.toggleAddTakeoffItemSlider.type: {
       state = {
         ...state,

@@ -6,15 +6,6 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
-  beforeEach(() => {});
-
-  it('should set activated on true in state if setActivateTakeoff action is executed with activated = true', () => {
-    const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-    expect(result).toBeDefined();
-    expect(result.activated).toBe(true);
-  });
-
   using
     .cases([true, false])
     .it(
@@ -27,13 +18,6 @@ describe('EstimateTakeoff Reducer', () => {
         expect(result.isAddTakeoffSliderOpened).toBe(payload);
       }
     );
-
-  it('should set activated on true in state if setActivateTakeoff action is executed with activated = true and no previous state is defined', () => {
-    const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-    expect(result).toBeDefined();
-    expect(result.activated).toBe(true);
-  });
 
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
     const item = <EstimateLineItem>{
@@ -595,7 +579,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
     });
   });
-  
+
   describe('cacheLineItemToCreate', () => {
     it('should set lineItemToCreate when cacheLineItemToCreate is invoked', () => {
       const estimateItem: EstimateLineItem = <any>{

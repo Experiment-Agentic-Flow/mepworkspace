@@ -59,11 +59,6 @@ export const saveLineItem = createAction(
   props<{ estimateItem: EstimateLineItem; node: WbsNode }>()
 );
 
-export const setActivateTakeoff = createAction(
-  '[EstimateTakeoff] Set Activate Takeoff',
-  props<{ activated: boolean }>()
-);
-
 export const setSelectedLineItem = createAction(
   '[EstimateTakeoff] Set Selected Line Item',
   props<{ item: EstimateLineItem }>()
@@ -138,7 +133,6 @@ const estimateTakeoffActions = union({
   fetchLuckinsItemPrice,
   graphicalQuantityChanged,
   saveLineItem,
-  setActivateTakeoff,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
   toggleAddTakeoffItemSlider,
