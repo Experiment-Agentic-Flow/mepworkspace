@@ -10,7 +10,6 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 })
 export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
-  isEstimateTakeoffActivated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
