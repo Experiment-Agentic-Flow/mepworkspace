@@ -46,8 +46,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   loadDrawingsBusy$: Observable<boolean>;
 
-  scheduleItemsFeatureFlag$: Observable<boolean>;
-
   serverlessConversionFeatureFlag$: Observable<boolean>;
 
   uploadingDrawings$ = new BehaviorSubject<number>(0);
@@ -132,7 +130,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
       this.userId = id;
     }))
 
-    this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
     this.serverlessConversionFeatureFlag$ = this.stateService.featureServerlessConversion$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map((hasloaded) => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
