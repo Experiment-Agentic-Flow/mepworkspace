@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { AutocountPartialState, AutocountState, AUTOCOUNT_FEATURE_KEY } from './autocount.reducer';
+import { AUTOCOUNT_FEATURE_KEY, AutocountState, AutocountPartialState } from './autocount.reducer';
 
 const getAutocountState = createFeatureSelector<AutocountPartialState, AutocountState>(AUTOCOUNT_FEATURE_KEY);
 

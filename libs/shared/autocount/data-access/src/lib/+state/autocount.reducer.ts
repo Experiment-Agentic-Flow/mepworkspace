@@ -1,11 +1,10 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
-import { createEntityAdapter, EntityAdapter, EntityState } from '@ngrx/entity';
 import { Action, createReducer, on } from '@ngrx/store';
 import { loadSearches, loadSearchesSuccess } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
-export interface AutocountState extends EntityState<SearchResult> {
+export interface AutocountState {
   activeDrawingUrl: string;
   activeDrawingSearches: SearchResult[];
 }
@@ -14,12 +13,10 @@ export interface AutocountPartialState {
   readonly [AUTOCOUNT_FEATURE_KEY]: AutocountState;
 }
 
-export const autocountAdapter: EntityAdapter<SearchResult> = createEntityAdapter<SearchResult>();
-
-export const initialState: AutocountState = autocountAdapter.getInitialState({
+export const initialState: AutocountState = {
   activeDrawingUrl: null,
   activeDrawingSearches: null,
-});
+};
 
 const reducer = createReducer(
   initialState,

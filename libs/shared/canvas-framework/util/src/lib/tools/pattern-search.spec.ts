@@ -38,6 +38,8 @@ describe('PatternSearchTool', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.canvas.backgroundImage = backgroundImage;
+      //create containsPoint with real values to ensure that it works even 
+      //with those high precisions 
       const object: any = {
         containsPoint: () => true,
         width: 28.249553259265213,
@@ -59,6 +61,7 @@ describe('PatternSearchTool', () => {
         },
       });
 
+      //use real values to ensure that it works even with those high precisions 
       // ASSERT
       const expectedArea: PatternSearchArea = {
         canvasWidth: 28.249553259265213,

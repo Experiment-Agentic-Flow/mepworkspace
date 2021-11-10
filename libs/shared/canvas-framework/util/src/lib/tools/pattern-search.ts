@@ -3,7 +3,7 @@ import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import { MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
+import { FABRIC_MOUSE_EVENT_BUTTONS, TOOLS } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
@@ -31,7 +31,7 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   onMouseDown(event) {
-    if (event.button === 2) {
+    if (event.button === FABRIC_MOUSE_EVENT_BUTTONS.middle) {
       return;
     }
 
@@ -73,7 +73,7 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   onMouseUp(event) {
-    if (event.button === 2) {
+    if (event.button === FABRIC_MOUSE_EVENT_BUTTONS.middle) {
       return;
     }
 
