@@ -1,3 +1,21 @@
+.dx-popup-normal {
+  .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-bottom.dx-dialog-buttons {
+    padding-top: 24px;
+  }
+
+  .dx-popup-bottom.dx-toolbar .dx-toolbar-item:first-child:not(:only-child) {
+    padding: 0px 12px 0px 0px;
+  }
+
+  .dx-toolbar-center {
+    width: 100%;
+
+    .dx-item.dx-toolbar-item.dx-toolbar-button .dx-button {
+      width: 100%;
+    }
+  }
+}
+
 // Application wide styles for overlays
 .dx-dialog .dx-overlay-wrapper.dx-popup-wrapper,
 .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal.dx-overlay-shader{
