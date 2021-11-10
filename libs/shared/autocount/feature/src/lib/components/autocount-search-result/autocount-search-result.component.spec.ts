@@ -89,18 +89,18 @@ describe('AutoCountSearchResultComponent', () => {
     });
   });
 
-  describe('IsValidDate', () => {
+  describe('isValidDate', () => {
     it('should be a valid date', () => {
       const searchResult = {
         startDate: '08.11.2021',
       } as SearchResult;
 
-      expect(component.IsValidDate(searchResult.startDate)).toEqual(true);
+      expect(component.isValidDate(searchResult.startDate)).toEqual(true);
     });
 
     [null, undefined, '', '_test_'].forEach((value) =>
       it('should be an invalid', () => {
-        expect(component.IsValidDate(value)).toBeFalsy();
+        expect(component.isValidDate(value)).toBeFalsy();
       })
     );
   });
