@@ -65,6 +65,9 @@ export class DxDataGridTestDoubleComponent {
     },
     pageIndex() {
       return 0;
+    },
+    getVisibleColumns() {
+      return []
     }
   };
 

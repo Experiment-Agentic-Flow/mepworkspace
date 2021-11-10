@@ -7,8 +7,10 @@ import { ColumnPickerItem } from './column-picker-item.model';
   styleUrls: ['./column-picker.component.scss'],
 })
 export class MEPColumnPickerComponent implements OnInit {
+  @Input() maxHeight: string;
   @Input() items: ColumnPickerItem[] = [];
   @Output() selectionChanged = new EventEmitter<any>();
+  
 
   constructor() {}
 
