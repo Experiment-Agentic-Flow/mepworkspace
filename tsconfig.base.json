@@ -198,7 +198,10 @@
       ],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
-      "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"]
+      "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
+      "@hcworkspace/shared/estimates/data-access": ["libs/shared/estimates/data-access/src/index.ts"],
+      "@hcworkspace/shared/estimates/feature": ["libs/shared/estimates/feature/src/index.ts"],
+      "@hcworkspace/shared/estimates/model": ["libs/shared/estimates/model/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
