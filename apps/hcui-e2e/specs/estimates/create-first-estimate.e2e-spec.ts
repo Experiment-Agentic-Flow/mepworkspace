@@ -13,6 +13,8 @@ import * as EstimatesResources from '../../common/resources/estimates/estimates.
 import * as PagesResources from '../../common/resources/pages/pages.resources.json';
 import { CreateEstimatePage } from '../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../page-models/estimates/estimates.page';
+import { ProjectsHelper } from '../../common/helpers/estimates/projects.helper';
+import { browser } from 'protractor/built';
 
 describe('Create First Estimate', () => {
   const _customerHelper = new CustomerHelper();
@@ -22,6 +24,8 @@ describe('Create First Estimate', () => {
   const _estimatesPage = new EstimatesPage();
   const _estimatesHelper = new EstimatesHelper();
   const _navigationHelper = new NavigationHelper();
+  const _projectsHelper = new ProjectsHelper();
+  const _itemManagerHelper = new ItemManagerHelper();
 
   beforeAll(async () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
@@ -30,7 +34,7 @@ describe('Create First Estimate', () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
     }
-    await new ItemManagerHelper().Cleanup();
+    await _itemManagerHelper.Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();
   });
 
@@ -39,6 +43,7 @@ describe('Create First Estimate', () => {
   });
 
   afterAll(async () => {
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
@@ -282,7 +287,7 @@ describe('Create First Estimate', () => {
     it('+1 year + 1 day', async () => {
       const estimate = new Estimate(_estimate);
       estimate.BidDate = _dateHandler.GetDate(366);
-      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.BidDateMaxRange);
+      await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
     });
   });
 
@@ -305,18 +310,27 @@ describe('Create First Estimate', () => {
       const estimate = new Estimate(_estimate);
       estimate.MeasurementUnits = CommonResources.Metric;
       await _estimatesHelper.CreateEstimateTest(true, estimate, ResultType.ValidParameters);
+    });    
+  });
+
+  describe('Cancel button', () => {
+
+    afterEach(async () => {
+      await _itemManagerHelper.Cleanup();      
     });
 
     it('US customary units persisted on Cancel', async () => {
+      await _projectsHelper.CreateProject("Test Project");
+      await browser.sleep(8000);
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       expect(await _createEstimatePage.GetMeasurementUnitsValue()).toBe(CommonResources.USCustomaryUnits);
     });
-  });
 
-  describe('Cancel button', () => {
     it('Cancel', async () => {
+      await _projectsHelper.CreateProject("Test Project");
+      await browser.sleep(8000);
       await _estimatesPage.ClickCreateYourFirstEstimateButton();
       await _createEstimatePage.ClickCancelButton();
       expect(await new EventHandler().IsElementInvisible(_createEstimatePage.CreateEstimatePopup)).toBe(true);
