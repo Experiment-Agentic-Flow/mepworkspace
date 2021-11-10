@@ -6,7 +6,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator, RegionIndustryOption, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { combineLatest } from 'rxjs';
 import {
   SystemViewModel,

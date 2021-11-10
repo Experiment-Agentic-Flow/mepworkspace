@@ -1,5 +1,5 @@
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Workbook, Worksheet, Row } from 'exceljs';

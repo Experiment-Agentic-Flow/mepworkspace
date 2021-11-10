@@ -7463,6 +7463,35 @@
           "style": "scss"
         }
       }
+    },
+    "hcui-estimates-model": {
+      "projectType": "library",
+      "root": "libs/hcui/estimates/model",
+      "sourceRoot": "libs/hcui/estimates/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/estimates/model/tsconfig.lib.json", "libs/hcui/estimates/model/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimates/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/estimates/model/src/test.ts",
+            "tsConfig": "libs/hcui/estimates/model/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/estimates/model/karma.conf.js"
+          },
+          "outputs": ["testreports/hcui-estimates-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {

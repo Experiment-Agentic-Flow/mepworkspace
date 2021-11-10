@@ -13,15 +13,15 @@ import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { map, take, takeWhile } from 'rxjs/operators';
 import {
-  draft,
-  EstimatesFacade,
-  EstimateViewModel,
-  estimateStatus,
+  DRAFT,
+  EstimateStatus,
   LaborUnits,
   MeasurementSystem,
-} from '@hcworkspace/hcui/estimates/data-access';
+} from '@hcworkspace/shared/estimates/model';
 import { combineLatest, Observable } from 'rxjs';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -32,7 +32,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
   @Input() projectId: string;
-  @Input() estimateViewModel: EstimateViewModel;
+  @Input() estimateViewModel: HcuiEstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -181,7 +181,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
         : this.defaultMeasurementUnits ?? 'UsScale';
     this.currentStatus = this.statuses.filter(
-      (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
+      (status) => status.type.localeCompare(DRAFT, undefined, { sensitivity: 'accent' }) === 0
     )[0];
     if (this.isUkLicense || this.isCHLicense) {
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
@@ -232,11 +232,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
-    this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
+    this.estimateViewModel.status = this.currentStatus.type as EstimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = 2;
-    
+
     if (this.isNewEstimate) {
       this.estimateViewModel.projectId = this.projectId;
       this.setAppSettingsRequiredDataForNewEstimate();

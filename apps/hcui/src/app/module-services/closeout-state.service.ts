@@ -5,7 +5,8 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {

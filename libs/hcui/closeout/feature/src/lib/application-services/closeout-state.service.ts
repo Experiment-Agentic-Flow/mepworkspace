@@ -1,6 +1,6 @@
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 export abstract class CloseoutStateService {
   abstract allEstimates$: Observable<Estimate[]>;

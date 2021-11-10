@@ -4,7 +4,7 @@ import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operator
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
 import { Router } from '@angular/router';
-import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateViewModel } from '@hcworkspace/shared/estimates/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';

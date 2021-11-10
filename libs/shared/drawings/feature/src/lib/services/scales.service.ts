@@ -5,7 +5,8 @@ import { StateService } from '../application-services/state.service';
 import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 @Injectable({
   providedIn: 'root'
 })
@@ -36,9 +37,9 @@ export class ScalesService {
         if (!isNewScalesFeatureEnabled) {
           return [...oldScales];  //Remember: oldScales have calibrated scales in them!
         }
-      
+
         return [...newScales];
-      
+
       }
       )
     );

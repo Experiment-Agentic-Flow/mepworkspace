@@ -1,11 +1,10 @@
-import { routerNavigatedAction } from '@ngrx/router-store';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 import * as EstimateActions from './estimates.actions';
-import { Estimate } from '../models';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 export const ESTIMATE_FEATURE_KEY = 'estimates';
 

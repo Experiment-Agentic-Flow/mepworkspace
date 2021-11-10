@@ -1,4 +1,4 @@
-import { Estimate } from '../models/index';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { EstimatesConfig } from '../config/estimatesConfig';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';

@@ -209,6 +209,7 @@ import {
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 
 import { NavigationStateService } from './module-services/navigation-state.service';
+import { HcuiEstimatesModelModule } from '@hcworkspace/hcui/estimates/model';
 
 @NgModule({
   declarations: [
@@ -386,6 +387,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
+    HcuiEstimatesModelModule
   ],
   bootstrap: [AppComponent],
 })

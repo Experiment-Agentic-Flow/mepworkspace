@@ -33,7 +33,7 @@ import {
   DiscriminatorIndustry,
   Discriminator
 } from '@hcworkspace/data-models/estimate-models';
-import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimates/model';
 import {
   StateService,
   TakeoffFacade,
@@ -185,7 +185,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isContentSearchFeatureEnabled = false;
   trimbleRedColor = '#A51D25';
   contentSearchOptions = new ContentSearchOptions();
-  
+
   constructor(
     private estimatesFacade: EstimatesFacade,
     public contentDataService: ContentDataService,

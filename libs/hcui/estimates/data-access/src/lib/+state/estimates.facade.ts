@@ -5,7 +5,7 @@ import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
 import { EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { Estimate } from '../models';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({
   providedIn: 'root',
