@@ -1,4 +1,4 @@
-import { Component,  EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ColumnPickerItem } from './column-picker-item.model';
 
 @Component({
@@ -12,18 +12,21 @@ export class MEPColumnPickerComponent implements OnInit {
   @Output() selectionChanged = new EventEmitter<any>();
   
 
-  constructor() {
-  }
+  constructor() {}
 
-  ngOnInit(): void {
-    
-  }
+  ngOnInit(): void {}
 
   onItemClicked(item: ColumnPickerItem) {
     if (this.isLastSelectedItem(item)) {
       return;
     }
     this.changeItemSelection(item);
+  }
+
+  onItemCheckChange(item, e) {
+    if (this.isLastSelectedItem(item) && !e.target.checked) {
+      e.target.checked = true;
+    }
   }
 
   private isLastSelectedItem(selectedItem: ColumnPickerItem) {
@@ -35,5 +38,3 @@ export class MEPColumnPickerComponent implements OnInit {
     this.selectionChanged.emit({ selection: [item] });
   }
 }
-
-
