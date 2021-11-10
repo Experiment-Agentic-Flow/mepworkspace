@@ -2,8 +2,8 @@ import { Component, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-autocount-search-result',
@@ -15,7 +15,8 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   searchResult$: Observable<SearchResult>;
   dateTimeFormat: string;
   private searchResults$: Observable<SearchResult[]>;
-  private alive = true;
+  private readonly unsubscribe = new Subject();
+  
 
   constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
@@ -28,7 +29,7 @@ export class AutoCountSearchResultComponent implements OnDestroy {
 
   init(searchId: string) {
     this.searchResult$ = this.searchResults$.pipe(
-      takeWhile(() => this.alive),
+      takeUntil(this.unsubscribe),
       map((items) => items.find((item) => item.searchId === searchId))
     );
   }
@@ -38,6 +39,6 @@ export class AutoCountSearchResultComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.alive = false;
+    this.unsubscribe.next();
   }
 }
