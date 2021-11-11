@@ -643,6 +643,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         this.autoCountSearchPopupComponent.display();
         break;
+      case CANVAS_CALLBACK.toggleAdderModeCallback:
+        this.toggleAdderElevationPane(event.data);
+        this.toggleAdderMode(event.data);
+        break;
     }
   }
 
@@ -829,11 +833,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   toggleAdderElevationPane(state: boolean): void {
     this.showAdderElevationPane = state;
   }
-
-  toggleAdderModeFromMenu(state: boolean): void {
-    this.toggleAdderMode(state);
-    this.toggleAdderElevationPane(state);
-  };
 
   setElevation(elevation: number): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setElevation, elevation);
