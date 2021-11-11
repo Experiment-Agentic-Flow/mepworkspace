@@ -2561,7 +2561,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onContentReady', () => {
-    it('should remove set padding for popup', () => {
+    it('should set padding for dx-popup', () => {
       fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
