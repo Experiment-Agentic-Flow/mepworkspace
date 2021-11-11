@@ -29,8 +29,23 @@ describe('MEPGridOptionsDirective', () => {
     expect(dxGrid.instance.option).toHaveBeenCalled();
   });
 
-  describe('grid state storing', () => {
-    describe('loading existing state', () => {
+  describe('Grid state storing', () => {
+    describe('Configuration', () => {
+      it('should allow saving of column visibility when the default column picker is not enabled', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [],
+          stateStoring: {
+            storageKey: 'storage-key',
+          },
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        fixture.detectChanges();
+        expect((gridOptions.stateStoring as any).ignoreColumnOptionNames).toEqual([]);
+      });
+    });
+
+    describe('Loading existing state', () => {
       it('should load the existing grid state for the specified key', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
@@ -198,7 +213,7 @@ describe('MEPGridOptionsDirective', () => {
       });
     });
 
-    describe('saving current state', () => {
+    describe('Saving current state', () => {
       it('should save the grid state using the specfied key', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
