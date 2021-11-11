@@ -3,38 +3,37 @@
   max-width: 672px;
 }
 
-.nav{
+.nav {
   background-color: $col_trimble_blue_mid;
   color: $col_white;
   height: 48px;
 }
 
 .fixed-top-offset {
-
-    position: fixed;
-    top: 48px;
-    right: 0;
-    left: 0;
-    z-index: 1030;
-
+  position: fixed;
+  top: 48px;
+  right: 0;
+  left: 0;
+  z-index: 1030;
 }
 
 .second-nav {
   height: 48px;
 }
 
-
 // Typography
-.text-white{
+.text-white {
   color: $col_white;
 }
 
-.h4, h4{
+.h4,
+h4 {
   font-size: $font-size-large;
   font-weight: $font-weight-bold;
 }
 
-.h5, h5{
+.h5,
+h5 {
   color: $col_gray_6;
   font-size: $font-size-small;
 }
