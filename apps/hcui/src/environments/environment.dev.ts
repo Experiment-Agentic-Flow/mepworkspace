@@ -65,10 +65,11 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     filters: false,
-    mergeSplit: false
+    mergeSplit: false,
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
+  autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
@@ -81,6 +82,8 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://dev-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://dev-services.trimbleplatform.ninja/contacts/contact',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
+  distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
@@ -119,5 +122,4 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata',
-  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
 };

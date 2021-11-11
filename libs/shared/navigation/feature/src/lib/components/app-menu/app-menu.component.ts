@@ -1,5 +1,5 @@
 import { combineLatest } from 'rxjs';
-import { AfterViewInit, Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
@@ -21,6 +21,25 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
   isSubMenuExpanded = false;
   shouldChangeExpanded: boolean;
 
+  clickedInside = false;
+
+  @HostListener('click')
+  clickInside() {
+    this.clickedInside = true;
+  }
+
+  @HostListener('document:click', ['$event'])
+  clickout() {
+    if (!this.clickedInside) {
+      if (this.isSidebarExpanded === false && this.isSubMenuExpanded === true) {
+        this.isSubMenuExpanded = false;
+        setTimeout(() => {
+          this.setDefaultActiveElement();
+        }, 300);
+      }
+    }
+    this.clickedInside = false;
+  }
   constructor(private router: Router, private navigationFacade: NavigationFacade) {}
 
   ngOnInit(): void {
@@ -62,6 +81,13 @@ export class AppMenuComponent implements OnInit, AfterViewInit, OnDestroy {
 
   navigateTo(url: string) {
     this.isSubMenuExpanded = false;
+    this.router.navigate([url]);
+  }
+
+  subMenuNavigateTo(url: string) {
+    if (this.isSidebarExpanded === false) {
+      this.isSubMenuExpanded = false;
+    }
     this.router.navigate([url]);
   }
 
