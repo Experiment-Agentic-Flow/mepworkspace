@@ -297,7 +297,7 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('annotationSegmentsCount$', () => {
-    it('should return current annotation count', () => {
+    it('should return current annotation segments count', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === annotationsQuery.getAnnotationSegmentsCount) {
