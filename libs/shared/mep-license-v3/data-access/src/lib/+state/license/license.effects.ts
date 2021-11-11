@@ -12,7 +12,7 @@ import { MepLicenseConfig } from '../../config/mep-license.config';
 
 @Injectable()
 export class LicenseEffects {
-  checkoutLicense$ = createEffect(() =>
+  loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
       concatMap((action) => {
@@ -22,7 +22,7 @@ export class LicenseEffects {
           accountId: action.customerId,
           coreFeature: this.config.coreFeature,
         };
-        return this.licenseService.checkoutLicense(license).pipe(
+        return this.licenseService.getLicense(license).pipe(
           map((license) => {
             return LicenseActions.loadLicenseSuccess({ license });
           }),

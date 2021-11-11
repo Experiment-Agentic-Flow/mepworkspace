@@ -62,7 +62,7 @@ describe('LicenseService', () => {
         coreFeature: 'TEST-CORE-FEATURE'
       };
 
-      service.checkoutLicense(license).subscribe();
+      service.getLicense(license).subscribe();
 
       const testRequest = httpTestingController.expectOne(configStub.licenseURI + `/license`);
       expect(testRequest.request.method).toEqual('POST');
