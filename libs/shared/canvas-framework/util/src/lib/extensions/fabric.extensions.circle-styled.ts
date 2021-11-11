@@ -26,7 +26,6 @@ export class FabricExtensionsCircleStyled {
         size: this.radius * 2,
         fill: this.fill,
         stroke: {width: this.strokeWidth, color: this.stroke},
-        cacheMissCallback: () => this._requestRerender()
       };
       pointStyleRenderer.render(renderCanvas, renderStyle);
     };
