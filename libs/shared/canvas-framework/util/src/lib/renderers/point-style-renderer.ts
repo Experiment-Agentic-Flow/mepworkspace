@@ -25,15 +25,15 @@ export class PointStyleRenderer {
       }
     }
     try {
-      this._render(style.circleStyle, style.size, style.fill, style.stroke, style.cacheMissCallback);
+      this._render(style.circleStyle, style.size, style.fill, style.stroke);
     } catch (err) {
         console.warn('Failed to render point style.', err);
-      // @ts-ignore
-      this.canvasRenderer.renderCircle(AnnotationsConstants.OBJECT_CONSTANTS.DEFAULT.RADIUS, 'red');
+
+      this.canvasRenderer.renderCircle(AnnotationsConstants.OBJECT_CONSTANTS.DEFAULT.RADIUS, 'red', null);
     }
   }
 
-  _render(circleStyle, size, fill, stroke, cacheMissCallback) {
+  _render(circleStyle, size, fill, stroke) {
     switch (circleStyle) {
       case CIRCLE_STYLES.circleOutline:
         this.canvasRenderer.renderTransparentCircle(size / 2);
