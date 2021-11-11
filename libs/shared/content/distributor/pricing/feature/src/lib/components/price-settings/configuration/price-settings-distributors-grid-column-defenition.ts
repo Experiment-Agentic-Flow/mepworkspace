@@ -8,21 +8,21 @@ export class PriceSettingsDistributorsGridColumnDefinition {
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
-      caption: 'Name',
+      caption: 'Distributor Name',
     });
   }
 
   get distributorId(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorId',
-      caption: 'Distributor Id',
+      caption: 'Distributor ID',
     });
   }
 
   get distributorAddress(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorAddress',
-      caption: 'Address',
+      caption: 'Distributor Address',
     });
   }
 }
