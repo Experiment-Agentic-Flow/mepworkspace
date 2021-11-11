@@ -72,6 +72,10 @@ export const environment: IEnvironment = {
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
+  get autocountURI() {
+    return "https://dev-portal.mepdevelopment.com/autocount";
+    // return "http://localhost:60088";
+  },
   get annotationsURI() {
     return 'https://dev-services.trimbleplatform.ninja/annotations';
     // return "http://localhost:12485/annotations";
