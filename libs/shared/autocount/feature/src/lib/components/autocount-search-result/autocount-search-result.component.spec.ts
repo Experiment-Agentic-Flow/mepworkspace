@@ -99,7 +99,7 @@ describe('AutoCountSearchResultComponent', () => {
     });
 
     [null, undefined, '', '_test_'].forEach((value) =>
-      it('should be an invalid', () => {
+      it('should be an invalid date', () => {
         expect(component.isValidDate(value)).toBeFalsy();
       })
     );
