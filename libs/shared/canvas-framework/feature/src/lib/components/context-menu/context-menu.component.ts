@@ -186,7 +186,7 @@ export class ContextMenuComponent implements OnDestroy {
             id: 'toggleAddersMenuItem',
             text: this.getAdderMenuItemText(),
             cssStyle: '',
-            callback: () => this.toggleAdderMode.emit(!this.isInAdderMode),
+            callback: () => this.canvasManager.toggleAdderMode(!this.isInAdderMode),
           });
         }
       }

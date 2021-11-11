@@ -78,7 +78,7 @@ export default class Constants {
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
-    toggleAdderMode: 'toggleAdderMode'
+    toggleAdderModeCallback: 'toggleAdderModeCallback'
   };
 
   static EVENTS = {

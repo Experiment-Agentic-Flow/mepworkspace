@@ -324,10 +324,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     }
   }
 
-  toggleAdderMode(event) {
-    this.toggleAdderModeEvent.emit(event);
-  }
-
   processStateChange(change) {
     // console.log(
     //   'settings change handler'
