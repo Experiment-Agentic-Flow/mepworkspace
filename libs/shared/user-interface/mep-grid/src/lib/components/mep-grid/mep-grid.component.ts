@@ -153,11 +153,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   private applyColumnGroupings() {
     this.gridOptions.columns.forEach((column) => {
-      this.dxGrid?.instance.columnOption(
-        column.dataField,
-        'groupIndex',
-        this._groupByColumns.indexOf(column.dataField)
-      );
+      column.groupIndex = this._groupByColumns.indexOf(column.dataField);
+      this.dxGrid?.instance.columnOption(column.dataField, 'groupIndex', column.groupIndex);
     });
 
     this.isGroupingApplied = this._groupByColumns.length > 0;
