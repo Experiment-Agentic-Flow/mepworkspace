@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map } from 'rxjs/operators';
@@ -26,6 +26,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   polarSettings$: Observable<PolarSettings>;
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
+  enableAddersElevation$: Observable<boolean>;
+  canvasSettings$: Observable<CanvasSettings>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -68,6 +70,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
+    this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
+    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
       map(([stylesEnabled,style]) => {
@@ -93,5 +97,6 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
         };
       }
     ));
+
   }
 }

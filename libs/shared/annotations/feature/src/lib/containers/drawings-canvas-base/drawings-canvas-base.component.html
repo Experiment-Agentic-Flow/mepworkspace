@@ -207,6 +207,7 @@
     [rotationChange]="currentRotation"
     (dataChangedEvent)="onDataChanged($event)"
     (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
+    (toggleAdderModeEvent)="toggleAdderModeFromMenu($event)"
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
     [isInAdderMode]="isInAdderMode"

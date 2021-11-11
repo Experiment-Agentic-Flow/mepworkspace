@@ -342,7 +342,11 @@
       "undoInRun": "Undo",
       "deleteAnnotation": "Delete",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "adder": {
+        "enable": "Enable Adders",
+        "disable": "Disable Adders"
+      }
     },
     "upload": "Upload",
     "deleteTakeoff": {

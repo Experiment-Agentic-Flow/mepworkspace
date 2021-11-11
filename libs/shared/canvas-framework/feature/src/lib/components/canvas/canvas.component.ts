@@ -72,6 +72,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Output() inputRequiredEvent = new EventEmitter<CanvasCallback>();
   @Output() notificationEvent = new EventEmitter<CanvasCallback>();
   @Output() toggleCanvasRefresh = new EventEmitter<any>();
+  @Output() toggleAdderModeEvent = new EventEmitter<boolean>();
 
   changeLog: string[] = [];
   currentRotation = 0;
@@ -321,6 +322,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       this.activeAnnotations = [];
       this.clearAnnotations();
     }
+  }
+
+  toggleAdderMode(event) {
+    this.toggleAdderModeEvent.emit(event);
   }
 
   processStateChange(change) {
