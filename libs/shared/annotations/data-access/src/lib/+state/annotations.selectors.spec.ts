@@ -544,7 +544,7 @@ describe('Annotations Selectors', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return null when no annotations available for  getAnnotationCount', () => {
+    it('should return null when no annotations available for  getAnnotationSegmentsCount', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
