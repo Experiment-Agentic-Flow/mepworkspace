@@ -491,4 +491,70 @@ describe('Annotations Selectors', () => {
       expect(result).toBeUndefined();
     });
   });
+
+  describe('getAnnotationSegmentsCount', () => {
+    it('should return selected annotation segmentcount', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-1',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+              <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
+            ]
+          }, {
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+              <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationSegmentsCount(storeState);
+      expect(result).toEqual({ countedSegments: 2, totalCount: 2 });
+
+    });
+
+    it('should return null when no groupType available', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-1',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true }
+            ]
+          }, {
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationSegmentsCount(storeState);
+      expect(result).toBeUndefined();
+    });
+
+    it('should return null when no annotations available for  getAnnotationCount', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          annotationGroups: undefined
+        }
+      }
+
+      const result = annotationsQuery.getAnnotationSegmentsCount(storeState);
+      expect(result).toBeUndefined();
+    });
+  });
 });
