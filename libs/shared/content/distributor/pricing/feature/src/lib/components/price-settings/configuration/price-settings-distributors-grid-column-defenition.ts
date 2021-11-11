@@ -9,6 +9,8 @@ export class PriceSettingsDistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'name',
       caption: 'Distributor Name',
+      sortIndex: 0,
+      sortOrder: 'asc',
     });
   }
 
