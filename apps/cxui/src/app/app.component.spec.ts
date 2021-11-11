@@ -121,24 +121,4 @@ describe('AppComponent', () => {
     expect(identifySpy).not.toHaveBeenCalled();
   });
 
-  describe('busy spinner', () => {
-    it('should show a large spinner when showBusy$ is true', () => {
-      subject.showBusy$ = of(true);
-      fixture.detectChanges();
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-
-      expect(spinner.mepSpinner).toBeTruthy();
-      expect(spinner.mepSpinnerSize).toEqual('large');
-      expect(spinner.mepSpinnerPosition).toEqual('centre');
-    });
-
-    it('should not show a spinner when when showBusy$ is false', () => {
-      subject.showBusy$ = of(false);
-      fixture.detectChanges();
-
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-
-      expect(spinner.mepSpinner).toBeFalsy();
-    });
-  });
 });
