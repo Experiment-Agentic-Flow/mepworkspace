@@ -7,5 +7,16 @@
     "chooseYourCompany": "Choose Your Company",
     "company": "Company",
     "continue": "Continue"
+  },
+  "eula": {
+    "decline": "Decline",
+    "accept": "Accept",
+    "termsTitle": "Terms of Service",
+    "termsSubtitle": "You must agree to the terms of service to use this product.",
+    "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
+    "trialExpiredHeaderMessage": "We would hate to see you go!",
+    "trialExpiredEstimationMessage": "Your free trial has expired, but don't let your time with Estimation MEP come to an end! Click the button below to get an annual subscription.",
+    "subscribeEstimationMessage": "Subscribe to Estimation MEP"
   }
 }

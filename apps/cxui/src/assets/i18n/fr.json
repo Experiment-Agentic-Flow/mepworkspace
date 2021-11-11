@@ -7,5 +7,16 @@
     "chooseYourCompany": "Choisir votre société",
     "company": "Société",
     "continue": "Continuer"
+  },
+  "eula": {
+    "decline": "Refuser",
+    "accept": "Accepter",
+    "termsTitle": "Conditions d'utilisation",
+    "termsSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
+    "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
+    "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
+    "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
+    "trialExpiredEstimationMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Estimation MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel.",
+    "subscribeEstimationMessage": "S'abonner à Estimation MEP"
   }
 }

@@ -1,3 +1,4 @@
+
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { TranslocoRootModule } from './transloco-root.module';
@@ -23,6 +24,7 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 
 import { loggerConfig } from './module-configs/logger.config';
+import { termsConfig } from './module-configs/terms.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { AppRoutingModule } from './app-routing.module';
 import { HttpInterceptService } from './services/httpintercept.service';
@@ -34,7 +36,8 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
-
+import { SharedTermsOfServiceDataAccessModule,  StateService as TermsStateServiceInterface,} from '@hcworkspace/shared/terms-of-service/data-access';
+import { TermsStateService } from './module-services/terms-state.service';
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
   imports: [
@@ -59,6 +62,7 @@ import { ApplicationSettingsStateService } from './module-services/application-s
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
@@ -73,6 +77,7 @@ import { ApplicationSettingsStateService } from './module-services/application-s
       multi: true,
     },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
   ],
   bootstrap: [AppComponent],
 })
