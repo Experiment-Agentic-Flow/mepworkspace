@@ -23,7 +23,6 @@ export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
   @Input() isInAdderMode: boolean;
-  @Output() toggleAdderMode = new EventEmitter<any>();
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
@@ -160,6 +159,20 @@ export class ContextMenuComponent implements OnDestroy {
       });
     }
 
+    //adders and elevation
+    if (this.isAddersAndElevationsEnabled) {
+      if(this.canvasSettings.verticalLength === "Adder") {
+        if (this.contextProcessor.canToggleAdders(contextInfo)) {
+          this.items.push({
+            id: 'toggleAddersMenuItem',
+            text: this.getAdderMenuItemText(),
+            cssStyle: '',
+            callback: () => this.canvasManager.toggleAdderMode(!this.isInAdderMode),
+          });
+        }
+      }
+    }
+
     if (this.contextProcessor.canUndoInRun(contextInfo)) {
       this.items.push({
         id: 'undoInRunMenuItem',
@@ -176,20 +189,6 @@ export class ContextMenuComponent implements OnDestroy {
         cssStyle: '',
         callback: () => this.canvasManager.cancelRun(false),
       });
-    }
-
-    //adders and elevation
-    if (this.isAddersAndElevationsEnabled) {
-      if(this.canvasSettings.verticalLength === "Adder") {
-        if (this.contextProcessor.canToggleAdders(contextInfo)) {
-          this.items.push({
-            id: 'toggleAddersMenuItem',
-            text: this.getAdderMenuItemText(),
-            cssStyle: '',
-            callback: () => this.canvasManager.toggleAdderMode(!this.isInAdderMode),
-          });
-        }
-      }
     }
   }
 
