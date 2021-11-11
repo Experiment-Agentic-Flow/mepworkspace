@@ -42,8 +42,7 @@ const routes: Routes = [
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-    data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
-    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
+    canActivate: [MepAuthenticateGuard]
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },

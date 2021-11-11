@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { BuildingDataSearchService } from './building-data-search.service';
 import { BuildingDataDataAccessConfig } from '../config/building-data-access.config';
-import { SearchResultsViewModel } from '../models/search-results-view.model';
 
 describe('BuildingDataSearchService', () => {
   beforeEach(() => {

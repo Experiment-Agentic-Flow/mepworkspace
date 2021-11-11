@@ -181,7 +181,6 @@ describe('SystemhostlistComponent', () => {
           update: false
         };
 
-        component.selectedScheduleItems = [];
         component.selected = undefined;
         component.systemsForEstimate = [
           <SystemSetupViewModel>{ id: '1', update: false },
@@ -205,7 +204,6 @@ describe('SystemhostlistComponent', () => {
           jobItem: true
         };
 
-        component.selectedScheduleItems = [];
         component.selected = undefined;
         component.systemsForEstimate = [
           <SystemSetupViewModel>{ id: '1', update: false },
@@ -259,13 +257,6 @@ describe('SystemhostlistComponent', () => {
         const res = component.isValid('test1', 'pkp');
         expect(res).toBeTruthy();
       });
-    });
-
-    it('should emit model when onMoveScheduleItems called', () => {
-      spyOn(component.moveScheduleItems, 'emit');
-      component.onMoveScheduleItems(0);
-
-      expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(0);
     });
   });
 });

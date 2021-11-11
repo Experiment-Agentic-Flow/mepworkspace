@@ -1,0 +1,84 @@
+@import 'trimbleThemes/hcui/core/colors.scss';
+
+#centralContainer {
+  max-height: calc(100% - 40px);
+
+  .sidebar-collapsed ::ng-deep .menu-text {
+    display: none;
+  }
+  .sidebar-collapsed ::ng-deep .sub-menu-text {
+    margin-left: 16px;
+  }
+  .sidebar-collapsed ::ng-deep .menu-text.menu-text-children {
+    display: inline-block;
+  }
+  .sidebar-collapsed ::ng-deep .menu-icon {
+    padding-right: 0;
+  }
+  .sidebar-collapsed ::ng-deep .menu-icon-children {
+    padding-left: 16px;
+  }
+  .sidebar-collapsed ::ng-deep .menu-item-content {
+    padding-left: 0px;
+  }
+  .sidebar-collapsed ::ng-deep.center {
+    text-align: center;
+  }
+  .sidebar-collapsed ::ng-deep.menu-toggle-arrow {
+    font-size: 18px;
+  }
+  .sidebar-collapsed ::ng-deep.ticons-chevron_down {
+    &:before {
+      content: '\f17a'; /* ticons-chevron_right */
+    }
+  }
+  .sidebar-collapsed ::ng-deep.ticons-chevron_up {
+    &:before {
+      content: '\f179'; /* ticons-chevron_left */
+    }
+  }
+  .sidebar-collapsed ::ng-deep.menu-icon.menu-expanded {
+    margin-left: 14px;
+  }
+
+  .sidebar-collapsed ::ng-deep .menu-children {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    margin-left: 56px;
+    width: 200px;
+    margin-top: -40px;
+    height: 40px;
+    a {
+      width: 100%;
+      background: $col_trimble_blue_dark;
+    }
+  }
+
+  .sidebar-collapsed ::ng-deep .menu-children.menu-children-expanded {
+    display: block;
+  }
+
+  .sidebar-collapsed ::ng-deep .menu-expanded {
+    .menu-children {
+      width: 230px;
+    }
+  }
+
+  .sidebar-collapsed ::ng-deep .sub-menu {
+    display: flex;
+  }
+  .sidebar-collapsed ::ng-deep #left-sidebar {
+    ::ng-deep .menu-toggle-arrow {
+      margin: -28px 0 0 0;
+    }
+  }
+  .sidebar-collapsed ::ng-deep .menu-active .menu-icon-children {
+    padding-left: 16px;
+  }
+}
+
+#mainContent {
+  overflow: auto;
+  min-height: 100px;
+}

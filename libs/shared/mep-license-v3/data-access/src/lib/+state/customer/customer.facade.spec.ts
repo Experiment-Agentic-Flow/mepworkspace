@@ -26,11 +26,12 @@ describe('CustomerFacade', () => {
   let configStub: MepLicenseConfig;
 
   beforeEach(() => {
-    createCustomer = (id: string, name = '', licenseType: LicenseType = LicenseType.EmsNamed): Customer => ({
+    createCustomer = (id: string, name = '', licenseType: LicenseType = LicenseType.EmsNamed, sku: string): Customer => ({
       id,
       name: name || `name-${id}`,
       licenseType: licenseType,
       ebsAccountNumber: '',
+      sku: sku
     });
 
     configStub = <any>{

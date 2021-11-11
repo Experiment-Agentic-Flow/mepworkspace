@@ -30,7 +30,6 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
 import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 
 @NgModule({
@@ -53,8 +52,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     SharedUiModule,
     DxToolbarModule,
     DxTooltipModule,
-    SharedUserInterfaceMepGridModule,
-    SharedUserInterfaceMepSliderPanelModule
+    SharedUserInterfaceMepSliderPanelModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
