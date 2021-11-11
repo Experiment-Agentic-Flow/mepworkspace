@@ -21,6 +21,7 @@ describe('LicenseFacade', () => {
       licenseId: '',
       flagsLoaded: false,
       flagsByGroupLoaded: false,
+      featureFlagsData: null,
     };
 
     TestBed.configureTestingModule({
@@ -56,7 +57,7 @@ describe('LicenseFacade', () => {
     expect(emits.length).toEqual(1);
   });
 
-  it('newCustomerSelection() should dispatch a NewCustomerSelection action', () => {
+  it('newCustomerSelection() should dispatch a newCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
     spyOn(store, 'dispatch');
@@ -68,15 +69,15 @@ describe('LicenseFacade', () => {
     };
     facade.newCustomerSelection(customer);
 
-    expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.NewCustomerSelection({ customer: customer }));
+    expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.newCustomerSelection({ customer: customer }));
   });
 
-  it('sameCustomerSelection() should dispatch a SameCustomerSelection action', () => {
+  it('sameCustomerSelection() should dispatch a sameCustomerSelection action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
     spyOn(store, 'dispatch');
 
     facade.sameCustomerSelection();
-    expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.SameCustomerSelection());
+    expect(store.dispatch).toHaveBeenCalledWith(LicenseActions.sameCustomerSelection());
   });
 });

@@ -8,7 +8,6 @@ import { licenseQuery } from './license.selectors';
 @Injectable()
 export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLicenseLoaded);
-  licenseCheckedOut$ = this.store.select(licenseQuery.licenseCheckedOut);
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

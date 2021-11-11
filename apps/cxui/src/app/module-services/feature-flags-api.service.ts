@@ -18,7 +18,7 @@ export class FeatureFlagsApiService extends MepFeatureApi {
   ) {
     super();
     this.sessionAcquired$ = mepAuthenticateFacade.sessionAcquired$;
-    this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
+    this.licenseCheckedOut$ = licenseFacade.loaded$;
     this.region$ = appSettingsFacade.region$;
   }
 }

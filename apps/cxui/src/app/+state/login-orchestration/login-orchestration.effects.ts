@@ -81,7 +81,7 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  checkoutLicense$ = createEffect(() =>
+  loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
