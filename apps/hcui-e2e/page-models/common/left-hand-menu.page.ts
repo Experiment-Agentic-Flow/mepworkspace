@@ -10,6 +10,7 @@ export class LeftHandMenuPage {
 
   BackToLaborLink = element(by.id('btnBackToLabor'));
   CloseoutLink = element(by.id('menuCloseout'));
+  EstimatesLink = element(by.id('menuEstimates'));
   LaborLink = element(by.id('menuLabor'));
   MyContentLink = element(by.id('menuMycontent'));
   SummaryLink = element(by.id('menuSummary'));
@@ -22,6 +23,10 @@ export class LeftHandMenuPage {
 
   public async ClickCloseoutLink() {
     await this.EventHandler.Click(this.CloseoutLink);
+  }
+  
+  public async ClickEstimatesLink() {
+    await this.EventHandler.Click(this.EstimatesLink);
   }
 
   public async ClickLaborLink() {

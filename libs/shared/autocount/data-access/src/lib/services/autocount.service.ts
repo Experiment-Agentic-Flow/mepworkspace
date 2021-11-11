@@ -1,0 +1,41 @@
+import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable } from '@angular/core';
+import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { throwError } from 'rxjs';
+import { AutocountConfig } from '../config/autocount.config';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AutocountService {
+  constructor(@Inject(AutocountConfig) private config: AutocountConfig, private httpClient: HttpClient) {}
+
+  createPatternSearch(template: SearchTemplate) {
+    const data = {
+      searchId: template.searchId,
+      centerx: template.x,
+      centery: template.y,
+      height: parseInt(`${template.height}`, 10),
+      width: parseInt(`${template.width}`, 10),
+      confidence: template.confidence,
+      imageurl: template.url,
+      rotations: template.rotations,
+      delta: 50,
+      points: template.points,
+      name: template.name,
+      styleId: template.styleId,
+    };
+
+    if (data.height < 0 || data.width < 0) {
+      return throwError('Error invalid template height or width');
+    }
+
+    return this.httpClient.post(`${this.config.autocountURI}/pattern`, data);
+  }
+
+  getPatternResults(url: string) {
+    return this.httpClient.post<{ data: SearchResult[] }>(`${this.config.autocountURI}/pattern/list`, {
+      url: btoa(url),
+    });
+  }
+}

@@ -109,7 +109,7 @@ describe('SystemselectorComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the defaultMeasurementSystem to the first measurment system on the getEstimateSetup List', () => {
+    it('should set the defaultMeasurementSystem to the first measurment system on the getEstimateSystemSetup List', () => {
       component.ngOnInit();
       expect(component.defaultMeasurementSystem).toEqual('mes1');
     });

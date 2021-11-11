@@ -1,68 +1,59 @@
-import { DrawingsFacade } from './drawings.facade';
+import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { Store, StoreModule } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { Drawing } from '../models/drawing-model';
+import { Scale } from '../models/scale-model';
 import {
-  LoadDrawings,
-  ConvertDrawing,
-  EditDrawingName,
-  DeleteDrawing,
-  EditDrawingOrder,
-  LoadDrawingScales,
-  SelectDrawing,
   ClearSelectedDrawing,
+  ClearSelectedDrawingIds,
+  ConvertDrawing,
+  DeleteDrawing,
+  DeleteDrawings,
+  EditDrawingName,
+  EditDrawingOrder,
   EditDrawingRotation,
   EditDrawingScale,
+  EditDrawingStatus,
+  EditMultipleDrawingsScale,
+  GetDrawingsWithAnnotations,
+  LoadDrawings,
+  LoadDrawingScales,
+  QueryUploadedDrawings,
+  RequestUploadDrawingBatch,
+  SaveCalibratedDrawingScale,
+  SelectDrawing,
+  SelectDrawingIds,
   SelectDrawingScale,
   SetCalibratedDrawingScale,
-  SaveCalibratedDrawingScale,
-  SelectDrawingIds,
-  ClearSelectedDrawingIds,
-  RequestUploadDrawingBatch,
-  QueryUploadedDrawings,
-  EditDrawingStatus,
-  GetDrawingsWithAnnotations,
-  DeleteDrawings,
-  EditMultipleDrawingsScale
 } from './drawings.actions';
-import { Drawing } from '../models/drawing-model';
-import { of, EMPTY } from 'rxjs';
-import { Store, StoreModule } from '@ngrx/store';
+import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
-import { Scale } from '../models/scale-model';
-import {fakeAsync, flush, TestBed} from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { StateService } from '../application-services/state.service';
 
 describe('DrawingsFacade', () => {
   beforeEach(() => {
-
-    const mockStateService: StateService = {
-      selectedEstimateId$: of('estimate-id-1'),
-      isometricScale$: of(false),
-      enableNewScales$: of(false)
-    };
+    const stateService = MockService(StateService);
+    stateService.selectedEstimateId$ = of('estimate-id-1');
+    stateService.isometricScale$ = of(false);
+    stateService.enableNewScales$ = of(false);
 
     TestBed.configureTestingModule({
-      imports: [
-        StoreModule.forRoot({}),
-      ],
-      providers: [
-        provideMockStore(),
-        { provide: StateService, useFactory: () => mockStateService }
-      ]
+      imports: [StoreModule.forRoot({})],
+      providers: [provideMockStore(), { provide: StateService, useFactory: () => stateService }],
     });
   });
 
   describe('loaded$', () => {
     it('should provide the loaded flag from state', () => {
-      const store = TestBed.inject(MockStore)
-      store.overrideSelector(
-        drawingsQuery.getDrawingsLoaded,
-        true
-      );
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      let loadedResult
-      subject.loaded$.subscribe(loaded => loadedResult = loaded)
+      let loadedResult;
+      subject.loaded$.subscribe((loaded) => (loadedResult = loaded));
 
       expect(loadedResult).toEqual(true);
     });
@@ -70,16 +61,13 @@ describe('DrawingsFacade', () => {
 
   describe('selectedId$', () => {
     it('should provide the selected drawingId from state', () => {
-      const store = TestBed.inject(MockStore)
-      store.overrideSelector(
-        drawingsQuery.getSelectedId,
-        '123'
-      );
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getSelectedId, '123');
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      const emits = []
-      subject.selectedId$.subscribe(id => emits.push(id));
+      const emits = [];
+      subject.selectedId$.subscribe((id) => emits.push(id));
       expect(emits[0]).toEqual('123');
     });
   });
@@ -87,26 +75,26 @@ describe('DrawingsFacade', () => {
   describe('convertingDrawings$', () => {
     it('should provide a list of drawings being converted for the current estimate', () => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(
-        drawingsQuery.getConvertingDrawings,
-        <any>[{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]
-      );
+      store.overrideSelector(drawingsQuery.getConvertingDrawings, <any>[
+        { estimateId: 'estimate-id-1' },
+        { estimateId: 'estimate-id-2' },
+      ]);
 
       const subject = TestBed.inject(DrawingsFacade);
 
       let converted;
-      subject.convertingDrawings$.subscribe(drawings => converted = drawings);
+      subject.convertingDrawings$.subscribe((drawings) => (converted = drawings));
       expect(converted).toEqual(<any>[{ estimateId: 'estimate-id-1' }]);
     });
 
     it('should return an empty list of drawings being converted for the current estimate if not available', fakeAsync(() => {
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(drawingsQuery.getConvertingDrawings,null);
+      store.overrideSelector(drawingsQuery.getConvertingDrawings, null);
 
       const subject = TestBed.inject(DrawingsFacade);
 
       let converted;
-      subject.convertingDrawings$.subscribe(drawings => converted = drawings);
+      subject.convertingDrawings$.subscribe((drawings) => (converted = drawings));
       flush();
       expect(converted).toEqual(<any>[]);
     }));
@@ -114,20 +102,17 @@ describe('DrawingsFacade', () => {
 
   describe('allDrawings$', () => {
     it('should provide drawings list from state for the currently selected estimate', () => {
-      const store = TestBed.inject(MockStore)
-      store.overrideSelector(
-        drawingsQuery.getDrawingsLoaded,
-        true
-      );
-      store.overrideSelector(
-        drawingsQuery.getAllDrawings,
-        <any>[{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]
-      );
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
+      store.overrideSelector(drawingsQuery.getAllDrawings, <any>[
+        { estimateId: 'estimate-id-1' },
+        { estimateId: 'estimate-id-2' },
+      ]);
 
       const subject = TestBed.inject(DrawingsFacade);
 
-      const emits = []
-      subject.allDrawings$.subscribe(drawings => emits.push(drawings))
+      const emits = [];
+      subject.allDrawings$.subscribe((drawings) => emits.push(drawings));
       expect(emits[0]).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
     });
   });
@@ -144,30 +129,21 @@ describe('DrawingsFacade', () => {
         id: '',
         drawingId: 'drawing-id',
         order: 0,
-        scaleType: 1
-      }
+        scaleType: 1,
+      };
       const scalelist: Scale[] = new Array<Scale>();
 
       scalelist.push(calculatedScale);
 
-      const store = TestBed.inject(MockStore)
-      store.overrideSelector(
-        drawingsQuery.getDrawingsLoaded,
-        true
-      );
-      store.overrideSelector(
-        drawingsQuery.getAllScales,
-        scalelist
-      );
-      store.overrideSelector(
-        drawingsQuery.getSelectedId,
-        'drawing-id'
-      );
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsLoaded, true);
+      store.overrideSelector(drawingsQuery.getAllScales, scalelist);
+      store.overrideSelector(drawingsQuery.getSelectedId, 'drawing-id');
 
       const subject = TestBed.inject(DrawingsFacade);
-      const emits = []
-      subject.allScales$.subscribe(scales => emits.push(scales))
-      expect(emits[0]).toEqual(<Scale[]>(scalelist));
+      const emits = [];
+      subject.allScales$.subscribe((scales) => emits.push(scales));
+      expect(emits[0]).toEqual(<Scale[]>scalelist);
     });
   });
 
@@ -190,7 +166,9 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id')
+      );
     });
   });
 
@@ -285,7 +263,9 @@ describe('DrawingsFacade', () => {
 
       subject.editDrawingRotation('drawing-id', 'new-rotation', 'old-rotation');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingRotation('drawing-id', 'new-rotation', 'old-rotation'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new EditDrawingRotation('drawing-id', 'new-rotation', 'old-rotation')
+      );
     });
   });
 
@@ -297,7 +277,9 @@ describe('DrawingsFacade', () => {
 
       subject.editDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new EditDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale')
+      );
     });
   });
 
@@ -309,7 +291,9 @@ describe('DrawingsFacade', () => {
 
       subject.editMultipleDrawingsScale(['d-1', 'd-2'], { id: 'new-scale' });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditMultipleDrawingsScale(['d-1', 'd-2'], { id: 'new-scale' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        new EditMultipleDrawingsScale(['d-1', 'd-2'], { id: 'new-scale' })
+      );
     });
   });
 
@@ -359,7 +343,6 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({ id: 'scale-id' }));
     });
-
   });
 
   describe('selectDrawingIds', () => {
@@ -389,17 +372,14 @@ describe('DrawingsFacade', () => {
       const drawingIds: string[] = new Array<string>();
       drawingIds.push('drawing-id-1');
 
-      const store = TestBed.inject(MockStore)
+      const store = TestBed.inject(MockStore);
 
-      store.overrideSelector(
-        drawingsQuery.getSelectedDrawingIds,
-        drawingIds
-      );
+      store.overrideSelector(drawingsQuery.getSelectedDrawingIds, drawingIds);
 
       const subject = TestBed.inject(DrawingsFacade);
-      const emits = []
-      subject.selectedDrawingIds$.subscribe(ids => emits.push(ids))
-      expect(emits[0]).toEqual(<string[]>(drawingIds));
+      const emits = [];
+      subject.selectedDrawingIds$.subscribe((ids) => emits.push(ids));
+      expect(emits[0]).toEqual(<string[]>drawingIds);
     });
   });
 
@@ -410,9 +390,9 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
 
       const uploadRequest = {
-        convertTo: "png",
-        files: [new File([], "dummy-filename")],
-        estimateId: "dummy-estimateId"
+        convertTo: 'png',
+        files: [new File([], 'dummy-filename')],
+        estimateId: 'dummy-estimateId',
       };
       subject.uploadDrawingBatch(uploadRequest);
 
@@ -424,8 +404,8 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      const conversionId="dummy-conversionId";
-      const estimateId="dummy-estimateId";
+      const conversionId = 'dummy-conversionId';
+      const estimateId = 'dummy-estimateId';
 
       subject.queryDrawings(conversionId, estimateId);
 
@@ -441,5 +421,5 @@ describe('DrawingsFacade', () => {
       subject.getDrawingsWithAnnotations('estimateId');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new GetDrawingsWithAnnotations('estimateId'));
     });
-  })
+  });
 });
