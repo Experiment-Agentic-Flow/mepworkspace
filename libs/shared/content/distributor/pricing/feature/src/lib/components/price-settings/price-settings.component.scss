@@ -3,7 +3,7 @@
 .price-setting-container {
   height: 100%;
   .title {
-    padding: 14px 14px 0px 14px;
+    padding: 14px 14px 0 14px;
   }
   .price-setting-distributors-grid-container {
     display: flex;
@@ -11,7 +11,7 @@
     height: calc(100vh - 160px);
     border-top: 1px solid $col_gray_2;
     border-bottom: 1px solid $col_gray_2;
-    margin: 0px 14px 20px 14px;
+    margin: 0 14px 20px 14px;
   }
 }
 

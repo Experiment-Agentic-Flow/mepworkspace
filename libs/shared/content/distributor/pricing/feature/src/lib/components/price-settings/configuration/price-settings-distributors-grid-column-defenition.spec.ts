@@ -13,6 +13,8 @@ describe('PriceSettingsDistributorsGridColumnDefinition', () => {
         propertyName: 'name',
         expected: {
           dataField: 'name',
+          sortIndex: 0,
+          sortOrder: 'asc',
         },
       },
       {
