@@ -888,12 +888,12 @@ export class CanvasManager {
     for (var obj in objectGroup) {
       if (objectGroup.hasOwnProperty(obj)) {
         objectGroup[obj as any].set({
-          baseStroke: properties.baseStroke,
+          baseStroke: objectGroup[obj].groupType === "stickyNote" ?  objectGroup[obj].baseStroke :  properties.baseStroke,
           baseVertexStroke: properties.baseVertexStroke,
           baseFill: properties.baseFill,
           strokeDashArray: properties.baseStrokeDashArray,
           baseStrokeDashArray: properties.baseStrokeDashArray,
-          strokeWidth: properties.strokeWidth,
+          strokeWidth: objectGroup[obj].groupType === "stickyNote" ?  objectGroup[obj].strokeWidth: properties.strokeWidth,
           styleId: properties.styleId,
           layerId: properties.layerId,
           circleStyle: objectGroup[obj].groupType !== "circle" ? properties.circleStyle : objectGroup[obj].circleStyle,

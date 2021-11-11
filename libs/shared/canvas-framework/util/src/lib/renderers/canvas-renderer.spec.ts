@@ -56,22 +56,22 @@ describe('Canvas Renderer', () => {
 
     it('should render fill if given a fill', function () {
       canvasRenderer.renderCircle(validRadius, validFill, validStroke);
-      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+      expect(ctx.fill).toHaveBeenCalled();
     });
 
     it('should not render fill if not given a fill', function () {
       canvasRenderer.renderCircle(validRadius, undefined, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke if given a stroke', function () {
       canvasRenderer.renderCircle(validRadius, validFill, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should not render stroke if not given a stroke', function () {
       canvasRenderer.renderCircle(validRadius, validFill, undefined);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
 
     it('should throw error if given no fill and no stroke', function () {
@@ -101,12 +101,12 @@ describe('Canvas Renderer', () => {
 
     it('should not render fill', function () {
       canvasRenderer.renderCircleOutline(validRadius, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke', function () {
       canvasRenderer.renderCircleOutline(validRadius, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should throw error if given no stroke', function () {
@@ -137,22 +137,22 @@ describe('Canvas Renderer', () => {
 
     it('should render fill if given a fill', function () {
       canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, validStroke);
-      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+      expect(ctx.fill).toHaveBeenCalled();
     });
 
     it('should not render fill if not given a fill', function () {
       canvasRenderer.renderCross(validLength, validLengthSecondary, undefined, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke if given a stroke', function () {
       canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should not render stroke if not given a stroke', function () {
       canvasRenderer.renderCross(validLength, validLengthSecondary, validFill, undefined);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
 
     it('should throw error if given no fill and no stroke', function () {
@@ -186,22 +186,22 @@ describe('Canvas Renderer', () => {
 
     it('should render fill if given a fill', function () {
       canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, validStroke);
-      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+      expect(ctx.fill).toHaveBeenCalled();
     });
 
     it('should not render fill if not given a fill', function () {
       canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, undefined, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke if given a stroke', function () {
       canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should not render stroke if not given a stroke', function () {
       canvasRenderer.renderCrossDiagonal(validLength, validLengthSecondary, validFill, undefined);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
 
     it('should throw error if given no fill and no stroke', function () {
@@ -250,22 +250,22 @@ describe('Canvas Renderer', () => {
 
     it('should render fill if given a fill', function () {
       canvasRenderer.renderSquare(validLength, validFill, validStroke);
-      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+      expect(ctx.fill).toHaveBeenCalled();
     });
 
     it('should not render fill if not given a fill', function () {
       canvasRenderer.renderSquare(validLength, undefined, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke if given a stroke', function () {
       canvasRenderer.renderSquare(validLength, validFill, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should not render stroke if not given a stroke', function () {
       canvasRenderer.renderSquare(validLength, validFill, undefined);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
 
     it('should throw error if given no fill and no stroke', function () {
@@ -314,12 +314,12 @@ describe('Canvas Renderer', () => {
 
     it('should not render fill', function () {
       canvasRenderer.renderSquareOutline(validLength, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke', function () {
       canvasRenderer.renderSquareOutline(validLength, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should throw error if given no stroke', function () {
@@ -370,22 +370,22 @@ describe('Canvas Renderer', () => {
 
     it('should render fill if given a fill', function () {
       canvasRenderer.renderTriangle(validLength, validFill, validStroke);
-      expect(canvasRenderer.options.renderFill).toHaveBeenCalled();
+      expect(ctx.fill).toHaveBeenCalled();
     });
 
     it('should not render fill if not given a fill', function () {
       canvasRenderer.renderTriangle(validLength, undefined, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke if given a stroke', function () {
       canvasRenderer.renderTriangle(validLength, validFill, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should not render stroke if not given a stroke', function () {
       canvasRenderer.renderTriangle(validLength, validFill, undefined);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
 
     it('should throw error if given no fill and no stroke', function () {
@@ -436,12 +436,12 @@ describe('Canvas Renderer', () => {
 
     it('should not render fill', function () {
       canvasRenderer.renderTriangleOutline(validLength, validStroke);
-      expect(canvasRenderer.options.renderFill).not.toHaveBeenCalled();
+      expect(ctx.fill).not.toHaveBeenCalled();
     });
 
     it('should render stroke', function () {
       canvasRenderer.renderTriangleOutline(validLength, validStroke);
-      expect(canvasRenderer.options.renderStroke).toHaveBeenCalled();
+      expect(ctx.stroke).toHaveBeenCalled();
     });
 
     it('should throw error if given no stroke', function () {
@@ -476,7 +476,7 @@ describe('Canvas Renderer', () => {
 
     it('should not render stroke', function () {
       canvasRenderer.renderTransparentCircle(validLength);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
   });
 
@@ -520,7 +520,7 @@ describe('Canvas Renderer', () => {
 
     it('should not render stroke', function () {
       canvasRenderer.renderTransparentSquare(validRadius, validOffset);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
   });
 
@@ -566,7 +566,7 @@ describe('Canvas Renderer', () => {
 
     it('should not render stroke', function () {
       canvasRenderer.renderTransparentTriangle(validRadius, validOffset);
-      expect(canvasRenderer.options.renderStroke).not.toHaveBeenCalled();
+      expect(ctx.stroke).not.toHaveBeenCalled();
     });
   });
 
@@ -588,7 +588,7 @@ describe('Canvas Renderer', () => {
 
     describe('renderStroke()', function () {
       it('should exist', function () {
-        expect(typeof canvasRenderer.options.renderStroke).toEqual('function');
+        expect(typeof ctx.stroke).toEqual('function');
       });
 
       it('by default, should render canvas context stroke', function () {
