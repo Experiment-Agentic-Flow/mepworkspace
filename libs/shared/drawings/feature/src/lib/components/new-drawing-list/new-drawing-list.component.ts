@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
@@ -13,13 +13,14 @@ import { custom } from 'devextreme/ui/dialog';
 import ScrollView from "devextreme/ui/scroll_view"
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-new-drawing-list',
   templateUrl: './new-drawing-list.component.html',
   styleUrls: ['./new-drawing-list.component.scss']
 })
-export class NewDrawingListComponent implements OnInit {
+export class NewDrawingListComponent implements OnInit, OnDestroy {
  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
  
   alive = true;
@@ -39,7 +40,7 @@ export class NewDrawingListComponent implements OnInit {
   uploadButtonId = 'new-drawing-list-upload-button';
   disableScaleMenu$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
-  isDialogVisible: boolean = false;
+  isDialogVisible = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -130,6 +131,27 @@ export class NewDrawingListComponent implements OnInit {
       width: 240,
       placeholder: this.translocoService.translate('drawingsFeature.newDrawingList.search'),
     };
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      { ...defaultCustomButtonToolbarItem,
+        id: 'setScaleOnDrawingsMenuButton',
+        disableItem$: this.disableScaleMenu$,
+        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
+        templateCssClass: 'ticons-scale'
+      },
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'new-drawing-list-delete-button',
+        disableItem$: this.disableDeleteDrawing$,
+        tooltipText: this.translocoService.translate('deleteButton'),
+        itemClicked: (_) => this.deleteDrawings()
+      },
+      {
+        ...defaultCreateToolbarItem,
+        id: this.uploadButtonId,
+        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
+      }
+    ]
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -142,28 +164,6 @@ export class NewDrawingListComponent implements OnInit {
     const { items } = e.toolbarOptions;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
-    items.unshift(
-      {
-        location: 'after',
-        id: 'setScaleOnDrawingsMenuButton',
-        template: 'commonButtonAction',
-        disableItem$: this.disableScaleMenu$,
-        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
-        templateCssClass: 'ticons-scale',
-      },
-      {
-        location: 'after',
-        template: 'deleteAction',
-        disableItem$: this.disableDeleteDrawing$,
-        tooltipText: this.translocoService.translate('deleteButton'),
-        itemClicked: (_) => this.deleteDrawings()
-      },
-      {
-        id: this.uploadButtonId,
-        location: 'after',
-        template: 'createAction',
-        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
-      });
   }
 
   onRowUpdating = (event) => {
