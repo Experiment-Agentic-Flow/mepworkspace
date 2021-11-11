@@ -214,12 +214,12 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.69');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.10');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.51');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.355');
     });
 
@@ -246,12 +246,12 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.69');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.10');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.51');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.355');
     });
 
@@ -277,12 +277,12 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.69');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.10');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.51');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.355');
     });
 
@@ -309,12 +309,12 @@ describe('New graphical takeoff length based takeoff', () => {
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe('Marley EPB2615 15mmx6m Pipe Barrier');
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe('15mmx6m');
       expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('1.69');
-      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe('1.000');
-      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('18.09');
+      expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe('19.57');
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe('1.260');
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe('6');
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.10');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('5.51');
       expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('0.355');
     });
   });

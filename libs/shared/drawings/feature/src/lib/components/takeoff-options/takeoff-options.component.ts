@@ -3,7 +3,6 @@ import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff-options',
@@ -13,7 +12,6 @@ import { StateService } from '../../application-services/state.service';
 export class TakeoffOptionsComponent implements OnInit {
 
   hideSystems$: Observable<boolean>;
-  scheduleItemsFeatureFlag$: Observable<boolean>;
 
   get showSelectSystems$(): Observable<boolean> {
     return this.drawingsFacade.allDrawings$.pipe(
@@ -24,13 +22,10 @@ export class TakeoffOptionsComponent implements OnInit {
   constructor(
     private drawingsFacade: DrawingsFacade,
     navService: DrawingsNavigationService,
-    private stateService: StateService,
   ) {
     this.hideSystems$ = navService.hideSystems$;
   }
 
-  ngOnInit() {
-    this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
-  }
+  ngOnInit() {}
 
 }

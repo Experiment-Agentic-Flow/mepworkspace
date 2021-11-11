@@ -27,7 +27,6 @@
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
       "@hcworkspace/gainsight": ["libs/gainsight/src/index.ts"],
-      "@hcworkspace/schedule-items": ["libs/schedule-items/src/index.ts"],
       "@hcworkspace/data-models/estimate-models": ["libs/data-models/estimate-models/src/index.ts"],
       "@hcworkspace/item-manager": ["libs/item-manager/src/index.ts"],
       "@hcworkspace/symbol-points": ["libs/symbol-points/src/index.ts"],
@@ -174,6 +173,8 @@
       "@hcworkspace/shared/layers/feature": ["libs/shared/layers/feature/src/index.ts"],
       "@hcworkspace/shared/autocount/feature": ["libs/shared/autocount/feature/src/index.ts"],
       "@hcworkspace/shared/layers/data-access": ["libs/shared/layers/data-access/src/index.ts"],
+      "@hcworkspace/shared/autocount/data-access": ["libs/shared/autocount/data-access/src/index.ts"],
+      "@hcworkspace/shared/autocount/model": ["libs/shared/autocount/model/src/index.ts"],
       "@hcworkspace/shared/user-interface/mep-infographic": ["libs/shared/user-interface/mep-infographic/src/index.ts"],
       "@hcworkspace/shared/content/distributor/pricing/feature": [
         "libs/shared/content/distributor/pricing/feature/src/index.ts"

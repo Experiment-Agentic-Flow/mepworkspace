@@ -17,7 +17,6 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -31,7 +30,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  featureScheduleItems$: Observable<boolean>;
   featureProjects$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -54,7 +52,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
-    private scheduleItemsFacade: ScheduleItemsFacade,
     private wbsFacade: WbsFacade,
     private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
@@ -63,7 +60,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.featureScheduleItems$ = licenseFacade.featureScheduleItems$;
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
@@ -106,10 +102,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
-  }
-
-  resetUnassignedScheduleItems() {
-    return this.scheduleItemsFacade.resetUnassignedScheduleItems();
   }
 
   resetLastUserWbsNode() {

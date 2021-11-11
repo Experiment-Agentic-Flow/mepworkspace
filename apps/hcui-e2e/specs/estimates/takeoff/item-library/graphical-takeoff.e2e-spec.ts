@@ -58,7 +58,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -79,21 +79,21 @@ describe('Custom item in graphical takeoff', () => {
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
-      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.48');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.55');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.68');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.562');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.72');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.621');
     });
 
     it('should create custom item in graphical takeoff for US Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.USElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -114,14 +114,14 @@ describe('Custom item in graphical takeoff', () => {
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
-      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.48');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.55');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.68');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.562');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.72');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.621');
     });
   });
 
@@ -130,7 +130,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -151,21 +151,21 @@ describe('Custom item in graphical takeoff', () => {
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
-      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.48');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.55');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.68');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.562');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.72');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.621');
     });
 
     it('should create custom item in graphical takeoff for Canada Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CAElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CAElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -186,14 +186,14 @@ describe('Custom item in graphical takeoff', () => {
       );
       expect(await _auditTrailPage.ReturnItemDescriptionText(0)).toBe(CustomItemListsResources.CustomItemDescription1);
       expect(await _auditTrailPage.ReturnSizeText(0)).toBe(CustomItemListsResources.SizeDisplayed);
-      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.48');
+      expect(await _auditTrailPage.ReturnQuantityText(0)).toBe('53.55');
       expect(await _auditTrailPage.ReturnPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnDiscountMultiplierText(0)).toBe(CustomItemListsResources.DiscountMultiplier);
       expect(await _auditTrailPage.ReturnNetPriceText(0)).toBe(CustomItemListsResources.Price);
       expect(await _auditTrailPage.ReturnLaborHrsText(0)).toBe(CustomItemListsResources.Labor);
       expect(await _auditTrailPage.ReturnPriceLaborUnitText(0)).toBe(CustomItemListsResources.PriceLaborUnit);
-      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.68');
-      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.562');
+      expect(await _auditTrailPage.ReturnTotalPriceText(0)).toBe('29.72');
+      expect(await _auditTrailPage.ReturnTotalLaborHrsText(0)).toBe('44.621');
     });
   });
 
@@ -202,7 +202,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -237,7 +237,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UKElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.UKElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -274,7 +274,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHMech);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHMech);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,
@@ -308,7 +308,7 @@ describe('Custom item in graphical takeoff', () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CHElec);
       await _itemManagerHelper.Cleanup();
       await _itemManagerHelper.AddCustomItemInFolderAndCustomItemAtRoot(CompanySettingsResources.CHElec);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
+      await _navigationHelper.DirectlyTo(PagesResources.Projects);
       await _newGraphicalTakeoffHelper.AddAnyNewGraphicalTakeoffWithSearch(
         _estimate,
         DrawingsResources.WCO,

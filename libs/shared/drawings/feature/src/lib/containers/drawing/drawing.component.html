@@ -70,17 +70,9 @@
               <div class="nofileuploader-container"></div>
               <div>
                 <dx-button
-                  id="btnNavigateScheduledItems"
-                  class="btn btn-primary"
-                  *ngIf="scheduleItemsFeatureFlag$ | async"
-                  routerLink="/estimate-setup/scheduleitems"
-                >
-                  {{ t('continue') }}
-                </dx-button>
-                <dx-button
                   id="btnNavigateSystems"
                   class="btn btn-primary"
-                  *ngIf="!(scheduleItemsFeatureFlag$ | async) && !(hideSystems$ | async)"
+                  *ngIf="!(hideSystems$ | async)"
                   routerLink="/systems"
                 >
                   {{ t('continue') }}
@@ -88,7 +80,7 @@
                 <dx-button
                   id="btnNavigateTicksheet"
                   class="btn btn-primary"
-                  *ngIf="!(scheduleItemsFeatureFlag$ | async) && (hideSystems$ | async)"
+                  *ngIf="hideSystems$ | async"
                   routerLink="/ticksheet"
                 >
                   {{ t('continue') }}

@@ -46,12 +46,14 @@ describe('CustomerEffects', () => {
           name: 'customer1',
           ebsAccountNumber: '',
           licenseType: LicenseType.EmsNamed,
+          sku: 'sku-product-1'
         },
         {
           id: '222222222222',
           name: 'customer2',
           ebsAccountNumber: '',
           licenseType: LicenseType.EmsPooled,
+          sku: 'sku-product-2'
         },
       ];
 
@@ -106,11 +108,12 @@ describe('CustomerEffects', () => {
   });
 
   it('should return CustomerSelected on AutoSelectCustomer', () => {
-    const customer: Customer = <any>{
+    const customer: Customer = <Customer>{
       id: '123',
       name: 'foo',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
+      sku: 'sku-product-1'
     };
     effects$ = TestBed.inject(CustomerEffects);
     actions$ = hot('a', { a: CustomerActions.AutoSelectCustomer({ customer }) });

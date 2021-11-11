@@ -1,4 +1,4 @@
-import { browser, by, element } from 'protractor/built';
+import { browser, protractor, by, element } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
 
 export class FavoritesListPage {
@@ -53,8 +53,9 @@ export class FavoritesListPage {
     await this.EventHandler.Click(this.CreateListButton);
   }
 
-  public async ClickDataTestFieldName(index) {
+  public async ClickDataTestFieldName(index) {    
     await this.EventHandler.Click(this.DataTestFieldName, index);
+    await this.EventHandler.sendKeys(protractor.Key.ARROW_DOWN);
   }
 
   public async ClickDeleteButtonPopup() {

@@ -1,4 +1,5 @@
 import Constants from '../config/constants';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { UnitOfMeasure } from '@hcworkspace/shared/drawings/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
@@ -48,7 +49,7 @@ export default class CallbackHandler {
     screenUoM: UnitOfMeasure;
     drawingLength: number;
     drawingUoM: UnitOfMeasure;
-    scaleType : ScaleType;
+    scaleType: ScaleType;
   }) {
     this.invokeNotify(Constants.CALLBACK.presentCalibratedScaleCallBack, { calculatedScale });
   }
@@ -59,6 +60,10 @@ export default class CallbackHandler {
 
   static invokeDeletePrevented(data: DeletePreventedCallbackData) {
     this.invokeNotify(Constants.CALLBACK.deletePreventedCallBack, data);
+  }
+
+  static invokePatternSearchArea(data: PatternSearchArea) {
+    this.invokeNotify(Constants.CALLBACK.patternSearchAreaCallBack, data);
   }
 
   //todo refactor to use standard callback invoke method
