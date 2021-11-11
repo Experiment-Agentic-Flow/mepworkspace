@@ -155,7 +155,7 @@
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
   <mep-autocount-search-popup 
-    (editSearchArea)="onAutoCountLaunchSearch()">
+    (editSearchArea)="activateAutoCountTool()">
   </mep-autocount-search-popup>
  
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
@@ -226,7 +226,6 @@
 <mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
   (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
-  (autoCountLaunchSearch)="onAutoCountLaunchSearch()"
+  (newSearchClicked)="activateAutoCountTool()"
   >
 </mep-autocount-side-panel>
-

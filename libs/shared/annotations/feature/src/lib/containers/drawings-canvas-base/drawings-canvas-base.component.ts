@@ -640,9 +640,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
-      case CANVAS_CALLBACK.patternSearchAreaCallBack:
-        this.autoCountSearchPopupComponent.display();
+      case CANVAS_CALLBACK.patternSearchAreaCallBack: {
+        const url = this.activeDrawing?.rasterImagePath;
+        this.autoCountSearchPopupComponent.display(url, event.data);
         break;
+      }
     }
   }
 
@@ -812,13 +814,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = false;
   }
 
-  toggleAutoCountPanel(): void {
+  private toggleAutoCountPanel() {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 
-  onAutoCountLaunchSearch(): void {
+  activateAutoCountTool(): void {
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
-
     this.setActiveCommand(autoCountTool);
   }
 

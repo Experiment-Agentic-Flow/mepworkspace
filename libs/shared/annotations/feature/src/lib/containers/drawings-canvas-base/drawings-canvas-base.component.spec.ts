@@ -32,6 +32,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -1395,6 +1396,35 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
     });
+
+    describe('patternSearchAreaCallBack', () => {
+      it('should display autocount search popup for the active drawing', () => {
+        component.activeDrawing = {
+          rasterImagePath: 'test-url'
+        } as Drawing;
+        const area: PatternSearchArea = {
+          canvasHeight: 1,
+          canvasWidth: 2,
+          canvasX: 3,
+          canvasY: 4,
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+        };
+        const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
+          By.directive(AutoCountSearchPopupComponent)
+        ).componentInstance;
+        spyOn(popup, 'display');
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.patternSearchAreaCallBack,
+          data: { ...area },
+        });
+
+        expect(popup.display).toHaveBeenCalledWith('test-url', { ...area });
+      });
+    });
   });
 
   describe('handleKeyUp', () => {
@@ -2110,12 +2140,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('onAutoCountLaunchSearch', () => {
+    describe('activateAutoCountTool', () => {
       it('should call setActiveCommand with the Auto Count tool', () => {
         const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
         const autoCountSearchTool = toolsProvider.autoCountSearchTool;
 
-        component.onAutoCountLaunchSearch();
+        component.activateAutoCountTool();
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
