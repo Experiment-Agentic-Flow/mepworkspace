@@ -9,36 +9,36 @@ describe('Distributor pricing transloco scope', () => {
   describe('Language translations', () => {
     it('should load translations for US', async () => {
       const result = await scopeLoader['en-US']();
-      expect(result).toEqual(
+      expect(result.priceSettings).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Pricing Settings' },
+          priceSettings: 'Pricing Settings',
         })
       );
     });
 
     it('should load translations for UK', async () => {
       const result = await scopeLoader['en-GB']();
-      expect(result).toEqual(
+      expect(result.priceSettings).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Pricing Settings' },
+          priceSettings: 'Pricing Settings',
         })
       );
     });
 
     it('should load translations for Swiss German', async () => {
       const result = await scopeLoader['de']();
-      expect(result).toEqual(
+      expect(result.priceSettings).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Einstellungen zur Preisgestaltung' },
+          priceSettings: 'Einstellungen zur Preisgestaltung',
         })
       );
     });
 
     it('should load translations for Swiss French', async () => {
       const result = await scopeLoader['fr']();
-      expect(result).toEqual(
+      expect(result.priceSettings).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Paramètres de tarification' },
+          priceSettings: 'Paramètres de tarification',
         })
       );
     });
