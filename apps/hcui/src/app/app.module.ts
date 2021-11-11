@@ -211,6 +211,7 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
+import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 @NgModule({
   declarations: [
@@ -389,6 +390,7 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
+    SharedContentDistributorPricingFeatureModule
   ],
   bootstrap: [AppComponent],
 })

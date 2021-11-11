@@ -1,9 +1,31 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-:host ::ng-deep .price-setting-container {
+.price-setting-container {
   height: 100%;
   .title {
     padding: 14px 14px 0px 14px;
+  }
+  .price-setting-distributors-grid-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 160px);
+    border-top: 1px solid $col_gray_2;
+    border-bottom: 1px solid $col_gray_2;
+    margin: 0px 14px 20px 14px;
+  }
+}
+
+:host ::ng-deep .price-setting-distributors-grid-container mep-grid {
+  height: 100%;
+  .dx-datagrid-header-panel {
+    padding: 0 8px 5px 8px;
+  }
+  .dx-sort {
+    display: none !important;
+  }
+  .dx-datagrid-headers .dx-header-row {
+    border-left: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
     border-bottom: 1px solid $col_gray_2;
   }
 }
