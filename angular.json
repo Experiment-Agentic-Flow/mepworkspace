@@ -32,6 +32,11 @@
               },
               {
                 "glob": "**/*",
+                "input": "assets/shared",
+                "output": "/assets/shared"
+              },
+              {
+                "glob": "**/*",
                 "input": "node_modules/ngx-extended-pdf-viewer/assets/",
                 "output": "/assets"
               },
@@ -5099,6 +5104,11 @@
                 "glob": "**/*",
                 "input": "assets/estimation",
                 "output": "/assets/estimation"
+              },
+              {
+                "glob": "**/*",
+                "input": "assets/shared",
+                "output": "/assets/shared"
               }
             ],
             "styles": [
@@ -6328,7 +6338,15 @@
             "polyfills": "apps/cxui/src/polyfills.ts",
             "tsConfig": "apps/cxui/tsconfig.app.json",
             "aot": true,
-            "assets": ["apps/cxui/src/favicon.ico", "apps/cxui/src/assets"],
+            "assets": [
+              "apps/cxui/src/favicon.ico", 
+              "apps/cxui/src/assets",
+              {
+                "glob": "**/*",
+                "input": "assets/shared",
+                "output": "/assets/shared"
+              }
+            ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
