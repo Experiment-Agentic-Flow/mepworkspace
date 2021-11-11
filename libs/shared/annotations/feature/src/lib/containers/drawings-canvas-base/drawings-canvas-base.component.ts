@@ -830,6 +830,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.showAdderElevationPane = state;
   }
 
+  toggleAdderModeFromMenu(state: boolean): void {
+    this.toggleAdderMode(state);
+    this.toggleAdderElevationPane(state);
+  };
+
   setElevation(elevation: number): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.setElevation, elevation);
     this.setActiveCommand(command);
