@@ -18,5 +18,6 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  applicationHome: 'welcome'
+  applicationHome: 'welcome',
+  termsURI: 'https://services.trimbleplatform.com/termsofservices',
 };

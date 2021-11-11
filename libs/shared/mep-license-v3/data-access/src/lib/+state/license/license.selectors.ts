@@ -7,8 +7,13 @@ const getLicenseState = createFeatureSelector<LicensePartialState, LicenseState>
 const getLicenseLoaded = createSelector(getLicenseState, (state: LicenseState) => state.loaded);
 
 const getLicenseError = createSelector(getLicenseState, (state: LicenseState) => state.error);
+const licenseCheckedOut = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.license != null ? true : false
+);
 
 export const licenseQuery = {
   getLicenseLoaded,
-  getLicenseError
+  getLicenseError,
+  licenseCheckedOut
 }

@@ -11,6 +11,7 @@ import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application
 import { GetSession, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -53,14 +54,14 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch CheckoutLicense on CustomerSelected action', () => {
+  it('should dispatch CheckoutLicense on userHasAcceptedTerms action', () => {
     const customer = <any>{ id: '1234' };
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: CustomerSelected(customer) });
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: CheckoutLicense({ customerId: customer.id }) }));
   });
@@ -134,5 +135,27 @@ describe('LoginOrchestrationEffects', () => {
       })
     );
     expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+  });
+
+  it('should dispatch getAcceptanceTermsStatus on CustomerSelected action', () => {
+    const customer = <any>{ id: '1234',sku:"sku22" };
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: CustomerSelected(customer) });
+
+    expect(subject.getAcceptanceTermsStatus$).toBeObservable(hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22') }));
+  });
+  it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.userNeedsToAcceptTerms });
+
+    expect(subject.navigateEulaPage$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['eula']);
   });
 });

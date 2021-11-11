@@ -6339,12 +6339,32 @@
             "tsConfig": "apps/cxui/tsconfig.app.json",
             "aot": true,
             "assets": [
-              "apps/cxui/src/favicon.ico", 
+              "apps/cxui/src/favicon.ico",
               "apps/cxui/src/assets",
               {
                 "glob": "**/*",
                 "input": "assets/shared",
                 "output": "/assets/shared"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+                "output": "/assets"
+              },
+              {
+                "glob": "pdf.worker.js",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets",
+                "output": "/assets/"
               }
             ],
             "styles": [
