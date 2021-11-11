@@ -36,6 +36,8 @@ describe('ContextMenuComponent', () => {
 
   const stateServiceStub: StateService = <any>{
     enableCopyPasteAnnotations$: of(true),
+    enableAddersElevation$: of(true),
+    canvasSettings$: of({ verticalLength: 'Adder'}),
   };
 
   beforeEach(() => {
@@ -91,7 +93,10 @@ describe('ContextMenuComponent', () => {
           provide: AnnotationClipboard,
           useValue: annotationClipboard,
         },
-        { provide: StateService, useValue: stateServiceStub },
+        {
+          provide: StateService,
+          useValue: stateServiceStub
+        }
       ],
     }).compileComponents();
 
@@ -163,6 +168,45 @@ describe('ContextMenuComponent', () => {
 
           item.callback();
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+        });
+
+        it('should show enable adders item if canToggleAdders is true and isInAdderMode is false', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+
+          component.isInAdderMode = false;
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.enable');
+
+          item.callback();
+          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+        });
+
+        it('should not show adders item if canToggleAdders is false', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(false);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).not.toBeDefined();
+
+          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
+        });
+
+        it('should show disable adders item if canToggleAdders is true and isInAdderMode is true', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+
+          component.isInAdderMode = true;
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.disable');
+
+          item.callback();
+          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(false);
         });
 
         it('should show cancel item if run can be canceled', () => {
