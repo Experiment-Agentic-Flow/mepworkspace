@@ -19,6 +19,7 @@ export interface IEnvironment {
   readonly features: IEnvironmentFeatures;
 
   readonly ampURI: string;
+  readonly autocountURI: string;
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
@@ -116,6 +117,7 @@ export class IEnvironmentTest implements IEnvironment {
   features = null;
 
   ampURI = null;
+  autocountURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;

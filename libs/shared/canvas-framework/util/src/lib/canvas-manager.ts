@@ -331,10 +331,10 @@ export class CanvasManager {
       ),
       new PolygonWorkspaceTool(this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
+      new PatternSearchTool(),
     ]);
 
     //modes
-    PatternSearchTool.bindModePatternSearch();
     PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 
