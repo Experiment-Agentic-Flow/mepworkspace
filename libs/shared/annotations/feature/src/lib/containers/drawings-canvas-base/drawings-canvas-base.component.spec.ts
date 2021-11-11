@@ -2488,7 +2488,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('AutoCountSearchResult', () => {
-    it('Should close search result dialog', () => {
+    it('should close search result dialog', () => {
       component.isAutoCountSearchResultVisible = true;
 
       component.onCloseAutoCountSearchResult();
@@ -2517,7 +2517,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         subSearches: [],
       };
 
-      it('Should open search result dialog if search is done', () => {
+      it('should open search result dialog if search is done', () => {
         component.isAutoCountSearchResultVisible = false;
         searchResult.isDone = true;
 
@@ -2528,7 +2528,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountSearchResultVisible).toEqual(true);
       });
 
-      it('Should initialize search result dialog if search is done', () => {
+      it('should initialize search result dialog if search is done', () => {
         searchResult.isDone = true;
         spyOn(component.autoCountSearchResultComponent, 'init');
 
@@ -2537,7 +2537,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId);
       });
 
-      it('Should not open search result dialog if search is not done', () => {
+      it('should not open search result dialog if search is not done', () => {
         component.isAutoCountSearchResultVisible = false;
         searchResult.isDone = false;
 
@@ -2548,7 +2548,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountSearchResultVisible).toEqual(false);
       });
 
-      it('Should not initialize search result dialog if search is not done', () => {
+      it('should not initialize search result dialog if search is not done', () => {
         searchResult.isDone = false;
         spyOn(component.autoCountSearchResultComponent, 'init');
 
