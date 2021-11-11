@@ -51,7 +51,7 @@ describe('DistributorManagementComponent', () => {
   });
 
   describe('BreadCrumbs', () => {
-    it('should not show bread crumb if page is not an add distributor page', async () => {
+    it('should not show breadcrumb if page is not an add distributor page', async () => {
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       fixture.detectChanges();
 
@@ -62,7 +62,7 @@ describe('DistributorManagementComponent', () => {
       expect(breadcrumbComponent).toBeNull();
     });
 
-    it('should show bread crumb if page is an add distributor page', async () => {
+    it('should show breadcrumb if page is an add distributor page', async () => {
       const translocoService = TestBed.inject(TranslocoService);
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       fixture.detectChanges();

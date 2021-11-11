@@ -1,5 +1,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-:host ::ng-deep .distributor-pricing-container {
-    height: 100%;
+.distributor-pricing-container {
+  height: 100%;
+}
+
+.distributor-pricing-breadcrumbs {
+  height: 49px;
+  border-bottom: 1px solid $col_gray_2;
+  padding: 12px;
+  font-size: 16px;
 }
