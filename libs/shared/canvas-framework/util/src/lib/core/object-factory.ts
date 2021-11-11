@@ -79,8 +79,6 @@ export class ObjectFactory {
   static buildCircle(options: any, left: number, top: number) {
     const properties = this.buildProperties(options);
 
-    if (properties.strokeWidth > 4) properties.strokeWidth = 4;
-
     properties.left = left;
     properties.top = top;
     properties.stroke = properties.vertexStroke;
