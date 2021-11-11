@@ -1,3 +1,4 @@
+import { id } from './../../../../../libs/teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
@@ -30,7 +31,7 @@ import {
   EstimateLineItemSummaryService,
   SummaryActionTypes,
 } from '@hcworkspace/hcui/summary/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, fromDrawingsActions } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
@@ -309,6 +310,14 @@ export class OrchestrationEffects {
     filter(([action, layersFeature]) => layersFeature),
     map((action) => {
       return LayersActions.initializeEstimateTree();
+    })
+  ));
+
+  openEstimate$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateActions.createEstimateSuccess),
+    map((action) => {
+      return new fromDrawingsActions.LoadDrawings(action.estimate.id);
     })
   ));
 
