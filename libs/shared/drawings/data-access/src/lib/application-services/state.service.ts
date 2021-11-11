@@ -1,7 +1,8 @@
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  selectedEstimateId$: Observable<string>;
-  isometricScale$: Observable<boolean>;
-  enableNewScales$: Observable<boolean>;
+  abstract selectedEstimateId$: Observable<string>;
+  abstract isometricScale$: Observable<boolean>;
+  abstract enableNewScales$: Observable<boolean>;
+  abstract enableAutoCount$: Observable<boolean>;
 }

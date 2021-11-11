@@ -7,6 +7,7 @@ import { DxPopupModule, DxRangeSliderModule, DxSliderModule, DxTooltipModule } f
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
+import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 
 @NgModule({
   imports: [
@@ -21,7 +22,7 @@ import { AutoCountSearchPopupComponent } from './components/autocount-search-pop
     SharedUserInterfaceMepSliderPanelModule,
     TranslocoModule,
   ],
-  declarations: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent],
-  exports: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent],
+  declarations: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent],
+  exports: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent],
 })
 export class SharedAutocountFeatureModule {}

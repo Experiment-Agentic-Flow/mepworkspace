@@ -1,3 +1,5 @@
+import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+import { navigationConfig } from './module-configs/navigation.config';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
@@ -22,12 +24,13 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/logger.config';
 import { summaryConfig } from './module-configs/summary-data-access.config';
-import { HotkeyModule } from 'angular2-hotkeys';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
+import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { StateService as SummaryStateServiceDataAccessInterface } from '@hcworkspace/hcui/summary/data-access';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
@@ -47,15 +50,10 @@ import { MepFeatureApi, SharedFeatureFlagsDataAccessModule, MepFeatureAuthApi } 
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
-import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
-import { scheduleItemConfig } from './module-configs/schedule-items.config';
-import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
-import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
-import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
@@ -75,8 +73,8 @@ import {
 } from '@hcworkspace/hcui/item-manager/feature';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
-import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
+import { autocountConfig } from './module-configs/autocount.config';
 import { annotationsConfig } from './module-configs/annotations.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -128,7 +126,10 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
-import { StateService as SharedDrawingsStateServiceInterface, DrawingsNavigationService } from '@hcworkspace/shared/drawings/feature';
+import {
+  StateService as SharedDrawingsStateServiceInterface,
+  DrawingsNavigationService,
+} from '@hcworkspace/shared/drawings/feature';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
@@ -137,6 +138,7 @@ import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config'
 import { ItemManagerStateService } from './module-services/item-manager-state.service';
 import { ItemManagerDataAccessStateService } from './module-services/item-manager-data-access-state.service';
 import { HcuiContentProvidersMyContentDataAccessModule } from '@hcworkspace/hcui/content-providers/my-content/data-access';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 import { HttpinterceptService } from './services/httpintercept.service';
@@ -169,11 +171,7 @@ import { StateService as ContentProvidersMyContentDataAccessStateServiceInterfac
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { LayoutComponent } from './layout/layout.component';
-import { AppComponent} from './app.component';
-import { FlexLayoutModule } from '@angular/flex-layout';
-import { TopNavigationComponent } from './top-navigation/top-navigation.component';
-import { LeftNavigationComponent } from './left-navigation/left-navigation.component';
+import { AppComponent } from './app.component';
 import { HcuiGraphicalTakeoffDataAccessModule } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { StateService as PicklistStateServiceInterface } from '@hcworkspace/hcui/picklist/data-access';
 import { PickListStateService } from './module-services/picklist-state.service';
@@ -181,7 +179,6 @@ import { sharedFeatureConfig } from './module-configs/shared-feature.config';
 import { HcuiSharedFeatureModule } from '@hcworkspace/hcui/shared/feature';
 import { MenuConfigFactory } from './menu/menu-config-factory';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { AppMenuComponent } from './app-menu/app-menu.component';
 import { SharedUserSettingsStateService } from './module-services/shared-user-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { StateService as SharedUserSettingsStateServiceInterface } from '@hcworkspace/shared/user-settings/feature';
@@ -212,30 +209,23 @@ import { layersConfig } from './module-configs/layers.config';
 import { LayersStateService as layersStateServiceInterface } from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 
-import {
-  NAVIGATION_STATE_SERVICE,
-  SharedNavigationFeatureModule,
-  StateService as NavigationStateServiceInterface,
-} from '@hcworkspace/shared/navigation/feature';
+import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 
 import { NavigationStateService } from './module-services/navigation-state.service';
+import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 
 @NgModule({
   declarations: [
     ApierrorComponent,
-    EstimateSetupComponent,
-    LayoutComponent,
+    McaaUserSettingComponent,
     AppComponent,
-    TopNavigationComponent,
-    LeftNavigationComponent,
-    AppMenuComponent,
   ],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
-    { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     {
@@ -265,10 +255,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
-    {
-      provide: ScheduleItemsNavigationService,
-      useExisting: NavigationService,
-    },
     {
       provide: DrawingsNavigationService,
       useExisting: NavigationService,
@@ -312,6 +298,10 @@ import { NavigationStateService } from './module-services/navigation-state.servi
       useExisting: SharedCanvasFrameworkFeatureStateService,
     },
     {
+      provide: SharedAutocountFeatureStateServiceInterface,
+      useExisting: SharedAutocountFeatureStateService,
+    },
+    {
       provide: layersStateServiceInterface,
       useExisting: LayersStateApiService,
     },
@@ -323,7 +313,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     MenuConfigFactory,
   ],
   imports: [
-    FlexLayoutModule,
     UtilsCommonModule,
     BrowserModule,
     HttpClientModule,
@@ -332,12 +321,10 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     DxMenuModule,
     AngularSvgIconModule,
     NxModule.forRoot(),
-    HotkeyModule.forRoot(),
     HcuiEstimatesFeatureModule,
     TakeoffModule,
     HcuiOldTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
-    ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
     HcuiAdminpicklistModule,
@@ -395,6 +382,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     HcuiGraphicalTakeoffDataAccessModule,
     HcuiEstimateExportDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    SharedAutocountDataAccessModule.forRoot(autocountConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedScalesDataAccessModule.forRoot(scalesConfig),
     SharedStylesDataAccessModule.forRoot(stylesConfig),
@@ -407,11 +395,12 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
     SharedUiModule,
     SharedLoginOrchestrationDataAccessModule,
-    SharedNavigationDataAccessModule,
+    SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
+    SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
   ],
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

@@ -167,6 +167,10 @@ export class BreakdownFactoringPage {
   public async ReturnProjectTotalInFooterValue() {
     return await this.EventHandler.GetElementText(this.ProjectTotalInFooter);
   }
+  
+  public async ClickProjectTotalInFooter() {
+    await this.EventHandler.Click(this.ProjectTotalInFooter);
+  }
 
   public async ReturnTotalDrawingOrSystemHoursTextboxValue() {
     return await this.EventHandler.GetElementText(this.TotalDrawingOrSystemHoursTextbox);
@@ -211,19 +215,31 @@ export class BreakdownFactoringPage {
 
   public async UpdateValueInDrawingOrSystemFactorTextbox(value) {
     await this.EventHandler.Click(this.DrawingOrSystemFactorTextbox);
-    await browser.sleep(500);
-    await this.EventHandler.SendKeys(value);
-    await browser.sleep(500);
-    await this.EventHandler.SendKeys(protractor.Key.TAB);
-    await browser.sleep(500);
+    
+    await browser
+      .actions()
+      .sendKeys(value)
+      .perform()
+      .then(async function(x) {
+        await browser
+          .actions()
+          .sendKeys(protractor.Key.ENTER)
+          .perform();
+      });
   }
 
   public async UpdateValueInGlobalFactorTextbox(value) {
     await this.EventHandler.Click(this.GlobalFactorTextbox);
-    await browser.sleep(500);
-    await this.EventHandler.SendKeys(value);
-    await browser.sleep(500);
-    await this.EventHandler.SendKeys(protractor.Key.TAB);
-    await browser.sleep(500);
+
+    await browser
+      .actions()
+      .sendKeys(value)
+      .perform()
+      .then(async function(x) {
+        await browser
+          .actions()
+          .sendKeys(protractor.Key.ENTER)
+          .perform();
+      });
   }
 } // end CloseoutBreakdownFactoringPage

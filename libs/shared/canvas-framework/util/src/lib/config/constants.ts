@@ -17,6 +17,7 @@ export enum CURSORS {
   activeTool = 'crosshair',
 }
 
+/** @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button */
 export enum MOUSE_EVENT_BUTTONS {
   /** Main button pressed, usually the left button or the un-initialized state */
   left = 0,
@@ -29,6 +30,17 @@ export enum MOUSE_EVENT_BUTTONS {
   /** Fifth button, typically the Browser Forward button */
   fifth = 4,
 }
+
+/** @see https://pretagteam.com/question/fabricjs-right-mouse-click */
+export enum FABRIC_MOUSE_EVENT_BUTTONS {
+  /** left button */
+  left = 1,
+  /** middle button */
+  middle = 2,
+  /** right button */
+  right = 3,
+}
+
 
 export default class Constants {
   static KEY_CODES = {

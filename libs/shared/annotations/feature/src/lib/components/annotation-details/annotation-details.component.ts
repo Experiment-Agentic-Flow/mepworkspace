@@ -18,6 +18,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationType$: Observable<string>;
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
+  annotationCount: {counted:number, totalCount:number};
   constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationType$ = this.annotationsFacade.annotationType$;
@@ -31,6 +32,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
       this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
+    });
+
+    this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationCount => {
+      this.annotationCount = annotationCount;
     });
   }
  
