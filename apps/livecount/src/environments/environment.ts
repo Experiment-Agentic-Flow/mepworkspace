@@ -14,6 +14,10 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  get autocountURI() {
+    return 'https://dev-portal.mepdevelopment.com/autocount';
+    // return "http://localhost:60088";
+  },
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
   annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
   productSKUs: [
@@ -34,7 +38,7 @@ export const environment: IEnvironment = {
   ],
   licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
 
-  estimateDataURI: "https://dev-services.trimbleplatform.ninja/estimatedata/estimate",
+  estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
   estimateURI: 'https://dev-services.trimbleplatform.ninja/estimates/estimate',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
