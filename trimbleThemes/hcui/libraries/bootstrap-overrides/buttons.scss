@@ -1,16 +1,16 @@
-.btn{
+.btn {
   font-size: 14px;
   font-weight: 600;
   height: 40px;
-  padding: $space $space*2;
+  padding: $space $space * 2;
   border: none;
   border-radius: 2px;
 
-  &:disabled{
+  &:disabled {
     opacity: 0.5;
   }
 
-  &.--small{
+  &.--small {
     font-size: 12px;
     height: 32px;
     line-height: 1;
@@ -20,32 +20,32 @@
 //Primary button
 .btn-primary:not(:disabled):not(.disabled).active,
 .btn-primary:not(:disabled):not(.disabled):active,
-.show>.btn-primary.dropdown-toggle {
+.show > .btn-primary.dropdown-toggle {
   background-color: $col_blue_dark;
-  &:focus{
+  &:focus {
     box-shadow: none;
   }
 }
 
-.btn-primary{
+.btn-primary {
   background-color: $col_blue;
   color: $col_white;
 
-  &:hover:enabled{
+  &:hover:enabled {
     background-color: $col_blue_dark;
   }
 
-  &:focus{
+  &:focus {
     box-shadow: none;
   }
 }
 
 //Secondary button
-.btn-secondary{
+.btn-secondary {
   background-color: $col_gray_1;
   color: $col_trimble_gray;
 
-  &:hover:enabled{
+  &:hover:enabled {
     background-color: $col_gray_2;
     color: $col_trimble_gray;
   }
@@ -57,45 +57,45 @@
   &.glyph-btn-secondary {
     color: $col_gray_6;
 
-    &:hover{
+    &:hover {
       color: $col_gray_9;
     }
   }
   &.glyph-btn-delete {
     color: $col_red;
-    &:hover{
+    &:hover {
       color: $col_red_dark;
     }
   }
 }
 
 //Special button
-.btn-special{
+.btn-special {
   color: $col_trimble_gray;
   background-color: $col_yellow;
 
-  &:hover:enabled{
+  &:hover:enabled {
     background-color: $col_yellow_dark;
     color: $col_trimble_gray;
   }
 }
 
 //Delete button
-.btn-delete{
+.btn-delete {
   background-color: $col_red;
   color: $col_white;
 
-  &:hover:enabled{
+  &:hover:enabled {
     background-color: $col_red_dark;
     color: $col_white;
   }
-  &:hover:disabled{
+  &:hover:disabled {
     color: $col_white;
   }
 }
 
 //Below was pulled from bootstrap-overrides file in App directory
-.btn-light{
+.btn-light {
   background-color: $col_white;
   border-color: $col_white;
   color: $col_trimble_gray;
@@ -111,24 +111,24 @@
 
 .btn-link:hover {
   border-bottom: 2px solid $col_blue_light;
-  color:$col_blue_light;
+  color: $col_blue_light;
 
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
 }
 
-
-.btn-link.focus, .btn-link:focus {
+.btn-link.focus,
+.btn-link:focus {
   border-bottom: 2px solid $col_blue_light;
-  color:$col_blue_light;
+  color: $col_blue_light;
 
   font-weight: $font-weight-bold;
   border-radius: 0;
   text-decoration: none;
 }
 
-.btn-link-header{
+.btn-link-header {
   border-bottom: none;
   color: $col-white;
   padding: 0;
@@ -140,8 +140,8 @@
 .btn-link-header:hover {
   border-bottom: none;
   padding: 0;
-  color:$col-white;
-  
+  color: $col-white;
+
   font-weight: $font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
@@ -149,9 +149,10 @@
   height: 35px;
 }
 
-.btn-link-header.focus, .btn-link-header:focus {
+.btn-link-header.focus,
+.btn-link-header:focus {
   border-bottom: none;
-  color:$col-white;
+  color: $col-white;
   font-weight: $font-weight-regular;
   border-radius: 0;
   text-decoration: underline;
@@ -167,7 +168,7 @@
     box-shadow: none;
   }
 
-  &:hover{
+  &:hover {
     border-color: $col_trimble_blue;
     color: $col_trimble_blue;
   }
