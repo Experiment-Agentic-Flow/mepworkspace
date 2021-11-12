@@ -1,128 +1,7 @@
 {
   "mockData": {
     "default": {
-      "distributors": [
-        {
-          "id": "100",
-          "distributorId": "100",
-          "name": "Test 100",
-          "address1": "100 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 1
-            }
-          ]
-        },
-        {
-          "id": "101",
-          "distributorId": "101",
-          "name": "Test 101",
-          "address1": "101 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 4
-            }
-          ]
-        },
-        {
-          "id": "102",
-          "distributorId": "102",
-          "name": "Test 102",
-          "address1": "102 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 5
-            }
-          ]
-        },
-        {
-          "id": "103",
-          "distributorId": "103",
-          "name": "Test 103",
-          "address1": "103 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 8
-            }
-          ]
-        },
-        {
-          "id": "104",
-          "distributorId": "104",
-          "name": "Test 104",
-          "address1": "104 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 11
-            }
-          ]
-        },
-        {
-          "id": "105",
-          "distributorId": "105",
-          "name": "Test 105",
-          "address1": "105 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 14
-            }
-          ]
-        },
-        {
-          "id": "106",
-          "distributorId": "106",
-          "name": "Test 106",
-          "address1": "106 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 16
-            }
-          ]
-        },
-        {
-          "id": "107",
-          "distributorId": "107",
-          "name": "Test 107",
-          "address1": "107 Test Street",
-          "industry": "Electrical",
-          "statusDate": "2021-10-18 13:00",
-          "status": "Approved",
-          "zipCodeDistances": [
-            {
-              "zipCode": "99999",
-              "distance": 16
-            }
-          ]
-        },
-        {
+      "distributors": [        {
           "id": "108",
           "distributorId": "108",
           "name": "Test 108",
@@ -243,9 +122,9 @@
           ]
         },
         {
-          "id": "234235",
-          "distributorId": "234235",
-          "name": "AMP",
+          "id": "116",
+          "distributorId": "116",
+          "name": "Test 116",
           "address1": "206 Tanglewood Rd.",
           "address2": "Jamestown, NY 14701",
           "industry": "Electrical",
@@ -267,9 +146,9 @@
           ]
         },
         {
-          "id": "23798",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
+          "id": "117",
+          "distributorId": "117",
+          "name": "Test 117",
           "address1": "68 Edgefield St.",
           "address2": "Danville, VA 24540",
           "industry": "Mechanical",
@@ -291,9 +170,9 @@
           ]
         },
         {
-          "id": "23000",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
+          "id": "118",
+          "distributorId": "118",
+          "name": "Test 118",
           "address1": "68 Edgefield St.",
           "address2": "Danville, VA 24540",
           "industry": "Electrical",
@@ -315,9 +194,9 @@
           ]
         },
         {
-          "id": "123421",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
+          "id": "119",
+          "distributorId": "119",
+          "name": "Test 119",
           "address1": "68 Edgefield St.",
           "address2": "Danville, VA 24540",
           "industry": "Plumbing",
@@ -339,201 +218,9 @@
           ]
         },
         {
-          "id": "123451",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "Mechanical",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "432432",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "Plumbing",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "5434534",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "Electrical",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "432425",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "Mechanical",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "55555",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "H&V",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "33112",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "Plumbing",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "1221221",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "Electrical",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "433212",
-          "distributorId": "23798",
-          "name": "Associated of Los Angeles",
-          "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
-          "industry": "H&V",
-          "statusDate": "2021-11-04 18:29",
-          "status": "Submitted to Distributor",
-          "zipCodeDistances": [
-            {
-              "zipCode": "12345",
-              "distance": 300
-            },
-            {
-              "zipCode": "23456",
-              "distance": 200
-            },
-            {
-              "zipCode": "34567",
-              "distance": 100
-            }
-          ]
-        },
-        {
-          "id": "345345",
-          "distributorId": "345345",
-          "name": "Average Market Price - Canada",
+          "id": "120",
+          "distributorId": "120",
+          "name": "Test 120",
           "address1": "9979 E. Newbridge St.",
           "address2": "West Fargo, ND 58078",
           "industry": "Mechanical",
@@ -555,99 +242,18 @@
           ]
         },
         {
-          "id": "1",
-          "distributorId": "1",
-          "name": "One",
-          "address1": "111 High Street",
-          "industry": "Plumbing",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "2",
-          "distributorId": "2",
-          "name": "Two",
-          "address1": "222 High Street",
-          "industry": "Electrical",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "3",
-          "distributorId": "3",
-          "name": "Three",
-          "address1": "333 High Street",
-          "industry": "Mechanical",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "4",
-          "distributorId": "4",
-          "name": "Four",
-          "address1": "444 High Street",
-          "industry": "H&V",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "5",
-          "distributorId": "5",
-          "name": "Five",
-          "address1": "555 High Street",
-          "industry": "Mechanical",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "6",
-          "distributorId": "6",
-          "name": "Six",
-          "address1": "666 High Street",
-          "industry": "Electrical",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "7",
-          "distributorId": "7",
-          "name": "Seven",
-          "address1": "777 High Street",
-          "industry": "Plumbing",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "8",
-          "distributorId": "8",
-          "name": "Eight",
-          "address1": "888 High Street",
-          "industry": "Plumbing",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "9",
-          "distributorId": "9",
-          "name": "Nine",
-          "address1": "999 High Street",
-          "industry": "H&V",
-          "statusDate": "2021-09-22",
-          "status": "Approved"
-        },
-        {
-          "id": "-1",
-          "distributorId": "10",
-          "name": "Can't delete one",
+          "id": "121",
+          "distributorId": "121",
+          "name": "Test 121",
           "address1": "999 High Street",
           "industry": "Electrical",
           "statusDate": "2021-09-22",
           "status": "Approved"
         },
         {
-          "id": "-2",
-          "distributorId": "11",
-          "name": "Can't delete two",
+          "id": "122",
+          "distributorId": "122",
+          "name": "Test 122",
           "address1": "999 High Street",
           "industry": "Mechanical",
           "statusDate": "2021-09-22",
