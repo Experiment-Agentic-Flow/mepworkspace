@@ -195,6 +195,18 @@ describe('ContextMenuComponent', () => {
           expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
         });
 
+        it('should not show adders item if canToggleAdders is true and isAddersAndElevationsEnabled is false', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+          component['isAddersAndElevationsEnabled'] = false;
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).not.toBeDefined();
+
+          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
+        });
+
         it('should show disable adders item if canToggleAdders is true and isInAdderMode is true', () => {
           (contextProcessor.canToggleAdders as any).and.returnValue(true);
 
