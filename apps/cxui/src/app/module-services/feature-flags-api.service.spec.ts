@@ -5,7 +5,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { EMPTY, of } from 'rxjs';
 
-describe('MepFeatureApiService', () => {
+describe('FeatureFlagsApiService', () => {
   const mepAuthenticateFacadeStub = <any>{
         sessionAcquired$:of(),
   };
