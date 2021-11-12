@@ -21,7 +21,7 @@ import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';

@@ -1,6 +1,6 @@
 import { ToastService } from '@hcworkspace/utils-common';
 import { ItemManagerFacade } from './item-manager.facade';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerService } from '../services/item-manager.service';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
@@ -307,7 +307,7 @@ export class ItemManagerEffects {
           return ItemManagerActions.saveSeedDataSuccess(seedData);
         }),
         catchError((err) => {
-          return of(ItemManagerActions.saveSeedDataFailed({message: err}));       
+          return of(ItemManagerActions.saveSeedDataFailed({message: err}));
         })
       )
     })

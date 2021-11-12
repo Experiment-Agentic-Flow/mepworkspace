@@ -750,7 +750,16 @@
       "customRotationIntervalLabel": "Intervall",
       "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
       "editSelection":"Auswahl bearbeiten"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Primärsuche:",
+      "closeButton": "Schliessen",
+      "drawResultsButton": "Ergebnisse zeichnen"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -882,7 +891,8 @@
       "failedUpdate": "Failed to update the Audit Trail"
     },
     "replaceItem": {
-      "title": "[Replace Item]"
+      "title": "[Replace Item]",
+      "findAMatchTitle": "[Find A Match]"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"

@@ -28,7 +28,7 @@
             {{ companyName$ | async }}
           </div>
 
-          <mep-mcaa-user-setting *ngIf="showMcaa$ | async"></mep-mcaa-user-setting>
+          <router-outlet name="mep-user-settings-menu-custom-content"></router-outlet>
 
           <div *ngIf="showMyTrimbleAccountMenuLink$ | async" class="trimble-account">
             <a id="myTrimbleAccountMenuLink" href="{{ myTrimbleAccountURI$ | async }}" target="_blank">{{

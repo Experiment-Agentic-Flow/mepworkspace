@@ -311,4 +311,65 @@ describe('AppMenuComponent', () => {
 
     expect(component.isSubMenuExpanded).toBeFalsy();
   });
+
+  it('should set clickedInside to true when clickedInside() is called', () => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    component.clickInside();
+
+    expect(component.clickedInside).toBeTruthy();
+  });
+
+  it('should set clickedInside to false when clickout() is called', () => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    component.clickedInside = true;
+
+    component.clickout();
+
+    expect(component.clickedInside).toBeFalsy();
+  });
+
+  it('should set clickedInside to false and isSidebarExpanded to false when clickout() is called and isSidebarExpanded is false and isSubMenuExpanded is true ', () => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    component.clickedInside = false;
+    component.isSidebarExpanded = false;
+    component.isSubMenuExpanded = true;
+    component.clickout();
+    expect(component.isSidebarExpanded).toBeFalsy();
+    expect(component.clickedInside).toBeFalsy();
+  });
+
+  it('subMenuNavigateTo should call router navigate and set isSubMenuExpanded to false when isSidebarExpanded is false', () => {
+    const router = TestBed.inject(Router);
+
+    const url = '/estimates';
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    component.isSidebarExpanded  =false;
+    component.subMenuNavigateTo(url);
+
+    expect(router.navigate).toHaveBeenCalledWith([url]);
+    expect(component.isSubMenuExpanded).toBeFalsy();
+  });
+
+  it('should call setDefaultActiveElement when clickout is called', (done) => {
+    const fixture = TestBed.createComponent(AppMenuComponent);
+    const component = fixture.componentInstance;
+    component.activeMenu = ['menuEstimateTakeoff'];
+    component.clickedInside = false;
+    component.isSidebarExpanded = false;
+    component.isSubMenuExpanded = true;
+    const setDefaultActiveElementSpy = spyOn(component, 'setDefaultActiveElement');
+
+    component.clickout();
+    fixture.detectChanges();
+
+    setTimeout(() => {
+      expect(setDefaultActiveElementSpy).toHaveBeenCalled();
+      expect(component.isSubMenuExpanded).toBeFalsy();
+      done();
+    }, 300);
+  });
 });
