@@ -54,6 +54,11 @@
                 "glob": "pdf.worker.js",
                 "input": "node_modules/ngx-extended-pdf-viewer/assets",
                 "output": "/assets/"
+              },
+              {
+                "glob": "**/*",
+                "input": "assets/estimation/images/menu",
+                "output": "/assets/images/menu"
               }
             ],
             "styles": [
@@ -6339,7 +6344,7 @@
             "tsConfig": "apps/cxui/tsconfig.app.json",
             "aot": true,
             "assets": [
-              "apps/cxui/src/favicon.ico", 
+              "apps/cxui/src/favicon.ico",
               "apps/cxui/src/assets",
               {
                 "glob": "**/*",
