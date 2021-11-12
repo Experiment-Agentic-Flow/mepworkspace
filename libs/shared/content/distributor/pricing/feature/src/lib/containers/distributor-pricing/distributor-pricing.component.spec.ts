@@ -3,13 +3,13 @@ import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Component } from '@angular/core';
-import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { DistributorPricingComponent } from './distributor-pricing.component';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -35,10 +35,14 @@ describe('DistributorPricingComponent', () => {
         declarations: [DistributorPricingComponent, StubComponent, MockComponent(NavigationBreadcrumbsComponent)],
         providers: [
           {
-            provide: NavigationFacade,
+            provide: StateService,
             useFactory: () =>
-              MockService(NavigationFacade, {
-                title$: of('estimate-name'),
+              MockService(StateService, {
+                startingBreadcrumb$: of([
+                  { name: 'estimate-name', path: '/summary' },
+                  { name: 'Summary', path: '/summary' },
+                ]),
+                pricingRoute: '/summary/pricing',
               }),
           },
         ],
@@ -58,7 +62,7 @@ describe('DistributorPricingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('BreadCrumbs', () => {
+  describe('Breadcrumbs', () => {
     it('should not show breadcrumb if page is not a summary pricing page', async () => {
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
@@ -72,6 +76,8 @@ describe('DistributorPricingComponent', () => {
 
     it('should show breadcrumb if page is a summary pricing page', async () => {
       const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translateObject = () => <any>'Summary';
+  
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
@@ -81,6 +87,7 @@ describe('DistributorPricingComponent', () => {
       const breadcrumbComponent = fixture.debugElement
         .query(By.directive(NavigationBreadcrumbsComponent))
         .injector.get(NavigationBreadcrumbsComponent);
+
       expect(breadcrumbComponent.breadcrumbList).toEqual([
         {
           name: 'estimate-name',

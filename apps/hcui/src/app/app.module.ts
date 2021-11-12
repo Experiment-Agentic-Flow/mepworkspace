@@ -215,13 +215,11 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
+import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
+import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 @NgModule({
-  declarations: [
-    ApierrorComponent,
-    McaaUserSettingComponent,
-    AppComponent,
-  ],
+  declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
@@ -254,6 +252,7 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+    { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: DrawingsNavigationService,
@@ -402,5 +401,5 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }
