@@ -15,7 +15,7 @@ export class LicenseService {
     return this.httpClient.get<Customer[]>(this.env.licenseURI + `/account?feature=${coreFeature}&licenseType=${licenseType}`);
   }
 
-  getLicense(license: License): Observable<TrimbleLicense> {
+  checkoutLicense(license: License): Observable<TrimbleLicense> {
     return this.httpClient.post<TrimbleLicense>(this.env.licenseURI + '/license', license);
   }
 }

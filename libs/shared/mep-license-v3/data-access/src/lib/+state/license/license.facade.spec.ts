@@ -2,11 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
+
+import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+
+import * as LicenseActions from './license.actions';
 import { LicenseFacade } from './license.facade';
 import { LicensePartialState, LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
-import * as LicenseActions from './license.actions';
-import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 
 describe('LicenseFacade', () => {
   let store: MockStore<LicensePartialState>;

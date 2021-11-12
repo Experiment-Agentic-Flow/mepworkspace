@@ -1,17 +1,18 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { MepLicenseConfig } from '../config/mep-license.config';
 
+import { License, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+
+import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{
     get licenseURI() {
       return '';
-    }
+    },
   };
 
   beforeEach(() => {
@@ -22,9 +23,9 @@ describe('LicenseService', () => {
         LicenseService,
         {
           provide: MepLicenseConfig,
-          useFactory: () => configStub
-        }
-      ]
+          useFactory: () => configStub,
+        },
+      ],
     });
   });
 
@@ -59,10 +60,10 @@ describe('LicenseService', () => {
         licenseType: LicenseType.EmsNamed,
         deviceId: '0',
         accountId: 'CUSTOMER-1',
-        coreFeature: 'TEST-CORE-FEATURE'
+        coreFeature: 'TEST-CORE-FEATURE',
       };
 
-      service.getLicense(license).subscribe();
+      service.checkoutLicense(license).subscribe();
 
       const testRequest = httpTestingController.expectOne(configStub.licenseURI + `/license`);
       expect(testRequest.request.method).toEqual('POST');

@@ -1,19 +1,20 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
-import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
 import { DataPersistence, NxModule } from '@nrwl/angular';
 import { cold, hot } from '@nrwl/angular/testing';
 import { Observable, of } from 'rxjs';
+
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseType, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { LicenseService } from '../../services/license.service';
 import * as LicenseActions from './license.actions';
 import { LicenseEffects } from './license.effects';
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('LicenseEffects', () => {
   let actions$: Observable<any>;
@@ -77,7 +78,7 @@ describe('LicenseEffects', () => {
         mepLicenseExpiry: new Date(),
       };
       const licenseService = TestBed.inject(LicenseService);
-      spyOn(licenseService, 'getLicense').and.returnValue(of(testLicense));
+      spyOn(licenseService, 'checkoutLicense').and.returnValue(of(testLicense));
 
       actions$ = hot('a', { a: LicenseActions.loadLicense({ customerId: 'test' }) });
 
@@ -91,7 +92,7 @@ describe('LicenseEffects', () => {
 
       const restLicenseService = TestBed.inject(LicenseService);
       const error = 'error!';
-      spyOn(restLicenseService, 'getLicense').and.returnValue(cold('#', {}, { error }));
+      spyOn(restLicenseService, 'checkoutLicense').and.returnValue(cold('#', {}, { error }));
 
       expect(effects.loadLicense$).toBeObservable(hot('a', { a: LicenseActions.loadLicenseFailure({ error: error }) }));
     });

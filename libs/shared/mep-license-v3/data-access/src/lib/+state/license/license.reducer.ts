@@ -1,8 +1,9 @@
-import { Action, createReducer, on, State } from '@ngrx/store';
+import { Action, createReducer, on } from '@ngrx/store';
 
-import * as LicenseActions from './license.actions';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+
+import * as LicenseActions from './license.actions';
 
 export const LICENSE_FEATURE_KEY = 'license';
 

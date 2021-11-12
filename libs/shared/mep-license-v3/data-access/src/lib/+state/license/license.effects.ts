@@ -1,14 +1,15 @@
-import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Inject, Injectable } from '@angular/core';
-import { catchError, concatMap, map, switchMap } from 'rxjs/operators';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
+import { catchError, concatMap, map } from 'rxjs/operators';
 
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import * as LicenseActions from './license.actions';
-import { License } from '@hcworkspace/shared/mep-license-v3/model';
-import { LicenseService } from './../../services/license.service';
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+import { License } from '@hcworkspace/shared/mep-license-v3/model';
+
 import { MepLicenseConfig } from '../../config/mep-license.config';
+import { LicenseService } from './../../services/license.service';
+import * as LicenseActions from './license.actions';
 
 @Injectable()
 export class LicenseEffects {
@@ -22,7 +23,7 @@ export class LicenseEffects {
           accountId: action.customerId,
           coreFeature: this.config.coreFeature,
         };
-        return this.licenseService.getLicense(license).pipe(
+        return this.licenseService.checkoutLicense(license).pipe(
           map((license) => {
             return LicenseActions.loadLicenseSuccess({ license });
           }),

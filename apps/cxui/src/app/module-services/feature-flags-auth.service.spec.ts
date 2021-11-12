@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { FeatureFlagsAuthService } from './feature-flags-auth.service'
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { FeatureFlagsAuthService } from './feature-flags-auth.service';
 
 describe('FeatureFlagsAuthService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -24,5 +24,4 @@ describe('FeatureFlagsAuthService', () => {
     subject.logout();
     expect(spy).toHaveBeenCalled();
   });
-
 });
