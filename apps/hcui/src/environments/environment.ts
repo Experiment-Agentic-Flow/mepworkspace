@@ -67,6 +67,7 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
+    canvasRendering: false
   },
 
   get ampURI() {
