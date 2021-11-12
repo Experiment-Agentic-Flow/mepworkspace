@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { TranslocoService } from '@ngneat/transloco';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-distributor-pricing',
@@ -14,12 +14,14 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
 export class DistributorPricingComponent implements OnInit {
   private urlChange = new BehaviorSubject<string>('');
   private unsubscribe = new Subject();
-  private estimateName = '';
+  private startingBreadcrumb: Breadcrumb[] = [];
 
   breadcrumbList$ = this.urlChange.pipe(map((url) => this.setupBreadCrumb(url)));
 
-  constructor(navigationFacade: NavigationFacade, private router: Router, private translocoService: TranslocoService) {
-    navigationFacade.title$.pipe(take(1)).subscribe((title) => (this.estimateName = title));
+  constructor(private router: Router, private translocoService: TranslocoService, private stateService: StateService) {
+    stateService.startingBreadcrumb$
+      .pipe(take(1))
+      .subscribe((startingBreadcrumb) => (this.startingBreadcrumb = startingBreadcrumb));
   }
 
   ngOnInit() {
@@ -29,17 +31,10 @@ export class DistributorPricingComponent implements OnInit {
   private setupBreadCrumb(url: string): Breadcrumb[] {
     if (url === '/summary/pricing') {
       return [
-        {
-          name: this.estimateName,
-          path: '/summary',
-        },
-        {
-          name: this.translocoService.translateObject('distributorPricing.priceSettings.summary'),
-          path: '/summary',
-        },
+        ...this.startingBreadcrumb,
         {
           name: this.translocoService.translateObject('distributorPricing.priceSettings.priceSettings'),
-          path: '/summary/pricing',
+          path: this.stateService.pricingRoute,
         },
       ];
     }

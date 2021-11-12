@@ -50,7 +50,7 @@ describe('DistributorManagementComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('BreadCrumbs', () => {
+  describe('Breadcrumbs', () => {
     it('should not show breadcrumb if page is not an add distributor page', async () => {
       const fixture = TestBed.createComponent(DistributorManagementComponent);
       fixture.detectChanges();
