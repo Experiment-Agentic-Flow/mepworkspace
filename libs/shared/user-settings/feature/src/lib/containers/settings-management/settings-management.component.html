@@ -46,6 +46,11 @@
        <mep-styles-overview></mep-styles-overview>
       </div>
     </div>
+    <div id="performance-settings" *ngIf="enablePerformanceFeature$ | async">
+      <div *dxTemplate="let tab of 'performance'">
+       performance works
+      </div>
+    </div>
   </dx-tab-panel>
 
 </div>
