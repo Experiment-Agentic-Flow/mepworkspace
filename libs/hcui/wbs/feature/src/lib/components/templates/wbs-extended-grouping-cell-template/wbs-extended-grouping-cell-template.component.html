@@ -4,10 +4,10 @@
   [attr.data-test-group-header]="cell.column.dataField"
   [attr.data-test-group-value]="cell.key"
 >
-  <p
+  <span
     class="vertical-center"
-    [style.background]="cell.data.collapsedItems ? cell.data.collapsedItems[0].color : cell.data.items[0].color"
-  ></p>
+    [style.background]="getColor(cell.data)"
+  ></span>
   <div class="vertical-center" style="margin-left: 23px">
     {{ getTreeName(cell) }}
   </div>
