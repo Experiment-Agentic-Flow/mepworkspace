@@ -222,7 +222,7 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('performance feature', () => {
-    it('should enable scales features tab when enablePerformanceFeature$', () => {
+    it('should enable performance features tab when enablePerformanceFeature$', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
 
@@ -231,11 +231,11 @@ describe('SettingsManagementComponent', () => {
 
       fixture.detectChanges();
 
-      const scalesElement = fixture.debugElement.query(By.css('#performance-settings'));
-      expect(scalesElement).toBeDefined();
+      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
+      expect(performanceElement).toBeDefined();
     });
 
-    it('should not enable scales features tab when enablePerformanceFeature$ is false', () => {
+    it('should not enable performance features tab when enablePerformanceFeature$ is false', () => {
 
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
@@ -244,9 +244,9 @@ describe('SettingsManagementComponent', () => {
       spyOnProperty(stateService, "enablePerformanceFeature$").and.returnValue(of(false));
 
       fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#performance-settings'));
-      expect(scalesElement).toBeNull();
+      component.tabs = [];
+      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
+      expect(performanceElement).toBeNull();
     });
   });
   
