@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
+import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsPolygonWorkspace } from './fabric.extensions.polygon-workspace';
@@ -12,10 +13,14 @@ import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
   providedIn: 'root',
 })
 export class FabricExtensionsService {
-  constructor(private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection) {}
+  constructor(
+    private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection,
+    private fabricExtensionsCircleStyled: FabricExtensionsCircleStyled
+  ) {}
 
   initialize() {
     this.fabricExtensionsActiveSelection.initializeExtension();
+    this.fabricExtensionsCircleStyled.initializeExtension();
     FabricExtensionsAmorphousVertex.initialize();
     FabricExtensionsAnnotationCanvas.initialize();
     FabricExtensionsObject.initialize();

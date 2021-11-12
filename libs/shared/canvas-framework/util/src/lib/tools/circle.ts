@@ -28,6 +28,7 @@ export default class CircleTool {
       groupType: 'circle',
       detailScaleMultiplier: 0,
       workspaceId: '',
+      circleStyle: Constants.CIRCLE_STYLES.circle,
     };
 
     var mouseState: any;
