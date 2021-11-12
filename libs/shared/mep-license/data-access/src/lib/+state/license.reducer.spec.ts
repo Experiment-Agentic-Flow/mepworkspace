@@ -12,7 +12,7 @@ import {
   TrialRequestError,
 } from './license.actions';
 import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { License } from '../models/license.model';
 
 describe('License Reducer', () => {

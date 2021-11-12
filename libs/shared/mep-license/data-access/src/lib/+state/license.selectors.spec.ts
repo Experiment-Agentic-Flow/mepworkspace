@@ -1,5 +1,5 @@
 import { licenseQuery } from './license.selectors';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';

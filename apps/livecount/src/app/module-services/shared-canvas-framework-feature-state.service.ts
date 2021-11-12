@@ -69,11 +69,13 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             fill: style.fillColor,
             stroke: style.lineColor,
             strokeWidth: style.strokeWidth,
-            vertexStroke: style.lineColor,
+            vertexStroke: style.pointColor,
             highlighterColor: style.highlighterColor,
             highlighterWidth: style.highlighterWidth,
             linePattern: style.linePattern,
-            styleId: style.id
+            styleId: style.id,
+            circleStyle: style.pointStyle,
+            radius: style.pointSize
           };
         }
         return  {
