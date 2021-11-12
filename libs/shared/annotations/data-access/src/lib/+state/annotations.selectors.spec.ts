@@ -541,7 +541,7 @@ describe('Annotations Selectors', () => {
       }
 
       const result = annotationsQuery.getSelectedAnnotationSegmentsCount(storeState);
-      expect(result).toBeUndefined();
+      expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
     });
 
     it('should return undefined when no annotations available for  getSelectedAnnotationSegmentsCount', () => {
@@ -554,7 +554,7 @@ describe('Annotations Selectors', () => {
       }
 
       const result = annotationsQuery.getSelectedAnnotationSegmentsCount(storeState);
-      expect(result).toBeUndefined();
+      expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
     });
   });
 });

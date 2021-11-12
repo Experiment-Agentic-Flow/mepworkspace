@@ -87,6 +87,7 @@ const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationG
     const countedSegments = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line && x.counted === true).length;
     return { countedSegments: countedSegments, totalCount: totalSegmentsCount };
   }
+  return { countedSegments: 0, totalCount: 0 };
 });
 
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
