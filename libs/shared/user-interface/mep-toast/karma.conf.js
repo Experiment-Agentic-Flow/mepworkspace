@@ -15,7 +15,7 @@ module.exports = function (config) {
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared-user-interface-mep-toast/coverage'),
+      dir: join(__dirname, '../../../../testreports/shared-user-interface-mep-toast/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
