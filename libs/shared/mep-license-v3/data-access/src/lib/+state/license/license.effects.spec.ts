@@ -35,7 +35,7 @@ describe('LicenseEffects', () => {
       getCustomers() {
         return of();
       },
-      getLicense() {
+      checkoutLicense() {
         return of();
       },
     };
@@ -67,7 +67,7 @@ describe('LicenseEffects', () => {
     effects = TestBed.inject(LicenseEffects);
   });
 
-  describe('getLicense$', () => {
+  describe('loadLicense$', () => {
     it('should return loadLicense when the service returns results', () => {
       const testLicense: TrimbleLicense = {
         id: 'test',
