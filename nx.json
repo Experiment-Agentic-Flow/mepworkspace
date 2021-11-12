@@ -518,7 +518,7 @@
       "tags": ["scope:shared", "type:model"]
     },
     "shared-user-interface-mep-toast": {
-      "tags": ["scope:hcui", "type:ui"]
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
