@@ -154,7 +154,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private applyColumnGroupings() {
     this.gridOptions.columns.forEach((column) => {
       column.groupIndex = this._groupByColumns.indexOf(column.dataField);
-      this.dxGrid?.instance.columnOption(column.dataField, 'groupIndex', column.groupIndex);
     });
 
     this.isGroupingApplied = this._groupByColumns.length > 0;
@@ -162,6 +161,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this.customCellTemplateComponents.forEach((component) => {
       component.instance.isGroupingApplied = this.isGroupingApplied;
     });
+
+    this.dxGrid?.instance.option(this.gridOptions);
   }
 
   private applyReadOnlyColumnStyles() {
