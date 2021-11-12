@@ -300,7 +300,7 @@ describe('AnnotationsFacade', () => {
     it('should return current annotation segments count', () => {
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === annotationsQuery.getAnnotationSegmentsCount) {
+        if (selector === annotationsQuery.getSelectedAnnotationSegmentsCount) {
           return of({ countedSegments: 2, totalCount: 2 });
         }
         return EMPTY;
@@ -309,7 +309,7 @@ describe('AnnotationsFacade', () => {
       const subject = TestBed.inject(AnnotationsFacade);
 
       const emits = [];
-      subject.annotationSegmentsCount$.subscribe((result) => emits.push(result));
+      subject.selectedAnnotationSegmentsCount$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual({ countedSegments: 2, totalCount: 2 });
     });
   });
