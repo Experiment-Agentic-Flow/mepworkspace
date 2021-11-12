@@ -96,7 +96,7 @@ import {
   StateService as LuckinsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { SharedContentProvidersTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/discovery/data-access';
+import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { discoveryDataAccessConfig } from './module-configs/discovery-data-access.config';
@@ -215,6 +215,8 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
+import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
+import { assembliesDataAccessConfig } from './module-configs/assemblies-data-access.config';
 
 @NgModule({
   declarations: [
@@ -331,7 +333,7 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
-    SharedContentProvidersTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
+    SharedContentProviderTopazDiscoveryDataAccessModule.forRoot(discoveryDataAccessConfig),
     HcuiContentProvidersMyContentDataAccessModule.forRoot(myContentDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiSummaryDataAccessModule.forRoot(summaryConfig),
@@ -398,6 +400,7 @@ import { distributorPricingDataAccessConfig } from './module-configs/distributor
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
+    SharedContentProviderTopazAssembliesDataAccessModule.forRoot(assembliesDataAccessConfig),
   ],
   bootstrap: [AppComponent],
 })
