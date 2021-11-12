@@ -1,8 +1,8 @@
 import { createAction, props } from '@ngrx/store';
 
-import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Region } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
 export const loadLicense = createAction('[License] Load License', props<{ customerId: string }>());
 export const licenseSelected = createAction('[License] License Selected', props<{ licenseId: string }>());

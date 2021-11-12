@@ -1,7 +1,8 @@
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+
 import * as LicenseActions from './license.actions';
 import { initialState, LicenseState, reducer } from './license.reducer';
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 
 describe('License Reducer', () => {
   let storeState;

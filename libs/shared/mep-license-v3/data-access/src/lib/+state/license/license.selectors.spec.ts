@@ -1,6 +1,8 @@
 import { using } from 'jasmine-test-cases';
-import { licenseQuery } from './license.selectors';
+
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+
+import { licenseQuery } from './license.selectors';
 
 describe('License Selectors', () => {
   let storeState;

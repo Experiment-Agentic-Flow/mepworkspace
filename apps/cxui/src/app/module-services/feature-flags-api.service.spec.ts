@@ -1,22 +1,22 @@
 import { TestBed } from '@angular/core/testing';
-import { FeatureFlagsApiService } from './feature-flags-api.service';
-import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { EMPTY, of } from 'rxjs';
+import { FeatureFlagsApiService } from './feature-flags-api.service';
 
 describe('FeatureFlagsApiService', () => {
   const mepAuthenticateFacadeStub = <any>{
-        sessionAcquired$:of(),
+    sessionAcquired$: of(),
   };
 
-  const ApplicationSettingsFacadeStub=  <any>{
-        region$: EMPTY,
+  const ApplicationSettingsFacadeStub = <any>{
+    region$: EMPTY,
   };
 
-  const LicenseFacadeStub=  <any>{
-       licenseCheckedOut$: of(),
-};
+  const LicenseFacadeStub = <any>{
+    licenseCheckedOut$: of(),
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -24,7 +24,7 @@ describe('FeatureFlagsApiService', () => {
         FeatureFlagsApiService,
         { provide: ApplicationSettingsFacade, useFactory: () => ApplicationSettingsFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: LicenseFacade,  useFactory: () => LicenseFacadeStub  },
+        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
       ],
     });
   });
@@ -45,7 +45,7 @@ describe('FeatureFlagsApiService', () => {
     const subject = TestBed.inject(FeatureFlagsApiService);
     subject.region$ = of(<any>{});
     const emits = [];
-    subject.region$.subscribe(e => emits.push(e));
+    subject.region$.subscribe((e) => emits.push(e));
     expect(emits[0]).toEqual({});
   });
- });
+});

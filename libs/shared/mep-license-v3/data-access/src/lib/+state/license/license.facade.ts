@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { Store } from '@ngrx/store';
+
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
+
 import * as LicenseActions from './license.actions';
 import * as fromLicense from './license.reducer';
 import { licenseQuery } from './license.selectors';

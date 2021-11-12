@@ -1,7 +1,8 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 
-import { LicensePartialState, LicenseState, LICENSE_FEATURE_KEY } from './license.reducer';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+
+import { LicensePartialState, LicenseState, LICENSE_FEATURE_KEY } from './license.reducer';
 
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicensePartialState, LicenseState>(LICENSE_FEATURE_KEY);
