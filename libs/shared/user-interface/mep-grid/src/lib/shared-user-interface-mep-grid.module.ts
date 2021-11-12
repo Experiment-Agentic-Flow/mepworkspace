@@ -1,4 +1,4 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPGridOptionsDirective } from './components/mep-grid/configuration/mep-grid-options.directive';
 import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
