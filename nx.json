@@ -508,14 +508,17 @@
     "shared-content-distributor-pricing-model": {
       "tags": ["scope:shared", "type:model"]
     },
-    "shared-content-providers-topaz-discovery-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
-    },
     "shared-feature-flags-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
     "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-content-provider-topaz-assemblies-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-provider-topaz-discovery-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }
