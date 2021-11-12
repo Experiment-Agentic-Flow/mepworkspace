@@ -756,6 +756,10 @@
       "primarySearchLabel": "Primärsuche:",
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen"
+    },
+    "autoCountToast": {
+      "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+      "cancelButton": "Abbrechen"
     }
   },
   "autoCount": {

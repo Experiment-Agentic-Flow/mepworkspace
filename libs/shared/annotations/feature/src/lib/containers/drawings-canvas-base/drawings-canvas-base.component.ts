@@ -9,7 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService } from '@hcworkspace/shared/canvas-framework/util';
+import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -71,6 +71,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   scaleMultiplier = null;
   isFilterPanelOpen = false;
   isAutoCountPanelOpen = false;
+  isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
   isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
@@ -313,6 +314,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           this.toggleAdderElevationPane(false);
           this.toggleAdderMode(false);
         }
+
+        this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
       });
   }
 
@@ -642,6 +645,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.patternSearchAreaCallBack: {
         const url = this.activeDrawing?.rasterImagePath;
         this.autoCountSearchPopupComponent.display(url, event.data);
+        this.isAutoCountToasterShown= !this.isAutoCountToasterShown;
         break;
       }
     }
@@ -820,6 +824,13 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activateAutoCountTool(): void {
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
     this.setActiveCommand(autoCountTool);
+  }
+
+  onAutCountToastCancelled(): void {
+    this.isAutoCountToasterShown = false;
+
+    const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
+    this.setActiveCommand(command);
   }
 
   toggleAdderMode(state: boolean): void {
