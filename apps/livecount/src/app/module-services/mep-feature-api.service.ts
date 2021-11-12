@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 

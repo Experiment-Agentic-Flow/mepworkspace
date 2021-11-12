@@ -1,7 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { LinePatternType, Style } from '@hcworkspace/data-models/estimate-models';
+import {CIRCLE_STYLES, LinePatternType, Style} from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -67,7 +67,7 @@ describe('NewStyleComponent', () => {
     const style = {
       id: '',
       name: 'test',
-      pointStyle: 1,
+      pointStyle: CIRCLE_STYLES.circle,
       strokeWidth: 2,
       highlighterWidth: 20,
       linePattern: LinePatternType.Solid,
@@ -106,7 +106,7 @@ describe('NewStyleComponent', () => {
       const style: Style = {
         id: '',
         name: '',
-        pointStyle: 1,
+        pointStyle: CIRCLE_STYLES.circle,
         strokeWidth: 2,
         highlighterWidth: 20,
         linePattern: LinePatternType.Solid,

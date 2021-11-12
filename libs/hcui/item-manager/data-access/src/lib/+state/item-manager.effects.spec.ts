@@ -10,7 +10,7 @@ import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
@@ -797,7 +797,7 @@ describe('Item Manager Effects', () => {
   describe('saveSeedData$', () => {
     it('should make an API request to save the the seed data list', () => {
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
-        
+
       service.saveSeedData = jasmine.createSpy('saveSeedData').and.returnValue(of(["123456","78946"]));
 
       let result;
@@ -818,11 +818,11 @@ describe('Item Manager Effects', () => {
           }
       ]);
       expect(result).toEqual(ItemManagerActions.saveSeedDataSuccess(<any>["123456","78946"]));
-     
+
     });
 
     it('should dispatch the action saveSeedDataFailed when saving seed data fails', () => {
-      const service: ItemManagerService = TestBed.inject(ItemManagerService);    
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
 
       service.saveSeedData = jasmine.createSpy('saveSeedData').and.returnValue(throwError('save item failed'));
 
@@ -840,10 +840,10 @@ describe('Item Manager Effects', () => {
       const expectedResult = ItemManagerActions.saveSeedDataFailed({message: "save item failed"});
 
       expect(service.saveSeedData).toHaveBeenCalled();
-      expect(result).toEqual(expectedResult);    
+      expect(result).toEqual(expectedResult);
     });
   });
-  
+
   describe('deleteFavoriteItem$', () => {
     it('should dispatch the action deleteFavoriteItemSuccess when the item is deleted successfully', () => {
       const mockfavoriteId = 'abc123';

@@ -6,7 +6,7 @@ export interface IFeatureToggle {
   TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
- TruEst_Dev_SetCountLength: boolean;
+  TruEst_Dev_SetCountLength: boolean;
   TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
   TruEst_LMP: boolean;
@@ -98,6 +98,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_ReplaceItem: boolean;
+  TruEst_LC_CanvasRendering: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -151,4 +152,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_ReplaceItem: false,
+  TruEst_LC_CanvasRendering: false
 };
