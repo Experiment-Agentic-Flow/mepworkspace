@@ -22,7 +22,7 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
 
-import { MepfeatureModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/mepfeature';
+import { SharedFeatureFlagsDataAccessModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/shared/feature-flags/data-access';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -117,7 +117,7 @@ import { layersConfig } from './module-configs/layers.config';
     HotkeyModule.forRoot(),
     // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
-    MepfeatureModule.forRoot(mepFeatureConfig), //TODO: add config
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
     AppRoutingModule,
@@ -158,7 +158,7 @@ import { layersConfig } from './module-configs/layers.config';
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService }, 
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService  },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },

@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import { FabricExtensionsActiveSelection } from './fabric.extensions.active-selection';
 import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-vertex';
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
+import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
@@ -11,10 +12,12 @@ import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
 describe('FabricExtensionsService', () => {
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
+  let fabricExtensionsCircleStyles: FabricExtensionsCircleStyled;
   let fabricExtensionsService: FabricExtensionsService;
 
   beforeEach(() => {
     fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
+    fabricExtensionsCircleStyles = MockService(FabricExtensionsCircleStyled);
     spyOnAllFunctions(fabricExtensionsActiveSelection);
 
     spyOn(FabricExtensionsAmorphousVertex, 'initialize');
@@ -26,10 +29,8 @@ describe('FabricExtensionsService', () => {
 
     fabricExtensionsService = TestBed.configureTestingModule({
       providers: [
-        {
-          provide: FabricExtensionsActiveSelection,
-          useValue: fabricExtensionsActiveSelection,
-        },
+        { provide: FabricExtensionsActiveSelection, useValue: fabricExtensionsActiveSelection },
+        { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyles },
       ],
     }).inject(FabricExtensionsService);
   });
