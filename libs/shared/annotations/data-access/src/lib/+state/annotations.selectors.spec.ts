@@ -492,7 +492,7 @@ describe('Annotations Selectors', () => {
     });
   });
 
-  describe('getAnnotationSegmentsCount', () => {
+  describe('getSelectedAnnotationSegmentsCount', () => {
     it('should return selected annotation segmentcount', () => {
       storeState = {
         annotations: {
@@ -501,25 +501,25 @@ describe('Annotations Selectors', () => {
           annotationGroups: <AnnotationGroup[]>[{
             id: 'id-1',
             annotations: [
-              <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
-              <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
             ]
           }, {
             id: 'id-2',
             annotations: [
-              <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
+              <Annotation>{ type: AnnotationsConstants.TYPE.circle, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine },
               <Annotation>{ type: AnnotationsConstants.TYPE.line, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
             ]
           }]
         }
       }
 
-      const result = annotationsQuery.getAnnotationSegmentsCount(storeState);
-      expect(result).toEqual({ countedSegments: 2, totalCount: 2 });
+      const result = annotationsQuery.getSelectedAnnotationSegmentsCount(storeState);
+      expect(result).toEqual({ countedSegments: 1, totalCount: 1 });
 
     });
 
-    it('should return null when no groupType available', () => {
+    it('should return undefined when no groupType available', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
@@ -540,11 +540,11 @@ describe('Annotations Selectors', () => {
         }
       }
 
-      const result = annotationsQuery.getAnnotationSegmentsCount(storeState);
+      const result = annotationsQuery.getSelectedAnnotationSegmentsCount(storeState);
       expect(result).toBeUndefined();
     });
 
-    it('should return null when no annotations available for  getAnnotationSegmentsCount', () => {
+    it('should return undefined when no annotations available for  getSelectedAnnotationSegmentsCount', () => {
       storeState = {
         annotations: {
           ...storeState.annotations,
@@ -553,7 +553,7 @@ describe('Annotations Selectors', () => {
         }
       }
 
-      const result = annotationsQuery.getAnnotationSegmentsCount(storeState);
+      const result = annotationsQuery.getSelectedAnnotationSegmentsCount(storeState);
       expect(result).toBeUndefined();
     });
   });

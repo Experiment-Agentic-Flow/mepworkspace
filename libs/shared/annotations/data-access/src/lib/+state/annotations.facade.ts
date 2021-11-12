@@ -24,7 +24,7 @@ export class AnnotationsFacade {
   annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
   annotationLength$ = this.store.select(annotationsQuery.getAnnotationLength);
   annotationCount$ = this.store.select(annotationsQuery.getAnnotationCount);
-  annotationSegmentsCount$ = this.store.select(annotationsQuery.getAnnotationSegmentsCount);
+  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentsCount);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
 

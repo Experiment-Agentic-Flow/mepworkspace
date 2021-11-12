@@ -18,7 +18,7 @@ describe('AnnotationDetailsComponent', () => {
     annotationType$: of(),
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
-    annotationSegmentsCount$: of()
+    selectedAnnotationSegmentsCount$: of()
   }
 
   beforeEach(async () => {
@@ -72,16 +72,16 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('should get annotationSegmentsCount on ngOnInit()', () => {
+  it('should get selectedAnnotationSegmentsCount on ngOnInit()', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationSegmentsCount$ = of(
+    annotationsFacade.selectedAnnotationSegmentsCount$ = of(
       {
         countedSegments: 2, totalCount: 2
       })
 
     component.ngOnInit();
     fixture.detectChanges();
-    annotationsFacade.annotationSegmentsCount$.subscribe((data) => {
+    annotationsFacade.selectedAnnotationSegmentsCount$.subscribe((data) => {
       expect(component.annotationSegmentsCount).toEqual(data);
     });
   });

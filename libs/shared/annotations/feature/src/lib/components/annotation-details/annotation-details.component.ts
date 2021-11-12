@@ -39,7 +39,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       this.annotationCount = annotationCount;
     });
 
-    this.annotationsFacade.annotationSegmentsCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationSegmentsCount => {
+    this.annotationsFacade.selectedAnnotationSegmentsCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationSegmentsCount => {
       this.annotationSegmentsCount = annotationSegmentsCount;
     });
   }
