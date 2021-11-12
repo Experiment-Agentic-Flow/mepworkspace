@@ -1215,7 +1215,7 @@ export class CanvasManager {
     Utilities.clearSelection();
   }
 
-  resetTools() {
+  resetActiveTool() {
     Utilities.resetActiveTool();
   }
 
