@@ -316,13 +316,13 @@ describe('MEPGridComponent', () => {
       };
       fixture.detectChanges();
 
-      spyOn(component.dxGrid.instance, 'option');
+      spyOn(component.dxGrid.instance, 'columnOption');
 
       component.groupByColumns = ['itemType'];
       fixture.detectChanges();
 
-      expect(component.gridOptions.columns[1].groupIndex).toEqual(0);
-      expect(component.dxGrid.instance.option).toHaveBeenCalledWith(component.gridOptions);
+      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemDescription', 'groupIndex', -1);
+      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemType', 'groupIndex', 0);
     });
 
     it(`should cell template know grouping applied or not`, () => {
@@ -1173,7 +1173,7 @@ describe('MEPGridComponent', () => {
 
         const grid = queryDxGrid();
         grid.onContentReady.emit({ element: { offsetHeight: 100 } });
-        fixture.componentInstance.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 }
+        fixture.componentInstance.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 };
 
         window.dispatchEvent(new Event('resize'));
 
