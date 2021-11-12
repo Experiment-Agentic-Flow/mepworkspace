@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 
-import { Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
 
