@@ -374,7 +374,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.adderElevationMode).toEqual('Elevation');
     });
-    
+
     it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode', () => {
       component.adderElevationMode = 'Elevation';
       const stateServiceStub = TestBed.inject(StateService);
@@ -382,9 +382,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15
       });
-  
+
       component.ngOnInit();
-  
+
       expect(component.canvasSettingsAdderValue).toBe(15);
       expect(component.adderOrElevationValue).toBe(15);
       expect(component.adderCanvasValue).toBe(15);
@@ -400,9 +400,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.canvasSettingsAdderValue = 15;
       component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
-      
+
       component.ngOnInit();
-  
+
       expect(component.canvasSettingsAdderValue).toBe(15);
       expect(component.adderOrElevationValue).toBe(15);
       expect(component.adderCanvasValue).toBe(15);
@@ -1384,6 +1384,19 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.onNotifyUser(event);
 
         expect(annotationsFacadeSpy).toHaveBeenCalled();
+      });
+    });
+
+    describe('toggleAdderModeCallBack', () => {
+      it('should call toggleAdderElevationPane and toggleAdderMode on toggleAdderModeCallback', () => {
+        const event = { name: CANVAS_CALLBACK.toggleAdderModeCallback, data: true };
+        const paneSpy = spyOn(component, 'toggleAdderElevationPane');
+        const modeSpy = spyOn(component, 'toggleAdderMode');
+
+        component.onNotifyUser(event);
+
+        expect(paneSpy).toHaveBeenCalledWith(event.data);
+        expect(modeSpy).toHaveBeenCalledWith(event.data);
       });
     });
 
