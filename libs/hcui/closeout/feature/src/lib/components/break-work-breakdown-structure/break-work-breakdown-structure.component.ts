@@ -10,8 +10,10 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-break-work-breakdown-structure',
@@ -34,9 +36,13 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     de: { name: 150, initialHours: 111, wbsFactor: 170, adjHours: 190, globalAdjHours: 130, totalHours: 190 },
     fr: { name: 150, initialHours: 107, wbsFactor: 170, adjHours: 190, globalAdjHours: 130, totalHours: 190 },
   };
+
+  workBreakdownTree: WorkBreakdownTree[] = [];
+  selectedBreakdown: string;
+
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
-  constructor(private closeoutFacade: CloseoutFacade) {}
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {}
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
@@ -54,6 +60,11 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
 
     this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
       this.updatedBreakdownPayload = _.cloneDeep(data);
+      this.selectedBreakdown = data.selectedBreakdown;
+    });
+
+    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+      this.workBreakdownTree = selectedEstimate.workBreakdownTreeList;
     });
   }
 
@@ -94,6 +105,10 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
       return a.name.localeCompare(b.name);
     };
     return wbsBreakdowns.sort(sortFn);
+  }
+
+  getColor() {
+    return this.workBreakdownTree.find((tree) => tree.name === this.selectedBreakdown).color;
   }
 
   ngOnDestroy() {
