@@ -1,4 +1,4 @@
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { TrimbleLicense } from '../models/trimble-license.model';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 
