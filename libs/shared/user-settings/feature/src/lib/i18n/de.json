@@ -1,6 +1,7 @@
 {
   "settings": "Einstellungen",
   "scales": "Massstäbe",
+  "performance": "Leistung",
   "canvasSettings": {
     "userSettings": "Benutzereinstellungen",
     "verticalLength": "Vertikale Länge",

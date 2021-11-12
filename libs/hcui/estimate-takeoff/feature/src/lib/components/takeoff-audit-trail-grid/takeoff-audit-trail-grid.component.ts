@@ -147,6 +147,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
 
     this.gridOptions.columns.find((col) => col.dataField === 'drawingName').calculateCellValue = this.getDrawingName;
   }
@@ -244,7 +245,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.featureLineItemAttachments$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemAttachmentsEnabled = enabled;
     });
-    this.stateService.featureLineItemReplace$.pipe(take(1)).subscribe((enabled) => {
+    this.stateService.featureReplaceLineItem$.pipe(take(1)).subscribe((enabled) => {
       this.isLineItemReplaceEnabled = enabled;
     });
     this.stateService.userId$

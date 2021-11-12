@@ -6,7 +6,7 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 
 import { DistributorManagementConfig } from './config/distributor-management.config';
 import { DistributorManagementService } from './distributor-management.service';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, PaginatedDistributors } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorManagementService', () => {
   let injector: TestBed;
@@ -36,16 +36,18 @@ describe('DistributorManagementService', () => {
 
   describe('Get MyDistributors', () => {
     it('should return an observable list of distributors', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
+      const dummyDistributors: PaginatedDistributors = <any>{
+        items: [
+          {
+            distributorId: '1',
+            name: 'Distributor one',
+          },
+          {
+            distributorId: '2',
+            name: 'Distributor two',
+          },
+        ],
+      };
 
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -61,7 +63,7 @@ describe('DistributorManagementService', () => {
       const req = httpTestingController.expectOne(uri + '/v3');
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
-      expect(emits).toEqual(dummyDistributors);
+      expect(emits).toEqual(dummyDistributors.items);
       httpTestingController.verify();
     });
 
@@ -113,16 +115,18 @@ describe('DistributorManagementService', () => {
     const searchUri = uri + '/v3?zipCode=12345&distance=5&industry=Electrical';
 
     it('should search for and return an observable list of distributors', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
+      const dummyDistributors: PaginatedDistributors = <any>{
+        items: [
+          {
+            distributorId: '1',
+            name: 'Distributor one',
+          },
+          {
+            distributorId: '2',
+            name: 'Distributor two',
+          },
+        ],
+      };
 
       const distributorManagementService: DistributorManagementService = TestBed.inject(DistributorManagementService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -138,7 +142,7 @@ describe('DistributorManagementService', () => {
       const req = httpTestingController.expectOne(searchUri);
       req.flush(dummyDistributors);
       expect(emits.length).toBe(2);
-      expect(emits).toEqual(dummyDistributors);
+      expect(emits).toEqual(dummyDistributors.items);
       httpTestingController.verify();
     });
 
@@ -214,7 +218,7 @@ describe('DistributorManagementService', () => {
     const submitConnectionUri = uri + '/v3/newConnection';
     const dummyDistributor: Distributor = <any>{
       distributorId: '1',
-      distributorName: 'Distributor one',
+      name: 'Distributor one',
     };
 
     it('should submit connection request return the distributor submitted', () => {

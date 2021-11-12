@@ -31,7 +31,10 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
+import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { DxPopupComponent } from 'devextreme-angular';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -322,7 +325,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(SliderPanelComponent),
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(AutoCountSearchPopupComponent),
-        MockComponent(AdderElevationPaneComponent)
+        MockComponent(AdderElevationPaneComponent),
+        MockComponent(AutoCountSearchResultComponent),
       ],
       imports: [
         TranslocoTestingModule],
@@ -1395,6 +1399,35 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountPanelOpen).toBeFalsy();
       });
     });
+
+    describe('patternSearchAreaCallBack', () => {
+      it('should display autocount search popup for the active drawing', () => {
+        component.activeDrawing = {
+          rasterImagePath: 'test-url'
+        } as Drawing;
+        const area: PatternSearchArea = {
+          canvasHeight: 1,
+          canvasWidth: 2,
+          canvasX: 3,
+          canvasY: 4,
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+        };
+        const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
+          By.directive(AutoCountSearchPopupComponent)
+        ).componentInstance;
+        spyOn(popup, 'display');
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.patternSearchAreaCallBack,
+          data: { ...area },
+        });
+
+        expect(popup.display).toHaveBeenCalledWith('test-url', { ...area });
+      });
+    });
   });
 
   describe('handleKeyUp', () => {
@@ -2110,12 +2143,12 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('onAutoCountLaunchSearch', () => {
+    describe('activateAutoCountTool', () => {
       it('should call setActiveCommand with the Auto Count tool', () => {
         const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
         const autoCountSearchTool = toolsProvider.autoCountSearchTool;
 
-        component.onAutoCountLaunchSearch();
+        component.activateAutoCountTool();
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
@@ -2451,6 +2484,99 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.adderCanvasValue).toBe(0);
       });
+    });
+  });
+
+  describe('AutoCountSearchResult', () => {
+    it('should close search result dialog', () => {
+      component.isAutoCountSearchResultVisible = true;
+
+      component.onCloseAutoCountSearchResult();
+
+      expect(component.isAutoCountSearchResultVisible).toEqual(false);
+    });
+
+    describe('onShowAutoCountSearchResult', () => {
+      const searchResult: SearchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '08.11.2021',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
+
+      it('should open search result dialog if search is done', () => {
+        component.isAutoCountSearchResultVisible = false;
+        searchResult.isDone = true;
+
+        spyOn(component.autoCountSearchResultComponent, 'init');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.isAutoCountSearchResultVisible).toEqual(true);
+      });
+
+      it('should initialize search result dialog if search is done', () => {
+        searchResult.isDone = true;
+        spyOn(component.autoCountSearchResultComponent, 'init');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId);
+      });
+
+      it('should not open search result dialog if search is not done', () => {
+        component.isAutoCountSearchResultVisible = false;
+        searchResult.isDone = false;
+
+        spyOn(component.autoCountSearchResultComponent, 'init');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.isAutoCountSearchResultVisible).toEqual(false);
+      });
+
+      it('should not initialize search result dialog if search is not done', () => {
+        searchResult.isDone = false;
+        spyOn(component.autoCountSearchResultComponent, 'init');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(component.autoCountSearchResultComponent.init).not.toHaveBeenCalledWith(searchResult);
+      });
+
+    });
+  });
+
+  describe('onContentReady', () => {
+    it('should set padding for dx-popup', () => {
+      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const popup = fixture.debugElement.query(By.css('#autoCountSearchResultPopup'))
+        .componentInstance as DxPopupComponent;
+      const contentElement = { style: { padding: undefined } };
+      const args = {
+        component: { _$content: [{ style: {} }], content: () => contentElement },
+        element: { id: component.autoCountSearchResultPopupId },
+      };
+
+      popup.onContentReady.emit(args);
+
+      expect(contentElement.style.padding).toEqual('0 16px');
     });
   });
 });

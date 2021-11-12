@@ -16,12 +16,12 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import {
-  FeatureToggleData,
   Catalog,
   AuditTrailRecord,
   Discriminator,
   DiscriminatorIndustry
 } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';

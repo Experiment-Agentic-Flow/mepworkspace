@@ -17,7 +17,7 @@ describe('DistributorManagement Selectors', () => {
     const distributors = <Distributor[]>[
       {
         distributorId: '1',
-        distributorName: 'Distributor one',
+        name: 'Distributor one',
       },
       {
         distributorId: '2',
@@ -40,7 +40,7 @@ describe('DistributorManagement Selectors', () => {
     const distributors = <Distributor[]>[
       {
         distributorId: '1',
-        distributorName: 'Distributor one',
+        name: 'Distributor one',
       },
       {
         distributorId: '2',

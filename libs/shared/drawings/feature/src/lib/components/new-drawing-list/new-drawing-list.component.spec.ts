@@ -85,7 +85,12 @@ describe('NewDrawingListComponent', () => {
           data: [{ id: "test" }]
         },
         hoverStateEnabled: false,
-        stateStoring: { storageKey: '' }
+        stateStoring: { storageKey: '' },
+        toolbarOptions: {
+          elementAttr: '',
+          visible: false,
+          items: [],
+        },
       }
     }
   }
@@ -422,12 +427,13 @@ describe('NewDrawingListComponent', () => {
         }
       });
       fixture.detectChanges();
-      const args = { toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }] } };
+      const seacrhPanelItem = { location: 'before', name: 'searchPanel' };
+      const args = { toolbarOptions: { items: [seacrhPanelItem] } };
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[3]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(seacrhPanelItem).toEqual({ location: 'before', name: 'searchPanel' });
     });
   });
 
@@ -627,7 +633,6 @@ describe('NewDrawingListComponent', () => {
 
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
-
 
   describe('onEditorPreparing', () => {
     it('should disable search for status dataField when row editing ', () => {
@@ -920,6 +925,7 @@ describe('NewDrawingListComponent', () => {
       expect(drawingsFacade.editMultipleDrawingsScale).toHaveBeenCalled();
     });
   });
+
   describe('toggleDialog', () => {
     [true, false].forEach((value) =>
         it(`toggleDialog should set isDialogVisible to ${value}`, () => {
@@ -930,6 +936,7 @@ describe('NewDrawingListComponent', () => {
         })
     );
   });
+
   describe('uploadDrawings', () => {
     it('uploadHeaders$ should return accessToken with Bearer', () => {
       const stateService: StateService = TestBed.inject(StateService);
@@ -1065,5 +1072,96 @@ describe('NewDrawingListComponent', () => {
       expect(clearSessionSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe('Toolbar', () => {
+    it('should be configured as visible to show the configured buttons', () => {
+      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture.detectChanges();
+      
+      expect(fixture.componentInstance.gridOptions.toolbarOptions.visible).toBeTruthy();
+    });
+  
+    describe('Upload button', () => {
+      it('should always show the button', () => {
+        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        const uploadButton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'new-drawing-list-upload-button'
+        );
+        
+        expect(uploadButton).toBeDefined();
+      });
+    });
+  
+    describe('Delete button', () => {
+      it('should disable the button when no drawings are selected', () => {
+        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        const deletebutton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'new-drawing-list-delete-button'
+        );
+        
+        let expected: boolean;
+        deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.disableDeleteDrawing$.next(true);
+        
+        expect(expected).toEqual(true);
+      });
+  
+      it('should enable the button when drawings are selected', () => {
+        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        const deletebutton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'new-drawing-list-delete-button'
+        );
+        
+        let expected: boolean;
+        deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.disableDeleteDrawing$.next(true);
+        
+        expect(expected).toEqual(true);
+      });
+    });
+  
+    describe('Scale button', () => {
+      it('should disable the button when no drawings are selected', () => {
+        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        
+        const setScalebutton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'setScaleOnDrawingsMenuButton'
+        );
+        
+        let expected: boolean;
+        setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.disableScaleMenu$.next(true);
+        
+        expect(expected).toEqual(true);
+      });
+  
+      it('should enable the button when drawings are selected', () => {
+        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+        const setScalebutton = component.gridOptions.toolbarOptions.items.find(
+          (i) => i.id === 'setScaleOnDrawingsMenuButton'
+        );
+        
+        let expected: boolean;
+        setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
+        component.disableScaleMenu$.next(true);
+        
+        expect(expected).toEqual(true);
+      });
+    });
+  });
+
 });
 
