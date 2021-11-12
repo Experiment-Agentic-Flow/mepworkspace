@@ -1,12 +1,12 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { take, takeWhile } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest } from 'rxjs';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { FormGroup, FormControl } from '@angular/forms';
@@ -48,7 +48,9 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private columnDefinitions: WbsSelectionGridColumnDefinition  ) {}
+    private columnDefinitions: WbsSelectionGridColumnDefinition,
+    private wbsStateService: WbsStateService
+  ) {}
 
   ngOnInit() {
     const categoryColumn = this.gridOptions.columns.find((col) => {
@@ -66,12 +68,12 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest([this.wbsFacade.allWbsReferenceData$, this.wbsFacade.customerWbsNodes$])
+    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
       .pipe(takeWhile(() => this.isAlive))
-      .subscribe(([wbsReferenceData, customerWbsNodes]) => {
+      .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
-          ? this.mapExtendedNodes(wbsReferenceData, this.items)
-          : this.mapExtendedNodes(wbsReferenceData, customerWbsNodes);
+          ? this.mapExtendedNodes(wbsTreeList, this.items)
+          : this.mapExtendedNodes(wbsTreeList, customerWbsNodes);
         this.setSelectedNodes(this.activeWbsNodesExtended);
         this.updateDataSource();
       });
@@ -111,15 +113,15 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.dataSource = this.dataSource;
   }
 
-  private mapExtendedNodes(wbsReferenceData: WbsReferenceData[], nodes: WbsNode[]) {
+  private mapExtendedNodes(estimateTrees: WorkBreakdownTree[], nodes: WbsNode[]) {
     return nodes.map((node) => {
-      const treeInfo = wbsReferenceData.find((referenceData) => referenceData.treeId === node.treeId);
+      const treeInfo = estimateTrees.find((tree) => tree.id === node.treeId);
       const nodeExtended: WbsNodeExtended = {
         id: node.id,
         nodeName: node.nodeName,
         treeId: node.treeId,
         forestId: node.forestId,
-        treeName: treeInfo?.treeName,
+        treeName: treeInfo?.name,
         color: treeInfo?.color,
         isSelected: false,
       };
@@ -204,12 +206,15 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     );
   }
 
-  onRowPrepared = (e) => {  
-    if (e && e.data && e.rowType == 'data') {  
-         e.cells[0].cellElement.style.borderLeft = '4px solid';      
-         e.cells[0].cellElement.style.borderLeftColor = e.data.color;
-     }  
-  }  
+  onRowPrepared = (e) => {
+    if (!this.isSimpleMode) {
+      // Dynamically add a colored row border based on the color of the tree, for all rows of type 'data'
+      if (e && e.data && e.rowType === 'data') {
+        e.cells[0].cellElement.style.borderLeft = '4px solid';
+        e.cells[0].cellElement.style.borderLeftColor = e.data.color;
+      }
+    }
+  };
 
   onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
     removedNode.isSelected = false; //set as false, so the checkbox is removed

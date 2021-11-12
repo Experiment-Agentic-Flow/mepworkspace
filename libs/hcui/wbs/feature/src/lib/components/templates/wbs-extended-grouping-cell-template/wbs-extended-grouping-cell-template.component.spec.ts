@@ -29,4 +29,24 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
     };
     expect(component.getTreeName(rowData)).toEqual(rowData.displayValue);
   });
+
+  it('should display the rectangle on the grouping header with the proper color when the group is collapsed', () => {
+    const rowData = {
+      collapsedItems: [{
+        color: 'red'
+      }],
+    };
+
+    expect(component.getColor(rowData)).toEqual(rowData.collapsedItems[0].color);
+  });
+
+  it('should display the rectangle on the grouping header with the proper color when the group is not collapsed', () => {
+    const rowData = {
+      items: [{
+        color: 'red'
+      }],
+    };
+
+    expect(component.getColor(rowData)).toEqual(rowData.items[0].color);
+  });
 });
