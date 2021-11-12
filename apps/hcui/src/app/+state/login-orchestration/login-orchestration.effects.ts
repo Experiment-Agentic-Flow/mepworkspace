@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { StylesActionTypes } from '@hcworkspace/shared/styles/data-access';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
@@ -88,111 +88,111 @@ export class LoginOrchestrationEffects {
     private orchestrationFacade: OrchestrationFacade
   ) {}
 
-  @Effect({ dispatch: false })
-  userAccessError$ = this.actions$.pipe(
+  
+  userAccessError$ = createEffect(() => this.actions$.pipe(
     ofType(
       LicenseActionTypes.LicenseLoadError,
       CustomerActionTypes.CustomerLoadError,
       CustomerActionTypes.CustomerSelectedError
     ),
     tap(() => this.router.navigate(['apiError']))
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  applicationSettingsError$ = this.actions$.pipe(
+  
+  applicationSettingsError$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['apiError']))
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  createTrialError$ = this.actions$.pipe(
+  
+  createTrialError$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestError),
     tap(() => {
       this.router.navigate(['licenseExpired']);
     })
-  );
+  ), { dispatch: false });
 
-  @Effect({ dispatch: false })
-  sameCustomerSelection$ = this.actions$.pipe(
+  
+  sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
     withLatestFrom(this.licenseFacade.featureProjects$),
     tap(([_,featureProjects]) => {
       const home = featureProjects ? 'projects' : 'estimates';
       this.router.navigate([home]);
     })
-  );
-  @Effect()
-  customerSelection$ = this.actions$.pipe(
+  ), { dispatch: false });
+  
+  customerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.NewCustomerSelection),
     map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
-  );
+  ));
 
-  @Effect()
-  requestTrial$ = this.actions$.pipe(
+  
+  requestTrial$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.NoCustomerAvailable),
     map(() => new RequestTrial())
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  trialRequestSuccess$ = this.actions$.pipe(
+  
+  trialRequestSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestSuccess),
     tap(() => this.router.navigate(['customers']))
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  getAcceptanceTermsStatus$ = this.actions$.pipe(
+  
+  getAcceptanceTermsStatus$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
     map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload))
-  );
+  ));
 
-  @Effect()
-  checkoutLicense$ = this.actions$.pipe(
+  
+  checkoutLicense$ = createEffect(() => this.actions$.pipe(
     ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
     withLatestFrom(this.customerFacade.sku$),
     map(([_, sku]) => new CheckoutLicense(sku))
-  );
+  ));
 
-  @Effect()
-  clearCompanySettings$ = this.actions$.pipe(
+  
+  clearCompanySettings$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseCheckedOut),
     map(() => new ClearCompanySettings())
-  );
+  ));
 
-  @Effect()
-  checkSessionAcquired$ = this.actions$.pipe(
+  
+  checkSessionAcquired$ = createEffect(() => this.actions$.pipe(
     ofType(AppSettingsActionTypes.ClearCompanySettings),
     map(() => new GetSession())
-  );
+  ));
 
-  @Effect()
-  fetchFlags$ = this.actions$.pipe(
+  
+  fetchFlags$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
     mergeMap(() => [new RequestInitialFeatureFlags(),
     new RequestLoadUserSettings(), loadScales()
     ])
-  );
+  ));
 
-  @Effect()
-  loadSettings$ = this.actions$.pipe(
+  
+  loadSettings$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
     map(() => new LoadCompanySettings())
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  navigateEulaPage$ = this.actions$.pipe(
+  
+  navigateEulaPage$ = createEffect(() => this.actions$.pipe(
     ofType(TermsActions.userNeedsToAcceptTerms),
     tap(() => this.router.navigate(['eula']))
-  );
+  ), { dispatch: false });
 
-  @Effect({ dispatch: false })
-  selectRegion$ = this.actions$.pipe(
+  
+  selectRegion$ = createEffect(() => this.actions$.pipe(
     ofType(AppSettingsActionTypes.SelectRegionForCompanySettings),
     tap(() => this.router.navigate(['region']))
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  fetchFlagsByRegion$ = this.actions$.pipe(
+  
+  fetchFlagsByRegion$ = createEffect(() => this.actions$.pipe(
     ofType<CompanySettingsLoaded | CompanySettingsSaved>(
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
@@ -202,10 +202,10 @@ export class LoginOrchestrationEffects {
       new LoadFeatureFlagsByGroup(action.payload.region),
       new UpdateCompanySettingsLoading(true),
     ])
-  );
+  ));
 
-  @Effect()
-  navigateToHome$ = this.actions$.pipe(
+  
+  navigateToHome$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.navigateToHome),
     withLatestFrom(this.licenseFacade.featureProjects$),
     tap(([_,featureProjects]) => {
@@ -213,34 +213,34 @@ export class LoginOrchestrationEffects {
       this.router.navigate([home]);
     }),
     switchMap(() => of(new UpdateCompanySettingsLoading(false)))
-  );
+  ));
 
-  @Effect()
-  featureFlagsByGroupSuccess$ = this.actions$.pipe(
+  
+  featureFlagsByGroupSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     map(() => {
       return WbsActions.loadWbsReferenceData();
     })
-  );
+  ));
 
-  @Effect()
-  loadWbsReferenceDataSuccess$ = this.actions$.pipe(
+  
+  loadWbsReferenceDataSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(WbsActions.loadWbsReferenceDataSuccess),
     map(() => {
       return OrchestrationActions.doWorkBehindFeatureFlag();
     })
-  );
+  ));
 
-  @Effect()
-  doWorkBehindFeatureFlag$ = this.actions$.pipe(
+  
+  doWorkBehindFeatureFlag$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.doWorkBehindFeatureFlag),
     map(() => {
       return OrchestrationActions.checkNextActionWithFeatureFlag();
     })
-  );
+  ));
 
-  @Effect()
-  handleWorkBehindFeatureFlag$ = this.actions$.pipe(
+  
+  handleWorkBehindFeatureFlag$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.checkNextActionWithFeatureFlag),
     withLatestFrom(this.orchestrationFacade.actionsWithFeatureFlag$),
     map(([_, actionsWithFeatureFlag]) => {
@@ -250,10 +250,10 @@ export class LoginOrchestrationEffects {
       }
       return OrchestrationActions.executeActionWithFeatureFlag({ payload: nextActionToDispatch });
     })
-  );
+  ));
 
-  @Effect()
-  executeActionBehindFeatureFlag$ = this.actions$.pipe(
+  
+  executeActionBehindFeatureFlag$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.executeActionWithFeatureFlag),
     withLatestFrom(this.licenseFacade.featureFlagData$),
     map(([action, featureFlagData]) => {
@@ -262,68 +262,68 @@ export class LoginOrchestrationEffects {
       }
       return OrchestrationActions.checkNextActionWithFeatureFlag();
     })
-  );
+  ));
 
-  @Effect()
-  mcaaAuthenticationTokenNotFound$ = this.actions$.pipe(
+  
+  mcaaAuthenticationTokenNotFound$ = createEffect(() => this.actions$.pipe(
     ofType(McaaActions.authenticateMcaaTokenOnLoginCalled, McaaActions.mcaaAuthenticationTokenNotFound),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
-  @Effect()
-  loadAnnotationsTemplateSuccess$ = this.actions$.pipe(
+  
+  loadAnnotationsTemplateSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(annotationsActions.loadAnnotationsTemplateSuccess),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
-  @Effect()
-  loadAnnotationsTemplateError$ = this.actions$.pipe(
+  
+  loadAnnotationsTemplateError$ = createEffect(() => this.actions$.pipe(
     ofType(annotationsActions.loadAnnotationsTemplateError),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
-  @Effect()
-  loadSymbolPoints$ = this.actions$.pipe(
+  
+  loadSymbolPoints$ = createEffect(() => this.actions$.pipe(
     ofType(SymbolPointsActions.loadSymbolPointsSuccess, SymbolPointsActions.loadSymbolPointsFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
-  @Effect()
-  loadStyles$ = this.actions$.pipe(
+  
+  loadStyles$ = createEffect(() => this.actions$.pipe(
     ofType(StylesActionTypes.loadStylesSuccess, StylesActionTypes.loadStylesError),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
-  @Effect()
-  LoadSelectedSymbolPointIds$ = this.actions$.pipe(
+  
+  LoadSelectedSymbolPointIds$ = createEffect(() => this.actions$.pipe(
     ofType(
       SymbolPointsActions.loadSelectedSymbolPointIdsSuccess,
       SymbolPointsActions.loadSelectedSymbolPointIdsFailure
     ),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
 
-  @Effect()
-  initializeLayersForest$ = this.actions$.pipe(
+  
+  initializeLayersForest$ = createEffect(() => this.actions$.pipe(
     ofType(LayersActions.initializeLayersForestSuccess, LayersActions.initializeLayersForestFailure),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
-  @Effect()
-  workBehindFeatureFlagDone$ = this.actions$.pipe(
+  
+  workBehindFeatureFlagDone$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.workBehindFeatureFlagDone),
     map(() => OrchestrationActions.loginAndCustomerSetupDone())
-  );
+  ));
 
-  @Effect()
-  loginAndCustomerSetupDone$ = this.actions$.pipe(
+  
+  loginAndCustomerSetupDone$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.loginAndCustomerSetupDone),
     map(() => OrchestrationActions.navigateToHome())
-  );
+  ));
 
-  @Effect()
-  updateSettingsWithCustomerWbsForest$ = this.actions$.pipe(
+  
+  updateSettingsWithCustomerWbsForest$ = createEffect(() => this.actions$.pipe(
     ofType(WbsActions.createCustomerForestWbsSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
@@ -333,10 +333,10 @@ export class LoginOrchestrationEffects {
       };
       return new SaveCompanyWbsForest(companySettingsToUpdate);
     })
-  );
+  ));
 
-  @Effect()
-  updateWbsForestAndAdditionalTrees$ = this.actions$.pipe(
+  
+  updateWbsForestAndAdditionalTrees$ = createEffect(() => this.actions$.pipe(
     ofType(WbsActions.updateWbsForestAndTrees),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
@@ -346,26 +346,26 @@ export class LoginOrchestrationEffects {
       };
       return new SaveCompanyWbsForest(companySettingsToUpdate);
     })
-  );
+  ));
 
-  @Effect()
-  saveCompanyWbsForestSuccess$ = this.actions$.pipe(
+  
+  saveCompanyWbsForestSuccess$ = createEffect(() => this.actions$.pipe(
     ofType(AppSettingsActionTypes.SaveCompanyWbsForestSuccess),
     map(() => WbsActions.checkAdditionalTreesForForest())
-  );
+  ));
 
-  @Effect()
-  setCustomerTrees$ = this.actions$.pipe(
+  
+  setCustomerTrees$ = createEffect(() => this.actions$.pipe(
     ofType(
       WbsActions.createAdditionalTreesForForestSuccess,
       WbsActions.setCustomerTrees,
       WbsActions.additionalTreesForForestChecked
     ),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  sendGainSightInfo$ = this.actions$.pipe(
+  
+  sendGainSightInfo$ = createEffect(() => this.actions$.pipe(
     ofType(OrchestrationActions.sendGainsightInfo),
     withLatestFrom(
       this.mepAuthenticateFacade.sessionToken$,
@@ -409,11 +409,11 @@ export class LoginOrchestrationEffects {
 
       this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  loginIsValid$ = this.actions$.pipe(
+  
+  loginIsValid$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LoginIsValid),
     map(() => OrchestrationActions.navigateToHome())
-  );
+  ));
 }
