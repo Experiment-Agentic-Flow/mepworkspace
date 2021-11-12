@@ -49,9 +49,6 @@
     "content-data": {
       "tags": ["scope:legacy"]
     },
-    "mepfeature": {
-      "tags": ["scope:legacy"]
-    },
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
