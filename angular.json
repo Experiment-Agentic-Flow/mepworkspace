@@ -620,35 +620,6 @@
         }
       }
     },
-    "mepfeature": {
-      "projectType": "library",
-      "root": "libs/mepfeature",
-      "sourceRoot": "libs/mepfeature/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/mepfeature/tsconfig.lib.json", "libs/mepfeature/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/mepfeature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/mepfeature/src/test.ts",
-            "tsConfig": "libs/mepfeature/tsconfig.spec.json",
-            "karmaConfig": "libs/mepfeature/karma.conf.js"
-          },
-          "outputs": ["testreports/mepfeature"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "ipaddress": {
       "projectType": "library",
       "root": "libs/ipaddress",

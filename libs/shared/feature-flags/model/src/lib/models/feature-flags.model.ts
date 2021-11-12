@@ -6,7 +6,7 @@ export interface IFeatureToggle {
   TruEst_SwissLicense: boolean;
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
- TruEst_Dev_SetCountLength: boolean;
+  TruEst_Dev_SetCountLength: boolean;
   TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
   TruEst_LMP: boolean;
