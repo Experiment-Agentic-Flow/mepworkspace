@@ -13,7 +13,8 @@ import { StateService } from '../../application-services/state.service';
 export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
 
-  @Output() autoCountPanelCancelled = new EventEmitter();
+  @Output() autoCountPanelCancelled = new EventEmitter();  
+  @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
   @Output() newSearchClicked = new EventEmitter();
 
   private url: string;
@@ -85,5 +86,9 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   onNewSearchClicked() {
     this.newSearchClicked.emit();
+  }
+
+  onShowSearchResult(searchResult: SearchResult) {
+    this.showAutoCountSearchResult.emit(searchResult);    
   }
 }

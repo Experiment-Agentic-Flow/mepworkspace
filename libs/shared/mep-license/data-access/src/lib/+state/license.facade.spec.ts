@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
@@ -437,7 +437,7 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureTopazDiscovery$.subscribe((data) => emits.push(data));
-    
+
     expect(emits).toEqual([true]);
   });
 
