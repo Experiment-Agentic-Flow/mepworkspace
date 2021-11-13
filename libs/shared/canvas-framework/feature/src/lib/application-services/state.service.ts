@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract lcFeatures$: Observable<boolean>;
   abstract enableCopyPasteAnnotations$: Observable<boolean>;
+  abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableDimensionTool$: Observable<boolean>;
   abstract enableHighlighterTool$: Observable<boolean>;
   abstract enableRectangularWorkspaceTool$: Observable<boolean>;

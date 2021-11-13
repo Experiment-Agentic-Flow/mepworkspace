@@ -315,6 +315,7 @@ describe('TakeoffComponent', () => {
 
   canvasStateServiceStub = {
     enableCopyPasteAnnotations$: of(true),
+    enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),

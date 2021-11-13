@@ -55,6 +55,42 @@ export class AnnotationObjectInfo {
     }
   }
 
+  static supportSplit(clickedObject, selectedObjects, group) {
+    if (!clickedObject || !clickedObject.groupType) {
+      return false;
+    }
+
+    if (AnnotationObjectInfo.haveMultipageLink(clickedObject)){
+      return false;
+    }
+
+    switch (clickedObject.groupType.toLowerCase()) {
+      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
+        if (!group || !selectedObjects) {
+          return false;
+        }
+
+        // Prevent split if all points in group are selected
+        if (selectedObjects.length === group.length) {
+          return false;
+        }
+        return true;
+      case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
+        if (!group) {
+          return false;
+        }
+        // Prevent split on first or last points in length run
+        if (clickedObject.type === AnnotationsConstants.TYPE.circle && [group[0].id, group[group.length - 1].id].includes(clickedObject.id)) {
+          return false;
+        }
+        return true;
+      case AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase():
+        return true;
+      default:
+        return false;
+    }
+  }
+
   /**
    * @param {{left:number,top:number}} obj
    */
@@ -79,5 +115,10 @@ export class AnnotationObjectInfo {
       top = obj.group.top;
     }
     return { left, top };
+  }
+
+  static haveMultipageLink(objects) {
+    return Array.isArray(objects)
+        && objects.some(obj => obj && obj.multiDrawingLink && obj.multiDrawingLink.linkRevisionId !== 'PENDING');
   }
 }

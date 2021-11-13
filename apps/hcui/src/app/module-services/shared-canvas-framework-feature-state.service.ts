@@ -14,6 +14,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   lcFeatures$: Observable<boolean>;
   enableCopyPasteAnnotations$: Observable<boolean>;
+  enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
@@ -38,6 +39,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.lcFeatures$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
+    );
+    this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
