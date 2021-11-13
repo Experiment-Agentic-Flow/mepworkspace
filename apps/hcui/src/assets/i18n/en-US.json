@@ -675,6 +675,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
+      "split": "Split",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
