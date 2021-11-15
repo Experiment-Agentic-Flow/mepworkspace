@@ -123,7 +123,8 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         drawingsList: [],
         selectedDrawingScaleId: null,
         selectedDrawingIds: [],
-        loaded: false
+        loaded: false,
+        selectedId: null
       };
       break;
     }
