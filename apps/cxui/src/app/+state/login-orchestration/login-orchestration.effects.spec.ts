@@ -18,7 +18,7 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() { },
+      navigate() {},
     };
     const customerFacadeStub = <any>{
       get customer$() {
@@ -54,7 +54,7 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  it('should dispatch CheckoutLicense on userHasAcceptedTerms action', () => {
+  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
     const customer = <any>{ id: '1234' };
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
@@ -137,8 +137,8 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['welcome']);
   });
 
-  it('should dispatch getAcceptanceTermsStatus on CustomerSelected action', () => {
-    const customer = <any>{ id: '1234',sku:"sku22" };
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action', () => {
+    const customer = <any>{ id: '1234', sku: 'sku22' };
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
@@ -146,16 +146,8 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: CustomerSelected(customer) });
 
-    expect(subject.getAcceptanceTermsStatus$).toBeObservable(hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22') }));
-  });
-  it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.userNeedsToAcceptTerms });
-
-    expect(subject.navigateEulaPage$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['eula']);
+    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
+      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22') })
+    );
   });
 });
