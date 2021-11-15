@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import "trimbleThemes/hcui/theme.scss";
 
 #annotation-section {
   #annotation-header {
@@ -42,4 +42,13 @@
       line-height: 21px;
     }
   }
+}
+.include-in-count {
+  width: 20px;
+  height: 20px;
+}
+
+.label-text {
+  margin-left: 10px;
+  vertical-align: top;
 }

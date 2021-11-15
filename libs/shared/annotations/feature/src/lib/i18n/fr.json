@@ -37,7 +37,8 @@
     "unknown": "Inconnu",
     "totalLength": "Longueur totale",
     "totalCount": "Nombre total",
-    "of": "sur"
+    "of": "sur",
+    "includeInCount": "Inclure dans le nombre"
   },
   "sidebar": {
     "annotation": "Annotation",

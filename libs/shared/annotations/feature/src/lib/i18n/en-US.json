@@ -37,7 +37,8 @@
     "unknown": "Unknown",
     "totalLength": "Total Length",
     "totalCount": "Total Count",
-    "of": "of"
+    "of": "of",
+    "includeInCount": "Include in Count"
   },
   "sidebar": {
     "annotation": "Annotation",

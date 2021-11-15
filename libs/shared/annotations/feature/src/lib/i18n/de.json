@@ -37,7 +37,8 @@
     "unknown": "Unbekannt",
     "totalLength": "Gesamtlänge",
     "totalCount": "Gesamtanzahl",
-    "of": "von"
+    "of": "von",
+    "includeInCount": "In die Zählung einbeziehen"
   },
   "sidebar": {
     "annotation": "Anmerkung",

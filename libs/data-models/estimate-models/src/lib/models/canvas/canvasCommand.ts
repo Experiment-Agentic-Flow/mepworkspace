@@ -101,6 +101,8 @@ export enum COMMAND {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport = 'svgExport',
+  updateAnnotationCountedByGroupId = "updateAnnotationCountedByGroupId",
+  updateObjectCountById = "updateObjectCountById"
 }
 
 export enum KEY_BINDING_ACTION {
