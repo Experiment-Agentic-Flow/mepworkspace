@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {SharedCanvasFrameworkFeatureModule} from '@hcworkspace/shared/canvas-framework/feature';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxDataGridModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -31,7 +32,8 @@ import { StyleSelectorComponent } from './components/style-selector/style-select
     ReactiveFormsModule,
     SharedUiModule,
     AngularSvgIconModule,
-    FormsModule
+    FormsModule,
+    SharedCanvasFrameworkFeatureModule
   ],
   declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent],
   exports: [StylesOverviewComponent, StyleSelectorComponent],
