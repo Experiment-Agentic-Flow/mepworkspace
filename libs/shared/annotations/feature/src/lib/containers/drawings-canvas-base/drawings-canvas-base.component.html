@@ -44,19 +44,19 @@
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
   <mep-calibrate-drawing-pane
-      #calibratePane
-      *ngIf="isCalibratePaneVisible"
-      [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
-      [messageText]="d('message')"
-      [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
-      [inputPlaceholderText]="d('placeholder')"
-      [cancelText]="'cancel' | transloco"
-      [submitText]="d('setScale')"
-      [isInputRequired]="true"
-      [disableSubmit]="!calculatedScale"
-      (onCancel)="onCalibrateCancel()"
-      (onSubmit)="onCalibrateComplete()"
-      (inputChanged)="onCalibrateInputChanged($event)"
+    #calibratePane
+    *ngIf="isCalibratePaneVisible"
+    [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
+    [messageText]="d('message')"
+    [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+    [inputPlaceholderText]="d('placeholder')"
+    [cancelText]="'cancel' | transloco"
+    [submitText]="d('setScale')"
+    [isInputRequired]="true"
+    [disableSubmit]="!calculatedScale"
+    (onCancel)="onCalibrateCancel()"
+    (onSubmit)="onCalibrateComplete()"
+    (inputChanged)="onCalibrateInputChanged($event)"
   >
   </mep-calibrate-drawing-pane>
 </div>
@@ -64,79 +64,79 @@
 <div id="takeoffMasterContainer" class="takeoff-master-container">
   <!-- Delete confirmation dialog for drawings-->
   <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
-      <dx-popup
-        id="deleteDialog"
-        #deleteDialog
-        class="delete-dialog graphical-takeoff-dialog"
-        [height]="'auto'"
-        [width]="'auto'"
-        [showTitle]="true"
-        title="{{ d('deleteDrawing') }}"
-        [dragEnabled]="false"
-        [shading]="true"
-        [closeOnOutsideClick]="true"
-        [showCloseButton]="false"
-        [(visible)]="isDeleteDialogVisible"
-        (onHidden)="onDeleteDialogHidden($event)"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <div id="deleteDialogMessage" class="dialog-message">
-            {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
-          </div>
-          <div id="deleteDialogButtons" class="dialog-buttons">
-            <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
-              {{ 'cancel' | transloco }}
-            </button>
-            <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
-              {{ d('delete') }}
-            </button>
-          </div>
+    <dx-popup
+      id="deleteDialog"
+      #deleteDialog
+      class="delete-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('deleteDrawing') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isDeleteDialogVisible"
+      (onHidden)="onDeleteDialogHidden($event)"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="deleteDialogMessage" class="dialog-message">
+          {{ d('sureToDelete', { drawingName: drawingToDelete?.name }) }}
         </div>
-      </dx-popup>
+        <div id="deleteDialogButtons" class="dialog-buttons">
+          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteDialogHidden($event)">
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="button-delete" class="t-button danger-button" (click)="deleteDrawing(drawingToDelete)">
+            {{ d('delete') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
 
-      <dx-popup
-        id="removeDialog"
-        #removeDialog
-        class="remove-dialog graphical-takeoff-dialog"
-        [height]="'auto'"
-        [width]="'auto'"
-        [showTitle]="true"
-        title="{{ d('cannotDeleteHeader') }}"
-        [dragEnabled]="false"
-        [shading]="true"
-        [closeOnOutsideClick]="true"
-        [showCloseButton]="false"
-        [(visible)]="isRemoveDialogVisible"
-        (onHidden)="onRemoveDialogHidden($event)"
-      >
-        <div *dxTemplate="let data of 'content'">
-          <div id="removeDialogMessage" class="dialog-message">
-            {{ d('cannotDeleteMessage') }}
-          </div>
-          <div id="removeDialogButtons" class="dialog-buttons">
-            <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
-              {{ 'ok' | transloco }}
-            </button>
-          </div>
+    <dx-popup
+      id="removeDialog"
+      #removeDialog
+      class="remove-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('cannotDeleteHeader') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isRemoveDialogVisible"
+      (onHidden)="onRemoveDialogHidden($event)"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="removeDialogMessage" class="dialog-message">
+          {{ d('cannotDeleteMessage') }}
         </div>
-      </dx-popup>
-    </div>
+        <div id="removeDialogButtons" class="dialog-buttons">
+          <button id="button-ok" class="t-button secondary-color" (click)="onRemoveDialogHidden($event)">
+            {{ 'ok' | transloco }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
 
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'graphicalTakeoff.deleteTakeoff'">
     <dx-popup
-            id="deleteTakeoffItemDialog"
-            #deleteTakeoffDialog
-            class="delete-dialog graphical-takeoff-dialog"
-            [height]="'auto'"
-            [width]="'auto'"
-            [showTitle]="true"
-            title="{{ d('title') }}"
-            [dragEnabled]="false"
-            [shading]="true"
-            [closeOnOutsideClick]="true"
-            [showCloseButton]="false"
-            [(visible)]="isDeleteTakeoffDialogVisible"
-            (onHidden)="hideDeleteTakeoffDialog()"
+      id="deleteTakeoffItemDialog"
+      #deleteTakeoffDialog
+      class="delete-dialog graphical-takeoff-dialog"
+      [height]="'auto'"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isDeleteTakeoffDialogVisible"
+      (onHidden)="hideDeleteTakeoffDialog()"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
@@ -157,7 +157,16 @@
   <mep-autocount-search-popup 
     (editSearchArea)="activateAutoCountTool()">
   </mep-autocount-search-popup>
- 
+  <dx-popup id=autoCountSearchResultPopup
+    [(visible)]="isAutoCountSearchResultVisible" 
+    [width]="'800px'"
+    [height]="'500px'" 
+    [showTitle]="false" 
+    [closeOnOutsideClick]="false" 
+    (onContentReady)="onContentReady($event)">
+    <mep-autocount-search-result (close)="onCloseAutoCountSearchResult()">       
+    </mep-autocount-search-result>
+  </dx-popup>
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
@@ -178,7 +187,7 @@
         [users]="annotationUsers"
         [filterState]="annotationFilterState"
         (annotationFilterChange)="onAnnotationFilterChange($event)"
-       >
+      >
       </mep-annotation-filters-panel>
     </ng-template>
 
@@ -225,7 +234,14 @@
 
 <mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
-  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
+  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"  
+  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
   >
 </mep-autocount-side-panel>
+
+<mep-autocount-toast-component 
+  [isShown]="isAutoCountToasterShown"
+  (autoCountToastCancelled)="onAutoCountToastCancelled()"
+>
+</mep-autocount-toast-component>

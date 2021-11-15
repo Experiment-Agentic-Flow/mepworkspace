@@ -1,4 +1,4 @@
-import { LinePatternType, PointStyleType } from '@hcworkspace/data-models/estimate-models';
+import {CIRCLE_STYLES, LinePatternType} from '@hcworkspace/data-models/estimate-models';
 import { stylesQuery } from './styles.selectors';
 
 describe('Styles Selectors', () => {
@@ -22,7 +22,7 @@ describe('Styles Selectors', () => {
     {
       id: '1',
       name: 'test',
-      pointStyle: PointStyleType.Circle,
+      pointStyle: CIRCLE_STYLES.circle,
       strokeWidth: 12,
       highlighterWidth: 23,
       linePattern: LinePatternType.Dashed,

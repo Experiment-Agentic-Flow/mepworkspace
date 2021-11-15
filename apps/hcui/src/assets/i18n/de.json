@@ -687,7 +687,11 @@
       "undoInRun": "Rückgängig machen",
       "deleteAnnotation": "Löschen",
       "copy": "Kopieren",
-      "paste": "Einfügen"
+      "paste": "Einfügen",
+      "adder": {
+        "enable": "Addierer aktivieren",
+        "disable": "Addierer deaktivieren"
+      }
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -750,6 +754,16 @@
       "customRotationIntervalLabel": "Intervall",
       "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
       "editSelection":"Auswahl bearbeiten"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Primärsuche:",
+      "closeButton": "Schliessen",
+      "drawResultsButton": "Ergebnisse zeichnen"
+    },
+    "autoCountToast": {
+      "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+      "cancelButton": "Abbrechen"
     }
   },
   "autoCount": {

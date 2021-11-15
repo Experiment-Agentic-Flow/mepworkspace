@@ -81,9 +81,7 @@ describe('LoginOrchestrationEffects', () => {
   it('should dispatch a ClearCustomerState and ClearLicenseState action after the token has been set', () => {
     actions$ = hot('a', { a: new SetToken(<any>{}) });
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    expect(subject.setToken$).toBeObservable(
-      hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: CustomerActions.ClearLicenseState() })
-    );
+    expect(subject.setToken$).toBeObservable(hot('(ab)', { a: CustomerActions.ClearCustomerState(), b: CustomerActions.clearLicenseState() }));
   });
 
   it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {

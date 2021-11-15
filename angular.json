@@ -620,35 +620,6 @@
         }
       }
     },
-    "mepfeature": {
-      "projectType": "library",
-      "root": "libs/mepfeature",
-      "sourceRoot": "libs/mepfeature/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/mepfeature/tsconfig.lib.json", "libs/mepfeature/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/mepfeature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/mepfeature/src/test.ts",
-            "tsConfig": "libs/mepfeature/tsconfig.spec.json",
-            "karmaConfig": "libs/mepfeature/karma.conf.js"
-          },
-          "outputs": ["testreports/mepfeature"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "ipaddress": {
       "projectType": "library",
       "root": "libs/ipaddress",
@@ -7462,6 +7433,38 @@
             "karmaConfig": "libs/shared/feature-flags/model/karma.conf.js"
           },
           "outputs": ["testreports/shared-feature-flags-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-user-interface-mep-toast": {
+      "projectType": "library",
+      "root": "libs/shared/user-interface/mep-toast",
+      "sourceRoot": "libs/shared/user-interface/mep-toast/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/user-interface/mep-toast/tsconfig.lib.json",
+              "libs/shared/user-interface/mep-toast/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-toast/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/user-interface/mep-toast/src/test.ts",
+            "tsConfig": "libs/shared/user-interface/mep-toast/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-interface/mep-toast/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-user-interface-mep-toast"]
         }
       },
       "schematics": {

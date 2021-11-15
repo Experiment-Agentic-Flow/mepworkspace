@@ -8,6 +8,18 @@
     "company": "Company",
     "continue": "Continue"
   },
+  "settingsMenu": {
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile"
+    }
+  },
   "eula": {
     "decline": "Decline",
     "accept": "Accept",
