@@ -10,13 +10,15 @@ import { ContentBrowserFacade } from './content-browser.facade';
 import * as contentBrowserActions from './content-browser.actions';
 import * as sharedActions from '@hcworkspace/teklamep/shared/state';
 import { ContentDataService, SearchFilterCategory } from '@hcworkspace/teklamep/contentbrowser/util';
+import { Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 export class ContentBrowserEffects {
   constructor(
     private contentDataService: ContentDataService,
     private actions$: Actions,
-    private contentBrowserFacade: ContentBrowserFacade
+    private contentBrowserFacade: ContentBrowserFacade,
+    private router: Router
   ) {}
 
   loadFilterCategoriesSuccess$ = createEffect(() =>
@@ -30,12 +32,15 @@ export class ContentBrowserEffects {
     this.actions$.pipe(
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$),
-      map(([_, selectedFilters]) => {
+      switchMap(([_, selectedFilters]) => {
+        if (!selectedFilters.length) {
+          return EMPTY;
+        }
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length !== 0) {
-          return contentBrowserActions.updateFilterLoading({ loadingState: false });
+          return [contentBrowserActions.updateFilterLoading({ loadingState: false })];
         }
-        return contentBrowserActions.updateFilterLoading({ loadingState: true });
+        return [contentBrowserActions.updateFilterLoading({ loadingState: true })];
       }),
       catchError((error) => of(sharedActions.displayError({ newError: error })))
     )
@@ -59,6 +64,9 @@ export class ContentBrowserEffects {
       ofType(contentBrowserActions.updateSelectedFilters),
       withLatestFrom(this.contentBrowserFacade.selectedFilterCategories$, this.contentBrowserFacade.filterCategories$),
       switchMap(async ([action, selectedFilters, filterCategories]) => {
+        if (!selectedFilters.length) {
+          return contentBrowserActions.changeSelectedManufacturerOrDiscipline();
+        }
         const headingsList = this.findHeadingById(action.selection, filterCategories);
 
         if (headingsList.length === 2) {
@@ -103,10 +111,13 @@ export class ContentBrowserEffects {
     )
   );
 
-  resetDetailsFilters$ = createEffect(() =>
+  navigateToDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(contentBrowserActions.changeSelectedProductType),
-      map((_) => contentBrowserActions.resetDetailsFilters())
+      map((_) => {
+        this.router.navigate(['/details']);
+        return contentBrowserActions.resetDetailsFilters();
+      })
     )
   );
 

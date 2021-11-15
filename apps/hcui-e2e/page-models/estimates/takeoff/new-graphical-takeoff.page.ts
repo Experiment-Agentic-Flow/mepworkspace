@@ -31,13 +31,11 @@ export class NewGraphicalTakeoffPage {
   CommitButton = element(by.id('submitButton'));
   CreateAndCommitGraphicalButton = element(by.id('submitButton'));
   CreateAndCommitFullScreenButton = element(by.id('submitButton'));
-  CreateItemButton = element(by.id('commonButtonContainer'));
+  CreateItemButton = element(by.id('secondaryButtonContainer'));
   ContentSource = element(by.id('contentSearchContainer')).element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
   CustomItemButton = element(by.id('estimateTakeoffCustomItem'));
-  EnterQuantityTextbox = element(by.id('quantityInput-takeoff-add-item')).element(
-    by.css('[class="dx-texteditor-input"]')
-  );
+  EnterQuantityTextbox = element(by.id('quantityInput')).element(by.css('[class="dx-texteditor-input"]'));
   EnterQuantityCustomItemGraphicalTextbox = element(by.id('quantityInput-takeoff-add-custom-item-graphical'));
   EnterQuantityCustomItemFullScreenTextbox = element(by.id('quantityInput-takeoff-add-custom-item-nongraphical'));
   FavoritesIcon = element(by.id('favoritesTakeoff'));
@@ -59,9 +57,9 @@ export class NewGraphicalTakeoffPage {
   SearchIcon = element(by.id('estimateTakeoffSearch'));
   TakeoffButton = element(by.id('contentSearchContainer')).element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchContainer')).element(by.id('contentSearchInput'));
-
   RightMenuCommitItem = element(by.id('commitRunMenuItem'));
-
+  DrawingDropdown = element(by.css('[class="drawing-tab"]')).element(by.css('[class="ng-input"]'));
+  
   public async ClickArrowShape() {
     await this.EventHandler.Click(this.ArrowShape);
   }
@@ -209,4 +207,9 @@ export class NewGraphicalTakeoffPage {
   public async ClickItemToSelectInDrawingDropdown(drawingToSelect) {
     await this.EventHandler.SelectValueFromElement(this.ItemToSelectInDrawingDropdown, drawingToSelect);
   }
+
+  public async ClickDrawingDropdown() {
+    await this.EventHandler.Click(this.DrawingDropdown);
+  }
+
 } // end NewGraphicalTakeoffPage

@@ -20,12 +20,32 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       isFeatureProWbsEnabled$: of(),
-      estimateWbsTrees$: of(<any>[])
+      estimateWbsTrees$: of(<any>[]),
+      isAutomaticFittingsEnabled$: of(true),
+    };
+    const columnDefinitionsStub = {
+      catalogNumber: { dataField: 'catalogNumber' },
+      itemDescription: { dataField: 'itemDescription' },
+      size: { dataField: 'sizeString' },
+      workBreakdown: { dataField: 'workBreakdown1' },
+      workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1' }, { dataField: 'wbs-extended-2' }],
+      drawing: { dataField: 'drawingName' },
+      quantity: { dataField: 'quantity' },
+      attachments: { dataField: 'attachments' },
+      price: { dataField: 'unitPrice' },
+      discountMultiplier: { dataField: 'discountMultiplier' },
+      netPrice: { dataField: 'netPrice' },
+      labor: { dataField: 'labor' },
+      pricePerUnit: { dataField: 'priceLaborUnit' },
+      totalPrice: { dataField: 'priceTotal' },
+      totalLabor: { dataField: 'laborTotal' },
+      origin: { dataField: 'origin' },
+      source: { dataField: 'source' },
     };
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridNaElectricalConfig,
-        TakeoffAuditTrailGridColumnDefinition,
+        { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
@@ -41,7 +61,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
 
   it('should provide the right columns to TakeoffAuditTrail grid for NA Electrical', () => {
     const dataFields = [
-      'catalog',
       'catalogNumber',
       'itemDescription',
       'sizeString',
@@ -56,13 +75,12 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'priceLaborUnit',
       'priceTotal',
       'laborTotal',
+      'origin',
+      'catalog',
     ];
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
 
-    expect(config.options.columns.length).toEqual(dataFields.length);
-    dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
-    });
+    dataFields.every(field => config.options.columns.map(c => c.dataField).includes(field));
   });
 
   it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical', () => {

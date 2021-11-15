@@ -50,7 +50,6 @@
     "idNumberJob": "ID für den Offerte",
     "idUsed": "Diese ID wird bereits verwendet. Geben Sie eine andere Offerten-ID ein.",
     "whatToCopy": "Was ist zu kopieren",
-    "scheduleItems": "Zeitplanelemente",
     "systems": "Systeme",
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
@@ -154,8 +153,7 @@
     "estimatesWithoutProject": "Offerten ohne Projekt",
     "failedToRemovePeopleFromProject": "Fehler beim Entfernen von Personen aus dem Projekt: ",
     "dontHavePermissionToDeleteTheProject": "Sie sind nicht berechtigt das Projekt zu löschen",
-    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten",
-    "createDisabledTooltip": "Erstellen Sie unbegrenzt Projekte. Holen Sie sich ein Jahresabonnement für Estimation MEP!"
+    "dontHavePermissionToEditTheProject": "Sie sind nicht berechtigt das Projekt zu bearbeiten"
   },
   "menu": {
     "drawings": "Zeichnungen",
@@ -165,9 +163,7 @@
     "closeout": "Ausschreibung",
     "backToEstimates": "Zurück zu den Offerten",
     "myContent": "Meine Kataloge",
-    "menu": "Menü",
-    "estimateSetup": "Offerte einrichten",
-    "scheduleItems": "Zeitplanelemente"
+    "menu": "Menü"
   },
   "summary": {
     "hrs": "Std",
@@ -381,6 +377,10 @@
       "contacts": "Kontakte",
       "quoteRequestSuccessMessage": "Angebotsanfrage gesendet",
       "quoteRequestFailedMessage": "Fehler beim Senden der Angebotsanforderung"
+    },
+    "pricing": {
+      "getPrice": "Preise erhalten",
+      "selectToGetPrice": "Um Preise zu erhalten, wählen Sie zuerst einen oder mehrere Artikel"
     }
   },
   "error": {
@@ -390,15 +390,10 @@
   },
   "drawings": {
     "title": "Laden Sie Ihre Zeichnungen hoch",
-    "takeOffWithDrawings": "Laden Sie Ihre Zeichnungen hoch",
     "dragAndDrop": "Ziehen Sie Ihre Dateien hierher ODER",
     "browseFiles": "Dateien suchen",
-    "takeOffWithoutDrawings": "Ohne Zeichnungen fortfahren",
-    "continue": "Fortsetzen",
     "searchByDrawingName": "Suche nach dem Zeichnungsnamen",
     "uploaded": "Hochgeladen",
-    "scheduleItems": "Weiter: Zeitplanelemente",
-    "selectSystems": "Weiter: Systeme",
     "continueWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "deleteDrawing": "Zeichnung löschen",
     "delete": "Löschen",
@@ -412,7 +407,6 @@
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
-    "nextTakeOff": "Weiter: Stückliste erstellen",
     "calibrate": {
       "title": "Zeichnung kalibrieren",
       "titleWorkspace": "Arbeitsbereich kalibrieren",
@@ -435,12 +429,15 @@
     "graphicalTakeoffSettings": "Grafische Mengenermittlung Einstellungen",
     "contacts": "Kontakte",
     "sites": "Standorte",
-    "acountManagementNewNavigation": "MyTrimble-Konto verwalten",
+    "manageMyTrimbleAccount": "MyTrimble-Konto verwalten",
+    "setMcaaToken": "MCAA-Token hinzufügen",
+    "updateMcaaToken": "MCAA-Token aktualisieren",
     "tooltip": {
       "mainMenu": "Hauptmenü",
       "home": "Startseite",
       "help": "Hilfe",
-      "profile": "Profil"
+      "profile": "Profil",
+      "mcaaTokenExpired": "MCAA-Token abgelaufen"
     }
   },
   "systems": {
@@ -471,41 +468,7 @@
     "removeSystemQuestion": "Möchten Sie dieses System wirklich entfernen?",
     "saveChanges": "Änderungen speichern",
     "itemLists": "Artikellisten",
-    "scheduleItemTitle": "Weisen Sie Ihren Zeitplan einem System zu",
-    "scheduleItemNote": "Dies sind die Listen, die in Ihrem Zeitplanabschnitt definiert sind. Sie müssen einem System zur Abnahme zugewiesen werden.",
-    "dragItemInfo": "Hier klicken oder ziehen, um zu diesem System zuzuweisen",
-    "scheduleItemLists": "Zeitplanlisten"
-  },
-  "scheduleitems": {
-    "addScheduleItem": "Zeitplanelementen hinzufügen",
-    "noItems": "Keine Artikeln",
-    "title": "Artikeln aus Zeitplänen hinzufügen",
-    "symbol": "Symbol",
-    "description": "Bezeichnung",
-    "itemType": "Artikeltyp",
-    "labor": "Arbeit",
-    "price": "Preis",
-    "quantityIs": "Menge ist",
-    "deleteItem": "Artikel löschen",
-    "countBased": "Anzahl basiert",
-    "lengthBased": "Länge basiert",
-    "symbolRequiredValidation": "Das Symbol ist erforderlich",
-    "symbolUniqueValidation": "Das Symbol muss eindeutig sein",
-    "descriptionRequiredValidation": "Die Bezeichnung ist erforderlich",
-    "itemTypeRequiredValidation": "Der Artikeltyp ist erforderlich",
-    "quantityTypeRequiredValidation": "Die Mengenart ist erforderlich",
-    "laborRangeValidation": "Arbeit muss eine Zahl grösser oder gleich 0.000 sein",
-    "priceRangeValidation": "Der Preis muss eine Zahl zwischen 0.00 und 99999.00 sein",
-    "symbolPlaceholder": "Ein Symbol eingeben",
-    "descriptionPlaceholder": "Eine Bezeichnung eingeben",
-    "itemTypePlaceholder": "Einen Artikeltyp eingeben",
-    "loadError": "Zeitplanelemente konnten nicht geladen werden",
-    "saveError": "Zeitplanelement konnte nicht gespeichert werden",
-    "exportScheduleItems": "Zeitplanelemente exportieren",
-    "enterOrTabToCreate": "Zum Erstellen Eingabe- oder Tabulatortaste drücken",
-    "nextSystems": "Weiter: Systeme",
-    "scheduleItems": "Zeitplanelemente",
-    "nextTakeOff": "Weiter: Stückliste erstellen"
+    "dragItemInfo": "Hier klicken oder ziehen, um zu diesem System zuzuweisen"
   },
   "closeout": {
     "totalHours": "Gesamtstunden",
@@ -721,11 +684,14 @@
       "lock": "Sperren",
       "unlock": "Entriegeln",
       "addToRun": "Zum Ausführen hinzufügen",
-      "paste": "Einfügen",
       "undoInRun": "Rückgängig machen",
       "deleteAnnotation": "Löschen",
       "copy": "Kopieren",
-      "paste": "Einfügen"
+      "paste": "Einfügen",
+      "adder": {
+        "enable": "Addierer aktivieren",
+        "disable": "Addierer deaktivieren"
+      }
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -765,11 +731,39 @@
       "cancelButton": "Abbrechen",
       "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
     },
-    "sidebar": {
-      "annotation": "Anmerkung",
-      "apply": "Anwenden",
-      "cancel": "Abbrechen"
+    "autoCountPanel": {
+      "autoCount": "Automatische Zählung",
+      "newSearch": "Neue Suche",
+      "repeatSearch": "Suche wiederholen"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Abbrechen",
+      "searchButton": "Suchen",
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Neue Primärsuche",
+      "nameLabel": "Name",
+      "namePlaceholder": "Name eingeben",
+      "confidenceLabel": "Konfidenz",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Ursprüngliche Rotation",
+      "cardinalRotations": "90° Rotationen",
+      "customRotations": "Benutzerdefinierte Rotationen",
+      "customRotationLabel": "Benutzerdefinierte Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "Ende",
+      "customRotationIntervalLabel": "Intervall",
+      "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
+      "editSelection":"Auswahl bearbeiten"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Primärsuche:",
+      "closeButton": "Schliessen",
+      "drawResultsButton": "Ergebnisse zeichnen"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -791,6 +785,8 @@
     "DisabledDuplicateButtonTooltip": "Wählen Sie zum Duplizieren der Auswahl eine Zeile aus",
     "attachmentsButtonTooltip": "Anhänge",
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
+    "enabledReplaceButtonTooltip": "[Replace Item]",
+    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -829,7 +825,8 @@
       "workBreakdown": "Gliederung",
       "drawing": "Zeichnung",
       "noDrawing": "Keine Zeichnung",
-      "attachments": "Anhänge"
+      "attachments": "Anhänge",
+      "origin": "Ursprung"
     },
     "addItem": {
       "takeoffItem": "Artikel hinzufügen",
@@ -897,6 +894,10 @@
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
     },
+    "replaceItem": {
+      "title": "[Replace Item]",
+      "findAMatchTitle": "[Find A Match]"
+    },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
     },
@@ -925,7 +926,6 @@
     "lengthBased": "Länge",
     "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
-    "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
     "drawingScaleMessage": "Legen Sie als erstes den Masstab fest,",
     "canBeginTakeoff": " erst dann können Sie mit der Stückliste beginnen",
@@ -969,7 +969,9 @@
       "unableToRotate": "Zeichnung kann nicht gedreht werden, da Anmerkungen oder Abnahmen vorhanden sind",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
-      "autoCount": "[Auto Count]"
+      "autoCount": "[Auto Count]",
+      "activatePolarMode": "Polar-Modus aktivieren",
+      "deactivatePolarMode": "Polar-Modus deaktivieren"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Ihre Zeichnungen hochladen",
@@ -978,11 +980,6 @@
       "drawingCode": "Code",
       "drawingNameRequired": "Zeichnungsname ist erforderlich",
       "deleteDrawing": "Zeichnung löschen",
-      "uniqueDrawingName": "Dieser Zeichnungsname und dieser Code wurden bereits verwendet",
-      "removeDrawing": "Zeichnung entfernen",
-      "removeInUseDrawing": "Sie können diese Zeichnung nicht entfernen, da ihr bereits Abnahmen zugeordnet sind.",
-      "removeSavedDrawingFirstPart": "Sie können die Zeichnung nicht entfernen,",
-      "removeSavedDrawingSecondPart": "da ihr bereits Abnahmen zugeordnet sind.",
       "noDrawing": "Keine Zeichnungen"
     },
     "drawingScale": {
@@ -1202,6 +1199,10 @@
     "polygonWorkspaceLabel": "Polygon-Arbeitsbereich",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Ihr Hinweis eingeben",
+    "selection": {
+      "onlyPoints": "[Only points can be selected]",
+      "onlyPointsFromSameGroup": "Nur Punkte aus demselben Lauf oder der derselben Gruppe können ausgewählt werden"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "Sie sollten mindestens 2 Punkte auswählen",
@@ -1394,12 +1395,15 @@
   "workBreakdownStructure": {
     "addTag": "Kennzeichen hinzufügen",
     "deleteTag": "Kennzeichen löschen",
+    "deleteTagDisabled": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
+    "deleteTagEnabled": "Artikel löschen",
     "tagName": "Kennzeichnen-Name",
     "treeNames": {
       "Work Breakdown": "Gliederung",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Bereich"
+      "WorkBreakdown4": "Bereich",
+      "emptyCategory": "Fügen Sie bitte einen Tag zu dieser Kategorie hinzu"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Gliederung",
@@ -1407,7 +1411,8 @@
       "selectPlaceholder": "Wählen Sie ein Kennzeichen aus",
       "manageWorkBreakdownOption": "Gliederungen verwalten",
       "manageWbsExtendedOption": "Kennzeichen hinzufügen oder löschen",
-      "workBreakdownPlaceholderEditMode": "Wählen..."
+      "workBreakdownPlaceholderEditMode": "Wählen...",
+      "addTag": "Kennzeichen hinzufügen"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Kunden-Arbeitsaufschlüsselungsarchiv konnte nicht erstellt werden",

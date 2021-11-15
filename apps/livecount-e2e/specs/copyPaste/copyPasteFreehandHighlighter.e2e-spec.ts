@@ -14,11 +14,12 @@ describe('Copy Paste Non-Disconnected Freehand Highlighter Annotation and verify
   const _copyPasteHelper = new CopyPasteHelper();
   const _stateHandler = new StateHandler();
 
+  const projectName = 'LCC Automation'
   const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -34,9 +35,9 @@ describe('Copy Paste Non-Disconnected Freehand Highlighter Annotation and verify
       const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200];
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, 'endRun');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(100, 100, 'copy');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(300, 100, 'paste');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, true);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 100, 100, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 300, 100, 'paste');
       await browser.sleep(1000);
     });
 
@@ -72,11 +73,11 @@ describe('Copy Paste Non-Disconnected Freehand Highlighter Annotation and verify
       const xArray = [CoordinatesResources.XCoord200, CoordinatesResources.XCoord400];
       const yArray = [CoordinatesResources.YCoord200, CoordinatesResources.YCoord400];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, 'endRun');
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(200, 200, 'c');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('freehandHighlighter', 'clickAndDrag', xArray, yArray, true);
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 200, 200, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
       await browser.sleep(500);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(200, 200, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 200, 200, 'v');
       await browser.sleep(1000);
     });
 

@@ -7,12 +7,14 @@ import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordi
 
 describe('Draw Length annotation and verify annotation properties', () => {
     const _stateHandler = new StateHandler();
+    
     const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
+    const projectName = 'LCC Automation'
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/8" = 1\'';
   
     beforeAll(async () => {
-      await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+      await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     });
   
     afterAll(async () => {
@@ -27,7 +29,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100];
             const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
-            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, 'endRun');
+            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, true);
             await browser.sleep(500);
         });
 
@@ -87,7 +89,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             });
     
             it('should verify annotation LENGTH property for LINE SEGMENT in single segment length run', async () => {
-                expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 1)).toBe(4.67);
+                expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 1)).toBe(4.68);
             });
         });
 
@@ -135,7 +137,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200, CoordinatesResources.XCoord350];
             const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
 
-            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, 'endRun');
+            await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, true);
             await browser.sleep(500);
         });
     
@@ -195,7 +197,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             });
     
             it('should verify annotation LENGTH property for FIRST LINE SEGMENT in TWO segment length run', async () => {
-                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 1)).toBe(31.13);
+                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 1)).toBe(31.17);
             });
         });
 
@@ -262,7 +264,7 @@ describe('Draw Length annotation and verify annotation properties', () => {
             });
     
             it('should verify annotation LENGTH property for SECOND LINE SEGMENT in TWO segment length run', async () => {
-                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 3)).toBe(46.69);
+                expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 3)).toBe(46.75);
             });
         });
 

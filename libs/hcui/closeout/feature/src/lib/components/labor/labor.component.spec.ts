@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 import { MockComponent } from 'ng-mocks';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
@@ -11,6 +11,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -34,7 +35,7 @@ describe('LaborComponent', () => {
     laborCostTotal: 0,
     directStarted: false,
     indirectStarted: false,
-    breakdownStarted: false
+    breakdownStarted: false,
   };
 
   @Component({ template: '', selector: 'mep-directlabor' })
@@ -53,40 +54,51 @@ describe('LaborComponent', () => {
 
   closeoutFacadeStub = <any>{
     labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) { },
+    LaborLandingShow(x: boolean) {},
     onShowLaborLanding: of(dummyBoolean),
     onShowDirectLaborTotals: of(dummyBoolean),
-    DirectLaborTotalsShow(x: boolean) { },
-    sectionStarted(x: any) { },
+    DirectLaborTotalsShow(x: boolean) {},
+    sectionStarted(x: any) {},
+    sectionStartedUsingLineItemData(x: any) {},
   };
 
   const featureToggleData: any = {
     TruEst_UKLicense: true,
-    TruEst_SwissLicense: false
+    TruEst_SwissLicense: false,
   };
 
   const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
-    }
+    },
+  };
+
+  const dummyEstimate = <any>{
+    version: 1,
+  };
+
+  let estimateFacadeStub: EstimatesFacade;
+  estimateFacadeStub = <any>{
+    selectedEstimate$: of(dummyEstimate),
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-      declarations: [LaborComponent,
+      declarations: [
+        LaborComponent,
         DirectLaborMockComponent,
         IndirectLaborMockComponent,
         MockComponent(BlendedrateComponent),
-        MockComponent(BreakmasterComponent)
+        MockComponent(BreakmasterComponent),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
-    })
-      .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -135,29 +147,56 @@ describe('LaborComponent', () => {
     expect(component.returnToLaborVisible).toBeFalsy();
   });
 
-  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-    const stateService = TestBed.inject(CloseoutStateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const newNavigationValues = [];
-
+  it('should call sectionStarted from closeoutFacade on setVisibility for v1 estimates', () => {
     const fixture = TestBed.createComponent(LaborComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      newNavigationValues.push(value);
-      done();
-    });
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
 
-    expect(newNavigationValues.length).toBe(1);
-    expect(newNavigationValues[0]).toEqual(true);
+    const estimateId = '123';
+    component.estimateId = estimateId;
+    component.estimateVersion2 = false;
+
+    spyOn(closeoutFacade, 'sectionStarted');
+
+    component.setVisibility('mep-crewrate');
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Direct);
+
+    component.setVisibility('mep-indirectlabor');
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Indirect);
+
+    component.setVisibility('mep-breakmaster');
+    expect(closeoutFacade.sectionStarted).toHaveBeenCalledWith(LaborSection.Breakdown);
+  });
+
+  it('should call sectionStartedUsingLineItemData from closeoutFacade on setVisibility for v2 estimates', () => {
+    const fixture = TestBed.createComponent(LaborComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+    const estimateId = '123';
+    component.estimateId = estimateId;
+    component.estimateVersion2 = true;
+
+    spyOn(closeoutFacade, 'sectionStartedUsingLineItemData');
+
+    component.setVisibility('mep-crewrate');
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Direct, estimateId);
+
+    component.setVisibility('mep-indirectlabor');
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Indirect, estimateId);
+
+    component.setVisibility('mep-breakmaster');
+    expect(closeoutFacade.sectionStartedUsingLineItemData).toHaveBeenCalledWith(LaborSection.Breakdown, estimateId);
   });
 
   describe('setVisibility() should be called correctly based on subSection', () => {
     it('subSection is DirectLabor', () => {
       // Arrange
       component.subSection = 'DirectLabor';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => { });
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => { });
+      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
+      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => {});
 
       // Act
       component.ngOnInit();
@@ -171,8 +210,8 @@ describe('LaborComponent', () => {
     it('subSection is BreakdownFactoring', () => {
       // Arrange
       component.subSection = 'BreakdownFactoring';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => { });
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => { });
+      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
+      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => {});
 
       // Act
       component.ngOnInit();
@@ -186,8 +225,8 @@ describe('LaborComponent', () => {
     it('subSection is IndirectLabor', () => {
       // Arrange
       component.subSection = 'IndirectLabor';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => { });
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => { });
+      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => {});
+      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => {});
 
       // Act
       component.ngOnInit();
@@ -197,7 +236,6 @@ describe('LaborComponent', () => {
       expect(setSpy).toHaveBeenCalledWith('mep-indirectlabor');
       expect(checkSpy).toHaveBeenCalled();
     });
-
   });
 
   it('onUpdateFooterNav() should emit', () => {

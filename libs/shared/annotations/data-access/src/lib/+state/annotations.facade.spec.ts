@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup} from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsFacade } from './annotations.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
@@ -23,17 +23,17 @@ describe('AnnotationsFacade', () => {
 
   describe('annotationsTemplate$', () => {
     it('should return the annotations template', () => {
-        const annotationTemplate = {
-            "type":"triangle",
-            "version":1,
-            "originX":"center",
-            "originY":"center",
-            "left":-240.67,
-            "top":-115.68,
-            "width":20,
-            "height":20,
-            "fill":"#A51D25"
-          };
+      const annotationTemplate = {
+        "type": "triangle",
+        "version": 1,
+        "originX": "center",
+        "originY": "center",
+        "left": -240.67,
+        "top": -115.68,
+        "width": 20,
+        "height": 20,
+        "fill": "#A51D25"
+      };
       const mockStore = TestBed.inject(Store);
       spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === annotationsQuery.getAnnotationsTemplate) {
@@ -69,6 +69,14 @@ describe('AnnotationsFacade', () => {
       subject.createAnnotationGroup(null);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.createAnnotationGroup(null));
     });
+
+    it('should dispatch an action to create the annotation group with group id', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.createAnnotationGroup(<any>{});
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('updateCurrentAnnotationGroup', () => {
@@ -89,9 +97,9 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.updateAnnotationGroup(<any>{id:"12345"});
+      subject.updateAnnotationGroup(<any>{ id: "12345" });
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{id:"12345"}));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: "12345" }));
     });
   });
 
@@ -153,8 +161,8 @@ describe('AnnotationsFacade', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = spyOn(storeStub, 'dispatch');
     const subject = TestBed.inject(AnnotationsFacade);
-    subject.persistAnnotation(<AnnotationGroup> {});
-    expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup> {}));
+    subject.persistAnnotation(<AnnotationGroup>{});
+    expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroupSuccess(<AnnotationGroup>{}));
   });
 
   describe('saveNonTakeoffAnnotations', () => {
@@ -162,7 +170,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
-      const expected = <any>{id: "test"};
+      const expected = <any>{ id: "test" };
 
       subject.saveNonTakeoffAnnotations(expected);
 
@@ -187,7 +195,7 @@ describe('AnnotationsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
       const facade = TestBed.inject(AnnotationsFacade);
-      const command: CanvasCommand = <any>{id: '1', name: 'test Command'};
+      const command: CanvasCommand = <any>{ id: '1', name: 'test Command' };
       facade.setActiveCanvasCommand(command);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setActiveCanvasCommand(command));
     });
@@ -207,8 +215,8 @@ describe('AnnotationsFacade', () => {
     it('updateAnnotationsScale should dispatch a updateAnnotationScale action', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const mockDrawingId='drawing-id';
-      const mockMultiplier= 0.5;
+      const mockDrawingId = 'drawing-id';
+      const mockMultiplier = 0.5;
       const facade = TestBed.inject(AnnotationsFacade);
       facade.updateAnnotationsScale(mockDrawingId, mockMultiplier);
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier));
@@ -234,4 +242,114 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('annotationType$', () => {
+    it('should return current annotation Type', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getAnnotationType) {
+          return of('test-type');
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.annotationType$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual('test-type');
+    });
+  });
+
+  describe('annotationLength$', () => {
+    it('should return current annotation length', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getAnnotationLength) {
+          return of(25.12);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.annotationLength$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(25.12);
+    });
+  });
+
+  describe('annotationCount$', () => {
+    it('should return current annotation count', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getAnnotationCount) {
+          return of({ counted: 2, totalCount: 2 });
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.annotationCount$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual({ counted: 2, totalCount: 2 });
+    });
+  });
+
+  describe('annotationDetails$', () => {
+    it('should return current annotation', () => {
+      const groupDetail = <AnnotationGroup>{
+        id: 'id-2',
+        annotations: [
+          <Annotation>{ type: 'line', length: 25 },
+          <Annotation>{ type: 'line', length: 75 }
+        ]
+      };
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getSelectedAnnotationGroup) {
+          return of(groupDetail);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.selectedAnnotationGroup$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(groupDetail);
+    });
+  });
+
+  describe('setSelectedAnnotation', () => {
+    it('should dispatch a setSelectedAnnotation action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.setSelectedAnnotationGroup('123');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotation('123'));
+    })
+  });
+
+  describe('clearSelectedAnnotation', () => {
+    it('clearSelectedAnnotation should dispatch a clearSelectedAnnotation action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.clearSelectedAnnotationGroup();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotation());
+    })
+  });
+
+  describe('selectedAnnotationStyleChanged', () => {
+    it('should dispatch a annotationStyleChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.selectedAnnotationStyleChanged('id-1');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
+    })
+  });
 });

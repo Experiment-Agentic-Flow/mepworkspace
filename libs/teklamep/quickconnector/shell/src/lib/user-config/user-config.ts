@@ -47,7 +47,6 @@ export class UserConfig {
       ? params.searchParams
           .get(e2etoken)
           .toString()
-          .toLowerCase()
       : undefined;
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)

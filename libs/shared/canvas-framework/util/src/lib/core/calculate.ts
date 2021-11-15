@@ -332,7 +332,7 @@ export default class Calculate {
   }
 
   static getScaleMultiplier(scale: any): number {
-    if (scale.scaleType !== 'NoScale') {
+    if (scale && scale.scaleType !== 'NoScale') {
       if (scale.drawingUoM.isMetric) {
         let calc1: any = (scale.drawingLength / scale.screenLength / Config.DRAWING_DPI) * Config.CMMULTIPLIER;
         return parseFloat(calc1);

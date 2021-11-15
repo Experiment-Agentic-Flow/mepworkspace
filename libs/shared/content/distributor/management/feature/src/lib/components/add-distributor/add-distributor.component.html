@@ -1,0 +1,59 @@
+<div class="add-distributor-container bg-white" *transloco="let t; read: 'distributorManagement.addDistributors'">
+  <label id="searchCriteriaHeader" class="search-criteria-header">{{ t('searchCriteria') }}</label>
+
+  <form autocomplete="off" (ngSubmit)="onFormSubmit()" [formGroup]="searchCriteriaForm">
+    <div class="search-criteria">
+      <div id="zipCode" class="search-criteria-input">
+        <div class="search-criteria-label">
+          {{ t('zipCode') }}
+          <span class="dx-field-item-required-mark">&nbsp;*</span>
+        </div>
+        <input id="txtZipCode" class="theme-input" formControlName="zipCodeFormControl" type="search" clearButton />
+      </div>
+
+      <div id="distance" class="search-criteria-input">
+        <div class="search-criteria-label">
+          {{ t('distance') }}
+          <span class="dx-field-item-required-mark">&nbsp;*</span>
+        </div>
+        <ng-select id="distanceSelect" formControlName="distanceFormControl" [clearable]="false" [searchable]="false">
+          <ng-option *ngFor="let distance of distances" [value]="distance">
+            {{ distance.description }}
+          </ng-option>
+        </ng-select>
+      </div>
+
+      <div id="industry" class="search-criteria-input">
+        <div class="search-criteria-label">
+          {{ t('industry') }}
+          <span class="dx-field-item-required-mark">&nbsp;*</span>
+        </div>
+        <ng-select id="industrySelect" formControlName="industryFormControl" [clearable]="false" [searchable]="false">
+          <ng-option *ngFor="let industry of industries" [value]="industry">
+            {{ industry }}
+          </ng-option>
+        </ng-select>
+      </div>
+
+      <button id="btnSearch" class="theme-button-primary" type="submit" [disabled]="searchDisabled">
+        {{ t('search') }}
+      </button>
+    </div>
+  </form>
+
+  <div
+    id="searchResults"
+    class="distributors-grid-container"
+    [mepSpinner]="showBusy"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
+  >
+    <mep-grid
+      #distributorsGrid
+      id="distributorsGrid"
+      class="mep-grid mep-grid-list"
+      [ngClass]="searchPerformed ? 'distributors-grid' : ''"
+      [gridOptions]="gridOptions"
+    ></mep-grid>
+  </div>
+</div>

@@ -22,6 +22,7 @@ export interface WbsState {
   isManageWbsSliderOpened: boolean;
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
+  lastUsedWorkBreakdowns: WbsNode[];
 }
 
 export interface WbsPartialState {
@@ -41,6 +42,7 @@ export const initialState: WbsState = {
   isManageWbsSliderOpened: false,
   isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
+  lastUsedWorkBreakdowns: [],
 };
 
 export const reducer = createReducer(
@@ -93,13 +95,19 @@ export const reducer = createReducer(
     ...state,
     lastCreatedNode: null,
   })),
-  on(WbsActions.createNodeSuccess, (state, action) => ({
-    ...state,
-    activeNodes: [...state.activeNodes, action.node],
-    deletedNodes: state.deletedNodes.filter((node) => node.nodeName !== action.node.nodeName),
-    lastCreatedNode: action.node,
-    lastUsedNode: action.node,
-  })),
+  on(WbsActions.createNodeSuccess, (state, action) => {
+    const reactivatedNodeByCategory: WbsNode = state.deletedNodes.find(
+      (node) => node.nodeName === action.node.nodeName && node.treeId === action.node.treeId
+    );
+
+    return {
+      ...state,
+      activeNodes: [...state.activeNodes, action.node],
+      deletedNodes: state.deletedNodes.filter((node) => node.id !== reactivatedNodeByCategory?.id),
+      lastCreatedNode: action.node,
+      lastUsedNode: action.node,
+    };
+  }),
   on(WbsActions.wbsError, (state) => ({
     ...state,
     lastCreatedNode: null,
@@ -191,10 +199,17 @@ export const reducer = createReducer(
       activeNodes: actualActivatedNodes,
       deletedNodes: actualDeletedNodes,
       defaultNodeCopies: actualDefaultNodeCopies,
-      isManageWbsSliderOpened: false,
       isWbsUpdateInProgress: false,
     };
-  })
+  }),
+  on(WbsActions.setLastUsedWorkBreakdownsSuccess, (state, action) => ({
+    ...state,
+    lastUsedWorkBreakdowns: action.wbsNodes,
+  })),
+  on(WbsActions.resetUsedWorkBreakdowns, (state) => ({
+    ...state,
+    lastUsedWorkBreakdowns: [],
+  }))
 );
 
 export function wbsReducer(state: WbsState | undefined, action: Action) {

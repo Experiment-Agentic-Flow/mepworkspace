@@ -2,10 +2,10 @@ import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import {
   CompanySettings,
   DiscriminatorIndustry,
-  FeatureToggleData,
   MeasurementUnits,
   Region,
   Tier,
@@ -17,7 +17,6 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/application-settings';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -31,7 +30,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  featureScheduleItems$: Observable<boolean>;
   featureProjects$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -47,14 +45,13 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
-    appSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
-    private scheduleItemsFacade: ScheduleItemsFacade,
     private wbsFacade: WbsFacade,
     private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
@@ -63,7 +60,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.featureScheduleItems$ = licenseFacade.featureScheduleItems$;
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
@@ -72,12 +68,13 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
-    this.companySettings$ = appSettingsFacade.companySettings$;
+    this.companySettings$ = applicationSettingsFacade.companySettings$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.regionLocales = appSettingsConfig.regionLocales;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
+    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
@@ -107,16 +104,16 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     );
   }
 
-  resetUnassignedScheduleItems() {
-    return this.scheduleItemsFacade.resetUnassignedScheduleItems();
-  }
-
   resetLastUserWbsNode() {
     this.wbsFacade.resetLastUserWbsNode();
   }
 
   setProjectId(projectId: string) {
     this.projectsFacade.selectProject(projectId);
+  }
+
+  resetUsedWorkBreakdowns() {
+    this.wbsFacade.resetUsedWorkBreakdowns();
   }
 
   ngOnDestroy() {

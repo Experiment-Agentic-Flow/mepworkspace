@@ -50,7 +50,6 @@
     "idNumberJob": "Numéro de l'offre",
     "idUsed": "Le numéro est déjà utilisé. Entrez un numéro d'offre unique.",
     "whatToCopy": "Eléments à copier",
-    "scheduleItems": "Éléments du schéma",
     "systems": "Systèmes",
     "closeoutInfo": "Informations sur les offres",
     "laborUnits": "Unités de main d'œuvre",
@@ -154,8 +153,7 @@
     "estimatesWithoutProject": "Offres sans projet",
     "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
     "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
-    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet",
-    "createDisabledTooltip": "Créez des projets illimitées. Obtenez un abonnement annuel à Estimation MEP!"
+    "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet"
   },
   "menu": {
     "drawings": "Dessins",
@@ -165,9 +163,7 @@
     "closeout": "Finalisation",
     "backToEstimates": "Retour aux offres",
     "myContent": "Mes catalogues",
-    "menu": "Menu",
-    "estimateSetup": "Créer une offre",
-    "scheduleItems": "Éléments du schéma"
+    "menu": "Menu"
   },
   "summary": {
     "hrs": "hrs",
@@ -381,6 +377,10 @@
       "contacts": "Contacts",
       "quoteRequestSuccessMessage": "Demande d'offre envoyée",
       "quoteRequestFailedMessage": "Erreur lors de l'envoi de demande du devis"
+    },
+    "pricing": {
+      "getPrice": "Obtenir des prix",
+      "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles"
     }
   },
   "error": {
@@ -390,15 +390,10 @@
   },
   "drawings": {
     "title": "Télécharger vos dessins",
-    "takeOffWithDrawings": "Télécharger vos dessins",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
     "browseFiles": "Parcourer les fichiers",
-    "takeOffWithoutDrawings": "Continuer sans les dessins",
-    "continue": "Continuer",
     "searchByDrawingName": "Chercher par nom de dessin",
     "uploaded": "Téléchargé",
-    "scheduleItems": "Suivant : Éléments du schéma",
-    "selectSystems": "Suivant : Systèmes",
     "continueWithoutDrawings": "Continuer sans dessin",
     "deleteDrawing": "Supprimer le dessin",
     "delete": "Supprimer",
@@ -412,7 +407,6 @@
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "nextTakeOff": "Suivant : Commencer la saisie",
     "calibrate": {
       "title": "Calibrer le dessin",
       "titleWorkspace": "Calibrer l'espace de travail",
@@ -435,12 +429,15 @@
     "graphicalTakeoffSettings": "Paramètres de relevé de quantités graphique",
     "contacts": "Contacts",
     "sites": "Sites",
-    "acountManagementNewNavigation": "Gérer mon compte Trimble",
+    "manageMyTrimbleAccount": "Gérer mon compte Trimble",
+    "setMcaaToken": "Ajouter le token MCAA",
+    "updateMcaaToken": "Mettre à jour le token MCAA",
     "tooltip": {
       "mainMenu": "Menu principal",
       "home": "Accueil",
       "help": "Aide",
-      "profile": "Profil"
+      "profile": "Profil",
+      "mcaaTokenExpired": "Le token MCAA est expiré"
     }
   },
   "systems": {
@@ -471,41 +468,7 @@
     "removeSystemQuestion": "Êtes-vous sûr de vouloir supprimer ce système ?",
     "saveChanges": "Enregistrer les modifications",
     "itemLists": "Listes d'articles",
-    "scheduleItemTitle": "Assigner votre schéma à un système",
-    "scheduleItemNote": "Il existe des listes définies dans votre section Schéma. Elles doivent être affectées à un système de lancement.",
-    "dragItemInfo": "Cliquer ou glisser ici pour assigner à ce système",
-    "scheduleItemLists": "Listes de schémas"
-  },
-  "scheduleitems": {
-    "addScheduleItem": "Ajouter un élément de schéma",
-    "noItems": "Aucun élément",
-    "title": "Ajouter des éléments depuis les schémas",
-    "symbol": "Symbole",
-    "description": "Description",
-    "itemType": "Type d'article",
-    "labor": "Main d'œuvre",
-    "price": "Prix",
-    "quantityIs": "La quantité est",
-    "deleteItem": "Supprimer les articles",
-    "countBased": "Coût basé sur",
-    "lengthBased": "Longueur basée sur",
-    "symbolRequiredValidation": "Le symbole est requis",
-    "symbolUniqueValidation": "Le symbole doit être unique",
-    "descriptionRequiredValidation": "La description est requise",
-    "itemTypeRequiredValidation": "Le type d'article est requis",
-    "quantityTypeRequiredValidation": "Le type de quantité est requis",
-    "laborRangeValidation": "La main d'œuvre doit un nombre supérieur ou égal à 0.00",
-    "priceRangeValidation": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
-    "symbolPlaceholder": "Entrer un symbole",
-    "descriptionPlaceholder": "Entrer une description",
-    "itemTypePlaceholder": "Entrer un type d'article",
-    "loadError": "Les éléments de schémas peuvent ne pas être téléchargés",
-    "saveError": "Les éléments de schémas ne peuvent pas être enregistrés",
-    "exportScheduleItems": "Exporter les éléments du schéma",
-    "enterOrTabToCreate": "Cliquer sur Entrée ou Tab pour créer",
-    "nextSystems": "Suivant : Systèmes",
-    "scheduleItems": "Éléments du schéma",
-    "nextTakeOff": "Suivant : Commencer la saisie"
+    "dragItemInfo": "Cliquer ou glisser ici pour assigner à ce système"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -724,7 +687,11 @@
       "undoInRun": "Annuler",
       "deleteAnnotation": "Supprimer",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "adder": {
+        "enable": "Activer les additionneurs",
+        "disable": "Désactiver les additionneurs"
+      }
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -764,11 +731,39 @@
       "cancelButton": "Annuler",
       "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     },
-    "sidebar": {
-      "annotation": "Annotation",
-      "apply": "Appliquer",
-      "cancel": "Annuler"
+    "autoCountPanel": {
+      "autoCount": "Comptage automatique",
+      "newSearch": "Nouvelle recherche",
+      "repeatSearch": "Répéter la recherche"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Annuler",
+      "searchButton": "Rechercher",
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Nouvelle recherche primaire",
+      "nameLabel": "Nom",
+      "namePlaceholder": "Entrer un nom",
+      "confidenceLabel": "Confiance",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Rotation d'origine",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Rotations personnalisées",
+      "customRotationLabel": "Rotation personnalisée",
+      "customRotationStartLabel": "Début",
+      "customRotationEndLabel": "Fin",
+      "customRotationIntervalLabel": "Intervalle",
+      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
+      "editSelection":"Modifier la sélection"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Recherche primaire:",
+      "closeButton": "Fermer",
+      "drawResultsButton": "Dessiner les résultats"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -789,6 +784,8 @@
     "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
     "attachmentsButtonTooltip": "Pièces jointes",
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
+    "enabledReplaceButtonTooltip": "[Replace Item]",
+    "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -827,7 +824,8 @@
       "workBreakdown": "Subdivision",
       "drawing": "Dessin",
       "noDrawing": "Aucun dessin",
-      "attachments": "Pièces jointes"
+      "attachments": "Pièces jointes",
+      "origin": "Origine"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",
@@ -895,6 +893,10 @@
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
     },
+    "replaceItem": {
+      "title": "[Replace Item]",
+      "findAMatchTitle": "[Find A Match]"
+    },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
@@ -924,7 +926,6 @@
     "lengthBased": "Longueur",
     "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
-    "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
     "drawingScaleMessage": "Vous devez définir l'échelle de votre dessin avant de",
     "canBeginTakeoff": "pouvoir commencer le sélection",
@@ -968,7 +969,9 @@
       "fitToWindow": "Adapter à la fenêtre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite",
-      "autoCount": "[Auto Count]"
+      "autoCount": "[Auto Count]",
+      "activatePolarMode": "Activer le mode polaire",
+      "deactivatePolarMode": "Désactiver le mode polaire"
     },
     "drawingPopup": {
       "uploadYourDrawings": "Télécharger vos dessins",
@@ -977,11 +980,6 @@
       "drawingCode": "Code",
       "drawingNameRequired": "Le nom du dessin est requis",
       "deleteDrawing": "Supprimer le dessin",
-      "uniqueDrawingName": "Ce nom de dessin et ce code ont déjà été utilisés",
-      "removeDrawing": "Supprimer le dessin",
-      "removeInUseDrawing": "Vous ne pouvez pas supprimer ce dessin car des saisies sont déjà associés.",
-      "removeSavedDrawingFirstPart": "Vous ne pouvez pas supprimer le dessin",
-      "removeSavedDrawingSecondPart": "car des saisies sont déjà associés.",
       "noDrawing": "Aucun dessin"
     },
     "drawingScale": {
@@ -1201,6 +1199,10 @@
     "polygonWorkspaceLabel": "Espace de travail polygone",
     "calibratedScaleName": "[Calibrated]",
     "stickyNoteText": "Entrer votre note",
+    "selection": {
+      "onlyPoints": "[Only points can be selected]",
+      "onlyPointsFromSameGroup": "Seuls les points d'une même série ou d'un même groupe peuvent être sélectionnés"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "Vous devez sélectionner au moins 2 points",
@@ -1393,12 +1395,15 @@
   "workBreakdownStructure": {
     "addTag": "Ajouter une étiquette",
     "deleteTag": "Supprimer une étiquette",
+    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne",
+    "deleteTagEnabled": "Supprimer l'article",
     "tagName": "Nom de l'étiquette",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
-      "WorkBreakdown4": "Zone"
+      "WorkBreakdown4": "Zone",
+      "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",
@@ -1406,7 +1411,8 @@
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",
       "manageWbsExtendedOption": "Ajouter ou supprimer des étiquettes",
-      "workBreakdownPlaceholderEditMode": "Sélectionner..."
+      "workBreakdownPlaceholderEditMode": "Sélectionner...",
+      "addTag": "Ajouter une étiquette"
     },
     "workBreakdownData": {
       "requestCustomerWBSForestFailed": "Erreur lors de la création du répertoire de répartition du travail du client",

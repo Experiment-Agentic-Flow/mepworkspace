@@ -6,17 +6,21 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { ObjectEventsProcessor } from './object-events.processor';
 
-describe('ObjectEvents', () => {
+describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let dataSerializer: DataSerializer;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -32,9 +36,19 @@ describe('ObjectEvents', () => {
       },
     };
 
-    ActiveMode.mode.name = '';
+    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
+    spyOnAllFunctions(annotationDeleteProcessor);
+
+    ActiveMode.mode.name = MODES.select;
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
 
     spyOn(ActiveCanvas.circleAreaText, 'set');
     spyOn(ActiveCanvas.circleLengthText, 'set');
@@ -44,135 +58,54 @@ describe('ObjectEvents', () => {
     spyOn(Calculate, 'setAndRenderPolygonArea');
     spyOn(Calculate, 'setAndRenderPolygonPerimeter');
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
-
-    spyOn(DataSerializer, 'deleteObject');
-    spyOn(DataSerializer, 'saveObjects');
 
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
     spyOn(Utilities, 'clearCanvasTextObjects');
     spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
-    spyOn(Utilities, 'selectObjectsByGroup');
-    spyOn(workspaceUtil, 'updateWorkspaceOnObjects').and.callFake((modifiedObjects) => new Set(modifiedObjects));
+    (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
     objectEventsProcessor = TestBed.configureTestingModule({
-      providers: [],
+      providers: [
+        {
+          provide: AnnotationDeleteProcessor,
+          useValue: annotationDeleteProcessor,
+        },
+        {
+          provide: DataSerializer,
+          useValue: dataSerializer,
+        },
+        {
+          provide: Utilities,
+          useValue: utilities,
+        },
+        {
+          provide: WorkspaceUtil,
+          useValue: workspaceUtil,
+        },
+      ],
     }).inject(ObjectEventsProcessor);
   });
 
   describe('onKeyUp', () => {
     describe('Delete', () => {
-      describe('if notifyOnDelete is true', () => {
-        beforeEach(() => {
-          ActiveCanvas.notifyOnDelete = true;
-        });
+      it('should delete active objects but NOT remove group, if Shift key is NOT pressed', () => {
+        const e = { which: Constants.KEY_CODES.Delete, shiftKey: false };
+        objectEventsProcessor.onKeyUp(e);
 
-        it('should do nothing if there are no active objects', () => {
-          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => []);
-
-          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
-          objectEventsProcessor.onKeyUp(e);
-
-          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
-        });
-
-        it('should notify but not delete, if notifyOnDelete is true', () => {
-          const obj = AnnotationsHelper.generateAnnotationObject();
-          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
-
-          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
-          objectEventsProcessor.onKeyUp(e);
-
-          expect(CallbackHandler.invoke).toHaveBeenCalledWith({
-            name: Constants.CALLBACK.deleteAnnotationCallBack,
-            type: 'notify',
-            data: obj,
-          });
-          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
-        });
+        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(false);
       });
 
-      describe('if notifyOnDelete is false', () => {
-        beforeEach(() => {
-          ActiveCanvas.notifyOnDelete = false;
-        });
+      it('should delete active objects and remove group, if Shift key is pressed', () => {
+        const e = { which: Constants.KEY_CODES.Delete, shiftKey: true };
+        objectEventsProcessor.onKeyUp(e);
 
-        it('should do nothing if there are no active objects', () => {
-          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => []);
-
-          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
-          objectEventsProcessor.onKeyUp(e);
-
-          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-          expect(DataSerializer.deleteObject).not.toHaveBeenCalled();
-        });
-
-        it('should NOT notify and just delete, if notifyOnDelete is false', () => {
-          const obj = AnnotationsHelper.generateAnnotationObject();
-          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj]);
-
-          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
-          objectEventsProcessor.onKeyUp(e);
-
-          expect(CallbackHandler.invoke).not.toHaveBeenCalled();
-          expect(DataSerializer.deleteObject).toHaveBeenCalledWith(obj, jasmine.anything());
-        });
-
-        it('should delete polygonWorkspaceCircle, if Shift key is NOT pressed', () => {
-          const polygon = { type: 'polygon' };
-          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-            { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', polygon },
-          ]);
-          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
-          objectEventsProcessor.onKeyUp(e);
-
-          expect(DataSerializer.deleteObject).toHaveBeenCalledWith(polygon, {
-            removeGroup: true,
-            hardDelete: true,
-          });
-        });
-
-        it('should delete polygonCircle, if Shift key is NOT pressed', () => {
-          const polygon = { type: 'polygon' };
-          (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
-            { groupType: 'polygonCircle', type: 'polygonCircle', polygon },
-          ]);
-          const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete });
-          objectEventsProcessor.onKeyUp(e);
-
-          expect(DataSerializer.deleteObject).toHaveBeenCalledWith(polygon, {
-            removeGroup: true,
-            hardDelete: true,
-          });
-        });
-
-        [
-          {
-            groupType: 'polygonWorkspaceCircle',
-            type: 'polygonWorkspaceCircle',
-            polygon: { groupType: 'polygonWorkspace', type: 'polygonWorkspace' },
-          },
-          {
-            groupType: 'polygonCircle',
-            type: 'polygonCircle',
-            polygon: { groupType: 'connectedPolygon', type: 'polygon' },
-          },
-        ].forEach((object) => {
-          it(`should delete ${object.groupType} if Shift key is pressed`, () => {
-            (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [object]);
-
-            const e = new KeyboardEvent('keyup', <any>{ keyCode: Constants.KEY_CODES.Delete, shiftKey: true });
-            objectEventsProcessor.onKeyUp(e);
-
-            expect(DataSerializer.deleteObject).toHaveBeenCalledWith(object.polygon, {
-              removeGroup: true,
-              hardDelete: true,
-            });
-          });
-        });
+        expect(CallbackHandler.invoke).not.toHaveBeenCalled();
+        expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith(true);
       });
     });
   });
@@ -196,7 +129,7 @@ describe('ObjectEvents', () => {
             const args = { target: eventTarget };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: false });
           });
         }
       );
@@ -212,7 +145,7 @@ describe('ObjectEvents', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
         });
       });
 
@@ -233,7 +166,7 @@ describe('ObjectEvents', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(DataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
         });
       });
 
@@ -245,7 +178,7 @@ describe('ObjectEvents', () => {
         const args = { target: circle };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
 
       it('should not save calibrationLine line', () => {
@@ -256,7 +189,7 @@ describe('ObjectEvents', () => {
         const args = { target: line };
 
         objectEventsProcessor.onObjectsModified(args);
-        expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
       });
     });
   });
@@ -320,10 +253,10 @@ describe('ObjectEvents', () => {
         objectEventsProcessor.onObjectSelected(event);
 
         if (testCase.expected) {
-          expect(Utilities.selectObjectsByGroup).toHaveBeenCalled();
+          expect(utilities.selectObjectsByGroup).toHaveBeenCalled();
           expect(Utilities.displayAreaAndPerimeter).toHaveBeenCalledWith(object);
         } else {
-          expect(Utilities.selectObjectsByGroup).not.toHaveBeenCalled();
+          expect(utilities.selectObjectsByGroup).not.toHaveBeenCalled();
           expect(Utilities.displayAreaAndPerimeter).not.toHaveBeenCalled();
         }
 
@@ -530,6 +463,75 @@ describe('ObjectEvents', () => {
 
       const firstCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all()[0].args[0];
       expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(firstCircle);
+    });
+  });
+
+  describe('onMouseDoubleClick', () => {
+    const GROUP_ID = 'test-group-id';
+
+    const getGroup = (groupId) => spyResults.Selector.getObjectGroup[groupId];
+    beforeEach(function () {
+      spyOn(fabric, 'ActiveSelection').and.callFake(function (objects, args) {
+        Object.assign(this, args);
+        this.type = 'mockActiveSelection';
+        this._objects = [...objects];
+        this.getObjects = () => this._objects;
+      } as any);
+      spyResults.Selector.getObjectGroup[
+        GROUP_ID
+      ] = AnnotationsHelper.generateAnnotationObjects_connectedLine(3, GROUP_ID);
+    });
+
+    it('should multi select group of target object', () => {
+      const e = { target: getGroup(GROUP_ID)[3] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
+      expect(activeSelection.type).toBe('mockActiveSelection');
+      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
+      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
+    });
+
+    it('should multi select group of target object group', () => {
+      const e = { target: new fabric.ActiveSelection([getGroup(GROUP_ID)[2]]) };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(jasmine.any(Object), e);
+      const activeSelection = (ActiveCanvas.canvas.setActiveObject as jasmine.Spy).calls.mostRecent().args[0];
+      expect(activeSelection.type).toBe('mockActiveSelection');
+      expect(activeSelection._objects).toEqual(getGroup(GROUP_ID));
+      expect(activeSelection.canvas).toBe(ActiveCanvas.canvas);
+    });
+
+    it('should not multi select if target group only has 1 object', function () {
+      spyResults.Selector.getObjectGroup[
+        GROUP_ID
+      ] = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
+
+      const e = { target: getGroup(GROUP_ID)[0] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+
+    it('should not multi select if target group only has 0 objects', function () {
+      spyResults.Selector.getObjectGroup[GROUP_ID] = [];
+      const objects = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
+      const e = { target: objects[0] };
+
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+
+    it('should not multi select if target does not have group', function () {
+      const objects = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: null });
+
+      const e = { target: objects[0] };
+      objectEventsProcessor.onMouseDoubleClick(e);
+
+      expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
     });
   });
 });

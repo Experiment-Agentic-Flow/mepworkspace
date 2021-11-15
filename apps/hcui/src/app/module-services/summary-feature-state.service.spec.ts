@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Store } from '@ngrx/store';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { HideSystemsService } from '../services/hide-systems.service';
@@ -18,8 +22,8 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureNewApplicationNavigation$: EMPTY,
       featureProWBS$: EMPTY,
+      featureTruEstCXSupplierPricing$: EMPTY,
     };
 
     const hideSystemsServiceStub = <any>{
@@ -74,6 +78,10 @@ describe('SummaryFeatureStateService', () => {
       viewType$: EMPTY,
     };
 
+    const distributorPricingServiceStub = MockService(DistributorPricingService, {
+      publishItemsForDistributorPricing: () => EMPTY,
+    });
+
     TestBed.configureTestingModule({
       providers: [
         SummaryFeatureStateService,
@@ -86,6 +94,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
+        { provide: DistributorPricingService, useFactory: () => distributorPricingServiceStub },
       ],
     });
   });
@@ -183,6 +192,23 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual({ id: 'Estimate Id 1', estimateid: 'Estimate Id 1' });
   });
 
+  it('should set estimatePhysicalDrawings$ from estimatesFacade selectedEstimatePhysicalDrawings$', () => {
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const expectedDrawings: PhysicalDrawing[] = [
+      <PhysicalDrawing>{
+        name: 'drawing1',
+        id: '1234',
+      },
+    ];
+    estimatesFacade.selectedEstimatePhysicalDrawings$ = of(expectedDrawings);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.estimatePhysicalDrawings$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(expectedDrawings);
+  });
+
   it('should set "luckinsDatePriceUpdateAvailable$" to value of "datePriceUpdateAvailable$" in the luckins facade', () => {
     const expectedDate = new Date();
     const luckinsFacade = TestBed.inject(LuckinsFacade);
@@ -259,17 +285,6 @@ describe('SummaryFeatureStateService', () => {
     subject.allDrawings$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual([{ id: 'Drawing Id 1' }]);
-  });
-
-  it('should set "featureNewApplicationNavigation" to value of "featureNewApplicationNavigation" in the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureNewApplicationNavigation$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.featureNewApplicationNavigation$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toBeTruthy();
   });
 
   it('should set "contacts$" to value of "contacts$" in the contacts facade', () => {
@@ -452,5 +467,31 @@ describe('SummaryFeatureStateService', () => {
     subject.isPriceUpdateAvailable$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toBeTruthy();
+  });
+
+  it('should set "isSupplierPricingEnabled$" to value of "featureTruEstCXSupplierPricing$" from the license facade', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureTruEstCXSupplierPricing$ = of(true);
+
+    const emits = [];
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.isSupplierPricingEnabled$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should publish items for getting distributor pricing', () => {
+    const pricingItems = [<PricingItem>{ itemId: '1' }, <PricingItem>{ itemId: '2' }];
+    const distributorPricingService = TestBed.inject(DistributorPricingService);
+    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
+
+    const subject = TestBed.inject(SummaryFeatureStateService);
+    subject.publishItemsForDistributorPricing('hcui', 'estimate-id-1', pricingItems);
+
+    expect(distributorPricingService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
+      'hcui',
+      'estimate-id-1',
+      pricingItems
+    );
   });
 });

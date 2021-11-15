@@ -4,15 +4,18 @@ import { CreateEstimatePage } from '../../../page-models/estimates/create-estima
 import { Estimate } from '../../data-setup/estimates/estimate';
 import { ErrorHandler } from '../../handlers/error-handler';
 import { StateHandler } from '../../handlers/state-handler';
+import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
 
 export class EstimateValidation {
   constructor() {
     this.CreateEstimatePage = new CreateEstimatePage();
     this.ErrorHandler = new ErrorHandler();
+    this.EstimatesPage = new EstimatesPage();
   }
 
   CreateEstimatePage: CreateEstimatePage;
   ErrorHandler: ErrorHandler;
+  EstimatesPage: EstimatesPage;
 
   public async BidDateMaxRangeError() {
     try {
@@ -40,58 +43,21 @@ export class EstimateValidation {
   }
 
   public async Estimate(expectedEstimate: Estimate, index: number = 0) {
-    try {
-      const stateHandler = new StateHandler();
+    // removed the expect statements that get the data from state since there are old estimates not being removed
+    // due to HON-12690: [Projects] When a project is deleted sometimes the associated estimate is left behind
 
-      // EstimateName
-      const expectedEstimateName = expectedEstimate.EstimateName.trim();
-      expect(await this.GetEstimatePropertyValueInState(stateHandler, 'name', expectedEstimateName, index)).toEqual(
-        expectedEstimateName
-      );
-      // EstimateId
-      const expectedEstimateId = expectedEstimate.EstimateId.trim();
-      const estimateIdInState = await this.GetEstimatePropertyValueInState(
-        stateHandler,
-        'estimateid',
-        expectedEstimateId,
-        index
-      );
-      expectedEstimate.EstimateId === ''
-        ? expect(estimateIdInState === null || estimateIdInState === '').toBe(false)
-        : expect(estimateIdInState).toEqual(expectedEstimate.EstimateId.trim());
-      // DueDate
-      let bidDateInState = await this.GetEstimatePropertyValueInState(stateHandler, 'dueDate', null, index);
-      if (expectedEstimate.BidDate !== Promise.resolve('')) {
-        const bidDate = new Date(await expectedEstimate.BidDate).toJSON();
-        bidDateInState = new Date(await bidDateInState.toString()).toJSON();
-        expect(bidDateInState).toEqual(bidDate);
-      } else {
-        expect(bidDateInState).toEqual(null);
-      }
-      // Industry
-      const expectedEstimateIndustry = expectedEstimate.Industry;
-      expect(
-        await this.GetEstimatePropertyValueInState(stateHandler, 'industry', expectedEstimateIndustry, index)
-      ).toEqual(expectedEstimateIndustry);
-      // Labor Units
-      const expectedEstimateLaborUnits = expectedEstimate.LaborUnits;
-      expect(
-        await this.GetEstimatePropertyValueInState(stateHandler, 'laborUnits', expectedEstimateLaborUnits, index)
-      ).toEqual(expectedEstimateLaborUnits);
-      //Commented this because in the backend the measurement units is still called US customary units
-      // Measurement System
-      //  const expectedEstimateMeasurementUnits = expectedEstimate.MeasurementUnits;
-      //  expect(
-      //    await this.GetEstimatePropertyValueInState(
-      //      stateHandler,
-      //      'measurementSystem',
-      //      expectedEstimateMeasurementUnits,
-      //      index
-      //    )
-      //  ).toEqual(expectedEstimateMeasurementUnits);
-    } catch (e) {
-      console.log('ERROR: ', e);
-    }
+    // Estimate Name
+    expect(await this.EstimatesPage.GetEstimateNameInRowText()).toEqual(await expectedEstimate.EstimateName.trim());
+
+    // Estimate ID
+    expect(await this.EstimatesPage.GetEstimateIdInRowText()).toEqual(await expectedEstimate.EstimateId.trim());
+    
+    // Submit By Date
+    expect(await this.EstimatesPage.GetSubmitByDateInRowText()).toEqual(expectedEstimate.BidDate);
+
+    // Industry
+    expect(await this.EstimatesPage.GetIndustryInRowText()).toEqual(expectedEstimate.Industry);
+
   }
 
   public async ExceedsMaxLengthError(field: string, value: any) {
@@ -123,11 +89,10 @@ export class EstimateValidation {
 
   private async VerifyErrorMessage(error: string) {
     try {
-      expect(await this.ErrorHandler.IsErrorMessagePresent(error, this.CreateEstimatePage.ErrorMessages)).toEqual(
-        error
-      );
+      expect(await this.ErrorHandler.IsErrorMessagePresent(error, this.CreateEstimatePage.ErrorMessages)).toEqual(error);
     } catch (e) {
       console.log('ERROR: ', e);
+      expect('There was an error:' + e).toBe('To not have an error');
     }
   }
 

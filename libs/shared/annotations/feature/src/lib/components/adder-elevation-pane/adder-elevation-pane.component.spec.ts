@@ -1,0 +1,172 @@
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { By } from '@angular/platform-browser';
+import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { SimpleChange } from '@angular/core';
+
+describe('AdderElevationPaneComponent', () => {
+  let component: AdderElevationPaneComponent;
+  let fixture: ComponentFixture<AdderElevationPaneComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+        FormsModule,
+        ReactiveFormsModule,
+        DxTooltipModule,
+        DxTemplateModule,
+        DxNumberBoxModule
+      ],
+      declarations: [AdderElevationPaneComponent],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AdderElevationPaneComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnChanges()', () => {
+    it('should update the form value for adderElevation form group input value change and disable the commit button', () => {
+      spyOn(component.adderElevationForm,"setErrors").and.callThrough();
+      const changesObj = {
+        adderOrElevationValue: new SimpleChange(42.89, 50.89, false),
+      }  
+      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
+
+      component.ngOnChanges(changesObj);
+      fixture.detectChanges();
+
+      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: 50.89 });
+      expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
+      expect(buttonElement.nativeElement.disabled).toEqual(true);
+    });
+  });
+  
+  describe('ngOnInit()', () => {
+    it('should initialise form value for adderElevation form group, setting the adderOrElevationValue to the input value', () => {     
+      component.adderOrElevationValue = 42.89;
+      component.ngOnInit();
+      expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: 42.89 });
+    });
+  });
+
+  describe('Form Validators', () => {
+
+    describe('Validators For BOTH Adder Mode and Elevation Mode', () => {
+      [null, '', undefined].forEach(inputValue => {
+        it(`should error if no value entered or contains falsy values such as: ${inputValue}`, async () => {
+          component.adderElevationControl.setValue(inputValue);
+          fixture.detectChanges();
+          await fixture.whenStable();
+
+          expect(component.adderElevationForm.valid).toBe(false);
+          expect(component.adderElevationControl.errors).not.toBeNull();
+          expect(component.adderElevationControl.errors.required).toBeTruthy();
+        });
+      });
+    });
+
+    describe('Adder Mode Validators (allow positive, non-zero values, lower than the max)', () => {
+      ['0.0', '-12.32', '-42', '9999999999'].forEach(inputValue => {
+        it(`should error when input value is ${inputValue} and disable the commit button`, async () => {
+          component.adderElevationMode = 'Adder';
+          component.ngOnInit(); // ensure validators are updated
+          fixture.detectChanges();
+
+          const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
+
+          component.adderElevationControl.setValue(inputValue);
+          fixture.detectChanges();
+          await fixture.whenStable();
+
+          expect(commitButton.disabled).toEqual(true);
+          expect(component.adderElevationForm.valid).toEqual(false);
+        });
+      });
+
+      ['0.01', '15.45', '42', '9999'].forEach(inputValue => {
+        it(`should not error when input value is ${inputValue} and enable the commit button`, async () => {
+          component.adderElevationMode = 'Adder';
+          component.ngOnInit(); // ensure validators are updated
+          fixture.detectChanges();
+
+          const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
+
+          component.adderElevationControl.setValue(inputValue);
+          fixture.detectChanges();
+          await fixture.whenStable();
+
+          expect(commitButton.disabled).toEqual(false);
+          expect(component.adderElevationForm.valid).toEqual(true);
+        });
+      });
+    });
+
+    describe('Elevation Mode Validators (allow positive and negative values including zero)', () => {
+
+      ['0.01', '15.45', '42', '0.0', '-12.32', '-42', '-9999', '9999'].forEach(inputValue => {
+        it(`should not error when input value is ${inputValue} and enable the commit button`, async () => {
+          component.adderElevationMode = 'Elevation';
+          component.ngOnInit(); // ensure validators are updated
+          fixture.detectChanges();
+
+          const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
+
+          component.adderElevationControl.setValue(inputValue);
+          fixture.detectChanges();
+          await fixture.whenStable();
+
+          expect(commitButton.disabled).toEqual(false);
+          expect(component.adderElevationForm.valid).toEqual(true);
+        });
+      });
+    });
+  });
+
+  describe('onSubmit()', () => {
+    it('should emit value of the input control', () => {
+      spyOn(component.valueSubmitted, 'emit');
+      component.adderElevationControl.setValue(25.06);
+
+      component.onSubmit();
+
+      expect(component.valueSubmitted.emit).toHaveBeenCalledWith(25.06);
+    });
+
+  });
+
+  describe('Commit Button', () => {
+    it('should call onSubmit() when clicked', async () => {
+      spyOn(component, 'onSubmit');
+      const buttonElement = fixture.debugElement.query(By.css('#commitButton'));
+
+      buttonElement.triggerEventHandler('click', null);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.onSubmit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onValueChanged', () => {
+    it('should set the adder-elevation form value', async () => {
+      const valueSpy = spyOn(component.adderElevationControl, 'setValue');
+
+      component.onValueChanged({ value: -42 });
+
+      expect(valueSpy).toHaveBeenCalledWith(-42);
+    });
+  })
+});

@@ -34,20 +34,10 @@ export class SettingsService {
       shadowsEnabled: false,
       adderValue: 0,
       showOnDrawing: true,
-      keybindings: this.getDefaultKeybindings(),
-      snapAngles: this.getSnapAngles(45)
+      keybindings: this.getDefaultKeybindings(),      
     };
 
     return userSettings;
-  }
-
-  getSnapAngles(interval) {
-    const snapAngles = [];
-    for (let i = 0; i <= 360; i += interval) {
-      snapAngles.push(i);
-    }
-
-    return snapAngles;
   }
 
   getDefaultAppSettings() {

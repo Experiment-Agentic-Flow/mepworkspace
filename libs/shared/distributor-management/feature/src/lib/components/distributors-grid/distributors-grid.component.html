@@ -1,9 +1,0 @@
-<div class="distributors-grid-container mep-grid mep-grid-list" *transloco="let t; read: 'distributorManagement'">
-  <mep-grid #distributorsGrid id="distributorsGrid" [gridOptions]="gridOptions"></mep-grid>
-  <mep-no-distributors
-    *ngIf="!hasDistributors"
-    [title]="'distributorManagement.noDistributorConnections.title' | transloco"
-    [message]="'distributorManagement.noDistributorConnections.message' | transloco"
-  >
-  </mep-no-distributors>
-</div>

@@ -25,17 +25,30 @@ import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
   let connectedLineTool: ConnectedLineTool;
+  let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
+  let dataSerializer: DataSerializer;
+  let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
 
   beforeEach(() => {
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
     cursorEventsProcessor = MockService(CursorEventsProcessor);
     spyOnAllFunctions(cursorEventsProcessor);
+
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    connectedLineTool = new ConnectedLineTool(cursorEventsProcessor,workspaceUtil);
+    connectedLineTool = new ConnectedLineTool(connection, cursorEventsProcessor, dataSerializer, decoration, workspaceUtil);
 
     spyResults = {
       ActiveCanvas: {
@@ -52,6 +65,8 @@ describe('ConnectedLineTool', () => {
       ObjectFactory: {
         buildCircle: AnnotationsHelper.generateAnnotationObjects_circles(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          top: 305,
+          left: 387,
         })[0],
         buildLine: AnnotationsHelper.generateAnnotationObjects_lines(1, {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
@@ -101,14 +116,18 @@ describe('ConnectedLineTool', () => {
     spyOn(Calculate, 'calculatePolarAngle').and.returnValue({ x2: 0, y2: 0 });
     spyOn(Calculate, 'getScaledLineLengths').and.returnValue({ length: 1, rawLength: 1 });
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
-    spyOn(Connection, 'connect').and.callThrough();
+    (connection.connect as jasmine.Spy).and.callFake((obj, connections) => {
+      obj.connections = [...connections];
+      connections[0].line.set(
+        connections[0].attach === 'end' ? { x2: obj.left, y2: obj.top } : { x1: obj.left, y1: obj.top }
+      );
+    });
 
-    spyOn(DataSerializer, 'saveObjects');
-    spyOn(DataSerializer, 'serializeAllObjects').and.callFake(() => [{ id: 'serialized_object_Id' }]);
+    (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
-    spyOn(Decoration, 'attach').and.callThrough();
     spyOn(Decoration, 'drawLengthText').and.callFake((text: string, options: any) =>
       Object.assign({ specialType: 'lengthDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
     );
@@ -125,15 +144,10 @@ describe('ConnectedLineTool', () => {
         options
       )
     );
-    spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) =>
-      Object.assign(
-        { set: jasmine.createSpy('decoration.set') },
-        {
-          line1: { specialType: 'crossPoint', x, y, radius, strokeDashArray: style },
-          line2: { specialType: 'crossPoint', x, y, radius, strokeDashArray: style },
-        }
-      )
-    );
+    spyOn(Decoration, 'drawCrossPoint').and.callFake((x: number, y: number, radius: number, style: any) => ({
+      line1: { specialType: 'crossPoint', x: x + 1, y: y + 1, radius, strokeDashArray: style } as any,
+      line2: { specialType: 'crossPoint', x: x - 1, y: y - 1, radius, strokeDashArray: style } as any,
+    }));
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.callFake(() => spyResults.DisconnectUtils.isDisconnectActive);
 
@@ -298,12 +312,12 @@ describe('ConnectedLineTool', () => {
             detailScaleMultiplier: undefined,
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
             id: 'circle-id-0',
-            left: 5,
+            left: 387,
             ordinal: 1,
             radius: 7,
             selectable: true,
             strokeWidth: 4,
-            top: 5,
+            top: 305,
             type: 'circle',
             userName: 'Zaphod Beeblebrox',
             visible: true,
@@ -378,12 +392,12 @@ describe('ConnectedLineTool', () => {
             detailScaleMultiplier: undefined,
             groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
             id: 'circle-id-0',
-            left: 5,
+            left: 387,
             ordinal: 1,
             radius: 7,
             selectable: true,
             strokeWidth: 4,
-            top: 5,
+            top: 305,
             type: 'circle',
             userName: 'Zaphod Beeblebrox',
             visible: true,
@@ -434,7 +448,7 @@ describe('ConnectedLineTool', () => {
         expect(Decoration.drawLengthText).toHaveBeenCalledWith('', {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         });
-        expect(Decoration.attach).toHaveBeenCalled();
+        expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
         expect(Utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
@@ -546,18 +560,18 @@ describe('ConnectedLineTool', () => {
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.adder).toEqual(45);
-        expect(addedCircle.counted).toEqual(false);
+        expect(addedCircle.counted).toEqual(true);
 
-        const decorationAttachArgs = (Decoration.attach as jasmine.Spy).calls.mostRecent().args;
+        const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
 
         expect(decorationAttachArgs[0]).toEqual(addedCircle);
-        expect(decorationAttachArgs[1]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedCircle,
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'adderDecoration',
             text: '45' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          })
+          }),
+          true
         );
         expect(decorationAttachArgs[2]).toEqual(true);
 
@@ -630,11 +644,9 @@ describe('ConnectedLineTool', () => {
 
         expect(addedCircle.elevation).toEqual(45);
         expect(addedCircle.showDecorations).toHaveBeenCalled();
-        expect(Decoration.attach).toHaveBeenCalledWith(
+        expect(decoration.attach).toHaveBeenCalledWith(
           addedCircle,
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'elevationDecoration',
             text: '+45' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
           }),
@@ -675,47 +687,47 @@ describe('ConnectedLineTool', () => {
           .map((call) => call.args[0]);
 
         expect(addedAnnotations[0].elevation).toEqual(55);
-        expect(addedAnnotations[0].decorations[0]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[0],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'elevationDecoration',
             text: '+55' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          })
+          }),
+          true
         );
         expect(addedAnnotations[1].elevation).toEqual(55);
         expect(addedAnnotations[2].elevation).toEqual(0);
         expect(addedAnnotations[3].elevation).toEqual(0);
         expect(addedAnnotations[4].elevation).toEqual(85);
-        expect(addedAnnotations[4].decorations[0]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[4],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             radius: 7,
             specialType: 'crossPoint',
             strokeDashArray: [0, 0],
-            x: 5,
-            y: 5,
-          })
+            x: 6,
+            y: 6,
+          }),
+          true
         );
-        expect(addedAnnotations[4].decorations[1]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[4],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             radius: 7,
             specialType: 'crossPoint',
             strokeDashArray: [0, 0],
-            x: 5,
-            y: 5,
-          })
+            x: 4,
+            y: 4,
+          }),
+          true
         );
-        expect(addedAnnotations[4].decorations[2]).toEqual(
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedAnnotations[4],
           jasmine.objectContaining({
-            isVisible: false,
-            persist: true,
             specialType: 'elevationDecoration',
             text: '+85' + Config.DRAWINGSCALE.drawingUoM.abbreviation,
-          })
+          }),
+          true
         );
         expect(addedAnnotations[5].elevation).toEqual(85);
 
@@ -735,9 +747,9 @@ describe('ConnectedLineTool', () => {
 
       const line = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.all()[1].args[0];
 
-      expect(line.x1).toBe(100);
+      expect(line.x1).toBe(387);
       expect(line.x2).toBe(150);
-      expect(line.y1).toBe(200);
+      expect(line.y1).toBe(305);
       expect(line.y2).toBe(250);
 
       const newPointer = { x: 26, y: 49 };
@@ -830,7 +842,7 @@ describe('ConnectedLineTool', () => {
     it('should not call saveObjects if these are not set', () => {
       connectedLineTool.endRun({});
 
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid run', () => {
@@ -842,7 +854,7 @@ describe('ConnectedLineTool', () => {
 
       connectedLineTool.endRun({ runEndedFromCanvas: true });
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
         unCount: false,
         notify: true,
@@ -934,8 +946,8 @@ describe('ConnectedLineTool', () => {
         },
       });
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalled();
-      const saveObjectsArgs = (DataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
+      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+      const saveObjectsArgs = (dataSerializer.saveObjects as jasmine.Spy).calls.mostRecent().args;
       const saveObjects = saveObjectsArgs[0];
 
       const firstCircle = saveObjects[0];

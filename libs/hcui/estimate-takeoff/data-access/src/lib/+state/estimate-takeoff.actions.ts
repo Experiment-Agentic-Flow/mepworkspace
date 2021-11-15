@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { ContentItemSize, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { PriceLaborTotalResponse } from '../models/price-labor-total-response';
 
@@ -116,9 +116,10 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
-export const setIsAssemblyDescriptionUniqueError = createAction(
-  '[EstimateTakeoff] Set Assembly Description Unique Error',
-  props<{ isError: boolean }>()
+
+export const buildLineItem = createAction(
+  '[EstimateTakeoff] Build Line Item',
+  props<{ estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[] }>()
 );
 
 const estimateTakeoffActions = union({
@@ -148,8 +149,7 @@ const estimateTakeoffActions = union({
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
-  updateAssemblyItem,
-  setIsAssemblyDescriptionUniqueError,
+  updateAssemblyItem
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

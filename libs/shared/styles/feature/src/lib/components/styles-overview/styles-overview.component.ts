@@ -1,34 +1,46 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import { TranslocoService } from '@ngneat/transloco';
+import { Style } from '@hcworkspace/data-models/estimate-models';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-styles-overview',
   templateUrl: './styles-overview.component.html',
   styleUrls: ['./styles-overview.component.scss']
 })
-export class StylesOverviewComponent implements OnInit {
+export class StylesOverviewComponent implements OnInit, OnDestroy {
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+
   alive = true;
   gridOptions: MEPGridOptions;
   isStylesLoaded$: Observable<boolean>;
   isPopupVisible$: Observable<boolean>;
+  isStyleSaving$: Observable<boolean>;
+
+  menuItemDisabled$: Observable<boolean>;
+  selectionChangedRaised = false;
+  style: Style;
 
   constructor(
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private confirmationDialog: ConfirmationDialog
   ) {
+    this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
   }
 
   ngOnInit(): void {
     this.isStylesLoaded$ = this.stylesFacade.isStylesLoaded$;
+    this.isStyleSaving$ = this.stylesFacade.isStyleSaving$;
     this.isPopupVisible$ = this.stylesFacade.isPopupVisible$;
-    this.stylesFacade.loadStyles();
+    this.menuItemDisabled$ = this.stylesFacade.menuItemDisabled$;
     this.stylesFacade.styles$.pipe(takeWhile(() => this.alive)).subscribe(allStyles => {
       this.gridOptions.dataSource = allStyles
     });
@@ -47,6 +59,8 @@ export class StylesOverviewComponent implements OnInit {
       placeholder: this.translocoService.translate('stylesFeature.stylesList.search'),
     };
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
   }
 
   onToolbarPreparing(e) {
@@ -57,13 +71,51 @@ export class StylesOverviewComponent implements OnInit {
     items.unshift(
       {
         location: 'after',
+        template: 'deleteAction',
+        disableItem$: this.menuItemDisabled$,
+        tooltipText: this.translocoService.translate('deleteButton'),
+        itemClicked: (_) => this.deleteStyle()
+      },
+      {
+        location: 'after',
+        template: 'editAction',
+        disableItem$: this.menuItemDisabled$,
+        tooltipText: this.translocoService.translate('stylesFeature.style.edit'),
+        itemClicked: (_) => this.editStyle()
+      },
+      {
+        location: 'after',
         template: 'createAction',
         text: this.translocoService.translate('stylesFeature.style.createStyle'),
         itemClicked: (_) => this.createStyle()
       });
   }
 
+  onRowClick = (event) => {
+    if (!this.selectionChangedRaised) {
+      const dataGrid = event.component;
+      const keys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(keys);
+    }
+    this.selectionChangedRaised = false;
+  }
+
+  onSelectionChanged(event) {
+    this.selectionChangedRaised = true;
+    if (event.selectedRowsData.length && event.selectedRowsData[0].id !== 'default') {
+      this.stylesFacade.setSelectedStyle(event.selectedRowsData[0].id);
+    } else {
+      this.stylesFacade.clearSelectedStyle();
+    }
+  }
+
   createStyle() {
+    this.style = null;
+    this.stylesFacade.toggleCreateStyleDialog(true);
+  }
+
+  editStyle() {
+    this.style = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
     this.stylesFacade.toggleCreateStyleDialog(true);
   }
 
@@ -71,8 +123,17 @@ export class StylesOverviewComponent implements OnInit {
     this.stylesFacade.toggleCreateStyleDialog(false);
   }
 
+  deleteStyle() {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+    deleteDialog.afterClosed$.subscribe(deleteConfirmed => {
+      if (deleteConfirmed) {
+        this.stylesFacade.deleteStyle();
+        this.mepGrid.dxGrid?.instance?.deselectAll();
+      }
+    });
+  }
+  
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

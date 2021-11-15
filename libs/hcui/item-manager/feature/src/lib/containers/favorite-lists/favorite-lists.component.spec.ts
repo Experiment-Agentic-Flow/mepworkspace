@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { FavoriteListsComponent } from './favorite-lists.component';
 import { AreaType, ItemManagerFacade,  } from '@hcworkspace/hcui/item-manager/data-access';
@@ -13,13 +13,14 @@ import { StateService } from '../../application-services/state.service';
 import { ContentLanguage, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavouritesGridConfig } from './configuration/favourites-grid.config';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { using } from 'jasmine-test-cases';
 import { Component, Input, Directive } from '@angular/core';
 import * as dialog from 'devextreme/ui/dialog';
 import { skip, take } from 'rxjs/operators';
+
+const originalCustomDialog = dialog.custom;
 
 @Component({ selector: 'mep-no-items', template: '' })
 class NoItemsStub {
@@ -73,7 +74,6 @@ describe('FavoriteListsComponent', () => {
       loadFavoriteLists() {},
       deleteFavoriteList(favoriteId: string) {},
       setSelectedItem(id: string) {},
-      setSelectedArea() {},
       favoriteLists$: of(<any>[]),
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
@@ -113,6 +113,8 @@ describe('FavoriteListsComponent', () => {
     const confirmationDialogStub: ConfirmationDialog = <any>{
       deleteConfirmation() {}
     };
+
+    (dialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [DxPopupModule, FormsModule, TranslocoTestingModule],
@@ -163,18 +165,6 @@ describe('FavoriteListsComponent', () => {
 
     it('should set the companyRegion', () => {
       expect(component.companyRegion).toBe('CA');
-    });
-
-    it('should set the currently active area to be Favorite Lists', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      spyOn(itemManagerFacade,'setSelectedArea');
-
-      TestBed.createComponent(FavoriteListsComponent);
-      expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({
-        id: '',
-        isItemList: false,
-        type: AreaType.FavoriteLists
-      });
     });
 
     it('should call loadFavoriteLists', () => {
@@ -409,10 +399,10 @@ describe('FavoriteListsComponent', () => {
       component.setToolbarItems();
 
       expect(component.toolbarItems[0].disableItem$).toEqual(component.menuItemDisabled$);
-      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);   
+      expect(component.toolbarItems[1].disableItem$).toEqual(component.menuItemDisabled$);
 
       component.toolbarItems[2].disableItem$.pipe(take(1)).subscribe(result => {
-        expect(result).toEqual(false);      
+        expect(result).toEqual(false);
         done();
       });
     });
@@ -485,7 +475,7 @@ describe('FavoriteListsComponent', () => {
       const fixture = TestBed.createComponent(FavoriteListsComponent);
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ industry: 'Électricité', name: 'Favorito' };
-     
+
       const languageSpy = spyOn(component, 'setupContentLanguageSelection');
       component.industryList = [{ industry: 'Electrical', localisedIndustry: 'Électricité' }];
 
@@ -608,11 +598,11 @@ describe('FavoriteListsComponent', () => {
     });
 
     it('should call deleteConfirmation if selectedFavoriteList is set', async () => {
-      spyOn(dialog, 'custom');
+      (dialog as any).custom = jasmine.createSpy('custom');
       const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
 
       component.deleteItem();
-     
+
       await fixture.whenStable();
 
       expect(deleteSpy).toHaveBeenCalled();
@@ -761,7 +751,7 @@ describe('FavoriteListsComponent', () => {
       expect(component.menuItemDisabled$.value).toEqual(false);
     });
 
-    
+
     it('should call clearSelectedItem if the favorite list is empty', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
@@ -897,12 +887,12 @@ describe('FavoriteListsComponent', () => {
       component.companyRegion = 'UK';
       component.companyId = 'abc123';
 
-      const mockData = { 
+      const mockData = {
         name: { value: 'Fave 42' },
         industry: { value: { industry: 'Mechanical' } },
         language: { value: { language: 'de-CH' } }
       }
-  
+
       const result = component.createFavorite(mockData);
 
       expect(result.name).toEqual('Fave 42');
@@ -918,7 +908,7 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{};
 
-      const mockData = { 
+      const mockData = {
         name: { value: 'qwerty' },
         industry: { value: { industry: 'Electrical' } },
         language: undefined
@@ -936,7 +926,7 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{ name: 'asdf', industry: 'Électricité', companyId: 'abc42' };
 
-      const mockData = { 
+      const mockData = {
         name: { value: 'qwerty' },
         industry: { value: { industry: 'Electrical' } },
         language: { value: { language: 'fr-CH' } }
@@ -955,7 +945,7 @@ describe('FavoriteListsComponent', () => {
       const component = fixture.componentInstance;
       component.selectedFavoriteList = <any>{};
 
-      const mockData = { 
+      const mockData = {
         name: { value: 'qwerty' },
         industry: { value: { industry: 'Electrical' } },
         language: undefined
@@ -1290,7 +1280,7 @@ describe('FavoriteListsComponent', () => {
 
     using.cases(
       ['source','items' ,'description'],
-      ['Source','Items' ,'Description']     
+      ['Source','Items' ,'Description']
       )
     .it('should try both upper and lower case property names', (sourceString,itemsAsString,descriptionString) => {
       const obj = {
@@ -1320,10 +1310,10 @@ describe('FavoriteListsComponent', () => {
       const returnObj = {
         seedId: '60ccc3c34135482edccc4f03',
         Name: 'Malleable Iron, Black, 150#, Thread',
-        Industry: DiscriminatorIndustry.Mechanical,      
+        Industry: DiscriminatorIndustry.Mechanical,
         isSeedData: true,
         itemsAsString: [
-          { 
+          {
             SourceId: '10302',
             sourceString: 'BuildingData',
             SortOrder: 15,
@@ -1344,12 +1334,12 @@ describe('FavoriteListsComponent', () => {
     beforeEach(()=>{
       fixture = TestBed.createComponent(FavoriteListsComponent);
       component = fixture.componentInstance;
-      component.contentLanguages = <any>[ 
-        { language: ContentLanguage.FRCH, localisedLanguage: 'frfrfr' }, 
-        { language: ContentLanguage.DECH, localisedLanguage: 'dedede' } 
+      component.contentLanguages = <any>[
+        { language: ContentLanguage.FRCH, localisedLanguage: 'frfrfr' },
+        { language: ContentLanguage.DECH, localisedLanguage: 'dedede' }
       ];
     })
-    
+
     it('should return null if company region is not CH', () => {
       component.companyRegion = 'US';
       const result = component.setupContentLanguageSelection(null);
@@ -1363,24 +1353,24 @@ describe('FavoriteListsComponent', () => {
         const translateSpy = spyOn(translocoStub,'translate');
         component.companyRegion = 'CH';
         component.modalHeight = null;
-  
+
         const result = component.setupContentLanguageSelection(null);
-  
+
         expect(result.value).toEqual(component.contentLanguages[0]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
         expect(translateSpy).toHaveBeenCalled();
       });
-  
+
       it('should return an object based on DE content language if browser language is DE', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         const activeLangSpy = spyOn(translocoStub,'getActiveLang').and.returnValue('de');
         const translateSpy = spyOn(translocoStub,'translate');
         component.companyRegion = 'CH';
         component.modalHeight = null;
-  
+
         const result = component.setupContentLanguageSelection(null);
-  
+
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
@@ -1393,9 +1383,9 @@ describe('FavoriteListsComponent', () => {
         const translateSpy = spyOn(translocoStub,'translate');
         component.companyRegion = 'CH';
         component.modalHeight = null;
-  
+
         const result = component.setupContentLanguageSelection(null);
-  
+
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(activeLangSpy).toHaveBeenCalled();
@@ -1411,14 +1401,14 @@ describe('FavoriteListsComponent', () => {
         component.companyRegion = 'CH';
         component.modalHeight = null;
         const mockFavoriteList = <any>{ language: ContentLanguage.FRCH };
-  
+
         const result = component.setupContentLanguageSelection(mockFavoriteList);
-  
+
         expect(result.value).toEqual(component.contentLanguages[0]);
         expect(component.modalHeight).toBeTruthy();
         expect(translateSpy).toHaveBeenCalled();
       });
-  
+
       it('should return an object based on DE content language if selected favorite language is DE', () => {
         const translocoStub = TestBed.inject(TranslocoService);
         spyOn(translocoStub,'getActiveLang');
@@ -1426,9 +1416,9 @@ describe('FavoriteListsComponent', () => {
         component.companyRegion = 'CH';
         component.modalHeight = null;
         const mockFavoriteList = <any>{ language: ContentLanguage.DECH };
-  
+
         const result = component.setupContentLanguageSelection(mockFavoriteList);
-  
+
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(translateSpy).toHaveBeenCalled();
@@ -1441,9 +1431,9 @@ describe('FavoriteListsComponent', () => {
         component.companyRegion = 'CH';
         component.modalHeight = null;
         const mockFavoriteList = <any>{ language: 'en' };
-  
+
         const result = component.setupContentLanguageSelection(mockFavoriteList);
-  
+
         expect(result.value).toEqual(component.contentLanguages[1]);
         expect(component.modalHeight).toBeTruthy();
         expect(translateSpy).toHaveBeenCalled();

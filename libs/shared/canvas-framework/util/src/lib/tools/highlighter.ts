@@ -21,6 +21,10 @@ import { AnnotationTool } from './tool.annotation';
 export default class HighlighterTool extends AnnotationTool {
   private objectsToSave: any[] = [];
 
+  constructor(private dataSerializer: DataSerializer) {
+    super();
+  }
+
   isActive() {
     return ActiveTool.tool && ActiveTool.tool.name === AnnotationsConstants.GROUP_TYPE.highlighter;
   }
@@ -75,7 +79,7 @@ export default class HighlighterTool extends AnnotationTool {
   }
 
   endRun() {
-    DataSerializer.saveObjects([...this.objectsToSave], { isNew: true, unCount: false, notify: false, context: null });
+    this.dataSerializer.saveObjects([...this.objectsToSave], { isNew: true, unCount: false, notify: false, context: null });
 
     this.resetToolState();
 

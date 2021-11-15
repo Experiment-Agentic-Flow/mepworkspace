@@ -1,0 +1,10 @@
+<div id="chipContainer" class="chip-container">
+    <div id="{{id}}_chip" class="colored-chip" style="color:{{color}}; background-color:{{backgroundColor}}; border-color:{{backgroundColor}};">
+        <div id="chipText" class="chip-text">
+            {{text}}
+        </div>
+        <span id="clearChipBtn" class="clear-chip-btn" *ngIf="showClearButton" (click)="onClearChipClick()">
+            <i class="ticons ticons-cancel"></i>
+        </span>
+    </div>
+</div>

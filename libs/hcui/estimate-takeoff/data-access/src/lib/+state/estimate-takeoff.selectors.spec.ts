@@ -70,13 +70,6 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toEqual(true);
   });
 
-  it("getAssemblyDescriptionUniqueError() should return the value for isAssemblyDescriptionUniqueError'", () => {
-    const storeState = { estimateTakeoff: { isAssemblyDescriptionUniqueError: true } };
-    const result = estimateTakeoffQuery.getIsAssemblyDescriptionUniqueError(storeState);
-
-    expect(result).toEqual(true);
-  });
-
   it("getEstimateItemToCreate() should return the value for lineItemToCreate'", () => {
     const estimateItem: EstimateLineItem = <any>{
       id: 'id',

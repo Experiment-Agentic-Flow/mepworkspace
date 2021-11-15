@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DefaultMeasurementUnitsComponent } from './default-measurement-units.component';
@@ -18,11 +18,13 @@ describe('defaultMeasurementUnitsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule,],
       declarations: [DefaultMeasurementUnitsComponent],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
       .compileComponents();
@@ -75,5 +77,21 @@ describe('defaultMeasurementUnitsComponent', () => {
     stateServiceStub.setDefaultMeasurementUnits('US customary units (feet, inches)');
     component.onMeasurementUnitsChanged(null);
     expect(component.onMeasurementUnitsChanged).toBeTruthy();
+  });
+
+  describe('getTranslationString', () => {
+    it('should call getTranslationString when scale is MetricScale', () => {
+      const expectedScale = 'metricMeasurementUnits';
+      const result = component.getTranslationString('MetricScale');
+
+      expect(result).toEqual(expectedScale);
+    });
+
+    it('should call getTranslationString when scale is UsScale', () => {
+      const expectedScale = 'imperialMeasurementUnits';
+      const result = component.getTranslationString('UsScale');
+
+      expect(result).toEqual(expectedScale);
+    });
   });
 });

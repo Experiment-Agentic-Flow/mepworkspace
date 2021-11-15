@@ -2,7 +2,7 @@ import { Estimate } from '../models/index';
 import { EstimatesConfig } from '../config/estimatesConfig';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
-import { Observable } from 'rxjs/internal/Observable';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

@@ -37,6 +37,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -49,7 +50,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -64,20 +65,27 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
+  autocountURI: 'https://stg-portal.mepdevelopment.com/autocount',
   annotationsURI: 'https://stg-services.trimbleplatform.ninja/annotations',
+  annotationsStylesURI: 'https://stg-services.trimbleplatform.ninja/annotationsstyles',
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   azureSignalRConnectionInfoURI: '', // no stg url yet
   closeoutURI: 'https://stg-services.trimbleplatform.ninja/closeouts',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
+  connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   consumerURI: 'https://stg-services.trimbleplatform.ninja/estimates/consumer',
   contactsURI: 'https://stg-services.trimbleplatform.ninja/contacts/contact',
+  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
+  distributorPricingURI: 'https://stg-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no stg url yet
   drawingConvertURI: 'https://stg-services.trimbleplatform.ninja/conversions',
   drawingScalesURI: 'https://stg-services.trimbleplatform.ninja/canvasutilities',
@@ -102,7 +110,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://stg-services.trimbleplatform.ninja/estimates/picklist',
   pricingUpdateURI: 'https://stg-services.trimbleplatform.ninja/priceupdates',
   scalesURI: 'https://stg-services.trimbleplatform.ninja/drawings/scales',
-  scheduleItemsURI: 'https://stg-services.trimbleplatform.ninja/estimates/scheduleitem',
   sitesURI: 'https://stg-services.trimbleplatform.ninja/sites/site',
   symbolPointsURI: 'https://stg-portal.mepdevelopment.com/symbolpoint',
   summaryV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary',
@@ -111,9 +118,10 @@ export const environment: IEnvironment = {
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
   topazAssemblyURI: 'https://stg-topaz.mepdevelopment.net',
+  topazAssemblyCloudURI: '',
+  topazCloudURI: '',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
-  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
 };

@@ -1,5 +1,5 @@
-import { Injectable, OnDestroy } from '@angular/core'
-import { Catalog } from '@hcworkspace/data-models/estimate-models'
+import { Injectable, OnDestroy } from '@angular/core';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -7,16 +7,24 @@ import {
   SourceCellTemplateComponent,
   WorkBreakdownCellTemplateComponent,
   WorkBreakdownEditCellTemplateComponent,
-} from '@hcworkspace/hcui/estimate-takeoff/ui'
-import { createColumnOptions, createCustomRule, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid'
-import { TranslocoService } from '@ngneat/transloco'
-import { filter, take, takeWhile } from 'rxjs/operators'
-import { StateService } from '../../../application-services/state.service'
-import { combineLatest } from 'rxjs'
-import { WbsAuditTrailExtendedCellTemplateComponent, WbsExtendedEditCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature'
+} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import {
+  createColumnOptions,
+  createCustomRule,
+  createRangeRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@ngneat/transloco';
+import { filter, take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../../application-services/state.service';
+import { combineLatest } from 'rxjs';
+import {
+  WbsAuditTrailExtendedCellTemplateComponent,
+  WbsExtendedEditCellTemplateComponent,
+} from '@hcworkspace/hcui/wbs/feature';
 
 @Injectable()
-export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
+export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
@@ -41,15 +49,29 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
             },
             allowEditing: true,
             minWidth: 100,
-            allowFiltering: true            
+            allowFiltering: true,
           });
         });
       });
 
     // when isFeatureProWbsEnabled: hide the existing WBS column used for Base to avoid duplication
-    this.stateService.isFeatureProWbsEnabled$
-      .pipe(take(1))
-      .subscribe((isFeatureProWbsEnabled) => (this.workBreakdown.visible = !isFeatureProWbsEnabled));
+    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((isFeatureProWbsEnabled) => {
+      this.workBreakdown.visible = !isFeatureProWbsEnabled;
+      //use a different dataField name to avoid duplicate error. The same dataField is already added as part of the work to add WBS columns dynamically
+      //will be removed after WBS Pro release using HON-11021
+      if (isFeatureProWbsEnabled) {
+        this.workBreakdown.dataField = 'wbsProNotUsedColumn';
+      }
+    });
+
+    // display the Origin column when isAutomaticFittingsEnabled is enabled
+    this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((isAutomaticFittings) => {
+      this.origin.visible = isAutomaticFittings;
+    })
+
+    this.stateService.featureLineItemAttachments$.subscribe(isAttachmentsEnabled => {
+      this.attachments.visible = isAttachmentsEnabled;
+    });
   }
 
   source = createColumnOptions({
@@ -216,6 +238,13 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
     allowFiltering: false,
   });
 
+  origin = createColumnOptions({
+    dataField: 'origin',
+    caption: this.translocoService.translate('estimateTakeoff.grid.origin'),
+    allowSorting: true,
+    allowFiltering: false
+  });
+
   validateAssemblyQuantity(eventArg) {
     if (eventArg.data.isAssembly && eventArg.value === 0) {
       return false;
@@ -231,7 +260,9 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy{
 
   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
   formatWbsField(defaultTreeName: string) {
-    return defaultTreeName === 'Work Breakdown' ? 'workBreakdown1' : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+    return defaultTreeName === 'Work Breakdown'
+      ? 'workBreakdown1'
+      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
   ngOnDestroy(): void {

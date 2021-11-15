@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, PipeTransform, ViewChild } from '@angular/core';
 import * as util from '@hcworkspace/teklamep/productselector/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
@@ -16,6 +16,7 @@ import { Subject } from 'rxjs';
   styleUrls: ['./entity-list.component.scss'],
 })
 export class EntityListComponent implements OnInit {
+  @Input() customPipe: PipeTransform;
   @Input() pageSize = 11;
   constructor() {}
   @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
@@ -48,6 +49,7 @@ export class EntityListComponent implements OnInit {
   };
   private editProduct: any;
   private middleAditionalIndex: number;
+  private readonly unknown = 'Unknown';
 
   ngOnInit() {
     const halfDivider = 2;
@@ -165,7 +167,7 @@ export class EntityListComponent implements OnInit {
 
   async setInfiniteScrollDataSource() {
     if (this.dataGrid && this.dataGrid.instance) {
-      this.dataGrid.instance.getScrollable().scrollTo(0);
+      this.dataGrid.instance.getScrollable()?.scrollTo(0);
     }
     this.setCustomStore(
       this.loadEntitiesCallback,
@@ -203,7 +205,7 @@ export class EntityListComponent implements OnInit {
           let index = -1;
           while (index < 0 && validationLoadData.isNextPage) {
             const result = await scrollBarLoadFunction();
-            if (!result.entitiesResulted) {
+            if (!result || !result.entitiesResulted) {
               entities = [];
               shouldLoadPage = false;
               resetPage = false;
@@ -227,8 +229,8 @@ export class EntityListComponent implements OnInit {
         if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await scrollBarLoadFunction();
 
-          entities = !result.entitiesResulted ? [] : entities.concat(result.entitiesResulted);
-          validationLoadData.isNextPage = result.isNextPage;
+          entities = !result || !result.entitiesResulted ? [] : entities.concat(result.entitiesResulted);
+          validationLoadData.isNextPage = result?.isNextPage;
           resetPage = false;
         }
         if (entities.length !== 0) {
@@ -237,5 +239,13 @@ export class EntityListComponent implements OnInit {
         return entities;
       },
     });
+  }
+
+  /**
+   * set image loaded status
+   * @param product
+   */
+  setImageLoaded(product: any) {
+    product.data.imageLoaded = true;
   }
 }

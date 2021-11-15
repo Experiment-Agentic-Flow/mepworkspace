@@ -1,7 +1,8 @@
 @import "trimbleThemes/hcui/theme.scss";
 
 :host #drawings-container {
-  height: calc(100vh - 130px);
+  height: calc(100vh - 52px);
+  width: calc(100% - 1px); //needed to remove a scroolbar that appears when hovering over the edge of the table header
   ::ng-deep .dx-datagrid-header-panel {
     border: 1px solid $col_gray_half;
     border-bottom: none;
@@ -115,6 +116,7 @@
   }
   ::ng-deep .dx-fileuploader-wrapper {
     padding: 0 0 10px 0;
+    background-color: $col_white;
   }
   ::ng-deep .dx-fileuploader-file-container {
     padding: 0 10px;
@@ -165,9 +167,10 @@
   }
 }
 
-::ng-deep .dx-scrollview-content{
+:host ::ng-deep .dx-scrollview-content {
   max-height: 240px !important;
 }
+
 ::ng-deep #okButton{
 width: auto;
 }

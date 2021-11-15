@@ -8,6 +8,7 @@
       [loop]="false"
       [animationEnabled]="false"
       [swipeEnabled]="false"
+      [(selectedIndex)]="selectedTabIndex"
     >
     <div *dxTemplate="let tab of 'title'" id="tab-title">
       <span class="label-weight">{{t(tab.name)}}</span>
@@ -43,6 +44,11 @@
     <div id="styles-settings" *ngIf="enableStylesFeature$ | async">
       <div *dxTemplate="let tab of 'stylesList'">
        <mep-styles-overview></mep-styles-overview>
+      </div>
+    </div>
+    <div id="performance-settings" *ngIf="enablePerformanceFeature$ | async">
+      <div *dxTemplate="let tab of 'performance'">
+       performance 
       </div>
     </div>
   </dx-tab-panel>

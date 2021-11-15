@@ -25,12 +25,6 @@ describe('SettingsService', () => {
     expect(defaultUserSettings.adderValue).toBe(0);
   }));
 
-  it('should generate snap angles', inject([SettingsService], (service: SettingsService) => {
-    const snapAngles = service.getSnapAngles(45);
-    expect(snapAngles.length).toBe(9);
-    expect(snapAngles[0]).toBe(0);
-    expect(snapAngles[8]).toBe(360);
-  }));
 
   it('should get Default App Settings', inject([SettingsService], (service: SettingsService) => {
     const defaultAppSettings = service.getDefaultAppSettings();

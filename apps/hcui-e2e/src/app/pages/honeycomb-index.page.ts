@@ -6,9 +6,9 @@ export class HoneycombIndexPage {
 
     userSettings = browser.element(by.id('userSettings'));
 
-    settingsCog= browser.element(by.id('settings-cog'));
-    companySettingsMenuLink= browser.element(by.id('companySettingsMenuLink')); 
-        
+    settingsCog= browser.element(by.id('settingsCog'));
+    companySettingsMenuLink= browser.element(by.id('companySettingsMenuLink'));
+
     async getSelectedEstimateName(): Promise<string> {
         return await this.selectedEstimateName.getText();
     }

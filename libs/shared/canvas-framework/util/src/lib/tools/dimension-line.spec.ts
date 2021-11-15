@@ -3,6 +3,9 @@ import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
+import Connection from '../core/connection';
+import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
@@ -11,11 +14,21 @@ import DimensionLineTool from './dimension-line';
 
 describe('DimensionLineTool', () => {
   let subject: DimensionLineTool;
+  let connection: Connection;
+  let decoration: Decoration;
   let workspaceUtil: WorkspaceUtil;
   let canvas: Canvas;
+  let dataSerializer: DataSerializer;
+
   let spyResults;
 
   beforeEach(() => {
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     spyResults = {
       canvas: {
         getPointer: { x: 37, y: 240 },
@@ -53,7 +66,10 @@ describe('DimensionLineTool', () => {
     } as any;
 
     workspaceUtil = MockService(WorkspaceUtil);
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
 
+    CallbackHandler.invoke = () => {};
     spyOnAllFunctions(CallbackHandler);
 
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => spyResults.PolarUtils.getPointerOrPolarCoords);
@@ -68,7 +84,7 @@ describe('DimensionLineTool', () => {
     spyOn(Utilities, 'resetActiveTool');
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
 
-    subject = new DimensionLineTool(workspaceUtil);
+    subject = new DimensionLineTool(connection, dataSerializer, decoration, workspaceUtil);
     subject.initialize(canvas);
   });
 

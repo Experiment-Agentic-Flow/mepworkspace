@@ -1,0 +1,87 @@
+
+import { SharedAnnotationsFeatureModule } from './shared-annotations-feature.module';
+import { scopeLoader } from './transloco.scope';
+
+describe('Shared annotations feature transloco scope', () => {
+  beforeEach(() => {
+    SharedAnnotationsFeatureModule.overrideTranslations({});
+  });
+
+  describe('Each language translation strings', () => {
+
+    const filters = ["annotationFilters", "users", "annotationType", "nonTakeoff", "linked", "unlinked"];
+    const annotationDetails = [
+      "annotationProperties",
+      "style",
+      "highlighter",
+      "highlighterLine",
+      "stickyNote",
+      "rectangleWorkspace",
+      "polygonWorkspace",
+      "dimensionLine",
+      "pointGroup",
+      "connectedLine",
+      "connectedPolygon",
+      "rectangle",
+      "circle",
+      "user",
+      "unknown",
+      "totalLength",
+      "totalCount",
+      "of"
+    ];
+    const sidebar = ["annotation", "apply", "close"];
+
+    it('should check translation strings for en-US', async () => {
+      const result = await scopeLoader['en-US']();
+      expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
+      expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+    })
+    it('should check translation strings for en-GB', async () => {
+      const result = await scopeLoader['en-GB']();
+      expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
+      expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+    })
+    it('should check translation strings for Swiss German', async () => {
+      const result = await scopeLoader['de']();
+      expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
+      expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+    })
+    it('should check translation strings for Swiss French', async () => {
+      const result = await scopeLoader['fr']();
+      expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
+      expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
+      expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+    })
+  })
+
+  describe('Translation override', () => {
+    it('should override value when US translation called', async () => {
+      SharedAnnotationsFeatureModule.overrideTranslations({
+        'en-US': {
+          filters: {
+            users: 'USERS_TEST'
+          }
+        }
+      });
+
+      const result = await scopeLoader['en-US']();
+      expect(result.filters.users).toEqual('USERS_TEST');
+    });
+
+    it('should not override value when UK translation called', async () => {
+      SharedAnnotationsFeatureModule.overrideTranslations({
+        'en-US': {
+          filters: {
+            users: 'NO USERS'
+          }
+        }
+      });
+      const result = await scopeLoader['en-GB']();
+      expect(result.filters.users).not.toEqual('NO USERS');
+    });
+  })
+});

@@ -12,7 +12,7 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   isGroupingApplied: boolean;
   isAlive = true;
   categoryActiveNodes: WbsNode[];
-  currentTag: WbsNode;
+  selectedTags: WbsNode[] = [];
 
   constructor() {
     super();
@@ -23,7 +23,11 @@ export class WbsExtendedEditCellTemplateComponent extends BaseCellTemplateCompon
   loadItems(cell) {
     const { wbsNodes } = super.loadCellLookupData(cell);
     this.categoryActiveNodes = wbsNodes;
-    this.currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
+    const currentTag = this.categoryActiveNodes.find((node) => node.nodeName === cell.value);
+    if(currentTag) {
+      //selectedTags should contain only one element for cell update
+      this.selectedTags[0] = currentTag;
+    }
 
     return this.categoryActiveNodes;
   }

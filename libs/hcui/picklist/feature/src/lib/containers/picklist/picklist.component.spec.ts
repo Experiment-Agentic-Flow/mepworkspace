@@ -1,4 +1,4 @@
-import { waitForAsync, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent, } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
@@ -19,9 +19,6 @@ import {
   ApplicationSettingsConfigService
 } from '@hcworkspace/application-settings';
 import { PicklistsFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { StateService } from '@hcworkspace/hcui/picklist/data-access';
-import { EMPTY } from 'rxjs';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -36,12 +33,9 @@ class MepSystemHostListDoubleComponent {
   @Input() systemsForEstimate;
   @Input() tenantPicklistsForEstimate;
   @Input() inAddMode;
-  @Input() selectedScheduleItems;
   @Input() estimateIndustry;
 }
 
-@Component({ selector: 'mep-assign-schedule', template: '' })
-class AssignScheduleDoubleComponent { }
 
 @Directive({
   selector: '[routerLink]'
@@ -72,12 +66,6 @@ class BusyStubDirective {
 @Component({ template: '' })
 class FakeComponent { }
 
-const scheduleItemsFacadeStub = <any>{
-  SelectedScheduleItems$: of([]),
-  unassignedScheduleItems$: of([]),
-  resetUnassignedScheduleItems: () => { }
-};
-
 const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
   companySettings$: of(<any>{ region: 'US' })
 };
@@ -86,18 +74,12 @@ const appSettingsConfig: ApplicationSettingsConfig = <any>{
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
 };
 
-const picklistStateServiceStub = <any>{
-  isUkLicenseFlag$: EMPTY,
-  isCHLicenseFlag$: EMPTY,
-  featureNewApplicationNavigation$: EMPTY
-};
 
 describe('PicklistComponent', () => {
   let router: Router;
+  let fixture: ComponentFixture<PicklistComponent>;
 
   const routes: Routes = [
-    { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
-    { path: 'scheduleitems', component: FakeComponent },
     { path: 'drawings', component: FakeComponent },
     { path: 'takeoff-link', component: FakeComponent },
     { path: 'ticksheet', component: FakeComponent },
@@ -130,7 +112,6 @@ describe('PicklistComponent', () => {
             menuItems$: of([])
           }
         },
-        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         {
           provide: EstimatesFacade,
           useValue: {
@@ -138,8 +119,7 @@ describe('PicklistComponent', () => {
               industry: DiscriminatorIndustry.Mechanical
             })
           }
-        },
-        { provide: StateService, useFactory: () => picklistStateServiceStub }
+        }
       ],
       declarations: [
         PicklistComponent,
@@ -147,13 +127,15 @@ describe('PicklistComponent', () => {
         MepSystemHostListDoubleComponent,
         BusyStubDirective,
         RouterLinkDirectiveStub,
-        FakeComponent,
-        AssignScheduleDoubleComponent
+        FakeComponent
       ]
     }).compileComponents();
 
+    fixture = TestBed.createComponent(PicklistComponent);
     router = TestBed.inject(Router);
-    router.initialNavigation();
+    fixture.ngZone.run(() => {
+      router.initialNavigation();
+    });
   }));
 
   it('should set buttons on add system', () => {
@@ -223,72 +205,6 @@ describe('PicklistComponent', () => {
 
       expect(pickListFacade.createSystem).toHaveBeenCalledWith([<SystemSetupViewModel>{ id: '1' }]);
       expect(component.newSystemAddVisible).toBeFalsy();
-    });
-  });
-
-  describe('Begin Takeoff Button', () => {
-    it('should be enabled if the estimate has systems, is not saving/deleting, and has no unassigned schedule items', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of([]); // no unassigned schedule items
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}]; // has system
-      fixture.componentInstance.canAddNewSystem$ = of(true); // saving/deleting done
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeFalsy();
-    });
-
-    it('should be disabled if the estimate has unassigned schedule items', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of(<any>[{}]); // HAS unassigned schedule items
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
-      fixture.componentInstance.canAddNewSystem$ = of(true);
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeTruthy();
-    });
-
-    it('should be disabled if the estimate has no system(s)', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of([]);
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = []; // has NO system(s)
-      fixture.componentInstance.canAddNewSystem$ = of(true);
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeTruthy();
-    });
-
-    it('should be disabled if the estimate is saving/deleting', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const schedItemsFacade = TestBed.inject(ScheduleItemsFacade);
-      schedItemsFacade.unassignedScheduleItems$ = of([]);
-      fixture.detectChanges();
-      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
-      fixture.componentInstance.canAddNewSystem$ = of(false); // saving/deleting NOT done
-      fixture.detectChanges();
-
-      // Assert
-      const nextButton = fixture.debugElement
-        .query(By.css('#btnBeginTakeoff'))
-        .injector.get(DxButtonTestDoubleComponent);
-      expect(nextButton.disabled).toBeTruthy();
     });
   });
 
@@ -488,39 +404,6 @@ describe('PicklistComponent', () => {
     });
   });
 
-  describe('Next Button', () => {
-    it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
-      const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
-      navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
-
-      const fixture = TestBed.createComponent(PicklistComponent);
-      fixture.detectChanges();
-
-      clickButton(fixture, '#btnBeginTakeoff');
-
-      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
-
-      flush();
-      expect(stub.navigatedTo).toEqual(['/takeoff']);
-    }));
-
-    it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
-      const navService: PicklistNavigationService = TestBed.inject(PicklistNavigationService);
-      navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
-
-      const fixture = TestBed.createComponent(PicklistComponent);
-      fixture.detectChanges();
-
-      clickButton(fixture, '#btnBeginTakeoff');
-      const link = fixture.debugElement.query(By.css('#btnBeginTakeoff'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
-
-      flush();
-      expect(stub.navigatedTo).toEqual(['/ticksheet']);
-    }));
-  });
-
   describe('getUsedColors', () => {
     it('should return a list of system colors already used ', () => {
       const component = TestBed.createComponent(PicklistComponent).componentInstance;
@@ -582,29 +465,7 @@ describe('PicklistComponent', () => {
       expect(component.isValid('System 1', '2')).toBeFalsy();
     });
   });
-
-  describe('onMoveScheduleItems', () => {
-    it('should move the schedule items to particular system', () => {
-      const fixture = TestBed.createComponent(PicklistComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-      component.systemSetupViewModelsForEstimateCopy = [
-        <SystemSetupViewModel>{ id: '1', pickLists: [] },
-        <SystemSetupViewModel>{ id: '2', pickLists: [] }
-      ];
-      component.selectedScheduleItems = [<PickListSetupViewModel>{ id: '1' }, <PickListSetupViewModel>{ id: '2' }];
-
-      component.onMoveScheduleItems(1);
-
-      expect(component.systemSetupViewModelsForEstimateCopy[0].pickLists.length).toEqual(0);
-      expect(component.systemSetupViewModelsForEstimateCopy[1].pickLists.length).toEqual(2);
-      expect(component.systemSetupViewModelsForEstimateCopy[1].pickLists).toEqual([
-        <PickListSetupViewModel>{ id: '1' },
-        <PickListSetupViewModel>{ id: '2' }
-      ]);
-    });
-  });
-
+  
   describe('ngOnDestroy', () => {
     it('should disable modifying system while destroy component', () => {
       const fixture = TestBed.createComponent(PicklistComponent);

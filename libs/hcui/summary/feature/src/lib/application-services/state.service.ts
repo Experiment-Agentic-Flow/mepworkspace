@@ -1,14 +1,17 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import {
+  PricingItem,
+  PublishItemsForDistributorPricingResponse,
+} from '@hcworkspace/shared/content/distributor/pricing/model';
 
 export abstract class StateService {
-
   abstract alterActionContactStatus$: Observable<boolean>;
   abstract contacts$: Observable<Contact[]>;
   abstract contentViewType$: Observable<ContentViewType>;
@@ -16,7 +19,6 @@ export abstract class StateService {
   abstract currencySymbol$: Observable<string>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract hideSystems$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
   abstract isContactsPanelVisible$: Observable<boolean>;
@@ -37,6 +39,8 @@ export abstract class StateService {
   abstract sessionToken$: Observable<SessionToken>;
   abstract userId$: Observable<string>;
   abstract allDrawings$: Observable<Drawing[]>;
+  abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+  abstract isSupplierPricingEnabled$: Observable<boolean>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
@@ -44,4 +48,9 @@ export abstract class StateService {
   abstract luckinsCheckForPriceUpdate();
   abstract openContactsPanel();
   abstract saveContact(contact);
+  abstract publishItemsForDistributorPricing(
+    applicationId: string,
+    aggregateId: string,
+    pricingItem: PricingItem[]
+  ): Observable<PublishItemsForDistributorPricingResponse>;
 }

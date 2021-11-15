@@ -25,6 +25,7 @@ import { StateService } from '../../application-services/state.service';
 
 import { TakeoffCreateCustomItemComponent } from './takeoff-create-custom-item.component';
 
+
 describe('TakeoffCreateCustomItemComponent', () => {
   let component: TakeoffCreateCustomItemComponent;
   let fixture: ComponentFixture<TakeoffCreateCustomItemComponent>;
@@ -40,6 +41,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
+        isFeatureProWbsEnabled$: of(false),
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
         isLineItemDescriptionUniqueError$: EMPTY,
@@ -102,7 +104,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       it('should set the top position', () => {
         component.panelTopPosition = '20';
         fixture.detectChanges();
-        
+
         expect(sliderPanel.panelTopPosition).toEqual('20');
       });
 
@@ -221,7 +223,12 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     it('should emit when the type is changed', () => {
       component.measureTypeChanged.emit = jasmine.createSpy('emit');
-      component.itemForm = <any>{ setValue() {} }
+      component.itemForm = <any>{
+        get: jasmine
+          .createSpy('get')
+          .withArgs('measureType')
+          .and.returnValue({ setValue: () => {} }),
+      };
       const quantityComponent = fixture.debugElement
         .query(By.directive(ItemQuantityComponent))
         .injector.get(ItemQuantityComponent);
@@ -233,14 +240,19 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
     it('should update the form value when the type is changed', () => {
       component.measureTypeChanged.emit = jasmine.createSpy('emit');
-      component.itemForm = <any>{ setValue: jasmine.createSpy('setValue') }
+      component.itemForm = <any>{
+        get: jasmine
+          .createSpy('get')
+          .withArgs('measureType')
+          .and.returnValue({ setValue: jasmine.createSpy('setValue') }),
+      };
       const quantityComponent = fixture.debugElement
         .query(By.directive(ItemQuantityComponent))
         .injector.get(ItemQuantityComponent);
 
       quantityComponent.measureTypeChanged.emit('length');
 
-      expect(component.itemForm.setValue).toHaveBeenCalledWith({ measureType: 'length'});
+      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith('length');
     });
 
     it('should set the measure type title', () => {
@@ -501,51 +513,51 @@ describe('TakeoffCreateCustomItemComponent', () => {
     });
   });
 
-  describe('Commit takeoff', () => {
-    describe('Form invalid', () => {
-      it('should not commit takeoff when the form is invalid', () => {
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.saveLineItem = jasmine.createSpy('saveLineItem');
+  describe('Commit Takeoff', () => {
+    it('should disable the commit button when the quantity is empty', () => {
+      const commitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
 
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-        // Direct call
-        component.onSubmit();
-
-        expect(facade.saveLineItem).not.toHaveBeenCalled();
-      });
-
-      it('should disable the commit takeoff button when the form is invalid', () => {
-        const commitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-
-        expect(commitButton.disabled).toBeTruthy();
-      });
+      expect(commitButton.disabled).toBeTruthy();
     });
 
-    describe('Form valid', () => {
+    it('should enable the commit button when the quantity has a value', () => {
+      const commitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
+      spyOnProperty(component, 'quantityControl', 'get').and.returnValue({ value: 1 });
+      fixture.detectChanges();
+
+      expect(commitButton.disabled).toBeFalsy();
+    });
+
+    it('should not save takeoff when the form is invalid', () => {
+      const facade = TestBed.inject(EstimateTakeoffFacade);
+      facade.saveLineItem = jasmine.createSpy('saveLineItem');
+
+      // Button click
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+      // Direct call
+      component.onSubmit();
+
+      expect(facade.saveLineItem).not.toHaveBeenCalled();
+    });
+
+    describe('Form Valid', () => {
       const setupFixture = () => {
         fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
         component = fixture.componentInstance;
-        spyOnProperty(component, 'isFormInvalid', 'get').and.returnValue(false);
+        spyOnProperty(component, 'isSubmitDisabled', 'get').and.returnValue(false);
         fixture.detectChanges();
+        spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
-      it('should enable the commit takeoff button when the form is valid', () => {
-        spyOnProperty(component, 'isFormInvalid', 'get').and.returnValue(false);
-        fixture.detectChanges();
-  
-        const commitButton = fixture.debugElement.query(By.css('#submitButton')).nativeElement as HTMLButtonElement;
-  
-        expect(commitButton.disabled).toBeFalsy();
-      });
 
-      it('should commit takeoff using the current form values and catalog "Custom"', () => {
+      it('should commit takeoff using the current form values and catalog "Custom" when isFeatureProWbsEnabled is false', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
-  
-        spyOnProperty(component, 'isFormInvalid', 'get').and.returnValue(false);
-        fixture.detectChanges();
-  
+
+        setupFixture();
+
         component.itemForm = <any>{
           value: {
             sizeOne: '1',
@@ -559,21 +571,21 @@ describe('TakeoffCreateCustomItemComponent', () => {
             measureType: 'length',
           },
         };
-  
+
         component.priceLaborQuantity = {
           labor: { labor: 1, totalLabor: 100 },
           price: { price: 2, totalPrice: 200 },
           priceLaborUnit: 1,
           quantity: 100,
           priceLaborUnitDisplayValue: '1',
-        }
-  
+        };
+
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-  
-        expect(facade.saveLineItem).toHaveBeenCalledWith(jasmine.objectContaining(
-          {
+
+        expect(facade.saveLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
             catalog: Catalog.Custom,
             sizeString: '1x2x3',
             sizes: ['1', '2', '3'],
@@ -591,75 +603,79 @@ describe('TakeoffCreateCustomItemComponent', () => {
             unitPrice: 2,
             quantity: 100,
             priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: '1'
+            priceLaborUnitDisplayValue: '1',
           }),
           jasmine.anything()
         );
       });
-  
-      it('should commit takeoff with the active drawing information', () => {
+
+      it('should commit takeoff with the active drawing information when isFeatureProWbsEnabled is false', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name'  });
+        stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
-  
+
         setupFixture();
-  
+
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-  
-        expect(facade.saveLineItem).toHaveBeenCalledWith(jasmine.objectContaining(
-          {
+
+        expect(facade.saveLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
             drawingId: 'drawing-id',
-            drawingName: 'drawing-name'
+            drawingName: 'drawing-name',
           }),
           jasmine.anything()
         );
       });
-  
-      it('should commit takeoff using the estimate id', () => {
+
+      it('should commit takeoff using the estimate id when isFeatureProWbsEnabled is false', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimateId$ = of('estimate-id');
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
-  
+
         setupFixture();
-  
+
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-  
-        expect(facade.saveLineItem).toHaveBeenCalledWith(jasmine.objectContaining(
-          {
+
+        expect(facade.saveLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
             estimateId: 'estimate-id',
-            drawingId: 'estimate-id'
+            drawingId: 'estimate-id',
           }),
           jasmine.anything()
         );
       });
-  
-      it('should commit takeoff with the selected wbs node', () => {
+
+      it('should commit takeoff with the selected wbs node when isFeatureProWbsEnabled is false', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.saveLineItem = jasmine.createSpy('saveLineItem');
-  
+
         setupFixture();
-  
-        component.itemForm = <any>{ 
-          value: { 
+
+        component.itemForm = <any>{
+          value: {
             workBreakdown: {
               id: 'node-id',
               treeId: 'tree-id',
               nodeName: 'node-name',
               forestId: 'forest-id',
-            } 
-          } 
-        }
+            },
+          },
+        };
 
         // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-  
+
         expect(facade.saveLineItem).toHaveBeenCalledWith(
           jasmine.anything(),
           jasmine.objectContaining({
@@ -670,113 +686,266 @@ describe('TakeoffCreateCustomItemComponent', () => {
           })
         );
       });
-    });
 
-    describe('Success', () => {
-      beforeEach(() => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.isLineItemCreated$ = of(true);
-      });
+      it('should commit takeoff using the current form values and catalog "Custom" when isFeatureProWbsEnabled is true', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
 
-      const setupFixture = () => {
-        fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
-        component = fixture.componentInstance;
-        component.isOpen = true;
-        spyOnProperty(component, 'isFormInvalid', 'get').and.returnValue(false);
-        fixture.detectChanges();
-      };
-
-      it('should emit the takeoff was committed successfully', () => {
         setupFixture();
-        component.takeoffCommitSuccess.emit = jasmine.createSpy('emit');
 
+        component.itemForm = <any>{
+          value: {
+            sizeOne: '1',
+            sizeTwo: '2',
+            sizeThree: '3',
+            catalogNumber: 'catalog',
+            description: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+          },
+        };
+
+        component.priceLaborQuantity = {
+          labor: { labor: 1, totalLabor: 100 },
+          price: { price: 2, totalPrice: 200 },
+          priceLaborUnit: 1,
+          quantity: 100,
+          priceLaborUnitDisplayValue: '1',
+        };
+
+        // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
         expect(component.takeoffCommitSuccess.emit).toHaveBeenCalled();
 
         commitButton.nativeElement.click(new Event('click'));
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            catalog: Catalog.Custom,
+            sizeString: '1x2x3',
+            sizes: ['1', '2', '3'],
+            catalogNumber: 'catalog',
+            itemDescription: 'description',
+            itemType: 'type',
+            manufacturer: 'manufacturer',
+            material: 'material',
+            measureType: 'length',
+            discountMultiplier: 1,
+            labor: 1,
+            laborTotal: 100,
+            netPrice: 2,
+            priceTotal: 200,
+            unitPrice: 2,
+            quantity: 100,
+            priceLaborUnit: 1,
+            priceLaborUnitDisplayValue: '1',
+          }),
+          jasmine.anything()
+        );
       });
 
-      it('should reset the panel state', () => {
+      it('should commit takeoff with the active drawing information when isFeatureProWbsEnabled is true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
         setupFixture();
-        component.itemQuantity.resetForm = jasmine.createSpy('resetForm');
-        component.itemForm.reset = jasmine.createSpy('reset');
-        component.showBusy = true;
-        component.isSubmitted = true;
-        
+
+        // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
-  
-        expect(component.itemForm.reset).toHaveBeenCalled();
-        expect(component.itemQuantity.resetForm).toHaveBeenCalled();
-        expect(component.showBusy).toBeFalsy();
-        expect(component.isSubmitted).toBeFalsy();
+
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            drawingId: 'drawing-id',
+            drawingName: 'drawing-name',
+          }),
+          jasmine.anything()
+        );
       });
 
-      it('should close the panel', () => {
+      it('should commit takeoff using the estimate id when isFeatureProWbsEnabled is true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.selectedEstimateId$ = of('estimate-id');
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+
         setupFixture();
 
+        // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
-        expect(component.isOpen).toBeFalsy();
-      });
-    })
-
-    describe('Failure', () => {
-      const setupFixture = () => {
-        fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
-        component = fixture.componentInstance;
-        component.isOpen = true;
-        spyOnProperty(component, 'isFormInvalid', 'get').and.returnValue(false);
-        fixture.detectChanges();
-      };
-
-      beforeEach(() => {
-        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-        estimateTakeoffFacade.isLineItemError$ = of(true);
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            estimateId: 'estimate-id',
+            drawingId: 'estimate-id',
+          }),
+          jasmine.anything()
+        );
       });
 
-      it('should leave the panel open', () => {
+      it('should commit takeoff with the selected wbs nodes when isFeatureProWbsEnabled is true', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+
         setupFixture();
+
+        const firstNode = {
+          id: 'node-id2',
+          treeId: 'tree-id2',
+          nodeName: 'node-name2',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown2',
+        };
+        const secondNode = {
+          id: 'node-id3',
+          treeId: 'tree-id3',
+          nodeName: 'node-name3',
+          forestId: 'forest-id',
+          treeName: 'workBreakdown3',
+        };
+
+        component.itemForm = <any>{
+          value: {
+            workBreakdowns: {
+              WorkBreakdown2: firstNode,
+              WorkBreakdown3: secondNode,
+            },
+          },
+        };
+
+        // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
-        expect(component.isOpen).toBeTruthy();
-      })
+        const expectedWbsNodes = [firstNode, secondNode];
 
-      it('should hide the progress indicator', () => {
+        expect(facade.buildLineItem).toHaveBeenCalledWith(
+          jasmine.anything(),
+          jasmine.objectContaining(expectedWbsNodes)
+        );
+      });
+
+      it('should commit takeoff with empty wbs node list when wbs nodes are not selected and isFeatureProWbsEnabled is true', () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.isFeatureProWbsEnabled$ = of(true);
+        const facade = TestBed.inject(EstimateTakeoffFacade);
+        facade.buildLineItem = jasmine.createSpy('buildLineItem');
+
         setupFixture();
-        component.showBusy = true;
-        
+
+        component.itemForm = <any>{
+          value: {
+            workBreakdowns: null,
+          },
+        };
+
+        // Button click
         const commitButton = fixture.debugElement.query(By.css('#submitButton'));
         commitButton.nativeElement.click(new Event('click'));
 
-        expect(component.showBusy).toBeFalsy();
-      })
+        expect(facade.buildLineItem).toHaveBeenCalledWith(jasmine.anything(), jasmine.arrayContaining([]));
+      });
 
-      it('should reset the submitted state', () => {
-        setupFixture();
-        component.showBusy = true;
-        
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
+      describe('Success', () => {
+        beforeEach(() => {
+          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+          estimateTakeoffFacade.isLineItemCreated$ = of(true);
+        });
 
-        expect(component.isSubmitted).toBeFalsy();
-      })
+        it('should emit the takeoff was committed successfully', () => {
+          setupFixture();
+          component.takeoffCommitSuccess.emit = jasmine.createSpy('emit');
 
-      it('should NOT clear the inputted form values', () => {
-        setupFixture();
-        component.itemQuantity.resetForm = jasmine.createSpy('resetForm');
-        component.itemForm.reset = jasmine.createSpy('reset');
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
 
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
+          expect(component.takeoffCommitSuccess.emit).toHaveBeenCalled();
+        });
 
-        expect(component.itemQuantity.resetForm).not.toHaveBeenCalled();
-        expect(component.itemForm.reset).not.toHaveBeenCalled();
-      })
-    })
+        it('should reset the panel state', () => {
+          setupFixture();
+          component.itemQuantity.resetForm = jasmine.createSpy('resetForm');
+          component.itemForm.reset = jasmine.createSpy('reset');
+          component.showBusy = true;
+          component.isSubmitted = true;
+
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
+
+          expect(component.itemForm.reset).toHaveBeenCalled();
+          expect(component.itemQuantity.resetForm).toHaveBeenCalled();
+          expect(component.showBusy).toBeFalsy();
+          expect(component.isSubmitted).toBeFalsy();
+        });
+
+        it('should close the panel', () => {
+          setupFixture();
+          component.isOpen = true;
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
+
+          expect(component.isOpen).toBeFalsy();
+        });
+      });
+
+      describe('Failure', () => {
+        beforeEach(() => {
+          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+          estimateTakeoffFacade.isLineItemError$ = of(true);
+        });
+
+        it('should leave the panel open', () => {
+          setupFixture();
+          component.isOpen = true;
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
+
+          expect(component.isOpen).toBeTruthy();
+        });
+
+        it('should hide the progress indicator', () => {
+          setupFixture();
+          component.showBusy = true;
+
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
+
+          expect(component.showBusy).toBeFalsy();
+        });
+
+        it('should reset the submitted state', () => {
+          setupFixture();
+          component.showBusy = true;
+
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
+
+          expect(component.isSubmitted).toBeFalsy();
+        });
+
+        it('should NOT clear the inputted form values', () => {
+          setupFixture();
+          component.itemQuantity.resetForm = jasmine.createSpy('resetForm');
+          component.itemForm.reset = jasmine.createSpy('reset');
+
+          const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+          commitButton.nativeElement.click(new Event('click'));
+
+          expect(component.itemQuantity.resetForm).not.toHaveBeenCalled();
+          expect(component.itemForm.reset).not.toHaveBeenCalled();
+        });
+      });
+    });
   });
 });

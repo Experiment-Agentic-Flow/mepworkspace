@@ -1,0 +1,46 @@
+<form [formGroup]="createLayerForm">
+    <div id="new-layer-container" *transloco="let t; read: 'layersFeature.createLayer'">
+        <div id="new-layer-content">
+            <div class="row">
+                <div class="form-group col">
+                    <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
+                    <input type="text" class="theme-input" 
+                      placeholder="{{t('enterName')}}"  [uniqueItemName]="name" [sourceListFieldName] = "'nodeName'" [sourceListToCompare]="layers$"
+                      formControlName="name">
+                    <label class="theme-input-error-message"
+                        *ngIf="this.submitted && this.formControls.name.errors?.required">
+                        {{t('nameRequired')}}
+                    </label>
+                    <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
+                        {{t('duplicateName')}}
+                      </label>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group col">
+                    <label class="theme-input-label">{{t('defaultStyle')}}</label>
+                    <ng-select [items]="styles$ | async" 
+                        [addTag]="true" 
+                        [selectOnTab]="true"
+                        formControlName="layerDefaultStyle" 
+                        [clearable]="false" 
+                        placeholder="{{t('selectStyle')}}" 
+                        [searchable]="false"
+                        bindValue="id" 
+                        bindLabel="name"
+                        >
+                    </ng-select>
+                </div>
+            </div>
+
+            <div id="buttons-section">
+                <button class="btn btn-secondary" (click)="onClose()">
+                  {{t('cancel')}}
+                </button>
+                <button class="btn btn-primary" (click)="onCreateLayer()">
+                  {{t('create')}}
+                </button>
+              </div>
+        </div>
+    </div>
+</form>

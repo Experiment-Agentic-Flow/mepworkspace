@@ -3,10 +3,12 @@ import { DrawingRotationComponent } from './drawing-rotation.component';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent, DxCheckBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { MockModule } from 'ng-mocks';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
@@ -38,8 +40,8 @@ describe('DrawingRotationComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
-      declarations: [ DrawingRotationComponent, DxTemplateStubDirective ],
+      imports: [MockModule(NgSelectModule), FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
+      declarations: [ DrawingRotationComponent, DxTemplateStubDirective, DxCheckBoxTestDoubleComponent, DxButtonTestDoubleComponent ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}
@@ -75,7 +77,7 @@ describe('DrawingRotationComponent', () => {
       fixture.detectChanges();
 
       const buttonHolderDiv = fixture.debugElement.query(By.css(".button-holder"))
-      
+
       expect(buttonHolderDiv.classes["vertical"]).toEqual(true);
     })
 
@@ -85,7 +87,7 @@ describe('DrawingRotationComponent', () => {
       fixture.detectChanges();
 
       const buttonHolderDiv = fixture.debugElement.query(By.css(".button-holder"))
-      
+
       expect(buttonHolderDiv.classes["vertical"]).toBeUndefined();
     })
   });

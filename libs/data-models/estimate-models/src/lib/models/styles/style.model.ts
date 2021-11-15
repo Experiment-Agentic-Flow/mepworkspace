@@ -1,10 +1,12 @@
+import { LinePatternType } from "./linePattern-type";
+
 export interface Style {
   id: string;
   name: string;
-  pointStyle: number;
+  pointStyle: string;
   strokeWidth: number;
   highlighterWidth: number,
-  linePattern: string;
+  linePattern: LinePatternType;
   pointSize: number;
   lineColor: string,
   highlighterColor: string;

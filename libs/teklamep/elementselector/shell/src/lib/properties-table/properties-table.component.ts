@@ -444,12 +444,14 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
             (item) => item.provider === 'stabi'
           )}].data.templateAttributes`
         : attributeSetsCatalogData;
+      const typeCatalogArticleData = 'product';
       const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
+      const typeCatalogArticle = this.service.getJsonProperty(dataList, typeCatalogArticleData, EType.String);
 
-      const validDataList = this.validateDataListForUnselectedColumns(catalogArticle);
+      const validDataList = this.validateDataListForUnselectedColumns(catalogArticle, typeCatalogArticle);
       if (validDataList) {
         for (const unselectedProperty of this.unselectedProperties) {
-          this.enableSelectedProperty(catalogArticle, unselectedProperty);
+          this.enableSelectedProperty(catalogArticle, typeCatalogArticle, unselectedProperty);
         }
       }
     }
@@ -460,10 +462,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param catalogArticle a catalog article containing the properties
    * @returns boolean
    */
-  private validateDataListForUnselectedColumns(catalogArticle: any) {
+  private validateDataListForUnselectedColumns(catalogArticle: any, typeCatalogArticle: any) {
     for (const selectedProperty of this.selectedProperties) {
+      let jsonProperty: any;
+      if (selectedProperty === 'type' && UserConfig.UseTopazV3) {
+        jsonProperty = this.service.getJsonProperty(typeCatalogArticle, 'name', EType.String); // will be removed with topaz v3 architectural changes
+      } else {
+        jsonProperty = this.service.getJsonProperty(catalogArticle, selectedProperty, EType.String);
+      }
+
       if (
-        this.service.getJsonProperty(catalogArticle, selectedProperty, EType.String) !==
+        jsonProperty !==
         this.selectedItems.find((selectedItem) => selectedItem.property === selectedProperty).selectedValue.value
       ) {
         return false;
@@ -486,10 +495,17 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
                 (item) => item.provider === 'stabi'
               )}].data.templateAttributes`
             : attributeSetsCatalogData;
+          const typeCatalogArticleData = 'product';
           const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
-          const validDataList = this.validateDataListForSelectedColumns(catalogArticle, selectedProperty);
+          const typeCatalogArticle = this.service.getJsonProperty(dataList, typeCatalogArticleData, EType.String);
+
+          const validDataList = this.validateDataListForSelectedColumns(
+            catalogArticle,
+            typeCatalogArticle,
+            selectedProperty
+          );
           if (validDataList) {
-            this.enableSelectedProperty(catalogArticle, selectedProperty);
+            this.enableSelectedProperty(catalogArticle, typeCatalogArticle, selectedProperty);
           }
         }
       }
@@ -518,8 +534,14 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param catalogArticle a catalog article containing the properties
    * @param property the proberty that should be enabled
    */
-  private enableSelectedProperty(catalogArticle: any, property: string) {
-    const toAddItem = this.service.getJsonProperty(catalogArticle, property, EType.String);
+  private enableSelectedProperty(catalogArticle: any, typeCatalogArticle: any, property: string) {
+    let toAddItem: any;
+    if (property === 'type' && UserConfig.UseTopazV3) {
+      toAddItem = this.service.getJsonProperty(typeCatalogArticle, 'name', EType.String);
+    } else {
+      toAddItem = this.service.getJsonProperty(catalogArticle, property, EType.String);
+    }
+
     if (toAddItem !== util.noPropValue) {
       this.selectableProperties[property].find(
         (selectableProperty) => selectableProperty.value === toAddItem
@@ -533,10 +555,21 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param selectedProperty the selected property after which we should validate the catalog
    * @returns boolean
    */
-  private validateDataListForSelectedColumns(catalogArticle: any, selectedProperty: string): boolean {
+  private validateDataListForSelectedColumns(
+    catalogArticle: any,
+    typeCatalogArticle: any,
+    selectedProperty: string
+  ): boolean {
     for (const selProperty of this.selectedProperties.filter((property) => property !== selectedProperty)) {
+      let jsonProperty: any;
+      if (selProperty === 'type' && UserConfig.UseTopazV3) {
+        jsonProperty = this.service.getJsonProperty(typeCatalogArticle, 'name', EType.String);
+      } else {
+        jsonProperty = this.service.getJsonProperty(catalogArticle, selProperty, EType.String);
+      }
+
       if (
-        this.service.getJsonProperty(catalogArticle, selProperty, EType.String) !==
+        jsonProperty !==
         this.selectedItems.find((selectedItem) => selectedItem.property === selProperty).selectedValue.value
       ) {
         return false;
@@ -597,9 +630,15 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
             (item) => item.provider === 'stabi'
           )}].data.templateAttributes`
         : attributeSetsCatalogData;
+      const typeCatalogArticleData = 'product';
       const catalogArticle = this.service.getJsonProperty(dataList, catalogArticleData, EType.String);
+      const typeCatalogArticle = this.service.getJsonProperty(dataList, typeCatalogArticleData, EType.String);
 
-      const validDataList = this.validateDataListForTrimbleId(catalogArticle, softSelectedItems);
+      const validDataList = this.validateDataListForTrimbleId(
+        catalogArticle,
+        typeCatalogArticle,
+        softSelectedItems
+      );
       const productId = UserConfig.UseTopazV3 ? 'componentId' : id;
       if (validDataList) {
         const foundTrimbleId = this.service.getJsonProperty(dataList, productId, EType.String);
@@ -615,21 +654,29 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param softSelectedItems a list of soft selected items
    * @return boolean
    */
-  private validateDataListForTrimbleId(catalogArticle: any, softSelectedItems: util.SelectedItem[]): boolean {
+  private validateDataListForTrimbleId(
+    catalogArticle: any,
+    typeCatalogArticle: any,
+    softSelectedItems: util.SelectedItem[]
+  ): boolean {
     for (const selectableProperty of this.properties) {
-      let selecteddItem = this.selectedItems.find(
+      let selectedItem = this.selectedItems.find(
         (selectedItem) => selectedItem.property === selectableProperty.propertyName
       );
-      if (!selecteddItem) {
-        selecteddItem = softSelectedItems.find(
+      if (!selectedItem) {
+        selectedItem = softSelectedItems.find(
           (selectedItem) => selectedItem.property === selectableProperty.propertyName
         );
       }
-      if (
-        selecteddItem &&
-        selecteddItem.selectedValue.value !==
-          this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String)
-      ) {
+
+      let jsonProperty: any;
+      if (selectedItem.property === 'type' && UserConfig.UseTopazV3) {
+        jsonProperty = this.service.getJsonProperty(typeCatalogArticle, 'name', EType.String);
+      } else {
+        jsonProperty = this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String);
+      }
+      
+      if (selectedItem && selectedItem.selectedValue.value !== jsonProperty) {
         return false;
       }
     }

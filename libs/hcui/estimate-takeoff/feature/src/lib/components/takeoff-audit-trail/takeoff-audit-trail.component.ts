@@ -30,9 +30,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   auditTrail: DataSource;
   filter: FilterOptions;
   isDuplicateTakeoffPanelOpen = false;
+  isReplaceTakeoffPanelOpen = false;
   duplicateItem: EstimateLineItem;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
+  replaceItem: EstimateLineItem;
 
+  @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean;
   @Input() duplicatePanelTopPosition: string = '39px'; // Position below application menu bar.
 
@@ -45,8 +47,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.currencySymbol$ = this.stateService.currencySymbol$;
 
     this.isAttachmentsSliderOpened$ = this.stateService.isAttachmentsSliderOpened$;
-
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
@@ -67,6 +67,11 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onRemoveRow(estimateLineItem) {
     this.removeRow.emit(estimateLineItem);
+  }
+
+  onAuditTrailGridReplaceRowClicked(item: EstimateLineItem) {
+    this.replaceItem = cloneDeep(item);
+    this.isReplaceTakeoffPanelOpen = true;
   }
 
   onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {

@@ -49,6 +49,7 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
     const fixture = TestBed.createComponent(WbsExtendedEditCellTemplateComponent);
     const component = fixture.componentInstance;
     const cellInfo: any = { value: 'Level 1' };
+    const expectedSelectedTag = wbsNodes.find((node) => node.nodeName === cellInfo.value);
 
     spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue({ wbsNodes });
 
@@ -57,7 +58,37 @@ describe('WbsExtendedEditCellTemplateComponentComponent', () => {
     const result = component.loadItems(cellInfo);
     expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledTimes(1);
     expect(result).toEqual(wbsNodes);
-    expect(component.currentTag).toEqual(wbsNodes.find((node) => node.nodeName === cellInfo.value));
+    expect(component.selectedTags).toEqual([expectedSelectedTag]);
+    expect(component.categoryActiveNodes).toEqual(wbsNodes);
+  });
+
+  it('loadItems() should not set selected tags if cellInfo.value is null', () => {
+    const wbsNodes: WbsNode[] = [
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Area 2',
+      },
+      <any>{
+        forestId: 'testForestId',
+        treeId: 'testTreeId',
+        nodeName: 'Level 1',
+      },
+    ];
+
+    const fixture = TestBed.createComponent(WbsExtendedEditCellTemplateComponent);
+    const component = fixture.componentInstance;
+    const cellInfo: any = { value: null };
+
+    spyOn(BaseCellTemplateComponent.prototype, 'loadCellLookupData').and.returnValue({ wbsNodes });
+
+    fixture.detectChanges();
+
+    const result = component.loadItems(cellInfo);
+    
+    expect(BaseCellTemplateComponent.prototype.loadCellLookupData).toHaveBeenCalledTimes(1);
+    expect(result).toEqual(wbsNodes);
+    expect(component.selectedTags).toEqual([]);
     expect(component.categoryActiveNodes).toEqual(wbsNodes);
   });
 

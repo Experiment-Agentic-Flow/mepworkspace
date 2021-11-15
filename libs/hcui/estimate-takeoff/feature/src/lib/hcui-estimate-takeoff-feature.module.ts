@@ -1,6 +1,5 @@
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -19,12 +18,11 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
-import { CustomItemsOverviewComponent } from './containers/custom-items-overview/custom-items-overview.component';
 import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
@@ -34,6 +32,8 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/drawings/feature';
 import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-custom-item/takeoff-create-custom-item.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
+import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -50,7 +50,8 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
       {
@@ -63,7 +64,8 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
       {
@@ -76,7 +78,8 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
       {
@@ -89,7 +92,8 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: MenuType.Estimates,
+          menuType: HcuiMenuType.Estimates,
+          menuItemIds: ['menuEstimateTakeoff'],
         },
       },
     ],
@@ -133,6 +137,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAddItemComponent,
     TakeoffDuplicateItemComponent,
     TakeoffCreateCustomItemComponent,
+    TakeoffReplaceItemComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [
@@ -141,7 +146,8 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAssemblyItemSearchComponent,
     TakeoffAddItemComponent,
     FavoritesTakeoffComponent,
-    TakeoffSearchComponent
+    TakeoffSearchComponent,
+    CustomItemsOverviewComponent
   ],
 })
 export class HcuiEstimateTakeoffFeatureModule {

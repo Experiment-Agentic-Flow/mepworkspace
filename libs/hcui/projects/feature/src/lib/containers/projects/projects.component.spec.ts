@@ -124,7 +124,6 @@ describe('ProjectsComponent', () => {
   beforeEach(async () => {
     const stateServiceStub = <any>{
       accountId$: of("ACC_123456"),
-      get isTrialUser$() {return of(false)},
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       userId$: of('asdf42'),
       deleteAllEstimatesForProject(projectId){},
@@ -412,7 +411,7 @@ describe('ProjectsComponent', () => {
         component.editTooltipText$.next("test edit");
 
         component.onProjectSelected(testProjectArray);
-  
+
         expect(component.selectedProject.id).toEqual('testId');
         expect(component.toolbarItemDisabled$.value).toEqual(false);
         expect(component.deleteTooltipText$.value).toEqual("");
@@ -430,14 +429,14 @@ describe('ProjectsComponent', () => {
         component.editTooltipText$.next("");
 
         component.onProjectSelected(testProjectArray);
-  
+
         expect(component.selectedProject.id).toEqual('testId');
         expect(component.toolbarItemDisabled$.value).toEqual(true);
         expect(component.deleteTooltipText$.value).toEqual("projects.dontHavePermissionToDeleteTheProject");
         expect(component.editTooltipText$.value).toEqual("projects.dontHavePermissionToEditTheProject");
       });
     })
-     
+
   });
 
   describe('setToolbarItems', () => {
@@ -453,7 +452,7 @@ describe('ProjectsComponent', () => {
           id: 'estimatesWithoutProjectsLink'
         })
       );
-     
+
       expect(component.toolbarItems[1]).toEqual(
         jasmine.objectContaining({
           template: 'createAction',
@@ -487,16 +486,16 @@ describe('ProjectsComponent', () => {
 
       expect(getSpy).toHaveBeenCalledTimes(1);
     });
-    
+
     it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
       component.hideEstimatesWithoutAProjectLink$.next(false);
       component.setToolbarItems();
       fixture.detectChanges();
-      
+
       let expected;
       component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
       component.hideEstimatesWithoutAProjectLink$.next(true);
-     
+
       expect(expected).toEqual(true);
     });
 
@@ -504,11 +503,11 @@ describe('ProjectsComponent', () => {
       component.hideEstimatesWithoutAProjectLink$.next(true);
       component.setToolbarItems();
       fixture.detectChanges();
-      
+
       let expected;
       component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
       component.hideEstimatesWithoutAProjectLink$.next(false);
-     
+
       expect(expected).toEqual(false);
     });
   });
@@ -526,21 +525,6 @@ describe('ProjectsComponent', () => {
   });
 
   describe('NgOninit', () => {
-    it('should get isTrialUser$ from the state service', () => {
-      const state = TestBed.inject(StateService);
-      const stateSpy = spyOnProperty(state, "isTrialUser$").and.returnValue(of(true));
-      const fixture = TestBed.createComponent(ProjectsComponent);
-      const component = fixture.componentInstance;
-
-      component.ngOnInit();
-      fixture.detectChanges();
-      const emits = [];
-      component.isTrialUser$.subscribe((e) => emits.push(e));
-
-      expect(emits[0]).toBeTruthy();
-      expect(stateSpy).toHaveBeenCalled();
-    });
-
     it('should get the current user\'s userId (uuid) from the users license', () => {
       const fixture = TestBed.createComponent(ProjectsComponent);
 
@@ -583,7 +567,7 @@ describe('ProjectsComponent', () => {
     it('should set hideEstimatesWithoutAProjectLink$ to true when stateService.hasEstimatesWithoutAProject$ emits false', () => {
       const stateService = TestBed.inject(StateService);
       stateService.hasEstimatesWithoutAProject$ = of(false);
-      
+
       fixture.detectChanges();
       component.ngOnInit();
 
@@ -593,7 +577,7 @@ describe('ProjectsComponent', () => {
     it('should set hideEstimatesWithoutAProjectLink$ to false when stateService.hasEstimatesWithoutAProject$ emits true', () => {
       const stateService = TestBed.inject(StateService);
       stateService.hasEstimatesWithoutAProject$ = of(true);
-      
+
       fixture.detectChanges();
       component.ngOnInit();
 
@@ -845,38 +829,6 @@ describe('ProjectsComponent', () => {
       expect(component.isDataLoaded).toBe(true);
       expect(component.initialLoadDone).toBe(true);
       expect(spinner.mepSpinner).toBeFalsy();
-    });
-  });
-
-  describe('TrialUser', () => {
-    it('should set create tooltip text if isTrialUser is true', () => {
-      component.isTrialUser$ = of(true);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.getCreateTooltip();
-
-      expect(translateSpy).toHaveBeenCalledWith('projects.createDisabledTooltip');
-    });
-
-    it('should not set create tooltip text if isTrialUser is false', () => {
-      component.isTrialUser$ = of(false);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.getCreateTooltip();
-
-      expect(translateSpy).not.toHaveBeenCalled();
-    });
-
-    it('should not set create tooltip text if isTrialUser is undefined', () => {
-      component.isTrialUser$ = of();
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      component.getCreateTooltip();
-
-      expect(translateSpy).not.toHaveBeenCalled();
     });
   });
 

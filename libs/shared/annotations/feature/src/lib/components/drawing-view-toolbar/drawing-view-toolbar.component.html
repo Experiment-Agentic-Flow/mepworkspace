@@ -1,15 +1,28 @@
-<div class="side-bar vertical-center" [class.toolbar-disabled]="disabled">
-    <canvas-toolbar
-        [tools]="navigationTools"
-        (toolSelectedEvent)="onToolSelected($event)"
-        stackVertical="true"
+<feature-toggle-provider [features]="featureFlagData$ | async">
+    <div class="side-bar vertical-center" [class.toolbar-disabled]="disabled" *transloco="let t; read: 'sharedAnnotations.filters'">
+        <canvas-toolbar
+            [tools]="navigationTools"
+            (toolSelectedEvent)="onToolSelected($event)"
+            stackVertical="true"
+            >
+        </canvas-toolbar>
+        <button *featureToggle="'TruEst_LC_Filters'"
+            id="filterAnnotations"
+            type="button"
+            [ngClass]="{ btnactive: filterActive }"
+            class="btn btn-light"
+            (keyup)="$event.preventDefault(); $event.stopPropagation()"
+            (click)="onFilterSelected($event)"
+            title="{{ t('annotationFilters') }}"
         >
-    </canvas-toolbar>
-    <mep-drawing-rotation
-        iconStyle="trimble"
-        [activeDrawing]="activeDrawing"
-        (rotationChangedEvent)="onRotationChanged($event)"
-        [canRotate]="canRotate"
-        stackVertical="true"
-    ></mep-drawing-rotation>
-</div>
+            <i class='ticons ticons-filter'></i>        
+        </button>
+        <mep-drawing-rotation
+            iconStyle="trimble"
+            [activeDrawing]="activeDrawing"
+            (rotationChangedEvent)="onRotationChanged($event)"
+            [canRotate]="canRotate"
+            stackVertical="true"
+        ></mep-drawing-rotation>
+    </div>
+</feature-toggle-provider>

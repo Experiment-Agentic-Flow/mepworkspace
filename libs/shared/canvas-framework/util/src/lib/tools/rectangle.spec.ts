@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -7,7 +8,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -25,7 +26,7 @@ describe('RectangleTool', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
-    ActiveMode.mode.name = Constants.MODES.select;
+    ActiveMode.mode.name = MODES.select;
 
     workspaceUtil = MockService(WorkspaceUtil);
 
@@ -70,7 +71,7 @@ describe('RectangleTool', () => {
         spyResult.ObjectFactory.buildRectangle.width = rectangle.width = width;
         spyResult.ObjectFactory.buildRectangle.height = rectangle.height = height;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
@@ -91,7 +92,7 @@ describe('RectangleTool', () => {
         spyResult.ObjectFactory.buildRectangle.width = rectangle.width = width;
         spyResult.ObjectFactory.buildRectangle.height = rectangle.height = height;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 

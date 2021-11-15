@@ -1,8 +1,8 @@
 <mep-slider-panel
   id="contactsPanel"
   [panelWidth]="width"
-  [panelTopPosition]="(isNewApplicationNavigationEnabled$ | async) ? '40px' : '48px'"
-  [panelHeight]="(isNewApplicationNavigationEnabled$ | async) ? 'calc(100% - 87px)' : 'calc(100% - 95px)'"
+  [panelTopPosition]="'40px'"
+  [panelHeight]="'calc(100% - 87px)'"
   direction="right"
   [canTrapFocus]="true"
   [isOpen]="isPanelOpen"
@@ -31,7 +31,7 @@
       <div class="form-group">
         <label class="theme-input-label">{{ t('firstName') }}</label>
         <input
-          class="theme-input"
+          class="theme-input input-with-clear"
           name="firstName"
           formControlName="firstName"
           [placeholder]="t('firstNamePlaceholder')"
@@ -41,7 +41,7 @@
       <div class="form-group">
         <label class="theme-input-label theme-input-required-asterisk">{{ t('lastName') }}</label>
         <input
-          class="theme-input"
+          class="theme-input input-with-clear"
           [class.invalid]="showWarningForInvalidLastName"
           name="lastName"
           formControlName="lastName"
@@ -57,7 +57,7 @@
       <div class="form-group">
         <label class="theme-input-label">{{ t('email') }}</label>
         <input
-          class="theme-input"
+          class="theme-input input-with-clear"
           [class.invalid]="showWarningForInvalidEmail"
           name="email"
           formControlName="email"
@@ -74,7 +74,7 @@
       <div class="form-group">
         <label class="theme-input-label">{{ t('phoneNumber') }}</label>
         <input
-          class="theme-input"
+          class="theme-input input-with-clear"
           name="phoneNumber"
           formControlName="phoneNumber"
           [placeholder]="t('phoneNumberPlaceholder')"
@@ -85,7 +85,7 @@
       <div class="form-group">
         <label class="theme-input-label">{{ t('company') }}</label>
         <input
-          class="theme-input"
+          class="theme-input input-with-clear"
           name="company"
           formControlName="company"
           [placeholder]="t('companyPlaceholder')"

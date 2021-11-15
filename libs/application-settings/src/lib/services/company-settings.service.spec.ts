@@ -34,30 +34,29 @@ describe('CompanySettingsService', () => {
   });
 
   describe('getcompanySettings', () => {
-    it('should call getCompanySettings(accountId) from applicationsettings URL', () => {
+    it('should call getCompanySettings() from applicationsettings URL', () => {
       const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const accountId = '123456';
       const results = [];
-      service.getCompanySettings(accountId).subscribe(result => {
+      service.getCompanySettings().subscribe(result => {
         results.push(result);
       });
 
       const resultToReturn = <any>{
         region: 'UK',
-        tenant: accountId,
+        tenant: '123456',
         luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD565'
       };
 
-      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata/' + accountId);
+      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata');
       testRequest.flush(resultToReturn);
 
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(resultToReturn);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata/' + accountId);
+      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata');
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
@@ -66,11 +65,10 @@ describe('CompanySettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const accountId = '123456';
-      const appSettingsUri = config.applicationSettingsURI + '/companydata/' + accountId;
+      const appSettingsUri = config.applicationSettingsURI + '/companydata';
 
       let errors = [];
-      service.getCompanySettings(accountId).subscribe({
+      service.getCompanySettings().subscribe({
         error: result => {
           errors.push(result);
         }
@@ -107,7 +105,7 @@ describe('CompanySettingsService', () => {
         results.push(result);
       });
 
-      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata/', settings);
+      const testRequest = httpTestingController.expectOne(config.applicationSettingsURI + '/companydata', settings);
       testRequest.flush(settings);
 
       expect(results).toBeDefined();
@@ -117,7 +115,7 @@ describe('CompanySettingsService', () => {
       expect(results[0].luckinsIdentifier).toEqual(settings.luckinsIdentifier);
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata/', settings);
+      expect(testRequest.request.url).toEqual(config.applicationSettingsURI + '/companydata', settings);
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
@@ -126,7 +124,7 @@ describe('CompanySettingsService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const appSettingsUri = config.applicationSettingsURI + '/companydata/';
+      const appSettingsUri = config.applicationSettingsURI + '/companydata';
 
       const errors = [];
       service.saveCompanySettings(<any>CompanySettings).subscribe({

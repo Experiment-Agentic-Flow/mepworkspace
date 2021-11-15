@@ -1,6 +1,8 @@
+import { initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
-import { initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+
+
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicenseState>('license');
 
@@ -72,10 +74,6 @@ const featureFlagData = createSelector(
     return  (flagsLoaded || flagsByGroupLoaded) ? state.featureData: initialFeatureData;
   }
 );
-const hasNewApplicationNavigation = createSelector(
-  getLicenseState,
-  (state: LicenseState) => state.hasNewApplicationNavigation
-);
 
 export const licenseQuery = {
   getLoaded,
@@ -90,6 +88,5 @@ export const licenseQuery = {
   trialExpired,
   featureFlagData,
   getFlagsByGroupLoaded,
-  featureFlagsAcquired,
-  hasNewApplicationNavigation
+  featureFlagsAcquired
 };

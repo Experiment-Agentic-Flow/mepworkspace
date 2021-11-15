@@ -24,8 +24,6 @@ import {
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
   CustomerFacade,
-  ClearCustomerState,
-  ClearLicenseState,
 } from '@hcworkspace/shared/mep-license/data-access';
 import {
   ClearCompanySettings,
@@ -63,6 +61,8 @@ import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
 import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -314,8 +314,10 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: new SessionAcquired() });
     expect(subject.fetchFlags$).toBeObservable(
-      hot('(a)', {
+      hot('(abc)', {
         a: new RequestInitialFeatureFlags(),
+        b: new RequestLoadUserSettings(),
+        c: loadScales()
       })
     );
   });
@@ -391,28 +393,6 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.loadAnnotationsTemplateError$).toBeObservable(
-        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-      );
-    });
-  });
-
-  describe('loadScales$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadScalesSuccess action', () => {
-      actions$ = hot('a', { a: ScalesActions.loadScalesSuccess(<any>{}) });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.LoadScales$).toBeObservable(
-        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadScalesError action', () => {
-      actions$ = hot('a', { a: ScalesActions.loadScalesError() });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.LoadScales$).toBeObservable(
         hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
       );
     });
@@ -738,36 +718,6 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.mcaaAuthenticationTokenNotFound$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('userSettings$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on LoadUserSettingsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SettingsActions.LoadUserSettingsSuccess,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.userSettings$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on LoadUserSettingsFailure action', () => {
-      actions$ = hot('a', {
-        a: SettingsActions.LoadUserSettingsFailure,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.userSettings$).toBeObservable(
         hot('a', {
           a: OrchestrationActions.checkNextActionWithFeatureFlag(),
         })

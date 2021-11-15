@@ -12,6 +12,8 @@
   },
   "style": {
     "createStyle": "Créer un style",
+    "editStyle": "Editer le style",
+    "edit": "Modifier",
     "name": "Nom",
     "enterName": "Entrer le nom",
     "nameRequired": "Le nom est requis",
@@ -48,11 +50,16 @@
     "pointText": "Texte de puce",
     "enterPointText": "Entrer le texte de puce",
     "transparency": "Transparence",
-    "pointColor": "Couleur du point",
-    "fillColor": "Couleur de remplissage",
-    "lineColor": "Couleur de la ligne",
-    "highlighterColor": "Couleur du surligneur",
+    "pointColor": "Point",
+    "fillColor": "Remplissage",
+    "lineColor": "Ligne",
+    "highlighterColor": "Surligneur",
     "create": "Créer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "duplicateName": "Veuillez entrer un nom de style unique"
+  },
+  "styleSelector": {
+    "manageStyles": "Gérer les styles"
   }
 }

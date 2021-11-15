@@ -1,0 +1,66 @@
+<ng-container *transloco="let t; read: 'settingsMenu'">
+  <div *ngIf="isAuthenticated$ | async" class="nav-settings">
+    <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
+
+    <div
+      *ngIf="!(isUserSettingsHidden$ | async)"
+      id="userSettings"
+      class="settings-icon-holder"
+      [ngClass]="{ 'menu-active': isUserSettingsPopoverVisible$ | async }"
+      (click)="togglePopover()"
+    >
+      <i class="ticons ticons-account_circle"></i>
+      <dx-tooltip target="#userSettings" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+        <div *dxTemplate="let data of 'content'">
+          <p>{{ t('tooltip.profile') }}</p>
+        </div>
+      </dx-tooltip>
+    </div>
+
+    <div id="userSettingsPopover" class="settings-popover" [hidden]="!(isUserSettingsPopoverVisible$ | async)">
+      <div class="user-settings">
+        <i class="ticons ticons-account_circle user-photo"></i>
+        <div class="user-details">
+          <div class="user-name">
+            {{ userName$ | async }}
+          </div>
+          <div class="company-name">
+            {{ companyName$ | async }}
+          </div>
+
+          <router-outlet name="mep-user-settings-menu-custom-content"></router-outlet>
+
+          <div *ngIf="showMyTrimbleAccountMenuLink$ | async" class="trimble-account">
+            <a id="myTrimbleAccountMenuLink" href="{{ myTrimbleAccountURI$ | async }}" target="_blank">{{
+              t('manageMyTrimbleAccount')
+            }}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-menu">
+        <ng-container *ngFor="let setting of userSettings$ | async">
+          <a
+            *ngIf="setting.isVisible"
+            id="{{ setting.id }}"
+            class="text-truncate"
+            [routerLink]="[setting.link]"
+            (click)="closeAllPopups()"
+          >
+            {{ setting.description }}
+          </a>
+        </ng-container>
+      </div>
+
+      <div class="settings-logout">
+        <button id="signOut" class="theme-button-ghost" data-test="sign-out-button" (click)="logout()">
+          {{ t('signOut') }}
+        </button>
+      </div>
+
+      <div class="privacy-terms">
+        <a id="termsMenuLink" target="_blank" [routerLink]="['/eula/download']">{{ t('termsOfService') }}</a>
+      </div>
+    </div>
+  </div>
+</ng-container>

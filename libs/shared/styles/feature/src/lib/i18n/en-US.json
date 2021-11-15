@@ -12,6 +12,8 @@
   },
   "style": {
     "createStyle": "Create Style",
+    "editStyle": "Edit Style",
+    "edit": "Edit",
     "name": "Name",
     "enterName": "Enter Name",
     "nameRequired": "Name is required",
@@ -48,11 +50,16 @@
     "pointText": "Point Text",
     "enterPointText": "Enter Point Text",
     "transparency": "Transparency",
-    "pointColor": "Point Color",
-    "fillColor": "Fill Color",
-    "lineColor": "Line Color",
-    "highlighterColor": "Highlighter Color",
+    "pointColor": "Point",
+    "fillColor": "Fill",
+    "lineColor": "Line",
+    "highlighterColor": "Highlighter",
     "create": "Create",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save",
+    "duplicateName": "Please enter a unique style name"
+  },
+  "styleSelector": {
+    "manageStyles": "Manage Styles"
   }
 }

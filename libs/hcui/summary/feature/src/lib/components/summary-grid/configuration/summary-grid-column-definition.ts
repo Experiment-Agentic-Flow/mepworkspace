@@ -45,7 +45,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
 
     this.stateService.isFeatureProWbsEnabled$
       .pipe(take(1))
-      .subscribe((isFeatureProWbsEnabled) => this.isFeatureProWbsEnabled = isFeatureProWbsEnabled);
+      .subscribe((isFeatureProWbsEnabled) => (this.isFeatureProWbsEnabled = isFeatureProWbsEnabled));
   }
 
   get itemId(): MEPColumnOptions {
@@ -268,13 +268,15 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     });
   }
 
+  //use a different dataField name to avoid duplicate error. The same dataField is already added as part of the work to add WBS columns dynamically
+  //will be removed after WBS Pro release using HON-11021
   get workBreakdown(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'workBreakdown1',
+      dataField: this.isFeatureProWbsEnabled ? 'wbsProNotUsedColumn' : 'workBreakdown1',
       caption: this.translocoService.translate('summary.grouping.workBreakdown'),
       visible: false,
       allowFiltering: true,
-      allowGrouping: !this.isFeatureProWbsEnabled
+      allowGrouping: !this.isFeatureProWbsEnabled,
     });
   }
 
@@ -285,7 +287,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     });
 
   formatWbsField(defaultTreeName: string) {
-    return defaultTreeName === 'Work Breakdown' ? 'workBreakdown1' : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
+    return defaultTreeName === 'Work Breakdown'
+      ? 'workBreakdown1'
+      : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
   ngOnDestroy(): void {

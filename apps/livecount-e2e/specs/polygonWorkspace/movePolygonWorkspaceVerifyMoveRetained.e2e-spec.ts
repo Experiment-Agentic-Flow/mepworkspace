@@ -10,13 +10,14 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _stateHandler = new StateHandler();
   const _workspaceHelper = new WorkspaceHelper();
+  
   const distance = 15;
-
+  const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -30,7 +31,7 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
       const xArrayMove = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord500];
       const yArrayMove = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('default');
       await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
       await browser.sleep(500);
@@ -45,11 +46,11 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
     });
 
     it('should verify annotation Top property for moved Polygon Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('top', 0, 0)).toBe(-1050.08);
+      expect(await _stateHandler.GetAnnotationPropertyValue('top', 0, 0)).toBe(-1050.0779220779223);
     });
 
     it('should verify annotation Left property for moved Polygon Workspace annotation with DEFAULT name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('left', 0, 0)).toBe(-1429.52);
+      expect(await _stateHandler.GetAnnotationPropertyValue('left', 0, 0)).toBe(-1429.519480519481);
     });
   });
 
@@ -60,7 +61,7 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
       const xArrayMove = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord500];
       const yArrayMove = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord250];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', '1/16" = 1\'');
       await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
       await browser.sleep(500);
@@ -75,11 +76,11 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
     });
 
     it('should verify annotation Left property for moved Polygon Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('left', 1, 0)).toBe(-1429.52);
+      expect(await _stateHandler.GetAnnotationPropertyValue('left', 1, 0)).toBe(-1429.519480519481);
     });
 
     it('should verify annotation Top property for moved Polygon Workspace annotation with CUSTOM name and scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('top', 1, 0)).toBe(-619.95);
+      expect(await _stateHandler.GetAnnotationPropertyValue('top', 1, 0)).toBe(-619.9480519480522);
     });
   });
 
@@ -90,7 +91,7 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
       const xArrayMove = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord500];
       const yArrayMove = [CoordinatesResources.YCoord350, CoordinatesResources.YCoord350];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygonWorkspace', 'click', xArray, yArray, true);
       await _workspaceHelper.DefineWorkspaceOnCreation('custom', 'customPolyWS', 'Calibrated');
       await _workspaceHelper.CalibrateScaleWorkspace(distance, xArray, yArray);
       await _annotationDrawHelper.MoveAnnotationVerifyMoveRetained(xArrayMove[0], xArrayMove[1], yArrayMove[0], yArrayMove[1]);
@@ -106,12 +107,11 @@ describe('Move polygon workspace then navigate to Drawings Page, verify move and
     });
 
     it('should verify annotation Left property for moved Polygon Workspace annotation with CUSTOM name and CALIBRATE scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('left', 2, 0)).toBe(-1429.52);
+      expect(await _stateHandler.GetAnnotationPropertyValue('left', 2, 0)).toBe(-1429.519480519481);
     });
 
     it('should verify annotation Top property for moved Polygon Workspace annotation with CUSTOM name and CALIBRATE scale', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('top', 2, 0)).toBe(-245.92);
+      expect(await _stateHandler.GetAnnotationPropertyValue('top', 2, 0)).toBe(-245.9220779220782);
     });
   }); 
-
 });

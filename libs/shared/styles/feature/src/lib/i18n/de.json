@@ -12,6 +12,8 @@
   },
   "style": {
     "createStyle": "Stil erstellen",
+    "editStyle": "Stil bearbeiten",
+    "edit": "Bearbeiten",
     "name": "Name",
     "enterName": "Name eingeben",
     "nameRequired": "Der Name ist erforderlich",
@@ -48,11 +50,16 @@
     "pointText": "Punkttext",
     "enterPointText": "Punkttext eingeben",
     "transparency": "Transparenz",
-    "pointColor": "Punktfarbe",
-    "fillColor": "Füllungsfarbe",
-    "lineColor": "Linienfarbe",
-    "highlighterColor": "Textmarker-Farbe",
+    "pointColor": "Punkt",
+    "fillColor": "Füllung",
+    "lineColor": "Linie",
+    "highlighterColor": "Textmarker",
     "create": "Erstellen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein"
+  },
+  "styleSelector": {
+    "manageStyles": "Verwalten von Stile"
   }
 }

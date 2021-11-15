@@ -1,0 +1,39 @@
+import { Injectable } from '@angular/core';
+import { select, Store } from '@ngrx/store';
+import * as fromLayers from './layers.reducer';
+import { layersQuery } from './layers.selectors';
+import * as LayersActions from './layers.actions';
+
+@Injectable()
+export class LayersFacade {
+  activeForestId$ = this.store.pipe(select(layersQuery.getCurrentForestId));
+  activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
+  layers$ = this.store.pipe(select(layersQuery.getActiveLayers));
+  isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
+  isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
+  isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
+  isBusy$ = this.store.select(layersQuery.isBusy);
+  IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
+  selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
+
+  constructor(private store: Store<fromLayers.LayersPartialState>) { }
+
+  createLayer(layerName: string, styleId: string) {
+    this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
+  }
+
+  toggleCreateLayerDialog = (toggleDialog: boolean) =>
+    this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
+
+  toggleManageLayerSlider = (toggleSlider: boolean) =>
+    this.store.dispatch(LayersActions.toggleManageLayerSlider({ state: toggleSlider }));
+
+  setSelectedLayer = (layerId: string) =>
+    this.store.dispatch(LayersActions.setSelectedLayer({ layerId }));
+
+  clearSelectedLayer = () =>
+    this.store.dispatch(LayersActions.clearSelectelayer());
+
+  deleteLayer = () =>
+    this.store.dispatch(LayersActions.deleteLayer());
+}

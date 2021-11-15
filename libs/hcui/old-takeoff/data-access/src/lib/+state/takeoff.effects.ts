@@ -30,7 +30,7 @@ import { TakeoffService } from '../services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   TakeoffDataModel,
   TakeoffState,
@@ -108,7 +108,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: LoadTakeoff, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'LoadTakeoff');
       return new TakeoffLoadError(error);
     }
@@ -121,7 +120,6 @@ export class TakeoffEffects {
       return new NewRunStarted(newRun);
     },
     onError: (action: StartNewRun, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'StartNewRun');
       return new TakeoffLoadError(error);
     }
@@ -145,7 +143,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: NewRunStarted, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunStarted');
       return new TakeoffLoadError(error);
     }
@@ -174,7 +171,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: NewRunUpdated, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunStarted');
       return new TakeoffLoadError(error);
     }
@@ -214,7 +210,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: EndNewRun, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'EndNewRun');
       return new TakeoffLoadError(error);
     }
@@ -238,7 +233,6 @@ export class TakeoffEffects {
       }
     },
     onError: (action: NewRunEnded, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunEnded');
       return new TakeoffLoadError(error);
     }
@@ -260,7 +254,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: NewRunCancelled, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'RunCancelled');
       return new TakeoffLoadError(error);
     }
@@ -276,7 +269,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: ChangeTakeoffScale, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'ChangeTakeoffScale');
       return new TakeoffLoadError(error);
     }
@@ -309,7 +301,6 @@ export class TakeoffEffects {
       );
     },
     onError: (action: LoadUniqueLuckinsTakeoffItems, error) => {
-      console.error('Error', error);
       this.apiErrorRaise(error, 'Get Unique Luckins Takeoff Item');
       return new TakeoffLoadError(error);
     }
@@ -338,14 +329,9 @@ export class TakeoffEffects {
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
-      //Backend returns unsuccessful response codes such as 404, 500 etc.
-      console.error('Backend returned status code: ', error.status);
-      console.error('Response body:', error.message);
       this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     } else {
-      //A client-side or network error occurred.
-      console.error('A client-side or network error occurred: ', error.message);
       this.errorMessage.customText = 'A client-side or network error occurred in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     }

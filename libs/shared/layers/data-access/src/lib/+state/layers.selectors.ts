@@ -1,0 +1,43 @@
+import { createFeatureSelector, createSelector } from '@ngrx/store';
+import { LAYERS_FEATURE_KEY, LayersState, LayersPartialState } from './layers.reducer';
+
+// Lookup the 'Layers' feature state managed by NgRx
+const getLayersState = createFeatureSelector<LayersPartialState, LayersState>(LAYERS_FEATURE_KEY);
+
+const getCurrentForestId = createSelector(getLayersState, (state: LayersState) => state.customerForestId);
+
+const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => state.estimateTreeId);
+
+const getCurrentTree = createSelector(getLayersState, (state: LayersState) => state.currentTree);
+
+const getAllLayers = createSelector(getLayersState, (state: LayersState) => state.layers);
+
+const getActiveLayers = createSelector(getLayersState, (state: LayersState) => state.layers.filter(layer => !layer.deleted));
+
+const isPopupVisible = createSelector(getLayersState, (state: LayersState) => state.createLayerPopupVisible);
+
+const isManageLayersVisible = createSelector(getLayersState, (state: LayersState) => state.manageLayersVisible);
+
+const isLayerSaveInProgress = createSelector(getLayersState, (state: LayersState) => state.isLayerSaveInProgress);
+
+const getSelectedLayerId = createSelector(getLayersState, (state: LayersState) => state.selectedLayerId);
+
+const IsDisableDeleteOrEdit = createSelector(getSelectedLayerId, (layerId) => layerId === null || layerId === 'default');
+
+const isBusy = createSelector(getLayersState, (state: LayersState) => state.isLayerDeleteInProgress || state.isLayerSaveInProgress);
+
+
+export const layersQuery = {
+    getLayersState,
+    getCurrentForestId,
+    getCurrentTreeId,
+    getCurrentTree,
+    getAllLayers,
+    getActiveLayers,
+    isPopupVisible,
+    isManageLayersVisible,
+    isLayerSaveInProgress,
+    getSelectedLayerId,
+    IsDisableDeleteOrEdit,
+    isBusy
+}

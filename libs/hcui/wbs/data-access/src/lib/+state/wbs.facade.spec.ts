@@ -7,7 +7,6 @@ import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
 import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
-import { WbsReferenceData } from '../models/wbsReferenceData';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -23,6 +22,7 @@ describe('WbsFacade', () => {
     isManageWbsSliderOpened: false,
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
+    lastUsedWorkBreakdowns: []
   };
 
   let store: MockStore<WbsPartialState>;
@@ -234,6 +234,17 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUserWbsNode());
   });
 
+  it('createNode() should dispatch a createNode() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const wbsNode = <any>{ nodeName: 'testNode' };
+    subject.createNode(wbsNode);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.createNode({ node: wbsNode }));
+  });
+
   describe('toggleManageWbsSlider', () => {
     it('should dispatch an action to toggle the Manage WBS Slider', () => {
       const mockStore = TestBed.inject(Store);
@@ -341,5 +352,40 @@ describe('WbsFacade', () => {
     const emits = [];
     subject.activeWbsNodes$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
+  });
+
+  it('lastUsedWorkBreakdowns$ should return the last used nodes from state', () => {
+    const expected: WbsNode[] = [
+      <any>{
+        id: '1',
+        nodeName: 'Node1',
+      },
+      <any>{
+        id: '2',
+        nodeName: 'Node2',
+      },
+    ];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getLastUsedWorkBreakdowns) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.lastUsedWorkBreakdowns$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
+  });
+
+  it('resetUsedWorkBreakdowns() should dispatch an resetUsedWorkBreakdowns() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    subject.resetUsedWorkBreakdowns();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetUsedWorkBreakdowns());
   });
 });

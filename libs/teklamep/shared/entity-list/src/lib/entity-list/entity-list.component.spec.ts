@@ -209,6 +209,15 @@ describe('EntityListComponent', () => {
         undefined,
         1,
         [EntityListMocks.componentResults],
+      ],
+      [
+        undefined,
+        EntityListMocks.parsedProduct,
+        false,
+        1,
+        undefined,
+        0,
+        [],
       ]
     )
     .it(
@@ -311,6 +320,12 @@ describe('EntityListComponent', () => {
     spyOn(component.selectEntity, 'next');
     (component as any).dispatchSelectedElement(EntityListMocks.parsedProduct);
     expect(component.selectEntity.next).toHaveBeenCalledWith(EntityListMocks.parsedProduct);
+  });
+
+  it('setImageLoaded', () => {
+    const product = { data: {} };
+    component.setImageLoaded(product);
+    expect((product as any).data.imageLoaded).toBeTruthy();
   });
 
   using

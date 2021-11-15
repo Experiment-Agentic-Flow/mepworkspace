@@ -4,18 +4,21 @@ import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.help
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { ToastMessagePage } from '../../page-models/toastMessage.page';
+import { ContextMenuHelper } from '../../helpers/contextMenu/contextMenu.helper';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
 describe('Delete Dimension annotation and verify green toaster', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
   const _annotationHelper = new AnnotationHelper();
   const _toastMessagePage = new ToastMessagePage();
+  const _contextMenuHelper = new ContextMenuHelper();
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation'
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/8" = 1\'';
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await browser.sleep(1500);
   });
 
@@ -23,31 +26,45 @@ describe('Delete Dimension annotation and verify green toaster', () => {
     await new EstimatesHelper().DeleteAllEstimates();
   });
 
-  describe('Delete Dimension with Shift Delete - verify green toaster', () => {
+  describe('Delete Dimension annotation with Shift Delete keys - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = [CoordinatesResources.XCoord495, CoordinatesResources.XCoord500];
-      const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord595];
+      const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
+      const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
-      await _annotationHelper.deleteAnnotationWithDeleteKey(495, 500);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
+      await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
     });
     
-    it('should Delete dimension by shift delete keys - verify green toaster', () => {
-    expect( _toastMessagePage.greenToasterVerified()).toBe('Successfully deleted');
+    it('should Delete dimension annotation by shift delete keys - verify green toaster', () => {
+    expect(_toastMessagePage.greenToasterVerified()).toBe('Successfully deleted');
     });
   });
 
-  describe('Delete Dimension with Delete - verify green toaster', () => {
+  describe('Delete Dimension annotation with Delete key - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = [CoordinatesResources.XCoord695, CoordinatesResources.XCoord700];
-      const yArray = [CoordinatesResources.YCoord600, CoordinatesResources.YCoord695];
+      const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
+      const yArray = [CoordinatesResources.YCoord150, CoordinatesResources.YCoord150];
   
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
-      await _annotationHelper.deleteAnnotationWithDeleteKey(695, 700);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
+      await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
     });
     
-    it('should Delete dimension by delete key - verify green toaster', async() => {
-    expect( _toastMessagePage.greenToasterVerified()).toBe('Successfully deleted');
+    it('should Delete dimension annotation by delete key - verify green toaster', async() => {
+    expect(_toastMessagePage.greenToasterVerified()).toBe('Successfully deleted');
+    });
+  });
+
+  describe('Delete Dimension annotation with Right Click - verify green toaster', () => {
+    beforeAll(async () => {
+      const xArray = [CoordinatesResources.XCoord1000, CoordinatesResources.XCoord1200];
+      const yArray = [CoordinatesResources.YCoord300, CoordinatesResources.YCoord300];
+
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick',xArray[0], yArray[0], 'delete');
+    });
+
+    it('should Delete dimension annotation by right click - verify green toaster', async() => {
+    expect(_toastMessagePage.greenToasterVerified()).toBe('Successfully deleted');
     });
   });
 });

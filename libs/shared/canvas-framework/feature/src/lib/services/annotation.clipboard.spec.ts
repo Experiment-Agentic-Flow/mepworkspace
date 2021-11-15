@@ -1,0 +1,1028 @@
+import { TestBed } from '@angular/core/testing';
+import {
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  RuleResultFactory,
+  ObjectUtils,
+  AnnotationObjectInfo,
+  ClipboardRulesService,
+} from '@hcworkspace/shared/annotations/util';
+import { AnnotationClipboard } from './annotation.clipboard';
+import { ToastService } from '@hcworkspace/utils-common';
+import {
+  CanvasManager,
+  CursorEventsProcessor,
+  FabricExtensionsService,
+  ObjectConnection,
+  ObjectFactory,
+  WorkspaceUtil,
+} from '@hcworkspace/shared/canvas-framework/util';
+import { MockService } from 'ng-mocks';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+
+describe('AnnotationClipboard', () => {
+  let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
+
+  let canvasManagerStub: CanvasManager;
+
+  const clipboardRulesServiceStub: ClipboardRulesService = <any>{
+    isValidObject() {},
+    // copy
+    groupTypeAllowsCopy() {},
+    objectsAllowCopy() {},
+    // paste
+    isValidScale() {},
+    scaleAllowsObjectsPasted() {},
+  };
+
+  const annotationObjectStylerStub: AnnotationObjectStyler = <any>{
+    setSpecialStyle: () => {},
+  };
+
+  const toastServiceStub: ToastService = <any>{
+    warning: () => {},
+  };
+
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let cursorEventsProcessor: CursorEventsProcessor;
+  let fabricExtensionsService: FabricExtensionsService;
+  let workspaceUtil: WorkspaceUtil;
+
+  beforeEach(() => {
+    canvasManagerStub = MockService(CanvasManager);
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+    cursorEventsProcessor = MockService(CursorEventsProcessor);
+    workspaceUtil = MockService(WorkspaceUtil);
+    spyOnAllFunctions(workspaceUtil);
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: annotationObjectStylerStub, useFactory: () => annotationObjectStylerStub },
+        { provide: AnnotationObjectInfo, useFactory: () => annotationObjectInfo },
+        { provide: CanvasManager, useValue: canvasManagerStub },
+        { provide: ClipboardRulesService, useFactory: () => clipboardRulesServiceStub },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: ToastService, useFactory: () => toastServiceStub },
+      ],
+    });
+
+    fabricExtensionsService = TestBed.inject(FabricExtensionsService);
+    fabricExtensionsService.initialize();
+
+    ruleResultFactory = TestBed.inject(RuleResultFactory);
+
+    annotationClipboard = TestBed.inject(AnnotationClipboard);
+  });
+
+  let spyResult: any;
+
+  beforeEach(() => {
+    spyResult = {
+      activeObject: {
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        left: 5,
+        top: 5,
+        width: 60,
+        height: 50,
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          tl: { x: 1, y: 1 },
+          tr: { x: 2, y: 1 },
+          bl: { x: 1, y: 2 },
+          br: { x: 2, y: 2 },
+        }),
+        toObject: function (properties) {
+          if (typeof properties === 'function') {
+            return properties;
+          }
+
+          const clone = Object.assign({}, this);
+          delete clone.group;
+          return clone;
+        },
+        _set: jasmine.createSpy('fabric.Object._set'),
+      },
+      clipboardRulesServiceStub: {
+        isValidObject: ruleResultFactory.success(),
+        groupTypeAllowsCopy: ruleResultFactory.success(),
+        objectsAllowCopy: ruleResultFactory.success(),
+        isValidScale: ruleResultFactory.success(),
+        scaleAllowsObjectsPasted: ruleResultFactory.success(),
+      },
+      CanvasManager: {
+        getActiveDrawingScale: {},
+        getLastCanvasPointer: { x: 100, y: 200 },
+        getObjectsByGroupId: [],
+      },
+      ObjectFactory: {
+        getActiveProperties: {
+          userId: 'userId',
+          userName: 'userName',
+          drawingId: 'drawingId',
+          isIsometric: false,
+          jobId: 'jobId',
+          jobName: 'jobName',
+          subJobId: '',
+        },
+      },
+      ObjectUtils: {
+        getObjectsOfObject: [],
+      },
+    };
+
+    fabricCanvasMock = <any>{
+      add: jasmine.createSpy('fabricCanvas.add'),
+      discardActiveObject: jasmine.createSpy('fabricCanvas.discardActiveObject'),
+      fire: jasmine.createSpy('fabricCanvas.fire'),
+      getActiveObject: jasmine.createSpy('fabricCanvas.getActiveObject').and.callFake(() => spyResult.activeObject),
+      getActiveObjects: jasmine.createSpy('fabricCanvas.getActiveObjects'),
+      requestRenderAll: jasmine.createSpy('fabricCanvas.requestRenderAll'),
+      setActiveObject: jasmine.createSpy('fabricCanvas.setActiveObject'),
+    };
+
+    (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 34, top: 56 });
+    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({ left: 78, top: 91 });
+
+    spyOn(clipboardRulesServiceStub, 'isValidObject').and.callFake(
+      () => spyResult.clipboardRulesServiceStub.isValidObject
+    );
+    spyOn(clipboardRulesServiceStub, 'groupTypeAllowsCopy').and.callFake(
+      () => spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy
+    );
+    spyOn(clipboardRulesServiceStub, 'objectsAllowCopy').and.callFake(
+      () => spyResult.clipboardRulesServiceStub.objectsAllowCopy
+    );
+    spyOn(clipboardRulesServiceStub, 'isValidScale').and.callFake(
+      () => spyResult.clipboardRulesServiceStub.isValidScale
+    );
+    spyOn(clipboardRulesServiceStub, 'scaleAllowsObjectsPasted').and.callFake(
+      () => spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted
+    );
+    spyOn(annotationObjectStylerStub, 'setSpecialStyle');
+
+    spyOn(canvasManagerStub, 'bindObjectDecorations');
+    spyOn(canvasManagerStub, 'getActiveCanvas').and.callFake(() => fabricCanvasMock);
+    spyOn(canvasManagerStub, 'getActiveDrawingScale').and.callFake(() => spyResult.CanvasManager.getActiveDrawingScale);
+    spyOn(canvasManagerStub, 'getObjectsByGroupId').and.callFake(() => spyResult.CanvasManager.getObjectsByGroupId);
+    spyOn(canvasManagerStub, 'saveObjects');
+    spyOn(canvasManagerStub, 'connectObject');
+
+    spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
+      () => spyResult.CanvasManager.getLastCanvasPointer
+    );
+
+    spyOn(ObjectUtils, 'getObjectsOfObject').and.callFake(() => spyResult.ObjectUtils.getObjectsOfObject);
+    spyOn(ObjectFactory, 'getActiveProperties').and.callFake(() => spyResult.ObjectFactory.getActiveProperties);
+    spyOn(ObjectFactory, 'getWorkspaceIndexedLabel').and.callFake((label) => label + ' ' + 1);
+
+    spyOn(toastServiceStub, 'warning');
+
+    (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([]);
+  });
+
+  it('should create an instance', () => {
+    expect(annotationClipboard).toBeTruthy();
+  });
+
+  describe('copy()', () => {
+    it("should return if active object on canvas does't exist", () => {
+      spyResult.activeObject = null;
+
+      annotationClipboard.copy();
+
+      expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+      expect(clipboardRulesServiceStub.groupTypeAllowsCopy).not.toHaveBeenCalled();
+      expect(clipboardRulesServiceStub.objectsAllowCopy).not.toHaveBeenCalled();
+    });
+
+    describe('rules', () => {
+      const reason = 'warning reason';
+
+      it('should display warning if not groupTypeAllowsCopy', () => {
+        spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy = ruleResultFactory.failed(reason);
+
+        annotationClipboard.copy();
+
+        expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+        expect(clipboardRulesServiceStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
+        expect(clipboardRulesServiceStub.objectsAllowCopy).not.toHaveBeenCalled();
+      });
+
+      it('should display warning if not objectsAllowCopy', () => {
+        spyResult.clipboardRulesServiceStub.objectsAllowCopy = ruleResultFactory.failed(reason);
+
+        annotationClipboard.copy();
+
+        expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+        expect(clipboardRulesServiceStub.groupTypeAllowsCopy).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(toastServiceStub.warning).toHaveBeenCalledWith(reason);
+        expect(clipboardRulesServiceStub.objectsAllowCopy).toHaveBeenCalledWith(spyResult.activeObject);
+      });
+    });
+
+    describe('ensureObjects', () => {
+      [AnnotationsConstants.GROUP_TYPE.polygonCircle, AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle].forEach(
+        (circleType) => {
+          it(`should select polygon for circle type = ${circleType}`, () => {
+            const polygon =
+              circleType === AnnotationsConstants.GROUP_TYPE.polygonCircle
+                ? { groupType: AnnotationsConstants.GROUP_TYPE.connectedPolygon }
+                : { groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace };
+
+            const circle = {
+              groupType: circleType,
+              type: circleType,
+              polygon: Object.assign(spyResult.activeObject, polygon),
+            };
+            spyResult.activeObject = circle;
+            spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+
+            annotationClipboard.copy();
+
+            expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+
+            const clipboard = annotationClipboard.getClipboard();
+            expect(clipboard).toEqual(circle.polygon);
+          });
+        }
+      );
+
+      [
+        AnnotationsConstants.GROUP_TYPE.circle,
+        AnnotationsConstants.GROUP_TYPE.pointGroup,
+        AnnotationsConstants.GROUP_TYPE.searchResults,
+        AnnotationsConstants.GROUP_TYPE.stickyNote,
+        AnnotationsConstants.GROUP_TYPE.rectangle,
+        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      ].forEach((groupType) => {
+        it(`active object should be the selected annotation for groupType = "${groupType}"`, () => {
+          const annotation = { groupType };
+
+          spyResult.activeObject = Object.assign(spyResult.activeObject, annotation);
+
+          spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+
+          annotationClipboard.copy();
+
+          expect(fabricCanvasMock.getActiveObject).toHaveBeenCalled();
+
+          const clipboard = annotationClipboard.getClipboard();
+          expect(clipboard).toEqual(spyResult.activeObject);
+        });
+      });
+
+      it('should select entire group for dimensionLine', () => {
+        const groupId = 'groupId';
+
+        let dimensionLine = [
+          {
+            type: 'amorphousVertex',
+            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            ordinal: 1,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+              tl: { x: 1, y: 1 },
+              tr: { x: 2, y: 1 },
+              bl: { x: 1, y: 2 },
+              br: { x: 2, y: 2 },
+            }),
+            toObject: function (properties) {
+              if (typeof properties === 'function') {
+                return properties;
+              }
+
+              const clone = Object.assign({}, this);
+              delete clone.group;
+              return clone;
+            },
+            _set: jasmine.createSpy('fabric.Object._set'),
+          },
+          {
+            type: 'line',
+            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            ordinal: 2,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+              tl: { x: 1, y: 1 },
+              tr: { x: 2, y: 1 },
+              bl: { x: 1, y: 2 },
+              br: { x: 2, y: 2 },
+            }),
+            toObject: function (properties) {
+              if (typeof properties === 'function') {
+                return properties;
+              }
+
+              const clone = Object.assign({}, this);
+              delete clone.group;
+              return clone;
+            },
+            _set: jasmine.createSpy('fabric.Object._set'),
+          },
+          {
+            type: 'amorphousVertex',
+            groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+            ordinal: 3,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+              tl: { x: 1, y: 1 },
+              tr: { x: 2, y: 1 },
+              bl: { x: 1, y: 2 },
+              br: { x: 2, y: 2 },
+            }),
+            toObject: function (properties) {
+              if (typeof properties === 'function') {
+                return properties;
+              }
+
+              const clone = Object.assign({}, this);
+              delete clone.group;
+              return clone;
+            },
+            _set: jasmine.createSpy('fabric.Object._set'),
+          },
+        ];
+        spyResult.activeObject = dimensionLine[0]; // amorphousVertex
+
+        spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+        spyResult.CanvasManager.getObjectsByGroupId = dimensionLine;
+
+        annotationClipboard.copy();
+
+        expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
+        expect(canvasManagerStub.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+
+        const clipboard = annotationClipboard.getClipboard();
+        expect(clipboard.type).toEqual('group');
+
+        const clipBoardObjects = clipboard.getObjects();
+        expect(clipBoardObjects.length).toEqual(3);
+        expect(clipBoardObjects[0].type).toEqual('amorphousVertex');
+        expect(clipBoardObjects[0].ordinal).toEqual(1);
+        expect(clipBoardObjects[0].groupId).toEqual(groupId);
+        expect(clipBoardObjects[1].type).toEqual('line');
+        expect(clipBoardObjects[1].ordinal).toEqual(2);
+        expect(clipBoardObjects[1].groupId).toEqual(groupId);
+        expect(clipBoardObjects[2].type).toEqual('amorphousVertex');
+        expect(clipBoardObjects[2].ordinal).toEqual(3);
+        expect(clipBoardObjects[2].groupId).toEqual(groupId);
+      });
+    });
+
+    it('should select all circles and lines between first and last selected circles for highlighterLine', () => {
+      const groupId = 'groupId';
+      let annotation;
+      const highlighterLine = [];
+
+      for (let i = 0; i < 11; i++) {
+        if (i % 2 === 0) {
+          //create circle
+          annotation = {
+            type: AnnotationsConstants.TYPE.circle,
+            groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+            ordinal: i + 1,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+              tl: { x: 1, y: 1 },
+              tr: { x: 2, y: 1 },
+              bl: { x: 1, y: 2 },
+              br: { x: 2, y: 2 },
+            }),
+            toObject: function (properties) {
+              if (typeof properties === 'function') {
+                return properties;
+              }
+
+              const clone = Object.assign({}, this);
+              delete clone.group;
+              return clone;
+            },
+            _set: jasmine.createSpy('fabric.Object._set'),
+          };
+        } else {
+          //create line
+          annotation = {
+            type: AnnotationsConstants.TYPE.line,
+            groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+            ordinal: i + 1,
+            groupId,
+            clone: function (cloneCallback) {
+              cloneCallback(Object.assign({}, this));
+            },
+            set: function (propertySet) {
+              Object.assign(this, propertySet);
+            },
+            setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+              tl: { x: 1, y: 1 },
+              tr: { x: 2, y: 1 },
+              bl: { x: 1, y: 2 },
+              br: { x: 2, y: 2 },
+            }),
+            toObject: function (properties) {
+              if (typeof properties === 'function') {
+                return properties;
+              }
+
+              const clone = Object.assign({}, this);
+              delete clone.group;
+              return clone;
+            },
+            _set: jasmine.createSpy('fabric.Object._set'),
+          };
+        }
+        highlighterLine.push(annotation);
+      }
+
+      const indexSecondCircle = 2;
+      //active object is second circle
+      spyResult.activeObject = highlighterLine[indexSecondCircle];
+      //select 2 circles
+      spyResult.ObjectUtils.getObjectsOfObject = [
+        highlighterLine[indexSecondCircle],
+        highlighterLine[highlighterLine.length - 3],
+      ];
+      spyResult.CanvasManager.getObjectsByGroupId = highlighterLine;
+
+      annotationClipboard.copy();
+
+      expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalledWith(spyResult.activeObject);
+      expect(canvasManagerStub.getObjectsByGroupId).toHaveBeenCalledWith(groupId);
+
+      const clipboard = annotationClipboard.getClipboard();
+      expect(clipboard.type).toEqual('group');
+
+      const clipBoardObjects = clipboard.getObjects();
+      expect(clipBoardObjects.length).toEqual(7);
+
+      clipBoardObjects.forEach((obj, i) => {
+        const ordinal = i + indexSecondCircle + 1;
+        expect(obj.ordinal).toEqual(ordinal);
+        expect(obj.groupId).toEqual(groupId);
+        expect(obj.groupType).toEqual(AnnotationsConstants.GROUP_TYPE.highlighterLine);
+        if (i % 2 === 0) {
+          expect(obj.type).toEqual('circle');
+        } else {
+          expect(obj.type).toEqual('line');
+        }
+      });
+    });
+  });
+
+  describe('paste()', () => {
+    beforeEach(() => {
+      spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+    });
+
+    it('should return if the clipboard is empty', () => {
+      annotationClipboard.paste();
+
+      expect(canvasManagerStub.getActiveDrawingScale).not.toHaveBeenCalled();
+      expect(clipboardRulesServiceStub.isValidScale).not.toHaveBeenCalled();
+      expect(canvasManagerStub.getActiveCanvas).not.toHaveBeenCalled();
+      expect(canvasManagerStub.getActiveDrawingScale).not.toHaveBeenCalled();
+      expect(ObjectUtils.getObjectsOfObject).not.toHaveBeenCalled();
+      expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+      expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+      expect(annotationObjectStylerStub.setSpecialStyle).not.toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should ungroup on canvas if copied annotations are group', () => {
+      spyResult.activeObject.type = 'group';
+
+      spyResult.activeObject.ungroupOnCanvas = jasmine.createSpy('clipboard.ungroupOnCanvas');
+
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      expect(spyResult.activeObject.ungroupOnCanvas).toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(fabricCanvasMock.fire).toHaveBeenCalled();
+      expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+    });
+
+    it('should fire the "object:moving" and "object:modified" events on canvas on copy annotation', () => {
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      expect(fabricCanvasMock.fire).toHaveBeenCalled();
+
+      const fireCalls = (fabricCanvasMock.fire as jasmine.Spy).calls.all();
+
+      expect(fireCalls.length).toEqual(2);
+      expect(fireCalls[0].args[0]).toEqual('object:moving');
+      expect(fireCalls[1].args[0]).toEqual('object:modified');
+    });
+
+    it('should setCoords if copied annotations are activeSelection', () => {
+      spyResult.activeObject.type = 'activeSelection';
+      spyResult.activeObject.setCoords = jasmine.createSpy('clipboard.setCoords');
+
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      expect(spyResult.activeObject.setCoords).toHaveBeenCalled();
+      expect(canvasManagerStub.bindObjectDecorations).toHaveBeenCalled();
+      expect(fabricCanvasMock.fire).toHaveBeenCalled();
+      expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+    });
+
+    it('should set coords for originX === "left" and originY === "top"', () => {
+      expect(spyResult.activeObject.left).toEqual(5);
+      expect(spyResult.activeObject.top).toEqual(5);
+
+      spyResult.activeObject.originX = 'left';
+      spyResult.activeObject.originY = 'top';
+
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      const pastedObj = (ObjectUtils.getObjectsOfObject as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(pastedObj.left).toEqual(100 - 60 / 2);
+      expect(pastedObj.top).toEqual(200 - 50 / 2);
+    });
+
+    it('should set new values', () => {
+      spyResult.activeObject.x1 = 1;
+      spyResult.activeObject.x2 = 2;
+      spyResult.activeObject.y1 = 3;
+      spyResult.activeObject.y2 = 4;
+
+      const initialActiveObject = Object.assign({}, spyResult.activeObject);
+
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      const getObjectsOfObjectCalls = (ObjectUtils.getObjectsOfObject as jasmine.Spy).calls.mostRecent();
+      const cloneObj = getObjectsOfObjectCalls.returnValue[0];
+
+      expect(cloneObj.userId).toEqual('userId');
+      expect(cloneObj.userName).toEqual('userName');
+      expect(cloneObj.drawingId).toEqual('drawingId');
+      expect(cloneObj.isIsometric).toEqual(false);
+      expect(cloneObj.jobId).toEqual('jobId');
+      expect(cloneObj.jobName).toEqual('jobName');
+      expect(cloneObj.subJobId).toEqual('');
+      expect(cloneObj.jobName).toEqual('jobName');
+      expect(cloneObj.left).toEqual(5);
+      expect(cloneObj.top).toEqual(5);
+      expect(cloneObj.takeoffId).toEqual(null);
+      expect(cloneObj.takeoffItem).toEqual(null);
+      expect(cloneObj.groupId).toBeDefined();
+      expect(cloneObj.groupId).not.toEqual(initialActiveObject.groupId);
+      expect(cloneObj.id).toBeDefined();
+      expect(cloneObj.id).not.toEqual(initialActiveObject.id);
+
+      expect(spyResult.activeObject.x1).toEqual(
+        initialActiveObject.x1 + spyResult.CanvasManager.getLastCanvasPointer.x
+      );
+      expect(spyResult.activeObject.x2).toEqual(
+        initialActiveObject.x2 + spyResult.CanvasManager.getLastCanvasPointer.x
+      );
+      expect(spyResult.activeObject.y1).toEqual(
+        initialActiveObject.y1 + spyResult.CanvasManager.getLastCanvasPointer.y
+      );
+      expect(spyResult.activeObject.y2).toEqual(
+        initialActiveObject.y2 + spyResult.CanvasManager.getLastCanvasPointer.y
+      );
+    });
+
+    it('should save objects', () => {
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+    });
+
+    describe('permissions', () => {
+      beforeEach(() => {
+        annotationClipboard.copy();
+      });
+
+      it('should not paste if scale of active drawing is invalid', () => {
+        spyResult.clipboardRulesServiceStub.isValidScale = ruleResultFactory.failed();
+
+        annotationClipboard.paste();
+
+        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+      });
+
+      it('should not paste if object(s) copied is/are empty', () => {
+        spyResult.ObjectUtils.getObjectsOfObject = [];
+
+        annotationClipboard.paste();
+
+        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
+        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+        expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).not.toHaveBeenCalled();
+      });
+
+      it("should not paste if scale of active drawing doesn't allow paste", () => {
+        spyResult.clipboardRulesServiceStub.scaleAllowsObjectsPasted = ruleResultFactory.failed();
+
+        annotationClipboard.paste();
+
+        expect(ObjectFactory.getActiveProperties).not.toHaveBeenCalled();
+        expect(ObjectUtils.getObjectsOfObject).toHaveBeenCalled();
+        expect(canvasManagerStub.getActiveDrawingScale).toHaveBeenCalled();
+        expect(clipboardRulesServiceStub.scaleAllowsObjectsPasted).toHaveBeenCalled();
+      });
+    });
+
+    describe('updateValuesOnClonedObjects()', () => {
+      it('should set connections and details scale multiplier for dimensionLine', () => {
+        const groupId = 'groupId';
+
+        let startAmorphousVertex = {
+          type: 'amorphousVertex',
+          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          ordinal: 1,
+          groupId,
+          clone: function (cloneCallback) {
+            cloneCallback(Object.assign({}, this));
+          },
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            tl: { x: 1, y: 1 },
+            tr: { x: 2, y: 1 },
+            bl: { x: 1, y: 2 },
+            br: { x: 2, y: 2 },
+          }),
+          toObject: function (properties) {
+            if (typeof properties === 'function') {
+              return properties;
+            }
+
+            const clone = Object.assign({}, this);
+            delete clone.group;
+            return clone;
+          },
+          _set: jasmine.createSpy('fabric.Object._set'),
+        };
+        let line = {
+          type: 'line',
+          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          ordinal: 2,
+          groupId,
+          clone: function (cloneCallback) {
+            cloneCallback(Object.assign({}, this));
+          },
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            tl: { x: 1, y: 1 },
+            tr: { x: 2, y: 1 },
+            bl: { x: 1, y: 2 },
+            br: { x: 2, y: 2 },
+          }),
+          toObject: function (properties) {
+            if (typeof properties === 'function') {
+              return properties;
+            }
+
+            const clone = Object.assign({}, this);
+            delete clone.group;
+            return clone;
+          },
+          _set: jasmine.createSpy('fabric.Object._set'),
+        };
+        let endAmorphousVertex = {
+          type: 'amorphousVertex',
+          groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          ordinal: 3,
+          groupId,
+          clone: function (cloneCallback) {
+            cloneCallback(Object.assign({}, this));
+          },
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+            tl: { x: 1, y: 1 },
+            tr: { x: 2, y: 1 },
+            bl: { x: 1, y: 2 },
+            br: { x: 2, y: 2 },
+          }),
+          toObject: function (properties) {
+            if (typeof properties === 'function') {
+              return properties;
+            }
+
+            const clone = Object.assign({}, this);
+            delete clone.group;
+            return clone;
+          },
+          _set: jasmine.createSpy('fabric.Object._set'),
+        };
+
+        const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: endAmorphousVertex }];
+        const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: startAmorphousVertex }];
+
+        const dimensionLine = [startAmorphousVertex, line, endAmorphousVertex];
+
+        spyResult.activeObject = startAmorphousVertex;
+
+        spyResult.ObjectUtils.getObjectsOfObject = dimensionLine;
+        spyResult.CanvasManager.getObjectsByGroupId = dimensionLine;
+
+        annotationClipboard.copy();
+
+        annotationClipboard.paste();
+
+        const clipboard = annotationClipboard.getClipboard();
+        expect(clipboard.type).toEqual('group');
+
+        const clipboardObjects = clipboard.getObjects();
+        expect(clipboardObjects.length).toEqual(3);
+
+        expect(canvasManagerStub.connectObject).toHaveBeenCalledWith(startAmorphousVertex, connectionStart);
+        expect(canvasManagerStub.connectObject).toHaveBeenCalledWith(endAmorphousVertex, connectionEnd);
+        expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(dimensionLine);
+      });
+
+      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
+        (workspaceGroupType) => {
+          it(`should set label on pasted ${workspaceGroupType}`, () => {
+            const workspace = {
+              type: workspaceGroupType,
+              groupType: workspaceGroupType,
+              set: function (propertySet) {
+                Object.assign(this, propertySet);
+              },
+              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+            } as any;
+            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+
+            annotationClipboard.copy();
+            annotationClipboard.paste();
+
+            expect(ObjectFactory.getWorkspaceIndexedLabel).toHaveBeenCalledWith(
+              `en.canvas.${workspaceGroupType}Label`,
+              workspace.groupType,
+              workspace.id
+            );
+
+            expect(workspace.label).toEqual(`en.canvas.${workspaceGroupType}Label 1`);
+          });
+        }
+      );
+
+      [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
+        (workspaceGroupType) => {
+          it(`should update scale on colliding objects with ${workspaceGroupType}`, () => {
+            const workspace = {
+              type: workspaceGroupType,
+              groupType: workspaceGroupType,
+              set: function (propertySet) {
+                Object.assign(this, propertySet);
+              },
+              setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+              detailScale: {},
+            };
+            spyResult.ObjectUtils.getObjectsOfObject = [workspace];
+
+            const line = {
+              type: 'line',
+              groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+            };
+
+            (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValue([line]);
+            (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValue([line]);
+
+            annotationClipboard.copy();
+            annotationClipboard.paste();
+
+            expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
+            expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
+
+            expect(canvasManagerStub.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
+          });
+        }
+      );
+    });
+
+    it('should update connections for highlighterLine', () => {
+      const groupId = 'groupId';
+      let highlighterLine = [];
+      const line = {
+        id: 2,
+        type: AnnotationsConstants.TYPE.line,
+        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        ordinal: 2,
+        groupId,
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          tl: { x: 1, y: 1 },
+          tr: { x: 2, y: 1 },
+          bl: { x: 1, y: 2 },
+          br: { x: 2, y: 2 },
+        }),
+        toObject: function (properties) {
+          if (typeof properties === 'function') {
+            return properties;
+          }
+
+          const clone = Object.assign({}, this);
+          delete clone.group;
+          return clone;
+        },
+        _set: jasmine.createSpy('fabric.Object._set'),
+      };
+      highlighterLine.push(line);
+
+      const circle1 = {
+        id: 1,
+        type: AnnotationsConstants.TYPE.circle,
+        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        ordinal: 1,
+        groupId,
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          tl: { x: 1, y: 1 },
+          tr: { x: 2, y: 1 },
+          bl: { x: 1, y: 2 },
+          br: { x: 2, y: 2 },
+        }),
+        toObject: function (properties) {
+          if (typeof properties === 'function') {
+            return properties;
+          }
+
+          const clone = Object.assign({}, this);
+          delete clone.group;
+          return clone;
+        },
+        _set: jasmine.createSpy('fabric.Object._set'),
+        connectionIds: [
+          {
+            attach: 'start',
+            lineId: line.id,
+          },
+        ],
+      };
+      highlighterLine.push(circle1);
+
+      const circle2 = {
+        id: 3,
+        type: AnnotationsConstants.TYPE.circle,
+        groupType: AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        ordinal: 3,
+        groupId,
+        clone: function (cloneCallback) {
+          cloneCallback(Object.assign({}, this));
+        },
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+        calcACoords: jasmine.createSpy('fabric.Object.calcACoords').and.returnValue({
+          tl: { x: 1, y: 1 },
+          tr: { x: 2, y: 1 },
+          bl: { x: 1, y: 2 },
+          br: { x: 2, y: 2 },
+        }),
+        toObject: function (properties) {
+          if (typeof properties === 'function') {
+            return properties;
+          }
+
+          const clone = Object.assign({}, this);
+          delete clone.group;
+          return clone;
+        },
+        _set: jasmine.createSpy('fabric.Object._set'),
+        connectionIds: [
+          {
+            attach: 'end',
+            lineId: line.id,
+          },
+        ],
+      };
+      highlighterLine.push(circle2);
+
+      spyResult.activeObject = circle1;
+      spyResult.ObjectUtils.getObjectsOfObject = highlighterLine;
+      spyResult.CanvasManager.getObjectsByGroupId = highlighterLine;
+
+      spyOn(canvasManagerStub, 'bindConnectedObjects');
+
+      annotationClipboard.copy();
+      annotationClipboard.paste();
+
+      const clipboard = annotationClipboard.getClipboard();
+      expect(clipboard.type).toEqual('group');
+
+      const clipboardObjects = clipboard.getObjects();
+      expect(clipboardObjects.length).toEqual(3);
+
+      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(highlighterLine);
+      
+    });
+  });
+
+  describe('canCopy()', () => {
+    it('should return false if not active object', () => {
+      spyResult.activeObject = null;
+      expect(annotationClipboard.canCopy()).toBeFalsy();
+    });
+
+    describe('active object', () => {
+      let activeObject;
+
+      beforeEach(() => {
+        activeObject = {};
+        spyResult.activeObject = activeObject;
+      });
+
+      it("should return false if active object groupType don't allow copy", () => {
+        spyResult.clipboardRulesServiceStub.groupTypeAllowsCopy = ruleResultFactory.failed;
+        expect(annotationClipboard.canCopy()).toBeFalsy();
+      });
+
+      it("should return false if active object don't allow copy", () => {
+        spyResult.clipboardRulesServiceStub.objectsAllowCopy = ruleResultFactory.failed;
+        expect(annotationClipboard.canCopy()).toBeFalsy();
+      });
+
+      it('should return true if active object allow copy', () => {
+        expect(annotationClipboard.canCopy()).toBeTruthy();
+      });
+    });
+  });
+
+  describe('canPaste()', () => {
+    it('should return false if the clipboard is empty', () => {
+      expect(annotationClipboard.canPaste()).toBeFalsy();
+    });
+
+    it('should return true if the clipboard is not empty', () => {
+      spyResult.ObjectUtils.getObjectsOfObject = [spyResult.activeObject];
+
+      annotationClipboard.copy();
+      expect(annotationClipboard.canPaste()).toBeTruthy();
+    });
+  });
+});

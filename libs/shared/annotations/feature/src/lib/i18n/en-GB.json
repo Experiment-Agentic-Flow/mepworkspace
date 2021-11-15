@@ -1,0 +1,47 @@
+{
+  "filters": {
+    "annotationFilters": "Annotation Filters",
+    "users": "Users",
+    "annotationType": "Annotation Type",
+    "nonTakeoff": "Non Takeoff",
+    "linked": "Linked",
+    "unlinked": "Unlinked",
+    "unknown": "Unknown"
+  },
+  "adderElevationPane": {
+    "adder": "Adder",
+    "commit": "Commit",
+    "elevation": "Elevation",
+    "confirmAdderValue": "Confirm adder value",
+    "changeAdderValue": "Change adder value",
+    "confirmElevationValue": "Confirm elevation value",
+    "changeElevationValue": "Change elevation value",
+    "adderTooltipText": "Enter adder value to apply to the next point and click the Commit button",
+    "elevationTooltipText": "Enter elevation value of this point and click the Commit button"
+  },
+  "annotationDetails": {
+    "annotationProperties": "Annotation Properties",
+    "style": "Style",
+    "highlighter": "Freehand Highlighter",
+    "highlighterLine": "Line Highlighter",
+    "stickyNote": "Note",
+    "rectangleWorkspace": "Rectangular Workspace",
+    "polygonWorkspace": "Polygon Workspace",
+    "dimensionLine": "Dimension",
+    "pointGroup": "Count",
+    "connectedLine": "Length",
+    "connectedPolygon": "Polygon",
+    "rectangle": "Rectangle",
+    "circle": "Circle",
+    "user": "User",
+    "unknown": "Unknown",
+    "totalLength": "Total Length",
+    "totalCount": "Total Count",
+    "of": "of"
+  },
+  "sidebar": {
+    "annotation": "Annotation",
+    "apply":"Apply",
+    "close":"Close"
+  }
+}

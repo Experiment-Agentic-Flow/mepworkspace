@@ -3,17 +3,30 @@ import * as ProjectsActions from './projects.actions';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Projects Reducer', () => {
-  it('should set projects with projects result on loadProjectsSuccess', () => {
-    const projectsResponse = [{
-      name: 'Project 1'
-    }];
-    const action = ProjectsActions.loadProjectsSuccess({
-      projects: projectsResponse,
+  describe('loadProjectsSuccess', () => {
+    it('should set projects with projects result', () => {
+      const projectsResponse = [{
+        name: 'Project 1'
+      }];
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: projectsResponse,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual(projectsResponse);
     });
 
-    const newState = projectsReducer(initialState, action);
+    it('should set projects to an empty array if projects returned is undefined', () => {
+      const projectsResponse = undefined;
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: projectsResponse,
+      });
 
-    expect(newState.projects).toEqual(projectsResponse);
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual([]);
+    });
   });
 
   describe('CreateProject', () => {
@@ -26,6 +39,21 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectPending)
+    });
+
+    it('CreateProjectSuccess - Should add the project to an empty list if projects in state is undefined, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {
+      initialState.projects = undefined;
+      initialState.projectStatus = ProjectStatus.Undefined;
+      initialState.selectedProjectId = undefined;
+
+      // Act
+      const action = ProjectsActions.createProjectSuccess(<any>{name: "project2", id: "project2"});
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projects).toEqual([{name: "project2", id: "project2"}]);
+      expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
+      expect(newState.selectedProjectId).toEqual("project2");
     });
 
     it('CreateProjectSuccess - Should add the project to the existing list of projects, set the selectedProjectId and set ProjectStatus to CreateProjectSuccess', () => {

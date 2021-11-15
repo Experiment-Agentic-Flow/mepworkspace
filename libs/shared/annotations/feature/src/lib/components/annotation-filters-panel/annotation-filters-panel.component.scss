@@ -1,0 +1,50 @@
+@import '../../../../styles.scss';
+
+.filters-panel{
+    padding-top: 16px;
+}
+
+.filter{
+    padding-top: 8px;
+  
+}
+
+.filter-header {
+    font-family: $sans-serif;
+    font-weight: bold;
+    font-size: $font-size-small;
+    line-height: 18px;
+    display: flex;
+    align-items: center;
+    letter-spacing: 0.15px;
+    color: $col_trimble_gray;
+    padding-bottom: 8px;
+    padding-left:17px;
+
+}
+
+.filter-item{
+    padding-left: 28px;
+    :focus{
+        outline:$col_blue_pale_2 ;
+    }
+    & input[type="checkbox"]{
+        accent-color: $col_trimble_blue_mid;
+        vertical-align: middle;
+    }
+    & label{
+        font-family: $sans-serif;
+        font-size: $font-size-small;
+        line-height: 18px;
+        letter-spacing: 0.0025em;       
+        padding-left: 8px;
+        color: $col_trimble_gray;
+    }
+    & span{
+        vertical-align: middle;
+        padding-left: 8px;
+    }
+
+}
+
+

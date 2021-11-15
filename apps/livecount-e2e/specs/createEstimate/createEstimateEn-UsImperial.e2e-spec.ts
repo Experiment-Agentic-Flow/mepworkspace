@@ -1,30 +1,25 @@
-import { browser } from 'protractor/built';
 import { Estimate } from '../../../hcui-e2e/common/data-setup/estimates/estimate';
-import { NavigationHelper } from '../../../hcui-e2e/common/helpers/common/navigation.helper';
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
-import { HeaderPage } from '../../../hcui-e2e/page-models/common/header.page';
+import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { EstimatesPage } from '../../../hcui-e2e/page-models/estimates/estimates.page';
 
 describe('Create New Estimate en-US Imperial and verify estimate creation', () => {
-  const _estimate = new Estimate();
-  const _headerPage = new HeaderPage();
+  let _estimate: Estimate;
   const _estimatesPage = new EstimatesPage();
-  const _navigationHelper = new NavigationHelper();
-  const _estimateHelper = new EstimatesHelper();
+
+  const projectName = 'LCC Automation'
+  const drawingName = 'AutoCountDrawingPDF.pdf';
+  const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    if (!(await _headerPage.IsUserSettingsDisplayed())) {
-      await _navigationHelper.LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
-    }
-    await _estimateHelper.DeleteAllEstimates();
-    await _estimateHelper.CreateFirstEstimate(_estimate);
+    _estimate = await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
-    await _estimateHelper.DeleteAllEstimates();
+    await new EstimatesHelper().DeleteAllEstimates();
   });
 
   it('should verify Estimate Name is present in header', async () => {
-    expect(await _estimatesPage.GetEstimateTitleText()).toBe(_estimate.EstimateName);
+    expect(await _estimatesPage.GetEstimateNameHeaderText()).toBe(_estimate.EstimateName);
   });
 });

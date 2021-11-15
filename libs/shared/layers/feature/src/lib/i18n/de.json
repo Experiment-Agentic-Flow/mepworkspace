@@ -1,0 +1,25 @@
+{
+  "layerSection": {
+    "layer": "Ebene",
+    "manageLayer": "Verwalten von Ebenen",
+    "selectLayer": "Ebene auswählen",
+    "noItemsFound": "Keine Artikel gefunden"
+  },
+  "manageLayer": {
+    "name": "Name",
+    "defaultStyle": "Standard-Stil",
+    "createLayer": "Ebene erstellen",
+    "defaultLayer": "Standard",
+    "deleteLayer": "Löschen"
+  },
+  "createLayer": {
+    "name": "Name",
+    "enterName": "Name eingeben",
+    "nameRequired": "Der Name ist erforderlich",
+    "duplicateName": "Bitte geben Sie einen eindeutigen Namen für die Ebene ein",
+    "defaultStyle": "Standard-Stil",
+    "selectStyle": "Stil auswählen",
+    "create": "Erstellen",
+    "cancel": "Abbrechen"
+  }
+}

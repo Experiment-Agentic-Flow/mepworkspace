@@ -1,5 +1,6 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
@@ -44,6 +45,7 @@ import {
  MepAuthenticateActionTypes
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -60,7 +62,8 @@ export class OrchestrationEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private licenseService: RestLicenseService,
-    private wbsFacade: WbsFacade
+    private wbsFacade: WbsFacade,
+    private layersStateService: SharedLayerStateService
   ) {}
 
   updateLicenseAccessToken$ = createEffect(() =>
@@ -88,16 +91,11 @@ export class OrchestrationEffects {
   );
 
   @Effect({ dispatch: false })
-  navigateToEstimateSetup$ = this.actions$.pipe(
-    filter(
-      (action) =>
-        action.type === EstimateActions.createEstimateSuccess.type
-    ),
-    switchMapTo(combineLatest([this.licenseFacade.featureScheduleItems$, this.licenseFacade.featureDrawingList$])),
-    tap(([scheduleItemsFeatureFlag, drawingListFeatureFlag]) => {
-      if (scheduleItemsFeatureFlag) {
-        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } });
-      } else if (drawingListFeatureFlag) {
+  navigateToDrawings$ = this.actions$.pipe(
+    ofType(EstimateActions.createEstimateSuccess),
+    switchMapTo(this.licenseFacade.featureDrawingList$),
+    tap((featureDrawingList) => {
+      if (featureDrawingList) {
         this.router.navigate(['takeoff-options'], { state: { waitForResolver: false } });
       } else {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
@@ -228,8 +226,7 @@ export class OrchestrationEffects {
   @Effect()
   laborUnitsChanged$ = this.actions$.pipe(
     ofType(EstimateActions.changeLaborUnits),
-    withLatestFrom(this.licenseFacade.featureScheduleItems$),
-    switchMap(([action, featureScheduleItems]) => {
+    switchMap(action => {
       return this.estimateLineItemSummaryService
         .getEstimateLineItemsForPriceUpdate(action.estimate.id, [Catalog.BuildingData])
         .pipe(
@@ -271,8 +268,7 @@ export class OrchestrationEffects {
             } else {
               return this.revertEditedEstimateLaborUnits(
                 action.estimate,
-                action.oldLaborUnits,
-                featureScheduleItems
+                action.oldLaborUnits
               );
             }
           })
@@ -306,16 +302,38 @@ export class OrchestrationEffects {
       })
     ));
 
+  selectOrCreateEstimate$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+    withLatestFrom(this.layersStateService.featureLayers$),
+    filter(([action, layersFeature]) => layersFeature),
+    map((action) => {
+      return LayersActions.initializeEstimateTree();
+    })
+  ));
+
   // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
   populateAndCreateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.setLastUserWbsNode, WbsActions.createNodeSuccess),
       withLatestFrom(this.estimateTakeoffFacade.estimateItemToCreate$),
+      filter(([action, estimateItem]) => estimateItem != null),
       map(([action, estimateItem]) => {
         if (action.node && estimateItem) {
           this.buildWbsMetadataForItems(estimateItem, action.node);
         }
         return EstimateTakeoffActions.createLineItem({ item: estimateItem });
+      })
+    )
+  );
+
+  createLineItemSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createLineItemSuccess),
+      withLatestFrom(this.licenseFacade.featureProWBS$),
+      filter(([_, featureProWBS]) => featureProWBS === true),
+      map(([action]) => {
+        return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
       })
     )
   );
@@ -349,20 +367,18 @@ export class OrchestrationEffects {
   }
 
   private estimateLineItemsLaborUpdated() {
-    this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
     return [EstimateActions.changeLaborSavingStatus({change: false})];
   }
 
   private revertEditedEstimateLaborUnits(
     estimate: Estimate,
-    oldLaborUnits: LaborUnits,
-    featureScheduleItems: boolean
+    oldLaborUnits: LaborUnits
   ) {
     estimate.laborUnits = oldLaborUnits;
     this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
 
     return [
-      EstimateActions.revertEditedEstimateLaborUnits({estimate, featureScheduleItems}),
+      EstimateActions.revertEditedEstimateLaborUnits({estimate}),
       EstimateActions.changeLaborSavingStatus({change: false}),
     ];
   }

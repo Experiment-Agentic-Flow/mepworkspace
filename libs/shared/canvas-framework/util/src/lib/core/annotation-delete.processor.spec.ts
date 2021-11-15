@@ -1,0 +1,660 @@
+import { TestBed } from '@angular/core/testing';
+import { AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveTool from '../+state/active-tool';
+import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import CallbackHandler from './callback-handler';
+import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
+import DataSerializer from './data-serializer';
+import { AnnotationDeleteProcessor } from './annotation-delete.processor';
+import Selector from './selector';
+import Utilities from './utilities';
+import { MockService } from 'ng-mocks';
+
+describe('AnnotationDeleteProcessor', () => {
+  let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationReverter: AnnotationReverter;
+  let connection: Connection;
+  let dataSerializer: DataSerializer;
+
+  let spyResults;
+  beforeEach(() => {
+    annotationReverter = MockService(AnnotationReverter);
+    spyOnAllFunctions(annotationReverter);
+
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveTool.setTool({ name: '' });
+
+    spyResults = {
+      Selector: {
+        getObjectGroup: [],
+      },
+    };
+
+    spyOn(CallbackHandler, 'invokeDeleteAnnotationCallBack');
+    spyOn(CallbackHandler, 'invokeDeletePrevented');
+
+    // TODO: test without connection call through
+    spyOn(Connection, 'disconnect').and.callThrough();
+
+    spyOn(ObjectUtils, 'destroy');
+    spyOn(Selector, 'getObjectGroup').and.callFake(() => [...spyResults.Selector.getObjectGroup]);
+    spyOn(Utilities, 'clearCanvasTextObjects');
+    spyOn(Utilities, 'setObjectSpecialStyle');
+
+    annotationDeleteProcessor = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationReverter,
+          useValue: annotationReverter,
+        },
+        // TODO: test without connection call through
+        // {
+        //   provide: Connection,
+        //   useValue: connection,
+        // },
+        {
+          provide: DataSerializer,
+          useValue: dataSerializer,
+        },
+      ],
+    }).inject(AnnotationDeleteProcessor);
+  });
+
+  describe('deleteActiveObjects()', () => {
+    beforeEach(() => {
+      spyOn(annotationDeleteProcessor, 'deleteObjects');
+    });
+
+    it('should not delete anything if there are no active objects', () => {
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.returnValue([]);
+
+      annotationDeleteProcessor.deleteActiveObjects();
+
+      expect(annotationDeleteProcessor.deleteObjects).not.toHaveBeenCalled();
+    });
+
+    it('should delete the polygon if the active object is a circle of a polygon', () => {
+      const polygon = { type: 'polygon' };
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
+        { groupType: 'polygonCircle', type: 'polygonCircle', polygon },
+      ]);
+
+      annotationDeleteProcessor.deleteActiveObjects();
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([polygon], false);
+    });
+
+    it('should delete the polygon if the active object is a circle of a polygon workspace', () => {
+      const polygon = { type: 'polygonWorkspace' };
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [
+        { groupType: 'polygonWorkspaceCircle', type: 'polygonWorkspaceCircle', polygon },
+      ]);
+
+      annotationDeleteProcessor.deleteActiveObjects();
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([polygon], false);
+    });
+
+    it('should delete active objects without removing group by default', () => {
+      const obj1 = { type: 'someObj1' };
+      const obj2 = { type: 'someObj2' };
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
+
+      annotationDeleteProcessor.deleteActiveObjects();
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], false);
+    });
+
+    it('should delete active objects without removing group if specified', () => {
+      const obj1 = { type: 'someObj1' };
+      const obj2 = { type: 'someObj2' };
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
+
+      annotationDeleteProcessor.deleteActiveObjects(false);
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], false);
+    });
+
+    it('should delete active objects removing group if specified', () => {
+      const obj1 = { type: 'someObj1' };
+      const obj2 = { type: 'someObj2' };
+      (ActiveCanvas.canvas.getActiveObjects as jasmine.Spy).and.callFake(() => [obj1, obj2]);
+
+      annotationDeleteProcessor.deleteActiveObjects(true);
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1, obj2], true);
+    });
+  });
+
+  describe('deleteObject()', () => {
+    beforeEach(() => {
+      spyOn(annotationDeleteProcessor, 'deleteObjects');
+    });
+
+    it('should delete object without removing group by default', () => {
+      const obj1 = { type: 'someObj1' };
+
+      annotationDeleteProcessor.deleteObject(obj1);
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1], false);
+    });
+
+    it('should delete object without removing group if specified', () => {
+      const obj1 = { type: 'someObj1' };
+
+      annotationDeleteProcessor.deleteObject(obj1, false);
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1], false);
+    });
+
+    it('should delete object removing group if specified', () => {
+      const obj1 = { type: 'someObj1' };
+
+      annotationDeleteProcessor.deleteObject(obj1, true);
+
+      expect(annotationDeleteProcessor.deleteObjects).toHaveBeenCalledWith([obj1], true);
+    });
+  });
+
+  describe('deleteObjects()', () => {
+    let objectToDelete;
+
+    beforeEach(() => {
+      // spyOn(annotationManager.utils, 'getObjectGroup').and.callFake(() => [
+      //   ...spyResults.Selector.getObjectGroup,
+      // ]);
+      // spyOn(annotationManager.utils, 'saveObjects').and.callFake(() => $q.resolve());
+      // spyOn(annotationManager.utils, 'setObjectSpecialStyle');
+    });
+
+    describe('if objectsToSave.length > 0', () => {
+      beforeEach(() => {
+        objectToDelete = {
+          userId: `annotationManager.activeUser.id`,
+          line1Id: 'test-line-id',
+          line1: 'test-line',
+        };
+
+        // connectedObjects
+        spyResults.Selector.getObjectGroup = [
+          {
+            // circle using the same line id as the deleted object will trigger save
+            type: 'circle',
+            line2Id: objectToDelete.line1Id,
+          },
+        ];
+      });
+
+      it('should discard active object before removing any objects', () => {
+        annotationDeleteProcessor.deleteObject(objectToDelete);
+        expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalledBefore(ObjectUtils.destroy as jasmine.Spy);
+      });
+    });
+
+    describe('if deleting multiple circles in connected line', () => {
+      let expectedToBeReverted;
+      beforeEach(() => {
+        expectedToBeReverted = {};
+
+        (ObjectUtils.destroy as jasmine.Spy).and.callFake((obj) => {
+          obj && delete obj.canvas;
+          const group = spyResults.Selector.getObjectGroup;
+          const index = group.indexOf(obj);
+          if (index >= 0) {
+            group.splice(index, 1);
+          }
+        });
+        (annotationReverter.registerObjectToRevert as jasmine.Spy).and.callFake((obj) => {
+          // ASSERT at the time they are registered, they should only be modified after!
+          const expected = expectedToBeReverted[obj.id];
+          if (expected) {
+            expect(obj.canvas).toBeDefined();
+
+            const connectionIds = obj.connectionIds as ObjectConnectionIds[];
+            const connection1Id = connectionIds?.find((c) => c.attach === 'end');
+            expect(connection1Id?.lineId).toBe(expected.line1Id);
+            const connection2Id = connectionIds?.find((c) => c.attach === 'start');
+            expect(connection2Id?.lineId).toBe(expected.line2Id);
+
+            const connections = obj.connections as ObjectConnection[];
+            const connection1 = connections?.find((c) => c.attach === 'end');
+            expect(connection1?.line).toBe(expected.line1);
+            const connection2 = connections?.find((c) => c.attach === 'start');
+            expect(connection2?.line).toBe(expected.line2);
+
+            delete expectedToBeReverted[obj.id];
+          }
+        });
+      });
+
+      it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
+        // see scenario of MEPLE-5162
+        //
+        // deleting these
+        // v      v     v
+        // o------o-----o-----o
+        //              ^
+        //   should be prevented here
+
+        // ARRANGE
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4, 'test-gid');
+
+        const objectsToDelete = [connectedLine[0], connectedLine[2], connectedLine[4]];
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        expectedToBeReverted = {
+          [connectedLine[0].id]: {
+            line2: connectedLine[1],
+            line2Id: connectedLine[1].id,
+          },
+          [connectedLine[1].id]: {},
+          [connectedLine[2].id]: {
+            line1: connectedLine[1],
+            line1Id: connectedLine[1].id,
+            line2: connectedLine[3],
+            line2Id: connectedLine[3].id,
+          },
+          [connectedLine[3].id]: {},
+        };
+
+        // ACT
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
+
+        // ASSERT
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
+        expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
+        expect(annotationReverter.revert).toHaveBeenCalled();
+        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          reason: 'cannotDeleteAnyMoreIndividualPoints',
+        });
+      });
+
+      it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
+        // see scenario of MEPLE-5162
+        //
+        //       deleting these
+        //       v     v      v
+        // o-----o-----o------o
+        //                    ^
+        //   should be prevented here
+
+        // ARRANGE
+        /** @type {{id:string, line1Id:string, line2Id:string}[]} */
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4, 'test-gid');
+
+        const objectsToDelete = [connectedLine[2], connectedLine[4], connectedLine[6]];
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        expectedToBeReverted = {
+          [connectedLine[2].id]: {
+            line1: connectedLine[1],
+            line1Id: connectedLine[1].id,
+            line2: connectedLine[3],
+            line2Id: connectedLine[3].id,
+          },
+          [connectedLine[3].id]: {},
+          [connectedLine[4].id]: {
+            line1: connectedLine[3],
+            line1Id: connectedLine[3].id,
+            line2: connectedLine[5],
+            line2Id: connectedLine[5].id,
+          },
+          [connectedLine[5].id]: {},
+        };
+
+        // ACT
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
+
+        // ASSERT
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
+        expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
+        expect(annotationReverter.revert).toHaveBeenCalled();
+        expect(CallbackHandler.invokeDeletePrevented).toHaveBeenCalledWith({
+          object: jasmine.objectContaining({ groupId: 'test-gid' }),
+          reason: 'cannotDeleteAnyMoreIndividualPoints',
+        });
+      });
+
+      it('should remove group if removing every circle', () => {
+        // deleting these
+        // v   v    v   v
+        // o---o----o---o
+
+        // ARRANGE
+        /** @type {{id:string, line1Id:string, line2Id:string}[]} */
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4);
+
+        const objectsToDelete = [connectedLine[0], connectedLine[2], connectedLine[4], connectedLine[6]];
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        // ACT
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
+
+        // ASSERT
+        expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+        expect(CallbackHandler.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(annotationReverter.revert).not.toHaveBeenCalled();
+        expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
+      });
+
+      it('should clear objects registered to be reverted', () => {
+        //    deleting these
+        //       v     v
+        // o-----o-----o-----o
+
+        // ARRANGE
+        /** @type {{id:string, line1Id:string, line2Id:string}[]} */
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(4);
+
+        const objectsToDelete = [connectedLine[2], connectedLine[4]];
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        // ACT
+        annotationDeleteProcessor.deleteObjects(objectsToDelete);
+
+        // ASSERT
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        expect(annotationReverter.revert).not.toHaveBeenCalled();
+        expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
+      });
+    });
+
+    describe('if deleting circle in connected line', () => {
+      describe('if circle has line 1 and line 2', () => {
+        it("if line 1 is NOT counted and line 2 is NOT counted, should delete circle's line 2 and reconnect circle's line 1 to next circle", () => {
+          // see scenario of MEPLE-3781
+          //
+          // o------o - - o - - o------o
+          //              ^
+          //    deleting this
+          //
+          // should result:
+          // o------o - - - - - o------o
+
+          // ARRANGE
+          const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
+
+          objectToDelete = connectedLine[4];
+          const previousLine = connectedLine[3];
+          previousLine.counted = false;
+          const nextLine = connectedLine[5];
+          nextLine.counted = false;
+
+          spyResults.Selector.getObjectGroup = [...connectedLine];
+
+          // ACT
+          annotationDeleteProcessor.deleteObject(objectToDelete);
+
+          // ASSERT
+          // delete next line
+          expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
+          // reconnect previous line to next circle
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          const nextCircle = connectedLine[6];
+          expect(
+            connectedLine.some(
+              (obj) =>
+                obj.id === nextCircle.id &&
+                (obj.connectionIds as ObjectConnectionIds[]).find((c) => c.attach === 'end').lineId === previousLine.id
+            )
+          ).toEqual(true);
+          // disconnected line should persist
+          const updatedGroup = connectedLine.filter((o) => o.id !== objectToDelete.id && o.id !== nextLine.id);
+          expect(updatedGroup[1].counted).toBe(true);
+          expect(updatedGroup[3].counted).toBe(false);
+          expect(updatedGroup[5].counted).toBe(true);
+        });
+
+        it("if line 1 is NOT counted and line 2 is counted, should delete circle's line 2 and reconnect circle's line 1 to next circle", () => {
+          // see scenario of MEPLE-3968
+          //
+          // o------o - - o-----o-----o
+          //              ^
+          //    deleting this
+          //
+          // should result:
+          // o------o - - - - - o-----o
+
+          // ARRANGE
+          const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
+
+          objectToDelete = connectedLine[4];
+          const previousLine = connectedLine[3];
+          previousLine.counted = false;
+          const nextLine = connectedLine[5];
+          nextLine.counted = true;
+
+          spyResults.Selector.getObjectGroup = [...connectedLine];
+
+          // ACT
+          annotationDeleteProcessor.deleteObject(objectToDelete);
+
+          // ASSERT
+          // delete next line
+          expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
+          // reconnect previous line to next circle
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          const nextCircle = connectedLine[6];
+          expect(
+            connectedLine.some(
+              (obj) =>
+                obj.id === nextCircle.id &&
+                (obj.connectionIds as ObjectConnectionIds[]).find((c) => c.attach === 'end').lineId === previousLine.id
+            )
+          ).toEqual(true);
+          // disconnected line should persist
+          const updatedGroup = connectedLine.filter((o) => o.id !== objectToDelete.id && o.id !== nextLine.id);
+          // console.log(updatedGroup.map(o => o.type + ' ' + o.counted));
+          expect(updatedGroup[1].counted).toBe(true);
+          expect(updatedGroup[3].counted).toBe(false);
+          expect(updatedGroup[5].counted).toBe(true);
+        });
+
+        it("if line 1 is counted and line 2 is NOT counted, should delete circle's line 2 and reconnect circle's line 1 to next circle", () => {
+          // see scenario of MEPLE-3968
+          //
+          // o------o-----o - - o-----o
+          //              ^
+          //    deleting this
+          //
+          // should result:
+          // o------o - - - - - o-----o
+
+          // ARRANGE
+          const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(5);
+
+          objectToDelete = connectedLine[4];
+          const previousLine = connectedLine[3];
+          previousLine.counted = true;
+          const nextLine = connectedLine[5];
+          nextLine.counted = false;
+
+          spyResults.Selector.getObjectGroup = [...connectedLine];
+
+          // ACT
+          annotationDeleteProcessor.deleteObject(objectToDelete);
+
+          // ASSERT
+          // delete next line
+          expect(ObjectUtils.destroy).toHaveBeenCalledWith(nextLine);
+          // reconnect previous line to next circle
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          const nextCircle = connectedLine[6];
+          expect(
+            connectedLine.some(
+              (obj) =>
+                obj.id === nextCircle.id &&
+                (obj.connectionIds as ObjectConnectionIds[]).find((c) => c.attach === 'end').lineId === previousLine.id
+            )
+          ).toEqual(true);
+          // disconnected line should persist
+          const updatedGroup = connectedLine.filter((o) => o.id !== objectToDelete.id && o.id !== nextLine.id);
+          // console.log(updatedGroup.map(o => o.type + ' ' + o.counted));
+          expect(updatedGroup[1].counted).toBe(true);
+          expect(updatedGroup[3].counted).toBe(false);
+          expect(updatedGroup[5].counted).toBe(true);
+        });
+      });
+
+      describe('if segment of circle is disconnected', () => {
+        it('(MEPLE-5349) should delete both circles, if deleting first circle of a 2 circle disconnected segment', () => {
+          // see MEPLE-5349
+          //
+          // o------o - - o-----o - - o------o
+          //              ^
+          //    deleting this
+          //
+          // should result:
+          // o------o - - - - - - - - o------o
+
+          // ARRANGE
+          const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(6);
+
+          objectToDelete = connectedLine[4];
+          const previousLine = connectedLine[3];
+          previousLine.counted = false;
+          const nextLine = connectedLine[5];
+          const nextCircle = connectedLine[6];
+          const nextNextLine = connectedLine[7];
+          nextNextLine.counted = false;
+          const nextNextCircle = connectedLine[8];
+
+          spyResults.Selector.getObjectGroup = [...connectedLine];
+
+          // ACT
+          annotationDeleteProcessor.deleteObject(objectToDelete);
+
+          // ASSERT
+          // delete next line
+          const objectsToBeDeleted = [objectToDelete, nextLine, nextCircle, nextNextLine];
+          objectsToBeDeleted.forEach((obj) => {
+            expect(ObjectUtils.destroy).toHaveBeenCalledWith(obj);
+          });
+          // disconnected line should persist
+          const updatedGroup = connectedLine.filter((o) => !objectsToBeDeleted.map((obj) => obj.id).includes(o.id));
+          expect(updatedGroup[1].counted).toBe(true);
+          expect(updatedGroup[3].counted).toBe(false);
+          expect(updatedGroup[5].counted).toBe(true);
+          // reconnect previous line to next circle
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          expect(
+            connectedLine.some(
+              (obj) =>
+                obj.id === nextNextCircle.id &&
+                (obj.connectionIds as ObjectConnectionIds[]).find((c) => c.attach === 'end').lineId === previousLine.id
+            )
+          ).toEqual(true);
+        });
+
+        it('(MEPLE-5349) should delete both circles, if deleting last circle of a 2 circle disconnected segment', () => {
+          // see MEPLE-5349
+          //
+          // o------o - - o-----o - - o------o
+          //                    ^
+          //          deleting this
+          //
+          // should result:
+          // o------o - - - - - - - - o------o
+
+          // ARRANGE
+          const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(6);
+
+          objectToDelete = connectedLine[6];
+          const previousLine = connectedLine[3];
+          previousLine.counted = false;
+          const prevLine = connectedLine[5];
+          const prevCircle = connectedLine[4];
+          const nextLine = connectedLine[7];
+          nextLine.counted = false;
+          const nextCircle = connectedLine[8];
+
+          spyResults.Selector.getObjectGroup = [...connectedLine];
+
+          // ACT
+          annotationDeleteProcessor.deleteObject(objectToDelete);
+
+          // ASSERT
+          // delete next line
+          const objectsToBeDeleted = [objectToDelete, prevLine, prevCircle, nextLine];
+          objectsToBeDeleted.forEach((obj) => {
+            expect(ObjectUtils.destroy).toHaveBeenCalledWith(obj);
+          });
+          // disconnected line should persist
+          const updatedGroup = connectedLine.filter((o) => !objectsToBeDeleted.map((obj) => obj.id).includes(o.id));
+          expect(updatedGroup[1].counted).toBe(true);
+          expect(updatedGroup[3].counted).toBe(false);
+          expect(updatedGroup[5].counted).toBe(true);
+          // reconnect previous line to next circle
+          expect(dataSerializer.saveObjects).toHaveBeenCalled();
+          expect(
+            connectedLine.some(
+              (obj) =>
+                obj.id === nextCircle.id &&
+                (obj.connectionIds as ObjectConnectionIds[]).find((c) => c.attach === 'end').lineId === previousLine.id
+            )
+          ).toEqual(true);
+        });
+      });
+
+      it('should delete end circle with an invalid connection', () => {
+        // 07 Oct 2021: when saving connectedLine by committing takeoff from side panel, the last circle
+        // incorrectly retains a connection to the line in progress which was never placed or saved. This
+        // tests that this circle is still deleted as if it had 1 connection, not 2 (because 1 is invalid).
+        //
+        //  previousCircleEndLine    previousCircle
+        //      v                      v
+        // o---------------------------o---------------------------o
+        //                                  ^                      ^
+        //                     objectToDeleteEndLine      objectToDelete
+        //
+        // should result:
+        // o---------------------------o
+
+        // ARRANGE
+        const connectedLine = AnnotationsHelper.generateAnnotationObjects_connectedLine(3);
+
+        objectToDelete = connectedLine[4];
+        objectToDelete.connectionIds.push({
+          attach: 'start',
+          lineId: 'id-of-line-that-does-not-exist',
+        });
+
+        const objectToDeleteEndLine = connectedLine[3];
+        const previousCircle = connectedLine[2];
+        const previousCircleEndLine = connectedLine[1];
+
+        spyResults.Selector.getObjectGroup = [...connectedLine];
+
+        // ACT
+        annotationDeleteProcessor.deleteObject(objectToDelete);
+
+        // ASSERT
+        expect((ObjectUtils.destroy as jasmine.Spy).calls.count()).toBe(2);
+        expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDelete);
+        expect(ObjectUtils.destroy).toHaveBeenCalledWith(objectToDeleteEndLine);
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        expect(previousCircle.connectionIds as ObjectConnectionIds[]).toEqual([
+          { attach: 'end', lineId: previousCircleEndLine.id },
+        ]);
+        expect(previousCircle.connections as ObjectConnection[]).toEqual([
+          { attach: 'end', line: previousCircleEndLine },
+        ]);
+      });
+    });
+  });
+});

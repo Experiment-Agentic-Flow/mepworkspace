@@ -2,7 +2,7 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import Connection, { ObjectConnection } from '../core/connection';
 import DataSerializer from '../core/data-serializer';
@@ -10,9 +10,9 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 
 export default class ArrowLineTool {
-  static bindToolArrowLine() {
+  static bindToolArrowLine(_connection: Connection, _dataSerializer: DataSerializer) {
     var isArrowline = function () {
-      return 'arrowLine' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
+      return 'arrowLine' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
 
     var options = {
@@ -31,7 +31,7 @@ export default class ArrowLineTool {
         if (runStarted) {
           runStarted = false;
           options.groupId = '';
-          DataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
+          _dataSerializer.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
           objectsToSave.length = 0;
           Utilities.resetActiveTool();
           return;
@@ -47,9 +47,9 @@ export default class ArrowLineTool {
           const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: arrow }];
           const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: circle }];
 
-          Connection.connect(circle, connectionStart);
+          _connection.connect(circle, connectionStart);
 
-          Connection.connect(arrow, connectionEnd);
+          _connection.connect(arrow, connectionEnd);
 
           ActiveCanvas.foregroundCanvas.add(line);
           ActiveCanvas.foregroundCanvas.add(circle);

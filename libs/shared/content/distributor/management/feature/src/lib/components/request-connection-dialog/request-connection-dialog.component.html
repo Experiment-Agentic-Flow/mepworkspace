@@ -1,0 +1,81 @@
+<div id="modalContainer" *transloco="let t; read: 'distributorManagement.requestDistributorConnectionDialog'">
+  <form autocomplete="off" id="modalForm" [formGroup]="requestDistributorConnectionForm">
+    <div id="modalHeaderContainer">
+      <div id="modalHeader">
+        <h2 id="modalTitle">{{ t('title') }}</h2>
+      </div>
+      <div id="closePanelContainer">
+        <button id="closePanelBtn" class="btn close-icon-holder" (click)="onCancelForm()">
+          <i class="ticons ticons-content_close"></i>
+        </button>
+      </div>
+    </div>
+
+    <div id="modalBody">
+      <div class="form-group">
+        <label id="activeAccountLabel">{{ t('activeAccount') }}</label>
+        <div id="activeAccountOptionsContainer">
+          <div class="theme-radio-input" *ngFor="let choice of activeAccountOptions">
+            <input
+              type="radio"
+              [value]="choice"
+              name="activeAccount"
+              formControlName="activeAccount"
+              (change)="onActiveAccountOptionChanged()"
+            />
+            <label class="theme-radio-label" for="choice">{{ choice.value }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="activeAccountControl?.value.key === 'yes'" class="form-group">
+        <label class="theme-input-label theme-input-required-asterisk">{{ t('accountNumber') }}</label>
+        <input class="theme-input" name="accountNumber" formControlName="accountNumber" clearButton />
+      </div>
+
+      <div *ngIf="activeAccountControl?.value.key === 'no'" class="form-group">
+        <div class="general-message">
+          {{ t('noActiveAccountMessage') }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div id="distributorMessageLabelsContainer">
+          <label class="theme-input-label">{{ t('distributorMessage') }}</label>
+          <label class="theme-input-label" id="distributorMessageLength">
+            {{ distributorMessageControl?.value?.length }} / {{ distributorMessageMaxLength }}</label
+          >
+        </div>
+        <textarea
+          id="distributorMessage"
+          class="theme-input"
+          name="distributorMessage"
+          formControlName="distributorMessage"
+          [placeholder]="t('distributorMessagePlaceholder')"
+          maxlength="100"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <div class="general-message">
+          {{ t('generalMessage') }}
+        </div>
+      </div>
+    </div>
+
+    <div id="modalFooter">
+      <button id="cancelButton" type="button" class="theme-button-secondary cancel-button" (click)="onCancelForm()">
+        {{ t('cancel') }}
+      </button>
+      <button
+        id="submitButton"
+        type="button"
+        class="theme-button-primary submit-button"
+        [disabled]="isSendRequestConnectionDisabled"
+        (click)="onSubmitForm()"
+      >
+        {{ t('send') }}
+      </button>
+    </div>
+  </form>
+</div>

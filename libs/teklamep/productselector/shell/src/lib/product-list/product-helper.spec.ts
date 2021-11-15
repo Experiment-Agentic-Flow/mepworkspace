@@ -11,7 +11,7 @@ import { using } from 'jasmine-test-cases';
 import { stringEmpty, noPropValue, ConnectionType, ControlType } from '@hcworkspace/teklamep/productselector/util';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { OpenMode, UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { cold } from 'jasmine-marbles';
 
 describe('ProductListHelper', () => {

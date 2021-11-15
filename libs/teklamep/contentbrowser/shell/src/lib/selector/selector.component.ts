@@ -6,11 +6,8 @@ import { Component, OnInit } from '@angular/core';
 import { FilterCategory } from '../../../../../../shared/content-search/ui/src/lib/interfaces/filter-category';
 import { combineLatest } from 'rxjs';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
-import { Breadcrumb } from '@hcworkspace/shared/ui';
-import { Router } from '@angular/router';
 import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import { select, Store } from '@ngrx/store';
-import { TreeViewState } from '../+state/content-browser.reducer';
 
 @Component({
   selector: 'mep-selector',
@@ -24,11 +21,11 @@ export class SelectorComponent implements OnInit {
   showLoadingScreenOnTreeView = true;
 
   constructor(
-    private readonly treeViewStore: Store<TreeViewState>,
     private contentBrowserFacade: ContentBrowserFacade,
-    private readonly errorStore: Store<fromSharedState.ErrorState>,
-    private router: Router
-  ) {
+    private readonly errorStore: Store<fromSharedState.ErrorState>
+  ) {}
+
+  ngOnInit(): void {
     combineLatest([
       this.contentBrowserFacade.filterCategories$,
       this.contentBrowserFacade.selectedFilterCategories$,
@@ -39,9 +36,7 @@ export class SelectorComponent implements OnInit {
       this.showLoadingScreenOnTreeView = loadingState;
       this.hasPreviousSelection = !this.hasPreviousSelection && selectedFilterCategories.length > 0;
     });
-  }
 
-  ngOnInit(): void {
     if (!this.hasPreviousSelection && this.filterCategories.length === 0) {
       this.contentBrowserFacade.loadManufacturersAndDisciplines();
     }
@@ -59,20 +54,7 @@ export class SelectorComponent implements OnInit {
   }
 
   selectionChanged(event: any) {
-    let isLastPage = false;
-    this.contentBrowserFacade.selectedFilterCategories$.subscribe(
-      (selectedFilters) =>
-        (isLastPage =
-          selectedFilters.length > 0 &&
-          !selectedFilters[selectedFilters.length - 1].children.find((child) => child.id === event[event.length - 1])
-            .hasChildren)
-    );
-    if (!isLastPage) {
-      this.contentBrowserFacade.updateSelectedFilters(event);
-    } else {
-      this.contentBrowserFacade.updateSelectedFilters(event);
-      this.router.navigate(['/details']);
-    }
+    this.contentBrowserFacade.updateSelectedFilters(event);
   }
 
   /**
@@ -87,6 +69,7 @@ export class SelectorComponent implements OnInit {
   }
 
   disableUiInteractions() {
-    //in the future it will be added the loading screens and the logic will be added then
+    this.showLoadingScreenOnTreeView = true;
+    this.filterCategories = [];
   }
 }

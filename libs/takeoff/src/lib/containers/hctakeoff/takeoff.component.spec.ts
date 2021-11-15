@@ -1,7 +1,7 @@
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { SharedCanvasFrameworkFeatureModule, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -44,18 +44,24 @@ import {
   CanvasCommandRequest,
   KEY_BINDING_ACTION,
   initialTakeoffState,
-  CANVAS_CALLBACK
+  CANVAS_CALLBACK,
+  PolarSettings
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingListComponent, DrawingListItemComponent  } from '@hcworkspace/shared/drawings/feature';;
-import { DrawingSelectComponent  } from '@hcworkspace/hcui/drawings/feature';;
-import {DrawingScaleComponent, DrawingRotationComponent, FileUploadComponent } from '@hcworkspace/shared/drawings/feature';;
+import {
+  DrawingListComponent,
+  DrawingListItemComponent,
+  DrawingSelectComponent,
+  DrawingScaleComponent,
+  DrawingRotationComponent,
+  FileUploadComponent,
+} from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
-import { StateService as CanvasStateService } from '@hcworkspace/canvas'
+import { StateService as SharedCanvasFrameworkFeatureStateService } from '@hcworkspace/shared/canvas-framework/feature'
 import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ template: '' })
@@ -99,7 +105,7 @@ describe('TakeoffComponent', () => {
   let ticksheetStub: InstructionsService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
-  let canvasStateServiceStub: CanvasStateService;
+  let canvasStateServiceStub: SharedCanvasFrameworkFeatureStateService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -118,52 +124,6 @@ describe('TakeoffComponent', () => {
   picklistsStub = <any>{
     isCreatingJobItem$: of(),
     isGettingPricing$: of()
-  };
-
-  toolsServiceStub = <any>{
-    buildSimpleCommand: () => {},
-    buildAddTakeoffCommand: () => {},
-    buildDeleteTakeoffCommand: () => {},
-    getTools: (licenseType, detached) => {
-      const tools: Array<CanvasCommand> = [
-        // View Tools
-        {
-          // Select Mode (default)
-          id: '0',
-          type: TOOL_TYPE.mode,
-          command: COMMAND.changeMode,
-          category: TOOL_CATEGORY.views,
-          name: 'Select',
-          tool: { name: 'select' },
-          cssIcon: 'fa fa-mouse-pointer',
-          svgIcon: null,
-          enabled: true,
-          default: true,
-          active: true,
-          allowAnnotations: true,
-          hotkey: KEY_BINDING_ACTION.select,
-          order: 0
-        },
-        {
-          // Pan Mode
-          id: '2',
-          type: TOOL_TYPE.mode,
-          command: COMMAND.changeMode,
-          category: TOOL_CATEGORY.modes,
-          name: 'Pan',
-          tool: { name: 'pan' },
-          cssIcon: 'fas fa-arrows-alt',
-          svgIcon: null,
-          enabled: true,
-          default: false,
-          active: false,
-          allowAnnotations: false,
-          hotkey: KEY_BINDING_ACTION.pan,
-          order: 2
-        }
-      ];
-      return tools;
-    }
   };
 
   takeoffFacadeStub = <any>{
@@ -346,8 +306,12 @@ describe('TakeoffComponent', () => {
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
     isEUContent$: of(false),
-    isNewApplicationNavigationEnabled$: of(false)
   }
+
+  const polarSettings: PolarSettings = {
+    angleInterval: 45,
+    polarCountEnabled: false,
+  };
 
   canvasStateServiceStub = {
     enableCopyPasteAnnotations$: of(true),
@@ -359,6 +323,12 @@ describe('TakeoffComponent', () => {
     enableLengthTool$: of(true),
     lcFeatures$: of(true),
     enableAutoCountTool$: of(true),
+    enableAddersElevation$: of(true),
+    canvasSettings$: of(),
+    polarSettings$: of(polarSettings),
+    enablePolarModeTool$: of(true),
+    enableStyles$: of(),
+    selectedOrDefaultStyle$: of(),
   };
 
   beforeEach(waitForAsync(() => {
@@ -369,6 +339,48 @@ describe('TakeoffComponent', () => {
       loadUserLogs() {},
       saveLog() {}
     };
+
+    const toolsService = MockService(ToolsService);
+    spyOn(toolsService, 'getTools').and.callFake(() => {
+      const tools: Array<CanvasCommand> = [
+        // View Tools
+        {
+          // Select Mode (default)
+          id: '0',
+          type: TOOL_TYPE.mode,
+          command: COMMAND.changeMode,
+          category: TOOL_CATEGORY.views,
+          name: 'Select',
+          tool: { name: 'select' },
+          cssIcon: 'fa fa-mouse-pointer',
+          svgIcon: null,
+          enabled: true,
+          default: true,
+          active: true,
+          allowAnnotations: true,
+          hotkey: KEY_BINDING_ACTION.select,
+          order: 0
+        },
+        {
+          // Pan Mode
+          id: '2',
+          type: TOOL_TYPE.mode,
+          command: COMMAND.changeMode,
+          category: TOOL_CATEGORY.modes,
+          name: 'Pan',
+          tool: { name: 'pan' },
+          cssIcon: 'fas fa-arrows-alt',
+          svgIcon: null,
+          enabled: true,
+          default: false,
+          active: false,
+          allowAnnotations: false,
+          hotkey: KEY_BINDING_ACTION.pan,
+          order: 2
+        }
+      ];
+      return tools;
+    });
 
     const routes: Routes = [{ path: 'summary', component: FakeComponent }];
 
@@ -403,7 +415,7 @@ describe('TakeoffComponent', () => {
         DxTreeViewModule,
         NgSelectModule,
         HttpClientTestingModule,
-        CanvasModule,
+        SharedCanvasFrameworkFeatureModule,
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],
@@ -419,10 +431,10 @@ describe('TakeoffComponent', () => {
         { provide: ContentDataService, useValue: contentDataServiceStub },
         { provide: InstructionsService, useFactory: () => ticksheetStub },
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
-        { provide: ToolsService, useFactory: () => toolsServiceStub },
+        { provide: ToolsService, useFactory: () => toolsService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useValue: takeoffStateServiceStub },
-        { provide: CanvasStateService, useValue: canvasStateServiceStub },
+        { provide: SharedCanvasFrameworkFeatureStateService, useValue: canvasStateServiceStub },
       ]
     }).compileComponents();
   }));
@@ -952,11 +964,11 @@ describe('TakeoffComponent', () => {
       const component = fixture.componentInstance;
       const toolStub = TestBed.inject(ToolsService);
       const cmdRequestStub: CanvasCommandRequest = {
-        command: COMMAND.deleteByTakeoffId,
+        command: COMMAND.hideAnnotationsByTakeoffIdsOnCanvas,
         commandArgs: null,
         message: ''
       };
-      const serviceSpy = spyOn(toolStub, 'buildDeleteTakeoffCommand');
+      const serviceSpy = spyOn(toolStub, 'buildHideTakeoffsOnCanvasCommand');
       const activeSpy = spyOn(component, 'setActiveCommand');
 
       // Act
@@ -1053,21 +1065,5 @@ describe('TakeoffComponent', () => {
 
     expect(component.collapseVisible).toEqual(true);
     expect(fixture.debugElement.query(By.css('.ticksheetfooter'))).toBeTruthy();
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const emits = [];
-
-    const fixture = TestBed.createComponent(TakeoffComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      emits.push(value);
-    });
-
-    expect(emits.length).toBe(1);
-    expect(emits[0]).toEqual(true);
   });
 });

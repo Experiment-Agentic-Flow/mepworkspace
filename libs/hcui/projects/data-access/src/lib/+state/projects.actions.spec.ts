@@ -21,7 +21,7 @@ describe('Projects Actions', () => {
   });
 
   it('should return setCustomersConnectLicenseId action', () => {
-    expect(fromProjects.setCustomersConnectLicenseId({accountId: ''}).type).toBe(
+    expect(fromProjects.setCustomersConnectLicenseId({accountId: '', productSku: ''}).type).toBe(
       '[Projects] Set Customers Connect License Id'
     );
   });

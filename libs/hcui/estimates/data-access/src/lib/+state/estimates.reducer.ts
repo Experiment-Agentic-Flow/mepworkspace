@@ -176,20 +176,7 @@ const reducer = createReducer(
     ...state,
     selectedId: null,
     selectedEstimateLoaded: false,
-  })),
-  on(routerNavigatedAction, (state, action) => {
-    if (action.payload.routerState.url.startsWith('/estimate-setup') && state.selectedId != null) {
-      return {
-        ...state,
-        estimatesNavigationList: {
-          ...state.estimatesNavigationList,
-          [state.selectedId]: action.payload.routerState.url,
-        },
-      };
-    }
-
-    return state;
-  })
+  }))
 );
 
 export function estimatesReducer(state: EstimatesState | undefined, action: Action) {

@@ -1,4 +1,4 @@
-import { ContentItemSize, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { ContentItemSize, EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
@@ -10,7 +10,6 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 })
 export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
-  isAssemblyDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsAssemblyDescriptionUniqueError);
   isEstimateTakeoffActivated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
@@ -20,7 +19,8 @@ export class EstimateTakeoffFacade {
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
-  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) { }
+
+  constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
   addAssemblyItem(assemblyItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.addAssemblyItem({ assemblyItem }));
@@ -86,7 +86,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.saveLineItem({ estimateItem: estimateItem, node: node }));
   }
 
-  setIsAssemblyDescriptionUniqueError(isError: boolean) {
-    this.store.dispatch(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError }));
+  buildLineItem(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
+    this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
   }
 }

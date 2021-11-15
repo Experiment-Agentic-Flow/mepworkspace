@@ -38,7 +38,12 @@
     <tbody class="dx-row" *dxTemplate="let product of 'rowTemplateName'">
       <tr>
         <td rowspan="5">
-          <img [src]="product.data.image" alt="" />
+          <img
+            [style.display]="product.data.imageLoaded ? '' : 'none'"
+            [src]="product.data.image"
+            alt=""
+            (load)="setImageLoaded(product)"
+          />
         </td>
       </tr>
       <ng-container *ngIf="propertiesVerticalView">
@@ -48,10 +53,15 @@
             <td
               class="productListDetail"
               [ngClass]="{
-                grayColor: product.data.type === 'unknown'
+                grayColor:
+                  ((customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                    | propertyPath: property.objectPropertyName) === unknown
               }"
             >
-              {{ product.data | propertyPath: property.objectPropertyName }}
+              {{
+                (customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                  | propertyPath: property.objectPropertyName
+              }}
             </td>
           </tr>
         </ng-container>
@@ -68,11 +78,14 @@
                 </tr>
                 <tr
                   [ngClass]="{
-                    grayColor: product.data.type === 'unknown'
+                    grayColor:
+                      ((customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                        | propertyPath: property.objectPropertyName) === unknown
                   }"
                 >
                   {{
-                    product.data | propertyPath: property.objectPropertyName
+                    (customPipe ? customPipe.transform(product.data, property.objectPropertyName) : product.data)
+                      | propertyPath: property.objectPropertyName
                   }}
                 </tr>
               </td>

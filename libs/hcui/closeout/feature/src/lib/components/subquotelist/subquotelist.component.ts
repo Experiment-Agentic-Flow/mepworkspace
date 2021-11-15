@@ -1,18 +1,19 @@
-import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { ContractPayloadModel, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
-import { SubContractor, ContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-subquotelist',
   templateUrl: './subquotelist.component.html',
-  styleUrls: ['./subquotelist.component.scss']
+  styleUrls: ['./subquotelist.component.scss'],
 })
 export class SubquotelistComponent implements OnInit {
   @Input() subContractors: SubContractor[];
   @Input() index: number;
   @Input() currencySymbol$: Observable<string>;
-
 
   @Output() saveSubContractor: EventEmitter<ContractPayloadModel> = new EventEmitter();
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
@@ -21,8 +22,11 @@ export class SubquotelistComponent implements OnInit {
   currentlyEditingSubContractor: SubContractor;
   originalSubContractorName: string;
   originalLumpSum: number;
+  isV2Estimate: boolean;
+  estimateId: string;
+  alive = true;
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private estimatesFacade: EstimatesFacade) {}
 
   ngOnInit() {
     // if (this.subContractors) {
@@ -31,12 +35,22 @@ export class SubquotelistComponent implements OnInit {
     //     this.beginEdit(addedQuote);
     //   }
     // }
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate?.id;
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
+      }
+    });
   }
 
   isEditing(e: SubContractor) {
-    if (!this.currentlyEditingSubContractor) { return false; }
+    if (!this.currentlyEditingSubContractor) {
+      return false;
+    }
     return e.id === this.currentlyEditingSubContractor.id;
-
   }
 
   //begin edit
@@ -47,26 +61,29 @@ export class SubquotelistComponent implements OnInit {
   }
 
   acceptEdit(subContractor: SubContractor) {
-
-    if (!this.currentlyEditingSubContractor) { return; }
+    if (!this.currentlyEditingSubContractor) {
+      return;
+    }
     this.currentlyEditingSubContractor = null;
 
-
-    if (this.originalSubContractorName
-      && (this.originalSubContractorName.trim() !== subContractor.name.trim()
-        || this.originalLumpSum !== subContractor.lumpSum)
+    if (
+      this.originalSubContractorName &&
+      (this.originalSubContractorName.trim() !== subContractor.name.trim() ||
+        this.originalLumpSum !== subContractor.lumpSum)
     ) {
-      this.closeoutFacade.updateQuote(subContractor);
+      this.isV2Estimate
+        ? this.closeoutFacade.updateQuoteUsingLineItemData(subContractor, this.estimateId)
+        : this.closeoutFacade.updateQuote(subContractor);
     }
   }
 
-
   cancelEdit(subContractor: SubContractor) {
-    if (!this.currentlyEditingSubContractor) { return; }
+    if (!this.currentlyEditingSubContractor) {
+      return;
+    }
     this.currentlyEditingSubContractor = null;
     subContractor.name = this.originalSubContractorName;
   }
-
 
   @HostListener('document:keyup', ['$event.key'])
   handleKeyup(key: string) {
@@ -86,11 +103,9 @@ export class SubquotelistComponent implements OnInit {
 
   @HostListener('document:mouseup', ["$event.target.attributes.getNamedItem('data-save')"])
   handleMouseup(save: Attr) {
-
     if (!this.isSubContractorEditValid()) {
       this.cancelEdit(this.currentlyEditingSubContractor);
-    }
-    else if (!save || save.value !== 'false') {
+    } else if (!save || save.value !== 'false') {
       this.acceptEdit(this.currentlyEditingSubContractor);
     }
     return true;
@@ -98,21 +113,29 @@ export class SubquotelistComponent implements OnInit {
 
   deleteSubContractor(e: SubContractor) {
     e.deleted = true;
-    this.closeoutFacade.updateQuote(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateQuoteUsingLineItemData(e, this.estimateId)
+      : this.closeoutFacade.updateQuote(e);
   }
   private isSubContractorEditValid() {
-    return this.currentlyEditingSubContractor
-      && this.currentlyEditingSubContractor.name.trim() !== '';
+    return this.currentlyEditingSubContractor && this.currentlyEditingSubContractor.name.trim() !== '';
     // && this.currentlyEditingSubContractor.lumpSum >= 0;
   }
 
   onUseQuote(e: SubContractor, index) {
     e.active = true;
-    this.closeoutFacade.updateQuote(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateQuoteUsingLineItemData(e, this.estimateId)
+      : this.closeoutFacade.updateQuote(e);
   }
 
   onUpdateQuote(e: SubContractor, index) {
-    this.closeoutFacade.updateQuote(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateQuoteUsingLineItemData(e, this.estimateId)
+      : this.closeoutFacade.updateQuote(e);
   }
 
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }

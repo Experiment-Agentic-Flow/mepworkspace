@@ -1,3 +1,5 @@
+import { Injectable } from '@angular/core';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
 import Calculate from './calculate';
 
 /** The Connection class enables the user to connect one or more objects together
@@ -44,8 +46,13 @@ export interface ObjectConnectionIds {
   mirrorObjId?: string;
 }
 
+@Injectable({
+  providedIn: 'root',
+})
 export default class Connection {
-  static connect(object: any, connections: ObjectConnection[]) {
+  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+
+  connect(object: any, connections: ObjectConnection[]) {
     object.connections = object.connections || [];
     object.connectionIds = object.connectionIds || [];
 
@@ -57,9 +64,9 @@ export default class Connection {
     }
 
     function processConnections(connections: ObjectConnection[]) {
-      var connectionIds: Array<ObjectConnectionIds> = [];
+      const connectionIds: Array<ObjectConnectionIds> = [];
       connections.forEach((element) => {
-        var connectionId: ObjectConnectionIds = {
+        const connectionId: ObjectConnectionIds = {
           attach: element.attach,
           lineId: element.line.id,
           mirrorObjId: element.mirrorObj ? element.mirrorObj.id : null,
@@ -71,48 +78,93 @@ export default class Connection {
       return connectionIds;
     }
 
-    object.updateConnections =
-      object.updateConnections ||
-      function (ignoreLength: boolean) {
-        //ignore length calculations
-        for (var idx in object.connections) {
-          var left = object.left;
-          var top = object.top;
+    object.updateConnections ||= (ignoreLength: boolean) => {
+      this.updateConnections(object, ignoreLength);
+    };
 
-          if (object.connections[idx].attach === 'end') object.connections[idx].line.set({ x2: left, y2: top });
-          else object.connections[idx].line.set({ x1: left, y1: top });
+    object.removeConnection ||= (lineId: string) => {
+      Connection.disconnect(object, lineId);
+    };
 
-          object.connections[idx].line.setCoords();
+    object.updateConnections();
+  }
 
-          if (!ignoreLength) {
-            const lineLengths = Calculate.getScaledLineLengths(object.connections[idx].line);
-            object.connections[idx].line.length = lineLengths.length;
-            object.connections[idx].line.rawLength = lineLengths.rawLength;
-          }
+  private updateConnections(object, ignoreLength) {
+    const { left, top } = this.annotationObjectInfo.getAbsoluteCoords(object);
 
-          if (object.connections[idx].mirrorObj) {
-            var line = object.connections[idx].line;
-            var mirrorObj = object.connections[idx].mirrorObj;
-            var angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
+    const connections = object.connections as ObjectConnection[];
+    connections.forEach((connection) => {
+      if (connection.attach === 'end') {
+        connection.line.set({ x2: left, y2: top });
+      } else {
+        connection.line.set({ x1: left, y1: top });
+      }
 
-            var angleAdj = object.type === 'triangle' || mirrorObj.type === 'triangle' ? 90 : 0;
-            object.angle = angle + angleAdj;
-            mirrorObj.angle = object.angle;
-          }
+      connection.line.setCoords();
 
-          if (object.connections[idx].line.decorations) {
-            object.connections[idx].line.updateDecorations(true);
-            object.connections[idx].line.showDecorations(true);
-          }
-        }
-      };
+      if (!ignoreLength) {
+        const lineLengths = Calculate.getScaledLineLengths(connection.line);
+        connection.line.length = lineLengths.length;
+        connection.line.rawLength = lineLengths.rawLength;
+      }
 
-    object.removeConnection =
-      object.removeConnection ||
-      function (id: string) {
-        object.connections = object.connections.filter((objs: { line: { id: string } }) => objs.line.id !== id);
-        object.connectionIds = object.connectionIds.filter((objs: { lineId: string }) => objs.lineId !== id);
-      };
+      if (connection.mirrorObj) {
+        const line = connection.line;
+        const mirrorObj = connection.mirrorObj;
+        const angle = Calculate.lineAngle(line.x1, line.y1, line.x2, line.y2);
+
+        const angleAdj = object.type === 'triangle' || mirrorObj.type === 'triangle' ? 90 : 0;
+        object.angle = angle + angleAdj;
+        mirrorObj.angle = object.angle;
+      }
+
+      if (connection.line.decorations) {
+        connection.line.updateDecorations(true);
+        connection.line.showDecorations(true);
+      }
+    });
+  }
+
+  /**
+   * @returns disconnected line if line with the given id was connected to the given object, falsy otherwise
+   */
+  static disconnect(
+    object: { connections?: ObjectConnection[]; connectionIds?: ObjectConnectionIds[] },
+    lineId: string
+  ) {
+    this.removeObjectConnectionId(object, lineId);
+    const removedConnection = this.removeObjectConnection(object, lineId);
+    return removedConnection;
+  }
+
+  private static removeObjectConnectionId(object: { connectionIds?: ObjectConnectionIds[] }, lineId: string) {
+    const connectionIds = object.connectionIds;
+    if (!Array.isArray(connectionIds)) {
+      return;
+    }
+
+    const indexOfId = connectionIds.findIndex((x) => x.lineId === lineId);
+    if (indexOfId < 0) {
+      return;
+    }
+
+    connectionIds.splice(indexOfId, 1);
+  }
+
+  private static removeObjectConnection(object: { connections?: ObjectConnection[] }, lineId: string) {
+    const connections = object.connections;
+    if (!Array.isArray(connections)) {
+      return;
+    }
+
+    const indexOfObj = connections.findIndex((x) => x.line?.id === lineId);
+    const lineObj = connections[indexOfObj];
+    if (!lineObj) {
+      return;
+    }
+
+    connections.splice(indexOfObj, 1);
+    return lineObj;
   }
 
   /**
@@ -120,13 +172,15 @@ export default class Connection {
    * @param objects Array of potentially connected objects (should contain both the
    * objects to be connected and the objects to connect to).
    */
-  static bindConnectedObjects(objects: any[]) {
+  bindConnectedObjects(objects: any[]) {
     objects.forEach((obj) => {
       if (!Array.isArray(obj.connectionIds)) {
         return;
       }
 
-      obj.connectionIds.forEach((connectionId) => {
+      const connectionIds = [...obj.connectionIds];
+      obj.connectionIds = [];
+      connectionIds.forEach((connectionId) => {
         const line = objects.find((o) => o.id === connectionId.lineId);
         if (!line) {
           return;
@@ -139,7 +193,7 @@ export default class Connection {
           line,
           mirrorObj,
         };
-        Connection.connect(obj, [connection]);
+        this.connect(obj, [connection]);
         obj.updateConnections(true);
       });
     });

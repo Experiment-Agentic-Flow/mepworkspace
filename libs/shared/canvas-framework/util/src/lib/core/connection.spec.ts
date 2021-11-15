@@ -1,9 +1,100 @@
-import Connection, { ObjectConnectionIds } from './connection';
+import { TestBed } from '@angular/core/testing';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
+import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 
 describe('Connection', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let connection: Connection;
+
+  beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+      left: 0,
+      top: 0,
+    });
+
+    connection = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
+      ],
+    }).inject(Connection);
+  });
+
+  describe('disconnect', () => {
+    it('should not throw if given object does not have connections', () => {
+      expect(() => Connection.disconnect({}, 'line-id')).not.toThrow();
+    });
+
+    it('if connection is not set, it should still delete a set connection id', () => {
+      const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
+      const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
+      const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
+      const obj = { connectionIds };
+
+      const result = Connection.disconnect(obj, 'line1-id');
+
+      expect(result).toBeFalsy();
+      expect(obj.connectionIds).toBe(connectionIds);
+      expect(obj.connectionIds).toEqual([connectionId2]);
+    });
+
+    it('if connection id is not set, it should still delete a set connection', () => {
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connections: ObjectConnection[] = [connection1, connection2];
+      const obj = { connections };
+
+      const result = Connection.disconnect(obj, 'line1-id');
+
+      expect(result).toBe(connection1);
+      expect(obj.connections).toBe(connections);
+      expect(obj.connections).toEqual([connection2]);
+    });
+
+    it('should remove both connection and connection id if set', () => {
+      const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
+      const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
+      const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connections: ObjectConnection[] = [connection1, connection2];
+      const obj = { connectionIds, connections };
+
+      const result = Connection.disconnect(obj, 'line1-id');
+
+      expect(result).toBe(connection1);
+      expect(obj.connections).toEqual([connection2]);
+      expect(obj.connectionIds).toEqual([connectionId2]);
+    });
+
+    it('should not remove connection or connection id if not found by id', () => {
+      const connectionId1: ObjectConnectionIds = { attach: 'start', lineId: 'line1-id' };
+      const connectionId2: ObjectConnectionIds = { attach: 'end', lineId: 'line2-id' };
+      const connectionIds: ObjectConnectionIds[] = [connectionId1, connectionId2];
+      const connection1: ObjectConnection = { attach: 'start', line: { id: 'line1-id' } };
+      const connection2: ObjectConnection = { attach: 'end', line: { id: 'line2-id' } };
+      const connections: ObjectConnection[] = [connection1, connection2];
+      const obj = { connectionIds, connections };
+
+      const result = Connection.disconnect(obj, 'line3-id');
+
+      expect(result).toBeFalsy();
+      expect(obj.connections).toBe(connections);
+      expect(obj.connections).toEqual([connection1, connection2]);
+      expect(obj.connectionIds).toBe(connectionIds);
+      expect(obj.connectionIds).toEqual([connectionId1, connectionId2]);
+    });
+  });
+
   describe('bindConnectedObjects', () => {
     beforeEach(() => {
-      spyOn(Connection, 'connect').and.callFake((obj) => {
+      spyOn(connection, 'connect').and.callFake((obj) => {
         obj.updateConnections = jasmine.createSpy('obj.updateConnections');
       });
     });
@@ -19,10 +110,10 @@ describe('Connection', () => {
       const circle = objects[0];
       const line = objects[2];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect((Connection.connect as jasmine.Spy).calls.count()).toBe(1);
-      expect(Connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect((connection.connect as jasmine.Spy).calls.count()).toBe(1);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
       expect(circle.updateConnections).toHaveBeenCalledWith(true);
     });
 
@@ -34,9 +125,9 @@ describe('Connection', () => {
         { id: 'somethingElse2' },
       ];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect(Connection.connect).not.toHaveBeenCalled();
+      expect(connection.connect).not.toHaveBeenCalled();
     });
 
     it('should connect with mirrorObj by mirrorObjId', () => {
@@ -51,11 +142,9 @@ describe('Connection', () => {
       const circle = objects[0];
       const mirrorObj = objects[4];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect(Connection.connect).toHaveBeenCalledWith(circle, [
-        jasmine.objectContaining({ mirrorObj })
-      ]);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [jasmine.objectContaining({ mirrorObj })]);
     });
 
     it('should still attempt to connect if mirrorObj is not found by mirrorObjId', () => {
@@ -69,9 +158,99 @@ describe('Connection', () => {
       const circle = objects[0];
       const line = objects[2];
 
-      Connection.bindConnectedObjects([...objects]);
+      connection.bindConnectedObjects([...objects]);
 
-      expect(Connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+    });
+
+    it('should remove not found connections', () => {
+      const objects: { id: string; connectionIds?: ObjectConnectionIds[]; updateConnections?: Function }[] = [
+        {
+          id: 'circleId0',
+          connectionIds: [
+            { attach: 'start', lineId: 'lineId0' },
+            { attach: 'end', lineId: 'lineId1' },
+          ],
+          updateConnections: function () {},
+        },
+        { id: 'lineId0', updateConnections: function () {} },
+      ];
+      const circle = objects[0];
+      const line = objects[1];
+
+      (connection.connect as jasmine.Spy).and.callThrough();
+
+      connection.bindConnectedObjects([...objects]);
+
+      expect((connection.connect as jasmine.Spy).calls.count()).toBe(1);
+      expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line, mirrorObj: undefined }]);
+      expect(circle.connectionIds.length).toEqual(1);
+    });
+  });
+
+  describe('connect', () => {
+    beforeEach(() => {
+      (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 15, top: 20 });
+    });
+
+    it('should set left and top for start attach', () => {
+      const line: { set: Function; x1: any; y1: any; setCoords: Function } = {
+        x1: 0,
+        y1: 0,
+        set: function (x1, y1) {
+          Object.assign(this, x1, y1);
+        },
+        setCoords: function () {},
+      };
+
+      const connections: ObjectConnection[] = [{ attach: 'start', line: line }];
+
+      const objects: {
+        id: string;
+        connections: ObjectConnection[];
+      }[] = [
+        {
+          id: 'circleId0',
+          connections: [],
+        },
+      ];
+
+      spyOn(connections[0].line, 'set');
+      spyOn(connections[0].line, 'setCoords');
+
+      connection.connect(objects[0], connections);
+
+      expect(line.set).toHaveBeenCalledWith({ x1: 15, y1: 20 });
+    });
+
+    it('should set left and top for end attach', () => {
+      const line: { set: Function; x2: any; y2: any; setCoords: Function } = {
+        x2: 0,
+        y2: 0,
+        set: function (x2, y2) {
+          Object.assign(this, x2, y2);
+        },
+        setCoords: function () {},
+      };
+
+      const connections: ObjectConnection[] = [{ attach: 'end', line: line }];
+
+      const objects: {
+        id: string;
+        connections: ObjectConnection[];
+      }[] = [
+        {
+          id: 'circleId0',
+          connections: [],
+        },
+      ];
+
+      spyOn(connections[0].line, 'set');
+      spyOn(connections[0].line, 'setCoords');
+
+      connection.connect(objects[0], connections);
+
+      expect(line.set).toHaveBeenCalledWith({ x2: 15, y2: 20 });
     });
   });
 });

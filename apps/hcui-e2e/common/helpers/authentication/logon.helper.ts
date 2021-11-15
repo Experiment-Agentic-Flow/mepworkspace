@@ -11,17 +11,17 @@ export class LogonHelper {
   LogonPage: LogonPage;
 
   public async Logon(email: string, password: string) {
-    await browser.sleep(1500);
+    await browser.sleep(500);
     await this.LogonPage.ClickAcceptCookies();
-    await browser.sleep(1000);
+    await browser.sleep(500);
     await this.LogonPage.EnterEmail(email);
-    await browser.sleep(1000);
+    await browser.sleep(500);
     await this.LogonPage.ClickNextButton();
-    await browser.sleep(1000);
+    await browser.sleep(500);
 
     await this.LogonPage.EnterPassword(password);
     await this.LogonPage.ClickSignIn();
-    await browser.sleep(3000);
+    await browser.sleep(500);
   }
 
   public async LogonTest(email: string, password: string) {

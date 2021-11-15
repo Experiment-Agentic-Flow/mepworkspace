@@ -1,0 +1,62 @@
+<mep-slider-panel
+  id="manageLayerSlider"
+  direction="right"
+  [canTrapFocus]="true"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [isOpen]="isSliderOpened"
+  [panelHeight]="'calc(100% - 85px)'"
+  [panelTopPosition]="'39px'"
+  [panelWidth]="'100%'"
+  [panelWidth]="382"
+  [showCloseBtn]="true"
+  (close)="onClose()"
+  [showMepBusy]="isBusy$ | async"
+  >
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'layersFeature.layerSection'">
+    <h2 class="title">
+      {{ t('manageLayer') }}
+    </h2>
+  </ng-template>
+
+  <ng-template #panelContent>
+    <div class="manage-layer-grid-container mep-grid mep-grid-compact">
+      <mep-toolbar 
+        id="manageWbsActionToolBar" 
+        class="mep-toolbar-compact" 
+        [toolbarItems]="toolbarItems"
+        [toolbarHeight]="32" 
+        (actionItemClicked)="onActionItemClicked($event)">
+      </mep-toolbar>
+    
+      <mep-grid id="manageLayerGrid" [gridOptions]="gridOptions"> </mep-grid>
+    </div>
+  </ng-template>
+
+  <ng-template #panelFooter *transloco="let t">
+    <button id="btnCloseManageLayer" type="button" class="theme-button-secondary cancel-button" (click)="onClose()">
+      {{ t('close') }}
+    </button>
+  </ng-template>
+</mep-slider-panel>
+
+<div *transloco="let t; read: 'layersFeature.manageLayer'">
+  <dx-popup
+    *ngIf="isPopupVisible$ | async"
+    class="graphical-takeoff-dialog"
+    [width]="420"
+    [height]="260"
+    [showTitle]="true"
+    title="{{t('createLayer')}}"
+    [dragEnabled]="false"
+    [closeOnOutsideClick]="false"
+    [showCloseButton]="true"
+    (onHiding)="onCreateLayerCanceled()"
+    [visible]="isPopupVisible$ | async"
+    [mepSpinner]="isLayerSaving$ | async"
+    mepSpinnerSize="large"
+    (onShowing)="onShowing($event)"
+  >
+    <mep-new-layer></mep-new-layer>    
+  </dx-popup>
+</div>

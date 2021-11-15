@@ -1,59 +1,70 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { StylesOverviewComponent } from './styles-overview.component';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StylesOverviewGridConfig } from './configuration/styles-overview-grid.config';
 import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
-  
+
   const stylesFacadeStub = {
-    loadStyles: () => { },
+    loadStyles: () => {},
     styles$: of(),
     isStylesLoaded$: of(),
     isPopupVisible$: of(),
-    toggleCreateStyleDialog() { }
+    toggleCreateStyleDialog() {},
+    isStyleSaving$: of(),
+    clearSelectedStyle: () => { },
+    menuItemDisabled$: of(),
+    setSelectedStyle: () => { },
+    deleteStyle: () => { }
   };
 
   const stylesGridConfigMock = {
     getGridOptions() {
       return {
         sorting: {
-          mode: ""
+          mode: '',
         },
         editing: {
-          mode: ""
+          mode: '',
         },
         scrolling: {
-          showScrollbar: "",
+          showScrollbar: '',
         },
         remoteOperations: false,
         dataSource: {
-          data: [{ id: "test" }]
+          data: [{ id: 'test' }],
         },
         wordWrapEnabled: false,
         hoverStateEnabled: false,
-      }
-    }
-  }
+      };
+    },
+  };
+  const confirmationDialogStub: ConfirmationDialog = <any>{
+    deleteConfirmation() { }
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent)],
+      declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: TranslocoService },
-      ]
-    })
-      .compileComponents();
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub }
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -70,43 +81,61 @@ describe('StylesOverviewComponent', () => {
     it('should configure the grid options', () => {
       fixture.detectChanges();
 
-      expect(component.gridOptions).toEqual(jasmine.objectContaining({
-        sorting: {
-          mode: "single"
-        },
-        editing: {
-          mode: "cell"
-        },
-        scrolling: {
-          showScrollbar: "onHover",
-        },
-        wordWrapEnabled: false,
-        hoverStateEnabled: true,
-      }));
-
+      expect(component.gridOptions).toEqual(
+        jasmine.objectContaining({
+          sorting: {
+            mode: 'single',
+          },
+          editing: {
+            mode: 'cell',
+          },
+          scrolling: {
+            showScrollbar: 'onHover',
+          },
+          wordWrapEnabled: false,
+          hoverStateEnabled: true,
+        })
+      );
     });
   });
-  
+
   it('should assign observables from the stylesFacade on ngOnInit()', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
     stylesFacade.isStylesLoaded$ = of(false);
+    stylesFacade.isStyleSaving$ = of(false);
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.isStylesLoaded$).toEqual(stylesFacade.isStylesLoaded$);
+    expect(component.isStyleSaving$).toEqual(stylesFacade.isStyleSaving$);
   });
 
   it('should assign styles data to gridOptions dataSource', () => {
     const stylesFacade = TestBed.inject(StylesFacade);
-    stylesFacade.styles$ = of([{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }])
+    stylesFacade.styles$ = of([
+      {
+        id: '132556',
+        name: 'CUSTOM RANK',
+        pointStyle: 'circle',
+        strokeWidth: 25,
+        highlighterWidth: 8,
+        linePattern: LinePatternType.Dotted,
+        pointSize: 15,
+        lineColor: '',
+        highlighterColor: '',
+        transparency: 20,
+        pointColor: '',
+        fillColor: '',
+      },
+    ]);
 
     const fixture = TestBed.createComponent(StylesOverviewComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    stylesFacade.styles$.subscribe(data => {
+    stylesFacade.styles$.subscribe((data) => {
       expect(component.gridOptions.dataSource).toEqual(data);
     });
   });
-  
+
   describe('onToolbarPreparing', () => {
     it('should add the search panel to the beginning of the toolbar', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
@@ -116,7 +145,19 @@ describe('StylesOverviewComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [{ "id": 132556, "name": "CUSTOM RANK", "pointStyle": "", "strokeWidth": 25, "highlighterWidth": 8, "linePattern": "Solid", "pointSize": 15, "lineColor": "", "highlighterColor": "" }],
+          data: [
+            {
+              id: 132556,
+              name: 'CUSTOM RANK',
+              pointStyle: '',
+              strokeWidth: 25,
+              highlighterWidth: 8,
+              linePattern: 'Solid',
+              pointSize: 15,
+              lineColor: '',
+              highlighterColor: '',
+            },
+          ],
         },
       });
       fixture.detectChanges();
@@ -126,22 +167,53 @@ describe('StylesOverviewComponent', () => {
 
       mepGrid.gridOptions.onToolbarPreparing(args);
       fixture.detectChanges();
-      expect(args.toolbarOptions.items[1]).toEqual({ location: 'before', name: 'searchPanel' });
+      expect(args.toolbarOptions.items[3]).toEqual({ location: 'before', name: 'searchPanel' });
     });
 
     it('should call createStyle when create button is clicked', () => {
-
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const createSpy = spyOn(component, 'createStyle');
 
-      const args = <any>{ toolbarOptions: { items: [{ location: 'before', name: 'searchPanel' }, { location: 'after', name: 'createAction' }] } };
+      const args = <any>{
+        toolbarOptions: {
+          items: [
+            { location: 'before', name: 'searchPanel' },
+            { location: 'after', name: 'createAction' },
+          ],
+        },
+      };
       component.onToolbarPreparing(args);
       fixture.detectChanges();
 
       const item = args.toolbarOptions.items.find((x) => x.template === 'createAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(createSpy).toHaveBeenCalled();
+    });
+
+    it('should call editStyle when edit button is clicked', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const createSpy = spyOn(component, 'editStyle');
+
+      const args = <any>{
+        toolbarOptions: {
+          items: [
+            { location: 'before', name: 'searchPanel' },
+            { location: 'after', name: 'editAction' }
+          ]
+        },
+      };
+      component.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      const item = args.toolbarOptions.items.find((x) => x.template === 'editAction');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
@@ -173,6 +245,158 @@ describe('StylesOverviewComponent', () => {
 
       expect(expectedSpy).toHaveBeenCalled();
     });
+  });
+
+  describe('onRowClick', () => {
+    it('should deselect the rows on the data grid when selectionChangedRaised is false', () => {
+      const mockEvent = {
+        component: {
+          getSelectedRowKeys() { return 'test-id' },
+          deselectRows() { }
+        }
+      };
+
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      component.selectionChangedRaised = false;
+      spyOn(mockEvent.component, 'getSelectedRowKeys');
+      spyOn(mockEvent.component, 'deselectRows');
+
+      component.onRowClick(mockEvent);
+
+      expect(mockEvent.component.getSelectedRowKeys).toHaveBeenCalled();
+      expect(mockEvent.component.deselectRows).toHaveBeenCalled();
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+
+    it('should not deselect the rows on the data grid when selectionChangedRaised is true', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      component.selectionChangedRaised = true;
+      component.onRowClick(<any>{});
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should call onSelectionChanged() when event.selectedRowsData have data', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const event = { selectedRowsData: [{ name: 'test', id: '123' }] }
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onSelectionChanged(event);
+      expect(component.selectionChangedRaised).toBeTruthy();
+    });
+
+    it('should call onSelectionChanged() when event.selectedRowsData have no data', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const event = { selectedRowsData: [] }
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onSelectionChanged(event);
+      expect(component.selectionChangedRaised).toBeTruthy();
+    });
+  });
+
+  describe('editStyle', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      const stylesFacade = TestBed.inject(StylesFacade);
+      const expectedSpy = spyOn(stylesFacade, 'toggleCreateStyleDialog');
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowKeys: () => ['style-id-1']
+          },
+        },
+      };
+      component.mepGrid.dxGrid.selectedRowKeys = ['style-id-1'];
+      component.editStyle();
+      fixture.detectChanges();
+
+      expect(expectedSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteStyle', () => {
+    let confirmationDialogStub: ConfirmationDialog;
+    let stylesFacadeStub: StylesFacade;
+
+    beforeEach(() => {
+      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      stylesFacadeStub = TestBed.inject(StylesFacade);
+      fixture = TestBed.createComponent(StylesOverviewComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      stylesFacadeStub.setSelectedStyle = jasmine.createSpy('setSelectedStyle');
+    });
+
+    it('should call stylesFacade.deleteStyle if dialogResult is true', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+
+      component.deleteStyle();
+      fixture.detectChanges();
+
+      expect(deleteStyleSpy).toHaveBeenCalled();
+    });
+
+    it('should deselectAll if dialogResult is true', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { deselectAll() { } }
+        }
+      }
+      const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+      component.deleteStyle();
+
+      expect(gridSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call stylesFacade.deleteStyle with the selectedStyleId if dialogResult is false', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteStyleSpy = spyOn(stylesFacadeStub, 'deleteStyle');
+
+      component.deleteStyle();
+      fixture.detectChanges();
+
+      expect(deleteStyleSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call deleteStyle when create button is clicked', () => {
+      const fixture = TestBed.createComponent(StylesOverviewComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const deleteStyleSpy  = spyOn(component, 'deleteStyle');
+
+      const args = <any>{
+        toolbarOptions: {
+          items: [
+            { location: 'before', name: 'searchPanel' },
+            { location: 'after', name: 'deleteAction' },
+          ],
+        },
+      };
+      component.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      const item = args.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(deleteStyleSpy ).toHaveBeenCalled();
+    })
   });
 
 });

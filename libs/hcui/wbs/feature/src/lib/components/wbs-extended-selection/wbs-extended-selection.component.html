@@ -1,8 +1,9 @@
-<div class="workBreakdown-section" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
+<div class="workBreakdown-section" [ngClass]="!isSimpleMode ? 'margin-20' : ''" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
   <div class="wbs-section" *ngIf="!isSimpleMode">
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
-  <div id="wbsSelectionExtended" #wbsSelectionExtended>
+
+  <div id="wbsSelectionExtended" #wbsSelectionExtended *ngIf="activeWbsNodesExtended?.length; else noActiveNodes">
     <dx-drop-down-box
       #wbsDropdownBox
       class="wbs-dropdown-box-selection"
@@ -22,6 +23,12 @@
       </div>
     </dx-drop-down-box>
   </div>
+  <ng-template #noActiveNodes>
+    <div id="manageWbsEmpty" (click)="onManageWbsClicked()" *ngIf="!isSimpleMode">
+      <i class="ticons ticons-add_circle_outline"></i>
+      {{ t('addTag') }}
+    </div>
+  </ng-template>
   <div *ngIf="!isSimpleMode && selectedNodesExtended.length > 0" id="wbsselectedTagsView">
     <mep-wbs-selected-tags-view [items]="selectedNodesExtended" (itemRemoved)="onSelectedNodeRemoval($event)">
     </mep-wbs-selected-tags-view>

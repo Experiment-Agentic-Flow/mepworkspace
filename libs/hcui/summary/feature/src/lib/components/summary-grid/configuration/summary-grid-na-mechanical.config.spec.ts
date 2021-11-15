@@ -89,7 +89,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
-      'workBreakdown1',
+      'wbsProNotUsedColumn',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4'

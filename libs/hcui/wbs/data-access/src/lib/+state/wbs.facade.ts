@@ -23,6 +23,7 @@ export class WbsFacade {
   lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
+  lastUsedWorkBreakdowns$ = this.store.select(wbsQuery.getLastUsedWorkBreakdowns);
 
   constructor(private store: Store<WbsPartialState>) {}
 
@@ -63,5 +64,13 @@ export class WbsFacade {
 
   toggleManageWbsSlider(opened: boolean) {
     this.store.dispatch(WbsActions.toggleManageWbsSlider({ isOpened: opened }));
+  }
+
+  createNode(wbsNode: WbsNode) {
+    this.store.dispatch(WbsActions.createNode({ node: wbsNode }));
+  }
+
+  resetUsedWorkBreakdowns() {
+    this.store.dispatch(WbsActions.resetUsedWorkBreakdowns());
   }
 }

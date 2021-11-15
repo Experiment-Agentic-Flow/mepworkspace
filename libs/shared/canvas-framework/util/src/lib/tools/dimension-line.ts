@@ -2,7 +2,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import Connection, { ObjectConnection } from '../core/connection';
@@ -28,7 +28,12 @@ export default class DimensionLineTool extends AnnotationTool {
   private startVertex = null;
   private readonly objectsToSave = [];
 
-  constructor(private workspaceUtil: WorkspaceUtil) {
+  constructor(
+    private connection: Connection,
+    private dataSerializer: DataSerializer,
+    private decoration: Decoration,
+    private workspaceUtil: WorkspaceUtil
+  ) {
     super();
   }
 
@@ -38,7 +43,7 @@ export default class DimensionLineTool extends AnnotationTool {
     }
 
     if (this.runStarted) {
-      DataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
+      this.dataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify: false, context: null });
 
       this.resetToolState();
       this.canvas.requestRenderAll();
@@ -52,7 +57,7 @@ export default class DimensionLineTool extends AnnotationTool {
 
     this.line = ObjectFactory.buildLine(this.options, [pointer.x, pointer.y, pointer.x, pointer.y]);
     const lengthText = Decoration.drawLengthText('');
-    Decoration.attach(this.line, lengthText, true);
+    this.decoration.attach(this.line, lengthText, true);
 
     this.options.lineEnding = 'doubleLine';
     this.options.ordinal = 0;
@@ -64,8 +69,8 @@ export default class DimensionLineTool extends AnnotationTool {
     const connectionStart: ObjectConnection[] = [{ attach: 'start', line: this.line, mirrorObj: this.endVertex }];
     const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: this.line, mirrorObj: this.startVertex }];
 
-    Connection.connect(this.startVertex, connectionStart);
-    Connection.connect(this.endVertex, connectionEnd);
+    this.connection.connect(this.startVertex, connectionStart);
+    this.connection.connect(this.endVertex, connectionEnd);
 
     this.canvas.add(this.startVertex);
     this.canvas.add(this.line);
@@ -174,6 +179,6 @@ export default class DimensionLineTool extends AnnotationTool {
   }
 
   isActive(): boolean {
-    return ActiveTool.tool?.name === 'dimensionLine' && ActiveMode.mode?.name !== Constants.MODES.pan;
+    return ActiveTool.tool?.name === 'dimensionLine' && ActiveMode.mode?.name !== MODES.pan;
   }
 }

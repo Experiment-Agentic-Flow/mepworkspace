@@ -28,7 +28,6 @@ export class TakeoffAuditTrailGridUkConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.source,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
@@ -44,6 +43,8 @@ export class TakeoffAuditTrailGridUkConfig {
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
+      this.columnDefinitions.origin,
+      this.columnDefinitions.source,
     ];
   }
 

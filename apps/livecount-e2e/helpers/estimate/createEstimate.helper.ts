@@ -19,21 +19,24 @@ export class CreateEstimateHelper {
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
   LeftHandMenuPage: LeftHandMenuPage;
 
-  public async CreateNewEstimateWithDrawing(drawingName) {
+  public async CreateNewProjectWithEstimateUploadDrawing(projectName, drawingName) {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await new NavigationHelper().LogonToSite(browser.params.regionLogin.email, browser.params.regionLogin.password);
     }
-    // removed line below as estimate creation fails when enabled. retaining for further troubleshooting RNK 10/06/2021
-    //await this.EstimatesHelper.DeleteAllEstimates();
+    
     await this.EstimatesHelper.CreateFirstEstimate(this.Estimate);
     await new DrawingsPage().ClickContinueWithDrawingsLink();
-    await new DrawingsPage().UploadFile2(drawingName);
-  };
+    await new DrawingsPage().UploadFile(drawingName);
 
-  public async CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale) {
-    await this.CreateNewEstimateWithDrawing(drawingName);
-    await this.LeftHandMenuPage.ClickTakeoffLink()
+    return this.Estimate;
+  }
+
+  public async CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale) {
+    const estimate = await this.CreateNewProjectWithEstimateUploadDrawing(projectName, drawingName);
+    await this.LeftHandMenuPage.ClickTakeoffLink();
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
+    return estimate;
   };
+
 } // end CreateEstimateHelper

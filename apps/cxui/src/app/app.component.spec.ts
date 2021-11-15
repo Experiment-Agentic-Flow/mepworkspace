@@ -1,15 +1,15 @@
-import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AppComponent } from './app.component';
-import { RouterTestingModule } from '@angular/router/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { of } from 'rxjs';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import * as LogRocket from 'logrocket';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
   let subject: AppComponent;
@@ -18,19 +18,16 @@ describe('AppComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        FlexLayoutModule,
-        RouterTestingModule
-      ],
-      declarations: [AppComponent, MockComponent(SpinnerDirective)],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FlexLayoutModule, RouterTestingModule],
+      declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
             MockService(MepAuthenticateFacade, {
+              isLogRocketEnabled$: EMPTY,
+              sessionToken$: EMPTY,
               logout() {
                 return true;
               },
@@ -72,25 +69,51 @@ describe('AppComponent', () => {
     expect(logoutSpy).toHaveBeenCalled();
   });
 
-  describe('busy spinner', () => {
-    it('should show a large spinner when showBusy$ is true', () => {
-      subject.showBusy$ = of(true);
-      fixture.detectChanges();
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-
-      expect(spinner.mepSpinner).toBeTruthy();
-      expect(spinner.mepSpinnerSize).toEqual('large');
-      expect(spinner.mepSpinnerPosition).toEqual('centre');
+  it('should enable LogRocket', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'test',
+      email: 'test',
+      uuid: 'test',
+      expires: 'test',
+      accessToken: 'test',
+      jwt: 'test',
+      roles: [],
     });
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
 
-    it('should not show a spinner when when showBusy$ is false', () => {
-      subject.showBusy$ = of(false);
-      fixture.detectChanges();
+    const fixture = TestBed.createComponent(AppComponent);
 
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
+    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
 
-      expect(spinner.mepSpinner).toBeFalsy();
+    fixture.detectChanges();
+
+    expect(initSpy).toHaveBeenCalled();
+    expect(identifySpy).toHaveBeenCalled();
+  });
+
+  it('should not enable LogRocket when isLogRocketEnabled is false', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of({
+      name: 'test',
+      email: 'test',
+      uuid: 'test',
+      expires: 'test',
+      accessToken: 'test',
+      jwt: 'test',
+      roles: [],
     });
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+
+    const fixture = TestBed.createComponent(AppComponent);
+
+    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
+    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
+
+    fixture.detectChanges();
+
+    expect(initSpy).not.toHaveBeenCalled();
+    expect(identifySpy).not.toHaveBeenCalled();
   });
 });
-

@@ -3,7 +3,7 @@ import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -20,10 +20,10 @@ import Utilities from '../core/utilities';
  *
  */
 export default class SearchResultsTool {
-  static bindToolSearchResult() {
+  static bindToolSearchResult(dataSerializer: DataSerializer) {
     var isSearchResult = function () {
       return (
-        ActiveTool.tool && 'searchResults' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan
+        ActiveTool.tool && 'searchResults' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan
       );
     };
 
@@ -141,7 +141,7 @@ export default class SearchResultsTool {
 
     function endRun() {
       runStarted = false;
-      DataSerializer.saveObjects(objectsToSave, {
+      dataSerializer.saveObjects(objectsToSave, {
         isNew: !Boolean(ActiveTool.tool.isAddition),
         unCount: false,
         notify: true,

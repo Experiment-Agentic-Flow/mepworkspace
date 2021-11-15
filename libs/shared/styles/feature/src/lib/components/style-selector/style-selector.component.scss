@@ -1,0 +1,27 @@
+:host ::ng-deep .ng-select.ng-select-single .ng-select-container {
+  background-image: url('/assets/estimation/images/highlighterFreehand.svg');
+  background-size: 18px;
+  background-repeat: no-repeat;
+  background-position: 2px;
+}
+:host ::ng-deep {
+  .ng-placeholder, .ng-value {
+    padding-left: 15px;
+  }
+}
+
+#btnManageStyles {
+  width: 100% !important;
+  padding: 0 5px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  height: 30px!important;
+  &>i{
+    font-size: 16px;
+    padding-right: 5px;
+  }
+  &:active {
+    border: none !important;
+  }
+}

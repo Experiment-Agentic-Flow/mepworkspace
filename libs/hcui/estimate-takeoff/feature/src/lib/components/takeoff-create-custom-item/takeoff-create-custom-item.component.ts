@@ -1,12 +1,24 @@
 import { Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Catalog, DiscriminatorIndustry, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  DiscriminatorIndustry,
+  EstimateLineItem,
+  WbsNode,
+  WbsNodeExtended,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { Guid } from 'guid-typescript';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import {
+  TakeoffAddItemComponentReadyEventArgs,
+  TakeoffAddItemMeasureTypeEventArgs,
+  TakeoffAddItemQuantityClearedEventArgs,
+} from '../takeoff-add-item/takeoff-add-item-event-args.model';
 
 @Component({
   selector: 'mep-takeoff-create-custom-item',
@@ -18,13 +30,16 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   itemQuantity: ItemQuantityComponent;
   @ViewChildren(ItemQuantityComponent) itemQuantityComponents: QueryList<ItemQuantityComponent>;
 
-  @Output() quantityCleared = new EventEmitter();
+  @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
+  @Output() quantityCleared = new EventEmitter<TakeoffAddItemQuantityClearedEventArgs>();
   @Output() descriptionChanged = new EventEmitter();
-  @Output() measureTypeChanged = new EventEmitter();
+  @Output() measureTypeChanged = new EventEmitter<TakeoffAddItemMeasureTypeEventArgs>();
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() takeoffCommitSuccess = new EventEmitter();
   @Output() takeoffCancelled = new EventEmitter();
 
+  @Input() alwaysShowClearButtonOnQuantity = false;
+  @Input() annotationGroupId: string;
   @Input() isOpen: boolean;
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
@@ -34,9 +49,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
   }
 
-  public get isFormInvalid() {
+  public get isSubmitDisabled() {
     return (
-      this.itemForm.invalid ||
       !this.quantityControl ||
       (!this.quantityControl.value && this.quantityControl.value !== 0) ||
       this.quantityControl.invalid ||
@@ -60,6 +74,10 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   isSubmitted = false;
   isLineItemDescriptionUniqueError$: Observable<any>;
   isFeatureProWbsEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled: boolean;
+
+  //For graphical takeoff need to create id for annotation mapping
+  private estimateLineItemId = Guid.create().toString();
   private unsubscribe = new Subject();
 
   constructor(
@@ -86,7 +104,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       this.wbsNodes$ = this.stateService.customerWbsNodes$;
       this.selectedWbsNode$ = this.stateService.lastUsedNode$;
     });
-    this.itemForm.addControl('workBreakdown', new FormControl(null));
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
       .pipe(take(1))
@@ -94,6 +111,25 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         this.activeDrawing = selectedDrawing;
         this.selectedEstimateId = estimateId;
       });
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isFeatureProWbsEnabled) => {
+      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
+      if (isFeatureProWbsEnabled) {
+        this.itemForm.addControl('workBreakdowns', new FormGroup({}));
+      } else {
+        this.itemForm.addControl('workBreakdown', new FormControl(null));
+      }
+    });
+
+    this.componentReady.emit({
+      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: 'count' },
+      api: {
+        commit: this.onSubmit.bind(this),
+        cancel: this.cancelTakeoff.bind(this),
+        clearItemQuantity: this.clearItemQuantity.bind(this),
+        setQuantity: this.setQuantity.bind(this),
+      },
+    });
   }
 
   ngAfterViewInit() {
@@ -109,20 +145,26 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onMeasureTypeChanged(measureType) {
-    this.itemForm.setValue({ measureType });
-    this.measureTypeChanged.emit(measureType);
+    this.itemForm.get('measureType').setValue(measureType);
+    this.measureTypeChanged.emit({ estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId }, measureType });
   }
 
   onCancelButtonClicked() {
     this.cancelTakeoff();
   }
 
-  onQuantityEdited(quantity: number) {
+  private setQuantity(quantity: number) {
     this.priceLaborQuantity = { ...this.priceLaborQuantity, quantity };
   }
 
+  onQuantityEdited(quantity: number) {
+    this.setQuantity(quantity);
+  }
+
   onQuantityCleared() {
-    this.quantityCleared.emit();
+    this.quantityCleared.emit({
+      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: this.itemForm.value.measureType },
+    });
   }
 
   onSliderCloseButtonClicked() {
@@ -135,20 +177,31 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onSubmit() {
-    if (this.isFormInvalid) return;
-
     this.isSubmitted = true;
+
+    if (this.isSubmitDisabled || this.itemForm.invalid) return;
+
     this.showBusy = true;
 
-    const selectedNode: WbsNode = this.itemForm.value?.workBreakdown ?? {
-      id: null,
-      treeId: null,
-      nodeName: null,
-      forestId: null,
-    };
-
     const customLineItem = this.generateLineItem();
-    this.estimateTakeoffFacade.saveLineItem(customLineItem, selectedNode);
+
+    if (this.isFeatureProWbsEnabled) {
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.itemForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.itemForm.value.workBreakdowns);
+      }
+
+      this.estimateTakeoffFacade.buildLineItem(customLineItem, wbsNodes);
+    } else {
+      const selectedNode = this.itemForm.value?.workBreakdown ?? {
+        id: null,
+        treeId: null,
+        nodeName: null,
+        forestId: null,
+      };
+      this.estimateTakeoffFacade.saveLineItem(customLineItem, selectedNode);
+    }
+
     this.startTakeoffCommitSuccessStream();
     this.startTakeoffCommitFailureStream();
   }
@@ -214,8 +267,17 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   private generateLineItem(): EstimateLineItem {
-    const { sizeOne, sizeTwo, sizeThree, catalogNumber, description, itemType, manufacturer, material, measureType } =
-      this.itemForm.value;
+    const {
+      sizeOne,
+      sizeTwo,
+      sizeThree,
+      catalogNumber,
+      description,
+      itemType,
+      manufacturer,
+      material,
+      measureType,
+    } = this.itemForm.value;
 
     const sizesDisplayValue = this.formatSizes(sizeOne, sizeTwo, sizeThree);
 
@@ -230,6 +292,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     const discountMultiplier = 1.0;
 
     return {
+      annotationGroupId: this.annotationGroupId,
       catalog: Catalog.Custom,
       catalogNumber,
       itemDescription: description,
@@ -237,7 +300,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       drawingId: this.activeDrawing?.id ?? this.selectedEstimateId,
       drawingName: this.activeDrawing?.name,
       estimateId: this.selectedEstimateId,
-      id: null,
+      id: this.estimateLineItemId,
       itemId: null,
       itemType,
       labor,

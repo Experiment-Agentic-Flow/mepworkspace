@@ -1,4 +1,4 @@
-import { Observable } from 'rxjs';
+import { Observable, zip } from 'rxjs';
 import { filter, startWith, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
@@ -91,6 +91,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
 
         this.closeoutFacade.loadTotalLaborUsingLineItemData(lineItemPayload);
         this.closeoutFacade.loadFinalPricingUsingLineItemData(this.selectedEstimateId, lineItemPayload);
+        this.closeoutFacade.loadBreakdownUsingLineItemData(lineItemPayload, this.selectedEstimateId);
       });
 
     combineLatest([this.stateService.allEstimates$, this.closeoutFacade.finalPricing$])
@@ -121,7 +122,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
 
   onDataChange(e) {
     this.aptriniscHandleDataChange(e);
-    this.closeoutFacade.updateTotals(this.finalPricingPayloadModel);
+    this.closeoutFacade.updateTotalsUsingLineItemData(this.finalPricingPayloadModel);
   }
 
   onFocusInAction(e: any) {

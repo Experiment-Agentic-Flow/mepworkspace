@@ -7,10 +7,13 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxCheckBoxModule, DxContextMenuModule, DxDataGridModule } from 'devextreme-angular';
+import { DxCheckBoxModule, DxContextMenuModule, DxDataGridModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
+import { MEPColumnPickerComponent } from './components/column-picker/column-picker.component';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -21,6 +24,8 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     SharedUserInterfaceMepToolbarModule,
     DxContextMenuModule,
     DxCheckBoxModule,
+    DxScrollViewModule,
+    SharedUserInterfaceMepInfographicModule
   ],
   declarations:[
     MEPGridComponent,
@@ -30,11 +35,23 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
     CommonCellTemplatesComponent,
     ContentHostDirective,
     MEPCellNotificationDirective,
+    MEPColumnPickerComponent
   ],
   exports:[
     MEPGridComponent,
     MEPTemplateDirective,
     MEPCellNotificationDirective,
   ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader
+      },
+      multi: true
+    }
+  ]
 })
-export class SharedUserInterfaceMepGridModule {}
+export class SharedUserInterfaceMepGridModule {
+}

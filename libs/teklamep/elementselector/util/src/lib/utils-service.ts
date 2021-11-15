@@ -142,11 +142,18 @@ export class UtilsService {
     if (!selectableProperty || !collection) {
       return propertySet;
     }
-
-    const catalogArticle = UserConfig.UseTopazV3
-      ? collection.contributors.find((item) => item.provider === 'stabi').data.templateAttributes
-      : collection.attributeSets.catalogArticle.data;
-    const valueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String);
+    
+    let catalogArticle: any;
+    let valueToAdd: any;
+    if (selectableProperty.propertyName === 'type' && UserConfig.UseTopazV3) {
+      catalogArticle = collection.product;
+      valueToAdd = this.service.getJsonProperty(catalogArticle, 'name', EType.String);
+    } else {
+      catalogArticle = UserConfig.UseTopazV3
+        ? collection.contributors.find((item) => item.provider === 'stabi').data.templateAttributes
+        : collection.attributeSets.catalogArticle.data;
+      valueToAdd = this.service.getJsonProperty(catalogArticle, selectableProperty.propertyName, EType.String);
+    }
 
     let sortingValueToAdd = this.service.getJsonProperty(
       catalogArticle,

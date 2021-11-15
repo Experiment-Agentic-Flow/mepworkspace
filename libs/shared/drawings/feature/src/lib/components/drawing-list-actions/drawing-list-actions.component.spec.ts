@@ -1,4 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { DxCheckBoxTestDoubleComponent, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { MockModule } from 'ng-mocks';
 
 import { DrawingListActionsComponent } from './drawing-list-actions.component';
 
@@ -8,7 +12,8 @@ describe('DrawingListActionsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ DrawingListActionsComponent ]
+      imports: [FormsModule, MockModule(NgSelectModule)],
+      declarations: [DxCheckBoxTestDoubleComponent, DxButtonTestDoubleComponent, DrawingListActionsComponent]
     })
     .compileComponents();
   });
@@ -28,5 +33,5 @@ describe('DrawingListActionsComponent', () => {
     component.closeActionPanel();
     expect(closeActionPanel).toHaveBeenCalled();
   });
-  
+
 });

@@ -2,6 +2,7 @@ export * from './lib/shared-annotations-util.module';
 export * from './lib/canvas/annotation.object.info';
 export * from './lib/canvas/clipboard.rules.service';
 export * from './lib/canvas/annotation.object.styler';
+export * from './lib/annotation.reverter';
 export * from './lib/annotation.serializer';
 export * from './lib/rule-result';
 export * from './lib/config/annotation-constants';

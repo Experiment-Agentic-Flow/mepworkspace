@@ -1,8 +1,10 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, MepEstimateFooterComponent } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -19,34 +21,40 @@ import { SummaryNewComponent } from './summary-new.component';
 describe('SummaryNewComponent', () => {
   beforeEach(
     waitForAsync(() => {
-      const summaryFacadeStub = {
-        loadSummaryNotifications() { },
-        loadEstimateLineItemsForPriceUpdate() { },
-        updatedPriceEstimateLineItems() { },
-      };
       const stateServiceStub = <any>{
         sessionToken$: of({ name: 'test', email: 'test@test.test' }),
         contentViewType$: EMPTY,
         selectedEstimate$: EMPTY,
         selectedEstimateId$: EMPTY,
         selectedCustomer$: EMPTY,
-        featureNewApplicationNavigation$: EMPTY
+        isSupplierPricingEnabled$: EMPTY,
+        publishItemsForDistributorPricing: () => EMPTY,
       };
+
+      const summaryFacadeStub = {
+        loadSummaryNotifications() {},
+        loadEstimateLineItemsForPriceUpdate() {},
+        updatedPriceEstimateLineItems() {},
+      };
+
       const priceUpdateServiceStub = {
-        checkForPriceUpdate() { },
+        checkForPriceUpdate() {},
       };
       const toastServiceStub = {
-        success() { },
-        error() { }
+        success() {},
+        error() {},
       };
       const translocoServiceStub = {
-        translate() { },
+        translate() {},
         config: {
           availableLangs: ['en-GB', 'en-US'],
           defaultLang: 'en-US',
           reRenderOnLangChange: false,
         },
         langChanges$: of(),
+      };
+      const router: Router = <any>{
+        navigate() {},
       };
       TestBed.configureTestingModule({
         declarations: [
@@ -66,6 +74,7 @@ describe('SummaryNewComponent', () => {
           { provide: PriceUpdateService, useFactory: () => priceUpdateServiceStub },
           { provide: ToastService, useFactory: () => toastServiceStub },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: Router, useFactory: () => router },
         ],
       }).compileComponents();
     })
@@ -92,14 +101,6 @@ describe('SummaryNewComponent', () => {
     expect(toolbar).toBeTruthy();
   });
 
-  it('should display the estimate footer component', () => {
-    const fixture = TestBed.createComponent(SummaryNewComponent);
-    fixture.detectChanges();
-
-    const toolbar = fixture.debugElement.query(By.directive(MepEstimateFooterComponent));
-    expect(toolbar).toBeTruthy();
-  });
-
   it('should display the summary header component', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
     fixture.detectChanges();
@@ -117,23 +118,6 @@ describe('SummaryNewComponent', () => {
     component.onCanDeactivateChanged(true);
 
     expect(canDeactivateChangedSpy).toHaveBeenCalledWith(true);
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const newNavigationValues = [];
-
-    const fixture = TestBed.createComponent(SummaryNewComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      newNavigationValues.push(value);
-      done();
-    });
-
-    expect(newNavigationValues.length).toBe(1);
-    expect(newNavigationValues[0]).toEqual(true);
   });
 
   describe('notifications', () => {
@@ -251,7 +235,7 @@ describe('SummaryNewComponent', () => {
       const quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
-      
+
       expect(quoteComponent).toBeTruthy();
       expect(quoteComponent.showSendQuotePanel).toBeTruthy();
     });
@@ -264,7 +248,7 @@ describe('SummaryNewComponent', () => {
       let quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
-      
+
       quoteComponent.closeSendQuotePanel.emit('close');
       fixture.detectChanges();
 
@@ -281,7 +265,7 @@ describe('SummaryNewComponent', () => {
       let quoteComponent = fixture.debugElement
         .query(By.directive(SendQuoteComponent))
         ?.injector.get(SendQuoteComponent);
-      
+
       quoteComponent.sendQuotePanel.emit({ vendors: [] });
       fixture.detectChanges();
 
@@ -418,7 +402,7 @@ describe('SummaryNewComponent', () => {
         const fixture = TestBed.createComponent(SummaryNewComponent);
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
-        fixture.componentInstance.selectedItemIds = [];
+        fixture.componentInstance.selectedItems = [];
         fixture.detectChanges();
 
         const quoteComponent = fixture.debugElement
@@ -449,7 +433,7 @@ describe('SummaryNewComponent', () => {
         const fixture = TestBed.createComponent(SummaryNewComponent);
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
-        fixture.componentInstance.selectedItemIds = [];
+        fixture.componentInstance.selectedItems = [];
         fixture.detectChanges();
 
         const quoteComponent = fixture.debugElement
@@ -477,9 +461,9 @@ describe('SummaryNewComponent', () => {
         const fixture = TestBed.createComponent(SummaryNewComponent);
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
-        fixture.componentInstance.selectedItemIds = [
-          ['selected-id-1', 'selected-id-2'],
-          ['selected-id-3', 'selected-id-4'],
+        fixture.componentInstance.selectedItems = [
+          { id: ['selected-id-1', 'selected-id-2'] },
+          { id: ['selected-id-3', 'selected-id-4'] },
         ];
         fixture.detectChanges();
 
@@ -511,9 +495,7 @@ describe('SummaryNewComponent', () => {
         component.summaryGrid.reloadGridData = jasmine.createSpy('refresh');
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
-        fixture.componentInstance.selectedItemIds = [
-          ['selected-id-1', 'selected-id-2'],
-        ];
+        fixture.componentInstance.selectedItems = [{ id: ['selected-id-1', 'selected-id-2'] }];
         fixture.detectChanges();
 
         const quoteComponent = fixture.debugElement
@@ -546,9 +528,7 @@ describe('SummaryNewComponent', () => {
         component.summaryGrid.reloadGridData = jasmine.createSpy('refresh');
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
-        fixture.componentInstance.selectedItemIds = [
-          ['selected-id-1', 'selected-id-2'],
-        ];
+        fixture.componentInstance.selectedItems = [{ id: ['selected-id-1', 'selected-id-2'] }];
         fixture.detectChanges();
 
         const quoteComponent = fixture.debugElement
@@ -564,7 +544,7 @@ describe('SummaryNewComponent', () => {
 
       it('should show error toast message on successfull quote sent', () => {
         const lineItemService = TestBed.inject(EstimateLineItemSummaryService);
-        lineItemService.createAndSendQuote = jasmine.createSpy('createAndSendQuote').and.throwError("sample eerror");
+        lineItemService.createAndSendQuote = jasmine.createSpy('createAndSendQuote').and.throwError('sample eerror');
 
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimate$ = of(<any>{});
@@ -582,9 +562,7 @@ describe('SummaryNewComponent', () => {
         component.summaryGrid.reloadGridData = jasmine.createSpy('refresh');
         fixture.componentInstance.isQuotePanelVisible = true;
         fixture.componentInstance.newQuoteModel = <any>{};
-        fixture.componentInstance.selectedItemIds = [
-          ['selected-id-1', 'selected-id-2'],
-        ];
+        fixture.componentInstance.selectedItems = [{ id: ['selected-id-1', 'selected-id-2'] }];
         fixture.detectChanges();
 
         const quoteComponent = fixture.debugElement
@@ -597,7 +575,6 @@ describe('SummaryNewComponent', () => {
         expect(component.summaryGrid.reloadGridData).not.toHaveBeenCalled();
         expect(toastService.error).toHaveBeenCalled();
       });
-
     });
 
     describe('price update notifications', () => {
@@ -626,6 +603,114 @@ describe('SummaryNewComponent', () => {
 
         expect(priceUpdateService.checkForPriceUpdate).toHaveBeenCalledWith('EstimateId-1', [Catalog.LuckinsIGH]);
       });
+    });
+  });
+
+  describe('get Price', () => {
+    it('should show only if supplier pricing feature is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(true);
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+
+      expect(component.header.showGetPriceButton).toBeTruthy();
+    });
+
+    it('should NOT show if supplier pricing feature is not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isSupplierPricingEnabled$ = of(false);
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+
+      expect(component.header.showGetPriceButton).toBeFalsy();
+    });
+
+    it('should disable when no items selected from summary grid', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.onSelectionChanges([]);
+      fixture.detectChanges();
+      expect(component.header.disableGetPriceButton).toBeTruthy();
+    });
+
+    it('should enable when items selected from summary grid', () => {
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+
+      component.onSelectionChanges(<any[]>[{ id: ['123'] }]);
+      fixture.detectChanges();
+      expect(component.header.disableGetPriceButton).toBeFalsy();
+    });
+
+    it('should publish items for distributor pricing', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('estimate-id-1');
+      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.selectedItems = [
+        {
+          id: ['1', '2'],
+          itemId: 'item-id-1',
+          itemDescription: 'item-description-1',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          estimateId: 'estimate-id-1',
+        },
+      ];
+
+      const summaryHeaderComponent = fixture.debugElement
+        .query(By.directive(SummaryHeaderComponent))
+        .injector.get(SummaryHeaderComponent);
+      fixture.detectChanges();
+      summaryHeaderComponent.getPricesTriggered.emit();
+
+      expect(stateService.publishItemsForDistributorPricing).toHaveBeenCalledWith('hcui', 'estimate-id-1', <
+        PricingItem[]
+      >[
+        {
+          itemId: 'item-id-1',
+          itemDescription: 'item-description-1',
+          size: '1',
+          priceLaborUnit: '1',
+          quantity: 1,
+        },
+      ]);
+    });
+
+    it('should navigate pricing page clicking get prices', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.selectedItems = [
+        {
+          id: ['1', '2'],
+          itemId: 'item-id-1',
+          itemDescription: 'item-description-1',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          estimateId: 'estimate-id-1',
+        },
+      ];
+
+      const summaryHeaderComponent = fixture.debugElement
+        .query(By.directive(SummaryHeaderComponent))
+        .injector.get(SummaryHeaderComponent);
+      fixture.detectChanges();
+      summaryHeaderComponent.getPricesTriggered.emit();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/summary/pricing']);
     });
   });
 });

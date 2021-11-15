@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { catchError } from 'node_modules/rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,7 +16,8 @@ export class SharedSettingsEffects {
       switchMap(() => {
         return this.userSettingsService.getUserAppAndCustomerData().pipe(
           map((data: any) => {
-            return UserSettingsActions.LoadUserSettingsSuccess({ payload: data.value })
+            //Note: the reducer will initialize default values when we get null response
+            return UserSettingsActions.LoadUserSettingsSuccess({ payload: data?.value })
           }),
           catchError((error) => {
             return of(UserSettingsActions.LoadUserSettingsFailure(error));

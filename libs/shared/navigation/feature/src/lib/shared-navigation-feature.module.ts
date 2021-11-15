@@ -1,7 +1,46 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { RouterModule } from '@angular/router';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AngularSvgIconModule } from 'angular-svg-icon';
+import { HotkeyModule } from 'angular2-hotkeys';
+import { DxTooltipModule } from 'devextreme-angular';
+import { AppMenuComponent } from './components/app-menu/app-menu.component';
+import { GainsightHelpCenterComponent } from './components/gainsight-help-center/gainsight-help-center.component';
+import { LeftNavigationComponent } from './components/left-navigation/left-navigation.component';
+import { LayoutComponent } from './containers/layout/layout.component';
+import { TopNavigationComponent } from './containers/top-navigation/top-navigation.component';
+import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    DxTooltipModule,
+    HotkeyModule.forRoot(),
+    FlexLayoutModule,
+    AngularSvgIconModule,
+    SharedUiModule,
+  ],
+  declarations: [
+    LayoutComponent,
+    TopNavigationComponent,
+    LeftNavigationComponent,
+    AppMenuComponent,
+    UserSettingsMenuComponent,
+    GainsightHelpCenterComponent,
+  ],
+  exports: [
+    LayoutComponent,
+    TopNavigationComponent,
+    LeftNavigationComponent,
+    AppMenuComponent,
+    UserSettingsMenuComponent,
+  ],
 })
 export class SharedNavigationFeatureModule {}

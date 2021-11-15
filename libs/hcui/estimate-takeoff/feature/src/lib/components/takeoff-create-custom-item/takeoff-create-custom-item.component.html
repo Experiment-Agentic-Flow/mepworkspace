@@ -38,7 +38,9 @@
         <div class="quantity-form-container">
           <mep-item-quantity
             id="item-quantity"
+            [alwaysShowClearButton]="alwaysShowClearButtonOnQuantity"
             [measureTypeTitle]="t('itemIs')"
+            [value]="priceLaborQuantity?.quantity"
             (quantityEdited)="onQuantityEdited($event)"
             (measureTypeChanged)="onMeasureTypeChanged($event)"
             (quantityCleared)="onQuantityCleared()"
@@ -59,6 +61,7 @@
           <mep-wbs-extended-selection
             *ngIf="isFeatureProWbsEnabled$ | async"
             #wbsSelectionPro
+            [form]="itemForm"
             (manageWbsOptionClicked)="onManageWbsClicked()"
           >
           </mep-wbs-extended-selection>
@@ -102,7 +105,7 @@
       >
         {{ t('cancel') }}
       </button>
-      <button class="theme-button-primary" id="submitButton" form="itemForm" type="submit" [disabled]="isFormInvalid">
+      <button class="theme-button-primary" id="submitButton" form="itemForm" type="submit" [disabled]="isSubmitDisabled">
         {{ t('commit') }}
       </button>
     </ng-template>

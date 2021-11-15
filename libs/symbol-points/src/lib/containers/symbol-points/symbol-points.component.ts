@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, CANVAS_CALLBACK, CanvasCommandRequest, COMMAND, KEY_BINDING_ACTION, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 import { Guid } from 'guid-typescript';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
@@ -163,21 +163,12 @@ export class SymbolPointsComponent implements OnInit {
       adderValue: 0,
       showOnDrawing: true,
       keybindings: this.getDefaultKeybindings(),
-      snapAngles: this.getSnapAngles(45)
     };
 
     return userSettings;
   }
 
-  getSnapAngles(interval) {
-    const snapAngles = [];
-    for (let i = 0; i <= 360; i += interval) {
-      snapAngles.push(i);
-    }
-
-    return snapAngles;
-  }
-
+ 
   /**
    * canvas component Output() event handlers
    * @param event

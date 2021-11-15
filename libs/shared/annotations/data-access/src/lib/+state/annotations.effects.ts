@@ -1,25 +1,36 @@
 import { Injectable } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import {
+  CanvasCommand,
+  CanvasCommandRequest,
+  COMMAND,
+  linePatternMap,
+  Style
+} from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
+import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
-import { map, catchError, concatMap, mergeMap } from 'rxjs/operators';
+import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import { of} from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../application-services/state.service';
 
 @Injectable()
 export class AnnotationsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private annotationsService: AnnotationsService,
+    private annotationsFacade: AnnotationsFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private toolsService: ToolsService
+    private toolsService: ToolsService,
+    private stateService: StateService,
+    private stylesFacade: StylesFacade
   ) {}
-
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
@@ -28,7 +39,7 @@ export class AnnotationsEffects {
          command: COMMAND.startRun,
          commandArgs: {
            type: action.payload.measureType,
-           systemColor: action.payload.systemColor
+           id: action.payload.id
           },
          message: ''
        };
@@ -156,7 +167,15 @@ export class AnnotationsEffects {
 
   updateAnnotationGroup$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.updateAnnotationGroup),
-    concatMap(action => {
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      if (!action.payload.user) {
+        action.payload.user = {
+          id: userId,
+          name: userName
+        }
+      }
+
       return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
         map(() => {
           return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
@@ -172,7 +191,15 @@ export class AnnotationsEffects {
 
   saveNonTakeoffAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.saveNonTakeoffAnnotations),
-    concatMap(action => {
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      if (!action.payload.user) {
+        action.payload.user = {
+          id: userId,
+          name: userName
+        }
+      }
+
       return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
         map(_ => {
           return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
@@ -206,4 +233,40 @@ export class AnnotationsEffects {
       })
     )
   );
+
+  annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationStyleChanged),
+    withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, styles, selectedAnnotation]) => {
+      const selectedStyle = styles.find(s => s.id === action.selectedStyleId);
+      const {
+        lineColor: baseStroke,
+        fillColor: baseFill,
+        strokeWidth,
+        pointStyle: circleStyle,
+        pointColor: baseVertexStroke,
+        pointSize: radius,
+        highlighterColor,
+        highlighterWidth
+      } = selectedStyle;
+
+      const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+      const commandArgs = {
+        groupId: selectedAnnotation.id,
+        highlighterColor,
+        highlighterWidth,
+        strokeWidth,
+        baseVertexStroke,
+        baseFill,
+        baseStrokeDashArray,
+        baseStroke,
+        styleId: action.selectedStyleId,
+        circleStyle,
+        radius
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
 }

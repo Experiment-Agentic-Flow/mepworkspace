@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { Callbacks } from 'jquery';
 import { MockService } from 'ng-mocks';
@@ -66,6 +67,7 @@ describe('PolygonWorkspaceTool', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => spyResults.ActiveCanvas.canvas.getPointer);
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
     spyOn(Calculate, 'getLineLength').and.returnValue(17.32);
@@ -225,7 +227,8 @@ describe('PolygonWorkspaceTool', () => {
     });
 
     it('should display length decoration without detailScaleMultiplier when drawing scale is not "NoScale"', () => {
-      Config.DRAWINGSCALE.scaleType = 'Scale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
+      Config.SCALEMULTIPLIER = 1;
 
       polygonWorkspaceTool.onMouseUp(event);
       polygonWorkspaceTool.onMouseMove(event);
@@ -242,7 +245,7 @@ describe('PolygonWorkspaceTool', () => {
     });
 
     it('should display length decoration with detailScaleMultiplier when drawing scale is not "NoScale"', () => {
-      Config.DRAWINGSCALE.scaleType = 'Scale';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
 
       const mockDetailScale = {
         workspaceId: 'workspaceId',

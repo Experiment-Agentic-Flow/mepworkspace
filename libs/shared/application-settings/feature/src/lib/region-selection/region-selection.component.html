@@ -1,0 +1,54 @@
+<div id="region" class="container" [mepSpinner]="isApplicationSettingsPending$ | async" mepSpinnerSize="large"
+  mepSpinnerPosition="centre">
+  <div class="row py-2">
+    <div class="card text-center">
+      <div class="card-body region-form" *transloco="let t; read: 'region'">
+        <h1 id="region-title">{{ t('title') }}</h1>
+        <form id="region-form" (submit)="onRegionSelectionFormSubmit($event)">
+          <label id="region-select-label" class="selectLabel regionLabel" for="region-select-input">
+            {{ t('regionSelectBoxTitle') }}
+          </label>
+
+          <ng-select (change)="onRegionChanged($event)" (click)="onSelectClicked($event)" [clearable]="false"
+            [searchable]="false" [disabled]="isRegionSaved" bindLabel="localisedRegion" bindValue="region"
+            placeholder="{{ t('regionSelectBoxText') }}" name="region-select-input" id="region-select-input"
+            [(ngModel)]="applicationSettingsModel.region">
+            <!-- The below is a workaround to allow for test automation -->
+            <ng-option [value]="region.region" *ngFor="let region of regions">
+              <span id="{{region.region.toLowerCase()}}">
+                {{region.localisedRegion}}
+              </span>
+            </ng-option>
+          </ng-select>
+          <div id="industry-container"
+            [style.display]="(isIndustryEnabled || isEditOrReset || isRegionSaved) ? 'block' : 'none'">
+            <label id="industry-select-label" class="selectLabel industryLabel" for="industry-select-input">
+              {{ t('industrySelectBoxTitle') }}
+            </label>
+            <ng-select (change)="onIndustryChanged($event)" (click)="onSelectClicked($event)" [clearable]="false"
+              [searchable]="false" [disabled]="!isEditOrReset && isIndustrySaved" bindLabel="localisedIndustry"
+              bindValue="industry" placeholder="{{ t('industrySelectBoxText') }}" name="industry-select-input"
+              id="industry-select-input" [(ngModel)]="applicationSettingsModel.industry">
+              <ng-option [value]="industry.industry" *ngFor="let industry of industries">
+                <span id="{{industry.industry.toLowerCase()}}">
+                  {{industry.localisedIndustry}}
+                </span>
+              </ng-option>
+            </ng-select>
+          </div>
+
+          <div class="button-container">
+            <button *ngIf="isEditOrReset" id="company-settings-cancel" type="button" class="btn btn-secondary"
+              (click)="goToHome()">
+              {{ t('cancel') }}
+            </button>
+            <button id="company-settings-save" type="submit" class="btn btn-primary submitButton"
+              [disabled]="!isSubmitEnabled">
+              {{ isEditOrReset ? t('save') : t('continue') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

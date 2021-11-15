@@ -16,11 +16,12 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
   const _copyPasteHelper = new CopyPasteHelper();
   const _stateHandler = new StateHandler();
 
+  const projectName = 'LCC Automation'
   const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -38,11 +39,11 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
       const xEmptySpace = [CoordinatesResources.XCoord85];
       const yEmptySpace = [CoordinatesResources.YCoord85];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
       await browser.sleep(1000);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(200, 200, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 200, 200, 'copy');
       await new AnnotationHelper().moveMouseToXYCoordsLeftClick(xEmptySpace, yEmptySpace);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(500, 200, 'paste');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 500, 200, 'paste');
       await browser.sleep(500);
     });
 
@@ -78,13 +79,13 @@ describe('Copy Paste Note Annotation and verify annotation properties', () => {
       const xArray = [CoordinatesResources.XCoord200];
       const yArray = [CoordinatesResources.YCoord500]
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
       await browser.sleep(1000);
       await new NoteHelper().SelectNoteUpdateNoteText(200, 500, 'Custom Text')
       await browser.sleep(1000);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(200, 500, 'c');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 200, 500, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(300, 300, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 300, 300, 'v');
       await browser.sleep(500);
     });
 

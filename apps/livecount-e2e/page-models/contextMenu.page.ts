@@ -12,6 +12,7 @@ export class ContextMenuPage {
   undoContextMenu = element(by.id('undoInRunMenuItem'));
   copyContextMenu = element(by.id('copyMenuItem'));
   pasteContextMenu = element(by.id('pasteMenuItem'));
+  deleteContextMenu = element(by.id('deleteAnnotationMenuItem'));
 
   public async ClickContextMenuOption(MenuOption) {
     switch (MenuOption) {
@@ -29,6 +30,10 @@ export class ContextMenuPage {
 
       case 'paste':
         await this.EventHandler.Click(this.pasteContextMenu);
+        break;
+
+      case 'delete':
+        await this.EventHandler.Click(this.deleteContextMenu);
         break;
 
       default:

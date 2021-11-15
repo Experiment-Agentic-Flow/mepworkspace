@@ -65,6 +65,7 @@
         </div>
         <div class="wbs-list">
           <mep-work-breakdown-selection
+            *ngIf="!isFeatureProWbsEnabled"
             #workBreakdownSelection
             [form]="duplicateAuditTrailForm"
             [items]="wbsNodes$ | async"
@@ -72,6 +73,14 @@
             (onManageWbsOptionClicked)="onManageWbsClicked()"
           >
           </mep-work-breakdown-selection>
+
+          <mep-wbs-extended-selection
+            *ngIf="isFeatureProWbsEnabled"
+            #wbsSelectionPro
+            [selectedItems]="selectedItems"
+            [form]="duplicateAuditTrailForm"
+            (manageWbsOptionClicked)="onManageWbsClicked()"
+          ></mep-wbs-extended-selection>
         </div>
         <mep-pricing-labor
           [currencySymbol]="currencySymbol$ | async"
@@ -104,9 +113,17 @@
     </ng-template>
   </mep-slider-panel>
   <mep-manage-work-breakdowns
+    *ngIf="!isFeatureProWbsEnabled"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelHeight]="'100%'"
     [panelTopPosition]="topPosition"
   >
   </mep-manage-work-breakdowns>
+
+  <mep-manage-extended-wbs
+    *ngIf="isFeatureProWbsEnabled"
+    [isSliderOpened]="isManageWbsSliderOpened$ | async"
+    [panelHeight]="'100%'"
+    [panelTopPosition]="topPosition"
+  ></mep-manage-extended-wbs>
 </ng-container>

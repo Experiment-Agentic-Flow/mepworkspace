@@ -1,433 +1,257 @@
-import { NavigationService } from './services/navigation.service';
-import { TestBed, waitForAsync, ComponentFixture } from '@angular/core/testing';
-import { AppComponent } from './app.component';
-import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Store } from '@ngrx/store';
-import { of, EMPTY } from 'rxjs';
-import { Router, Routes } from '@angular/router';
-import { LoggerConfigService } from '@hcworkspace/logger';
-import { DataPersistence } from '@nrwl/angular';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
-import { ProductSetupService } from './services/product-setup.service';
-import * as specLocalization from 'devextreme/localization';
-import {
-  ApplicationSettingsFacade,
-  ApplicationSettingsConfig,
-  ApplicationSettingsConfigService
-} from '@hcworkspace/application-settings';
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { FlexLayoutModule } from '@angular/flex-layout';
+import { MockService } from 'ng-mocks';
+import { TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Store } from '@ngrx/store';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { of, EMPTY } from 'rxjs';
+import { using } from 'jasmine-test-cases';
+
+import { ApplicationSettingsFacade, ApplicationSettingsConfigService, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { LoggerConfigService } from '@hcworkspace/logger';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
+import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
 
-@Component({ selector: 'mep-parentnav', template: '' })
-class MepParentNavStubComponent {
-  @Input() menuData$;
-  @Input() showTopNav;
-}
+import { AppComponent } from './app.component';
 
-@Component({ selector: 'mep-settings-menu', template: '' })
-class SettingsMenuStubComponent {
-  @Input() isGainsightIconHidden;
-  @Input() isSettingsCogHidden;
-}
 
-@Directive({ selector: '[mepBusy]' })
-class BusyStubDirective {
-  @Input() mepBusy;
-  @Input() mepBusySize;
-}
+@Component({ selector: 'mep-layout', template: '' })
+class LayoutStubComponent { }
 
-@Component({ selector: 'hotkeys-cheatsheet', template: '' })
-class CheatSheetStubComponent {}
-
-@Component({ template: '' })
-class StubComponent {}
+const appSettingsConfig: ApplicationSettingsConfig = <any>{
+  applicationSettingsURI: 'https://applicationsettingsTest',
+  regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
+};
 
 describe('AppComponent', () => {
-  let subject: AppComponent;
-  let fixture: ComponentFixture<AppComponent>;
-  let routes: Routes;
-
-  const appSettingsConfig: ApplicationSettingsConfig = <any>{
-    applicationSettingsURI: 'https://applicationsettingsTest',
-    regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' }
-  };
-
-  beforeEach(waitForAsync(() => {
-    routes = [
-      { path: 'takeoff', component: StubComponent },
-      { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
-      { path: 'eula/download', component: StubComponent },
-      { path: 'region', component: StubComponent },
-      { path: 'customers', component: StubComponent },
-      { path: 'estimate-takeoff', component: StubComponent }
-    ];
-
+  beforeEach(() => {
     const storeStub = {
       select: () => of(),
-      dispatch: () => {},
+      dispatch: jasmine.createSpy('Store.dispatch'),
       pipe: () => of()
     };
-    const navigationServiceStub: NavigationService = <any>{
-      get menuItems$() {
-        return;
-      }
-    };
-    const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
-      get sessionToken$() {
-        return of('token123');
-      },
-      get isLogRocketEnabled$() {
-        return EMPTY;
-      }
-    };
-    const appSettingsFacadeStub = {
-      region$: EMPTY,
-      get companySettings$() {
-        return of(<any>{ region: null });
-      }
-    };
-    const productSetupStub: ProductSetupService = <any>{
-      setFavicon() {},
-      getHeaderIcon() {},
-      setGenericPage() {},
-      getProduct() {}
+
+    const appSettingsFacadeStub = <ApplicationSettingsFacade>{
+      companySettings$: of(<CompanySettings>{})
+    }
+
+    const navigationFacadeStub = {
+      menuType$: EMPTY,
+      isMenuTypeLoaded$: EMPTY,
     };
 
-    const aptrinsicServiceStub = {
-      initializeGainsight() {}
-    };
+    const projectsFacadeStub = <ProjectsFacade>{
+      selectedProject$: of(<ProjectResponse>{})
+    }
+
+    const estimationsFacadeStub = <EstimatesFacade>{
+      selectedEstimate$: of(<Estimate>{})
+    }
+
+    const licenseFacadeStub = <LicenseFacade>{
+      featureProjects$: of(false)
+    }
+
+    const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
+      isTrimbleAdmin$: of(false),
+      sessionToken$: of({}),
+      isLogRocketEnabled$: of(false)
+    }
 
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule.withRoutes(routes),
+        RouterTestingModule,
         HttpClientModule,
         FeatureToggleModule,
+        FlexLayoutModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
       ],
       declarations: [
-        AppComponent,
-        MepParentNavStubComponent,
-        BusyStubDirective,
-        SettingsMenuStubComponent,
-        CheatSheetStubComponent,
-        StubComponent
+        LayoutComponent,
       ],
       providers: [
-        DataPersistence,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
-        { provide: NavigationService, useFactory: () => navigationServiceStub },
-        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: LoggerConfigService, useValue: {} },
-        { provide: ProductSetupService, useFactory: () => productSetupStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade, mepAuthenticateFacadeStub) },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
+        { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
+        { provide: ApplicationSettingsFacade, useFactory: () => MockService(ApplicationSettingsFacade, appSettingsFacadeStub) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
-        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub }
-      ]
+        { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
+        { provide: LoggerConfigService, useValue: {} },
+        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
+      ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
+    const fixture = TestBed.createComponent(AppComponent);
+    const subject = fixture.componentInstance;
     fixture.detectChanges();
 
     const linkElement = document.createElement('link');
     document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
   });
 
-  it('should create the app', () => {
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    expect(subject).toBeTruthy();
+  it('should create', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const component = fixture.componentInstance;
+    expect(component).toBeTruthy();
   });
 
   describe('Constructor', () => {
-    it('should set locale according to the current region', () => {
-      const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
+    it('it should set title as project name if the menu type is projects', () => {
+      const fixture = TestBed.createComponent(AppComponent);
 
-      const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const localeSpy = spyOn(translocoLocale, 'setLocale');
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
 
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
+      navigationFacade.isMenuTypeLoaded$ = of(true);
+      navigationFacade.menuType$ = of(HcuiMenuType.Projects);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{ name: 'test-project' });
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+
       fixture.detectChanges();
 
-      expect(localeSpy).toHaveBeenCalledWith('en-GB');
+      expect(navigationFacadeSpy).toHaveBeenCalledWith('test-project');
     });
 
-    it('should set locale to en-US when region is undefined', () => {
-      const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(
-        of(<any>{ region: undefined, industry: '' })
-      );
+    it('it should set title as estimate name if the menu type is estimates', () => {
+      const fixture = TestBed.createComponent(AppComponent);
 
-      const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
-      const localeSpy = spyOn(translocoLocale, 'setLocale');
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
 
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
+      navigationFacade.isMenuTypeLoaded$ = of(true);
+      navigationFacade.menuType$ = of(HcuiMenuType.Estimates);
+
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      projectsFacade.selectedProject$ = of(<ProjectResponse>{});
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<Estimate>{ name: 'test-estimate' });
+
       fixture.detectChanges();
 
-      expect(localeSpy).toHaveBeenCalledWith('en-US');
+      expect(navigationFacadeSpy).toHaveBeenCalledWith('test-estimate');
     });
-  });
 
-  it('should set isMenuHidden false when route url is /takeoff', async done => {
-    const router: Router = TestBed.inject(Router);
+    using
+      .cases(
+        [true, HcuiMenuType.Estimates,],
+        [true, HcuiMenuType.Projects],
+        [true, HcuiMenuType.Home]
+      )
+      .it('it should set title to undefined if the menu type is not set or the project is not selected or the estimate is not selected',
+        (isMenuTypeLoaded, menuType) => {
+          const fixture = TestBed.createComponent(AppComponent);
 
-    router.navigate(['/takeoff']).then(() => {
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
+          const navigationFacade = TestBed.inject(NavigationFacade);
+          const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
+
+          navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded);
+          navigationFacade.menuType$ = of(menuType);
+
+          const projectsFacade = TestBed.inject(ProjectsFacade);
+          projectsFacade.selectedProject$ = of(<ProjectResponse>{});
+
+          const estimatesFacade = TestBed.inject(EstimatesFacade);
+          estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+
+          fixture.detectChanges();
+
+          expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
+        });
+
+    it('it should set user settings after the translations are loaded', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.events$ = of(<any>{ type: 'translationLoadSuccess' });
+
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
       fixture.detectChanges();
 
-      expect(subject.isMenuHidden).toBe(false);
-      done();
+      expect(navigationFacadeSpy).toHaveBeenCalled();
     });
-  });
 
-  it('should set isMenuHidden false when route url is /ticksheet', async done => {
-    const router: Router = TestBed.inject(Router);
+    it('it should set locale based on application settings region', () => {
+      const fixture = TestBed.createComponent(AppComponent);
 
-    router.navigate(['/ticksheet']).then(() => {
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.companySettings$ = of(<CompanySettings>{ region: 'UK' });
+
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
       fixture.detectChanges();
 
-      expect(subject.isMenuHidden).toBe(false);
-      done();
+      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-GB');
     });
-  });
 
-  it('should set isMenuHidden false when route url starts with /estimate-takeoff', async done => {
-    const router: Router = TestBed.inject(Router);
+    it('it should set locale to en-US when unknows region is set in application settings', () => {
+      const fixture = TestBed.createComponent(AppComponent);
 
-    router.navigate(['/estimate-takeoff']).then(() => {
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.companySettings$ = of(<CompanySettings>{});
+
+      const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
+      const translocoLocaleServiceSpy = spyOn(translocoLocaleService, 'setLocale');
       fixture.detectChanges();
 
-      expect(subject.isMenuHidden).toBe(false);
-      done();
+      expect(translocoLocaleServiceSpy).toHaveBeenCalledWith('en-US');
     });
-  });
 
-  [
-    '/takeoff',
-    '/ticksheet',
-    '/estimate-takeoff',
-    '/graphical-takeoff'
-  ].forEach(route => {
-    it(`should set isMenuHidden to false if route url is ${route} and call getHeaderIcon with false`, () => {
-      const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-      const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+    it('should disable gainsight tracking when logging is disabled', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
 
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
+      const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+
+      const fixture = TestBed.createComponent(AppComponent);
+      const subject = fixture.componentInstance;
       fixture.detectChanges();
 
-      subject.onCurrentRouteChanged(route);
-
-      expect(subject.isMenuHidden).toBe(false);
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(false);
+      expect(aptrinsicSpyOn).not.toHaveBeenCalled();
     });
-  });
 
-  [
-    '/drawings',
-    '/picklist',
-    '/summary',
-    '/closeout',
-    '/estimate-setup',
-    '/systems',
-    '/scheduleitems'
-  ].forEach(route => {
-    it(`should set isMenuHidden and showTopNav true when route url is ${route} and call getHeaderIcon with true`, () => {
-      const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
-      const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+    it('should enable gainsight tracking when logging is enabled', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+      mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+        name: 'Test-Name',
+        email: 'Test-Email'
+      });
 
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
+      const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+      const aptrinsicSpyOn = spyOn(aptrinsicService, 'initializeGainsight');
+
+      const fixture = TestBed.createComponent(AppComponent);
+      const subject = fixture.componentInstance;
       fixture.detectChanges();
 
-      subject.onCurrentRouteChanged(route);
-
-      expect(subject.isMenuHidden).toBe(true);
-      expect(subject.showTopNav).toBe(true);
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(true);
+      expect(aptrinsicSpyOn).toHaveBeenCalled();
+      expect(subject.userName).toEqual('Test-Name');
+      expect(subject.userEmail).toEqual('Test-Email');
     });
   });
-
-  it('should set clickedInside false when click() is called', () => {
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    subject.clickedInside = true;
-
-    fixture.detectChanges();
-    subject.click({ event: "e" });
-
-    expect(subject.clickedInside).toBeFalsy();
-  });
-
-  it('should set clickedInside and popupVisible false when clickout() is called and clickedInside is false', () => {
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    subject.clickedInside = false;
-
-    fixture.detectChanges();
-    subject.click({ event: "e" });
-
-    expect(subject.clickedInside).toBeFalsy();
-    expect(subject.showVerticalMenu).toBeFalsy();
-  });
-
-  it('should set isMenuHidden true when route url is not /ticksheet or /takeoff', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/region']).then(() => {
-      fixture = TestBed.createComponent(AppComponent);
-      subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.isMenuHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should hide logo, gainsight, and settings cog when route url is /region', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/region']).then(() => {
-      expect(subject.isLogoHidden).toBe(true);
-      expect(subject.isSettingsCogHidden).toBe(true);
-      expect(subject.isGainsightIconHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should hide logo, gainsight, and settings cog when route url is /eula', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/eula']).then(() => {
-      expect(subject.isLogoHidden).toBe(true);
-      expect(subject.isSettingsCogHidden).toBe(true);
-      expect(subject.isGainsightIconHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should hide logo, gainsight, and settings cog when route url is /customers', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/customers']).then(() => {
-      expect(subject.isLogoHidden).toBe(true);
-      expect(subject.isSettingsCogHidden).toBe(true);
-      expect(subject.isGainsightIconHidden).toBe(true);
-      done();
-    });
-  });
-
-  it('should show logo, gainsight, and settings cog when route url is not /region, /eula or /customers', async done => {
-    const router: Router = TestBed.inject(Router);
-
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    router.navigate(['/takeoff']).then(() => {
-      expect(subject.isLogoHidden).toBe(false);
-      expect(subject.isSettingsCogHidden).toBe(false);
-      expect(subject.isGainsightIconHidden).toBe(false);
-      done();
-    });
-  });
-
-  it('should check loadDxMessage', () => {
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
-    const translation: TranslocoService = TestBed.inject(TranslocoService);
-    const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
-    todaySpyOn.and.returnValue('today');
-
-    subject.loadDxMessages();
-    const result = {};
-    result[translation.getActiveLang()] = { 'dxCalendar-todayButtonText': 'today' };
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith(result);
-
-    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('de');
-    subject.loadDxMessages();
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
-
-    activeLangSpyOn.and.returnValue(' ');
-    subject.loadDxMessages();
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
-  });
-
-  it('should enable gainsight tracking when logging is enabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    spyOnProperty(mepAuthenticateFacade, 'isLogRocketEnabled$').and.returnValue(of(true));
-
-    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
-
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
-  });
-
-  it('should disable gainsight tracking when logging is disabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    spyOnProperty(mepAuthenticateFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
-
-    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
-    aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
-
-    fixture = TestBed.createComponent(AppComponent);
-    subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
-  });
-
-  it('should set isNewNavTopBar to true when route url is /customers', async (done) => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/customers']).then(() => {
-      expect(subject.isNewNavTopBar).toBe(true);
-      done();
-    });
-  });
-
-  it('should set isNewNavTopBar to true when route url is /eula', async (done) => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/eula']).then(() => {
-      expect(subject.isNewNavTopBar).toBe(true);
-      done();
-    });
-  });
-
-  it('should set isNewNavTopBar to true when route url is /eula/download', async (done) => {
-    const router: Router = TestBed.inject(Router);
-
-    router.navigate(['/eula/download']).then(() => {
-      expect(subject.isNewNavTopBar).toBe(true);
-      done();
-    });
-  });
-
 });

@@ -327,19 +327,6 @@ describe('Item Manager Reducer', () => {
 
   });
 
-  describe('Set Selected Area', () => {
-    it('should set the active area into store', () => {
-      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.FavoriteLists };
-      const initialState: ItemManagerState = <any>{
-        activeArea: null
-      };
-
-      const action = ItemManagerActions.setActiveArea(selectedArea);
-      const newState: ItemManagerState = itemManagerReducer(initialState, action);
-      expect(newState.activeArea).toBe(selectedArea);
-    });
-  });
-
   describe('setBreadCrumbs', () => {
     it('should set the breadcrumbs into store', () => {
       const breadcrumbs: Breadcrumb[] = [
@@ -378,25 +365,6 @@ describe('Item Manager Reducer', () => {
       const action = ItemManagerActions.setSelectedItem(selectedId);
       const newState: ItemManagerState = itemManagerReducer(initialState, action);
       expect(newState.selectedItemId).toBe(selectedId);
-    });
-  });
-
-  describe('Create Item Side Panel', () => {
-    it('should set createCustomItemModalOpen to true on openCreateCustomItemModal', () => {
-      const initialState: ItemManagerState = <any>{
-        createCustomItemModalOpen: false
-      };
-      const action = ItemManagerActions.openCreateCustomItemModal();
-      const newState: ItemManagerState = itemManagerReducer(initialState, action);
-      expect(newState.createCustomItemModalOpen).toBe(true);
-    });
-    it('should set createCustomItemModalOpen to false on closeCreateCustomItemModal action', () => {
-      const initialState: ItemManagerState = <any>{
-        createCustomItemModalOpen: true
-      };
-      const action = ItemManagerActions.closeCreateCustomItemModal();
-      const newState: ItemManagerState = itemManagerReducer(initialState, action);
-      expect(newState.createCustomItemModalOpen).toBe(false);
     });
   });
 

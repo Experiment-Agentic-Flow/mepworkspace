@@ -20,8 +20,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   polarSettingsData: PolarSettings;
   enableNewScalesFeature$: Observable<boolean>;
   enableStylesFeature$: Observable<boolean>;
+  enablePerformanceFeature$: Observable<boolean>;
 
   popupVisible: boolean;
+  selectedTabIndex = 0;
 
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
@@ -31,6 +33,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableNewScalesFeature$ = this.stateService.enableNewScalesFeature$;
     this.enableStylesFeature$ = this.stateService.enableStylesFeature$;
+    this.enablePerformanceFeature$ = this.stateService.enablePerformanceFeature$;
 
   }
 
@@ -49,7 +52,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.alive)
       ).subscribe(([enableAddersElevationFeature, enablePolarModeSettingsfeature, enableShowOnDrawingFeature, enableSymbolPointsFeature]) => {
-        if (enableAddersElevationFeature && enablePolarModeSettingsfeature && enableShowOnDrawingFeature && enableSymbolPointsFeature) {
+        if (enableAddersElevationFeature || enablePolarModeSettingsfeature || enableShowOnDrawingFeature || enableSymbolPointsFeature) {
           this.tabs.push({
             name: 'canvasSettings.userSettings',
             disabled: false,
@@ -77,7 +80,25 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         });
       }
     });
+
+    this.enablePerformanceFeature$.pipe(takeWhile(() => this.alive)).subscribe(enablePerformanceFeature => {
+      if (enablePerformanceFeature) {
+        this.tabs.push({
+          name: 'performance',
+          disabled: false,
+          template: 'performance'
+        });
+      }
+    });
+
+    this.setTabIndex();
+  }
  
+  setTabIndex() {
+    if (history.state.tabName && this.tabs.length > 0) {
+      const tabIndex = this.tabs.findIndex(x => x.template === history.state.tabName);
+      this.selectedTabIndex = tabIndex > -1 ? tabIndex : 0;
+    }
   }
 
   onCanvasSettingsChanged(event) {

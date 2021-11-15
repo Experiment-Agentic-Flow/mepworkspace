@@ -73,29 +73,28 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
   onMaterialChanged(e){
     this.aptriniscHandleMaterialChange(e);
-    this.closeoutFacade.updateMaterial(e);
+    this.isV2Estimate ? this.closeoutFacade.updateMaterialUsingLineItemData(e) : this.closeoutFacade.updateMaterial(e);
   }
 
   onLaborChanged(e){
     this.aptriniscHandleLaborChange(e);
-    this.closeoutFacade.updateLabor(e);
+    this.isV2Estimate ? this.closeoutFacade.updateLaborUsingLineItemData(e) : this.closeoutFacade.updateLabor(e);
   }
 
   onRentalEquipmentChanged(e: RentalEquipmentPricingModel){
     this.aptrinsicHandleRentalEquipmentChange(e);
-    this.closeoutFacade.updateRentalEquipment(e);
+    this.isV2Estimate ? this.closeoutFacade.updateRentalEquipmentUsingLineItemData(e) : this.closeoutFacade.updateRentalEquipment(e);
   }
-
 
   onGeneralExpenseChanged(e){
     this.aptriniscHandleGeneralExpenseChange(e);
-    this.closeoutFacade.updateGeneralExpense(e);
+    this.isV2Estimate ? this.closeoutFacade.updateGeneralExpenseUsingLineItemData(e) : this.closeoutFacade.updateGeneralExpense(e);
   }
 
 
   onSubContractorsChanged(e){
     this.aptrinsicHandleContractorChange(e);
-    this.closeoutFacade.updateSubContractors(e);
+    this.isV2Estimate ? this.closeoutFacade.updateSubContractorsUsingLineItemData(e) : this.closeoutFacade.updateSubContractors(e);
   }
 
   //  ** begin aptrinsic

@@ -7,20 +7,21 @@ describe('Customer Selectors', () => {
 
   let storeState;
   let storeStateNotLoaded;
-  const createCustomer = (id: string, name = '', licenseType: LicenseType): Customer => ({
+  const createCustomer = (id: string, name = '', licenseType: LicenseType, sku: string): Customer => ({
     id: id,
     name: name || `name-${id}`,
     licenseType: licenseType,
     ebsAccountNumber: '',
+    sku: sku
   });
 
   beforeEach(() => {
     storeState = {
       customer: {
         list: [
-          createCustomer('123', 'foo', LicenseType.EmsNamed),
-          createCustomer('456', 'bar', LicenseType.EmsNamed),
-          createCustomer('879', 'foobar', LicenseType.EmsPooled),
+          createCustomer('123', 'foo', LicenseType.EmsNamed, 'sku-product-1'),
+          createCustomer('456', 'bar', LicenseType.EmsNamed, 'sku-product-2'),
+          createCustomer('879', 'foobar', LicenseType.EmsPooled, 'sku-product-3'),
         ],
         selectedId: '456',
         error: ERROR_MSG,
@@ -32,9 +33,9 @@ describe('Customer Selectors', () => {
     storeStateNotLoaded = {
       customer: {
         list: [
-          createCustomer('123', 'foo', LicenseType.EmsNamed),
-          createCustomer('456', 'bar', LicenseType.EmsNamed),
-          createCustomer('879', 'foobar', LicenseType.EmsPooled),
+          createCustomer('123', 'foo', LicenseType.EmsNamed, 'sku-product-1'),
+          createCustomer('456', 'bar', LicenseType.EmsNamed, 'sku-product-2'),
+          createCustomer('879', 'foobar', LicenseType.EmsPooled, 'sku-product-3'),
         ],
         selectedId: false,
         error: ERROR_MSG,
@@ -98,7 +99,7 @@ describe('Customer Selectors', () => {
 
   describe('getCustomer()', () => {
     it('should return the customer', () => {
-      storeState.customer.customer = createCustomer('123', 'foo', LicenseType.EmsNamed);
+      storeState.customer.customer = createCustomer('123', 'foo', LicenseType.EmsNamed, 'sku-product-1');
       const result = customerQuery.getCustomer(storeState);
       const selId = getCustomerId(result);
       expect(selId).toBe('123');
@@ -115,5 +116,12 @@ describe('Customer Selectors', () => {
     const result = customerQuery.getError(storeState);
 
     expect(result).toBe(ERROR_MSG);
+  });
+
+  it('getShowCustomerSelection() should return the showCustomerSelection value from the customer state', () => {
+    const result = customerQuery.getShowCustomerSelection(storeState);
+
+    expect(result).not.toBeNull();
+    expect(result).toBe(storeState.customer.showCustomerSelection);
   });
 });

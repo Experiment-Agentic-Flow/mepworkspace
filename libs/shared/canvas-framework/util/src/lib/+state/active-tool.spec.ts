@@ -1,3 +1,4 @@
+import {CIRCLE_STYLES} from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import ActiveTool, { CanvasTool } from './active-tool';
 import { ActiveCanvasService } from './active.canvas.service';
@@ -96,6 +97,87 @@ describe('ActiveTool', () => {
 
       expect(ActiveTool.properties.label).toBe('existing');
     });
+
+    it('should set strokeWidth if given', () => {
+      ActiveTool.properties.strokeWidth = 10;
+
+      ActiveTool.changeProperties({ strokeWidth: 5 });
+
+      expect(ActiveTool.properties.strokeWidth).toBe(5);
+    });
+
+    it('should NOT set strokeWidth if NOT given', () => {
+      ActiveTool.properties.strokeWidth = 10;
+
+      ActiveTool.changeProperties({});
+
+      expect(ActiveTool.properties.strokeWidth).toBe(10);
+    });
+
+    it('should set highlighterWidth if given', () => {
+      ActiveTool.properties.highlighterWidth = 10;
+
+      ActiveTool.changeProperties({ highlighterWidth: 5 });
+
+      expect(ActiveTool.properties.highlighterWidth).toBe(5);
+    });
+
+    it('should NOT set highlighterWidth if NOT given', () => {
+      ActiveTool.properties.highlighterWidth = 10;
+
+      ActiveTool.changeProperties({});
+
+      expect(ActiveTool.properties.highlighterWidth).toBe(10);
+    });
+
+    it('should set highlighterStroke if given', () => {
+      ActiveTool.properties.highlighterStroke = 'existingBase';
+      ActiveTool.changeProperties({ highlighterColor: 'given' });
+      expect(ActiveTool.properties.highlighterStroke).toBe('given');
+    });
+
+    it('should NOT set highlighterStroke if NOT given', () => {
+      ActiveTool.properties.highlighterStroke = 'existingBase';
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.highlighterStroke).toBe('existingBase');
+    });
+
+    it('should set styleId if given', () => {
+      ActiveTool.properties.styleId = 'default';
+      ActiveTool.changeProperties({ styleId: 'given' });
+      expect(ActiveTool.properties.styleId).toBe('given');
+    });
+
+    it('should NOT set styleId if NOT given', () => {
+      ActiveTool.properties.styleId = 'default';
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.styleId).toBe('default');
+    });
+
+    it('should set circleStyle if given', () => {
+      ActiveTool.properties.circleStyle = CIRCLE_STYLES.circle;
+      ActiveTool.changeProperties({ circleStyle: CIRCLE_STYLES.triangle });
+      expect(ActiveTool.properties.circleStyle).toBe(CIRCLE_STYLES.triangle);
+    });
+
+    it('should NOT set circleStyle if NOT given', () => {
+      ActiveTool.properties.circleStyle = CIRCLE_STYLES.circle;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.circleStyle).toBe(CIRCLE_STYLES.circle);
+    });
+
+    it('should set radius if given', () => {
+      ActiveTool.properties.radius = 3;
+      ActiveTool.changeProperties({ radius: 5 });
+      expect(ActiveTool.properties.radius).toBe(5);
+    });
+
+    it('should NOT set radius if NOT given', () => {
+      ActiveTool.properties.radius = 3;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.radius).toBe(3);
+    });
+
   });
 
   describe('setTool()', () => {

@@ -8,7 +8,7 @@
     background: $col_white;
     box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.35);
     border-radius: 0px 10px 10px 0px;
-    padding:8px 0 8px 5px;
+    padding:8px 0 8px 5px;    
     z-index: 1000;
     & :hover{
       cursor: pointer;
@@ -47,3 +47,36 @@
     --fill:  #{$col_gray_2} !important;
     --stroke:  #{$col_gray_2} !important;
   }
+
+
+  button.btn.btn-light {
+    padding: 0;
+    height: 36px;
+    width: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  
+  .btnactive {
+    background-color: $col_blue_pale !important;
+    color: $col_trimble_blue_mid !important;
+    border-radius: 4px;
+  }
+  
+  .btn-light:not(:disabled):not(.disabled).active,
+  .btn-light:not(:disabled):not(.disabled):active,
+  .show > .btn-light.dropdown-toggle {
+    background-color: $col_white;
+    border-color: $col_white;
+    color: $col_trimble_gray;
+    box-shadow: none;
+    border-bottom: none;
+  }
+  
+  .btn-light.focus,
+  .btn-light:focus {
+    box-shadow: none;
+  }
+  
+  

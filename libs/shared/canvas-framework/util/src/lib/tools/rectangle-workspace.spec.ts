@@ -90,19 +90,23 @@ describe('RectangleWorkspaceTool', () => {
 
       it('if the pointer did move, should end workspace run with the rectangle scaled', () => {
         Config.DRAWINGSCALE = {
+          id: 'defaultscale',   
+          name: 'noScaleText',
           scaleType: 'NoScale',
-          screenLength: 1,
+          screenLength: 1,  
           screenUoM: {
+            id: 'defaultuom1',
             name: 'Inches',
             abbreviation: 'In',
-            IsMetric: false,
+            isMetric: false
           },
           drawingLength: 10,
           drawingUoM: {
+            id: 'defaultuom2',
             name: 'Feet',
             abbreviation: 'ft',
-            IsMetric: false,
-          },
+            isMetric: false
+          }
         };
         subject.onMouseDown({ e: new MouseEvent('test', { clientX: 10, clientY: 40 }) });
 

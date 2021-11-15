@@ -1,5 +1,6 @@
 export interface Annotation {
   id: string;
+  adder?: number;
   angle?: number;
   area?: number;
   backgroundColor: string;
@@ -77,4 +78,6 @@ export interface Annotation {
   width?: number;
   workspaceId?: string;
   highlighterPath?: string;
+  styleId?: string;
+  circleStyle?: string;
 }

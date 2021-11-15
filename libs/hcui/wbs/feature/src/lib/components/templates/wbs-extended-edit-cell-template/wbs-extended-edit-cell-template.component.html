@@ -6,7 +6,7 @@
 >
   <mep-wbs-extended-selection
     [items]="loadItems(cell)"
-    [selectedItem]="currentTag"
+    [selectedItems]="selectedTags"
     [isSimpleMode]="true"
     (itemSelected)="onItemSelected($event, cell)"
   >

@@ -1,7 +1,15 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
-::ng-deep #estimateViewContainer #createContainer.dx-template-wrapper.dx-item-content.dx-toolbar-item-content {
-  margin-right: 5px;
+::ng-deep .estimate-view-container {
+  height: 100%;
+
+  #mepGrid {
+    margin-right: 2px;
+  }
+
+  #createContainer.dx-template-wrapper.dx-item-content.dx-toolbar-item-content {
+    margin-right: 1px;
+  }
 }
 
 .estimate-grid-container {
@@ -46,17 +54,12 @@
   }
 }
 
-.estimate-view-container {
-  height: 100%;
-}
-
 #noItemsCardContainer {
   display: flex;
   align-items: center;
   justify-content: center;
   height: calc(100% - 50px);
-  width: 100%;
-  background-color: white;//change this
+  background-color: $col_white;
 }
 
 #noItemsCard {
