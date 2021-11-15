@@ -1,6 +1,6 @@
 <form [formGroup]="createStyleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
-    <dx-scroll-view height="450px">
+    <dx-scroll-view height="470px">
       <div class="custom-style-content">
         <div class="row">
           <div class="form-group col">
@@ -124,15 +124,18 @@
           </div>
         </div>
 
-        <div class="row" style="padding-left: 25px;">
+
+<!--      Only for dev-test, remove or hide this row-->
+        <div class="row" style="padding-left: 25px; display: flex; flex-direction: column;">
+          <span style="padding-top: 18px; font-size: 1.1em;">Point Preview</span>
           <mep-point-style-viewer
-                  [circleStyle]="circleStyle"
-                  [fill]="fill"
-                  [strokeColor]="vertexStroke"
-                  [vertexStroke]="vertexStroke"
-                  [strokeWidth]="strokeWidth"
-                  [radius]="radius"
-                  [linePattern]="linePattern"
+              [circleStyle]="circleStyle"
+              [fill]="fill"
+              [strokeColor]="vertexStroke"
+              [vertexStroke]="vertexStroke"
+              [strokeWidth]="strokeWidth"
+              [radius]="radius"
+              [linePattern]="linePattern"
           ></mep-point-style-viewer>
         </div>
       </div>
