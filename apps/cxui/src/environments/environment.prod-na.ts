@@ -4,7 +4,7 @@ import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   production: true,
   type: 'prod',
-  applicationId:'construction-xchange',
+  applicationId: 'construction-xchange',
   tpassUrl: '',
   redirectUrl: '',
   clientIdQ: '',
@@ -20,5 +20,5 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   applicationHome: 'welcome',
-  aptrinsicKey: ''
+  aptrinsicKey: '',
 };

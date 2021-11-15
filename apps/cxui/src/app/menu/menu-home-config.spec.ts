@@ -2,13 +2,9 @@ import { inject, TestBed } from '@angular/core/testing';
 import { MenuHomeConfig } from './menu-home-config';
 
 describe('MenuHomeConfig', () => {
-
-
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        MenuHomeConfig,
-      ],
+      providers: [MenuHomeConfig],
     });
   });
 
@@ -16,8 +12,8 @@ describe('MenuHomeConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  fit('should get the home menu empty', () => {
-       const subject = TestBed.inject(MenuHomeConfig);
+  it('should get the home menu empty', () => {
+    const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
     subject.menuOptions$.subscribe((v) => {
@@ -27,6 +23,4 @@ describe('MenuHomeConfig', () => {
     expect(emissions[0].menuTop.length).toEqual(0);
     expect(emissions[0].menuBottom.length).toEqual(0);
   });
-
-
 });

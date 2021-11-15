@@ -1,6 +1,5 @@
 import { LocalesRecord } from '@hcworkspace/shared/application-settings/model';
 
-
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   applicationHome: string;

@@ -686,7 +686,11 @@
       "undoInRun": "Undo",
       "deleteAnnotation": "Delete",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "adder": {
+        "enable": "Enable Adders",
+        "disable": "Disable Adders"
+      }
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -749,7 +753,20 @@
       "customRotationIntervalLabel": "Interval",
       "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
       "editSelection":"Edit Selection"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "Primary Search:",
+      "closeButton": "Close",
+      "drawResultsButton": "Draw Results"
+    },
+    "autoCountToast": {
+      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",

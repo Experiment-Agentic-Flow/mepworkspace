@@ -17,7 +17,7 @@ const routes: Routes = [
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,
-    data:{
+    data: {
       topBarElements: <TopBarElements>{
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: false,
@@ -39,12 +39,14 @@ const routes: Routes = [
   {
     path: 'region',
     canActivate: [MepAuthenticateGuard],
-    loadChildren: () => import('@hcworkspace/shared/application-settings/feature').then(m => m.SharedApplicationSettingsFeatureModule)
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
   },
   {
     path: 'companysettings',
     canActivate: [MepAuthenticateGuard],
-    loadChildren: () => import('@hcworkspace/shared/application-settings/feature').then(m => m.SharedApplicationSettingsFeatureModule)
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
   },
   {
     path: 'eula',
@@ -68,4 +70,4 @@ const routes: Routes = [
   imports: [BrowserModule, RouterModule.forRoot(routes)],
   exports: [RouterModule],
 })
-export class AppRoutingModule { }
+export class AppRoutingModule {}

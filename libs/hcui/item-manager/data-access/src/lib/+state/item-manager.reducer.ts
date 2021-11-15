@@ -7,7 +7,6 @@ import {
   loadFolderSuccess,
   loadFavoriteListsSuccess,
   saveFolderSuccess,
-  setActiveArea,
   setSelectedItem,
   loadItemListSuccess,
   setBreadCrumbs,
@@ -32,7 +31,6 @@ import {
   deleteFavoriteItemSuccess
 
 } from './item-manager.actions';
-import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
@@ -50,7 +48,6 @@ export interface ItemManagerState  //get response object
   childFolders: ItemManagerObject[];
   favoriteLists: FavoriteViewModel[];
   selectedFavorite: FavoriteViewModel;
-  activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
   header: string;
@@ -81,7 +78,6 @@ export const initialState: ItemManagerState = {
   childFolders:[],
   favoriteLists: [],
   selectedFavorite: null,
-  activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
   header: null,
@@ -102,7 +98,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         name: action.payload.name,
         childFolders: [...action.payload.childFolders],
         parentFolders: [...action.payload.parentFolders],
-        activeArea: null,
         partList: [],
         isItemList: action.payload.isItemList
       };
@@ -152,15 +147,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
           ...state,
           favoriteLists: [...action.payload],
           favoriteListsLoaded: true
-      };
-      break;
-    }
-
-    case setActiveArea.type: {
-      state = {
-        ...state,
-        activeArea: action.payload,
-        selectedItemId: null
       };
       break;
     }

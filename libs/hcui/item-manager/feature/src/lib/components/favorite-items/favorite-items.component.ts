@@ -53,7 +53,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     private favoritesService: FavoritesService
   ) {
     this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteItems };
-    this.itemManagerFacade.setSelectedArea(this.activeArea);
     this.configureGridOptions();
     this.clearSelectedItem(true);
 
