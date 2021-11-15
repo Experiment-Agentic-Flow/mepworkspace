@@ -11,13 +11,13 @@ import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) { }
+  constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) {}
 
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(LicenseActionTypes.SameCustomerSelection, LicenseActionTypes.CheckoutLicenseSuccess),
-        tap(() => this.router.navigate(['welcome']))
+        tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
   );
@@ -59,7 +59,9 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
           ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         ),
-        map(() => ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true })),
+        map(() =>
+          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true })
+        ),
         tap(() => this.router.navigate(['welcome']))
       ),
     { dispatch: false }
