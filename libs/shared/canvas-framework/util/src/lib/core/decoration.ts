@@ -3,26 +3,15 @@ import * as $ from 'jquery';
 import Config from '../config/config';
 import Calculate from './calculate';
 import ActiveCanvas from '../+state/active-canvas';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { Injectable } from '@angular/core';
 
-/** object decorations
- * build object with Decorations.draw<OBJECT>
- * pass options to specify special formatting or other considerations
- * special type is determined by builder method called, might want to consolidate but figure we can use the draw<OBJECT> functions to specify
- * different objects in the future
- *      Decorations.
- *                  getDefaultOptions
- *                  drawText
- *                  drawLengthText
- *                  drawElevationText
- *                  drawAdderText
- *                  drawLink
- *                  drawCrossPoint
- *                  attach (creates methods updateDecorations, showDecorations and removeDecorations on a canvas object)
- *                  updateDecorationText
- *                  getDecorationBindingPoint
- */
+@Injectable({
+  providedIn: 'root',
+})
 export default class Decoration {
+  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+
   static getDefaultOptions() {
     var options = {
       fontSize: 16,
@@ -91,7 +80,6 @@ export default class Decoration {
     // given a point x1, y1
     // draw 2 lines that intersect the point and is bigger than the radius
     var x1, y1, x2, y2, x3, y3, x4, y4;
-    var crossPoint: any = {};
     x1 = x - radius * 1.5;
     y1 = y + radius * 1.5;
     x2 = x + radius * 1.5;
@@ -100,7 +88,7 @@ export default class Decoration {
     y3 = y + radius * 1.5;
     x4 = x - radius * 1.5;
     y4 = y - radius * 1.5;
-    crossPoint.line1 = new fabric.Line([x1, y1, x2, y2], {
+    const line1 = new fabric.Line([x1, y1, x2, y2], {
       fill: 'rgba(15, 15, 15, 0.77)',
       stroke: 'rgba(15, 15, 15, 0.77)',
       strokeDashArray: style,
@@ -114,7 +102,7 @@ export default class Decoration {
       position: 'center',
     } as any); //todo remove nasty any by extending lineoptions
 
-    crossPoint.line2 = new fabric.Line([x3, y3, x4, y4], {
+    const line2 = new fabric.Line([x3, y3, x4, y4], {
       fill: 'rgba(15, 15, 15, 0.77)',
       stroke: 'rgba(15, 15, 15, 0.77)',
       strokeDashArray: style,
@@ -128,10 +116,10 @@ export default class Decoration {
       position: 'center',
     } as any); //todo remove nasty any by extending lineoptions
 
-    return crossPoint;
+    return { line1, line2 };
   }
 
-  static attach(object: any, decoration: any, persist = false) {
+  attach(object: any, decoration: any, persist = false) {
     object.decorations = object.decorations || [];
     object.persistDecorations = persist;
 
@@ -144,7 +132,7 @@ export default class Decoration {
     object.updateDecorations ||= (updateText: boolean) => {
       object.decorations.forEach((decoration: any) => {
         if (Config.DRAWINGSCALE.scaleType !== 'NoScale') {
-          const point = Decoration.getDecorationBindingPoint(object, decoration);
+          const point = this.getDecorationBindingPoint(object, decoration);
           const text = updateText ? Decoration.updateDecorationText(object, decoration) : decoration.text;
 
           decoration.set({ left: point.x, top: point.y, text });
@@ -168,6 +156,10 @@ export default class Decoration {
           _hideDecoration(decoration);
         }
       });
+
+      if(show) {
+        object.updateDecorations(true);
+      }
 
       delete object.visibleDecorations; // reset the value for visibleDecorations
 
@@ -224,9 +216,6 @@ export default class Decoration {
       case 'lengthDecoration':
         text = object.length + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object length
         break;
-      case 'elevationDecoration':
-        text = object.elevation + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
-        break;
       case 'areaDecoration':
         text = object.area + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object area
         break;
@@ -236,6 +225,7 @@ export default class Decoration {
       case 'adderDecoration':
         text = object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation; //update to current object elevation
         break;
+      case 'elevationDecoration':
       case 'textDecoration':
       case 'linkDecoration':
         text = decoration.text; //doesn't change
@@ -246,9 +236,10 @@ export default class Decoration {
     return text;
   }
 
-  //gets the location to bind the decoration based on object type and decoration.position
-  //TODO: handle decoration.offset; distance from object in pixels
-  static getDecorationBindingPoint(object: any, decoration: any) {
+  /**
+   * @returns the location to bind the decoration based on object type and decoration.position
+   */
+  getDecorationBindingPoint(object, decoration: { offset: number; position: string }) {
     var point: { x: number; y: number };
     switch (object.type) {
       case 'line':
@@ -274,6 +265,10 @@ export default class Decoration {
         );
         break;
     }
+
+    const offset = this.annotationObjectInfo.getAbsoluteCoordsOffset(object);
+    point.x += offset.left;
+    point.y += offset.top;
 
     return point;
   }

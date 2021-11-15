@@ -6,7 +6,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import { ContextInfo, ContextProcessor } from './context.processor';
 
 describe('ContextProcessor', () => {
@@ -24,19 +24,13 @@ describe('ContextProcessor', () => {
 
   describe('buildContextInfo', () => {
     it('should return nothing if active mode is pan', () => {
-      ActiveMode.mode.name = Constants.MODES.pan;
-      const result = contextProcessor.buildContextInfo(pointer);
-      expect(result).toBeFalsy();
-    });
-
-    it('should return nothing if active mode is auto count', () => {
-      ActiveMode.mode.name = 'Auto Count';
+      ActiveMode.mode.name = MODES.pan;
       const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
 
     it('should return nothing if active mode is review on drawing', () => {
-      ActiveMode.mode.name = 'reviewOnDrawing';
+      ActiveMode.mode.name = MODES.reviewOnDrawing;
       const result = contextProcessor.buildContextInfo(pointer);
       expect(result).toBeFalsy();
     });
@@ -44,7 +38,7 @@ describe('ContextProcessor', () => {
     describe('context info', () => {
       beforeEach(() => {
         // ensure context info is populated
-        ActiveMode.mode.name = '';
+        ActiveMode.mode.name = MODES.select;
         ActiveRun.inProgress = false;
         ActiveRun.run.length = 0;
       });
@@ -161,6 +155,52 @@ describe('ContextProcessor', () => {
         runLength: 1,
       } as ContextInfo);
       expect(result).toBe(true);
+    });
+  });
+
+  describe('canToggleAdders', () => {
+    it('should return false if run is not active', () => {
+      const result = contextProcessor.canToggleAdders({
+        activeRun: false,
+        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    describe('if run is active', () => {
+      it(`should return true if run type is connectedLine`, () => {
+        const result = contextProcessor.canToggleAdders({
+          activeRun: true,
+          runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        } as ContextInfo);
+        expect(result).toBe(true);
+      });
+
+      [
+        AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+        AnnotationsConstants.GROUP_TYPE.arrow,
+        AnnotationsConstants.GROUP_TYPE.calibrationLine,
+        AnnotationsConstants.GROUP_TYPE.circle,
+        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+        AnnotationsConstants.GROUP_TYPE.dimensionLine,
+        AnnotationsConstants.GROUP_TYPE.highlighter,
+        AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        AnnotationsConstants.GROUP_TYPE.linkedView,
+        AnnotationsConstants.GROUP_TYPE.rectangle,
+        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        AnnotationsConstants.GROUP_TYPE.stickyNote,
+        AnnotationsConstants.GROUP_TYPE.searchResults,
+        AnnotationsConstants.GROUP_TYPE.pointGroup,
+        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      ].forEach((groupType) =>
+        it(`should return false if run type is ${groupType}`, () => {
+          const result = contextProcessor.canToggleAdders({
+            activeRun: true,
+            runType: groupType,
+          } as ContextInfo);
+          expect(result).toBe(false);
+        })
+      );
     });
   });
 

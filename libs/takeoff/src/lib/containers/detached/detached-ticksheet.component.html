@@ -1,5 +1,5 @@
 <ng-container *transloco="let t; read: 'ticksheet'">
-  <div class="content-container" [class.new-navigation]="isNewApplicationNavigationEnabled$ | async">
+  <div class="content-container">
     <div class="title-drawings">{{t('projectDrawings')}}</div>
     <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail" [selectedEstimateId]="selectedEstimateId$ | async"
       [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
@@ -10,12 +10,5 @@
       || (isCreatingJobItem$ | async)"
       mepBusySize="large" mepBusyPosition="centre">
     </mep-takeoff-ticksheet>
-  </div>
-  <div *ngIf="!(isNewApplicationNavigationEnabled$ | async)" class="footer">
-    <div class="pricing-button">
-      <mep-ticksheet-totals [fullScreenTicksheet]="true" [currencySymbol$]="currency$" [align]="'horizontal'"></mep-ticksheet-totals>
-      <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">{{t('footer.nextSummary')}}
-      </button>
-    </div>
   </div>
 </ng-container>

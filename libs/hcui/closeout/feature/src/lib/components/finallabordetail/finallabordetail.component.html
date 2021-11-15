@@ -6,8 +6,8 @@
     <div class="col-10">
       <div class="line-item-title">
         <span>{{ t('laborTab.directLabor') }}
-          <span *ngIf="!(isNewApplicationNavigationEnabled$ | async) || !isV2Estimate" class="clickable-text view-button" (click)="onViewDirectLabor()">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="(isNewApplicationNavigationEnabled$ | async) && isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
+          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewDirectLabor()">({{ t('finalPricingTab.view') }})</span>
+          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
         </span>
       </div>
     </div>
@@ -24,8 +24,8 @@
     <div class="col-10">
       <div class="line-item-title">
         <span>{{ t('laborTab.breakdownFactoring') }}
-          <span *ngIf="!(isNewApplicationNavigationEnabled$ | async) || !isV2Estimate" class="clickable-text view-button" (click)="onViewBreakdownFactoring()">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="(isNewApplicationNavigationEnabled$ | async) && isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
+          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewBreakdownFactoring()">({{ t('finalPricingTab.view') }})</span>
+          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
         </span>
       </div>
     </div>
@@ -42,8 +42,8 @@
     <div class="col-10">
       <div class="line-item-title">
         <span>{{ t('laborTab.indirectLabor') }}
-          <span *ngIf="!(isNewApplicationNavigationEnabled$ | async) || !isV2Estimate" class="clickable-text view-button" (click)="onViewIndirectLabor()">({{ t('finalPricingTab.view') }})</span>
-          <span *ngIf="(isNewApplicationNavigationEnabled$ | async) && isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
+          <span *ngIf="!isV2Estimate" class="clickable-text view-button" (click)="onViewIndirectLabor()">({{ t('finalPricingTab.view') }})</span>
+          <span *ngIf="isV2Estimate" class="clickable-text view-button" [routerLink]="['/estimate-closeout/labor']">({{ t('finalPricingTab.view') }})</span>
         </span>
       </div>
     </div>

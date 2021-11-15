@@ -1,192 +1,152 @@
-import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject, Input } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Storage, AppState } from './+state/app.reducer';
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
-import { Observable, race, merge, of } from 'rxjs';
-import { NavigationService } from './services/navigation.service';
-import * as LogRocket from 'logrocket';
-import { ProductSetupService } from './services/product-setup.service';
-import { TranslocoService } from '@ngneat/transloco';
-import { locale, loadMessages } from 'devextreme/localization';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
-import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { DxLoadMessages } from './dx-load-message.model';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Store } from '@ngrx/store';
+import { locale } from 'devextreme/localization';
+import * as LogRocket from 'logrocket';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { environment } from '../environments/environment';
+import { AppState, Storage } from './+state/app.reducer';
 
 @Component({
-  selector: 'mep-root',
+  selector: 'mep-app',
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss']
+  styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit, OnDestroy {
-  isMenuHidden = false;
-  isLogoHidden = true;
-  itemManager = false;
-  isGainsightIconHidden = true;
-  isSettingsCogHidden = true;
-  showTopNav = false;
-  showVerticalMenu = false;
-  clickedInside = false;
-  showBusy$: Observable<boolean>
-  alive = true;
-  menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
+  private readonly unsubscribe$ = new Subject<void>();
   userName: string;
   userEmail: string;
-  headerIcon: string;
-  @Input() topBarElements: TopBarElements;
-  isNewNavTopBar: boolean;
-  routesWithNewNavTopBar = ['/customers', '/eula/download', '/eula'];
 
   constructor(
-    private ipAddressFacade: IpAddressFacade,
+    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
+    private estimatesFacade: EstimatesFacade,
+    private projectsFacade: ProjectsFacade,
+    private navigationFacade: NavigationFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private router: Router,
+    private aptrinsicService: AptrinsicService,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
-    public navigationService: NavigationService,
-    private productSetup: ProductSetupService,
-    private translation: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
-    private aptrinsicService: AptrinsicService,
-  ) {
+    private translocoService: TranslocoService
+  ) {}
 
-    this.router.events
+  ngOnInit(): void {
+    combineLatest([
+      this.navigationFacade.menuType$,
+      this.estimatesFacade.selectedEstimate$,
+      this.projectsFacade.selectedProject$,
+      this.navigationFacade.isMenuTypeLoaded$,
+    ])
       .pipe(
-        takeWhile(() => this.alive),
-        filter(event => event instanceof NavigationEnd)
+        takeUntil(this.unsubscribe$),
+        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
-      .subscribe((navEvent: NavigationEnd) => {
-        this.showVerticalMenu = false;
-        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-          this.isLogoHidden = true;
-          this.isGainsightIconHidden = true;
-          this.isSettingsCogHidden = true;
+      .subscribe(([menuType, selectedEstimate, selectedProject]) => {
+        if (menuType === HcuiMenuType.Projects && selectedProject) {
+          this.navigationFacade.setTitle(selectedProject.name);
+        } else if (selectedEstimate && menuType === HcuiMenuType.Estimates) {
+          this.navigationFacade.setTitle(selectedEstimate.name);
         } else {
-          this.isLogoHidden = false;
-          this.isGainsightIconHidden = false;
-          this.isSettingsCogHidden = false;
+          this.navigationFacade.setTitle(undefined);
         }
-        this.routesWithNewNavTopBar.includes(navEvent.url) ? this.isNewNavTopBar = true : this.isNewNavTopBar = false;
       });
 
-    this.ipAddressFacade.loadIpAddress();
+    combineLatest([
+      this.translocoService.events$,
+      this.mepAuthenticateFacade.isTrimbleAdmin$,
+    ])
+      .pipe(
+        filter(([event, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([event, isTrimbleAdmin]) => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'graphicalTakeoffSettingsMenuLink',
+            link: '/settings',
+            description: this.translocoService.translate('settingsMenu.graphicalTakeoffSettings'),
+            isVisible: environment.features.settings,
+          },
+          {
+            id: 'picklistMenuLink',
+            link: '/adminpicklist',
+            description: this.translocoService.translate('settingsMenu.picklistManagement'),
+            isVisible: isTrimbleAdmin,
+          },
+          {
+            id: 'companySettingsMenuLink',
+            link: '/companysettings',
+            description: this.translocoService.translate('settingsMenu.companySettings'),
+            isVisible: true,
+          },
+        ]);
+      });
 
-
-    this.appSettingsFacade.companySettings$.pipe(
-      filter(companySettings => companySettings != null && companySettings.region !== null),
-      takeWhile(() => this.alive))
-      .subscribe(companySettings => {
+    this.appSettingsFacade.companySettings$
+      .pipe(
+        filter((companySettings) => companySettings != null && companySettings.region !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((companySettings) => {
         const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
         locale(language);
         this.translocoLocaleService.setLocale(language);
       });
 
-    /* Added this handler because appropriate lang .json file will be lazy loading.
-      Sometimes eventhough we change language.
-      Because of lazy loading it wont provide right result(when we use translate method from translocoService)
-      This event trigger only once at first time loading. after that it will get from cache
-    */
-    this.translation.events$
-      .pipe(
-        filter(e => e.type === 'translationLoadSuccess' && e.payload.scope == null),
-        takeWhile(() => this.alive)
-      )
-      .subscribe(() => {
-        this.loadDxMessages();
-      });
-
-    this.menuItems$ = navigationService.menuItems$;
-    this.isMenuHidden = this.hideMenu(this.router.url);
-  }
-
-  ngOnInit() {
-    this.mepAuthenticateFacade.sessionToken$.pipe(
-      takeWhile(() => this.alive),
-      filter(token => token !== null),
-      withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
-    ).subscribe(([x, lr]) => {
-      if (lr) {
-        this.aptrinsicService.initializeGainsight();
-        this.userName = x.name;
-        this.userEmail = x.email;
-
-        LogRocket.init('nrtgow/truest', {
-          network: {
-            requestSanitizer: request => {
-              const myreq = <any>request;
-
-              if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
-                // ignore the request response pair
-                return null;
-              }
-
-              // otherwise log the request normally
-              return request;
-            },
-          },
-        });
-
-        LogRocket.identify(
-          this.userName,
-          { name: this.userName, email: this.userEmail }
-        );
-      }
-    });
-
-    const routeStarted$ = this.router.events.pipe(
-      filter(event => event instanceof NavigationStart)
-    );
-    const routeFinished$ = this.router.events.pipe(
-      filter(event => (event instanceof NavigationEnd) || (event instanceof NavigationCancel) || (event instanceof NavigationError)),
-      mapTo(false)
-    );
-
-    // start race for route to finish before 250ms, if it does not then busy will emit true. Route finished event will always cause an emission of false.
-    const routeBusy$ = merge(race(of(true).pipe(delay(250)), routeFinished$), routeFinished$).pipe(distinct());
-    this.showBusy$ = routeStarted$.pipe(switchMapTo(routeBusy$));
-
-    this.renderer.listen('window', 'storage', event => {
+    this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((token) => token !== null),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([x, lr]) => {
+        if (lr) {
+          this.aptrinsicService.initializeGainsight();
+          this.userName = x.name;
+          this.userEmail = x.email;
+
+          LogRocket.init('nrtgow/truest', {
+            network: {
+              requestSanitizer: (request) => {
+                const myreq = <any>request;
+
+                if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
+                  // ignore the request response pair
+                  return null;
+                }
+
+                // otherwise log the request normally
+                return request;
+              },
+            },
+          });
+
+          LogRocket.identify(this.userName, { name: this.userName, email: this.userEmail });
+        }
+      });
   }
 
-  onCurrentRouteChanged(route) {
-    this.isMenuHidden = this.hideMenu(route);
-    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
-      route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
-    this.headerIcon = this.productSetup.getHeaderIcon(this.isMenuHidden);
-  }
-
-  @HostListener("document:click", ["$event"])
-  click(event) {
-    if (!this.clickedInside) {
-      this.showVerticalMenu = false;
-    }
-    this.clickedInside = false;
-  }
-
-  ngOnDestroy() {
-    this.alive = false;
-  }
-
-  hideMenu(route: string) {
-    // Show menu only on takeoff and ticksheet pages
-    return !(route === '/takeoff' || route === '/ticksheet' || route.startsWith('/estimate-takeoff') || route === '/graphical-takeoff');
-  }
-
-  loadDxMessages() {
-    let dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
-    //For "Today" button text in dxDateBox control i am overriding with our transloco localization text
-    dxLoadMessages.addMessage('dxCalendar-todayButtonText', this.translation.translate('calendar.today'));
-
-    //In the Devextreme control some of button, label inner text wont provide to change text directly. For those devextreme provide custom test via load message
-    //https://supportcenter.devexpress.com/Ticket/Details/T586314/cannot-translate-the-today-button-in-dxdatebox
-    loadMessages(dxLoadMessages.messages);
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
   }
 }

@@ -19,16 +19,21 @@ export interface IEnvironment {
   readonly features: IEnvironmentFeatures;
 
   readonly ampURI: string;
+  readonly autocountURI: string;
   readonly annotationsURI: string;
+  readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
   readonly authenticationURI: string;
   readonly authorizationURI: string;
   readonly azureSignalRConnectionInfoURI: string;
   readonly closeoutURI: string;
   readonly connectURI: string;
+  readonly connectLicensesURI: string;
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
+  readonly distributorManagementURI: string;
+  readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
@@ -53,7 +58,6 @@ export interface IEnvironment {
   readonly picklistURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly scheduleItemsURI: string;
   readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
@@ -62,10 +66,11 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
+  readonly topazAssemblyCloudURI: string;
   readonly topazURI: string;
+  readonly topazCloudURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
-  readonly distributorManagementURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -89,6 +94,8 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   filters: boolean;
+  mergeSplit: boolean;
+  canvasRendering: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -111,16 +118,21 @@ export class IEnvironmentTest implements IEnvironment {
   features = null;
 
   ampURI = null;
+  autocountURI = null;
   annotationsURI = null;
+  annotationsStylesURI = null;
   applicationSettingsURI = null;
   authenticationURI = null;
   authorizationURI = null;
   azureSignalRConnectionInfoURI = null;
   closeoutURI = null;
   connectURI = null;
+  connectLicensesURI = null;
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;
+  distributorManagementURI = null;
+  distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   drawingConvertURI = null;
   drawingScalesURI = null;
@@ -145,7 +157,6 @@ export class IEnvironmentTest implements IEnvironment {
   picklistURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  scheduleItemsURI = null;
   sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
@@ -154,8 +165,9 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   toolsURI = null;
   topazAssemblyURI = null;
+  topazAssemblyCloudURI = null;
   topazURI = null;
+  topazCloudURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
-  distributorManagementURI = null;
 }

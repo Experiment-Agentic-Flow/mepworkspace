@@ -53,7 +53,6 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
     private favoritesService: FavoritesService
   ) {
     this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteItems };
-    this.itemManagerFacade.setSelectedArea(this.activeArea);
     this.configureGridOptions();
     this.clearSelectedItem(true);
 
@@ -88,7 +87,7 @@ export class FavoriteItemsComponent implements OnInit, OnDestroy, ItemManagerChi
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.searchItemAdded$.pipe().subscribe((item) => {
+    options.api.events.searchItemAdded$.subscribe((item) => {
       this.favoritesService.addFavoriteListItemFromContentSearch(
         this.selectedFavorite.id,
         item,

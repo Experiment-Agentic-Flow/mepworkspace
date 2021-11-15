@@ -48,10 +48,10 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.setCustomersConnectLicenseId('ACC_123');
+    subject.setCustomersConnectLicenseId('ACC_123','SKU_TEST');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' })
+      ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'SKU_TEST' })
     );
   });
 

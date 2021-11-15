@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen, tap } from 'rxjs/operators';
+import { switchMap, mergeMap, filter, map, withLatestFrom, catchError, delay, retryWhen } from 'rxjs/operators';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
@@ -36,7 +36,7 @@ export class MepAuthenticateEffects {
     private mepCredentialService: MepCredentialService,
     private tokenParser: TokenParserService,
     private mepAuthenticateFacade: MepAuthenticateFacade
-  ) { }
+  ) {}
 
   @Effect()
   authLogout$ = this.actions$.pipe(
@@ -67,7 +67,7 @@ export class MepAuthenticateEffects {
     map((action: Authorize) => action.accessToken),
     switchMap((accessToken) => {
       return this.mepCredentialService.getSession(accessToken).pipe(
-        filter(sessionResponse => Boolean(sessionResponse)),
+        filter((sessionResponse) => Boolean(sessionResponse)),
         map((sessionResponse) => {
           const sessionToken = this.tokenParser.buildSessionToken(sessionResponse);
           return new SetToken(sessionToken);
@@ -115,7 +115,9 @@ export class MepAuthenticateEffects {
     }),
     switchMap((expiringToken) => {
       return this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
-        map((newSessionToken) => new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken })),
+        map(
+          (newSessionToken) => new TokenRefreshSuccess({ refreshedToken: newSessionToken, expiredToken: expiringToken })
+        ),
         retryWhen((errors) => {
           // Retry for a maximum of 5 times with a minute delay between each attempt.
           return errors.pipe(
@@ -124,7 +126,7 @@ export class MepAuthenticateEffects {
           );
         }),
         catchError(() => {
-          return of(new TokenRefreshFailed(expiringToken))
+          return of(new TokenRefreshFailed(expiringToken));
         })
       );
     })

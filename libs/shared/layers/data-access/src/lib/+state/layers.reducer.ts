@@ -1,0 +1,162 @@
+import { createReducer, on, Action } from '@ngrx/store';
+import * as LayersActions from './layers.actions';
+import { LayerTreeResponse } from '../models/layerTreeResponse';
+import { LayerNode } from '../models/layerNode';
+
+export const LAYERS_FEATURE_KEY = 'layers';
+
+export interface LayersState {
+  customerForestId?: string;
+  estimateTreeId?: string;
+
+  currentTree: LayerTreeResponse;
+  layers: LayerNode[];
+  treeLoaded: boolean;
+  nodesLoaded: boolean;
+  createLayerPopupVisible: boolean;
+  manageLayersVisible: boolean;
+  isLayerSaveInProgress: boolean;
+  isLayerDeleteInProgress: boolean;
+  selectedLayerId: string;  
+}
+
+export interface LayersPartialState {
+  readonly [LAYERS_FEATURE_KEY]: LayersState;
+}
+
+export const initialState: LayersState = {
+  currentTree: null,
+  layers: [],
+  treeLoaded: false,
+  nodesLoaded: false,
+  createLayerPopupVisible: false,
+  manageLayersVisible: false,
+  isLayerSaveInProgress: false,
+  isLayerDeleteInProgress: false,
+  selectedLayerId: null
+};
+
+const defaultLayerNode: LayerNode = {
+  id: 'default',
+  nodeName: 'Default',
+  metadata: { styleReferenceId: null },
+  treeId: null,
+  forestId: null,
+  deleted: false
+};
+
+const layersReducer = createReducer(
+  initialState,
+  on(LayersActions.initializeLayersForestSuccess, (state, action) => ({
+    ...state,
+    customerForestId: action.forestId
+  })),
+  on(LayersActions.initializeLayersForestFailure, (state, action) => ({
+    ...state,
+    customerForestId: null
+  })),
+  on(LayersActions.initializeEstimateTreeSuccess, (state, action) => ({
+    ...state,
+    estimateTreeId: action.treeId
+  })),
+  on(LayersActions.initializeEstimateTreeFailure, (state, action) => ({
+    ...state,
+    estimateTreeId: null
+  })),
+  on(LayersActions.checkAndCreateLayersTree, (state, action) => ({
+    ...state,
+    treeLoaded: false,
+    currentTree: null,
+    layers: [],
+    isLayerSaveInProgress: false,
+    isLayerDeleteInProgress: false,
+    createLayerPopupVisible: false,
+    manageLayersVisible: false,
+    selectedLayerId: null
+  })),
+  on(LayersActions.checkAndCreateLayersTreeSuccess, (state, action) => ({
+    ...state,
+    treeLoaded: true,
+    currentTree: action.treeDetail,
+    createLayerPopupVisible: false
+  })),
+  on(LayersActions.createLayerTreeSuccess, (state, action) => ({
+    ...state,
+    treeLoaded: true,
+    currentTree: action.treeDetail,
+    createLayerPopupVisible: false
+  })),
+  on(LayersActions.loadLayerNodes, (state, action) => ({
+    ...state,
+    nodesLoaded: false
+  })),
+  on(LayersActions.loadLayerNodesSuccess, (state, action) => {
+    const allLayerNodes = [defaultLayerNode, ...action.layerNodes]
+    return {
+      ...state,
+      layers: allLayerNodes,
+      nodesLoaded: true
+    }
+  }),
+  on(LayersActions.loadLayerNodesFailure, (state, action) => ({
+    ...state,
+    layers: [],
+    nodesLoaded: true
+  })),
+  on(LayersActions.addLayerNode, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: true,
+  })),
+  on(LayersActions.addLayerNodeSuccess, (state, action) => ({
+    ...state,
+    layers: [action.node, ...state.layers],
+    isLayerSaveInProgress: false,
+    createLayerPopupVisible: false
+  })),
+  on(LayersActions.toggleCreateLayerDialog, (state, action) => ({
+    ...state,
+    createLayerPopupVisible: action.state
+  })),
+  on(LayersActions.toggleManageLayerSlider, (state, action) => ({
+    ...state,
+    manageLayersVisible: action.state
+  })),
+  on(LayersActions.setSelectedLayer, (state, action) => ({
+    ...state,
+    selectedLayerId: action.layerId
+  })),
+  on(LayersActions.clearSelectelayer, (state, action) => ({
+    ...state,
+    selectedLayerId: null
+  })),
+  on(LayersActions.deleteLayer, (state, action) => ({
+    ...state,
+    isLayerDeleteInProgress: true
+  })),
+  on(LayersActions.deleteLayerSuccess, (state, action) => {
+    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
+    const layer = state.layers[targetLayerIndex];
+    const updatedLayer = {
+      ...layer,
+      deleted: true
+    };
+
+    const updatedLayers  = [...state.layers];
+    updatedLayers[targetLayerIndex] = updatedLayer;
+
+    return {
+      ...state,
+      layers: updatedLayers,
+      selectedLayerId: null,
+      isLayerDeleteInProgress: false
+    };
+  }),
+  on(LayersActions.deleteLayerFailure, (state, action) => ({
+    ...state,
+    isLayerDeleteInProgress: false
+  })),
+);
+
+export function reducer(state: LayersState | undefined, action: Action) {
+  return layersReducer(state, action);
+}

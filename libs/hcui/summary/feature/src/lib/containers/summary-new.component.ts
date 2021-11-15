@@ -16,6 +16,7 @@ import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-summary-new',
@@ -27,19 +28,21 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   private isAlive = true;
+  private estimateId: string;
+  private applicationId = 'hcui';
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
-  selectedItemIds: string[][] = [];
-
+  selectedItems = [];
+  isSupplierPricingEnabled$: Observable<boolean>;
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private priceUpdateService: PriceUpdateService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -61,7 +64,10 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
         this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
       });
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
+    this.isSupplierPricingEnabled$ = this.stateService.isSupplierPricingEnabled$;
+    this.stateService.selectedEstimateId$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((estimateId) => (this.estimateId = estimateId));
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -88,14 +94,14 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     }
   };
 
-  onSelectionChanges(selectedRows: any) {
-    this.selectedItemIds = selectedRows.map((row) => row.id);
+  onSelectionChanges(selectedRows: any[]) {
+    this.selectedItems = selectedRows;
   }
 
   onQuotePanelSendQuoteClicked(sendQuoteModel) {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
-    this.selectedItemIds.forEach((ids) => ids.forEach((id) => itemIds.push(id)));
+    this.selectedItems.forEach((item) => itemIds.push(...item.id));
 
     combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
       .pipe(
@@ -157,6 +163,30 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       .subscribe((quoteModel) => {
         this.newQuoteModel = quoteModel;
       });
+  }
+
+  onGetPricesClicked() {
+    this.stateService
+      .publishItemsForDistributorPricing(
+        this.applicationId,
+        this.estimateId,
+        this.selectedItems.map((item) => ({
+          itemId: item.itemId,
+          itemDescription: item.itemDescription,
+          quantity: item.quantity,
+          size: item.sizeString,
+          priceLaborUnit: item.priceLaborUnitDisplayValue,
+        }))
+      )
+      .subscribe(
+        (response) => {
+          console.log('Correlation Id: ' + response.correlationId);
+        },
+        (_) => {
+          this.toastService.error('Error occured on getting distributor prices for selected items');
+        }
+      );
+    this.router.navigate(['/summary/pricing']);
   }
 
   onCanDeactivateChanged(event) {

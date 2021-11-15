@@ -5,7 +5,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 import {
@@ -39,7 +39,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isEUContent: boolean;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
   loadTickSheetBusy$ = this.takeoffFacade.loaded$;
   selectedEstimateId = '';
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -72,7 +71,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         return selectedDrawing;
       })
     );
-    this.isNewApplicationNavigationEnabled$ = this.takeoffStateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {
@@ -82,7 +80,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
-      
+
     this.activeEstimate = this.estimatesFacade.selectedEstimate$;
     this.activeCommand = this.takeoffFacade.activeCommand$;
 
@@ -181,8 +179,8 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
       case COMMAND.cancelRun:
         this.takeoffFacade.runCancelled();
         break;
-      case COMMAND.deleteByTakeoffId:
-        const command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+      case COMMAND.hideAnnotationsByTakeoffIdsOnCanvas:
+        const command = this.toolsService.buildHideTakeoffsOnCanvasCommand(request.commandArgs);
         this.takeoffFacade.addCanvasCommand(command);
         break;
       default:

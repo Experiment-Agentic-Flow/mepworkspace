@@ -71,6 +71,8 @@ export enum COMMAND {
   changeMode = 'changeMode',
   changeTool = 'changeTool',
   changeToolProperties = 'changeToolProperties',
+  hideAnnotationsByTakeoffIdsOnCanvas = 'hideAnnotationsByTakeoffIdsOnCanvas',
+  toggleAutoCountResults = 'toggleAutoCountResults',
   toggleMode = 'toggleMode',
   toggleAnnotations = 'toggleAnnotations',
   toggleShadows = 'toggleShadows',
@@ -88,7 +90,6 @@ export enum COMMAND {
   setDrawingScale = 'setDrawingScale',
   setElevation = 'setElevation',
   deleteAnnotationById = 'deleteAnnotationById',
-  deleteByTakeoffId = 'deleteByTakeoffId',
   convertSVGStringToObject = 'convertSVGStringToObject',
   drawPaths = 'drawPaths',
   calibrateScaleMode = 'calibrateScaleMode',
@@ -143,11 +144,15 @@ export enum CANVAS_CALLBACK {
   /** Expected data: {svg: string} */
   svgExportedCallback = 'svgExportedCallback',
   deleteAnnotationCallBack ='deleteAnnotationCallBack',
+  deletePreventedCallBack = 'deletePreventedCallBack',
   createWorkspaceCallback = 'createWorkspaceCallback',
   calibrateWorkspaceCallback = 'calibrateWorkspaceCallback',
   copyAnnotationsCallback = 'copyAnnotationsCallback',
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
-  foregroundCanvasCallback = 'foregroundCanvasCallback'
+  foregroundCanvasCallback = 'foregroundCanvasCallback',
+  toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
+  toggleAdderModeCallback = 'toggleAdderModeCallback',
+  patternSearchAreaCallBack = 'patternSearchAreaCallBack'
 }
 
 export enum CANVAS_CALLBACK_TYPE {

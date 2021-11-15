@@ -14,13 +14,13 @@ export class HeaderPage {
   EstimateName = element(by.css('[data-test="selected-estimate-name"]'));
   ItemManagerLink = element(by.id('itemManagerMenuLink'));
   MenuOnTakeoffScreenButton = element(by.id('verticalMenuOpen'));
-  SignOutButton = element(by.id('settingsLogout'));
+  SignOutButton = element(by.id('signOut'));
   SignOutPopupButton = element(by.css('[aria-label="Sign Out"]'));
   UserName = element(by.css('[class="user-name"]'));
   UserSettings = element(by.id('userSettings'));
   ContantactsLink = element(by.id('contactsMenuLink'));
   SitesLink = element(by.id('sitesMenuLink'));
-  settingsCog = element(by.id('settings-cog'));
+  settingsCog = element(by.id('settingsCog'));
   companySettingsMenu = element(by.id('companySettingsMenuLink'));
 
   async clickCompanySettingsMenu(): Promise<void> {

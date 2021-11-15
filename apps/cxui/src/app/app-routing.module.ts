@@ -1,10 +1,12 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
+
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
 import { WelcomeComponent } from './components/welcome/welcome.component';
 import { RedirectGuard } from './services/redirect.guard';
+import { CxuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -15,12 +17,50 @@ const routes: Routes = [
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
     resolve: { CustomerResolverService },
   },
   {
     path: 'welcome',
     canActivate: [MepAuthenticateGuard],
     component: WelcomeComponent,
+    data: {
+      menuType: CxuiMenuType.Home,
+    },
+  },
+  {
+    path: 'region',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+  },
+  {
+    path: 'companysettings',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+  },
+  {
+    path: 'eula',
+    loadChildren: () =>
+      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
   },
 ];
 

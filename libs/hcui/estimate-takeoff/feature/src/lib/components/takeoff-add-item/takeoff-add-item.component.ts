@@ -1,11 +1,12 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+
+import { Catalog, EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '../../application-services/state.service';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
@@ -53,6 +54,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isFeatureProWbsEnabled$: Observable<boolean>;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
+  isFeatureProWbsEnabled: boolean;
 
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
@@ -86,12 +88,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private estimateLineItemService: EstimateLineItemService
   ) {}
 
   ngOnInit() {
     this.initalizeLaborAndPriceModel();
-
     this.addTakeoffForm = this.formBuilder.group({
       selectedSizeFormControl: new FormControl(null, [this.sizeRequiredValidator.bind(this)]),
     });
@@ -116,21 +118,21 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       this.sizes = sizes;
     });
 
-    this.stateService.isManageWbsSliderOpened$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isManageWbsSliderOpen) => {
-        this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
-
-        // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
-        this.isManageWbsVisible = isManageWbsSliderOpen;
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.selectedWbsNode$ = this.stateService.lastUsedNode$;
-      });
+    this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
+      // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
+      this.isManageWbsVisible = isManageWbsSliderOpen;
+      this.wbsNodes$ = this.stateService.customerWbsNodes$;
+      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
+    });
 
     if (this.isCustomizeAssemblyEnabled) {
       this.addTakeoffForm.addControl(
         'assemblyDescriptionFormControl',
-        new FormControl({ value: undefined, disabled: true }, [Validators.required, Validators.maxLength(100)])
+        new FormControl(
+          { value: undefined, disabled: true },
+          [Validators.required, Validators.maxLength(100)],
+          this.uniqueAssemblyDescriptionValidatorFn.bind(this)
+        )
       );
     }
 
@@ -171,18 +173,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
           api: {
             commit: this.onCommitButtonClicked.bind(this),
             cancel: this.onCancelButtonClicked.bind(this),
-            clearItemQuantity: this.clearItemQuantity.bind(this)
+            clearItemQuantity: this.clearItemQuantity.bind(this),
           },
         });
-      });
-
-    // Replace with async-validator: https://jira.trimble.tools/browse/HON-11304
-    this.estimateTakeoffFacade.isAssemblyDescriptionUniqueError$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((result) => {
-        if (result) {
-          this.showBusy = false;
-        }
       });
 
     // Listening for changes across multiple forms due to current implementation of the item quantity component
@@ -205,6 +198,32 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     );
 
     this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
+
+    this.stateService.isFeatureProWbsEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isFeatureProWbsEnabled) => {
+      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
+      if (isFeatureProWbsEnabled) {
+        this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
+      } else {
+        this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
+      }
+    });
+  }
+
+  uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
+    if (
+      !control.value ||
+      !this.estimateLineItem.estimateId ||
+      !(this.estimateLineItem.isAssembly && this.estimateLineItem.catalog === Catalog.Custom)
+    ) {
+      return of(null);
+    }
+
+    return this.estimateLineItemService.assemblyItemExists(this.estimateLineItem.estimateId, control.value).pipe(
+      map((doesExist: boolean) => {
+        return doesExist ? { duplicatedDescription: true } : null;
+      }),
+      catchError(() => of(null))
+    );
   }
 
   ngAfterViewInit() {
@@ -238,22 +257,30 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
     this.showBusy = true;
 
-    if (!this.addTakeoffForm?.valid || !this.itemQuantity.quantityForm.valid) {
+    if (this.addTakeoffForm?.invalid || !this.itemQuantity.quantityForm.valid) {
       return;
     }
 
-    const selectedNode: WbsNode = this.addTakeoffForm.value?.workBreakdown ?? {
-      id: null,
-      treeId: null,
-      nodeName: null,
-      forestId: null,
-    };
-
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
 
-    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
-    this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode);
-    this.takeoffCommitted.emit({ estimateItem: this.estimateLineItem, node: selectedNode });
+    if (this.isFeatureProWbsEnabled) {
+      let wbsNodes: WbsNodeExtended[] = [];
+      if (this.addTakeoffForm.value.workBreakdowns != null) {
+        wbsNodes = Object.values(this.addTakeoffForm.value.workBreakdowns);
+      }
+
+      this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
+    } else {
+      const selectedNode = this.addTakeoffForm.value?.workBreakdown ?? {
+        id: null,
+        treeId: null,
+        nodeName: null,
+        forestId: null,
+      };
+      this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode);
+    }
+
+    this.takeoffCommitted.emit();
     this.isFormSubmitted = false;
   }
 
@@ -296,7 +323,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.isOpen = false;
     this.isOpenChange.emit(this.isOpen);
     this.estimateTakeoffFacade.clearSelectedLineItem();
-    this.estimateTakeoffFacade.setIsAssemblyDescriptionUniqueError(false); // Replace with async-validator
     this.takeoffCancelled.emit();
   }
 

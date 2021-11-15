@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { CompanySettings, FeatureToggleData, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -15,7 +16,6 @@ export class EstimatesStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  featureScheduleItems$: Observable<boolean>;
   featureProjects$: Observable<boolean>;
   featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -30,6 +30,7 @@ export class EstimatesStateService extends StateService {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
+  isFeatureProWbsEnabled$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -40,7 +41,6 @@ export class EstimatesStateService extends StateService {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
-    this.featureScheduleItems$ = licenseFacade.featureScheduleItems$;
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
@@ -54,9 +54,9 @@ export class EstimatesStateService extends StateService {
     );
   }
 
-  resetUnassignedScheduleItems() {}
-
   resetLastUserWbsNode() {}
 
   setProjectId(projectId: string) {}
+
+  resetUsedWorkBreakdowns() {}
 }

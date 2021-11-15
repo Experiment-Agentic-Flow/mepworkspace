@@ -6,7 +6,22 @@ export enum StylesActionTypes {
   loadStylesSuccess = '[Styles] Load Styles Success',
   loadStylesError = '[Styles] Load Styles Failure',
 
-  toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog'
+  toggleCreateStyleDialog = '[Styles] Toggle Create Style Dialog',
+  createStyle = '[Styles] Create Style',
+  createStyleSuccess = '[Styles] Create Style Success',
+  createStyleError = '[Styles] Create Style Failure',
+
+  setSelectedStyle = '[Styles] Set Selected Style',
+  clearSelectedStyle = '[Styles] Clear Selected Style',
+  setActiveStyle = '[Styles] Set Active Style',
+  resetActiveStyle = '[Styles] Reset Active Style',
+  editStyle = '[Styles] Edit Style',
+  editStyleSuccess = '[Styles] Edit Style Success',
+  editStyleError = '[Styles] Edit Style Failure',
+
+  deleteStyle = '[Style] Delete Style',
+  deleteStyleSuccess = '[Style] Delete Style Success',
+  deleteStyleError = '[Style] Delete Style Failure'
 }
 
 export const loadStyles = createAction(
@@ -25,4 +40,63 @@ export const loadStylesError = createAction(
 export const toggleCreateStyleDialog = createAction(
   StylesActionTypes.toggleCreateStyleDialog,
   props<{ payload: boolean }>()
+);
+
+export const createStyle = createAction(
+  StylesActionTypes.createStyle,
+  props<{style: Style}>()
+);
+
+export const createStyleSuccess = createAction(
+  StylesActionTypes.createStyleSuccess,
+  props<{style: Style}>()
+)
+
+export const createStyleError = createAction(
+  StylesActionTypes.createStyleError
+);
+
+export const setActiveStyle = createAction(
+    StylesActionTypes.setActiveStyle,
+    props<{ styleId: string }>()
+);
+
+export const resetActiveStyle = createAction(
+    StylesActionTypes.resetActiveStyle,
+)
+
+export const setSelectedStyle = createAction(
+  StylesActionTypes.setSelectedStyle,
+  props<{ styleId: string }>()
+);
+
+export const clearSelectedStyle = createAction(
+  StylesActionTypes.clearSelectedStyle
+);
+
+export const editStyle = createAction(
+  StylesActionTypes.editStyle,
+  props<{ style: Style }>()
+);
+
+export const editStyleSuccess = createAction(
+  StylesActionTypes.editStyleSuccess,
+  props<{ style: Style }>()
+)
+
+export const editStyleError = createAction(
+  StylesActionTypes.editStyleError
+);
+
+export const deleteStyle = createAction(
+  StylesActionTypes.deleteStyle
+);
+
+export const deleteStyleSuccess = createAction(
+  StylesActionTypes.deleteStyleSuccess,
+  props<{ styleId: string }>()
+);
+
+export const deleteStyleError = createAction(
+  StylesActionTypes.deleteStyleError
 );

@@ -2,7 +2,7 @@ import { CloseoutStateService } from '@hcworkspace/hcui/closeout/feature';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -12,7 +12,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
   allEstimates$: Observable<Estimate[]>;
   currency$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
-  featureNewApplicationNavigation$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateId$: Observable<string>;
@@ -27,7 +26,6 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.allEstimates$ = this.estimateFacade.allEstimates$;
     this.currency$ = this.estimateFacade.currency$;
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
-    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;

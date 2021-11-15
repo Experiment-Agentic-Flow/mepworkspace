@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  envType: 'prod',
   applicationId: 'livecount-next',
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
@@ -13,7 +14,9 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
+  autocountURI: 'https://livecount.trimble.com/autocount',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
+  annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
 
   productSKUs: [
     //TODO:
@@ -42,7 +45,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -57,7 +60,11 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
+  connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
+  organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/'
 };

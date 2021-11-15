@@ -17,6 +17,7 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
   const AddToRunConnectedLineId1 = _stateHandler.GetAnnotationPropertyValue('id', 0, 3);
   const AddToRunconnectedLineId2 = _stateHandler.GetAnnotationPropertyValue('id', 0, 5);
 
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
@@ -24,8 +25,8 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
     const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord100];
     const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord85];
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, 'endRun');
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new AnnotationDrawHelper().DrawAnyBasicAnnotation('length', 'click', xArray, yArray, true);
     await browser.sleep(500);
   });
 
@@ -38,7 +39,7 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
       const xArray = [CoordinatesResources.XCoord200, CoordinatesResources.XCoord350];
       const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord150];
 
-      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption(100, 85, 'addToRun');
+      await new ContextMenuHelper().LaunchContextMenuAtLocationClickMenuOption('SingleClick', 100, 85, 'addToRun');
       await _annotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
       await _annotationHelper.endRun();
       await browser.sleep(500);
@@ -62,7 +63,7 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
         expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 3)).toBe('connectedLine');
         expect(await _stateHandler.GetAnnotationPropertyValue('id', 0, 3)).toBeDefined();
         expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 3)).toBe('line');
-        expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 3)).toBe(31.13);
+        expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 3)).toBe(31.17);
     });
 
     it('should verify annotation properties for the FIRST POINT placed via Add to Run', async () => {
@@ -83,7 +84,7 @@ describe('Perform ADD TO RUN for existing Length Annotation and verify propertie
         expect(await _stateHandler.GetAnnotationPropertyValue('groupType', 0, 5)).toBe('connectedLine');
         expect(await _stateHandler.GetAnnotationPropertyValue('id', 0, 5)).toBeDefined();
         expect(await _stateHandler.GetAnnotationPropertyValue('type', 0, 5)).toBe('line');
-        expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 5)).toBe(50.89);
+        expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 5)).toBe(50.95);
     });
 
     it('should verify annotation properties for the SECOND POINT placed via Add to Run', async () => {

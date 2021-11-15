@@ -4,6 +4,7 @@ import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { SubquotelistComponent } from './subquotelist.component';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 class SubContractorMock implements SubContractor{
   id: string;     name: string;
@@ -37,14 +38,25 @@ describe('SubquotelistComponent', () => {
   closeoutFacadeStub = <any> {
     subGroups$: of(),
     updateSub() {},
-    updateQuote() {}
+    updateQuote() {},
+    updateQuoteUsingLineItemData() {}
   }
+
+  const dummyEstimate = <any>{
+    version: 1,
+  };
+
+  let estimateFacadeStub: EstimatesFacade;
+  estimateFacadeStub = <any>{
+    selectedEstimate$: of(dummyEstimate),
+  };
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SubquotelistComponent, SubquoteMockComponent ],
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
       ]
     })
     .compileComponents();
@@ -60,7 +72,35 @@ describe('SubquotelistComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  [
+    { estimateVersion: 1, expectedResponse: false },
+    { estimateVersion: 2, expectedResponse: true },
+  ].forEach((testCase) => {
+    it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      const testEstimate = <any>{
+        version: testCase.estimateVersion,
+      };
+      estimateFacade.selectedEstimate$ = of(testEstimate);
 
+      const fixture = TestBed.createComponent(SubquotelistComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.isV2Estimate).toEqual(testCase.expectedResponse);
+    });
+  });
+
+  it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    estimateFacade.selectedEstimate$ = of(undefined);
+
+    const fixture = TestBed.createComponent(SubquotelistComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isV2Estimate).toEqual(false);
+  })
 
   it('should call beginEdit', () => {
     const subContractorModel = new SubContractorMock();
@@ -87,6 +127,7 @@ describe('SubquotelistComponent', () => {
     subModel.name = 'new name';
 
     component.currentlyEditingSubContractor = null;
+    component.isV2Estimate = false;
     expect(component.acceptEdit(subModel)).toBeFalsy();
 
     component.currentlyEditingSubContractor = subModel;
@@ -95,6 +136,23 @@ describe('SubquotelistComponent', () => {
     spyOn(closeoutFacadeStub, 'updateQuote');
     component.acceptEdit(subModel);
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
+    expect(component.currentlyEditingSubContractor).toBeNull();
+  });
+
+  it('should call updateQuoteUsingLineItemData from closeout facade on edit accept for v2 estimates', () => {
+    const subModel = new SubContractorMock();
+    subModel.name = 'new name';
+
+    component.currentlyEditingSubContractor = null;
+    component.isV2Estimate = true;
+    expect(component.acceptEdit(subModel)).toBeFalsy();
+
+    component.currentlyEditingSubContractor = subModel;
+    component.originalSubContractorName = 'original name';
+
+    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
+    component.acceptEdit(subModel);
+    expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
     expect(component.currentlyEditingSubContractor).toBeNull();
   });
 
@@ -111,6 +169,7 @@ describe('SubquotelistComponent', () => {
     // set up for private method
     const subContractorGroupModel = new SubContractorMock();
     subContractorGroupModel.name = 'test';
+    component.isV2Estimate = false;
     component.currentlyEditingSubContractor = subContractorGroupModel;
 
     const keyUpEnter = new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' });
@@ -129,6 +188,7 @@ describe('SubquotelistComponent', () => {
     // set up for private method
     const subContractorGroupModel = new SubContractorMock();
     subContractorGroupModel.name = 'test';
+    component.isV2Estimate = false;
     component.currentlyEditingSubContractor = subContractorGroupModel;
 
     // Mock Attr to pass to the function
@@ -153,6 +213,7 @@ describe('SubquotelistComponent', () => {
   it('should delete sub contractor on deleteSubContractor', () => {
     const subContractorModel = new SubContractorMock();
     subContractorModel.deleted = false;
+    component.isV2Estimate = false;
 
     spyOn(closeoutFacadeStub, 'updateQuote');
     component.deleteSubContractor(subContractorModel);
@@ -160,9 +221,21 @@ describe('SubquotelistComponent', () => {
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
   });
 
+  it('should delete sub contractor and call updateQuoteUsingLineItemData from closeout facade on deleteSubContractor for v2 estimates', () => {
+    const subContractorModel = new SubContractorMock();
+    subContractorModel.deleted = false;
+    component.isV2Estimate = true;
+
+    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
+    component.deleteSubContractor(subContractorModel);
+    expect(subContractorModel.deleted).toBeTruthy();
+    expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
+  });
+
   it('should set quote active after calling onUseQuote', () => {
     const subContractorModel = new SubContractorMock();
     subContractorModel.active = false;
+    component.isV2Estimate = false;
 
     spyOn(closeoutFacadeStub, 'updateQuote');
     component.onUseQuote(subContractorModel, 1);
@@ -170,9 +243,31 @@ describe('SubquotelistComponent', () => {
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
   });
 
-  it('onUpdateQuote() should call closeoutFacade.updateQuote()', () => {
+  it('should set quote active and call updateQuoteUsingLineItemData from closeout facade after calling onUseQuote for v2 estimates', () => {
+    const subContractorModel = new SubContractorMock();
+    subContractorModel.active = false;
+    component.isV2Estimate = true;
+
+    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
+    component.onUseQuote(subContractorModel, 1);
+    expect(subContractorModel.active).toBeTruthy();
+    expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
+  });
+
+  it('onUpdateQuote() should call closeoutFacade.updateQuote() for v1 estimates', () => {
     spyOn(closeoutFacadeStub, 'updateQuote');
+    component.isV2Estimate = false;
+
     component.onUpdateQuote(null, 42);
     expect(closeoutFacadeStub.updateQuote).toHaveBeenCalled();
+  });
+
+
+  it('onUpdateQuote() should call closeoutFacade.updateQuoteUsingLineItemData()', () => {
+    spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
+    component.isV2Estimate = true;
+
+    component.onUpdateQuote(null, 42);
+    expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
   });
 });

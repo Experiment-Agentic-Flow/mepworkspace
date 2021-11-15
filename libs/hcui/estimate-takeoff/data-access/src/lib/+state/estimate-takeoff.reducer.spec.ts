@@ -227,19 +227,6 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.isLineItemDescriptionUniqueError).toBe(true);
       expect(updatedState.isEstimateItemError).toBe(true);
     });
-
-    it('should set setAssemblyDescriptionUniqueError and isEstimateItemError to true when setAssemblyDescriptionAlreadyExists is invoked with true', () => {
-      const action = EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true });
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <any>{ isAssembly: true },
-      };
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(updatedState.isAssemblyDescriptionUniqueError).toBe(true);
-      expect(updatedState.isEstimateItemError).toBe(true);
-    });
   });
 
   it('should set the isEstimateItemCreated and isEstimateItemError on false when createLineItem()', () => {

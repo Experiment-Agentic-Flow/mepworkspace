@@ -1,50 +1,69 @@
-import { Component, OnInit, Input, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { takeWhile } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnInit, Input, OnDestroy } from '@angular/core';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { NewContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-subaddquote',
   templateUrl: './subaddquote.component.html',
-  styleUrls: ['./subaddquote.component.scss']
+  styleUrls: ['./subaddquote.component.scss'],
 })
+
 export class SubaddquoteComponent implements OnInit, OnDestroy {
   alive = true;
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,
     estimateId: null,
-    groups: new Array<SubContractorGroup>()
+    groups: new Array<SubContractorGroup>(),
   });
   @Input() subContractorGroupModel: SubContractorGroup;
 
   newSubContractor: SubContractor[] = new Array<SubContractor>();
-  subContractorsSingle: SubContractor =
-    {
-      id: null,
-      name: this.translocoService.translate('closeout.subcontractorsTab.addQuote'),
-      using: false,
-      lumpSum: 0,
-      deleted: false,
-      active: false
-    };
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
+  subContractorsSingle: SubContractor = {
+    id: null,
+    name: this.translocoService.translate('closeout.subcontractorsTab.addQuote'),
+    using: false,
+    lumpSum: 0,
+    deleted: false,
+    active: false,
+  };
+  isV2Estimate: boolean;
+  estimateId: string;
+
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private translocoService: TranslocoService,
+    private estimatesFacade: EstimatesFacade
+  ) {}
 
   ngOnInit() {
     //fetch the existing model in state
     //used to see if we have subContractors/quotes yet
     //to route to save vs update
-    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
+    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe((x) => {
       if (x) {
         this.contractPayloadModel = x;
+      }
+    });
+
+    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+      this.estimateId = selectedEstimate?.id;
+      if (selectedEstimate?.version === 2) {
+        this.isV2Estimate = true;
+      } else {
+        this.isV2Estimate = false;
       }
     });
   }
 
   addSubContractor() {
     this.subContractorGroupModel.subContractors.push(this.subContractorsSingle);
-    const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(x => x.id === this.subContractorGroupModel.id)
+    const subContractorGroupModelIndex = this.contractPayloadModel.groups.findIndex(
+      (x) => x.id === this.subContractorGroupModel.id
+    );
     this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
 
     //if only one subContractor, we're creating a subContractor
@@ -52,9 +71,10 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
     //the subcontractor/quote to
     if (this.subContractorGroupModel.subContractors.length === 1) {
       this.closeoutFacade.saveSub(this.contractPayloadModel);
-    }
-    else {
-      this.closeoutFacade.updateQuote(this.subContractorsSingle);
+    } else {
+      this.isV2Estimate
+        ? this.closeoutFacade.updateQuoteUsingLineItemData(this.subContractorsSingle, this.estimateId)
+        : this.closeoutFacade.updateQuote(this.subContractorsSingle);
     }
   }
 

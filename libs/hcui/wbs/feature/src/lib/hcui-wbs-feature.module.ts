@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ManageWorkBreakdownsComponent } from './containers/manage-work-breakdowns/manage-work-breakdowns.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { DxButtonModule, DxDropDownBoxModule } from 'devextreme-angular';
+import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,7 +15,10 @@ import { ManageExtendedGroupingCellTemplateComponent } from './components/templa
 import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
 import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
+import { ManageExtendedWbsCellTemplateComponent } from './components/templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
+import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ReactiveFormsModule } from '@angular/forms';
 
 @NgModule({
   imports: [
@@ -28,6 +31,9 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     TranslocoLocaleModule.init(),
     DxDropDownBoxModule,
     HcuiWbsUiModule,
+    DxTooltipModule,
+    FormsModule,
+    ReactiveFormsModule,
     SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
@@ -38,7 +44,8 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent
+    WbsExtendedEditCellTemplateComponent,
+    ManageExtendedWbsCellTemplateComponent,
   ],
   exports: [
     ManageWorkBreakdownsComponent,
@@ -46,9 +53,8 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     ManageExtendedWbsComponent,
     WbsExtendedGroupingCellTemplateComponent,
     WbsExtendedCellTemplateComponent,
-    ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent
+    WbsExtendedEditCellTemplateComponent,
   ],
 })
 export class HcuiWbsFeatureModule {}

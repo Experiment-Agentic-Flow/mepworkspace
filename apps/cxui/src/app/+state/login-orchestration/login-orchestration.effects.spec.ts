@@ -1,12 +1,18 @@
-import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { Router } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
+
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
-import { CustomerSelected, CheckoutLicense, CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Customer, LicenseType } from '@hcworkspace/shared/mep-license-v3/model';
+import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
+import { GetSession, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
+
+import { LoginOrchestrationEffects } from './login-orchestration.effects';
+
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -42,26 +48,28 @@ describe('LoginOrchestrationEffects', () => {
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
 
-      actions$ = hot('a', { a: LicenseActionTypes.SameCustomerSelection() });
+      actions$ = hot('a', { a: LicenseActionTypes.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['welcome']);
     });
   });
 
-  it('should dispatch CheckoutLicense on CustomerSelected action', () => {
+  it('should dispatch loadLicense on CustomerSelected action', () => {
     const customer = <any>{ id: '1234' };
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: CustomerSelected(customer) });
+    actions$ = hot('a', { a: LicenseActionTypes.CustomerSelected(customer) });
 
-    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: CheckoutLicense({ customerId: customer.id }) }));
+    expect(subject.loadLicense$).toBeObservable(
+      hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id }) })
+    );
   });
 
-  it('should dispatch CustomerSelected on NewCustomerSelection action', () => {
+  it('should dispatch CustomerSelected on newCustomerSelection action', () => {
     const customer: Customer = <any>{
       id: '123',
       name: 'foo',
@@ -70,8 +78,89 @@ describe('LoginOrchestrationEffects', () => {
     };
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a:  LicenseActionTypes.NewCustomerSelection({customer:customer}) });
+    actions$ = hot('a', { a: LicenseActionTypes.newCustomerSelection({ customer: customer }) });
 
-    expect(subject.customerSelection$).toBeObservable(hot('a', { a:  LicenseActionTypes.CustomerSelected({customer:customer}) }));
+    expect(subject.customerSelection$).toBeObservable(
+      hot('a', { a: LicenseActionTypes.CustomerSelected({ customer: customer }) })
+    );
+  });
+
+  it('should dispatch clearApplicationSettings on loadLicenseSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: LicenseActionTypes.loadLicenseSuccess(<any>{}) });
+
+    expect(subject.clearApplicationSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() })
+    );
+  });
+
+  it('should dispatch GetSession on clearApplicationSettings action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: ApplicationSettingsActionTypes.clearApplicationSettings() });
+
+    expect(subject.checkSessionAcquired$).toBeObservable(hot('a', { a: new GetSession() }));
+  });
+
+  it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    actions$ = hot('a', { a: LicenseActionTypes.loadInitialFeatureFlagsSuccess({ flags: <any>{} }) });
+    expect(subject.loadSettings$).toBeObservable(
+      hot('a', {
+        a: ApplicationSettingsActionTypes.loadApplicationSettings(),
+      })
+    );
+  });
+
+  it('should redirect to region page on selectRegionForApplicationSettings action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: ApplicationSettingsActionTypes.selectRegionForApplicationSettings() });
+
+    expect(subject.selectRegion$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['region']);
+  });
+
+  it('should dispatch updateApplicationSettingsLoading and loadFeatureFlagsByGroup on saveApplicationSettingsSuccess action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    const payload = {
+      region: 'UK',
+    };
+    actions$ = hot('a', {
+      a: ApplicationSettingsActionTypes.saveApplicationSettingsSuccess(<any>{ applicationSettings: payload }),
+    });
+
+    expect(subject.fetchFlagsByRegion$).toBeObservable(
+      hot('(ab)', {
+        a: LicenseActionTypes.loadFeatureFlagsByGroup({ region: 'UK' }),
+        b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+      })
+    );
+    expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+  });
+
+  it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: new SessionAcquired() });
+
+    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: LicenseActionTypes.loadInitialFeatureFlags() }));
+  });
+
+  it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+    const payload = FeatureFlagsData.initialFeatureData;
+
+    actions$ = hot('a', { a: LicenseActionTypes.loadInitialFeatureFlagsSuccess(<any>{}) });
+
+    expect(subject.loadSettings$).toBeObservable(
+      hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
+    );
   });
 });

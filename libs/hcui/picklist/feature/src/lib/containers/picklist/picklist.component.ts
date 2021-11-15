@@ -3,14 +3,11 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
-import { PicklistNavigationService } from '../../services/picklist-navigation.service';
 import { Router } from '@angular/router';
 import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
-import { StateService } from '@hcworkspace/hcui/picklist/data-access';
 
 @Component({
   selector: 'mep-picklist',
@@ -24,27 +21,16 @@ export class PicklistComponent implements OnInit, OnDestroy {
   creating$ = this.picklistFacade.creating$;
   alive = true;
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
-  nextLocation$: Observable<string[]>;
   canAddNewSystem$: Observable<boolean>;
-  hasUnassignedScheduleItems: boolean;
   isRegionUSCA: boolean;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
-
-  selectedScheduleItems: PickListSetupViewModel[];
   selectedEstimate: EstimateViewModel;
 
   constructor(
     private picklistFacade: PicklistsFacade,
-    navService: PicklistNavigationService,
     public router: Router,
-    private scheduleItemsFacade: ScheduleItemsFacade,
     private estimateFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private stateService: StateService
   ) {
-    this.nextLocation$ = navService.menuItems$.pipe(
-      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
-    );
 
     const hasFinishedDeleting$ = this.picklistFacade.allPicklists$.pipe(
       distinctUntilChanged((previous, latest) => latest.length === previous.length),
@@ -57,15 +43,12 @@ export class PicklistComponent implements OnInit, OnDestroy {
     );
     const hasUserCancelled$ = this.picklistFacade.isModifyingSystem$.pipe(map(modifying => !modifying));
 
-    scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => (this.selectedScheduleItems = x));
-
     this.canAddNewSystem$ = merge(hasFinishedDeleting$, hasFinishedCreating$, hasUserCancelled$);
 
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe(companySettings => {
       this.isRegionUSCA = companySettings.region === 'US' || companySettings.region === 'CA';
     });
 
-    this.isNewApplicationNavigationEnabled$ = this.stateService.featureNewApplicationNavigation$;
   }
 
   ngOnInit() {
@@ -80,10 +63,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     //devnote: allPicklistsForTenant$ are all picklists from the NUD: context = Tenant_Publish
     this.picklistFacade.allPicklistsForTenant$.pipe(takeWhile(() => this.alive)).subscribe(y => {
       this.tenantPicklistsForEstimateCopy = [...y];
-    });
-
-    this.scheduleItemsFacade.unassignedScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe(list => {
-      this.hasUnassignedScheduleItems = list.length > 0 ? true : false;
     });
 
     this.estimateFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe(estimate => {
@@ -170,12 +149,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
       this.systemSetupViewModelsForEstimateCopy.forEach(x => (x.update = false));
     }
     this.picklistFacade.setIsModifyingSystem(isUpdate);
-  }
-
-  onMoveScheduleItems(indexOfSystem: number) {
-    this.systemSetupViewModelsForEstimateCopy[indexOfSystem].pickLists.push(...this.selectedScheduleItems);
-
-    this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimateCopy);
   }
 
   ngOnDestroy() {

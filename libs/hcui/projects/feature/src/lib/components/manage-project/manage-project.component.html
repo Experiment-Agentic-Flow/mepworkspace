@@ -33,7 +33,7 @@
             <input
               #projectName
               id="projectName"
-              class="theme-input"
+              class="theme-input input-with-clear"
               [class.invalid]="invalidProjectName()"
               name="projectName"
               formControlName="projectName"
@@ -95,7 +95,7 @@
             >
             </dx-date-box>
           </div>
-          <div class="form-group" *ngIf="!isTrialUser">
+          <div class="form-group">
             <label class="theme-input-label">{{ t('projects.inviteOthersToProject') }}</label>
 
             <mep-email-input

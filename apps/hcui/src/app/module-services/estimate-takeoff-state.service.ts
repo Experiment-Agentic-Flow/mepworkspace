@@ -47,11 +47,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isEditCustomItemsEnabled$: Observable<boolean>;
   isCustomizeAssemblyEnabled$: Observable<boolean>;
   selectedDrawing$: Observable<Drawing>;
-  featureNewApplicationNavigation$: Observable<boolean>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
+  featureReplaceLineItem$: Observable<boolean>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
+  isAutomaticFittingsEnabled$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -112,11 +113,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
-    this.featureNewApplicationNavigation$ = this.licenseFacade.featureNewApplicationNavigation$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
+    this.featureReplaceLineItem$ = this.licenseFacade.featureReplaceLineItem$;
 
     this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
+    this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {

@@ -24,7 +24,7 @@ export class ClipboardRulesService {
     switch (objects[0].groupType) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.GROUP_TYPE.circle).length > 1;
+        const canCopy = objects.filter((a: any) => a.type === AnnotationsConstants.TYPE.circle).length > 1;
 
         if (!canCopy) {
           return this.ruleResultFactory.failed(
@@ -32,7 +32,7 @@ export class ClipboardRulesService {
           );
         }
 
-        const hasMultiLink = objects.some((a: { multiDrawingLink: any; }) => a.multiDrawingLink);
+        const hasMultiLink = objects.some((a: { multiDrawingLink: any }) => a.multiDrawingLink);
 
         if (hasMultiLink) {
           return this.ruleResultFactory.failed(
@@ -61,6 +61,10 @@ export class ClipboardRulesService {
           AnnotationsConstants.GROUP_TYPE.stickyNote,
           AnnotationsConstants.GROUP_TYPE.highlighter,
           AnnotationsConstants.GROUP_TYPE.dimensionLine,
+          AnnotationsConstants.GROUP_TYPE.highlighterLine,
+          AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+          AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle,
+          AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
         ].includes(obj.groupType)
     );
 
@@ -93,7 +97,9 @@ export class ClipboardRulesService {
           return false;
         }
       } else if (obj.isIsometric) {
-        reason = this.translocoService.translate('canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing');
+        reason = this.translocoService.translate(
+          'canvas.copy-paste.rulesWarningMessages.cannotPasteIsometricAnnotationOnScaledDrawing'
+        );
         return false;
       }
       return true;

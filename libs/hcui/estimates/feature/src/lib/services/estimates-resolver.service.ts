@@ -1,4 +1,5 @@
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { throwError, merge } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { EstimatesFacade, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
@@ -9,10 +10,11 @@ import { Actions, ofType } from '@ngrx/effects';
   providedIn: 'root',
 })
 export class EstimatesResolverService implements Resolve<boolean> {
-  constructor(private estimatesFacade: EstimatesFacade, private actions$: Actions) {}
+  constructor(private estimatesFacade: EstimatesFacade, private actions$: Actions, private stylesFacade: StylesFacade) {}
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot,) {
     this.estimatesFacade.loadAll();
+    this.stylesFacade.resetActiveStyle();
 
     const success$ = this.actions$.pipe(
       ofType(EstimateActions.loadEstimatesSuccess),

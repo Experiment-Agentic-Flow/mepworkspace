@@ -33,9 +33,7 @@ export class CursorEventsProcessor {
   onMouseDown(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
-    if (ActiveMode.mode.name?.toLowerCase() === 'select' && e.button === 1 /** middle */) {
-      ActiveCanvas.canvas.selection = false;
-    } else if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.button === 0 /** left */) {
+    if (ActiveMode.mode.name?.toLowerCase() === 'reviewondrawing' && e.button === 0 /** left */) {
       let color: string;
       if (target?.fill === 'rgba(255,255,0,0.4)') {
         return;
@@ -65,7 +63,6 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
 
     if (!ActiveRun.inProgress) {
-
       let tooltipInfo = {};
       if (target?.selectable && target.supportHover) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);

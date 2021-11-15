@@ -1,0 +1,46 @@
+import { TestBed } from '@angular/core/testing';
+import { MODES } from '../config/constants';
+import { ActiveCanvasService } from './active.canvas.service';
+
+describe('ActiveCanvasService', () => {
+  let activeCanvasService: ActiveCanvasService;
+  beforeEach(() => {
+    activeCanvasService = TestBed.inject(ActiveCanvasService);
+  });
+
+  describe('setPolarMode()', () => {
+    [true, false].forEach((value) => {
+      it(`should set the polar mode state to ${value}`, () => {
+        activeCanvasService.setPolarMode(value);
+
+        activeCanvasService.polarMode$.subscribe((item) => {
+          expect(item).toBe(value);
+        });
+      });
+    });
+  });
+
+  describe('setAnnotationMode()', () => {
+    [MODES.crosshair, MODES.pan, MODES.reviewOnDrawing, MODES.select].forEach((value) => {
+      it(`should set the annotation mode to ${value}`, () => {
+        spyOn(activeCanvasService.annotationMode, 'next');
+
+        activeCanvasService.setAnnotationMode(value);
+
+        expect(activeCanvasService.annotationMode.next).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+
+  describe('setActiveTool()', () => {
+    ['', '__TEST__'].forEach((value) => {
+      it(`should set the active tool to ${value}`, () => {
+        spyOn(activeCanvasService.activeTool$, 'next');
+
+        activeCanvasService.setActiveTool(value);
+
+        expect(activeCanvasService.activeTool$.next).toHaveBeenCalledWith(value);
+      });
+    });
+  });
+});

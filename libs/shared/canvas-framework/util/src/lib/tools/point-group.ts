@@ -22,6 +22,10 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
+  constructor(private dataSerializer: DataSerializer) {
+    super();
+  }
+
   onMouseUp(event) {
     if (event.e.button !== 0) {
       return;
@@ -72,7 +76,7 @@ export default class PointGroupTool extends AnnotationTool {
 
       let pCoords: { x: number; y: number };
 
-      if (this.objectsToSave.length > 0) {
+      if (this.objectsToSave.length > 0 && PolarUtils.polarCountEnabled) {
         const previousPoint = this.objectsToSave[this.objectsToSave.length - 1];
         pCoords = PolarUtils.getPointerOrPolarCoords(event.e, previousPoint.left, previousPoint.top);
       } else {
@@ -98,7 +102,7 @@ export default class PointGroupTool extends AnnotationTool {
       CallbackHandler.invoke({
         name: Constants.CALLBACK.getCurrentRunCallBack,
         type: 'notify',
-        data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+        data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
       });
 
       this.canvas.requestRenderAll();
@@ -137,7 +141,7 @@ export default class PointGroupTool extends AnnotationTool {
     this.objectsToSave.forEach((obj) => (obj.selectable = true));
 
     //command came from canvas, need to tell the outside world to save the data
-    DataSerializer.saveObjects([...this.objectsToSave], {
+    this.dataSerializer.saveObjects([...this.objectsToSave], {
       isNew: !Boolean(ActiveTool.tool.isAddition),
       unCount: false,
       notify: true,
@@ -188,7 +192,7 @@ export default class PointGroupTool extends AnnotationTool {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.getCurrentRunCallBack,
       type: 'notify',
-      data: { currentRun: DataSerializer.serializeAllObjects(ActiveRun.run) },
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
     });
   }
 

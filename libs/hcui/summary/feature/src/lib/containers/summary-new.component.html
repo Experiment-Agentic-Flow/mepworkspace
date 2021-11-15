@@ -1,14 +1,17 @@
-<div
-  [ngClass]="!(isNewApplicationNavigationEnabled$ | async) ? 'summary-container' : 'summary-container-new-navigation'"
->
+<div class="summary-container">
   <mep-summary-header
     [downloadBomButtonText]="'summary.footer.downloadBom' | transloco"
     [showDownloadBomButton]="!isQuotePanelVisible"
     (downloadBomTriggered)="onDownloadBom()"
     [sendQuoteButtonText]="'newSummary.sendQuote.sendForQuote' | transloco"
-    [showSendQuoteButton]="selectedItemIds.length > 0 && !isQuotePanelVisible"
+    [showSendQuoteButton]="selectedItems.length > 0 && !isQuotePanelVisible"
     [disableSendQuoteButton]="false"
     (sendQuoteTriggered)="onHeaderSendQuoteClicked($event)"
+    [disableGetPriceButton]="!(selectedItems.length > 0)"
+    [showGetPriceButton]="isSupplierPricingEnabled$ | async"
+    [getPriceButtonText]="'newSummary.pricing.getPrice' | transloco"
+    [getPriceButtonDisabledTooltip]="'newSummary.pricing.selectToGetPrice' | transloco"
+    (getPricesTriggered)="onGetPricesClicked()"
   >
   </mep-summary-header>
 
@@ -21,18 +24,11 @@
   >
   </mep-summary-grid>
 
-  <mep-estimate-footer
-    *ngIf="!(isNewApplicationNavigationEnabled$ | async)"
-    [nextButtonText]="'summary.footer.nextCloseout' | transloco"
-    [nextButtonRouterLink]="['../closeout']"
-  >
-  </mep-estimate-footer>
-
   <mep-send-quote
     *ngIf="isQuotePanelVisible"
     [showSendQuotePanel]="isQuotePanelVisible"
     [sendQuoteModel]="newQuoteModel"
-    [numSelected]="selectedItemIds.length"
+    [numSelected]="selectedItems.length"
     (closeSendQuotePanel)="onQuotePanelCloseClicked()"
     (sendQuotePanel)="onQuotePanelSendQuoteClicked($event)"
     (contactsPanelFormChanged)="onCanDeactivateChanged($event)"

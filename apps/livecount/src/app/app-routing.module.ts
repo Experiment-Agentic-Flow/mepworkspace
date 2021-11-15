@@ -6,7 +6,7 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 // TODO: these libraries shared with hcui are not in a shared scope
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
 import { EstimatesGuard, estimatesRoutes } from '@hcworkspace/hcui/estimates/feature';
-import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { CustomerGuard } from './services/guards/customer.guard';
 import { ROUTE_PATHS } from './app.constants';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
@@ -42,8 +42,7 @@ const routes: Routes = [
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-    data: { featureFlagGuard: { name: 'TruEst_LC_Settings',redirectTo: ROUTE_PATHS.ESTIMATES } },
-    canActivate: [ MepAuthenticateGuard, FeatureFlagGuard ]
+    canActivate: [MepAuthenticateGuard]
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },

@@ -16,14 +16,15 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
   const workspaceAnnotationId = _stateHandler.GetAnnotationPropertyValue('id', 0, 0);
 
   beforeAll(async () => {
+    const projectName = 'LCC Automation';
     const drawingName = 'AutoCountDrawingPDF.pdf';
     const scale = '1/4" = 1\'';
 
     const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord1000];
     const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord1000];
 
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
-    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangularWorkspace', 'clickAndDrag', xArray, yArray, false);
     await _workspaceHelper.DefineWorkspaceOnCreation('default');
     await browser.sleep(1500);
   });
@@ -38,16 +39,16 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord200];
       const scale = '1/8" = 1\'';
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('rectangle', 'clickAndDrag', xArray, yArray, false);
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 
     it('should verify annotation AREA property for Rectangle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(242.24);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 1, 0)).toBe(242.87);
     });
 
     it('should verify annotation LENGTH property for Rectangle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(62.26);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 1, 0)).toBe(62.34);
     });
 
     it('should verify annotation WORKSPACE ID property for Rectangle contained in Rectangular Workspace following drawing scale change', async () => {
@@ -61,16 +62,16 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       const yArray = [CoordinatesResources.YCoord250, CoordinatesResources.YCoord300];
       const scale = '1/16" = 1\'';
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('circle', 'clickAndDrag', xArray, yArray, false);
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 
     it('should verify annotation AREA property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('area', 2, 0)).toBe(190.26);
+      expect(await _stateHandler.GetAnnotationPropertyValue('area', 2, 0)).toBe(190.75);
     });
 
     it('should verify annotation LENGTH property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 2, 0)).toBe(48.8964);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 2, 0)).toBe(48.9599);
     });
 
     it('should verify annotation WORKSPACE ID property for Circle contained in Rectangular Workspace is not modified following drawing scale change', async () => {
@@ -84,12 +85,12 @@ describe('Update Drawing Scale when Workspace Contains Annotations and verify pr
       const yArray = [CoordinatesResources.YCoord500, CoordinatesResources.YCoord500];
       const scale = '1/32" = 1\'';
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false);
       await _drawingScaleHelper.ChangeActiveDrawingScale(scale);
     });
 
     it('should verify annotation LENGTH property for Dimension contained in Rectangular Workspace is not modified following drawing scale change', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('length', 3, 0)).toBe(31.13);
+      expect(await _stateHandler.GetAnnotationPropertyValue('length', 3, 1)).toBe(31.13);
     });
 
     it('should verify annotation WORKSPACE ID property for Dimension contained in Rectangular Workspace is not modified following drawing scale change', async () => {

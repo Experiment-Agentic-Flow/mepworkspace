@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -118,7 +118,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   collapseVisible = true;
   isUkLicense: boolean;
   isEUContent: boolean;
-  isNewApplicationNavigationEnabled$: Observable<boolean>;
 
   constructor(
     private settingsService: SettingsService,
@@ -168,7 +167,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.isNewApplicationNavigationEnabled$ = this.takeoffStateService.featureNewApplicationNavigation$;
   }
 
   private streamActiveScale() {
@@ -403,9 +401,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.linkedViewSecondaryPointPlaced:
         this.handleLinkedViewSecondary(event);
         break;
-      case CANVAS_CALLBACK.notifyActionPreventedCallBack:
-        notify(event.data.message, 'error', 2000);
-        break;
       case CANVAS_CALLBACK.cancelRunCallBack:
         if (this.activeCommandId) {
           this.clearActiveCommand(this.activeCommandId);
@@ -567,8 +562,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case COMMAND.cancelRun:
         this.takeoffFacade.runCancelled();
         break;
-      case COMMAND.deleteByTakeoffId:
-        const command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+      case COMMAND.hideAnnotationsByTakeoffIdsOnCanvas:
+        const command = this.toolsService.buildHideTakeoffsOnCanvasCommand(request.commandArgs);
         this.setActiveCommand(command, request.message);
         break;
       default:

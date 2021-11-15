@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { ItemManagerPartialState, itemManagerReducer } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
+import { ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
@@ -14,7 +14,6 @@ export class ItemManagerFacade {
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
   partList$ = this.store.pipe(select(itemManagerQuery.getPartList));
-  activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
   selectedItem$ = this.store.pipe(select(itemManagerQuery.getSelectedItem));
   selectedId$ = this.store.pipe(select(itemManagerQuery.getId));
@@ -23,7 +22,6 @@ export class ItemManagerFacade {
   favoriteListsLoaded$ = this.store.pipe(select(itemManagerQuery.getFavoriteListsLoaded));
   selectedItemName$ = this.store.pipe(select(itemManagerQuery.getSelectedItemName));
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
-  createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   itemListPartsLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListPartsLoaded));
   itemListLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListLoaded));
@@ -64,10 +62,6 @@ export class ItemManagerFacade {
    this.store.dispatch(ItemManagerActions.loadFavoriteLists());
   }
 
-  setSelectedArea(area: ActiveArea) {
-    this.store.dispatch(ItemManagerActions.setActiveArea(area));
-  }
-
   setSelectedItem(itemId: string) {
     this.store.dispatch(ItemManagerActions.setSelectedItem(itemId));
   }
@@ -82,16 +76,6 @@ export class ItemManagerFacade {
 
   addFavoriteList(favorite: FavoriteViewModel) {
     this.store.dispatch(ItemManagerActions.addFavoriteList(favorite));
-  }
-
-  // Note: item manager state code related to openCreateCustomItemModal, closeCreateCustomItemModal, and createCustomItemModalOpen
-  // should be removed as noted in https://jira.trimble.tools/browse/HON-11056
-  openCreateCustomItemModal() {
-    this.store.dispatch(ItemManagerActions.openCreateCustomItemModal());
-  }
-
-  closeCreateCustomItemModal() {
-    this.store.dispatch(ItemManagerActions.closeCreateCustomItemModal());
   }
 
   updateCreateItemFormState(formState: CustomItemFormModel, itemList: string){

@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-drawing-view-toolbar',
   templateUrl: './drawing-view-toolbar.component.html',
@@ -11,14 +13,19 @@ export class DrawingViewToolbarComponent {
   @Input() canRotate;
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
-
+  
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
+  @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
 
   navigationTools: CanvasCommand[];
+  filterActive = false
+  featureFlagData$ = this.stateService.featureFlagData$;
 
-  constructor(toolsService: ToolsService) {
-    this.navigationTools = toolsService.getNavigationTools();
+  constructor(
+    toolsService: ToolsService,   
+    private stateService: StateService ) {
+      this.navigationTools = toolsService.getNavigationTools();
    }
  
   onToolSelected($event) {
@@ -27,5 +34,10 @@ export class DrawingViewToolbarComponent {
 
   onRotationChanged($event) {
     this.rotationChangedEvent.emit($event);
+  }
+
+  onFilterSelected(){
+    this.filterActive = !this.filterActive;
+    this.filterSelected.emit(this.filterActive);
   }
 }

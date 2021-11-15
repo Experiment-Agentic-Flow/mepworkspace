@@ -1,7 +1,6 @@
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
-import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const loadFolder = createAction(
@@ -107,11 +106,6 @@ export const addFavoriteListFailed = createAction (
     (payload: any) => ({payload})
 );
 
-export const setActiveArea = createAction(
-    '[Item Manager] Set Active Area',
-    (payload: ActiveArea) => ({payload})
-);
-
 export const setSelectedItem = createAction(
     '[Item Manager] Set Selected Item',
     (payload: any) => ({payload})
@@ -125,14 +119,6 @@ export const setBreadCrumbs = createAction(
 export const setHeader = createAction(
   '[Item Manager] Set Header',
   (payload: any) => ({payload})
-);
-
-export const openCreateCustomItemModal = createAction(
-    '[Item Manager] Open Create Custom Item Modal'
-);
-
-export const closeCreateCustomItemModal = createAction(
-    '[Item Manager] Close Create Custom Item Modal'
 );
 
 export const updateCreateItemFormState = createAction(
@@ -352,15 +338,12 @@ const allItemManagerActions = union({
   loadFavoriteLists,
   loadFavoriteListsSuccess,
   loadFavoriteListsFailed,
-  setActiveArea,
   setSelectedItem,
   setBreadCrumbs,
   setHeader,
   addFavoriteList,
   addFavoriteListSuccess,
   addFavoriteListFailed,
-  openCreateCustomItemModal,
-  closeCreateCustomItemModal,
   updateCreateItemFormState,
   createCustomItem,
   createCustomItemSuccess,

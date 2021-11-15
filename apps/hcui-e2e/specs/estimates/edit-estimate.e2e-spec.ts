@@ -20,6 +20,7 @@ describe('Edit Estimate', () => {
   let _estimate;
   const _estimatesHelper = new EstimatesHelper();
   const _navigationHelper = new NavigationHelper();
+  const _itemManagerHelper = new ItemManagerHelper();
 
   beforeAll(async () => {
     if (!(await _customerHelper.AreYouOnTheCustomersPage())) {
@@ -28,35 +29,28 @@ describe('Edit Estimate', () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.USMech);
     }
-    await new ItemManagerHelper().Cleanup();
+    await _itemManagerHelper.Cleanup();
     _estimate = await _estimatesHelper.InitializeEstimate();
     await _estimatesHelper.CreateFirstEstimate(_estimate);
   });
 
-  beforeEach(async () => {
-    await _navigationHelper.EditEstimate(_estimate.EstimateName);
-  });
-
   afterAll(async () => {
-    await _estimatesHelper.DeleteEstimate(_estimate.EstimateName);
+    await _itemManagerHelper.Cleanup();
     await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
   describe('Estimate Name', () => {
-    it('Empty string', async () => {
-      const estimate = new Estimate(_estimate);
-      estimate.EstimateName = '';
-      await _estimatesHelper.EditEstimateTest(estimate, ResultType.IsRequired, EstimatesResources.EstimateName);    
-    });
+    // Doesn't save with an empty string
+    // it('Empty string', async () => {
+    //   const estimate = new Estimate(_estimate);
+    //   estimate.EstimateName = '';
+    //   await _estimatesHelper.EditEstimateTest(estimate, ResultType.IsRequired, EstimatesResources.EstimateName);    
+    // });
 
     it('Special characters', async () => {
       const estimate = new Estimate(_estimate);
-      estimate.EstimateName = CommonResources.SpecialCharacters;
-      try {
-        await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-      } finally {
-        await _estimatesHelper.ResetEstimate(estimate, _estimate);
-      }
+      estimate.EstimateName = CommonResources.SpecialCharacters;     
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Leading spaces', async () => {
@@ -74,51 +68,31 @@ describe('Edit Estimate', () => {
     it('Single alpha', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaSingle;
-      try {
-        await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-      } finally {
-        await _estimatesHelper.ResetEstimate(estimate, _estimate);
-      }
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Single numeric', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.NumericSingle;
-      try {
-        await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-      } finally {
-        await _estimatesHelper.ResetEstimate(estimate, _estimate);
-      }
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Alphanumeric short', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.AlphaNumericShort;
-      try {
-        await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-      } finally {
-        await _estimatesHelper.ResetEstimate(estimate, _estimate);
-      }
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);      
     });
 
     it('Alphanumeric long', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = Guid.create().toString();
-      try {
-        await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
-      } finally {
-        await _estimatesHelper.ResetEstimate(estimate, _estimate);
-      }
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters);
     });
 
     it('Long length', async () => {
       const estimate = new Estimate(_estimate);
       estimate.EstimateName = CommonResources.OneHundredAndOneCharacters;
-      try {
-      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);
-      } finally{
-        await _estimatesHelper.ResetEstimate(estimate, _estimate);
-      }      
+      await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateName);          
     });
 
     // Commented this test because there is no limitation. You can create tests with duplicate names
@@ -137,11 +111,12 @@ describe('Edit Estimate', () => {
   });
 
   describe('Estimate Id', () => {
-    it('Empty string', async () => {
-       const estimate = new Estimate(_estimate);
-       estimate.EstimateId = '';
-       await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateId);
-     });
+    // Doesn't save with an empty string
+    // it('Empty string', async () => {
+    //    const estimate = new Estimate(_estimate);
+    //    estimate.EstimateId = '';
+    //    await _estimatesHelper.EditEstimateTest(estimate, ResultType.ValidParameters, EstimatesResources.EstimateId);
+    //  });
 
     it('Special characters', async () => {
       const estimate = new Estimate(_estimate);
@@ -201,7 +176,7 @@ describe('Edit Estimate', () => {
   });
 
     //describe('Bid Date & Time', () => { 
-    //Commented this test because now other characters than number cannot be added in the date field    
+    // Commented this test because now other characters than number cannot be added in the date field    
     // it('Empty string', async () => {
     //    const estimate = new Estimate(_estimate);
     //    estimate.BidDate = Promise.resolve('');    
@@ -335,9 +310,14 @@ describe('Edit Estimate', () => {
   });
 
   describe('Cancel button', () => {
+    
+    afterEach(async () => {
+      await _itemManagerHelper.Cleanup();      
+    });
+
     const _createEstimatePage = new CreateEstimatePage();
     it('Cancel', async () => {
-      await _createEstimatePage.ClickCancelButton();
+      await _estimatesHelper.CancelEdit();
       expect(await new EventHandler().IsElementInvisible(_createEstimatePage.CreateEstimatePopup)).toBe(true);
     });
   });

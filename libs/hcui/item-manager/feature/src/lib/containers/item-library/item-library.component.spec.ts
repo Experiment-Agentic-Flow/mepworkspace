@@ -13,7 +13,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { ItemLibraryComponent } from './item-library.component';
 import { Router, ActivatedRoute } from '@angular/router';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { MockComponent } from 'ng-mocks';
@@ -21,6 +21,8 @@ import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+
+const originalCustomDialog = dxDialog.custom;
 
 describe('ItemLibraryComponent', () => {
 
@@ -135,13 +137,14 @@ describe('ItemLibraryComponent', () => {
       saveFolder() { },
       editFolder() { },
       deleteFolder() { },
-      setSelectedArea() { },
       setSelectedItem() { },
       setHeader(header: string) { },
       setBreadcrumbs(breadcrumbs: string) { },
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
       resetFolderState() { }
     };
+
+    (dxDialog as any).custom = originalCustomDialog;
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule,
@@ -188,17 +191,6 @@ describe('ItemLibraryComponent', () => {
 
       expect(resetSpy).toHaveBeenCalled();
     });
-
-    it('should set the current active area to Item Library', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-      itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
-      TestBed.createComponent(ItemLibraryComponent);
-
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: '', isItemList: false, type: AreaType.ItemLibrary });
-    });
-
-
   });
 
   describe('ngOnInit', () => {
@@ -627,7 +619,7 @@ describe('ItemLibraryComponent', () => {
       expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/', 'id1']);
     });
 
-    it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+    it('should call resetActiveElement with true and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       const routerSub = <Router>TestBed.inject(Router);
@@ -635,7 +627,6 @@ describe('ItemLibraryComponent', () => {
 
       component.activeElement = 'id1'
       spyOn(component, 'getActiveElementType').and.returnValue("itemList");
-      spyOn(itemManagerFacade, 'setSelectedArea');
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
       component.childFolders = <any>[
@@ -645,7 +636,6 @@ describe('ItemLibraryComponent', () => {
       component.navigateToChild('id1');
 
       expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-      expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists });
       expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/lists', 'id1']);
     });
   });
@@ -1390,7 +1380,13 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
-      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+      const dxCustomDialogSpy = ((dxDialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
 
       component.deleteItem();
 
@@ -1402,7 +1398,13 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
       component.getActiveElementType = jasmine.createSpy('getActiveElementType').and.returnValue('folder');
       component.getActiveElementName = jasmine.createSpy('getActiveElementName').and.returnValue('dummy-folder');
-      const dxCustomDialogSpy = spyOn(dxDialog, 'custom').and.callThrough();
+      const dxCustomDialogSpy = ((dxDialog as any).custom = jasmine.createSpy('custom').and.callFake(() => {
+        return {
+          show: () => {
+            return Promise.resolve(true);
+          },
+        };
+      }));
 
       component.deleteItem();
       const cancelButtonResult = dxCustomDialogSpy.calls.first().args[0].buttons[0].onClick({});
@@ -1466,7 +1468,7 @@ describe('ItemLibraryComponent', () => {
     it('should throw not implemented error', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
-     
+
       expect(component.importFiles).toThrowError("Method not implemented.")
 
     });

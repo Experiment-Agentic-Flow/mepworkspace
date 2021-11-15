@@ -1,0 +1,11 @@
+<div
+  id="manageExtendedWbsDisplaytemplate"
+  *dxTemplate="let cell of 'manageExtendedWbsCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+<div>
+    <span *ngIf="cell.data.nodeName" [ngClass]="{'no-tag': cell.data.isPlaceholderRow===true}">
+        {{ cell.data.nodeName }}
+    </span>
+</div>

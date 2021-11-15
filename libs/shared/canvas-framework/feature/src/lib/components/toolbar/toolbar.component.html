@@ -1,0 +1,21 @@
+<div [ngClass]="orientationClass" role="group">
+  <span *ngFor="let tool of tools">
+    <button
+      id="{{ tool.id }}"
+      type="button"
+      [ngClass]="{
+        disabled: tool.enabled == false,
+        btnactive: tool.state,
+        active: tool.state && tool.type == 'toggle'
+      }"
+      class="btn btn-light"
+      title="{{tool.state && tool.onName ? tool.onName : tool.name }}"
+      [disabled]="!tool.enabled || readOnly"
+      (keyup)="$event.preventDefault(); $event.stopPropagation()"
+      (click)="activateTool(tool, $event)"
+    >
+      <i *ngIf="tool.cssIcon" [ngClass]="tool.cssIcon"></i>
+      <svg-icon *ngIf="tool.svgIcon" class="canvas-toolbar-svg-icon" [src]="tool.svgIcon"></svg-icon>
+    </button>
+  </span>
+</div>

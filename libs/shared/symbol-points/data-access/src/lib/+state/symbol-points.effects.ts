@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import * as SymbolPointsActions from './symbol-points.actions';
-import { catchError } from 'node_modules/rxjs/operators';
-import { of } from 'rxjs/internal/observable/of';
-import { map, switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { map, switchMap, catchError } from 'rxjs/operators';
 import { SymbolPointsService } from '../services/symbol-points.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DefaultSymbolPointIds, SymbolPointIds, SymbolPoints } from '@hcworkspace/data-models/estimate-models';

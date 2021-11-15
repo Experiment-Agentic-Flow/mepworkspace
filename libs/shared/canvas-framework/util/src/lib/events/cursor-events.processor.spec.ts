@@ -3,6 +3,7 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { MODES } from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import { ContextInfo, ContextProcessor } from './context.processor';
 import { CursorEventsProcessor } from './cursor-events.processor';
@@ -33,7 +34,9 @@ describe('CursorEventsProcessor', () => {
     } as MouseEvent;
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-    ActiveMode.mode.name = '';
+    ActiveMode.mode.name = MODES.select;
+
+    CallbackHandler.invoke = () => {};
 
     spyOn(CallbackHandler, 'invoke');
 
@@ -157,9 +160,9 @@ describe('CursorEventsProcessor', () => {
       });
     });
 
-    it('should return fabric pointer from window.event if available', ()=>{
+    it('should return fabric pointer from window.event if available', () => {
       spyOnProperty(window, 'event').and.returnValue(windowEvent);
-      
+
       (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake((e) => ({
         x: 3000 + e.offsetX,
         y: 4000 + e.offsetY,
@@ -171,7 +174,7 @@ describe('CursorEventsProcessor', () => {
 
       expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(windowEvent);
       expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalledWith(mouseEvent);
-    })
+    });
   });
 
   describe('getMostRecentPointer()', () => {

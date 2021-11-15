@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxDataGridModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -10,11 +11,15 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NewStyleComponent } from './components/new-style/new-style.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ColorPickerModule } from 'ngx-color-picker';
+import { LinePreviewTemplateComponent } from './components/styles-overview/configuration/templates/line-preview-template/line-preview-template.component';
+import { StyleSelectorComponent } from './components/style-selector/style-selector.component';
 
 @NgModule({
   imports: [
     CommonModule,
+    ColorPickerModule,
     UtilsCommonModule,
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
@@ -25,9 +30,11 @@ import { ReactiveFormsModule } from '@angular/forms';
     NgSelectModule,
     ReactiveFormsModule,
     SharedUiModule,
+    AngularSvgIconModule,
+    FormsModule
   ],
-  declarations: [StylesOverviewComponent, NewStyleComponent],
-  exports: [StylesOverviewComponent],
+  declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent],
+  exports: [StylesOverviewComponent, StyleSelectorComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

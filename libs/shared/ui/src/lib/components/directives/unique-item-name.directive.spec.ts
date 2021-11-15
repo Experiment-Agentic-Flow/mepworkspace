@@ -21,6 +21,7 @@ describe('UniqueItemNameDirective', () => {
       const subject = new UniqueItemNameDirective();
       subject.sourceList$ = mockSourceList;
       const emits = [];
+      subject.sourceField = 'name';
       subject.validate(<any> { value: 'item1'}).subscribe(x => emits.push(x));
 
       expect(emits[0]).toEqual({ duplicateName: true });
@@ -30,6 +31,7 @@ describe('UniqueItemNameDirective', () => {
       const mockSourceList = of([{ name: 'item1'}]);
       const subject = new UniqueItemNameDirective();
       subject.sourceList$ = mockSourceList;
+      subject.sourceField = 'name';
       const emits = [];
       subject.validate(<any> { value: 'another-item'}).subscribe(x => emits.push(x));
 
@@ -41,6 +43,7 @@ describe('UniqueItemNameDirective', () => {
       const sourceList$ = source.asObservable();
       const subject = new UniqueItemNameDirective();
       subject.sourceList$ = sourceList$;
+      subject.sourceField = 'name';
       expect(subject.validate(<any>{value: 'item name'}).subscribe().closed).toBeTruthy();
     });
   })

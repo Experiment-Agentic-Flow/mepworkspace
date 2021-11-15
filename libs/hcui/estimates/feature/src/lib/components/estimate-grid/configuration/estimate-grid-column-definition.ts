@@ -48,6 +48,7 @@ export class EstimateGridColumnDefinition {
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,
+    width: 400,
   });
 
   status = createColumnOptions({
@@ -59,6 +60,7 @@ export class EstimateGridColumnDefinition {
     allowFiltering: false,
     calculateCellValue: (rowData) =>
       rowData.status ? this.translocoService.translate(`status.${rowData.status.toLowerCase()}`) : '',
+     width: 200,
   });
 
   submitByDate = createColumnOptions({

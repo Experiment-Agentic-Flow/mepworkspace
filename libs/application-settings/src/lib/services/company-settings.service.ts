@@ -17,12 +17,12 @@ export class CompanySettingsService {
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
   ) {
-    this.serviceURI = this.env.applicationSettingsURI + '/companydata/';
+    this.serviceURI = this.env.applicationSettingsURI + '/companydata';
   }
 
-  getCompanySettings(accountId: string): Observable<CompanySettings> {
+  getCompanySettings(): Observable<CompanySettings> {
     return this.httpClient
-      .get<CompanySettings>(this.serviceURI + accountId)
+      .get<CompanySettings>(this.serviceURI)
       .pipe(catchError((error) => this.handleError('get Company Settings', error)));
   }
 

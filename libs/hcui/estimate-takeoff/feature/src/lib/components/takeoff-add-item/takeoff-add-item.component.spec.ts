@@ -1,7 +1,7 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ContentViewType,
   ItemQuantityComponent,
@@ -14,14 +14,18 @@ import { BusyDirective } from '@hcworkspace/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockDirective, MockModule, MockPipe, MockProvider, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockPipe, MockService } from 'ng-mocks';
 import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
+import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
-import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import {
+  ManageExtendedWbsComponent,
+  ManageWorkBreakdownsComponent,
+  WbsExtendedSelectionComponent,
+} from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -55,11 +59,18 @@ describe('TakeoffAddItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
+        get isFeatureProWbsEnabled$() {
+          return of(false);
+        },
       });
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
         selectedLineItem$: EMPTY,
-        isAssemblyDescriptionUniqueError$: EMPTY,
+      });
+      const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
+        assemblyItemExists() {
+          return of(false);
+        },
       });
 
       TestBed.configureTestingModule({
@@ -85,6 +96,7 @@ describe('TakeoffAddItemComponent', () => {
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
           MockComponent(ManageExtendedWbsComponent),
+          MockComponent(WbsExtendedSelectionComponent),
         ],
         providers: [
           { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
@@ -92,6 +104,7 @@ describe('TakeoffAddItemComponent', () => {
           { provide: FormBuilder, useFactory: () => formBuilder },
           { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         ],
       }).compileComponents();
     })
@@ -297,6 +310,30 @@ describe('TakeoffAddItemComponent', () => {
 
       expect(manageWbs).toBeNull();
     });
+
+    it('should add workBreakdowns control on addTakeoffForm when isFeatureProWbsEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(true));
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      expect(component.addTakeoffForm.controls.workBreakdowns).toBeDefined();
+    });
+
+    it('should add workBreakdown control on addTakeoffForm when isFeatureProWbsEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(false));
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.isOpen = true;
+      fixture.detectChanges();
+
+      expect(component.addTakeoffForm.controls.workBreakdown).toBeDefined();
+    });
   });
 
   describe('onCommitButtonClicked()', () => {
@@ -321,7 +358,7 @@ describe('TakeoffAddItemComponent', () => {
 
       fixture.detectChanges();
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
@@ -337,11 +374,113 @@ describe('TakeoffAddItemComponent', () => {
       fixture.detectChanges();
       component.annotationGroupId = '1';
       component.itemQuantity = <any>{ quantityForm: { valid: true } };
-      spyOnProperty(component.addTakeoffForm, 'valid').and.returnValue(true);
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
 
       component.onCommitButtonClicked();
 
       expect(component.estimateLineItem.annotationGroupId).toEqual('1');
+    });
+
+    it('should call saveLineItem with the wbs node information when isFeatureProWbsEnabled is false and workBreakdown control has value', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(false));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const spyOnSaveLineItem = spyOn(estimateTakeoffFacade, 'saveLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+      const wbsNode = {
+        id: '12',
+        treeId: 'tr12',
+        nodeName: 'test',
+        forestId: 'forest_test',
+      };
+      component.addTakeoffForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdown: wbsNode,
+      });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnSaveLineItem).toHaveBeenCalledWith(component.estimateLineItem, wbsNode);
+    });
+
+    it('should call buildLineItem with the wbs node list when isFeatureProWbsEnabled is true and workBreakdowns group has values', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(true));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const spyOnBuildLineItem = spyOn(estimateTakeoffFacade, 'buildLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+      const expectedWbsNodeList = [
+        {
+          id: '12',
+          treeId: 'tr12',
+          nodeName: 'node1_test',
+          forestId: 'forest_test',
+        },
+        {
+          id: '13',
+          treeId: 'tr13',
+          nodeName: 'node2_test',
+          forestId: 'forest_test',
+        },
+      ];
+
+      const workBreakdownsGroup = {
+        WorkBreakdown2: expectedWbsNodeList[0],
+        WorkBreakdown3: expectedWbsNodeList[1],
+      };
+
+      component.addTakeoffForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdowns: workBreakdownsGroup,
+      });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnBuildLineItem).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
+    });
+
+    it('should call buildLineItem with an empty wbs node list when isFeatureProWbsEnabled is true and workBreakdowns group has no values', () => {
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(true));
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const spyOnBuildLineItem = spyOn(estimateTakeoffFacade, 'buildLineItem');
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <any>{};
+      component.annotationGroupId = '1';
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      component.addTakeoffForm = new FormBuilder().group({
+        ...component.estimateLineItem,
+        workBreakdowns: null,
+      });
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(spyOnBuildLineItem).toHaveBeenCalledWith(component.estimateLineItem, []);
     });
   });
 
@@ -540,6 +679,100 @@ describe('TakeoffAddItemComponent', () => {
 
         expect(result).toEqual(null);
       });
+    });
+  });
+
+  describe('uniqueAssemblyDescriptionValidatorFn', () => {
+    it('should fail the validation when a description is not unique', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of({ duplicatedDescription: true }));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'NON UNIQUE VALUE' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toEqual({ duplicatedDescription: true });
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
+    });
+
+    it('should pass the validation when a description is unique', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ estimateId: 'estimateID' };
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'UNIQUE VALUE' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
+    });
+
+    it('should not validate when estimate id or description are null', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{ estimateId: null };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: null });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should not validate when estimate line item is not a customized assembly', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Assemblies,
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(of(null));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).not.toHaveBeenCalled();
+    });
+
+    it('should not validate when API throws error', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      component.estimateLineItem = <any>{
+        estimateId: 'estimateID',
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      };
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      spyOn(estimateLineItemService, 'assemblyItemExists').and.returnValue(throwError('Error'));
+
+      let emittedValue;
+      const result = component.uniqueAssemblyDescriptionValidatorFn(<any>{ value: 'DESCRIPTION' });
+      result.subscribe((value) => (emittedValue = value));
+
+      expect(emittedValue).toBeNull();
+      expect(estimateLineItemService.assemblyItemExists).toHaveBeenCalled();
     });
   });
 

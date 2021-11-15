@@ -11,11 +11,21 @@ import { ObjectUtils, StyleConstants } from '@hcworkspace/shared/annotations/uti
 import { DisconnectUtils } from '../core/utilities.disconnect';
 import { PolarUtils } from '../core/utilities.polar';
 import HighlighterLineTool from './highlighter-line';
+import { MockService } from 'ng-mocks';
 
 describe('HighlighterLineTool', () => {
   let subject: HighlighterLineTool;
+  let connection: Connection;
   let canvas: Canvas;
+  let dataSerializer: DataSerializer;
+
   beforeEach(() => {
+    connection = MockService(Connection);
+    spyOnAllFunctions(connection);
+
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
     canvas = {
       add: jasmine.createSpy('canvas.add'),
       remove: jasmine.createSpy('canvas.remove'),
@@ -23,13 +33,12 @@ describe('HighlighterLineTool', () => {
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
     } as any;
 
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
 
-    spyOn(Connection, 'connect').and.callFake((obj) => {
+    (connection.connect as jasmine.Spy).and.callFake((obj) => {
       obj.removeConnection = jasmine.createSpy('obj.removeConnection');
     });
-
-    spyOn(DataSerializer, 'saveObjects');
 
     spyOn(DisconnectUtils, 'isDisconnectActive').and.returnValue(false);
 
@@ -66,7 +75,7 @@ describe('HighlighterLineTool', () => {
     spyOn(ObjectUtils, 'generateGuid');
     spyOn(Utilities, 'resetActiveTool');
 
-    subject = new HighlighterLineTool();
+    subject = new HighlighterLineTool(connection, dataSerializer);
     subject.initialize(canvas);
   });
 
@@ -129,7 +138,7 @@ describe('HighlighterLineTool', () => {
             baseStroke: 'pink',
           })
         );
-        expect(Connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line }]);
+        expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line }]);
 
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
@@ -165,7 +174,7 @@ describe('HighlighterLineTool', () => {
         const circle2 = addedObjects[2];
         const line2 = addedObjects[3];
 
-        expect(Connection.connect).toHaveBeenCalledWith(circle2, [
+        expect(connection.connect).toHaveBeenCalledWith(circle2, [
           { attach: 'start', line: line2 },
           { attach: 'end', line: line1 },
         ]);
@@ -288,7 +297,7 @@ describe('HighlighterLineTool', () => {
 
       subject.endRun();
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects.slice(0, addedObjects.length - 1), {
         isNew: true,
         unCount: false,
         notify: false,
@@ -297,11 +306,11 @@ describe('HighlighterLineTool', () => {
 
     it('should not save if less than 2 points were placed', () => {
       subject.endRun();
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
 
       subject.onMouseUp({ e: new MouseEvent('upTest') });
       subject.endRun();
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
   });
 
@@ -324,7 +333,7 @@ describe('HighlighterLineTool', () => {
       subject.cancelRun();
 
       subject.onMouseUp({ e: new MouseEvent('upTest') });
-      const connections = (Connection.connect as jasmine.Spy).calls.mostRecent().args[1];
+      const connections = (connection.connect as jasmine.Spy).calls.mostRecent().args[1];
       // if there is only one connection that means the run was correctly reset (previously drawn line was reset)
       expect(connections.length).toBe(1);
     });

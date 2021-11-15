@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationObjectInfo } from './canvas/annotation.object.info';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,60 @@ export class AnnotationSerializer {
    * the path property of fabric.Path annotation
    */
   private readonly PATH_PROPERTY_KEY = 'path';
+
+  constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
+
+  serializeObject(obj) {
+    let rawShape = JSON.stringify(obj);
+    const shape = JSON.parse(rawShape);
+    const coords = this.annotationObjectInfo.getAbsoluteCoords(obj);
+    shape.left = coords.left;
+    shape.top = coords.top;
+    rawShape = JSON.stringify(shape);
+
+    return {
+      id: obj.id,
+      userId: obj.userId,
+      jobId: obj.jobId,
+      jobName: obj.jobName,
+      userName: obj.userName,
+      groupId: obj.groupId,
+      groupType: obj.groupType,
+      takeoffId: obj.takeoffId,
+      takeoffItem: obj.takeoffItem,
+      workspaceId: obj.workspaceId,
+      label: obj.label,
+      locked: obj.locked,
+      ordinal: obj.ordinal,
+      rawShape,
+      type: obj.type,
+      apprentice: obj.apprentice,
+      counted: obj.counted,
+      elevation: obj.elevation,
+      adder: obj.adder,
+      isoLength: obj.isoLength,
+      length: obj.length,
+      rawLength: obj.rawLength,
+      detailScale: obj.detailScale,
+      area: obj.area,
+      isIsometric: obj.isIsometric,
+      hidden: obj.hidden,
+      baseStroke: obj.baseStroke,
+      baseVertexStroke: obj.baseVertexStroke,
+      baseFill: obj.baseFill,
+      baseStrokeDashArray: obj.baseStrokeDashArray,
+      circleStyle: obj.circleStyle,
+      radius: obj.radius,
+      fill: obj.fill,
+      styleId: obj.styleId,
+      layer: obj.layer,
+      layerId: obj.layerId,
+      industry: obj.industry,
+      multiDrawingLink: obj.multiDrawingLink,
+      linkedView: obj.linkedView,
+      searchId: obj.searchId,
+    };
+  }
 
   /**
    * Creates a partial annotation group from the given objects containing raw shapes (serialized fabric objects).

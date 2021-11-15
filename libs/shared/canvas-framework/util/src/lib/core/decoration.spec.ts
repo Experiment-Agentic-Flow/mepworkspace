@@ -1,10 +1,35 @@
 import Config from '../config/config';
 import Decoration from './decoration';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import Calculate from './calculate';
 
 describe('Decoration', () => {
+  let annotationObjectInfo: AnnotationObjectInfo;
+  let decoration: Decoration;
+
   beforeEach(() => {
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+      left: 0,
+      top: 0,
+    });
+
+    spyOn(Calculate, 'getCircleOffsetPoint').and.callFake((x, y) => ({ x, y }));
+
     spyOn(ObjectUtils, 'remove');
+
+    decoration = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
+      ],
+    }).inject(Decoration);
   });
 
   describe('attach()', () => {
@@ -15,18 +40,20 @@ describe('Decoration', () => {
         {
           id: 'decoration-0-id',
           sendToBack: jasmine.createSpy('decoration 0 sendToBack'),
+          set: () => {}
         },
         {
           id: 'decoration-1-id',
           sendToBack: jasmine.createSpy('decoration 1 sendToBack'),
+          set: () => {}
         },
       ];
 
       objWithDecorations = {
         canvas: { add: jasmine.createSpy('obj canvas add') },
       };
-      Decoration.attach(objWithDecorations, decorations[0]);
-      Decoration.attach(objWithDecorations, decorations[1]);
+      decoration.attach(objWithDecorations, decorations[0]);
+      decoration.attach(objWithDecorations, decorations[1]);
     });
 
     describe('showDecorations(true)', function () {
@@ -37,6 +64,13 @@ describe('Decoration', () => {
 
         expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[0]);
         expect(ObjectUtils.remove).toHaveBeenCalledWith(decorations[1]);
+      });
+
+      it('should call object.updateDecorations(true)', function () {
+        spyOn(objWithDecorations, 'updateDecorations').and.callThrough();
+        objWithDecorations.showDecorations(true);
+
+        expect(objWithDecorations.updateDecorations).toHaveBeenCalledWith(true);
       });
 
       describe('if object is visible (object.visible truthy)', function () {
@@ -277,6 +311,61 @@ describe('Decoration', () => {
         objWithDecorations.removeDecorations();
 
         expect(objWithDecorations.decorations.length).toBe(0);
+      });
+    });
+  });
+
+  describe('getDecorationBindingPoint', function () {
+    it('happy', function () {
+      const result = decoration.getDecorationBindingPoint(
+        {
+          left: 5,
+          top: 11,
+        },
+        { offset: 0, position: '' }
+      );
+
+      expect(result.x).toEqual(5);
+      expect(result.y).toEqual(11);
+    });
+
+    it('should add group coords offset', function () {
+      (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({
+        left: 4,
+        top: 32,
+      });
+
+      const result = decoration.getDecorationBindingPoint(
+        {
+          left: 5,
+          top: 11,
+        },
+        { offset: 0, position: '' }
+      );
+
+      expect(result.x).toEqual(9);
+      expect(result.y).toEqual(43);
+    });
+  });
+
+  describe('updateDecorationText', () => {
+    [
+      {specialType: 'lengthDecoration', isChanged: true},
+      {specialType: 'areaDecoration', isChanged: true},
+      {specialType: 'perimeterDecoration', isChanged: true},
+      {specialType: 'adderDecoration', isChanged: true},
+      {specialType: 'elevationDecoration', isChanged: false},
+      {specialType: 'textDecoration', isChanged: false},
+      {specialType: 'linkDecoration', isChanged: false},
+      {specialType: 'default', isChanged: false}
+    ].forEach(({specialType, isChanged}) => {
+      it(`should return ${isChanged} if decoration of type ${specialType} is changed by updateDecorationText`, () => {
+        const object = {length: 1, area: 1, permimeter: 1, adder: 1};
+        const decoration = {specialType: specialType, text: specialType};
+
+        const result = Decoration.updateDecorationText(object, decoration) !== specialType;
+
+        expect(result).toBe(isChanged);
       });
     });
   });

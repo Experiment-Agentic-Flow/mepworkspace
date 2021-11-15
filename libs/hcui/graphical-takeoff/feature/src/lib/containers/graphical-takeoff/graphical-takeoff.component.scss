@@ -57,7 +57,7 @@
 
 .bottom-open {
   height: 344px;
-  bottom: 300px !important;
+  bottom: 296px !important;
 }
 
 #takeoffBottom {
@@ -65,6 +65,7 @@
   position: relative;
   height: 46px !important;
   bottom: 0px;
+  z-index: 1501;
 }
 
 #takeoff-toolbar {
@@ -72,4 +73,11 @@
   top: 0px;
   left: 0px;
   right: 0px;
+}
+
+:host ::ng-deep #sidePanel {
+  mep-takeoff-toolbar .toolbar-button {
+    border-bottom-width: 2px;
+    margin-bottom: 0px;
+  }
 }

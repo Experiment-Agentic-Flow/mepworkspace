@@ -2,7 +2,7 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -32,14 +32,13 @@ export default class RectangleTool {
     };
     let checkedDetailScale = false;
     const isRectangle = function () {
-      return ActiveTool.tool && 'rectangle' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
+      return ActiveTool.tool && 'rectangle' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
 
     ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
       if (isRectangle()) {
         mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
-        ActiveCanvas.foregroundCanvas.selection = false;
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
         Utilities.setObjectSpecialStyle(rectangle);
@@ -79,8 +78,6 @@ export default class RectangleTool {
             Utilities.resetActiveTool();
           }
         }
-        //ActiveCanvas.foregroundCanvas.selection = true;
-        ActiveCanvas.foregroundCanvas.requestRenderAll();
       }
     });
 

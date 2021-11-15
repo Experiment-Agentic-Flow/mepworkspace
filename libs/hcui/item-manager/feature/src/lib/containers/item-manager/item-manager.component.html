@@ -1,38 +1,45 @@
-<div [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'item-manager-new-application-navigation' : 'item-manager'" *transloco="let t; read: 'itemManager'">
-
-  <div 
-    class="item-manager-action-bar" 
-    [ngClass]="{
-      'item-manager-action-bar-new-application-navigation': isNewApplicationNavigationEnabled$ | async,
-      'item-list-action-bar': isItemListActive$ | async
-    }"
-  >
-    <div 
-      class="breadcrumbs" 
+<div class="item-manager" *transloco="let t; read: 'itemManager'">
+  <div class="item-manager-action-bar" [ngClass]="{ 'item-list-action-bar': isItemListActive }">
+    <div
+      class="breadcrumbs"
       [ngClass]="{
-        'breadcrumbs-new-application-navigation': isNewApplicationNavigationEnabled$ | async,
-        'item-list-breadcrumbs': isItemListActive$ | async
+        'item-list-breadcrumbs': isItemListActive
       }"
     >
       <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
     </div>
 
-    <div 
-      class="item-header" 
+    <div
+      class="item-header"
       [ngClass]="{
-        'item-header-new-application-navigation': isNewApplicationNavigationEnabled$ | async,
-        'item-list-item-header': isItemListActive$ | async
+        'item-list-item-header': isItemListActive
       }"
     >
-      {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}
+      {{ (header$ | async) }}
     </div>
 
-    <ng-container *ngIf="(isItemLibraryActive$ | async)">
-      <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color action-bar-button" (click)="editButtonClick()" lang={{browserLang}}>{{t('editName')}}</button>
-      <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button action-bar-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
+    <ng-container *ngIf="isItemLibraryActive">
+      <button
+        *ngIf="selectedItemId$ | async"
+        id="editNameButton"
+        class="t-button secondary-color action-bar-button"
+        (click)="editButtonClick()"
+        lang="{{ browserLang }}"
+      >
+        {{ t('editName') }}
+      </button>
+      <button
+        *ngIf="selectedItemId$ | async"
+        id="deleteButton"
+        class="t-button delete-button action-bar-button"
+        (click)="deleteButtonClick()"
+      >
+        {{ t('delete') }}
+      </button>
     </ng-container>
 
-    <mep-toolbar *ngIf="isFavoritesActive$ | async"
+    <mep-toolbar
+      *ngIf="isFavoritesActive"
       id="actionToolBar"
       [toolbarItems]="activeComponent.toolbarItems"
       [toolbarHeight]="55"
@@ -40,19 +47,26 @@
     >
     </mep-toolbar>
 
-    <ng-container class="dropdown" *ngIf="(isItemLibraryActive$ | async)">
-      <button class="btn btn-primary action-bar-button" id="itemMgrAddNewDropDown" type="button" data-toggle="dropdown" data-dismiss="selected" lang={{browserLang}}>
+    <ng-container class="dropdown" *ngIf="isItemLibraryActive">
+      <button
+        class="btn btn-primary action-bar-button"
+        id="itemMgrAddNewDropDown"
+        type="button"
+        data-toggle="dropdown"
+        data-dismiss="selected"
+        lang="{{ browserLang }}"
+      >
         {{ t('addNew') }}
       </button>
 
-      <div id="itemMgrAddNewDropDownMenu" class="dropdown-menu" lang={{browserLang}}>
-        <a id="addNewFolderOption" class="dropdown-item" (click)="addNewClicked('folder')">{{t('folder')}}</a>
-        <a id="addNewItemListOption" class="dropdown-item" (click)="addNewClicked('itemList')">{{t('itemList')}}</a>
+      <div id="itemMgrAddNewDropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
+        <a id="addNewFolderOption" class="dropdown-item" (click)="addNewClicked('folder')">{{ t('folder') }}</a>
+        <a id="addNewItemListOption" class="dropdown-item" (click)="addNewClicked('itemList')">{{ t('itemList') }}</a>
       </div>
     </ng-container>
   </div>
 
-  <div *ngIf="(isItemListActive$ | async)" id="searchAndButtonsContainer">
+  <div *ngIf="isItemListActive" id="searchAndButtonsContainer">
     <mep-toolbar
       id="actionToolBar"
       [toolbarItems]="activeComponent.toolbarItems"
@@ -62,9 +76,13 @@
     </mep-toolbar>
   </div>
 
-  <div class="item-manager-content" [ngClass]="{ 'item-manager-content-item-list': isItemListActive$ | async }">
-    <div *ngIf="showNavSidebar$ | async" id="itemMgrNavSidebar" class="nav-sidebar" data-dismiss="selected">
-      <mep-navigation-sidebar *ngIf="navDataItems" [navData]="navDataItems" [browserLang]="browserLang"></mep-navigation-sidebar>
+  <div class="item-manager-content" [ngClass]="{ 'item-manager-content-item-list': isItemListActive }">
+    <div *ngIf="showNavSidebar" id="itemMgrNavSidebar" class="nav-sidebar" data-dismiss="selected">
+      <mep-navigation-sidebar
+        *ngIf="navDataItems"
+        [navData]="navDataItems"
+        [browserLang]="browserLang"
+      ></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
       <router-outlet (activate)="onActivate($event)"></router-outlet>

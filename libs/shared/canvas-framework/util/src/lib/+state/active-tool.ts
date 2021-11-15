@@ -1,3 +1,5 @@
+import Constants from '../config/constants';
+
 export interface CanvasTool {
   name: string;
   selectMode: boolean;
@@ -45,7 +47,7 @@ export default class ActiveTool {
     opacity: 1,
     fill: '#084a91',
     baseFill: '#084a91',
-    label: 'My Workspace',
+    label: '',
     apprentice: false,
     counted: true,
     adder: 0,
@@ -54,6 +56,8 @@ export default class ActiveTool {
     calcLength: 0,
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
+    styleId: 'default',
+    circleStyle: Constants.CIRCLE_STYLES.circle
   };
 
   static changeProperties(properties) {
@@ -64,12 +68,34 @@ export default class ActiveTool {
     if (props.hasOwnProperty('stroke')) {
       ActiveTool.properties.baseStroke = ActiveTool.properties.stroke = props.stroke;
     }
+    if (props.hasOwnProperty('strokeWidth')) {
+      ActiveTool.properties.strokeWidth = props.strokeWidth;
+    }
     if (props.hasOwnProperty('vertexStroke')) {
       ActiveTool.properties.baseVertexStroke = ActiveTool.properties.vertexStroke = props.vertexStroke;
     }
     if (props.hasOwnProperty('label')) {
       ActiveTool.properties.label = props.label;
     }
+    if (props.hasOwnProperty('highlighterColor')){
+      ActiveTool.properties.highlighterStroke = props.highlighterColor
+    }
+    if (props.hasOwnProperty('highlighterWidth')){
+      ActiveTool.properties.highlighterWidth = props.highlighterWidth
+    }
+    if (props.hasOwnProperty('linePattern')){
+      ActiveTool.properties.linePattern = props.linePattern;
+    }
+    if (props.hasOwnProperty('styleId')){
+      ActiveTool.properties.styleId = props.styleId;
+    }
+    if (props.hasOwnProperty('circleStyle')){
+      ActiveTool.properties.circleStyle = props.circleStyle;
+    }
+    if (props.hasOwnProperty('radius')){
+      ActiveTool.properties.radius = props.radius;
+    }
+
   }
 
   static setTool(tool: any) {
@@ -90,5 +116,7 @@ export default class ActiveTool {
       takeoffId: '',
       takeoffItem: null,
     });
+
+    this.properties.label = '';
   }
 }

@@ -2,6 +2,7 @@ import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
+  envType:'dev',
   applicationId: 'livecount-next',
   production: false,
   productId: '35b3b9a7-1b4a-4b6c-95db-5169312f339c',
@@ -13,7 +14,10 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
   annotationsURI: 'https://dev-services.trimbleplatform.ninja/annotations',
+  annotationsStylesURI: 'https://dev-services.trimbleplatform.ninja/annotationsstyles',
+
   productSKUs: [
     // TODO: these are HCUI specific skus
     { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -50,7 +54,7 @@ export const environment: IEnvironment = {
     drawingList: false,
     newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -65,7 +69,11 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
+  organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
+  connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
 };

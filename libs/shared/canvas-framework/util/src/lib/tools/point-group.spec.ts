@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -15,10 +16,16 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import PointGroupTool from './point-group';
 
 describe('PointGroupTool', () => {
-  let pointGroupTool: PointGroupTool, spyResults: any;
+  let dataSerializer: DataSerializer;
+  let pointGroupTool: PointGroupTool;
+
+  let spyResults: any;
 
   beforeEach(() => {
-    pointGroupTool = new PointGroupTool();
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    pointGroupTool = new PointGroupTool(dataSerializer);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -35,10 +42,10 @@ describe('PointGroupTool', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
+    CallbackHandler.invoke = () => {};
     spyOnAllFunctions(CallbackHandler);
 
-    spyOn(DataSerializer, 'saveObjects');
-    spyOn(DataSerializer, 'serializeAllObjects').and.callFake(() => [{ id: 'serialized_object_Id' }]);
+    (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
 
     spyOn(ObjectFactory, 'buildCircle').and.callFake((options, left, top) =>
       Object.assign(
@@ -53,7 +60,6 @@ describe('PointGroupTool', () => {
     spyOn(ObjectUtils, 'generateGuid').and.returnValue('newTestGuid');
     spyOn(ObjectUtils, 'destroy');
 
-    spyOn(PolarUtils, 'isPolarActive').and.returnValue(false);
     spyOn(PolarUtils, 'getPointerOrPolarCoords').and.callFake(() => ({ x: 12, y: 13 }));
 
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
@@ -110,6 +116,7 @@ describe('PointGroupTool', () => {
     describe('if main button (left click) was pressed', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
+        PolarUtils.polarCountEnabled = true;
       });
 
       it('should build circles as takeoff', () => {
@@ -199,9 +206,7 @@ describe('PointGroupTool', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('should build polar mode circles', () => {
-        (PolarUtils.isPolarActive as jasmine.Spy).and.returnValue(true);
-
+      it('should build polar mode circles if polar count is enabled', () => {
         pointGroupTool.onMouseUp({ e: event });
         pointGroupTool.onMouseUp({ e: event });
         pointGroupTool.onMouseUp({ e: event });
@@ -269,6 +274,17 @@ describe('PointGroupTool', () => {
 
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledTimes(1);
         expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledTimes(2);
+      });
+
+      it('should not build polar mode circles if polar count is disabled', () => {
+        PolarUtils.polarCountEnabled = false;
+
+        pointGroupTool.onMouseUp({ e: event });
+        pointGroupTool.onMouseUp({ e: event });
+        pointGroupTool.onMouseUp({ e: event });
+
+        expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledTimes(3);
+        expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
       });
 
       it('should build circle with groupId', () => {
@@ -422,7 +438,7 @@ describe('PointGroupTool', () => {
     it('should not call saveObjects if these are not set', () => {
       pointGroupTool.endRun();
 
-      expect(DataSerializer.saveObjects).not.toHaveBeenCalled();
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
 
     it('should save a valid run', () => {
@@ -432,7 +448,7 @@ describe('PointGroupTool', () => {
 
       pointGroupTool.endRun({ runEndedFromCanvas: true });
 
-      expect(DataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(addedObjects, {
         isNew: true,
         unCount: false,
         notify: true,

@@ -1,8 +1,7 @@
 <div id="drawing-tabs-container">
   <mep-drawing-tab
     *ngFor="let tab of tabs"
-    [allScales]="scales$ | async"
-    [drawings]="drawings$ | async"
+    [drawingsAndScales]="drawingAndScale$ | async"
     [drawingsAndConversions]="drawingsAndConversions$ | async"
     [selectedDrawing]="activeDrawing"
     [uploadHeaders]="headers$ | async"
@@ -27,11 +26,20 @@
     [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
     [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing"
     [disabled]="isNoDrawing"
+    [isAutoCountResultsEnabled]="isAutoCountPanelOpen"
     (toolSelected)="onToolSelected($event)"
     (scaleChanged)="onScaleChanged($event)"
     (calibrateClickedEvent)="startCalibration()"
   >
   </mep-canvas-toolbar>
+
+  <mep-adder-elevation-pane
+    [paneOpen]="showAdderElevationPane"
+    [adderElevationMode]="adderElevationMode"
+    [adderOrElevationValue]="adderOrElevationValue"
+    (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
+  >
+  </mep-adder-elevation-pane>
 </div>
 
 <div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
@@ -53,7 +61,7 @@
   </mep-calibrate-drawing-pane>
 </div>
 
-<div id="takeoffMasterContainer" [ngClass]="(isNewApplicationNavigationEnabled$ | async) ? 'takeoff-new-application-master-container' : 'takeoff-master-container' ">
+<div id="takeoffMasterContainer" class="takeoff-master-container">
   <!-- Delete confirmation dialog for drawings-->
   <div id="deleteDialogContainer" *transloco="let d; read: 'drawings'">
       <dx-popup
@@ -128,17 +136,17 @@
             [closeOnOutsideClick]="true"
             [showCloseButton]="false"
             [(visible)]="isDeleteTakeoffDialogVisible"
-            (onHidden)="onDeleteTakeoffDialogHidden()"
+            (onHidden)="hideDeleteTakeoffDialog()"
     >
       <div *dxTemplate="let data of 'content'">
         <div id="deleteDialogMessage" class="dialog-message">
           {{ d('deleteMessage') }}
         </div>
         <div id="deleteDialogButtons" class="dialog-buttons">
-          <button id="button-cancel" class="t-button secondary-color" (click)="onDeleteTakeoffDialogHidden($event)">
+          <button id="button-cancel" class="t-button secondary-color" (click)="hideDeleteTakeoffDialog()">
             {{ 'cancel' | transloco }}
           </button>
-          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteAnnotations()">
+          <button id="buttonDeleteAnnotations" class="t-button danger-button" (click)="deleteTakeoff()">
             {{ d('deleteButton') }}
           </button>
         </div>
@@ -146,13 +154,54 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
+  <mep-autocount-search-popup 
+    (editSearchArea)="activateAutoCountTool()">
+  </mep-autocount-search-popup>
+  <dx-popup id=autoCountSearchResultPopup
+    [(visible)]="isAutoCountSearchResultVisible" 
+    [width]="'800px'"
+    [height]="'500px'" 
+    [showTitle]="false" 
+    [closeOnOutsideClick]="false" 
+    (onContentReady)="onContentReady($event)">
+    <mep-autocount-search-result (close)="onCloseAutoCountSearchResult()">       
+    </mep-autocount-search-result>
+  </dx-popup>
+  <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
+    id="filterAnnotationsPanel"
+    direction="left"
+    [canTrapFocus]="true"
+    [isFooterHidden]="false"
+    [isHeaderHidden]="false"
+    [isOpen]="isFilterPanelOpen"
+    [panelHeight]="'calc(100% + 45px)'"
+    [panelTopPosition]="'0px'"
+    [panelWidth]="225"
+    [showCloseBtn]="false"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
+    </ng-template>
+    <ng-template #panelContent>
+      <mep-annotation-filters-panel
+        [users]="annotationUsers"
+        [filterState]="annotationFilterState"
+        (annotationFilterChange)="onAnnotationFilterChange($event)"
+       >
+      </mep-annotation-filters-panel>
+    </ng-template>
+
+  </mep-slider-panel>
 
   <mep-drawing-view-toolbar
-    [activeDrawing]="activeDrawing"   
-    [canRotate]="!(activeAnnotations && activeAnnotations.objects?.length > 0) && !isActiveTakeoff"
+    id="sidePanelToolbar"
+    [ngClass]="{ 'filter-panel-open': isFilterPanelOpen }"
+    [activeDrawing]="activeDrawing"
+    [canRotate]="!(activeAnnotations?.objects?.length > 0) && !annotationFiltersInUse && !isActiveTakeoff"
     [disabled]="isNoDrawing"
     (rotationChangedEvent)="onRotationChangedEvent($event)"
-    (toolSelected)="onToolSelected($event)"    
+    (toolSelected)="onToolSelected($event)"
+    (filterSelected)="onFilterSelected($event)"
   ></mep-drawing-view-toolbar>
 
   <mep-canvas
@@ -165,17 +214,28 @@
     [activeAnnotations]="activeAnnotations"
     (notificationEvent)="onNotifyUser($event)"
     [rotationChange]="currentRotation"
-    [notifyOnDelete]="true"
     (dataChangedEvent)="onDataChanged($event)"
     (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
     [isCanvasRefreshEnabled]="canvasRefreshEnabled"
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
+    [isInAdderMode]="isInAdderMode"
+    [adderValue]="adderCanvasValue"
   >
+
   </mep-canvas>
+
 </div>
 
-<mep-annotation-properties 
+<mep-annotation-properties
   *ngIf="isAnnotationPanelEnabled$ | async"
   [isOpen]="isAnnotationPropertiesOpen$ | async"
   (annotationPropertiesCancelled)="onAnnotationPropertiesCancelled()">
 </mep-annotation-properties>
+
+<mep-autocount-side-panel
+  [isOpen]="isAutoCountPanelOpen"
+  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"  
+  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
+  (newSearchClicked)="activateAutoCountTool()"
+  >
+</mep-autocount-side-panel>

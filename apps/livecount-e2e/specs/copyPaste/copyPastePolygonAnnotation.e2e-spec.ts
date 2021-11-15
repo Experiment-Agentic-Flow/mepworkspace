@@ -14,11 +14,12 @@ describe('Copy Paste Polygon Annotation and verify annotation properties', () =>
   const _copyPasteHelper = new CopyPasteHelper();
   const _stateHandler = new StateHandler();
 
+  const projectName = 'LCC Automation'
   const drawingName = '4PagePDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -46,9 +47,9 @@ describe('Copy Paste Polygon Annotation and verify annotation properties', () =>
         CoordinatesResources.YCoord200,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(150, 150, 'copy');
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption(300, 150, 'paste');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 150, 150, 'copy');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 300, 150, 'paste');
       await browser.sleep(1000);
     });
 
@@ -100,11 +101,11 @@ describe('Copy Paste Polygon Annotation and verify annotation properties', () =>
         CoordinatesResources.YCoord400,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, 'endRun');
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(350, 350, 'c');
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 350, 350, 'c');
       await new CanvasToolbarHelper().SelectNewDrawingSetScale('4PagePDF Page 3', '1/16" = 1\'');
       await browser.sleep(500);
-      await _copyPasteHelper.CopyPasteAtLocationShortcutKey(400, 400, 'v');
+      await _copyPasteHelper.CopyPasteAtLocationShortcutKey('SingleClick', 400, 400, 'v');
       await browser.sleep(1000);
     });
 

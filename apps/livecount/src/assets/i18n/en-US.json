@@ -47,13 +47,9 @@
   },
   "drawings": {
     "title": "Upload your drawings",
-    "takeOffWithDrawings": "Takeoff with drawings",
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
-    "takeOffWithoutDrawings": "Takeoff without drawings",
-    "continue": "Continue",
     "searchByDrawingName": "Search by drawing name",
-    "nextTakeOff": "Next: Begin Takeoff",
     "uploaded": "Uploaded",
     "editDrawingName": "Failed to update the drawing name to ",
     "deleteDrawing": "Delete drawing",
@@ -346,7 +342,11 @@
       "undoInRun": "Undo",
       "deleteAnnotation": "Delete",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "adder": {
+        "enable": "Enable Adders",
+        "disable": "Disable Adders"
+      }
     },
     "upload": "Upload",
     "deleteTakeoff": {
@@ -376,7 +376,40 @@
       "nameRequired": "Name is required",
       "scaleLabel": "Scale",
       "doNotAskAgainThisSession": "Don't ask me again this session"
+    },
+    "autoCountPanel": {
+      "autoCount": "Auto Count",
+      "newSearch":"New Search",
+      "repeatSearch":"Repeat Search"
+    },
+    "autoCountSearch": {
+      "cancelButton": "Cancel",
+      "searchButton": "Search",
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "New Primary Search",
+      "nameLabel": "Name",
+      "namePlaceholder": "Enter name",
+      "confidenceLabel": "Confidence",
+      "rotationLabel": "Rotation",
+      "originalRotation": "Original Rotation",
+      "cardinalRotations": "90° Rotations",
+      "customRotations": "Custom Rotations",
+      "customRotationLabel": "Custom Rotation",
+      "customRotationStartLabel": "Start",
+      "customRotationEndLabel": "End",
+      "customRotationIntervalLabel": "Interval",
+      "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
+      "editSelection":"Edit Selection"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "Primary Search:",
+      "closeButton": "Close",
+      "drawResultsButton": "Draw Results"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete"
   },
   "estimateTakeoff": {
     "deleteItem": {
@@ -402,7 +435,10 @@
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
       "count": "Count",
-      "length": "Length"
+      "length": "Length",
+      "autoCount":"Auto Count",
+      "activatePolarMode": "Activate Polar Mode",
+      "deactivatePolarMode": "Deactivate Polar Mode"
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -419,6 +455,10 @@
     "polygonWorkspaceLabel": "Polygon Workspace",
     "calibratedScaleName": "Calibrated",
     "stickyNoteText": "Enter your note",
+    "selection": {
+      "onlyPoints": "Only points can be selected",
+      "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"
+    },
     "copy-paste": {
       "rulesWarningMessages": {
         "selectMinimumTwoPoints": "You should select minimum 2 points.",

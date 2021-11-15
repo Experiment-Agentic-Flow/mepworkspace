@@ -1,0 +1,280 @@
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
+import { ToolsService } from '../../services/tools.service';
+import {
+  AnnotationDeleteProcessor,
+  CanvasManager,
+  ContextInfo,
+  ContextProcessor,
+  CursorEventsProcessor,
+  KeyboardEventsHandler,
+} from '@hcworkspace/shared/canvas-framework/util';
+import { TranslocoService } from '@ngneat/transloco';
+import { AnnotationClipboard } from '../../services/annotation.clipboard';
+import { StateService } from '../../application-services/state.service';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
+
+@Component({
+  selector: 'mep-canvas-context-menu',
+  templateUrl: './context-menu.component.html',
+  styleUrls: ['./context-menu.component.scss'],
+})
+export class ContextMenuComponent implements OnDestroy {
+  /** HTML selector for the target element where context menu event should be handled. */
+  @Input() target: string;
+  @Input() isInAdderMode: boolean;
+
+  private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
+  private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
+  private isAlive = true;
+  private useCopyPasteAnnotationsFeature = false;
+  private isAddersAndElevationsEnabled = false;
+  private canvasSettings: CanvasSettings;
+
+  constructor(
+    private annotationClipboard: AnnotationClipboard,
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private canvasManager: CanvasManager,
+    private contextProcessor: ContextProcessor,
+    private cursorProcessor: CursorEventsProcessor,
+    private keyboardEventsHandler: KeyboardEventsHandler,
+    private toolsService: ToolsService,
+    private translocoService: TranslocoService,
+    private stateService: StateService,
+  ) {
+    this.stateService.enableCopyPasteAnnotations$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((enableCopyPasteAnnotations) => {
+        this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+      });
+
+      this.stateService.enableAddersElevation$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        withLatestFrom(this.stateService.canvasSettings$)
+      )
+      .subscribe(([enableAddersElevation, canvasSettings]) => {
+        this.isAddersAndElevationsEnabled = enableAddersElevation;
+        this.canvasSettings = canvasSettings;
+      });
+  }
+
+  readonly items: ContextMenuItem[] = [];
+
+  onShowing(e: { jQEvent?: MouseEvent; cancel?: boolean }) {
+    const mouseEvent = e?.jQEvent;
+    if (!mouseEvent) {
+      return;
+    }
+
+    const contextInfo = this.cursorProcessor.onContextMenu(mouseEvent);
+    if (!contextInfo) {
+      e.cancel = true;
+      return;
+    }
+
+    this.items.length = 0;
+
+    this.addMenuItemsForAnnotations(contextInfo);
+    this.addMenuItemsForAnnotationOrder(contextInfo);
+    this.addMenuItemsForActiveRun(contextInfo);
+    this.addMenuItemsForWorkspace(contextInfo);
+  }
+
+  ngOnDestroy() {
+    this.isAlive = false;
+  }
+
+  private addMenuItemsForAnnotations(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canAddToRun(contextInfo)) {
+      const { selectedObject } = contextInfo;
+      const tool = this.toolsService.getAdditionTool(selectedObject);
+      if (tool) {
+        this.items.push({
+          id: 'addToRunMenuItem',
+          text: this.translocoService.translate('graphicalTakeoff.contextMenu.addToRun'),
+          cssStyle: '',
+          callback: () => {
+            this.canvasManager.changeTool(tool);
+          },
+        });
+      }
+    }
+
+    if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {
+      const copyMenuItem = {
+        id: 'copyMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.copy'),
+        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
+        disabled: !this.annotationClipboard.canCopy(),
+        callback: () => {
+          this.annotationClipboard.copy();
+        },
+      };
+
+      if (copyMenuItem.disabled) {
+        if (this.items.length > 0) {
+          this.items[this.items.length - 1].cssStyle = this.BORDER_BOTTOM_STYLE;
+          copyMenuItem.cssStyle = '';
+        }
+      }
+
+      this.items.push(copyMenuItem);
+    }
+
+    if (
+      this.useCopyPasteAnnotationsFeature &&
+      this.contextProcessor.canPaste(contextInfo) &&
+      this.annotationClipboard.canPaste()
+    ) {
+      this.items.push({
+        id: 'pasteMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.paste'),
+        cssStyle: '',
+        callback: () => {
+          this.annotationClipboard.paste();
+        },
+      });
+    }
+
+    if (this.contextProcessor.canDelete(contextInfo)) {
+      this.items.push({
+        id: 'deleteAnnotationMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.deleteAnnotation'),
+        cssStyle: '',
+        callback: () => {
+          this.annotationDeleteProcessor.deleteActiveObjects();
+        },
+      });
+    }
+  }
+
+  private addMenuItemsForActiveRun(contextInfo: ContextInfo) {
+    if (this.contextProcessor.canEndRun(contextInfo)) {
+      this.items.push({
+        id: 'commitRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.commit'),
+        cssStyle: '',
+        callback: () => this.canvasManager.endRun(false),
+      });
+    }
+
+    //adders and elevation
+    if (this.isAddersAndElevationsEnabled) {
+      if(this.canvasSettings.verticalLength === "Adder") {
+        if (this.contextProcessor.canToggleAdders(contextInfo)) {
+          this.items.push({
+            id: 'toggleAddersMenuItem',
+            text: this.getAdderMenuItemText(),
+            cssStyle: '',
+            callback: () => this.canvasManager.toggleAdderMode(!this.isInAdderMode),
+          });
+        }
+      }
+    }
+
+    if (this.contextProcessor.canUndoInRun(contextInfo)) {
+      this.items.push({
+        id: 'undoInRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.undoInRun'),
+        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
+        callback: () => this.canvasManager.undoInRun(),
+      });
+    }
+
+    if (this.contextProcessor.canCancelRun(contextInfo)) {
+      this.items.push({
+        id: 'cancelRunMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.cancel'),
+        cssStyle: '',
+        callback: () => this.canvasManager.cancelRun(false),
+      });
+    }
+  }
+
+  private getAdderMenuItemText() {
+    if(!this.isInAdderMode) {
+      return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.enable');
+    }
+    return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.disable');
+  }
+
+  private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
+    if (!this.contextProcessor.canChangeZOrder(contextInfo)) {
+      return;
+    }
+
+    const { selectedObject } = contextInfo;
+    this.items.push(
+      {
+        id: 'annotationBringToFront',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringToFront'),
+        cssStyle: this.items.length > 0 ? this.BORDER_TOP_STYLE : '',
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'front'),
+      },
+      {
+        id: 'annotationBringForward',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.bringForward'),
+        cssStyle: '',
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'forward'),
+      },
+      {
+        id: 'annotationSendBackward',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendBackward'),
+        cssStyle: '',
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'backward'),
+      },
+      {
+        id: 'annotationSendToBack',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.sendToBack'),
+        cssStyle: '',
+        callback: () => this.canvasManager.changeAnnotationZOrder(selectedObject, 'back'),
+      }
+    );
+  }
+
+  private addMenuItemsForWorkspace(contextInfo: ContextInfo) {
+    if (!this.contextProcessor.canToggleLockWorkspace(contextInfo)) {
+      return;
+    }
+
+    const { selectedObject } = contextInfo;
+
+    if (selectedObject.locked) {
+      this.items.push({
+        id: 'annotationWorkspaceUnlock',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.unlock'),
+        cssStyle: this.BORDER_TOP_STYLE,
+        callback: () => {
+          const direction = selectedObject.selectable ? 'back' : 'front';
+          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
+          this.canvasManager.toggleAnnotationLock(selectedObject);
+        },
+      });
+    } else {
+      this.items.push({
+        id: 'annotationWorkspaceLock',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.lock'),
+        cssStyle: this.BORDER_TOP_STYLE,
+        callback: () => {
+          const direction = selectedObject.selectable ? 'back' : 'front';
+          this.canvasManager.changeAnnotationZOrder(selectedObject, direction);
+          this.canvasManager.toggleAnnotationLock(selectedObject);
+        },
+      });
+    }
+  }
+
+  onItemClick(e: { itemData: ContextMenuItem }) {
+    e.itemData.callback();
+    this.keyboardEventsHandler.toggleListeningToKeyboardEvents(true);
+  }
+}
+
+interface ContextMenuItem {
+  id: string;
+  text: string;
+  cssStyle: string;
+  callback: () => void;
+  disabled?: boolean;
+}

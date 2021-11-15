@@ -15,7 +15,6 @@ export interface EstimateTakeoffState {
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
   lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
-  isAssemblyDescriptionUniqueError: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -34,7 +33,6 @@ export const initialState: EstimateTakeoffState = {
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
   lineItemToCreate: undefined,
-  isAssemblyDescriptionUniqueError: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -98,7 +96,6 @@ export function estimatesTakeoffReducer(
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
         lineItemToCreate: undefined,
-        isAssemblyDescriptionUniqueError: false,
       };
       break;
     }
@@ -260,15 +257,6 @@ export function estimatesTakeoffReducer(
             children: lineItemChildren,
           },
         });
-      break;
-    }
-    case EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError.type: {
-      state = {
-        ...state,
-        isAssemblyDescriptionUniqueError: action.isError,
-        isEstimateItemError: action.isError,
-        isEstimateItemCreated: false,
-      };
       break;
     }
     case EstimateTakeoffActions.addAssemblyItem.type: {

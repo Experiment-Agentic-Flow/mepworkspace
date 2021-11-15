@@ -1,0 +1,25 @@
+{
+  "layerSection": {
+    "layer": "Calque",
+    "manageLayer": "Gérer les calques",
+    "selectLayer": "Sélectionner un calque",
+    "noItemsFound": "Aucun article trouvé"
+  },
+  "manageLayer": {
+    "name": "Nom",
+    "defaultStyle": "Style par défaut",
+    "createLayer": "Créer un calque",
+    "defaultLayer": "Par défaut",
+    "deleteLayer": "Supprimer"
+  },
+  "createLayer": {
+    "name": "Nom",
+    "enterName": "Entrer le nom",
+    "nameRequired": "Le nom est requis",
+    "duplicateName": "Veuillez entrer un nom de calque unique",
+    "defaultStyle": "Style par défaut",
+    "selectStyle": "Sélectionner le style",
+    "create": "Créer",
+    "cancel": "Annuler"
+  }
+}

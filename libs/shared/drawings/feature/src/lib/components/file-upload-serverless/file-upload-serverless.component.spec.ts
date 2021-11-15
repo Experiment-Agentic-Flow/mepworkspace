@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { FileUploadServerlessComponent } from './file-upload-serverless.component';
 import { TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -6,6 +6,7 @@ import { AzureSignalRService } from 'libs/shared/drawings/data-access/src/lib/se
 import { Subject } from 'rxjs';
 import { HubConnection } from '@aspnet/signalr';
 import { Page } from '@hcworkspace/shared/drawings/data-access';
+import { FormsModule } from '@angular/forms';
 
 describe('UploadServerlessComponent', () => {
   let subject: FileUploadServerlessComponent;
@@ -20,6 +21,7 @@ describe('UploadServerlessComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
+      imports: [FormsModule],
       declarations: [FileUploadServerlessComponent],
       providers: [
         { provide: AzureSignalRService, useFactory: () => azureSignalRService },
@@ -344,7 +346,7 @@ describe('UploadServerlessComponent', () => {
       expect(messageReceivedSubjectSubscribeSpy).toHaveBeenCalledTimes(1);
     });
 
-    it(`should wait for signalR hub connection, connect to it and subscribe to data `, async () => {
+    it(`should wait for signalR hub connection, connect to it and subscribe to data `, fakeAsync (() => {
       const pendingConversions = [conversion];
 
       const azureSignalRService = TestBed.inject(AzureSignalRService);
@@ -361,16 +363,18 @@ describe('UploadServerlessComponent', () => {
       const azureSignalRServiceMessageReceivedSpy = spyOn(azureSignalRService.messagesReceived, "get").and.callFake((_) => messageReceivedSubject);
 
       subject.pendingConversions = [conversion];
-      await new Promise(resolve => setTimeout(resolve, 3000));
+
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       expect(azureSignalRServiceConnectSpy).toHaveBeenCalledTimes(1);
       expect(azureSignalRServiceConnectSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
       expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledTimes(1);
       expect(azureSignalRServiceMessageReceivedSpy).toHaveBeenCalledWith(pendingConversions[0].conversionId);
       expect(messageReceivedSubjectSubscribeSpy).toHaveBeenCalledTimes(1);
-    });
+    }));
 
-    it(`should handle new signalR message received`, async () => {
+    it(`should handle new signalR message received`, fakeAsync (() => {
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
       const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
@@ -414,14 +418,15 @@ describe('UploadServerlessComponent', () => {
 
       messageReceivedSubject.next(message);
 
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       expect(subject.conversionResults[0].pages).toEqual([page]);
       expect(subject.conversionResults[0].pageCount).toEqual(1);
       expect(subject.conversionResults[0].started).toEqual(new Date(page.uploaded));
-    });
+    }));
 
-    it(`should handle new signalR message received - exit if conversion id not present in list`, async () => {
+    it(`should handle new signalR message received - exit if conversion id not present in list`, fakeAsync (() => {
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
       const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
@@ -450,12 +455,13 @@ describe('UploadServerlessComponent', () => {
 
       messageReceivedSubject.next(message);
 
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       expect(subject.conversionResults[0].pages).toEqual([]);
-    });
+    }));
 
-    it(`should handle new signalR message received - exit if page received is already present in list`, async () => {
+    it(`should handle new signalR message received - exit if page received is already present in list`, fakeAsync (() => {
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
       const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
@@ -500,13 +506,14 @@ describe('UploadServerlessComponent', () => {
 
       messageReceivedSubject.next(message);
 
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       expect(subject.conversionResults[0].pages.length).toEqual(1);
       expect(subject.conversionResults[0].pages).toEqual([page]);
-    });
+    }));
 
-    it(`should handle new signalR message received - exit if message received doesn't define the expected pages count correctly - conversion failed`, async () => {
+    it(`should handle new signalR message received - exit if message received doesn't define the expected pages count correctly - conversion failed`, fakeAsync (() => {
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
       const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
@@ -535,14 +542,15 @@ describe('UploadServerlessComponent', () => {
 
       messageReceivedSubject.next(message);
 
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       expect(subject.conversionResults[0].pages.length).toEqual(0);
       expect(subject.conversionResults[0].pages).toEqual([]);
       expect(subject.conversionResults[0].converted).toEqual(false);
-    });
+    }));
 
-    it(`should finalize conversion when all pages are received`, async () => {
+    it(`should finalize conversion when all pages are received`, fakeAsync (() => {
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
       const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
@@ -618,7 +626,9 @@ describe('UploadServerlessComponent', () => {
 
       messageReceivedSubject.next(message);
       messageReceivedSubject.next(message2);
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       expect(subject.conversionResults[0].pages.length).toEqual(2);
       expect(subject.conversionResults[0].pages).toEqual([page1, page2]);
@@ -626,9 +636,9 @@ describe('UploadServerlessComponent', () => {
 
       expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledTimes(1);
       expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledWith(conversion.conversionId);
-    });
+    }));
 
-    it(`should finalize conversion when all pages are received - mark conversion failed if not all pages are converted`, async () => {
+    it(`should finalize conversion when all pages are received - mark conversion failed if not all pages are converted`, fakeAsync (() => {
       const azureSignalRService = TestBed.inject(AzureSignalRService);
       subject.isHubConnectionInitialized = true;
       const azureSignalRServiceConnectSpy = spyOn(azureSignalRService, "connectTo").and.callFake((_) => conversion.conversionId);
@@ -704,10 +714,14 @@ describe('UploadServerlessComponent', () => {
       };
 
       messageReceivedSubject.next(message2);
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       messageReceivedSubject.next(message);
-      await new Promise(resolve => setTimeout(resolve, 3000)); // 3 sec
+
+      tick(3000); // 3 sec
+      fixture.detectChanges();
 
       expect(subject.conversionResults[0].pages.length).toEqual(2);
       expect(subject.conversionResults[0].pages).toEqual([page1, page2]);
@@ -715,7 +729,7 @@ describe('UploadServerlessComponent', () => {
 
       expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledTimes(1);
       expect(azureSignalRServiceDisconnectSpy).toHaveBeenCalledWith(conversion.conversionId);
-    });
+    }));
 
     it(`should disconnect all pending conversions signalR connections on destroy`, () => {
       const conversion2 = {

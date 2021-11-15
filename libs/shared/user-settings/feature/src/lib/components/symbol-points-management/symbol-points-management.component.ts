@@ -24,12 +24,17 @@ export class SymbolPointsManagementComponent implements OnInit {
           key: "id",
           data: points
         }),
+        sort: this.sortByName(points),
         paginate: true,
         pageSize: 100
       })
       )
     )
   };
+
+  sortByName(points) {
+    return points.sort((a, b) => (a && a.name || 'Z').localeCompare(b && b.name || 'Z'))
+  }
 
   onUpdateSymbolPoints = (IDs: string[]) => this.stateService.updateSelectedSymbolPointIds(IDs);
 }

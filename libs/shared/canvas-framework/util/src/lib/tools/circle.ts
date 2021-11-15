@@ -2,8 +2,7 @@ import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
-import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -29,6 +28,7 @@ export default class CircleTool {
       groupType: 'circle',
       detailScaleMultiplier: 0,
       workspaceId: '',
+      circleStyle: Constants.CIRCLE_STYLES.circle,
     };
 
     var mouseState: any;
@@ -36,7 +36,7 @@ export default class CircleTool {
     var mouseStartCoord: any;
     var checkedDetailScale = false;
     var isCircle = function () {
-      return 'circle' === ActiveTool.tool.name && ActiveMode.mode.name !== Constants.MODES.pan;
+      return 'circle' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
 
     ActiveCanvas.foregroundCanvas.on('mouse:down', function (event) {
@@ -44,7 +44,6 @@ export default class CircleTool {
         mouseStartCoord = ActiveCanvas.foregroundCanvas.getPointer(event.e);
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
-        ActiveCanvas.foregroundCanvas.selection = false;
         circle = ObjectFactory.buildCircle(options, mouseStartCoord.x, mouseStartCoord.y);
         Utilities.setObjectSpecialStyle(circle);
         circle.setCoords();
@@ -95,7 +94,6 @@ export default class CircleTool {
             Utilities.resetActiveTool();
           }
         }
-        //ActiveCanvas.canvas.selection = true;
 
         ActiveCanvas.foregroundCanvas.requestRenderAll();
       }

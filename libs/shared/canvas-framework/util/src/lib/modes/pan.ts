@@ -1,32 +1,17 @@
 import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
-import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { CURSORS, MODES, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 
 export default class PanMode {
   static bindPanMode() {
     var mouseDown = false;
 
-    var isPatternSearch = function () {
-      return 'Auto Count' === ActiveMode.mode.name;
-    };
-
     var canPan = function (event: any) {
-      let button = -1;
-      if (event.e && event.e.button) button = event.e.button;
-
-      let allowed =
-        !isPatternSearch() &&
-        !event.target?.selectable &&
-        (!ActiveRun.inProgress ||
-          ActiveKeys.keys.activeCode === Constants.KEY_CODES.spacebar ||
-          button === 1 ||
-          ActiveMode.mode.name === Constants.MODES.pan);
-      return allowed;
+      return event.e?.button === MOUSE_EVENT_BUTTONS.middle || ActiveMode.mode.name === MODES.pan;
     };
 
     var panKey = function (key: number) {
@@ -37,9 +22,8 @@ export default class PanMode {
 
     function onMouseDownBefore(event) {
       if (canPan(event) && !mouseDown) {
-        Utilities.setCursors(Constants.CURSORS.panning, Constants.CURSORS.panning);
+        Utilities.setCursors(CURSORS.panning, CURSORS.panning);
         mouseDown = true;
-        ActiveCanvas.canvas.selection = false;
         ActiveCanvas.canvas.requestRenderAll();
       }
     }
@@ -97,18 +81,10 @@ export default class PanMode {
 
     function onMouseUp(event: any) {
       if (mouseDown) {
-        if (ActiveMode.mode.name === Constants.MODES.pan) {
-          Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
-        } else if (ActiveRun.inProgress) {
-          Utilities.setCursors(Constants.CURSORS.activeTool, Constants.CURSORS.activeTool);
+        if (event.e.button === MOUSE_EVENT_BUTTONS.right) {
+          Utilities.setCursors(CURSORS.panning, CURSORS.panning);
         } else {
-          Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.hover);
-        }
-
-        ActiveCanvas.canvas.selection = true;
-        if (event.e.button === 2) {
-          Utilities.setCursors(Constants.CURSORS.panning, Constants.CURSORS.panning);
-        } else {
+          Utilities.resetCursorForActiveMode();
           mouseDown = false;
         }
       }
@@ -119,7 +95,7 @@ export default class PanMode {
 
     function onPanCancelled() {
       mouseDown = false;
-      Utilities.setCursors(Constants.CURSORS.default, Constants.CURSORS.default);
+      Utilities.resetCursorForActiveMode();
     }
 
     ActiveCanvas.canvas.on('pan:cancelled', onPanCancelled);

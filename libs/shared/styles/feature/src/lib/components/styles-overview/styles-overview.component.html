@@ -1,20 +1,21 @@
-<div id="styles-container" [mepSpinner]="!isStylesLoaded$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+<div id="styles-container" [mepSpinner]="!(isStylesLoaded$ | async)" mepSpinnerSize="medium" mepSpinnerPosition="centre">
     <mep-grid id="stylesListGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
 <div *transloco="let t; read: 'stylesFeature'">
     <dx-popup
       *ngIf="isPopupVisible$ | async"
       [width]="450"
-      [height]="590"
+      [height]="600"
       [showTitle]="true"
-      title="{{t('style.createStyle')}}"
+      title="{{ !style ? t('style.createStyle') : t('style.editStyle') }}"
       [dragEnabled]="false"
       [closeOnOutsideClick]="false"
       [showCloseButton]="true"
       (onHiding)="onCreateStyleCanceled()"
       [visible]="isPopupVisible$ | async"
+      [mepSpinner]="isStyleSaving$ | async"
+      mepSpinnerSize="large"
     >
-      <mep-new-style (createStyleCanceled)="onCreateStyleCanceled()">
-      </mep-new-style>
+      <mep-new-style [style]="style"></mep-new-style>
     </dx-popup>
 </div>

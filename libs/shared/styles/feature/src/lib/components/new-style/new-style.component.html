@@ -1,13 +1,17 @@
 <form [formGroup]="createStyleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
-    <dx-scroll-view height="430px">
+    <dx-scroll-view height="450px">
       <div class="custom-style-content">
         <div class="row">
           <div class="form-group col">
             <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
-            <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name">
+            <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
+              [uniqueItemName]="createStyleForm.get('name').value"  [sourceListToCompare]="styles$">
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{t('nameRequired')}}
+            </label>
+            <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.duplicateName">
+              {{t('duplicateName')}}
             </label>
           </div>
         </div>
@@ -16,7 +20,12 @@
           <div class="form-group col-md-6 point-styles">
             <label class="theme-input-label theme-input-required-asterisk">{{t('pointStyle')}}</label>
             <ng-select [items]="pointStyles" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="pointStyle"
-              [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false">
+              [clearable]="false" placeholder="{{t('selectPointStyle')}}" [searchable]="false" bindValue="name" bindLabel="label">
+              <ng-template ng-option-tmp let-item="item" >
+                <i class="{{item.iconClass}}"
+                  [ngClass]="item.iconClass === 'ticons ticons-draw_triangle' ? 'triangle-font' : 'fa-icons-font'"></i>
+                <span> {{item.label}} </span>
+              </ng-template>
             </ng-select>
             <label class="theme-input-error-message"
               *ngIf="this.submitted && this.formControls.pointStyle.errors?.required">
@@ -26,7 +35,7 @@
           <div class="form-group col-md-6">
             <label class="theme-input-label theme-input-required-asterisk">{{t('linePattern')}}</label>
             <ng-select [items]="linePatterns" class="label-font" [addTag]="true" [selectOnTab]="true" formControlName="linePattern"
-              [clearable]="false" placeholder="{{t('selectLinePattern')}}" [searchable]="false">
+              [clearable]="false" placeholder="{{t('selectLinePattern')}}" [searchable]="false" bindValue="name" bindLabel="label">
             </ng-select>
             <label class="theme-input-error-message"
               *ngIf="this.submitted && this.formControls.linePattern.errors?.required">
@@ -84,7 +93,7 @@
             </label>
           </div>
         </div>
-        
+
         <div class="row">
           <div class="form-group col-md-11">
             <label class="theme-input-label">{{t('transparency')}}</label>
@@ -95,15 +104,44 @@
             <span>{{transparencyValue}}%</span>
           </div>
         </div>
+
+        <div class="row">
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'lineColor', position: 'top'}">
+            </ng-template>
+          </div>
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'highlighterColor', position: 'top'}">
+            </ng-template>
+          </div>
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'pointColor', position: 'top-left'}">
+            </ng-template>
+          </div>
+          <div class="col-md-3 pick-color">
+            <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'fillColor', position: 'top-left'}">
+            </ng-template>
+          </div>
+        </div>
       </div>
     </dx-scroll-view>
     <div class="buttons-section">
       <button class="btn btn-secondary" (click)="onClose()">
         {{t('cancel')}}
       </button>
-      <button class="btn btn-primary" (click)="onCreateStyle()">
-        {{t('create')}}
+      <button class="btn btn-primary" (click)="onCreateOrEditStyle()">
+        {{ !style ? t('create') : t('save') }}
       </button>
     </div>
+
+    <ng-template #colorInput let-item="field" let-position="position">
+      <span>{{t(item)}}</span>
+      <input type="text" class="colorPicker color-picker-box" [formControlName]="item" readonly
+             [colorPicker]="createStyleForm.get(item).value"
+             [cpPresetColors]="presetColors"
+             [value]="createStyleForm.get(item).value"
+             (colorPickerChange)="createStyleForm.get(item).setValue($event)"
+             [style.background]="createStyleForm.get(item).value" [cpPosition]="position">
+    </ng-template>
   </div>
 </form>

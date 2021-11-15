@@ -7,13 +7,10 @@ import {
   loadFolderSuccess,
   loadFavoriteListsSuccess,
   saveFolderSuccess,
-  setActiveArea,
   setSelectedItem,
   loadItemListSuccess,
   setBreadCrumbs,
   setHeader,
-  openCreateCustomItemModal,
-  closeCreateCustomItemModal,
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
@@ -34,7 +31,6 @@ import {
   deleteFavoriteItemSuccess
 
 } from './item-manager.actions';
-import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
@@ -52,12 +48,10 @@ export interface ItemManagerState  //get response object
   childFolders: ItemManagerObject[];
   favoriteLists: FavoriteViewModel[];
   selectedFavorite: FavoriteViewModel;
-  activeArea: ActiveArea | null;
   selectedItemId: string;
   breadCrumbs: BreadCrumb[];
   header: string;
   favoriteListsLoaded: boolean;
-  createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
   materialsList: string[];
   itemTypesList: string[];
@@ -84,12 +78,10 @@ export const initialState: ItemManagerState = {
   childFolders:[],
   favoriteLists: [],
   selectedFavorite: null,
-  activeArea: null,
   selectedItemId: null,
   breadCrumbs: null,
   header: null,
   favoriteListsLoaded: false,
-  createCustomItemModalOpen: false,
   createCustomItemFormState: [],
   materialsList: [],
   itemTypesList: [],
@@ -106,7 +98,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         name: action.payload.name,
         childFolders: [...action.payload.childFolders],
         parentFolders: [...action.payload.parentFolders],
-        activeArea: null,
         partList: [],
         isItemList: action.payload.isItemList
       };
@@ -160,15 +151,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
-    case setActiveArea.type: {
-      state = {
-        ...state,
-        activeArea: action.payload,
-        selectedItemId: null
-      };
-      break;
-    }
-
     case setSelectedItem.type: {
       state = {
         ...state,
@@ -197,24 +179,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         favoriteLists: [...state.favoriteLists.filter(t => t.id !== action.payload.id), action.payload]
-      };
-      break;
-    }
-
-    // Note: item manager state code related to openCreateCustomItemModal, closeCreateCustomItemModal, and createCustomItemModalOpen
-    // should be removed as noted in https://jira.trimble.tools/browse/HON-1105656
-    case openCreateCustomItemModal.type: {
-      state = {
-        ...state,
-        createCustomItemModalOpen: true
-      };
-      break;
-    }
-
-    case closeCreateCustomItemModal.type: {
-      state = {
-        ...state,
-        createCustomItemModalOpen: false
       };
       break;
     }

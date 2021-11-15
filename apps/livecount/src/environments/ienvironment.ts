@@ -2,6 +2,7 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
+  envType: string;
   applicationId: string;
   readonly production: boolean;
   tpassUrl: string;
@@ -24,6 +25,8 @@ export interface IEnvironment {
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
+  readonly autocountURI: string;
+  readonly annotationsStylesURI: string;
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
   readonly scalesURI: string;
@@ -33,6 +36,8 @@ export interface IEnvironment {
     notificationsURI: string;
     notificationsHubName: string;
   };
+  readonly organizerURI: string;
+  readonly connectEcomURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -56,11 +61,14 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   filters: boolean;
+  mergeSplit: boolean;
+  canvasRendering: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
+  envType = null;
   applicationId = null;
   production = null;
   tpassUrl = null;
@@ -84,10 +92,14 @@ export class IEnvironmentTest implements IEnvironment {
   drawingConvertURI = null;
   drawingScalesURI = null;
   notificationsSettings = null;
+  autocountURI = null;
   annotationsURI = null;
+  annotationsStylesURI = null;
   regionLocales = null;
   features = null;
   applicationSettingsURI = null;
   scalesURI = null;
   symbolPointsURI = null;
+  organizerURI = null;
+  connectEcomURI = null;
 }

@@ -117,24 +117,6 @@ describe('EstimateTakeoffEffects', () => {
       });
     });
 
-    it('should dispatch setAssemblyDescriptionAlreadyExists action when there is an error thrown by estimateItemService.createEstimateLineItem() and selected item is an assembly', () => {
-      actions$.next(EstimateTakeoffActions.createLineItem({ item: <any>{ isAssembly: true } }));
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error', status: 409 };
-      spyOn(estimateItemService, 'createEstimateLineItem').and.returnValue(throwError(errorMessage));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'error');
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      effect.createEstimateLineItem$.subscribe((result) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(EstimateTakeoffActions.setIsAssemblyDescriptionUniqueError({ isError: true }));
-      });
-    });
-
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem() and is an asssembly', () => {
       actions$.next(EstimateTakeoffActions.createLineItem({ item: <any>{ isAssembly: true } }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
@@ -235,7 +217,9 @@ describe('EstimateTakeoffEffects', () => {
       lineItemfacade.selectedLineItem$ = of(<any>{ isAssembly: true });
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').withArgs('estimateTakeoff.addItem.assemblyPriceLaborCalculationError').and.returnValue('Assembly Price Labor Calculation Error');
+      spyOn(translocoService, 'translate')
+        .withArgs('estimateTakeoff.addItem.assemblyPriceLaborCalculationError')
+        .and.returnValue('Assembly Price Labor Calculation Error');
 
       const toastService = TestBed.inject(ToastService);
       spyOn(toastService, 'error');
@@ -243,13 +227,10 @@ describe('EstimateTakeoffEffects', () => {
       const effect = TestBed.inject(EstimateTakeoffEffects);
       actions$.next(EstimateTakeoffActions.updateSelectedLineItemQuantity({ quantity: 3 }));
 
-
-
       const emits = [];
       effect.calculateAssemblyPriceLabour$.subscribe((action) => {
         emits.push(action);
       });
-
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
       expect(toastService.error).toHaveBeenCalledWith('Assembly Price Labor Calculation Error');
@@ -528,6 +509,197 @@ describe('EstimateTakeoffEffects', () => {
       effect.saveLineItem$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <any>{}, node: <any>{} }));
+    });
+  });
+
+  describe('buildLineItem$', () => {
+    it('should dispatch createLineItem action with an estimate line item without wbs information', () => {
+      const estimateLineItem = <any>{ id: '1234', isAssembly: false };
+      actions$.next(EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: [] }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.buildLineItem$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: estimateLineItem }));
+    });
+
+    it('should set wbs information for Base WBS on the estimate line item and dispatch createLineItem action', () => {
+      const estimateLineItem = <any>{ id: '1234', isAssembly: false };
+      const workBreakdown = <any>{
+        id: '11',
+        nodeName: 'node11_test',
+        treeId: 'tr11',
+        treeName: 'Work Breakdown',
+        forestId: 'forest_test',
+      };
+      const wbsNodes = [workBreakdown];
+      actions$.next(EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: wbsNodes }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.buildLineItem$.subscribe((result) => emits.push(result));
+
+      const expectedEstimateLineItem = <any>{
+        id: estimateLineItem.id,
+        isAssembly: false,
+        workBreakdown1: workBreakdown.nodeName,
+        wbsMetadata: {
+          workBreakdown1: {
+            nodeId: workBreakdown.id,
+            forestId: workBreakdown.forestId,
+            treeId: workBreakdown.treeId,
+          },
+        },
+      };
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: expectedEstimateLineItem }));
+    });
+
+    it('should set wbs information for PRO WBS on the estimate line item and dispatch createLineItem action', () => {
+      const estimateLineItem = <any>{ id: '1234', isAssembly: false };
+      const workBreakdown2 = <any>{
+        id: '12',
+        nodeName: 'node12_test',
+        treeId: 'tr12',
+        treeName: 'WorkBreakdown2',
+        forestId: 'forest_test',
+      };
+      const workBreakdown3 = <any>{
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+        forestId: 'forest_test',
+      };
+      const wbsNodes = [workBreakdown2, workBreakdown3];
+      actions$.next(EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: wbsNodes }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.buildLineItem$.subscribe((result) => emits.push(result));
+
+      const expectedEstimateLineItem = <any>{
+        id: estimateLineItem.id,
+        isAssembly: false,
+        workBreakdown2: workBreakdown2.nodeName,
+        workBreakdown3: workBreakdown3.nodeName,
+        wbsMetadata: {
+          workBreakdown2: {
+            nodeId: workBreakdown2.id,
+            forestId: workBreakdown2.forestId,
+            treeId: workBreakdown2.treeId,
+          },
+          workBreakdown3: {
+            nodeId: workBreakdown3.id,
+            forestId: workBreakdown3.forestId,
+            treeId: workBreakdown3.treeId,
+          },
+        },
+      };
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: expectedEstimateLineItem }));
+    });
+
+    it('should set wbs information for assemblies items on the estimate line item and dispatch createLineItem action', () => {
+      const estimateLineItem = <any>{ id: '1234', isAssembly: true, children: [{ id: '11' }] };
+      const workBreakdown3 = <any>{
+        id: '13',
+        nodeName: 'node13_test',
+        treeId: 'tr13',
+        treeName: 'WorkBreakdown3',
+        forestId: 'forest_test',
+      };
+      const workBreakdown4 = <any>{
+        id: '14',
+        nodeName: 'node14_test',
+        treeId: 'tr14',
+        treeName: 'WorkBreakdown4',
+        forestId: 'forest_test',
+      };
+      const wbsNodes = [workBreakdown3, workBreakdown4];
+      actions$.next(EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: wbsNodes }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.buildLineItem$.subscribe((result) => emits.push(result));
+
+      const expectedEstimateLineItem = <any>{
+        id: estimateLineItem.id,
+        isAssembly: true,
+        children: [
+          {
+            id: estimateLineItem.children[0].id,
+            workBreakdown3: workBreakdown3.nodeName,
+            workBreakdown4: workBreakdown4.nodeName,
+            wbsMetadata: {
+              workBreakdown3: {
+                nodeId: workBreakdown3.id,
+                forestId: workBreakdown3.forestId,
+                treeId: workBreakdown3.treeId,
+              },
+              workBreakdown4: {
+                nodeId: workBreakdown4.id,
+                forestId: workBreakdown4.forestId,
+                treeId: workBreakdown4.treeId,
+              },
+            },
+          },
+        ],
+        workBreakdown3: workBreakdown3.nodeName,
+        workBreakdown4: workBreakdown4.nodeName,
+        wbsMetadata: {
+          workBreakdown3: {
+            nodeId: workBreakdown3.id,
+            forestId: workBreakdown3.forestId,
+            treeId: workBreakdown3.treeId,
+          },
+          workBreakdown4: {
+            nodeId: workBreakdown4.id,
+            forestId: workBreakdown4.forestId,
+            treeId: workBreakdown4.treeId,
+          },
+        },
+      };
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: expectedEstimateLineItem }));
+    });
+
+    it('should not set wbs information for assemblies items when children array is undefined', () => {
+      const estimateLineItem = <any>{ id: '1234', isAssembly: true };
+      const workBreakdown4 = <any>{
+        id: '14',
+        nodeName: 'node14_test',
+        treeId: 'tr14',
+        treeName: 'WorkBreakdown4',
+        forestId: 'forest_test',
+      };
+      const wbsNodes = [workBreakdown4];
+      actions$.next(EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: wbsNodes }));
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.buildLineItem$.subscribe((result) => emits.push(result));
+
+      const expectedEstimateLineItem = <any>{
+        id: estimateLineItem.id,
+        isAssembly: true,
+        workBreakdown4: workBreakdown4.nodeName,
+        wbsMetadata: {
+          workBreakdown4: {
+            nodeId: workBreakdown4.id,
+            forestId: workBreakdown4.forestId,
+            treeId: workBreakdown4.treeId,
+          },
+        },
+      };
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.createLineItem({ item: expectedEstimateLineItem }));
     });
   });
 });

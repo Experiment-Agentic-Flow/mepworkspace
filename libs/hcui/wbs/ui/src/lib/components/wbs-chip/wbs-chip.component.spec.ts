@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { WbsChipComponent } from './wbs-chip.component';
 
@@ -10,7 +11,11 @@ describe('WbsChipComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [WbsChipComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   });
 
@@ -69,7 +74,7 @@ describe('WbsChipComponent', () => {
     const treeNameDiv = fixture.debugElement.query(By.css('.tree-name'));
 
     expect(treeNameDiv).toBeDefined();
-    expect(treeNameDiv.nativeElement.innerHTML.trim()).toEqual(wbsNode.treeName);
+    expect(treeNameDiv.nativeElement.innerHTML.trim()).toEqual('en.workBreakdownStructure.treeNames.' + wbsNode.treeName);
   });
 
   it('wbs-display-value div should display the nodeName', () => {

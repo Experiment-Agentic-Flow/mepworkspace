@@ -1,28 +1,29 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { Style } from "@hcworkspace/data-models/estimate-models";
+import { Inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { StylesConfig } from '../config/stylesConfig';
+import { Style } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class StylesService {
+  constructor(private http: HttpClient, @Inject(StylesConfig) private env: StylesConfig) {}
 
-  getStyles(): Observable<Style[]> {
-    const stylesData = <Style[]>JSON.parse(this.getStylesData());
-    return of(stylesData);
+  getStyles(): Observable<any> {
+    return this.http.get(`${this.env.annotationsStylesURI}/styles`);
   }
 
-  private getStylesData(): string {
-    return ` [ {"id":132556,"name": "CUSTOM RANK" ,"pointStyle": "","strokeWidth":25,"highlighterWidth": 8,"linePattern":"Solid","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "Telivision" ,"pointStyle": "","strokeWidth":45,"highlighterWidth": 6,"linePattern":"Dashed","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "Square Outline" ,"pointStyle": "","strokeWidth":25,"highlighterWidth": 4,"linePattern":"Solid","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "Enterprise 9" ,"pointStyle": "","strokeWidth":5,"highlighterWidth": 3,"linePattern":"Dashed","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "RNK Prod 9" ,"pointStyle": "","strokeWidth":15,"highlighterWidth": 8,"linePattern":"Solid","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "RNK 1029 Deploy" ,"pointStyle": "","strokeWidth":5,"highlighterWidth": 7,"linePattern":"Dashed","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "Triangle outline" ,"pointStyle": "","strokeWidth":25,"highlighterWidth": 8,"linePattern":"Solid","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "Enterprise 9" ,"pointStyle": "","strokeWidth":35,"highlighterWidth": 9,"linePattern":"Solid","pointSize":15, "lineColor": "", "highlighterColor": ""},
-     {"id":132556,"name": "Triangle outline" ,"pointStyle": "","strokeWidth":5,"highlighterWidth": 8,"linePattern":"Solid","pointSize":15, "lineColor": "", "highlighterColor": ""}
-    ]`
+  createStyle(style): Observable<any> {
+    return this.http.post(`${this.env.annotationsStylesURI}/styles`, style.style);
   }
 
+  updateStyle(style: Style): Observable<boolean> {
+    return this.http.put<boolean>(`${this.env.annotationsStylesURI}/styles`, style);
+  }
+  
+  deleteStyle(styleId: string): Observable<boolean> {
+    const url = `${this.env.annotationsStylesURI}/styles/${styleId}`;
+    return this.http.delete<boolean>(url);
+  }
 }

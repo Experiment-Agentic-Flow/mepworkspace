@@ -13,11 +13,12 @@ describe('Undo placed Manual Count Points in run and verify annotation propertie
   const _stateHandler = new StateHandler();
 
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
+  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewEstimateSetActiveDrawingScaleCanvas(drawingName, scale);
+    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
   });
 
   afterAll(async () => {
@@ -45,9 +46,9 @@ describe('Undo placed Manual Count Points in run and verify annotation propertie
         CoordinatesResources.YCoord85,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, false);
       await browser.sleep(500);
-      await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo(100, 100, 'undo', 3);
+      await new ContextMenuHelper().LaunchContextMenuAtLocationClickUndo('SingleClick', 100, 100, 'undo', 3);
       await _annotationHelper.endRun();
       await browser.sleep(500);
     });
@@ -94,7 +95,7 @@ describe('Undo placed Manual Count Points in run and verify annotation propertie
         CoordinatesResources.YCoord100,
       ];
 
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('manualCount', 'click', xArray, yArray, false);
       await browser.sleep(500);
       await _annotationDrawHelper.UndoAnnotationDrawEscapeKey(2);
       await _annotationHelper.endRun();

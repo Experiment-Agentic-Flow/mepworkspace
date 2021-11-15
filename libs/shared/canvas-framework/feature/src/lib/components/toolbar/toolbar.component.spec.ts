@@ -1,0 +1,262 @@
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ToolbarComponent } from './toolbar.component';
+import { DxTooltipModule } from 'devextreme-angular';
+import { HotkeyModule, HotkeysService } from 'angular2-hotkeys';
+import {
+  TOOL_CATEGORY,
+  KEY_BINDING_ACTION,
+  TOOL_TYPE,
+  COMMAND,
+  CanvasCommand,
+} from '@hcworkspace/data-models/estimate-models';
+import { SimpleChange } from '@angular/core';
+import { ActiveCanvasService, MODES } from '@hcworkspace/shared/canvas-framework/util';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, of } from 'rxjs';
+
+describe('ToolbarComponent', () => {
+  let component: ToolbarComponent;
+  let fixture: ComponentFixture<ToolbarComponent>;
+  let activeCanvasService: ActiveCanvasService;
+  let selectTool;
+  let panTool;
+  let annotationTool;
+  let autoCountTool;
+  let polarModeTool;
+
+  beforeEach(
+    waitForAsync(() => {
+      activeCanvasService = MockService(ActiveCanvasService);
+      activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
+      activeCanvasService.activeTool$ = new BehaviorSubject('');
+      activeCanvasService.polarMode$ = of(false);
+      TestBed.configureTestingModule({
+        declarations: [ToolbarComponent],
+        imports: [DxTooltipModule, HotkeyModule],
+        providers: [
+          { provide: HotkeysService, useFactory: () => ({ add: () => {}, remove: () => {} }) },
+          { provide: ActiveCanvasService, useValue: activeCanvasService },
+        ],
+      }).compileComponents();
+    })
+  );
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(ToolbarComponent);
+    component = fixture.componentInstance;
+    component.orientation = 'vertical';
+    const bindings = {};
+    bindings[KEY_BINDING_ACTION.pan] = 'p';
+    bindings[KEY_BINDING_ACTION.select] = 's';
+    bindings[KEY_BINDING_ACTION.count] = 'c';
+    bindings[KEY_BINDING_ACTION.length] = 'l';
+    bindings[KEY_BINDING_ACTION.polygon] = 'a';
+    bindings[KEY_BINDING_ACTION.search] = 'f';
+    bindings[KEY_BINDING_ACTION.disconnect] = 'g';
+    bindings[KEY_BINDING_ACTION.uncount] = 'Shift';
+    bindings[KEY_BINDING_ACTION.adder] = 'Space';
+    bindings[KEY_BINDING_ACTION.polar] = 'Control';
+    component.keybindings = bindings;
+    component.tools = [
+      {
+        // Select Mode (default)
+        id: '0',
+        type: TOOL_TYPE.mode,
+        command: COMMAND.toggleMode,
+        category: TOOL_CATEGORY.views,
+        name: 'Select',
+        tool: { name: 'select' },
+        cssIcon: 'fa fa-mouse-pointer',
+        svgIcon: null,
+        enabled: true,
+        default: true,
+        active: true,
+        state: true,
+        allowAnnotations: true,
+        hotkey: KEY_BINDING_ACTION.select,
+        order: 0,
+      },
+      {
+        // Pan Mode
+        id: '2',
+        type: TOOL_TYPE.mode,
+        command: COMMAND.toggleMode,
+        category: TOOL_CATEGORY.views,
+        name: 'Pan',
+        tool: { name: 'pan' },
+        cssIcon: 'fas fa-arrows-alt',
+        svgIcon: null,
+        enabled: true,
+        default: false,
+        active: false,
+        state: false,
+        allowAnnotations: false,
+        hotkey: KEY_BINDING_ACTION.pan,
+        order: 2,
+      },
+      {
+        id: '3',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        commandArgs: 'args',
+        name: 'drawLine',
+        tool: {
+          name: 'drawLine',
+        },
+        cssIcon: 'far fa-meh',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+      {
+        id: '4',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.toggleAutoCountResults,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: 'autoCount',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+      {
+        id: '5',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.togglePolar,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        name: 'polarMode',
+        state: false,
+        enabled: true,
+        active: false,
+      },
+    ];
+
+    component.isAutoCountResultsEnabled = false;
+    selectTool = component.tools[0];
+    panTool = component.tools[1];
+    annotationTool = component.tools[2];
+    autoCountTool = component.tools[3];
+    polarModeTool = component.tools[4];
+
+    spyOn(component.toolSelectedEvent, 'emit');
+    spyOn(component, 'filterTools').and.callThrough();
+    spyOn(component, 'bindKeys').and.callThrough();
+    spyOn(window.console, 'log');
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should change orientation if input stackVertical is true', () => {
+    component.stackVertical = true;
+
+    component.ngOnInit();
+
+    expect(component.orientationClass).toBe('btn-group-vertical');
+  });
+
+  it('should change orientation to be btn-group if input stackVertical is false', () => {
+    component.stackVertical = false;
+
+    component.ngOnInit();
+
+    expect(component.orientationClass).toBe('btn-group');
+  });
+
+  it('should filter tool list if filter string provided', () => {
+    component.filter = TOOL_CATEGORY.views;
+    component.ngOnInit();
+    expect(component.filterTools).toHaveBeenCalled();
+  });
+
+  it('should bind hotkeys if keybindings provided', () => {
+    expect(component.bindKeys).toHaveBeenCalled();
+  });
+
+  describe('onInit', () => {
+    it('should set tool state value depending on active annotation mode (pan)', () => {
+      activeCanvasService.annotationMode.next(MODES.pan);
+
+      expect(selectTool.state).toBeFalsy();
+      expect(panTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeFalsy();
+    });
+
+    it('should set tool state value depending on active annotation mode (select)', () => {
+      activeCanvasService.annotationMode.next(MODES.select);
+
+      expect(selectTool.state).toBeTruthy();
+      expect(panTool.state).toBeFalsy();
+      expect(annotationTool.state).toBeFalsy();
+    });
+
+    it('should set tool state value depending on active annotation tool (drawLine)', () => {
+      activeCanvasService.activeTool$.next('drawLine');
+
+      expect(selectTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeTruthy();
+
+      activeCanvasService.activeTool$.next('select');
+
+      expect(selectTool.state).toBeTruthy();
+      expect(annotationTool.state).toBeFalsy();
+    });
+
+    it('should change the state for polarModeTool )', () => {
+      const polarModeSubject = new BehaviorSubject<boolean>(false);
+      activeCanvasService.polarMode$ = polarModeSubject.asObservable();
+      component.ngOnInit();
+      expect(polarModeTool.state).toEqual(false);
+
+      polarModeSubject.next(true);
+      expect(polarModeTool.state).toEqual(true);
+    });
+  });
+
+  describe('activateTool()', () => {
+    describe('toggle tool', () => {
+      it('should build active tool and emit', () => {
+        const mockCommand: CanvasCommand = {
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          state: false, // gets toggled to true
+          name: 'name',
+          cssIcon: 'css',
+          id: 'aaa',
+        };
+        const mockActiveTool: CanvasCommand = { ...mockCommand, state: false, name: 'name', cssIcon: 'css' };
+
+        component.activateTool(mockCommand);
+
+        expect(component.toolSelectedEvent.emit).toHaveBeenCalledWith(mockActiveTool);
+      });
+    });
+
+    describe('other tool', () => {
+      it('should set local ID and emit', () => {
+        const mockCommand: CanvasCommand = {
+          type: TOOL_TYPE.annotation,
+          category: TOOL_CATEGORY.commands,
+          id: 'bbb',
+        };
+
+        component.activateTool(mockCommand);
+        expect(component.toolSelectedEvent.emit).toHaveBeenCalledWith({ ...mockCommand });
+      });
+    });
+  });
+
+  describe('onChanges', () => {
+    [true, false].forEach((value) => {
+      it('should set autoCount state based on isAutoCountResultsEnabled flag', () => {
+        component.isAutoCountResultsEnabled = value;
+        component.ngOnChanges();
+        expect(autoCountTool.state).toEqual(value);
+      });
+    });
+  });
+});

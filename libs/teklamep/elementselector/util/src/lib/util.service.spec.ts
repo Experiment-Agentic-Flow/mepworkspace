@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold, hot } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { MeasureUnit } from './measure-unit';
 

@@ -31,12 +31,17 @@ export default class AnnotationsHelper {
       circleObj.top = getRandomInt();
 
       circleObj.connections = [];
+      circleObj.connectionIds = [];
 
       const lastLine = result[result.length - 1];
       if (lastLine) {
         circleObj.connections.push({
           attach: 'end',
           line: lastLine,
+        });
+        circleObj.connectionIds.push({
+          attach: 'end',
+          lineId: lastLine.id,
         });
         lastLine.x2 = circleObj.left;
         lastLine.y2 = circleObj.top;
@@ -57,6 +62,10 @@ export default class AnnotationsHelper {
         circleObj.connections.push({
           attach: 'start',
           line: lineObj,
+        });
+        circleObj.connectionIds.push({
+          attach: 'start',
+          lineId: lineObj.id,
         });
         lineObj.x1 = circleObj.left;
         lineObj.y1 = circleObj.top;

@@ -4,12 +4,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DomSanitizer, By } from '@angular/platform-browser';
-import { of, BehaviorSubject, EMPTY } from 'rxjs';
+import { of, BehaviorSubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input, Directive } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService, TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
@@ -24,7 +24,7 @@ import {
   CANVAS_OBJECT_TYPE,
   CanvasCommandRequest
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 
@@ -49,52 +49,6 @@ class BusyStubDirective {
 }
 
 class SanitizerStub {}
-
-class ToolsStub {
-  buildSimpleCommand() {}
-  buildAddTakeoffCommand() {}
-  buildDeleteTakeoffCommand() {}
-  getTools(licenseType, detached) {
-    const tools: Array<CanvasCommand> = [
-      // View Tools
-      {
-        // Select Mode (default)
-        id: '0',
-        type: TOOL_TYPE.mode,
-        command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.views,
-        name: 'Select',
-        tool: { name: 'select' },
-        cssIcon: 'fa fa-mouse-pointer',
-        svgIcon: null,
-        enabled: true,
-        default: true,
-        active: true,
-        allowAnnotations: true,
-        hotkey: KEY_BINDING_ACTION.select,
-        order: 0
-      },
-      {
-        // Pan Mode
-        id: '2',
-        type: TOOL_TYPE.mode,
-        command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.modes,
-        name: 'Pan',
-        tool: { name: 'pan' },
-        cssIcon: 'fas fa-arrows-alt',
-        svgIcon: null,
-        enabled: true,
-        default: false,
-        active: false,
-        allowAnnotations: false,
-        hotkey: KEY_BINDING_ACTION.pan,
-        order: 2
-      }
-    ];
-    return tools;
-  }
-}
 
 describe('DetachedTicksheetComponent', () => {
   let takeoffFacadeStub: TakeoffFacade;
@@ -148,7 +102,6 @@ describe('DetachedTicksheetComponent', () => {
   takeoffStateServiceStub = <any>{
     isUkLicense$: of(false),
     isEUContent$: of(false),
-    featureNewApplicationNavigation$: EMPTY
   };
 
   beforeEach(waitForAsync(() => {
@@ -160,6 +113,8 @@ describe('DetachedTicksheetComponent', () => {
       selectedPhysicalDrawing$: of(),
       currency$: of(null)
     };
+
+    const toolsService = MockService(ToolsService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -182,7 +137,7 @@ describe('DetachedTicksheetComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
-        { provide: ToolsService, useClass: ToolsStub },
+        { provide: ToolsService, useFactory: () => toolsService },
         { provide: InstructionsService, useFactory: () => instructionsServiceStub },
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: StateService, useValue: takeoffStateServiceStub }
@@ -208,22 +163,6 @@ describe('DetachedTicksheetComponent', () => {
 
     subject.onTicksheetDataEvent({ takeoff: { id: 'takeoffid' } });
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
-  });
-
-  it('should set new application navigation observable based on new application feature from state service', (done: DoneFn) => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureNewApplicationNavigation$ = of(true);
-    const newNavigationValues = [];
-
-    const fixture = TestBed.createComponent(DetachedTicksheetComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.isNewApplicationNavigationEnabled$.subscribe((value) => {
-      newNavigationValues.push(value);
-      done();
-    });
-    expect(newNavigationValues.length).toBe(1);
-    expect(newNavigationValues[0]).toEqual(true);
   });
 
   describe('Load takeoff', () => {
@@ -424,7 +363,7 @@ describe('DetachedTicksheetComponent', () => {
       const component = fixture.componentInstance;
       const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = {
-        command: COMMAND.deleteByTakeoffId,
+        command: COMMAND.hideAnnotationsByTakeoffIdsOnCanvas,
         commandArgs: null,
         message: ''
       };

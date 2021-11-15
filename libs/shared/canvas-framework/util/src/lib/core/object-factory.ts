@@ -17,7 +17,7 @@ import Utilities from './utilities';
  */
 export class ObjectFactory {
   static getDefaults() {
-    var defaults = {
+    const defaults = {
       id: '',
       groupId: '',
       groupType: '',
@@ -36,9 +36,9 @@ export class ObjectFactory {
       vertexStroke: ActiveTool.properties.vertexStroke,
       baseVertexStroke: ActiveTool.properties.vertexStroke,
       strokeWidth: ActiveTool.properties.strokeWidth,
-      highlighterWidth:  ActiveTool.properties.highlighterWidth,
+      highlighterWidth: ActiveTool.properties.highlighterWidth,
       radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
-      opacity:  ActiveTool.properties.opacity || 1,
+      opacity: ActiveTool.properties.opacity || 1,
       selectable: false,
       locked: false,
       apprentice: false,
@@ -55,9 +55,10 @@ export class ObjectFactory {
       industry: ActiveCanvas.industry,
       layer: ActiveCanvas.layer,
       layerId: ActiveCanvas.layerId,
-      styleId: ActiveTool.properties.id,
+      styleId: ActiveTool.properties.styleId,
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
+      circleStyle: ActiveTool.properties.circleStyle,
     };
     return Object.assign(ObjectFactory.getActiveProperties(), defaults);
   }
@@ -78,14 +79,12 @@ export class ObjectFactory {
   static buildCircle(options: any, left: number, top: number) {
     const properties = this.buildProperties(options);
 
-    if (properties.strokeWidth > 4) properties.strokeWidth = 4;
-
     properties.left = left;
     properties.top = top;
     properties.stroke = properties.vertexStroke;
     properties.baseVertexStroke = properties.vertexStroke;
 
-    var circle = new fabric.Circle(properties);
+    const circle = new fabric.Circle(properties);
     Utilities.setObjectSelectionBehavior(circle);
     return circle;
   }
@@ -160,7 +159,10 @@ export class ObjectFactory {
     properties.left = left;
     properties.stroke = properties.vertexStroke;
     properties.baseStroke = properties.vertexStroke;
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace);
+    properties.label = this.getWorkspaceIndexedLabel(
+      properties.label,
+      AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+    );
 
     const rectangle = new fabric.RectangleWorkspace(properties);
     return rectangle;
@@ -198,9 +200,12 @@ export class ObjectFactory {
     return polygon;
   }
 
-  static buildPolygonWorkspace (options, points:[{x:number, y:number}]) {
+  static buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
     const properties = this.buildPolygonProperties(options);
-    properties.label = this.getWorkspaceIndexedLabel(properties.label, AnnotationsConstants.GROUP_TYPE.polygonWorkspace);
+    properties.label = this.getWorkspaceIndexedLabel(
+      properties.label,
+      AnnotationsConstants.GROUP_TYPE.polygonWorkspace
+    );
 
     const polygonWorkspace = new fabric.PolygonWorkspace(points, properties);
     return polygonWorkspace;
@@ -250,7 +255,9 @@ export class ObjectFactory {
     bundleOptions.top = pathObj.top;
     bundleOptions.fill = null;
     bundleOptions.strokeWidth = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
-    bundleOptions.baseStroke = bundleOptions.highlighterStroke ? bundleOptions.highlighterStroke : bundleOptions.baseStroke;
+    bundleOptions.baseStroke = bundleOptions.highlighterStroke
+      ? bundleOptions.highlighterStroke
+      : bundleOptions.baseStroke;
 
     Object.assign(pathObj, bundleOptions);
 
@@ -284,13 +291,14 @@ export class ObjectFactory {
   /**
    * Creates a unique label for a workspace.
    */
-  static getWorkspaceIndexedLabel(label, groupType) {
+  static getWorkspaceIndexedLabel(label: string, groupType: string, excludeId: string = null) {
     if (ActiveTool.properties.label) {
       label = ActiveTool.properties.label;
     }
 
-    const existingLabels = (ActiveCanvas.canvas.getObjects() as any[])
-      .filter((obj) => obj.groupType === groupType)
+    const canvasObjects = ActiveCanvas.canvas.getObjects() as any[];
+    const existingLabels = canvasObjects
+      .filter((obj) => obj.groupType === groupType && obj.id !== excludeId)
       .map((obj) => obj.label);
 
     let finalLabel: string;

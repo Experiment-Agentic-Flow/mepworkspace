@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { SummaryHeaderComponent } from './summary-header.component';
 
 describe('SummaryHeaderComponent', () => {
   let component: SummaryHeaderComponent;
   let fixture: ComponentFixture<SummaryHeaderComponent>;
-
+  const router: Router = <any>{
+    navigate() {},
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [SummaryHeaderComponent]
-    })
-      .compileComponents();
+      declarations: [SummaryHeaderComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -54,7 +56,7 @@ describe('SummaryHeaderComponent', () => {
       component.showDownloadBomButton = true;
       component.disableDownloadBomButton = true;
       fixture.detectChanges();
-      spyOn(component.downloadBomTriggered,'emit');
+      spyOn(component.downloadBomTriggered, 'emit');
       component.onDownloadBom();
       expect(component.downloadBomTriggered.emit).toHaveBeenCalled();
     });
@@ -87,10 +89,43 @@ describe('SummaryHeaderComponent', () => {
       component.showSendQuoteButton = true;
       component.disableSendQuoteButton = true;
       fixture.detectChanges();
-      spyOn(component.sendQuoteTriggered,'emit');
+      spyOn(component.sendQuoteTriggered, 'emit');
       component.onSendQuote();
       expect(component.sendQuoteTriggered.emit).toHaveBeenCalled();
     });
   });
 
+  describe('Get price button', () => {
+    it('Should be visible based on Input()', () => {
+      component.showGetPriceButton = true;
+      fixture.detectChanges();
+      const buttonVisible = fixture.debugElement.query(By.css('#get-price-button-action'));
+      expect(buttonVisible).toBeTruthy();
+
+      component.showGetPriceButton = false;
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('#get-price-button-action'))).toBeNull();
+    });
+
+    it('Should enable/disable based on Input()', () => {
+      component.showGetPriceButton = true;
+      component.disableGetPriceButton = true;
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('#get-price-button-action')).nativeElement.disabled).toBeTruthy();
+
+      component.disableGetPriceButton = false;
+      fixture.detectChanges();
+      expect(fixture.debugElement.query(By.css('#get-price-button-action')).nativeElement.disabled).toBeFalsy();
+    });
+
+    it('should emit an event when clicking get prices', () => {
+      component.showSendQuoteButton = true;
+      component.disableSendQuoteButton = true;
+      fixture.detectChanges();
+      spyOn(component.getPricesTriggered, 'emit');
+
+      component.onGetPrice();
+      expect(component.getPricesTriggered.emit).toHaveBeenCalled();
+    });
+  });
 });

@@ -4,7 +4,7 @@
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('addressLine1') }}</label>
       <input
-        class="theme-input"
+        class="theme-input input-with-clear"
         name="addressLine1"
         formControlName="addressLine1"
         [placeholder]="t('addressLine1Placeholder')"
@@ -15,7 +15,7 @@
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('addressLine2') }}</label>
       <input
-        class="theme-input"
+        class="theme-input input-with-clear"
         name="addressLine2"
         formControlName="addressLine2"
         [placeholder]="t('addressLine2Placeholder')"
@@ -25,13 +25,13 @@
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('city') }}</label>
-      <input class="theme-input" name="city" formControlName="city" [placeholder]="t('cityPlaceholder')" clearButton />
+      <input class="theme-input input-with-clear" name="city" formControlName="city" [placeholder]="t('cityPlaceholder')" clearButton />
     </div>
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('stateProvince') }}</label>
       <input
-        class="theme-input"
+        class="theme-input input-with-clear"
         name="stateProvince"
         formControlName="stateProvince"
         [placeholder]="t('stateProvincePlaceholder')"
@@ -42,7 +42,7 @@
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('postalCode') }}</label>
       <input
-        class="theme-input"
+        class="theme-input input-with-clear"
         name="postalCode"
         formControlName="postalCode"
         [placeholder]="t('postalCodePlaceholder')"

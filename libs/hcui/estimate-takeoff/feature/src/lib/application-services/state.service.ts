@@ -13,10 +13,10 @@ export abstract class StateService {
   abstract accessToken$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract isEUContent$: Observable<boolean>;
-  abstract featureNewApplicationNavigation$: Observable<boolean>;
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureLineItemAttachments$: Observable<boolean>;
+  abstract featureReplaceLineItem$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract deletedWbsNodes$: Observable<WbsNode[]>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
@@ -35,6 +35,7 @@ export abstract class StateService {
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   abstract isFeatureProWbsEnabled$: Observable<boolean>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
+  abstract isAutomaticFittingsEnabled$: Observable<boolean>;
 
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleManageWbsSlider(isOpened: boolean);

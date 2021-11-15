@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import {LinePreviewTemplateComponent} from './templates/line-preview-template/line-preview-template.component';
 
 @Injectable({
   providedIn: 'root'
@@ -47,6 +48,10 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.lineColor'),
     cssClass: 'read-only-cell',
     width: '10%',
+    customCellTemplate: {
+      templateName: 'linePreviewTemplate',
+      component: LinePreviewTemplateComponent
+    },
     allowSorting: true
   });
 
@@ -63,6 +68,10 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.highlighterColor'),
     cssClass: 'read-only-cell',
     width: '13%',
+    customCellTemplate: {
+      templateName: 'linePreviewTemplate',
+      component: LinePreviewTemplateComponent
+    },
     allowSorting: true
   });
 

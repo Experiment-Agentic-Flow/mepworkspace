@@ -6,20 +6,31 @@ import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { hot } from '@nrwl/angular/testing';
 
 describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
     userId$: of(),
-    token$: of()
+    token$: of(),
+    clearToken() {},
+    clearSession() {}
   };
 
   const estimatesFacadeStub = <any>{
-    selectedEstimateId$: of()
+    selectedEstimateId$: of(),
+    editEstimate() {},
+    loadEstimate() {},
+    selectPhysicalDrawing() {}
   }
 
   const mockDrawingConfig = <any>{
     drawingsConvertURI: 'test-url',
   };
+
+  const licenseFacadeStub = <any>{
+    featureFlagData$: of()
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -30,6 +41,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: GraphicalTakeoffFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ]
     });
   });
@@ -152,5 +164,66 @@ describe('SharedDrawingsStateService', () => {
     subject.selectedEstimateId$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('Estimate Id 1');
+  });
+
+  it('should clearToken', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const clearTokenSpy = spyOn(mepAuthenticateFacade, 'clearToken');
+
+    const subject = TestBed.inject(SharedDrawingsStateService);
+
+    subject.clearToken();
+
+    expect(clearTokenSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should saveEstimate', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
+
+    const subject = TestBed.inject(SharedDrawingsStateService);
+
+    const estimate = <any>{};
+
+    subject.saveEstimate(estimate);
+
+    expect(editEstimateSpy).toHaveBeenCalledWith(estimate);
+  });
+
+  it('should loadEstimate', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const loadEstimateSpy = spyOn(estimatesFacade, 'loadEstimate');
+
+    const subject = TestBed.inject(SharedDrawingsStateService);
+
+    const id = 'id';
+
+    subject.loadEstimate(id);
+
+    expect(loadEstimateSpy).toHaveBeenCalledWith(id);
+  });
+
+  it('should selectPhysicalDrawing', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const selectPhysicalDrawingSpy = spyOn(estimatesFacade, 'selectPhysicalDrawing');
+
+    const subject = TestBed.inject(SharedDrawingsStateService);
+
+    const drawingId = 'drawingId';
+
+    subject.selectPhysicalDrawing(drawingId);
+
+    expect(selectPhysicalDrawingSpy).toHaveBeenCalledWith(drawingId);
+  });
+
+  describe('enableNewDrawingList$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

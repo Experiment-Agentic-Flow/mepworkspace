@@ -6,10 +6,11 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import ActiveUser from '../+state/active-user';
 import Config from '../config/config';
-import Constants from '../config/constants';
+import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import { AnnotationDeleteProcessor } from '../core/annotation-delete.processor';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
@@ -21,10 +22,16 @@ export class ObjectEventsProcessor {
   private notifyToEstimating = false;
   private readonly objectsToRemove = [];
 
-  constructor(private annotationObjectInfo: AnnotationObjectInfo, private workspaceUtil: WorkspaceUtil) {}
+  constructor(
+    private annotationDeleteProcessor: AnnotationDeleteProcessor,
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private dataSerializer: DataSerializer,
+    private utilities: Utilities,
+    private workspaceUtil: WorkspaceUtil
+  ) {}
 
   onNewObjectAdded(object: any) {
-    DataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
     ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
@@ -32,7 +39,7 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsModified(args) {
-    if (ActiveMode.mode.name === Constants.MODES.pan || ActiveMode.mode.name === 'Auto Count') {
+    if (ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
@@ -49,7 +56,7 @@ export class ObjectEventsProcessor {
     if (!args.skipSave && modifiedObjects.size > 0) {
       const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects([...modifiedObjects]);
 
-      DataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
+      this.dataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
     }
 
     this.notifyToEstimating = false;
@@ -103,37 +110,9 @@ export class ObjectEventsProcessor {
   onKeyUp(event) {
     switch (event.which) {
       case Constants.KEY_CODES.Delete:
-        this.deleteActiveObjects(event.shiftKey);
+        this.annotationDeleteProcessor.deleteActiveObjects(event.shiftKey);
         break;
     }
-  }
-
-  deleteActiveObjects(removeGroup: boolean) {
-    const objects = ActiveCanvas.canvas.getActiveObjects();
-    if (objects.length < 1) {
-      return;
-    }
-
-    const circleOfPolygon = objects.find(this.isCircleOfPolygon);
-    if (circleOfPolygon) {
-      removeGroup = true;
-      objects.length = 0;
-      objects.push((circleOfPolygon as any).polygon);
-      this.clearObjectsToRemove();
-    }
-
-    const objToDelete = objects.pop();
-
-    if (ActiveCanvas.notifyOnDelete) {
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.deleteAnnotationCallBack,
-        type: 'notify',
-        data: objToDelete,
-      });
-      return;
-    }
-
-    DataSerializer.deleteObject(objToDelete, { removeGroup, hardDelete: true });
   }
 
   onObjectAdded(e: any) {
@@ -188,8 +167,7 @@ export class ObjectEventsProcessor {
 
     if (
       !ActiveCanvas.processEvent.select ||
-      ActiveMode.mode.name === Constants.MODES.pan ||
-      ActiveMode.mode.name === 'Auto Count'
+      ActiveMode.mode.name === MODES.pan
     ) {
       return;
     }
@@ -237,7 +215,7 @@ export class ObjectEventsProcessor {
       if (toggleCount) {
         selObject.counted = !selObject.counted;
         Utilities.setObjectSpecialStyle(selObject);
-        DataSerializer.saveGroupByObject(selObject, {
+        this.dataSerializer.saveGroupByObject(selObject, {
           isNew: false,
           unCount: false,
           notify: true,
@@ -259,7 +237,7 @@ export class ObjectEventsProcessor {
           groupId = selObject.groupId;
         }
 
-        group = Utilities.selectObjectsByGroup(groupId);
+        group = this.utilities.selectObjectsByGroup(groupId);
       }
 
       if (group) {
@@ -295,8 +273,7 @@ export class ObjectEventsProcessor {
   onObjectsMoving(e: any) {
     if (
       !ActiveCanvas.processEvent.moving ||
-      ActiveMode.mode.name === Constants.MODES.pan ||
-      ActiveMode.mode.name === 'Auto Count' ||
+      ActiveMode.mode.name === MODES.pan ||
       ActiveTool.tool.name !== ''
     ) {
       return;
@@ -471,6 +448,17 @@ export class ObjectEventsProcessor {
     }
   }
 
+  onMouseDoubleClick(e) {
+    if (!e) {
+      return;
+    }
+
+    const groupId = this.getTargetGroupId(e.target);
+    if (groupId) {
+      this.multiSelectGroup(groupId, e);
+    }
+  }
+
   private clearObjectsToRemove() {
     if (this.objectsToRemove && this.objectsToRemove.length > 0) {
       this.objectsToRemove.forEach((toRemove) => ActiveCanvas.canvas.remove(toRemove));
@@ -565,5 +553,35 @@ export class ObjectEventsProcessor {
       Calculate.setAndRenderPolygonArea(object.polygon);
       Calculate.setAndRenderPolygonPerimeter(object.polygon);
     }
+  }
+
+  private getTargetGroupId(target): string {
+    if (!target) {
+      return null;
+    }
+
+    if (target.groupId) {
+      return target.groupId;
+    }
+
+    // if target is a group (i.e. ActiveSelection)
+    const objects = target.getObjects?.();
+    if (Array.isArray(objects)) {
+      return objects[0]?.groupId;
+    }
+
+    return null;
+  }
+
+  private multiSelectGroup(groupId: string, e) {
+    const group = Selector.getObjectGroup(groupId);
+    if (group.length < 2) {
+      return;
+    }
+
+    const activeSelection = new fabric.ActiveSelection(group, { canvas: ActiveCanvas.canvas });
+    ActiveCanvas.canvas.setActiveObject(activeSelection, e);
+
+    ActiveCanvas.canvas.requestRenderAll();
   }
 }

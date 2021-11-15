@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { switchMap, map, catchError } from 'rxjs/operators';
-import { of } from 'rxjs/internal/observable/of';
+import { of } from 'rxjs';
 import * as actions from './shared-state.actions';
 import { UserInfoService } from '@hcworkspace/teklamep/shared/user-info';
 

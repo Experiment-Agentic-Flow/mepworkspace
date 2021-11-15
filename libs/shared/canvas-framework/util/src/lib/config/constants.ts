@@ -1,3 +1,49 @@
+import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
+
+export enum MODES {
+  crosshair = 'crosshair',
+  pan = 'pan',
+  reviewOnDrawing = 'reviewondrawing',
+  select = 'select',
+}
+
+export enum TOOLS {
+  autoCount = 'Auto Count',
+}
+
+export enum CURSORS {
+  default = 'default',
+  pan = 'grab',
+  panning = 'grabbing',
+  hover = 'move',
+  activeTool = 'crosshair',
+}
+
+/** @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button */
+export enum MOUSE_EVENT_BUTTONS {
+  /** Main button pressed, usually the left button or the un-initialized state */
+  left = 0,
+  /** Auxiliary button pressed, usually the wheel button or the middle button (if present) */
+  middle = 1,
+  /** Secondary button pressed, usually the right button */
+  right = 2,
+  /** MaFourth button, typically the Browser Back button */
+  fourth = 3,
+  /** Fifth button, typically the Browser Forward button */
+  fifth = 4,
+}
+
+/** @see https://pretagteam.com/question/fabricjs-right-mouse-click */
+export enum FABRIC_MOUSE_EVENT_BUTTONS {
+  /** left button */
+  left = 1,
+  /** middle button */
+  middle = 2,
+  /** right button */
+  right = 3,
+}
+
+
 export default class Constants {
   static KEY_CODES = {
     E: 69,
@@ -21,6 +67,7 @@ export default class Constants {
     unloadAnnotationsCallback: 'unloadAnnotationsCallback',
     objectsSelectedCallBack: 'objectsSelectedCallBack',
     deleteAnnotationCallBack: 'deleteAnnotationCallBack',
+    deletePreventedCallBack: 'deletePreventedCallBack',
     toolChangedCallBack: 'toolChangedCallBack',
     closeContextMenuCallBack: 'closeContextMenuCallBack',
     selectionClearedCallBack: 'selectionClearedCallBack',
@@ -44,6 +91,8 @@ export default class Constants {
     calibrateWorkspaceCallback: 'calibrateWorkspaceCallback',
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
+    toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
+    toggleAdderModeCallback: 'toggleAdderModeCallback'
   };
 
   static EVENTS = {
@@ -58,30 +107,5 @@ export default class Constants {
     newObjectAdded: 'custom:newObjectAdded',
   };
 
-  static CURSORS = {
-    default: 'grab',
-    panning: 'grabbing',
-    hover: 'move',
-    activeTool: 'crosshair',
-  };
-
-  static MODES = {
-    pan: 'pan',
-    select: 'select',
-    crosshair: 'crosshair',
-    pattern: 'pattern',
-  };
-
-  static CIRCLE_STYLES = {
-    default: 'circle',
-    circle: 'circle',
-    circleOutline: 'circleOutline',
-    cross: 'cross',
-    crossDiagonal: 'crossDiagonal',
-    square: 'square',
-    squareOutline: 'squareOutline',
-    triangle: 'triangle',
-    triangleOutline: 'triangleOutline',
-    symbolPoint: 'symbolPoint',
-  };
+  static CIRCLE_STYLES = CIRCLE_STYLES;
 }

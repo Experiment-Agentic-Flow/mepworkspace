@@ -71,6 +71,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
+        width: 400,
       },
     },
     {
@@ -81,6 +82,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
+        width: 400,
       },
     },
     {
@@ -92,6 +94,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSearch: true,
         allowFiltering: false,
         calculateCellValue: () => 'calculateCellValue',
+        width: 200,
       },
     },
     {

@@ -1,0 +1,175 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep .ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-placeholder {
+  position: static;
+}
+
+:host ::ng-deep ng-dropdown-panel {
+  width: 100%;
+  background-color: $col_gray_light;
+
+  & > .ng-dropdown-header {
+    background-color: $col_white;
+    padding: 8px;
+  }
+
+  & > .ng-dropdown-footer {
+    background-color: $col_white;
+    padding: 0;
+  }
+}
+
+:host ::ng-deep ng-select.ng-select > .ng-select-container {
+  border: none !important;
+  background-color: $col_white;
+  height: 28px;
+  min-height: 28px;
+
+  & .ng-value {
+    padding-left: 0;
+  }
+
+  &:hover {
+    box-shadow: none;
+  }
+}
+
+// Selected styles to override our trimble ng-select dropdown defaults
+:host ::ng-deep .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
+  & .drawing-option-namescale .drawing-option-name {
+    color: $col_blue_dark;
+    font-weight: 700;
+  }
+
+  & .drawing-option .drawing-option-selected {
+    display: flex;
+  }
+
+  &::before {
+    content: unset;
+  }
+}
+
+.drawing-list {
+  height: 100%;
+  min-width: 100%;
+  background-color: $col_gray_half;
+  border: 1px solid $col_gray_2;
+  width: fit-content;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  position: relative;
+
+  & ng-select {
+    height: 100%;
+    width: 100%;
+    border: none;
+    background-color: $col_gray_half;
+  }
+}
+
+i.drawing-select-toggle {
+  font-size: 24px;
+  font-weight: normal;
+  cursor: pointer;
+}
+
+.drawing-list .drawing-select-popup {
+  position: absolute;
+  left: 24px;
+  top: 28px;
+  z-index: 1;
+  background-color: white;
+  border: 1px solid $col_gray_2;
+  min-width: 280px;
+  border-bottom-right-radius: 4px;
+  border-bottom-left-radius: 4px;
+}
+
+.drawing-select-popup .drawing-select-options {
+  max-height: 200px;
+  overflow-y: auto;
+  border-bottom: 1px solid $col_gray_2;
+}
+
+.drawing-select-filter {
+  position: relative;
+
+  & div.t-input-icon {
+    top: 7px;
+    left: 8px;
+    color: $col_gray_5;
+    font-size: 20px;
+  }
+}
+
+.drawing-option {
+  display: flex;
+
+  & .drawing-option-namescale {
+    & .drawing-option-name {
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    & .drawing-option-scale {
+      font-size: 10px;
+      font-weight: 600;
+      color: $col_trimble_gray;
+
+      & .drawing-option-scale-value.no-scale {
+        color: $col_red;
+      }
+    }
+  }
+}
+
+.drawing-option .drawing-option-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: auto;
+
+  & i {
+    font-size: 10px;
+    color: $col_gray_8;
+    cursor: pointer;
+    padding-top: 3px;
+
+    &:hover {
+      color: $col_blue_dark;
+    }
+  }
+}
+
+.drawing-option .drawing-option-selected {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $col_blue_dark;
+  margin-left: auto;
+  padding-left: 8px;
+  display: none;
+}
+
+.drawing-option i {
+  font-size: 16px;
+  align-self: start;
+}
+
+.row.search-list-holder {
+  padding: 0px;
+  margin: 0 -24px;
+  box-shadow: 0 -1px 0 0 #e2e2e7;
+  & .col {
+    padding: 0;
+  }
+}
+
+#btnClear {
+  font-size: 16px;
+  top: 8px;
+}

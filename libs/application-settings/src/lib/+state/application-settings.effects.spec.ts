@@ -24,13 +24,11 @@ import { CompanySettings, EUSettings } from '@hcworkspace/data-models/estimate-m
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import { DataPersistence } from '@nrwl/angular';
-import { UserSettingsService } from '../services/user-settings.service';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from './application-settings.facade';
-import { AppSettingsStateService } from '../application-services/state.service';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
@@ -40,11 +38,6 @@ describe('ApplicationSettings Effects', () => {
     const companySettingsServiceStub: CompanySettingsService = <any>{
       getCompanySettings(): any {},
       saveCompanySettings(): any {},
-      getUserAppData(): any {},
-      saveUserAppData: function() {}
-    };
-
-    const userSettingsServiceStub: UserSettingsService = <any>{
       getUserAppData(): any {},
       saveUserAppData: function() {}
     };
@@ -89,10 +82,6 @@ describe('ApplicationSettings Effects', () => {
       })
     };
 
-    const stateService = {
-      loadCompanySettings$: EMPTY
-    }
-
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -101,12 +90,10 @@ describe('ApplicationSettings Effects', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
         { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
-        { provide: UserSettingsService, useFactory: () => userSettingsServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => transLocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
-        { provide: AppSettingsStateService, useFactory: () => stateService },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ]
@@ -121,8 +108,6 @@ describe('ApplicationSettings Effects', () => {
   describe('loadCompanySettings$', () => {
     it('should return CompanySettingsLoaded action with the payload result from the service when region is not null and industry is set', () => {
       actions$ = of(new LoadCompanySettings());
-      const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'UK', industry: 'Mechanical' };
@@ -139,8 +124,6 @@ describe('ApplicationSettings Effects', () => {
 
     it('should return SelectRegionForCompanySettings action when the result from service has no region', () => {
       actions$ = of(new LoadCompanySettings());
-      const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: null };
@@ -156,8 +139,6 @@ describe('ApplicationSettings Effects', () => {
 
     it('should return SetDefaultIndustrySetting action when the result from service has a region but no industry', () => {
       actions$ = of(new LoadCompanySettings());
-      const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'US', industry: undefined };
@@ -173,9 +154,6 @@ describe('ApplicationSettings Effects', () => {
 
     it('should emit a ApplicationSettingsError when an error happens', () => {
       actions$ = of(new LoadCompanySettings());
-
-      const stateService = TestBed.inject(AppSettingsStateService);
-      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error happened!';

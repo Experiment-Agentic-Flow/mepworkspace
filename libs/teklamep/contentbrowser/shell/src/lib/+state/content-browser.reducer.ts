@@ -181,7 +181,9 @@ function updateFilterWithsubcategories(
   const parentFilterIndex = categoryFilters.findIndex((filter) => filter.id === parentFilterId);
 
   if (parentFilterIndex > -1) {
-    categoryFilters[parentFilterIndex].children = children;
+    if (!categoryFilters[parentFilterIndex].children) {
+      categoryFilters[parentFilterIndex].children = children;
+    }
   } else {
     const childFilters = [];
     categoryFilters.forEach((filter) => {

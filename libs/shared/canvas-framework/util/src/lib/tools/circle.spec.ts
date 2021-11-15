@@ -1,3 +1,4 @@
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -8,6 +9,7 @@ import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec
 import CanvasMocks from '../../../test/mocks/canvas-mocks.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
+import { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
@@ -27,7 +29,7 @@ describe('Circle Tool', () => {
     workspaceUtil = MockService(WorkspaceUtil);
 
     ActiveTool.tool.name = 'circle';
-    ActiveMode.mode.name = 'Select';
+    ActiveMode.mode.name = MODES.select;
     CircleTool.bindToolCircle(workspaceUtil);
 
     spyResult = {
@@ -57,7 +59,7 @@ describe('Circle Tool', () => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'ft';
       Config.area = 'Area';
 
@@ -76,7 +78,7 @@ describe('Circle Tool', () => {
         circle.area = 12.34;
         circle.length = 43.21;
       });
-      Config.DRAWINGSCALE.scaleType = 'Scaled';
+      Config.DRAWINGSCALE.scaleType = ScaleType.Metric;
       Config.DRAWINGSCALE.drawingUoM.abbreviation = 'm';
       Config.perimeter = 'Perimeter';
 

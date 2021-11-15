@@ -1,0 +1,22 @@
+<ng-select
+  id="style-selector"
+  [clearable]="false"
+  [searchable]="false"
+  [items]="this.stylesFacade.styles$ | async"
+  [(ngModel)]="_selectedStyleId"
+  (change)="onStyleSelectionChanged($event)"
+  bindLabel="name"
+  bindValue="id"
+  [loading]="true"
+  [closeOnSelect]="true"
+>
+  <ng-template ng-loadingspinner-tmp>
+    <span></span>
+  </ng-template>
+  <ng-template ng-footer-tmp *transloco="let t; read: 'stylesFeature.styleSelector'">
+    <button id="btnManageStyles" class="t-button ghost-button" (click)="onManageStyleClicked()">
+      <i class="ticons ticons-create small-icon"></i>
+      <span> {{ t('manageStyles') }}</span>
+    </button>
+  </ng-template>
+</ng-select>

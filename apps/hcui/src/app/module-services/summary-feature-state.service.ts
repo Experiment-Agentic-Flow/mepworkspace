@@ -10,12 +10,17 @@ import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { Contact, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  PricingItem,
+  PublishItemsForDistributorPricingResponse,
+} from '@hcworkspace/shared/content/distributor/pricing/model';
+import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -28,7 +33,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   datePriceUpdateAvailable$: Observable<Date>;
   drawings$: Observable<Drawing>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
-  featureNewApplicationNavigation$: Observable<boolean>;
+  estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
@@ -50,6 +55,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   userEmail$: Observable<string>;
   userId$: Observable<string>;
   userName$: Observable<string>;
+  isSupplierPricingEnabled$: Observable<boolean>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
@@ -60,7 +66,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private luckinsFacade: LuckinsFacade,
     private hideSystemsService: HideSystemsService,
     private drawingFacade: DrawingsFacade,
-    contentViewTypeService: ContentViewTypeService
+    contentViewTypeService: ContentViewTypeService,
+    private distributorPricingService: DistributorPricingService
   ) {
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
@@ -77,9 +84,11 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
+    this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
+    this.estimatePhysicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
     this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;
@@ -87,7 +96,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.featureNewApplicationNavigation$ = licenseFacade.featureNewApplicationNavigation$;
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
@@ -129,5 +137,13 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
 
   saveContact(contact: Contact) {
     this.contactsFacade.saveContact(contact);
+  }
+
+  publishItemsForDistributorPricing(
+    applicationId: string,
+    aggregateId: string,
+    pricingItems: PricingItem[]
+  ): Observable<PublishItemsForDistributorPricingResponse> {
+    return this.distributorPricingService.publishItemsForDistributorPricing(applicationId, aggregateId, pricingItems);
   }
 }
