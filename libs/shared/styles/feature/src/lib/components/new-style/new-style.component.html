@@ -123,6 +123,18 @@
             </ng-template>
           </div>
         </div>
+
+        <div class="row" style="padding-left: 25px;">
+          <mep-point-style-viewer
+                  [circleStyle]="circleStyle"
+                  [fill]="fill"
+                  [strokeColor]="vertexStroke"
+                  [vertexStroke]="vertexStroke"
+                  [strokeWidth]="strokeWidth"
+                  [radius]="radius"
+                  [linePattern]="linePattern"
+          ></mep-point-style-viewer>
+        </div>
       </div>
     </dx-scroll-view>
     <div class="buttons-section">
