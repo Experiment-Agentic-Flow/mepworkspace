@@ -97,6 +97,10 @@ describe('ContentService', () => {
     const viewData = {
       viewId: 'viewId',
     };
+    const viewSummaryData = {
+      viewId: 'viewId',
+      itemCount: 1,
+    };
     const resultData = {
       data: 'data',
     };
@@ -110,17 +114,25 @@ describe('ContentService', () => {
 
     spyOn(service as any, 'createViewBodyParameters').and.callFake(() => {});
     spyOn(service as any, 'getViewCreationUrl').and.callFake(() => {});
+    spyOn(service as any, 'getViewSummaryUrl').and.callFake(() => {});
     spyOn((service as any).httpClient, 'post').and.returnValue(of(viewData));
+    spyOn((service as any).httpClient, 'get').and.returnValue(of(viewSummaryData));
     spyOn(service as any, 'getComponentsUrl').and.callFake(() => {});
     spyOn(service as any, 'getBatchData').and.returnValue(of(resultData));
+    spyOn(service as any, 'batchGetJoinedRequests').and.callFake(() => {});
+    spyOn(service as any, 'httpGet').and.callFake(() => {});
 
     const result = await service.getAllComponents(viewBodyFilters).toPromise();
 
     expect((service as any).createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
     expect((service as any).getViewCreationUrl).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId);
+    expect((service as any).getViewSummaryUrl).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentsUrl).toHaveBeenCalledTimes(1);
     expect((service as any).httpClient.post).toHaveBeenCalledTimes(1);
+    expect((service as any).httpClient.get).toHaveBeenCalledTimes(1);
     expect((service as any).getBatchData).toHaveBeenCalledTimes(1);
+    expect((service as any).httpGet).toHaveBeenCalledTimes(1);
+    expect((service as any).batchGetJoinedRequests).toHaveBeenCalledTimes(1);
     expect(result).toBe(resultData);
   });
 
@@ -147,6 +159,7 @@ describe('ContentService', () => {
     spyOn(service as any, 'createComponentsBodyParameters').and.callFake(() => {});
     spyOn(service as any, 'getComponentsUrl').and.callFake(() => {});
     spyOn(service as any, 'getBatchData').and.returnValue(of(resultData));
+    spyOn(service as any, 'batchGet').and.callFake(() => {});
 
     const result = await service.getComponents(viewBodyFilters, componentsBodyFilters).toPromise();
 
@@ -247,7 +260,7 @@ describe('ContentService', () => {
 
     expect((service as any).createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
     expect((service as any).getViewCreationUrl).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId, numberOfItemsOnPage, pageIndex);
+    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId, pageIndex, numberOfItemsOnPage);
     expect((service as any).httpClient.post).toHaveBeenCalledTimes(2);
   });
 
@@ -348,7 +361,15 @@ describe('ContentService', () => {
     const expectedResult = `${
       (service as any).viewServiceBaseUrl
     }ComponentViews/${viewId}/Components?pagination.pageSize=${pageSize}&pagination.pageNumber=${pageNumber}`;
-    const result = (service as any).getComponentsUrl(viewId, pageSize, pageNumber);
+    const result = (service as any).getComponentsUrl(viewId, pageNumber, pageSize);
+
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('getViewSummaryUrl', async () => {
+    const viewId = 'viewId';
+    const expectedResult = `${(service as any).viewServiceBaseUrl}ComponentViews/${viewId}`;
+    const result = (service as any).getViewSummaryUrl(viewId);
 
     expect(result).toEqual(expectedResult);
   });
@@ -514,6 +535,38 @@ describe('ContentService', () => {
     expect(result.nextParams.pageNumber).toEqual(3);
   });
 
+  it('batchGetJoinedRequests', async () => {
+    const requests = [of('something'), of('something2')];
+    const numberOfConcurrentRequests = 10;
+    const data = { moreRequests: false };
+
+    const spy = spyOn(service as any, 'getJoinedRequests').and.returnValue(of(data));
+    spyOn(service as any, 'batchGetJoinedRequests').and.callThrough();
+
+    const result = await (service as any).batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
+
+    expect(spy).toHaveBeenCalledWith(requests, numberOfConcurrentRequests);
+    expect((service as any).batchGetJoinedRequests).toHaveBeenCalledTimes(1);
+  });
+
+  it('batchGetJoinedRequestsRecursive', async () => {
+    const requests = [of('something'), of('something2')];
+    const numberOfConcurrentRequests = 10;
+    let moreRequests = false;
+    const dataFunction = () => {
+      moreRequests = !moreRequests;
+      return of({ moreRequests: moreRequests });
+    };
+
+    const spy = spyOn(service as any, 'getJoinedRequests').and.callFake(dataFunction);
+    spyOn(service as any, 'batchGetJoinedRequests').and.callThrough();
+
+    const result = await (service as any).batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
+
+    expect(spy).toHaveBeenCalledWith(requests, numberOfConcurrentRequests);
+    expect((service as any).batchGetJoinedRequests).toHaveBeenCalledTimes(2);
+  });
+
   it('batchGet', async () => {
     const params = 'testparams';
     const data = { nextParams: { pageToken: false } };
@@ -547,29 +600,62 @@ describe('ContentService', () => {
   it('getBatchDataNullData', async () => {
     const url = 'testUrl';
     const bodyParameters = 'bodyParameters';
-    const expectedParams = { url, bodyParameters, pageToken: false, pageNumber: (service as any).firstPage };
     const data = { data: null };
 
     const spy = spyOn(service as any, 'batchGet').and.returnValue(of(data, data));
 
-    const result = await (service as any).getBatchData(url, bodyParameters).toPromise();
+    const result = await (service as any)
+      .getBatchData(
+        (service as any).batchGet({
+          url,
+          bodyParameters,
+          pageToken: false,
+          pageNumber: 1,
+        })
+      )
+      .toPromise();
 
-    expect(spy).toHaveBeenCalledWith(expectedParams);
+    expect(spy).toHaveBeenCalledTimes(1);
     expect(result).toEqual(null);
   });
 
   it('getBatchData', async () => {
     const url = 'testUrl';
     const bodyParameters = 'bodyParameters';
-    const expectedParams = { url, bodyParameters, pageToken: false, pageNumber: (service as any).firstPage };
     const testData = 'testData';
     const data = { data: [testData] };
 
     const spy = spyOn(service as any, 'batchGet').and.returnValue(of(data, data));
 
-    const result = await (service as any).getBatchData(url, bodyParameters).toPromise();
+    const result = await (service as any)
+      .getBatchData(
+        (service as any).batchGet({
+          url,
+          bodyParameters,
+          pageToken: false,
+          pageNumber: 1,
+        })
+      )
+      .toPromise();
 
-    expect(spy).toHaveBeenCalledWith(expectedParams);
+    expect(spy).toHaveBeenCalledTimes(1);
     expect(result).toEqual([testData, testData]);
   });
+
+  using
+    .cases(
+      [[of({ items: ['item1'] }), of({ items: ['item2'] })], ['item1', 'item2'], false],
+      [
+        [of({ items: ['item1'] }), of({ items: ['item2'] }), of({ items: ['item3'] }), of({ items: ['item4'] })],
+        ['item1', 'item2'],
+        true,
+      ]
+    )
+    .it('getJoinedRequests', async (requests, expectedData, expectedMoreRequestsValue) => {
+      const numberOfConcurrentReqeusts = 2;
+
+      const result = await (service as any).getJoinedRequests(requests, numberOfConcurrentReqeusts).toPromise();
+
+      expect(result).toEqual({ data: expectedData, moreRequests: expectedMoreRequestsValue });
+    });
 });
