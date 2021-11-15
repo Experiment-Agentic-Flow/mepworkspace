@@ -8,6 +8,18 @@
     "company": "Société",
     "continue": "Continuer"
   },
+  "settingsMenu": {
+    "termsOfService": "Conditions d'utilisation",
+    "signOut": "Se déconnecter",
+    "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
+    "signOutCancel": "Annuler",
+    "tooltip": {
+      "mainMenu": "Menu principal",
+      "home": "Accueil",
+      "help": "Aide",
+      "profile": "Profil"
+    }
+  },
   "eula": {
     "decline": "Refuser",
     "accept": "Accepter",

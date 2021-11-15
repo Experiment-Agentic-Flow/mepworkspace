@@ -73,6 +73,20 @@ export class ContextProcessor {
     }
   }
 
+  canToggleAdders(contextInfo: ContextInfo) {
+    if(!contextInfo.activeRun) {
+      return false;
+    }
+
+    switch (contextInfo.runType) {
+      case GROUP_TYPE.connectedLine:
+        return true;
+      case GROUP_TYPE.pointGroup:
+      default:
+        return false;
+    }
+  }
+
   canCancelRun(contextInfo: ContextInfo) {
     if (!contextInfo.activeRun) {
       return false;

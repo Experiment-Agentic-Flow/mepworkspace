@@ -17,7 +17,11 @@ import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-lice
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-
+import {
+  MepFeatureApi,
+  SharedFeatureFlagsDataAccessModule,
+  MepFeatureAuthApi,
+} from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { LoggerModule } from '@hcworkspace/logger';
@@ -36,6 +40,20 @@ import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
+import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
+import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedNavigationFeatureModule,
+  StateService as NavigationStateServiceInterface,
+} from '@hcworkspace/shared/navigation/feature';
+import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
+import { navigationConfig } from './module-configs/navigation.config';
+import { NavigationStateService } from './module-services/navigation-state.service';
+import { gainsightConfig } from './module-configs/gainsight.config';
+import { GainsightModule } from '@hcworkspace/gainsight';
+
 import { SharedTermsOfServiceDataAccessModule,  StateService as TermsStateServiceInterface,} from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
 @NgModule({
@@ -62,6 +80,7 @@ import { TermsStateService } from './module-services/terms-state.service';
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
@@ -69,6 +88,9 @@ import { TermsStateService } from './module-services/terms-state.service';
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedUiModule,
+    SharedNavigationFeatureModule,
+    SharedNavigationDataAccessModule.forRoot(navigationConfig),
+    GainsightModule.forRoot(gainsightConfig),
   ],
   providers: [
     {
@@ -77,8 +99,14 @@ import { TermsStateService } from './module-services/terms-state.service';
       multi: true,
     },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
+    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

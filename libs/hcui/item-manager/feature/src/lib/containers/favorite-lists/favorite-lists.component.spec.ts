@@ -74,7 +74,6 @@ describe('FavoriteListsComponent', () => {
       loadFavoriteLists() {},
       deleteFavoriteList(favoriteId: string) {},
       setSelectedItem(id: string) {},
-      setSelectedArea() {},
       favoriteLists$: of(<any>[]),
       setHeader(header: string) {},
       setBreadcrumbs(breadcrumbs: string) {},
@@ -166,18 +165,6 @@ describe('FavoriteListsComponent', () => {
 
     it('should set the companyRegion', () => {
       expect(component.companyRegion).toBe('CA');
-    });
-
-    it('should set the currently active area to be Favorite Lists', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      spyOn(itemManagerFacade,'setSelectedArea');
-
-      TestBed.createComponent(FavoriteListsComponent);
-      expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({
-        id: '',
-        isItemList: false,
-        type: AreaType.FavoriteLists
-      });
     });
 
     it('should call loadFavoriteLists', () => {

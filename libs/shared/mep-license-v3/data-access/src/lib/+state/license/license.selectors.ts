@@ -1,5 +1,8 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { LICENSE_FEATURE_KEY, LicenseState, LicensePartialState } from './license.reducer';
+
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+
+import { LicensePartialState, LicenseState, LICENSE_FEATURE_KEY } from './license.reducer';
 
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicensePartialState, LicenseState>(LICENSE_FEATURE_KEY);
@@ -12,8 +15,24 @@ const licenseCheckedOut = createSelector(
   (state: LicenseState) => state.license != null ? true : false
 );
 
+const getFlagsLoaded = createSelector(getLicenseState, (state: LicenseState) => state.flagsLoaded);
+
+const getFlagsByGroupLoaded = createSelector(getLicenseState, (state: LicenseState) => state.flagsLoaded);
+
+const getFlagsData = createSelector(
+  getFlagsLoaded,
+  getFlagsByGroupLoaded,
+  getLicenseState,
+  (flagsLoaded, flagsByGroupLoaded, state: LicenseState) => {
+    return flagsLoaded || flagsByGroupLoaded ? state.featureFlagsData : FeatureFlagsData.initialFeatureData;
+  }
+);
+
 export const licenseQuery = {
   getLicenseLoaded,
   getLicenseError,
+  getFlagsLoaded,
+  getFlagsByGroupLoaded,
+  getFlagsData,
   licenseCheckedOut
 }

@@ -19,8 +19,11 @@
     <ng-template #panelContent>
       <ul>
         <li *ngFor="let searchResult of searchResults$ | async; index as i">
-          {{ searchResult.name }} {{ searchResult.startDate }}
-          <strong *ngIf="searchResult.isDone">{{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}</strong>
+          <span class="clickable-text" (click)="onShowSearchResult(searchResult)">{{ searchResult.name }}</span>
+          {{ searchResult.startDate }}
+          <strong *ngIf="searchResult.isDone" class="clickable-text" (click)="onShowSearchResult(searchResult)"
+            >{{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}</strong
+          >
         </li>
       </ul>
     </ng-template>
