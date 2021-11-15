@@ -20,6 +20,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   activeAccountOptions: { key: string; value: any }[];
   currentActiveAccountOption: string;
   distributorMessageMaxLength = 100;
+  showBusy = false;
 
   public get distributorMessageControl() {
     return this.requestDistributorConnectionForm?.get('distributorMessage');
@@ -75,6 +76,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   }
 
   onSubmitForm() {
+    this.showBusy = true;
     this.distributorManagementFacade.submitConnectionRequest(
       this.distributor,
       this.accountNumberControl.value,
@@ -99,6 +101,7 @@ export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
     this.distributorManagementFacade.isSubmitConnectionRequestFailed$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((_) => {
+        this.showBusy = false;
         this.toastService.error(
           this.translocoService.translateObject('distributorManagement.addDistributors.submitRequestFailure')
         );

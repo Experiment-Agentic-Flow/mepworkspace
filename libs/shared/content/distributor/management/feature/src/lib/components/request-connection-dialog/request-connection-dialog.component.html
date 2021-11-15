@@ -1,4 +1,6 @@
-<div id="modalContainer" *transloco="let t; read: 'distributorManagement.requestDistributorConnectionDialog'">
+<div id="modalContainer" *transloco="let t; read: 'distributorManagement.requestDistributorConnectionDialog'"
+      [mepSpinner]="showBusy"
+      mepSpinnerSize="medium">
   <form autocomplete="off" id="modalForm" [formGroup]="requestDistributorConnectionForm">
     <div id="modalHeaderContainer">
       <div id="modalHeader">
