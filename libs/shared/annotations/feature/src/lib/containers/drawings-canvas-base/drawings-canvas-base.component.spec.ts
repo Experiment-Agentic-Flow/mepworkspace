@@ -2204,7 +2204,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         const expectedValue = "testObject";
         const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
 
-        component.onAutCountToastCancelled();
+        component.onAutoCountToastCancelled();
 
         expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
         expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue);
