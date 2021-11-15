@@ -1,4 +1,3 @@
-import { id } from './../../../../../libs/teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions  from '@hcworkspace/shared/layers/data-access';

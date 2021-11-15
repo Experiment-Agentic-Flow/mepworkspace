@@ -35,7 +35,8 @@ import {
   DeleteDrawingsSuccess,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleSuccess,
-  EditMultipleDrawingsScaleError
+  EditMultipleDrawingsScaleError,
+  ClearDrawings
 } from './drawings.actions';
 import {
   DrawingsState,
@@ -267,6 +268,28 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, new ClearSelectedDrawing());
       expect(result.selectedDrawingScaleId).toBeFalsy();
       expect(result.selectedId).toBeFalsy();
+    });
+
+    it('ClearDrawings - should clear the drawings list, selected scale id, selected drawing id and set loaded to false ', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 0 },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0 },
+      ];
+
+      const state = {
+        drawingList: drawings,
+        selectedDrawingScaleId: 'abc',
+        selectedDrawingIds: ['123', 'abc'],
+        loaded: true,
+      };
+
+      const result = drawingsReducer(<any>state, new ClearDrawings());
+
+      expect(result.drawingsList).toEqual([]);
+      expect(result.selectedDrawingScaleId).toBeNull();
+      expect(result.selectedDrawingIds).toEqual([]);
+      expect(result.loaded).toBeFalsy();
     });
 
     it('EditDrawingRotation - should set rotation to new rotation', () => {
