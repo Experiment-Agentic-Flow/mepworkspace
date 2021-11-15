@@ -30,7 +30,6 @@ describe('GraphicalTakeoffComponent', () => {
         clearSelectedLineItem: () => {},
         createAnnotationGroup: () => {},
         resetCurrentTakeoff: () => {},
-        toggleAddTakeoffItemSlider: () => {},
         updateSelectedLineItemQuantity: () => {},
       });
 
@@ -58,26 +57,6 @@ describe('GraphicalTakeoffComponent', () => {
       }).compileComponents();
     })
   );
-
-  describe('onHandleOnCanvasDrawingChanged', () => {
-    const mockDrawingChangedEvent = {
-      drawingId: 'selectedDrawingId_1234',
-      isScaleSet: true,
-      isDigitalDrawing: true,
-      drawingName: 'selectedDrawingName_5678',
-    };
-
-    it('should hide the takeoff item slider', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'toggleAddTakeoffItemSlider');
-
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.onHandleOnCanvasDrawingChanged(mockDrawingChangedEvent);
-
-      expect(stateService.toggleAddTakeoffItemSlider).toHaveBeenCalledWith(false);
-    });
-  });
 
   it('updateAnnotationGroup should call updateAnnotationGroup on the graphicalTakeoffFacade', () => {
     const graphicalTakeoffFacade: GraphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
@@ -372,7 +351,7 @@ describe('GraphicalTakeoffComponent', () => {
           drawingId: 'Drawing-id-1',
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Count,
-          estimateLineItemId: 'Estimate-line-item-id-1'
+          estimateLineItemId: 'Estimate-line-item-id-1',
         });
       }));
 
@@ -386,7 +365,7 @@ describe('GraphicalTakeoffComponent', () => {
           drawingId: 'Drawing-id-1',
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Length,
-          estimateLineItemId: 'Estimate-line-item-id-1'
+          estimateLineItemId: 'Estimate-line-item-id-1',
         });
       });
 
@@ -411,7 +390,7 @@ describe('GraphicalTakeoffComponent', () => {
           drawingId: 'Drawing-id-1',
           estimateId: 'Estimate-id-1',
           measureType: ItemMeasureType.Length,
-          estimateLineItemId: 'Estimate-line-item-id-1'
+          estimateLineItemId: 'Estimate-line-item-id-1',
         });
       }));
 
