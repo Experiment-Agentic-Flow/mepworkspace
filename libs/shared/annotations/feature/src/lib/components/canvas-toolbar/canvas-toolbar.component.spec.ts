@@ -17,7 +17,10 @@ import { MockService } from 'ng-mocks';
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
-  const stateServiceStub = {};
+  const stateServiceStub = {
+    featureLayers$: of(),
+    setActiveStyle: () => {}
+  };
   const drawingFacadeStub = <any>{
     loaded$: of([]),
     loadAll() {},
@@ -194,5 +197,39 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
 
     expect(component.isScaleSelectorDisabled).toBe(true);
+  });
+
+  describe('featureLayers$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.featureLayers$ = of(value);
+        const results = [];
+        const fixture = TestBed.createComponent(CanvasToolbarComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.enableLayersFeature$.subscribe(res => results.push(res));
+        expect(results[0]).toEqual(value);
+      })
+    );
+  });
+
+  describe('setActiveStyle$', () => {
+    it('should set style id if defined', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
+
+      component.setActiveStyle('1');
+      expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
+    });
+
+    it('should not set style id if defined', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
+
+      component.setActiveStyle(null);
+      expect(setActiveStyleSpy).not.toHaveBeenCalled();
+    });
   });
 });
