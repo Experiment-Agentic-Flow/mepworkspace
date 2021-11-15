@@ -7,7 +7,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class AutoCountToastComponent {
 
-  @Input() isOpen: boolean;
+  @Input() isShown: boolean;
 
   @Output() autoCountToastCancelled = new EventEmitter();
 

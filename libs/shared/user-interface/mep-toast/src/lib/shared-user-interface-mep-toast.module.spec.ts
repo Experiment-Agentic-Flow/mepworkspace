@@ -1,8 +1,8 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SharedUserInterfaceMepToastModule } from './shared-user-interface-mep-toast.module';
 
 describe('SharedUserInterfaceMepToastModule', () => {
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [SharedUserInterfaceMepToastModule],
     }).compileComponents();
