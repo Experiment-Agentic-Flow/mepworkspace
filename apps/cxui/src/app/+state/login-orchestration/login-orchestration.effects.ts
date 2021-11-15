@@ -1,14 +1,12 @@
 import { Router } from '@angular/router';
 import { Injectable } from '@angular/core';
-import { map, tap, withLatestFrom } from 'rxjs/operators';
+import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 
 import * as LicenseActionTypes from '@hcworkspace/shared/mep-license-v3/data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
 import { MepAuthenticateActionTypes, GetSession } from '@hcworkspace/shared/mep-authenticate/data-access';
-
 import { CustomerFacade } from '@hcworkspace/shared/mep-license-v3/data-access';
-
 @Injectable()
 export class LoginOrchestrationEffects {
   constructor(private actions$: Actions, private router: Router, private customerFacade: CustomerFacade) {}
@@ -16,7 +14,7 @@ export class LoginOrchestrationEffects {
   sameCustomerSelection$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(LicenseActionTypes.SameCustomerSelection, LicenseActionTypes.CheckoutLicenseSuccess),
+        ofType(LicenseActionTypes.sameCustomerSelection, LicenseActionTypes.loadLicenseSuccess),
         tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
@@ -24,7 +22,7 @@ export class LoginOrchestrationEffects {
 
   clearApplicationSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.CheckoutLicenseSuccess),
+      ofType(LicenseActionTypes.loadLicenseSuccess),
       map(() => ApplicationSettingsActionTypes.clearApplicationSettings())
     )
   );
@@ -36,9 +34,16 @@ export class LoginOrchestrationEffects {
     )
   );
 
-  loadSettings$ = createEffect(() =>
+  loadFeatureFlags$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
+      map(() => LicenseActionTypes.loadInitialFeatureFlags())
+    )
+  );
+
+  loadSettings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActionTypes.loadInitialFeatureFlagsSuccess),
       map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
     )
   );
@@ -59,27 +64,29 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.loadApplicationSettingsSuccess,
           ApplicationSettingsActionTypes.saveApplicationSettingsSuccess
         ),
-        map(() =>
-          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true })
-        ),
-        tap(() => this.router.navigate(['welcome']))
+        mergeMap((action) => [
+          LicenseActionTypes.loadFeatureFlagsByGroup({ region: action.applicationSettings.region }),
+          ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
+        ]),
+
+        tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
   );
 
   customerSelection$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActionTypes.NewCustomerSelection),
+      ofType(LicenseActionTypes.newCustomerSelection),
       map((action) => LicenseActionTypes.CustomerSelected({ customer: action.customer }))
     )
   );
 
-  checkoutLicense$ = createEffect(() =>
+  loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActionTypes.CustomerSelected),
       withLatestFrom(this.customerFacade.customer$),
       map(([_, customer]) => {
-        return LicenseActionTypes.CheckoutLicense({ customerId: customer.id });
+        return LicenseActionTypes.loadLicense({ customerId: customer.id });
       })
     )
   );
