@@ -1,6 +1,6 @@
 import { using } from 'jasmine-test-cases';
 import * as LayersActions from './layers.actions';
-import { initialState, reducer } from './layers.reducer';
+import { initialState, LayersState, reducer } from './layers.reducer';
 import { LayerNode } from '../models/layerNode';
 import { fakeAsync } from '@angular/core/testing';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
@@ -275,5 +275,35 @@ describe('Layers Reducer', () => {
       expect(result).toEqual(expected);
     }));
 
+    it('should update activeLayerId as default when it is same as deleted layer id', fakeAsync(() => {
+      const state = {
+        layers: [<LayerNode>{
+          forestId: "forest-id",
+          treeId: "tree-id",
+          id: "layer-1",
+          nodeName: "nodeName",
+          deleted: false,
+        }],
+        selectedLayerId: 'layer-1',
+        activeLayerId: "layer-1",
+        isLayerDeleteInProgress: true
+      };
+
+      const treeInfo = <LayerNode>{
+        forestId: "forest-id",
+        treeId: "tree-id",
+        id: "layer-1"
+      };
+      const result = reducer(<any>state, LayersActions.deleteLayerSuccess({ node: treeInfo }));
+      expect(result.activeLayerId).toBe('default');
+    }));
+
+    it('setActiveLayer should set the activeLayerId', () => {
+      const action = LayersActions.setActiveLayer({ layerId: '1' });
+      const result: LayersState = reducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.activeLayerId).toEqual('1');
+    });
   });
 });

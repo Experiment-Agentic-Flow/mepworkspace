@@ -32,7 +32,8 @@ describe('LayersFacade', () => {
     isLayerSaveInProgress: false,
     manageLayersVisible: false,
     isLayerDeleteInProgress: false,
-    selectedLayerId: null
+    selectedLayerId: null,
+    activeLayerId: null
   };
   let store: MockStore<LayersPartialState>;
 
@@ -119,6 +120,18 @@ describe('LayersFacade', () => {
       subject.deleteLayer();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.deleteLayer());
+    });
+  });
+
+  describe('setActiveLayer', () => {
+    it('should dispatch the action setActiveLayer', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = LayersActions.setActiveLayer({ layerId: 'test' });
+      const subject = TestBed.inject(LayersFacade);
+      subject.setActiveLayer('test');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
 

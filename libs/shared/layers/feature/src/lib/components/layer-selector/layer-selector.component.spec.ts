@@ -2,8 +2,9 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-
 import { LayerSelectorComponent } from './layer-selector.component';
 
 describe('LayerSelectorComponent', () => {
@@ -19,9 +20,12 @@ describe('LayerSelectorComponent', () => {
   beforeEach(
     waitForAsync(() => {
       TestBed.configureTestingModule({
-        imports: [NgSelectModule, FormsModule],
+        imports: [NgSelectModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
         declarations: [LayerSelectorComponent],
-        providers: [{ provide: LayersFacade, useFactory: () => layersFacadeStub }],
+        providers: [
+          { provide: LayersFacade, useFactory: () => layersFacadeStub },
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        ],
       }).compileComponents();
     })
   );
@@ -57,7 +61,7 @@ describe('LayerSelectorComponent', () => {
     fixture.detectChanges();
 
     component.layers$.subscribe((layers) => {
-      expect(layers).toBe([mockLayerNode]);
+      expect(layers).toEqual([mockLayerNode]);
     });
   });
 
@@ -92,7 +96,7 @@ describe('LayerSelectorComponent', () => {
   it('onLayerSelectionChanged should emit layerSelectionChanged event', () => {
     spyOn(component.layerSelectionChanged, 'emit');
     component.onLayerSelectionChanged(<any>{ id: 'layer1' });
-    expect(component.layerSelectionChanged.emit).toHaveBeenCalledWith('layer1');
+    expect(component.layerSelectionChanged.emit).toHaveBeenCalledWith(<any>{ id: 'layer1' });
   });
 
   it('onManageLayerClicked should call toggleManageLayerSlider on facade to open manage layer slider', () => {
