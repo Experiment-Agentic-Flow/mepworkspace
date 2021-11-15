@@ -41,6 +41,16 @@ import { ApplicationSettingsStateService } from './module-services/application-s
 import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedNavigationFeatureModule,
+  StateService as NavigationStateServiceInterface,
+} from '@hcworkspace/shared/navigation/feature';
+import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
+import { navigationConfig } from './module-configs/navigation.config';
+import { NavigationStateService } from './module-services/navigation-state.service';
+import { gainsightConfig } from './module-configs/gainsight.config';
+import { GainsightModule } from '@hcworkspace/gainsight';
 
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
@@ -73,6 +83,9 @@ import { featureFlagsConfig } from './module-configs/feature-flags.config';
     TranslocoRootModule,
     SharedLoginOrchestrationDataAccessModule,
     SharedUiModule,
+    SharedNavigationFeatureModule,
+    SharedNavigationDataAccessModule.forRoot(navigationConfig),
+    GainsightModule.forRoot(gainsightConfig),
   ],
   providers: [
     {
@@ -83,6 +96,10 @@ import { featureFlagsConfig } from './module-configs/feature-flags.config';
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
   ],
   bootstrap: [AppComponent],
 })
