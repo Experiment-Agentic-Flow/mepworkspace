@@ -11,6 +11,7 @@ import { ProductLine } from '../..';
 import { EType } from '../enums/eType';
 import { ViewBodyFilter } from '../models/body-filter-property';
 import { ComponentBodyFilter } from '../models/component-filter-property';
+import { FileResponse } from '../models/file-response';
 import { Manufacturer } from '../models/manufacturer';
 import { PropertyConstants } from '../util/property-constants';
 import { PropertyMapping } from '../util/property-mapping';
@@ -202,9 +203,9 @@ export class ContentService implements IContentService {
    * Get the file data from topaz file service
    * @param fileIds Id of the file
    */
-  getFiles(fileIds: string[]): Observable<any> {
+  getFiles(fileIds: string[]): Observable<FileResponse> {
     const filesUrl = this.getFilesUrl(fileIds);
-    return this.httpClient.get(filesUrl);
+    return this.httpClient.get<FileResponse>(filesUrl);
   }
 
   /**

@@ -17,11 +17,12 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
+import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
 
-import { MepfeatureModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/mepfeature';
+import { SharedFeatureFlagsDataAccessModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/shared/feature-flags/data-access';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -49,10 +50,13 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { DrawingsNavigationService, SharedDrawingsFeatureModule, StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { StateService as SharedAnnonationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
+import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
+import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
 import { StateService as SharedAnnonationsDataAccessStateServiceInterface } from '@hcworkspace/shared/annotations/data-access';
 import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
+import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/autocount/data-access';
 import { annotationsConfig } from './module-configs/annotations.config';
+import { autocountConfig } from './module-configs/autocount.config';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
@@ -109,10 +113,11 @@ import { layersConfig } from './module-configs/layers.config';
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
+    SharedAutocountDataAccessModule.forRoot(autocountConfig),
     HotkeyModule.forRoot(),
     // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
-    MepfeatureModule.forRoot(mepFeatureConfig), //TODO: add config
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
     AppRoutingModule,
@@ -145,14 +150,15 @@ import { layersConfig } from './module-configs/layers.config';
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
-    { provide: SharedAnnonationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
     { provide: SharedCanvasFrameworkFeatureStateServiceInterface, useExisting: SharedCanvasFrameworkFeatureStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
-    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService }, 
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService  },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },

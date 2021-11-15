@@ -16,6 +16,11 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  PricingItem,
+  PublishItemsForDistributorPricingResponse,
+} from '@hcworkspace/shared/content/distributor/pricing/model';
+import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -61,7 +66,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private luckinsFacade: LuckinsFacade,
     private hideSystemsService: HideSystemsService,
     private drawingFacade: DrawingsFacade,
-    contentViewTypeService: ContentViewTypeService
+    contentViewTypeService: ContentViewTypeService,
+    private distributorPricingService: DistributorPricingService
   ) {
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
@@ -131,5 +137,13 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
 
   saveContact(contact: Contact) {
     this.contactsFacade.saveContact(contact);
+  }
+
+  publishItemsForDistributorPricing(
+    applicationId: string,
+    aggregateId: string,
+    pricingItems: PricingItem[]
+  ): Observable<PublishItemsForDistributorPricingResponse> {
+    return this.distributorPricingService.publishItemsForDistributorPricing(applicationId, aggregateId, pricingItems);
   }
 }

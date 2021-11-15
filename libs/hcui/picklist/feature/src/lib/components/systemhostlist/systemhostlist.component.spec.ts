@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import {
   ContextSetting,
   PicklistService,

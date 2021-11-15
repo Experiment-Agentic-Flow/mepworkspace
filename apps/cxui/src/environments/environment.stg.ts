@@ -3,8 +3,10 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: true,
+  type: 'stg',
   applicationId: 'construction-xchange',
-  tpassUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
+  tpassUrl:
+    'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-cxui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
   consumerKey: '1aab3b24-be8b-4239-b600-6695993e1d64',
@@ -18,5 +20,6 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://stg-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
-  applicationHome: 'welcome'
+  applicationHome: 'welcome',
+  aptrinsicKey: '',
 };

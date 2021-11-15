@@ -74,41 +74,48 @@ export class DrawingsEffects {
     private toastService: ToastService,
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
-    private store: Store<any>,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
   ) { }
 
-  loadDrawings$ = createEffect(() => this.actions$.pipe(
-    ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
-    switchMap((action: any) =>
-      this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-        map((data) => {
-          data = data.map((d) => {
-            d.isDigitalDrawing = true;
-            return d;
-          });
+  loadDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+      switchMap((action: any) =>
+        this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
+          withLatestFrom(this.stateService.enableAutoCount$),
+          map(([data, isAutoCountEnabled]) => {
+            data = data.map((d) => {
+              if (isAutoCountEnabled) {
+                // mock raster image path until conversion to png is implemented
+                d.rasterImagePath = `https://dev-content.mepdevelopment.com/mep-swag.yolo-07506a2db4834fb9800c1e7b38e921881.png?drawingId=${d.id}`;
+              }
+              d.isDigitalDrawing = true;
+              return d;
+            });
 
-          data.push(<any>{
-            id: action.estimateId,
-            estimateId: action.estimateId,
-            name: this.translocoService.translate('ticksheet.noDrawing'),
-            imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-            isDigitalDrawing: false,
-            order: 1000000,
-          });
-          if (action.type === DrawingsActionTypes.LoadDrawings) {
-            return new DrawingsLoaded(data);
-          } else {
-            return new RefreshDrawingsSuccess(data);
-          }
-        }),
-        catchError((error) => {
-          this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
-          return of(new DrawingsLoadError(error));
-        })
-      ))
-  ));
+            data.push(<any>{
+              id: action.estimateId,
+              estimateId: action.estimateId,
+              name: this.translocoService.translate('ticksheet.noDrawing'),
+              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+              isDigitalDrawing: false,
+              order: 1000000,
+            });
+            if (action.type === DrawingsActionTypes.LoadDrawings) {
+              return new DrawingsLoaded(data);
+            } else {
+              return new RefreshDrawingsSuccess(data);
+            }
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
+            return of(new DrawingsLoadError(error));
+          })
+        )
+      )
+    )
+  );
 
   @Effect()
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
