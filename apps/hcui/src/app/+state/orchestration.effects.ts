@@ -313,11 +313,11 @@ export class OrchestrationEffects {
     })
   ));
 
-  openEstimate$ = createEffect(() =>
+  clearDrawings$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(EstimateActions.createEstimateSuccess),
+    ofType(EstimateActions.clearSelectedEstimate),
     map((action) => {
-      return new fromDrawingsActions.LoadDrawings(action.estimate.id);
+      return new fromDrawingsActions.ClearDrawings();
     })
   ));
 
