@@ -142,7 +142,7 @@ describe('LoginOrchestrationEffects', () => {
         b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+    expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
   it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
