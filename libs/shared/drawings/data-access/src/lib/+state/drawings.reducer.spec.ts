@@ -270,7 +270,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedId).toBeFalsy();
     });
 
-    it('ClearDrawings - should clear the drawings list, selected scale id, selected drawing id and set loaded to false ', () => {
+    it('ClearDrawings - should clear the drawings list, selected scale id, selected drawing id and set loaded to false, selectedId to null ', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 0 },
         { id: 'drawing-2', order: 2, rotation: 0 },
@@ -282,6 +282,7 @@ describe('Drawings Reducer', () => {
         selectedDrawingScaleId: 'abc',
         selectedDrawingIds: ['123', 'abc'],
         loaded: true,
+        selectedId: 'abc'
       };
 
       const result = drawingsReducer(<any>state, new ClearDrawings());
@@ -290,6 +291,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedDrawingScaleId).toBeNull();
       expect(result.selectedDrawingIds).toEqual([]);
       expect(result.loaded).toBeFalsy();
+      expect(result.selectedId).toBeNull();
     });
 
     it('EditDrawingRotation - should set rotation to new rotation', () => {
