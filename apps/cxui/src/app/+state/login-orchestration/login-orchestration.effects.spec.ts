@@ -17,7 +17,7 @@ describe('LoginOrchestrationEffects', () => {
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() { },
+      navigate() {},
     };
     const customerFacadeStub = <any>{
       get customer$() {
@@ -41,7 +41,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sameCustomerSelection$', () => {
-    it('should navigate to welcome page', () => {
+    it('should navigate to projects page', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -49,7 +49,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActionTypes.SameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+      expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   });
 

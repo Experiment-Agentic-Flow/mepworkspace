@@ -1,18 +1,17 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/mep-license-v3/feature';
-import { WelcomeComponent } from './components/welcome/welcome.component';
-import { RedirectGuard } from './services/redirect.guard';
 import { CxuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
+import { ProjectsComponent } from './components/projects/projects.component';
+import { RedirectGuard } from './services/redirect.guard';
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', redirectTo: 'welcome', pathMatch: 'full' },
+  { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
@@ -29,11 +28,12 @@ const routes: Routes = [
     resolve: { CustomerResolverService },
   },
   {
-    path: 'welcome',
+    path: 'projects',
     canActivate: [MepAuthenticateGuard],
-    component: WelcomeComponent,
+    component: ProjectsComponent,
     data: {
-      menuType: CxuiMenuType.Home,
+      menuType: CxuiMenuType.Projects,
+      menuItemIds: ['menuProjects'],
     },
   },
   {
