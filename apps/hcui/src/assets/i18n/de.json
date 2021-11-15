@@ -687,7 +687,11 @@
       "undoInRun": "Rückgängig machen",
       "deleteAnnotation": "Löschen",
       "copy": "Kopieren",
-      "paste": "Einfügen"
+      "paste": "Einfügen",
+      "adder": {
+        "enable": "Addierer aktivieren",
+        "disable": "Addierer deaktivieren"
+      }
     },
     "drawingScale": {
       "noScale": "Kein Masstab",

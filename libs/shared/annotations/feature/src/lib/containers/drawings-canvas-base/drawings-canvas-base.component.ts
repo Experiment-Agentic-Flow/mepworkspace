@@ -642,12 +642,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
-      case CANVAS_CALLBACK.patternSearchAreaCallBack: {
+      case CANVAS_CALLBACK.patternSearchAreaCallBack: 
         const url = this.activeDrawing?.rasterImagePath;
         this.autoCountSearchPopupComponent.display(url, event.data);
         this.isAutoCountToasterShown= !this.isAutoCountToasterShown;
         break;
-      }
+      case CANVAS_CALLBACK.toggleAdderModeCallback:
+        this.toggleAdderElevationPane(event.data);
+        this.toggleAdderMode(event.data);
+        break;
     }
   }
 

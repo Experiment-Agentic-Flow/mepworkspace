@@ -137,7 +137,6 @@ describe('ItemLibraryComponent', () => {
       saveFolder() { },
       editFolder() { },
       deleteFolder() { },
-      setSelectedArea() { },
       setSelectedItem() { },
       setHeader(header: string) { },
       setBreadcrumbs(breadcrumbs: string) { },
@@ -192,17 +191,6 @@ describe('ItemLibraryComponent', () => {
 
       expect(resetSpy).toHaveBeenCalled();
     });
-
-    it('should set the current active area to Item Library', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-      itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
-      TestBed.createComponent(ItemLibraryComponent);
-
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: '', isItemList: false, type: AreaType.ItemLibrary });
-    });
-
-
   });
 
   describe('ngOnInit', () => {
@@ -631,7 +619,7 @@ describe('ItemLibraryComponent', () => {
       expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/', 'id1']);
     });
 
-    it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+    it('should call resetActiveElement with true and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       const routerSub = <Router>TestBed.inject(Router);
@@ -639,7 +627,6 @@ describe('ItemLibraryComponent', () => {
 
       component.activeElement = 'id1'
       spyOn(component, 'getActiveElementType').and.returnValue("itemList");
-      spyOn(itemManagerFacade, 'setSelectedArea');
       component.resetActiveElement = jasmine.createSpy('resetActiveElement');
 
       component.childFolders = <any>[
@@ -649,7 +636,6 @@ describe('ItemLibraryComponent', () => {
       component.navigateToChild('id1');
 
       expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-      expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists });
       expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/lists', 'id1']);
     });
   });
