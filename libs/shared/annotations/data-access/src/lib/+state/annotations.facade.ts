@@ -26,6 +26,8 @@ export class AnnotationsFacade {
   annotationCount$ = this.store.select(annotationsQuery.getAnnotationCount);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
+  selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  annotationCountedValue$ = this.store.select(annotationsQuery.getIncludeInCount);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -97,12 +99,22 @@ export class AnnotationsFacade {
   setSelectedAnnotationGroup(annotationId: string) {
     this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationId));
   }
+  setSelectedAnnotationId(annotationId: string){
+    this.store.dispatch(AnnotationActions.setSelectedAnnotationId(annotationId));
+  }
 
   clearSelectedAnnotationGroup() {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
+  clearSelectedAnnotationId(){
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotationId());
+  }
 
   selectedAnnotationStyleChanged(styleId: string){
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
+  }
+  
+  includeInCount(count: boolean){
+    this.store.dispatch(AnnotationActions.includeInCount(count));
   }
 }

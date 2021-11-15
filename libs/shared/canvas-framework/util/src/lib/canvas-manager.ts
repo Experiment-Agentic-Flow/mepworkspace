@@ -941,7 +941,32 @@ export class CanvasManager {
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
+  updateObjectCountById(properties: any) {
+    var objectGroup;
+    var objectsToSave = [];
+    if (properties.groupId) {
+      objectGroup = Selector.getObjectGroup(properties.groupId);
+    }
 
+    // for (var obj in objectGroup) {
+    const index = objectGroup.findIndex(x => x.id === properties.id);
+    if (objectGroup.hasOwnProperty(index)) {
+      objectGroup[index as any].set({
+        counted: properties.counted
+      });
+
+      Utilities.setObjectSpecialStyle(objectGroup[index as any]);
+
+      objectGroup[index as any].dirty = true;
+
+      objectsToSave.push(objectGroup[index as any]);
+    }
+    // }
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];
