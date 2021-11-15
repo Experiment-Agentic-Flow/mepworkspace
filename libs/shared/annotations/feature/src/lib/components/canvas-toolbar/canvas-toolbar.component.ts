@@ -46,6 +46,7 @@ export class CanvasToolbarComponent implements OnInit {
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
   enableStylesFeature$: Observable<boolean>;
+  enableLayersFeature$: Observable<boolean>;
 
   constructor(toolsService: ToolsService, public stateService: StateService) {
     this.workspaceTools = toolsService.getWorkspaceTools();
@@ -53,6 +54,7 @@ export class CanvasToolbarComponent implements OnInit {
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
     this.modeTools = toolsService.getModeTools();
     this.enableStylesFeature$ = stateService.featureStyles$;
+    this.enableLayersFeature$ = stateService.featureLayers$;
   }
 
   onToolSelected($event) {
@@ -74,6 +76,12 @@ export class CanvasToolbarComponent implements OnInit {
   openScaleSelector() {
     if(!this.isScaleSelectorDisabled) {
       this.scaleSelector.open();
+    }
+  }
+
+  setActiveStyle(styleId: string) {
+    if(styleId) {
+      this.stateService.setActiveStyle(styleId);
     }
   }
 
