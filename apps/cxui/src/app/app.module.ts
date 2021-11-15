@@ -6,14 +6,17 @@ import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { LoggerModule } from '@hcworkspace/logger';
-import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedMepLicenseV3DataAccessModule } from '@hcworkspace/shared/mep-license-v3/data-access';
 import { SharedMepLicenseV3FeatureModule } from '@hcworkspace/shared/mep-license-v3/feature';
-import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
-import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcworkspace/shared/navigation/feature';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
+import {
+  MepFeatureApi,
+  SharedFeatureFlagsDataAccessModule,
+  MepFeatureAuthApi,
+} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -32,6 +35,15 @@ import { gainsightConfig } from './module-configs/gainsight.config';
 import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
+import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedNavigationFeatureModule,
+  StateService as NavigationStateServiceInterface,
+} from '@hcworkspace/shared/navigation/feature';
+import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { navigationConfig } from './module-configs/navigation.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
@@ -62,6 +74,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedMepLicenseV3FeatureModule,
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
@@ -79,6 +92,8 @@ import { TranslocoRootModule } from './transloco-root.module';
       multi: true,
     },
     { provide: ApplicationSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
+    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
