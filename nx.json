@@ -519,6 +519,9 @@
     },
     "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-content-distributor-shared-ui": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
