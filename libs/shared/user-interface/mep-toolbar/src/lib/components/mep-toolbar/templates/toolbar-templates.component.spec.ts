@@ -267,6 +267,23 @@ describe('ToolbarTemplatesComponent', () => {
       fixture = TestBed.createComponent(WrapperComponent);
       component = fixture.componentInstance;
     });
+
+    describe('Button with custom css', () => {
+      const customCssButton = {
+        id: 'cssButtonId',
+        template: 'customAction',
+        templateCssClass: 'custom-css-class',
+        hideItem$: of(false),
+      };
+      it('should apply the css specified', () => {
+        component.toolbarItems = [customCssButton];
+        fixture.detectChanges();
+
+        const customButton = fixture.debugElement.nativeElement.querySelector('#cssButtonId') as HTMLButtonElement;
+        expect(customButton.className).toContain('custom-css-class');
+      });
+    });
+
     describe('Button with image', () => {
       const customImageButton = {
         id: 'imageButtonId',

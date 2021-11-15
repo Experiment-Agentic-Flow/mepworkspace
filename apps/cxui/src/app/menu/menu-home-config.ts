@@ -12,7 +12,6 @@ export class MenuHomeConfig {
   }
 
   private getMenuItems() {
-
     const menuTopItems: Menu[] = [];
     const menuButtomItems: Menu[] = [];
 

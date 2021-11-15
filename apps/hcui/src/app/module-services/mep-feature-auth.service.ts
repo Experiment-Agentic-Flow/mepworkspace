@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MepFeatureAuthApi } from '@hcworkspace/mepfeature';
+import { MepFeatureAuthApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 // JIRA ref HON-4415 this has been separated from the MepFeatureApi to avoid circular dependencies between MepFeature module and Persist in the MepFeatureService

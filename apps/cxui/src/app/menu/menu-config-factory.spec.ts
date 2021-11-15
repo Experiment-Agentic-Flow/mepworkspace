@@ -13,10 +13,7 @@ describe('MenuConfigFactory', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        MenuConfigFactory,
-        { provide: MenuHomeConfig, useFactory: () => menuConfigStub },
-      ],
+      providers: [MenuConfigFactory, { provide: MenuHomeConfig, useFactory: () => menuConfigStub }],
     });
   });
 
@@ -25,9 +22,9 @@ describe('MenuConfigFactory', () => {
   }));
 
   it('should get the Home menu config when menu type is Home', () => {
-    const menuOptions: MenuOptions= {
-      menuTop : [],
-      menuBottom : []
+    const menuOptions: MenuOptions = {
+      menuTop: [],
+      menuBottom: [],
     };
     menuOptions.menuTop = [];
     menuOptions.menuBottom = [];
@@ -41,5 +38,4 @@ describe('MenuConfigFactory', () => {
 
     expect(emit[0]).toEqual(menuOptions);
   });
-
 });

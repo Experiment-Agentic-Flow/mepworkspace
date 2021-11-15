@@ -687,7 +687,11 @@
       "undoInRun": "Annuler",
       "deleteAnnotation": "Supprimer",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "adder": {
+        "enable": "Activer les additionneurs",
+        "disable": "Désactiver les additionneurs"
+      }
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -750,7 +754,20 @@
       "customRotationIntervalLabel": "Intervalle",
       "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
       "editSelection":"Modifier la sélection"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Recherche primaire:",
+      "closeButton": "Fermer",
+      "drawResultsButton": "Dessiner les résultats"
+    },
+    "autoCountToast": {
+      "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
+      "cancelButton": "Annuler"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
