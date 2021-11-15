@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions, createScrollOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ActiveArea, ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest, Observable } from 'rxjs';
@@ -16,8 +16,6 @@ export class ItemListGridComponent implements OnDestroy, OnInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
   groupByColumns$;
-
-  activeArea$: Observable<ActiveArea>;
   itemListParts$: Observable<PartViewModel[]>;
   @Input() deselectRow: Observable<boolean>;
   @Output() selectedItems: EventEmitter<any> = new EventEmitter();

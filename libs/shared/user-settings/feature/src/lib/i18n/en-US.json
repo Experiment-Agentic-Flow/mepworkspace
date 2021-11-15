@@ -1,6 +1,7 @@
 {
   "settings": "Settings",
   "scales": "Scales",
+  "performance": "Performance",
   "canvasSettings": {
     "userSettings": "User Settings",
     "verticalLength": "Vertical Length",

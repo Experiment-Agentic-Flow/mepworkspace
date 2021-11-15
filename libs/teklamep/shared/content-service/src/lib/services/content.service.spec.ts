@@ -13,6 +13,7 @@ import { PropertyMapping } from '../util/property-mapping';
 import { using } from 'jasmine-test-cases';
 import { ComponentBodyFilter } from '../models/component-filter-property';
 import { EType } from '../enums/eType';
+import { FileResponse } from '../models/file-response';
 
 describe('ContentService', () => {
   let service: ContentService;
@@ -252,7 +253,12 @@ describe('ContentService', () => {
   });
 
   it('getFiles', async () => {
-    const resultData = 'someData';
+    const resultData: FileResponse = {
+      itemCount: 1,
+      items: [],
+      missingCount: 0,
+      requestCount: 1,
+    };
     const fileIds = ['testClassification'];
 
     spyOn(service as any, 'getFilesUrl').and.callFake(() => {});

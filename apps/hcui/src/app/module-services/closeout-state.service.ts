@@ -2,7 +2,7 @@ import { CloseoutStateService } from '@hcworkspace/hcui/closeout/feature';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { HideSystemsService } from '../services/hide-systems.service';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
