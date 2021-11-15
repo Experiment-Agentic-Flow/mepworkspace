@@ -91,3 +91,8 @@ input[type="number"] {
     padding-right: 3px;
   }
 }
+
+:host ::ng-deep mep-point-style-viewer > canvas {
+  border: 1px solid $col_gray_2;
+  margin: 5px;
+}

@@ -16,6 +16,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { LinePreviewTemplateComponent } from './components/styles-overview/configuration/templates/line-preview-template/line-preview-template.component';
 import { StyleSelectorComponent } from './components/style-selector/style-selector.component';
+import { PointStyleTemplateComponent } from './components/styles-overview/configuration/templates/point-style-template/point-style-template.component';
 
 @NgModule({
   imports: [
@@ -35,7 +36,7 @@ import { StyleSelectorComponent } from './components/style-selector/style-select
     FormsModule,
     SharedCanvasFrameworkFeatureModule
   ],
-  declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent],
+  declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent, PointStyleTemplateComponent],
   exports: [StylesOverviewComponent, StyleSelectorComponent],
   providers: [
     {
