@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
-import { FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { License } from '../models/license.model';
 import { Customer } from '../models/customer.model';
 

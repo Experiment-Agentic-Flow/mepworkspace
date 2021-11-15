@@ -36,7 +36,7 @@ export class SearchPage {
   AllItemLibraryCategoryChildSubFolders = element.all(by.css('[class="category-child"]'));
   AllItemLibraryToggleArrowChevrons = element.all(by.id('category-search-view'));
   BeginYourSearchMessage = element(by.id('beginYourSearchMessage'));
-  BeginYourSearchTitle = element.all(by.id('title')).get(1);
+  BeginYourSearchTitle = element(by.id('title'));
   CategoryFilterText = element(by.id('categoryFilters'));
   ContentSourcesDropdownArrow = element(by.id('content-sources'));
   FirstItemReturnedFromSearch = element.all(by.css('[data-test-row="0"]')).get(0);
