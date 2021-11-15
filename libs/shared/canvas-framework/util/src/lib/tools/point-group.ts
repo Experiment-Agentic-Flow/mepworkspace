@@ -1,5 +1,5 @@
+import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
@@ -7,7 +7,6 @@ import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
-import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import { AnnotationTool } from './tool.annotation';
 
@@ -22,7 +21,7 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(private dataSerializer: DataSerializer) {
+  constructor(private annotationObjectStyler: AnnotationObjectStyler, private dataSerializer: DataSerializer) {
     super();
   }
 
@@ -89,7 +88,7 @@ export default class PointGroupTool extends AnnotationTool {
 
       const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y);
 
-      Utilities.setObjectSpecialStyle(point);
+      this.annotationObjectStyler.setSpecialStyle(point);
       this.canvas.add(point);
 
       // Temporarily lock created points so that they cannot be selected/moved during the run.

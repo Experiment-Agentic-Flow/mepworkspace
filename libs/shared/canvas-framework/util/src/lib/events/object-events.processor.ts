@@ -1,5 +1,10 @@
 import { Injectable } from '@angular/core';
-import { AnnotationObjectInfo, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationObjectStyler,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import { ActiveKeys } from '../+state/active-keys';
 import ActiveMode from '../+state/active-mode';
@@ -25,6 +30,7 @@ export class ObjectEventsProcessor {
   constructor(
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationObjectStyler: AnnotationObjectStyler,
     private dataSerializer: DataSerializer,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
@@ -124,7 +130,7 @@ export class ObjectEventsProcessor {
 
     if (e.target.apprentice !== undefined) {
       if (e.target.apprentice === true) {
-        Utilities.setObjectSpecialStyle(e.target);
+        this.annotationObjectStyler.setSpecialStyle(e.target);
       }
     }
 
@@ -132,7 +138,7 @@ export class ObjectEventsProcessor {
       //these are decorative annotations, not takeoff, so they'll never be counted
       if (e.target.type !== 'stickyNote' && e.target.type !== 'path') {
         if (e.target.counted === false) {
-          Utilities.setObjectSpecialStyle(e.target);
+          this.annotationObjectStyler.setSpecialStyle(e.target);
         }
       }
     }
@@ -160,15 +166,12 @@ export class ObjectEventsProcessor {
     this.clearObjectsToRemove();
 
     if (ActiveCanvas.activeSelectionGroupId && ActiveCanvas.activeSelectionGroupId !== selObject.groupId) {
-      Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
+      this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     } else if (ActiveCanvas.activeSelectionGroupId === selObject.groupId) {
       return;
     }
 
-    if (
-      !ActiveCanvas.processEvent.select ||
-      ActiveMode.mode.name === MODES.pan
-    ) {
+    if (!ActiveCanvas.processEvent.select || ActiveMode.mode.name === MODES.pan) {
       return;
     }
 
@@ -214,7 +217,7 @@ export class ObjectEventsProcessor {
     if (ActiveTool.tool.name === '') {
       if (toggleCount) {
         selObject.counted = !selObject.counted;
-        Utilities.setObjectSpecialStyle(selObject);
+        this.annotationObjectStyler.setSpecialStyle(selObject);
         this.dataSerializer.saveGroupByObject(selObject, {
           isNew: false,
           unCount: false,
@@ -263,7 +266,9 @@ export class ObjectEventsProcessor {
 
     this.clearObjectsToRemove();
 
-    if (ActiveCanvas.activeSelectionGroupId) Utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
+    if (ActiveCanvas.activeSelectionGroupId) {
+      this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
+    }
 
     Utilities.clearCanvasTextObjects();
 
@@ -271,11 +276,7 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsMoving(e: any) {
-    if (
-      !ActiveCanvas.processEvent.moving ||
-      ActiveMode.mode.name === MODES.pan ||
-      ActiveTool.tool.name !== ''
-    ) {
+    if (!ActiveCanvas.processEvent.moving || ActiveMode.mode.name === MODES.pan || ActiveTool.tool.name !== '') {
       return;
     }
 

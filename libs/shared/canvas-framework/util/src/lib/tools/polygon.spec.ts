@@ -1,3 +1,4 @@
+import { AnnotationObjectStyler } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -22,6 +23,8 @@ describe('PolygonTool', () => {
   ];
 
   let addedPolygonOnCanvas;
+
+  let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
   let workspaceUtil: WorkspaceUtil;
 
@@ -30,12 +33,15 @@ describe('PolygonTool', () => {
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     ActiveTool.tool.name = 'connectedPolygon';
 
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
     workspaceUtil = MockService(WorkspaceUtil);
 
-    PolygonTool.bindTool(dataSerializer, workspaceUtil);
+    PolygonTool.bindTool(annotationObjectStyler, dataSerializer, workspaceUtil);
 
     addedPolygonOnCanvas = null;
   });
