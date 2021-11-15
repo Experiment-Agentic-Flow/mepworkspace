@@ -1,6 +1,7 @@
 {
   "settings": "Paramètres",
   "scales": "Échelles",
+  "performance": "Performance",
   "canvasSettings": {
     "userSettings": "Paramètres de l'utilisateur",
     "verticalLength": "Longueur verticale",
