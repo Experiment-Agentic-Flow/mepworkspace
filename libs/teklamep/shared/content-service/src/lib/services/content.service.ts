@@ -139,7 +139,7 @@ export class ContentService implements IContentService {
         for (let i = 1; i <= numberOfRequests; i++) {
           requests.push(this.httpGet(this.getComponentsUrl(viewSummary.viewId, i)));
         }
-        let numberOfConcurrentRequests = 10;
+        const numberOfConcurrentRequests = 10;
         return this.getBatchData(this.batchGetJoinedRequests(requests, numberOfConcurrentRequests));
       })
     );
