@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -16,16 +16,20 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import PointGroupTool from './point-group';
 
 describe('PointGroupTool', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
   let pointGroupTool: PointGroupTool;
 
   let spyResults: any;
 
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    pointGroupTool = new PointGroupTool(dataSerializer);
+    pointGroupTool = new PointGroupTool(annotationObjectStyler, dataSerializer);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -64,7 +68,6 @@ describe('PointGroupTool', () => {
 
     spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
 
-    spyOn(Utilities, 'setObjectSpecialStyle');
     spyOn(Utilities, 'resetActiveTool');
   });
 
@@ -107,7 +110,7 @@ describe('PointGroupTool', () => {
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
-        expect(Utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+        expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       });
@@ -196,7 +199,7 @@ describe('PointGroupTool', () => {
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
-        expect(Utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
+        expect(annotationObjectStyler.setSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.getCurrentRunCallBack,
@@ -428,7 +431,7 @@ describe('PointGroupTool', () => {
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
       expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
-      expect(Utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+      expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });

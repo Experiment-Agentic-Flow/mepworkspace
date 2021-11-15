@@ -1,4 +1,4 @@
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -21,7 +21,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
  *          self.CALLBACK.presentCalibratedScaleCallBack
  */
 export default class CircleTool {
-  static bindToolCircle(workspaceUtil: WorkspaceUtil) {
+  static bindToolCircle(annotationObjectStyler: AnnotationObjectStyler, workspaceUtil: WorkspaceUtil) {
     const utilitiesWorkspace = workspaceUtil;
     var options = {
       groupId: '',
@@ -45,7 +45,7 @@ export default class CircleTool {
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
         circle = ObjectFactory.buildCircle(options, mouseStartCoord.x, mouseStartCoord.y);
-        Utilities.setObjectSpecialStyle(circle);
+        annotationObjectStyler.setSpecialStyle(circle);
         circle.setCoords();
         ActiveCanvas.foregroundCanvas.add(circle);
 
@@ -67,7 +67,7 @@ export default class CircleTool {
         Calculate.setCircleDimensions(circle, radius);
 
         Utilities.displayAreaAndPerimeter(circle);
-        Utilities.setObjectSpecialStyle(circle);
+        annotationObjectStyler.setSpecialStyle(circle);
         circle.setCoords();
         ActiveCanvas.foregroundCanvas.requestRenderAll();
       }

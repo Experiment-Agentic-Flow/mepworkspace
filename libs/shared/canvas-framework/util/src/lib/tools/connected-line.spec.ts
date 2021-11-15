@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -24,6 +24,7 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
   let connectedLineTool: ConnectedLineTool;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
@@ -33,6 +34,9 @@ describe('ConnectedLineTool', () => {
   let spyResults: any;
 
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
@@ -48,7 +52,14 @@ describe('ConnectedLineTool', () => {
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
-    connectedLineTool = new ConnectedLineTool(connection, cursorEventsProcessor, dataSerializer, decoration, workspaceUtil);
+    connectedLineTool = new ConnectedLineTool(
+      annotationObjectStyler,
+      connection,
+      cursorEventsProcessor,
+      dataSerializer,
+      decoration,
+      workspaceUtil
+    );
 
     spyResults = {
       ActiveCanvas: {
@@ -167,7 +178,6 @@ describe('ConnectedLineTool', () => {
 
     (workspaceUtil.getDetailScale as jasmine.Spy).and.returnValue({ workspaceId: '' });
     spyOn(Utilities, 'resetActiveTool');
-    spyOn(Utilities, 'setObjectSpecialStyle');
     spyOn(Utilities, 'setObjectsSelectionBehavior');
   });
 
@@ -270,7 +280,7 @@ describe('ConnectedLineTool', () => {
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
-        expect(Utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+        expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
         expect(ActiveCanvas.foregroundCanvas.add).not.toHaveBeenCalled();
         expect(ActiveCanvas.foregroundCanvas.requestRenderAll).not.toHaveBeenCalled();
       });
@@ -451,7 +461,7 @@ describe('ConnectedLineTool', () => {
         expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
-        expect(Utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
+        expect(annotationObjectStyler.setSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(ActiveCanvas.foregroundCanvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({

@@ -1,14 +1,18 @@
-import _ from 'lodash';
 import { Injectable } from '@angular/core';
-import { AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import {
+  AnnotationObjectStyler,
+  AnnotationReverter,
+  AnnotationsConstants,
+  ObjectUtils,
+} from '@hcworkspace/shared/annotations/util';
+import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import CallbackHandler from './callback-handler';
-import DataSerializer from './data-serializer';
-import Utilities from './utilities';
-import Selector from './selector';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import DataSerializer from './data-serializer';
+import Selector from './selector';
+import Utilities from './utilities';
 const { GROUP_TYPE } = AnnotationsConstants;
 
 @Injectable({
@@ -16,6 +20,7 @@ const { GROUP_TYPE } = AnnotationsConstants;
 })
 export class AnnotationDeleteProcessor {
   constructor(
+    private annotationObjectStyler: AnnotationObjectStyler,
     private annotationReverter: AnnotationReverter,
     private connection: Connection,
     private dataSerializer: DataSerializer
@@ -315,7 +320,7 @@ export class AnnotationDeleteProcessor {
 
     if (line1obj.counted !== counted) {
       line1obj.counted = counted;
-      Utilities.setObjectSpecialStyle(line1obj);
+      this.annotationObjectStyler.setSpecialStyle(line1obj);
     }
 
     context.objectsToSave.push(obj);

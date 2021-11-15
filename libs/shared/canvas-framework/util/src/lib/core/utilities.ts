@@ -1,24 +1,27 @@
-import { fabric } from 'fabric';
+import { Injectable } from '@angular/core';
+import { AnnotationObjectStyler, AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import _ from 'lodash';
-import Config from '../config/config';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
+import Config from '../config/config';
+import Constants, { CURSORS, MODES } from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
-import ActiveCanvas from '../+state/active-canvas';
 import Selector from './selector';
-import { AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
-import Constants, { CURSORS, MODES } from '../config/constants';
-import ActiveRun from '../+state/active-run';
-import { Injectable } from '@angular/core';
-import ActiveMode from '../+state/active-mode';
 
 @Injectable({
   providedIn: 'root',
 })
 export default class Utilities {
-  constructor(private connection: Connection, private decoration: Decoration) {}
+  constructor(
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private connection: Connection,
+    private decoration: Decoration
+  ) {}
 
   /**
    * Helper function to set a group of objects selection behavior
@@ -173,7 +176,7 @@ export default class Utilities {
 
       this.updateSelectedObjectDecorations(obj);
 
-      obj.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.SELECT_SHADOW)));
+      obj.set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
     });
     return group;
   }
@@ -220,7 +223,7 @@ export default class Utilities {
    * Clears selected objects by groupId
    * @param {groupId} id.
    */
-  static deselectObjectsByGroup(groupId: string) {
+  deselectObjectsByGroup(groupId: string) {
     if (groupId) {
       var group = Selector.getObjectGroup(groupId.toLowerCase());
       ActiveCanvas.activeSelectionGroupId = '';
@@ -229,11 +232,13 @@ export default class Utilities {
           if (group[item].decorations) {
             group[item].showDecorations(false);
           }
-          if ((group[item].counted && group[item].takeoffId) || !this.isObjectTakeoffType(group[item]))
+          if ((group[item].counted && group[item].takeoffId) || !Utilities.isObjectTakeoffType(group[item])) {
             group[item].set('shadow', null);
-          else if (Config.renderShadows)
-            group[item].set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
-          else group[item].set('shadow', null);
+          } else if (Config.renderShadows) {
+            group[item].set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+          } else {
+            group[item].set('shadow', null);
+          }
         }
       }
       return group;
@@ -281,7 +286,7 @@ export default class Utilities {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  static clearSelection() {
+  clearSelection() {
     ActiveCanvas.canvas.discardActiveObject();
     this.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     ActiveCanvas.canvas.requestRenderAll();
@@ -325,16 +330,6 @@ export default class Utilities {
     ActiveCanvas.foregroundCanvas.hoverCursor = hoverCursor;
   }
 
-  static drawShadow(options: any) {
-    return {
-      color: options.color || 'rgba(0,0,0,0.8)',
-      blur: options.blur,
-      offsetX: options.offsetX,
-      offsetY: options.offsetY,
-      affectStroke: options.affectStroke,
-    };
-  }
-
   static convertHexToRGBA(hex: string, opacity: number) {
     if (hex.length > 7) return hex;
 
@@ -364,126 +359,6 @@ export default class Utilities {
         .toString(16)
         .slice(1)
     );
-  }
-
-  static setObjectSpecialStyle(object: any, options?: any) {
-    //TODO rethink this for supporting apps with different style reqs
-    //inject style rules with canvas config?
-    //Rules
-    //Objects can be takeoff or not takeoff
-    //takeoff = full color no shadow
-    //no changing dashed line appearence
-    //non takeoff = semi transparent with shadow
-    //disconnected behavior is the same for both using the counted property.
-    //disconnected style is 1% visibility on the line and 5% on the circle
-    //shadows are still displayed via self.renderShadow
-
-    if (!object || object.type === 'text' || !object.groupType) {
-      return;
-    }
-
-    options = Object.assign(
-      {
-        renderShadows: Config.renderShadows,
-      },
-      options || {}
-    );
-
-    const objectStyles = readObjectStyles(object);
-
-    if (options.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) {
-      object.set('shadow', new fabric.Shadow(this.drawShadow(Config.UNLINKED_SHADOW)));
-    } else {
-      object.set('shadow', null);
-    }
-
-    if (objectStyles.isTakeoff) {
-      if (!objectStyles.counted) {
-        objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, 0.01);
-        objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.circleOpacity);
-      } else if (!objectStyles.linked) {
-        objectStyles.stroke = this.convertHexToRGBA(objectStyles.stroke, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
-        objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.unlinkedOpacity);
-      }
-    } else if (object.groupType.toLowerCase().includes(AnnotationsConstants.GROUP_TYPE.highlighter)) {
-      objectStyles.strokeDashArray = null;
-      if (object.type === 'circle') {
-        objectStyles.fill = objectStyles.stroke;
-      } else {
-        objectStyles.fill = null;
-      }
-    } else if (
-      (object.type === 'circle' && object.groupType !== 'arrow') ||
-      object.type === 'rectangleWorkspace' ||
-      object.type === 'polygonWorkspace' ||
-      object.type === 'rect' ||
-      object.type === 'polygon' ||
-      object.groupType === 'searchBox'
-    ) {
-      objectStyles.fill = this.convertHexToRGBA(objectStyles.fill, StyleConstants.STYLE_OPTIONS.fillOpacity);
-    }
-
-    object.set({
-      stroke: object.type === 'amorphousVertex' ? objectStyles.vertexStroke : objectStyles.stroke,
-      fill: objectStyles.fill,
-      strokeDashArray: objectStyles.strokeDashArray,
-    });
-
-    function readObjectStyles(object: any) {
-      var objectStyles = {
-        stroke: '#000000',
-        vertexStroke: '#000000',
-        fill: '#000000',
-        strokeDashArray: null,
-        isTakeoff: false,
-        linked: false,
-        counted: false,
-      };
-
-      // fall back support for old objects
-      // if old object does not have base properties just use the existing one
-      objectStyles.stroke = object.stroke ? object.stroke : objectStyles.stroke;
-      objectStyles.vertexStroke = object.stroke ? object.stroke : objectStyles.stroke;
-      objectStyles.fill = object.fill ? object.fill : objectStyles.fill;
-      objectStyles.strokeDashArray = object.strokeDashArray ? object.strokeDashArray : objectStyles.strokeDashArray;
-
-      if (object.groupType === 'highlighter') {
-        objectStyles.fill = '';
-      }
-
-      if (object.baseStroke) {
-        objectStyles.stroke = object.baseStroke;
-      }
-      if (object.baseFill) {
-        objectStyles.fill = object.baseFill;
-      }
-      if (object.baseStrokeDashArray) {
-        objectStyles.strokeDashArray = object.baseStrokeDashArray;
-      }
-
-      if (object.baseVertexStroke) {
-        objectStyles.vertexStroke = object.baseVertexStroke;
-      }
-
-      if (object.type === 'circle') {
-        objectStyles.stroke = object.baseVertexStroke; // circles can be different colors
-      }
-
-      if (object.type === 'path-group') {
-      }
-
-      if (object.type === 'circle' && (object.groupType === 'connectedLine' || object.radius < 15)) {
-        objectStyles.strokeDashArray = null;
-      }
-
-      if (object.takeoffId) objectStyles.linked = true;
-
-      objectStyles.counted = object.counted;
-
-      objectStyles.isTakeoff = Utilities.isObjectTakeoffType(object);
-
-      return objectStyles;
-    }
   }
 
   static isObjectTakeoffType(object: any) {

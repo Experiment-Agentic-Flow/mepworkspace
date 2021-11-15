@@ -1,6 +1,8 @@
+import { AnnotationObjectStyler } from '@hcworkspace/shared/annotations/util';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Calculate from '../core/calculate';
@@ -9,20 +11,27 @@ import Utilities from '../core/utilities';
 import PatternSearchTool from './pattern-search';
 
 describe('PatternSearchTool', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
   let patternSearchTool: PatternSearchTool;
+  let utilities: Utilities;
 
   let canvas: AnnotationCanvas;
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
 
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     spyOn(CallbackHandler, 'invokePatternSearchArea');
 
     spyOn(Calculate, 'setRectangleDimensions');
 
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
     spyOn(Utilities, 'resetActiveTool');
 
-    patternSearchTool = new PatternSearchTool();
+    patternSearchTool = new PatternSearchTool(annotationObjectStyler, utilities);
     patternSearchTool.initialize(canvas);
   });
 
@@ -38,8 +47,8 @@ describe('PatternSearchTool', () => {
         originY: 'center',
       } as fabric.Image;
       ActiveCanvas.canvas.backgroundImage = backgroundImage;
-      //create containsPoint with real values to ensure that it works even 
-      //with those high precisions 
+      //create containsPoint with real values to ensure that it works even
+      //with those high precisions
       const object: any = {
         containsPoint: () => true,
         width: 28.249553259265213,
@@ -61,7 +70,7 @@ describe('PatternSearchTool', () => {
         },
       });
 
-      //use real values to ensure that it works even with those high precisions 
+      //use real values to ensure that it works even with those high precisions
       // ASSERT
       const expectedArea: PatternSearchArea = {
         canvasWidth: 28.249553259265213,

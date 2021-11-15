@@ -1,4 +1,4 @@
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -7,7 +7,6 @@ import Constants from '../config/constants';
 import Calculate from '../core/calculate';
 import CallbackHandler from '../core/callback-handler';
 import { ObjectFactory } from '../core/object-factory';
-import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
 import WorkspaceTool from './workspace';
@@ -19,7 +18,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   private polygon = null;
   private runStarted = false;
 
-  constructor(private workspaceUtil: WorkspaceUtil) {
+  constructor(private annotationObjectStyler: AnnotationObjectStyler, private workspaceUtil: WorkspaceUtil) {
     super();
   }
 
@@ -144,7 +143,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     // initially the polygon is build with coords of center as top and left
     this.canvas.add(this.polygon);
     this.polygon.setCoords();
-    Utilities.setObjectSpecialStyle(this.polygon);
+    this.annotationObjectStyler.setSpecialStyle(this.polygon);
 
     //clear placeholder lines
     this.canvas.remove(...this.objectsToRemove);

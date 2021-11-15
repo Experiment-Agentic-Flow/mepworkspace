@@ -1,6 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { Callbacks } from 'jquery';
+import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -19,6 +18,7 @@ import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly
 import { PolygonWorkspaceTool } from './polygon-workspace';
 
 describe('PolygonWorkspaceTool', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
   let polygonWorkspaceTool: PolygonWorkspaceTool;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
@@ -31,8 +31,11 @@ describe('PolygonWorkspaceTool', () => {
   ];
 
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     workspaceUtil = MockService(WorkspaceUtil);
-    polygonWorkspaceTool = new PolygonWorkspaceTool(workspaceUtil);
+    polygonWorkspaceTool = new PolygonWorkspaceTool(annotationObjectStyler, workspaceUtil);
     const proto = Object.getPrototypeOf(polygonWorkspaceTool);
     spyOn(proto, 'endWorkspaceRun');
 
@@ -95,7 +98,6 @@ describe('PolygonWorkspaceTool', () => {
     spyOn(PolarUtils, 'isPolarActive').and.callFake(() => spyResults.PolarUtils.isPolarActive);
 
     spyOn(Utilities, 'resetActiveTool');
-    spyOn(Utilities, 'setObjectSpecialStyle');
     spyOn(workspaceUtil, 'getDetailScale').and.callFake(() => spyResults.workspaceUtil.getDetailScale);
   });
 
@@ -300,7 +302,7 @@ describe('PolygonWorkspaceTool', () => {
       polygonWorkspaceTool.endRun();
 
       expect(ObjectFactory.buildPolygonWorkspace).not.toHaveBeenCalled();
-      expect(Utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
+      expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
     });
 
     it('should build polygon workspace', () => {
@@ -317,7 +319,7 @@ describe('PolygonWorkspaceTool', () => {
 
       polygonWorkspaceTool.endRun();
 
-      expect(Utilities.setObjectSpecialStyle).toHaveBeenCalled();
+      expect(annotationObjectStyler.setSpecialStyle).toHaveBeenCalled();
 
       expect(ObjectFactory.buildPolygonWorkspace).toHaveBeenCalledWith(
         {

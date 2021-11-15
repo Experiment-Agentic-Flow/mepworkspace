@@ -1,5 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -17,6 +17,7 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import RectangleTool from './rectangle';
 
 describe('RectangleTool', () => {
+  let annotationObjectStyler: AnnotationObjectStyler;
   let spyResult: any;
   let workspaceUtil: WorkspaceUtil;
 
@@ -28,9 +29,12 @@ describe('RectangleTool', () => {
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
     ActiveMode.mode.name = MODES.select;
 
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     workspaceUtil = MockService(WorkspaceUtil);
 
-    RectangleTool.bindToolRectangle(workspaceUtil);
+    RectangleTool.bindToolRectangle(annotationObjectStyler, workspaceUtil);
 
     spyResult = {
       ObjectFactory: {
@@ -58,7 +62,6 @@ describe('RectangleTool', () => {
     );
 
     spyOn(Utilities, 'displayAreaAndPerimeter').and.callThrough();
-    spyOn(Utilities, 'setObjectSpecialStyle');
 
     spyOn(workspaceUtil, 'getDetailScale').and.returnValue({} as any);
   });

@@ -26,12 +26,12 @@ export class StyleConstants {
     },
   };
 
-  static UNLINKED_SHADOW: {
-    color: 'rgba(0, 83, 239, 0.9)';
-    blur: 6;
-    offsetX: 0;
-    offsetY: 0;
-    affectStroke: true;
+  static readonly UNLINKED_SHADOW = {
+    color: 'rgba(0, 83, 239, 0.9)',
+    blur: 6,
+    offsetX: 0,
+    offsetY: 0,
+    affectStroke: true,
   };
 
   static STYLE_OPTIONS = {

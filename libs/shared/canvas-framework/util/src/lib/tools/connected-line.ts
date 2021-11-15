@@ -1,6 +1,6 @@
-import _ from 'lodash';
+import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import * as $ from 'jquery';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -14,12 +14,12 @@ import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
-import { PolarUtils } from '../core/utilities.polar';
 import { DisconnectUtils } from '../core/utilities.disconnect';
+import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
-import { AnnotationTool } from './tool.annotation';
-import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
+import { AnnotationTool } from './tool.annotation';
 
 /** ConnectedLine Tool
  *  Tool to draw a 'run' a set of circles with this.lines connecting them
@@ -49,6 +49,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
+    private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
@@ -187,8 +188,8 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.objectsToSave.push(circle);
     this.lines.push(this.lineInProgress);
 
-    Utilities.setObjectSpecialStyle(circle);
-    Utilities.setObjectSpecialStyle(this.lineInProgress);
+    this.annotationObjectStyler.setSpecialStyle(circle);
+    this.annotationObjectStyler.setSpecialStyle(this.lineInProgress);
 
     this.canvas.add(circle);
     this.canvas.add(this.lineInProgress);
@@ -257,7 +258,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.lineInProgress.showDecorations(false);
       }
 
-      Utilities.setObjectSpecialStyle(this.lineInProgress);
+      this.annotationObjectStyler.setSpecialStyle(this.lineInProgress);
       this.canvas.requestRenderAll();
     }
   }
@@ -331,7 +332,7 @@ export default class ConnectedLineTool extends AnnotationTool {
             //if any line segments do not have a valid isoLength, the whole group will be uncounted until they enter it in the info directive.
 
             this.objectsToSave[i].counted = false;
-            Utilities.setObjectSpecialStyle(this.objectsToSave[i]);
+            this.annotationObjectStyler.setSpecialStyle(this.objectsToSave[i]);
           }
           this.canvas.requestRenderAll();
         }
@@ -613,7 +614,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.lineInProgress.counted = true;
     }
 
-    Utilities.setObjectSpecialStyle(this.lineInProgress);
+    this.annotationObjectStyler.setSpecialStyle(this.lineInProgress);
 
     const lineLengths = Calculate.getScaledLineLengths(this.lineInProgress);
     this.lineInProgress.length = lineLengths.length;
