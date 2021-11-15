@@ -20,10 +20,14 @@ export class DistributorAddressCellTemplateComponent implements OnInit {
   ngOnInit(): void {}
 
   getDistributorAddress(distributor: Distributor) {
-    return (
+    let address = [
       [distributor.address1, distributor.address2, distributor.city, distributor.stateProvince]
         .filter(Boolean)
-        .join(', ') + (distributor.postalCode ? ' ' + distributor.postalCode : '')
-    );
+        .join(', '),
+      distributor.postalCode,
+    ]
+      .filter(Boolean)
+      .join(' ');
+    return address ? address : '';
   }
 }

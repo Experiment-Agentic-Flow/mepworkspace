@@ -36,14 +36,37 @@ describe('DistributorAddressCellTemplateComponent', () => {
     expect(result).toEqual('address1, address2, city, stateProvince postalCode');
   });
 
-  it('should display the concatenated address and ignore fields which are not having values', () => {
+  it('should display the concatenated address after ignoring empty or undefined values', () => {
     const fixture = TestBed.createComponent(DistributorAddressCellTemplateComponent);
     const component = fixture.componentInstance;
 
     const result = component.getDistributorAddress({
       address1: 'address1',
+      address2: undefined,
+      city: '',
+      postalCode: 'postalCode',
     } as any);
 
-    expect(result).toEqual('address1');
+    expect(result).toEqual('address1 postalCode');
+  });
+
+  it('should show postal code as address if only postal code value is available', () => {
+    const fixture = TestBed.createComponent(DistributorAddressCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    const result = component.getDistributorAddress({
+      postalCode: 'postalCode',
+    } as any);
+
+    expect(result).toEqual('postalCode');
+  });
+
+  it('should return empty address if no address values are available', () => {
+    const fixture = TestBed.createComponent(DistributorAddressCellTemplateComponent);
+    const component = fixture.componentInstance;
+
+    const result = component.getDistributorAddress({} as any);
+
+    expect(result).toEqual('');
   });
 });
