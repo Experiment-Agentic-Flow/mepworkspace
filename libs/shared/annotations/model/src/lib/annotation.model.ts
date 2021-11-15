@@ -80,4 +80,5 @@ export interface Annotation {
   highlighterPath?: string;
   styleId?: string;
   circleStyle?: string;
+  layerId?: string;
 }

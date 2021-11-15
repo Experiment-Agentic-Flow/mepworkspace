@@ -101,6 +101,10 @@ export const deleteLayerFailure = createAction(
     '[Layers] Delete Layer Failure',
     props<{ error: any }>());
 
+export const setActiveLayer = createAction(
+    '[Layers] Set Active Layer',
+    props<{ layerId: string }>());
+
 const layersActions = union({
     initializeLayersForest,
     initializeLayersForestSuccess,
@@ -126,7 +130,8 @@ const layersActions = union({
     clearSelectelayer,
     deleteLayer,
     deleteLayerSuccess,
-    deleteLayerFailure
+    deleteLayerFailure,
+    setActiveLayer
 });
 
 export type layersActionsUnion = typeof layersActions;
