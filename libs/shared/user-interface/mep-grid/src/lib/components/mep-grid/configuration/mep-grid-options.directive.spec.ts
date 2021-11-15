@@ -11,12 +11,14 @@ class WrapperComponent {
   gridOptions;
 }
 describe('MEPGridOptionsDirective', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
-      declarations: [WrapperComponent, MEPGridOptionsDirective],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [DevextremeTestDoublesModule],
+        declarations: [WrapperComponent, MEPGridOptionsDirective],
+      }).compileComponents();
+    })
+  );
 
   it('should set the grid option for the dx data grid', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -29,8 +31,23 @@ describe('MEPGridOptionsDirective', () => {
     expect(dxGrid.instance.option).toHaveBeenCalled();
   });
 
-  describe('grid state storing', () => {
-    describe('loading existing state', () => {
+  describe('Grid state storing', () => {
+    describe('Configuration', () => {
+      it('should allow saving of column visibility when the default column picker is not enabled', () => {
+        const fixture = TestBed.createComponent(WrapperComponent);
+        const gridOptions = {
+          columns: [],
+          stateStoring: {
+            storageKey: 'storage-key',
+          },
+        };
+        fixture.componentInstance.gridOptions = gridOptions;
+        fixture.detectChanges();
+        expect((gridOptions.stateStoring as any).ignoreColumnOptionNames).toEqual(['groupIndex']);
+      });
+    });
+
+    describe('Loading existing state', () => {
       it('should load the existing grid state for the specified key', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
@@ -198,7 +215,7 @@ describe('MEPGridOptionsDirective', () => {
       });
     });
 
-    describe('saving current state', () => {
+    describe('Saving current state', () => {
       it('should save the grid state using the specfied key', () => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const gridOptions = {
