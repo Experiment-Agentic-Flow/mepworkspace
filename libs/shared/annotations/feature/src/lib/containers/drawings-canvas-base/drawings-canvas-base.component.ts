@@ -829,7 +829,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
   }
 
-  onAutCountToastCancelled(): void {
+  onAutoCountToastCancelled(): void {
     this.isAutoCountToasterShown = false;
 
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
