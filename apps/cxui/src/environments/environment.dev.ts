@@ -3,6 +3,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
+  type: 'dev',
   applicationId: 'construction-xchange',
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
@@ -19,5 +20,6 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  applicationHome: 'welcome'
+  applicationHome: 'welcome',
+  aptrinsicKey: '',
 };
