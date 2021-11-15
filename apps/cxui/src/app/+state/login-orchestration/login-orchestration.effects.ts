@@ -93,12 +93,4 @@ export class LoginOrchestrationEffects {
       })
     )
   );
-
-  navigateEulaPage$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TermsActions.userNeedsToAcceptTerms),
-      tap(() => this.router.navigate(['eula']))
-    ),
-    { dispatch: false }
-  );
 }
