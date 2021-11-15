@@ -11,3 +11,4 @@ export * from './lib/extensions/fabric.extensions.service';
 export { default as WorkspaceUtil } from './lib/core/utilities.workspace';
 export { SaveWorkspaceCallbackData, DeletePreventedCallbackData } from './lib/core/callback-handler';
 export { ObjectFactory } from './lib/core/object-factory';
+export * from './lib/core/annotation-split.processor';

@@ -7,6 +7,7 @@ import {
   ContextProcessor,
   CursorEventsProcessor,
   KeyboardEventsHandler,
+  AnnotationSplitProcessor
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -38,6 +39,7 @@ export class ContextMenuComponent implements OnDestroy {
     private toolsService: ToolsService,
     private translocoService: TranslocoService,
     private stateService: StateService,
+    private annotationSplitProcessor: AnnotationSplitProcessor
   ) {
     this.stateService.enableCopyPasteAnnotations$
       .pipe(takeWhile(() => this.isAlive))
@@ -103,7 +105,7 @@ export class ContextMenuComponent implements OnDestroy {
           text: this.translocoService.translate('graphicalTakeoff.contextMenu.split'),
           cssStyle: '',
           callback: () => {
-            // implmented in future task
+            this.annotationSplitProcessor.splitAnnotationGroup(contextInfo);
           },
         });
       }
