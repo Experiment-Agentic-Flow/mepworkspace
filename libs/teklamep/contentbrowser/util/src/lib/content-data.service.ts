@@ -11,6 +11,7 @@ import {
   ComponentBodyFilter,
   ComponentPropertyPathConstants,
   ContentService,
+  FileResponse,
   PropertyConstants,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
@@ -41,7 +42,7 @@ export class ContentDataService {
    * Get file data based on the ids
    * @param fileIds
    */
-  getComponentFiles(fileIds: string[]): Observable<any> {
+  getComponentFiles(fileIds: string[]): Observable<FileResponse> {
     return this.contentService.getFiles(fileIds);
   }
 
@@ -173,22 +174,27 @@ export class ContentDataService {
         if (fileIds.length) {
           this.getComponentFiles(fileIds)
             .pipe(first())
-            .subscribe((file) => {
-              const trimbimExtension = '.trb';
-              const element = results.items.find((item) =>
-                this.getStabiContributors(item).files.find((itemFile) => itemFile.fileId === file.items[0].identifier)
-              );
-              element.image = file.items.find(
-                (item) => !item.item.filePath.endsWith(trimbimExtension)
-              ).item.downloadUrl;
-              element.trimbimUrl = file.items.find((item) =>
-                item.item.filePath.endsWith(trimbimExtension)
-              )?.item.downloadUrl;
-            });
+            .subscribe((file) => this.setImageAndTrimbim(file, element));
         }
       });
 
     return { data: results.items, usedFilters: filters };
+  }
+
+  /**
+   * Set the trimbim and image on the element
+   * @param fileResponse
+   * @param element
+   */
+  setImageAndTrimbim(fileResponse: FileResponse, element: any) {
+    if (!fileResponse || !fileResponse.items) {
+      return;
+    }
+    const trimbimExtension = '.trb';
+    element.image = fileResponse.items.find((item) => !item.item.filePath.endsWith(trimbimExtension))?.item.downloadUrl;
+    element.trimbimUrl = fileResponse.items.find((item) =>
+      item.item.filePath.endsWith(trimbimExtension)
+    )?.item.downloadUrl;
   }
 
   /**
@@ -237,7 +243,7 @@ export class ContentDataService {
     return this.contentService.getJsonProperty(source, propertyPath);
   }
 
-  private getStabiContributors(source: any) {
+  getStabiContributors(source: any) {
     return source.contributors.find((contributor) => contributor.provider === this.stabiContributorName);
   }
 

@@ -69,7 +69,6 @@ export class FavoriteListsComponent implements ItemManagerChildComponent, OnInit
     private router: Router
   ) {
     this.activeArea = { id: '', isItemList: false, type: AreaType.FavoriteLists };
-    this.itemManagerFacade.setSelectedArea(this.activeArea);
     this.itemManagerFacade.loadFavoriteLists();
     this.favouriteLists$ = this.itemManagerFacade.favoriteLists$.pipe(takeWhile(() => this.isAlive));
     this.favouriteListsLoaded$ = this.itemManagerFacade.favoriteListsLoaded$.pipe(takeWhile(() => this.isAlive));

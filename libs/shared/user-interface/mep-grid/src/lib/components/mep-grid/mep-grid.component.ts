@@ -36,7 +36,7 @@ import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 })
 export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
-  @ViewChild('grid', {read: ElementRef}) dxGridElementRef: ElementRef<HTMLElement>;
+  @ViewChild('grid', { read: ElementRef }) dxGridElementRef: ElementRef<HTMLElement>;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
@@ -55,7 +55,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
-    return `${this.renderedGridHeight - this.toolbarHeightOffset}px`
+    return `${this.renderedGridHeight - this.toolbarHeightOffset}px`;
   }
 
   private customCellTemplateComponents = [];
@@ -63,7 +63,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private readonly toolbarHeightOffset = 40;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
-  
+
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 

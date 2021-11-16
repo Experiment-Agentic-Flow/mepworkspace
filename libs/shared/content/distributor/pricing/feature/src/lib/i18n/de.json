@@ -1,5 +1,8 @@
 {
-  "priceSettings": {
-    "priceSettings": "Einstellungen zur Preisgestaltung"
+  "priceSettings": "Einstellungen zur Preisgestaltung",
+  "distributorsGrid": {
+    "listTitle": "Lieferanten auswählen",
+    "noDataInfographicTitle": "Keine Lieferantenbeziehungen",
+    "noDataInfographicMessage": "Bitte richten Sie neue Lieferantenbeziehungen in &quot;Meine Lieferanten&quot; um zu beginnen"
   }
 }

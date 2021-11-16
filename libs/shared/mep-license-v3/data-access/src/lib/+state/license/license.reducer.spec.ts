@@ -1,4 +1,6 @@
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { TrimbleLicense } from '@hcworkspace/shared/mep-license-v3/model';
+
 import * as LicenseActions from './license.actions';
 import { initialState, LicenseState, reducer } from './license.reducer';
 
@@ -17,9 +19,9 @@ describe('License Reducer', () => {
   });
 
   describe('license reducer', () => {
-    it('CheckoutLicense should set loaded to false', () => {
+    it('loadLicense should set loaded to false', () => {
       storeState.license.loaded = true;
-      const action = LicenseActions.CheckoutLicense({ customerId: 'test' });
+      const action = LicenseActions.loadLicense({ customerId: 'test' });
 
       const newState: LicenseState = reducer(storeState, action);
 
@@ -27,9 +29,9 @@ describe('License Reducer', () => {
       expect(newState.loaded).toBeFalsy();
     });
 
-    it('CheckoutLicense should set error to null', () => {
+    it('loadLicense should set error to null', () => {
       storeState.license.error = 'test';
-      const action = LicenseActions.CheckoutLicense({ customerId: 'test' });
+      const action = LicenseActions.loadLicense({ customerId: 'test' });
 
       const newState: LicenseState = reducer(storeState, action);
 
@@ -37,7 +39,7 @@ describe('License Reducer', () => {
       expect(newState.error).toBeNull();
     });
 
-    it('CheckoutLicenseSuccess should return the license when it is found', () => {
+    it('loadLicenseSuccess should return the license when it is found', () => {
       const expectedLicense: TrimbleLicense = {
         id: 'test',
         acountName: 'test',
@@ -46,7 +48,7 @@ describe('License Reducer', () => {
         Uuid: 'test',
         mepLicenseExpiry: new Date(),
       };
-      const action = LicenseActions.CheckoutLicenseSuccess({ license: expectedLicense });
+      const action = LicenseActions.loadLicenseSuccess({ license: expectedLicense });
 
       const newState: LicenseState = reducer(storeState, action);
 
@@ -54,7 +56,7 @@ describe('License Reducer', () => {
       expect(newState.license).toEqual(expectedLicense);
     });
 
-    it('CheckoutLicenseSuccess should set loaded to true', () => {
+    it('loadLicenseSuccess should set loaded to true', () => {
       storeState.license.loaded = false;
       const testLicense: TrimbleLicense = {
         id: 'test',
@@ -64,7 +66,7 @@ describe('License Reducer', () => {
         Uuid: 'test',
         mepLicenseExpiry: new Date(),
       };
-      const action = LicenseActions.CheckoutLicenseSuccess({ license: testLicense });
+      const action = LicenseActions.loadLicenseSuccess({ license: testLicense });
 
       const newState: LicenseState = reducer(storeState, action);
 
@@ -72,9 +74,9 @@ describe('License Reducer', () => {
       expect(newState.loaded).toBeTruthy();
     });
 
-    it('CheckoutLicenseFailure should set error', () => {
+    it('loadLicenseFailure should set error', () => {
       const expectedError = 'test error';
-      const action = LicenseActions.CheckoutLicenseFailure({ error: expectedError });
+      const action = LicenseActions.loadLicenseFailure({ error: expectedError });
 
       const newState: LicenseState = reducer(storeState, action);
 
@@ -82,8 +84,8 @@ describe('License Reducer', () => {
       expect(newState.error).toEqual(expectedError);
     });
 
-    it('CheckoutLicenseFailure should set loaded to false', () => {
-      const action = LicenseActions.CheckoutLicenseFailure({ error: 'test' });
+    it('loadLicenseFailure should set loaded to false', () => {
+      const action = LicenseActions.loadLicenseFailure({ error: 'test' });
 
       const newState: LicenseState = reducer(storeState, action);
 
@@ -91,8 +93,8 @@ describe('License Reducer', () => {
       expect(newState.loaded).toBeFalsy();
     });
 
-    it('should reset state on NewCustomerSelection action', () => {
-      const action = LicenseActions.NewCustomerSelection(<any>{});
+    it('should reset state on newCustomerSelection action', () => {
+      const action = LicenseActions.newCustomerSelection(<any>{});
       const testLicense: TrimbleLicense = {
         id: 'test',
         acountName: 'test',
@@ -108,6 +110,7 @@ describe('License Reducer', () => {
         licenseId: '',
         flagsLoaded: false,
         flagsByGroupLoaded: false,
+        featureFlagsData: null,
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -115,8 +118,8 @@ describe('License Reducer', () => {
       expect(result).toEqual(initialState);
     });
 
-    it('should reset state on ClearLicenseState action', () => {
-      const action = LicenseActions.ClearLicenseState();
+    it('should reset state on clearLicenseState action', () => {
+      const action = LicenseActions.clearLicenseState();
       const testLicense: TrimbleLicense = {
         id: 'test',
         acountName: 'test',
@@ -132,6 +135,7 @@ describe('License Reducer', () => {
         licenseId: '',
         flagsLoaded: false,
         flagsByGroupLoaded: false,
+        featureFlagsData: null,
       };
 
       const result: LicenseState = reducer(currentState, action);
@@ -139,15 +143,61 @@ describe('License Reducer', () => {
       expect(result).toEqual(initialState);
     });
 
-    it('LicenseSelected should set licenseId', () => {
+    it('licenseSelected should set licenseId', () => {
       storeState.license.licenseId = '123';
 
-      const action = LicenseActions.LicenseSelected({ licenseId: 'test' });
+      const action = LicenseActions.licenseSelected({ licenseId: 'test' });
 
       const newState: LicenseState = reducer(storeState, action);
 
       expect(newState).toBeDefined();
       expect(newState.licenseId).toEqual('test');
+    });
+  });
+
+  describe('Load Initial Feature Flags Success', () => {
+    it('loadInitialFeatureFlagsSuccess should set flagsLoaded to true', () => {
+      storeState.license.flagsLoaded = false;
+      const action = LicenseActions.loadInitialFeatureFlagsSuccess({ flags: FeatureFlagsData.initialFeatureData });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.flagsLoaded).toBeTruthy();
+    });
+
+    it('loadInitialFeatureFlagsSuccess should set featureFlagsData', () => {
+      storeState.license.flagsLoaded = false;
+      const action = LicenseActions.loadInitialFeatureFlagsSuccess({ flags: FeatureFlagsData.initialFeatureData });
+      const expectedFlagsData = FeatureFlagsData.initialFeatureData;
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.featureFlagsData).toEqual(expectedFlagsData);
+    });
+  });
+
+  describe('Load Feature Flags By Group Success', () => {
+    it('loadFeatureFlagsByGroupSuccess should set flagsLoaded to true', () => {
+      storeState.license.flagsByGroupLoaded = false;
+      const action = LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: FeatureFlagsData.initialFeatureData });
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.flagsByGroupLoaded).toBeTruthy();
+    });
+
+    it('loadFeatureFlagsByGroupSuccess should set featureFlagsData', () => {
+      storeState.license.featureFlagsData = false;
+      const action = LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: FeatureFlagsData.initialFeatureData });
+      const expectedFlagsData = FeatureFlagsData.initialFeatureData;
+
+      const newState: LicenseState = reducer(storeState, action);
+
+      expect(newState).toBeDefined();
+      expect(newState.featureFlagsData).toEqual(expectedFlagsData);
     });
   });
 
