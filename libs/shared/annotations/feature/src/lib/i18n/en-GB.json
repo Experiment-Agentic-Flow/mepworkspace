@@ -38,6 +38,8 @@
     "totalLength": "Total Length",
     "totalCount": "Total Count",
     "of": "of",
+    "area": "Area",
+    "perimeter": "Perimeter",
     "nameLabel": "Name",
     "namePlaceholder": "Enter name",
     "nameRequired": "Name is required",
