@@ -14,8 +14,9 @@
     <span></span>
   </ng-template>
   <ng-template ng-footer-tmp *transloco="let t; read: 'stylesFeature.styleSelector'">
-    <div id="manage-styles" (click)="onManageStyleClicked()">
-      {{ t('manageStyles') }}
-    </div>
+    <button id="btnManageStyles" class="t-button ghost-button" (click)="onManageStyleClicked()">
+      <i class="ticons ticons-create small-icon"></i>
+      <span> {{ t('manageStyles') }}</span>
+    </button>
   </ng-template>
 </ng-select>

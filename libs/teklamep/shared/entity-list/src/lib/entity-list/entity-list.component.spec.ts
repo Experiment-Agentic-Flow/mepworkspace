@@ -209,6 +209,15 @@ describe('EntityListComponent', () => {
         undefined,
         1,
         [EntityListMocks.componentResults],
+      ],
+      [
+        undefined,
+        EntityListMocks.parsedProduct,
+        false,
+        1,
+        undefined,
+        0,
+        [],
       ]
     )
     .it(

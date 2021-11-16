@@ -128,13 +128,11 @@ describe('ItemManagerListComponent', () => {
       partList$: of([]),
       selectedItemId$: of(),
       selectedPartName$: of(),
-      activeArea$: of({}),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
-      setSelectedArea() { },
       setSelectedItem() { },
       loadItemList() {},
       loadItemListParts() {},
@@ -326,8 +324,6 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should set the activeArea object setting the id to the id  passed from the activeRoute', () => {
-
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get =
       (param) => {
@@ -336,33 +332,12 @@ describe('ItemManagerListComponent', () => {
         }
         return '';
       }
-
-      itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
 
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
 
       expect(component.activeArea).toEqual({ id: 'LIS_123456', isItemList: true, type: AreaType.ItemLists})
 
-    });
-
-    it('should set the activeArea in state setting the id to the id  passed from the activeRoute', () => {
-
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.snapshot.paramMap.get =
-      (param) => {
-        if (param === 'listId') {
-          return 'LIS_123456';
-        }
-        return '';
-      }
-
-      itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
-
-      TestBed.createComponent(ItemManagerListComponent);
-
-      expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: 'LIS_123456', isItemList: true, type: AreaType.ItemLists});
     });
 
     it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(()  => {
