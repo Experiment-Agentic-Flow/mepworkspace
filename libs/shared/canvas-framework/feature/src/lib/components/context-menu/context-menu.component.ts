@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, Output } from '@angular/core';
 import { ToolsService } from '../../services/tools.service';
 import {
   AnnotationDeleteProcessor,
@@ -12,7 +12,8 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { StateService } from '../../application-services/state.service';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, withLatestFrom } from 'rxjs/operators';
+import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -22,12 +23,15 @@ import { takeWhile } from 'rxjs/operators';
 export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
+  @Input() isInAdderMode: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
   private isAlive = true;
   private useCopyPasteAnnotationsFeature = false;
   private useMergeSplitAnnotationsFeature = false;
+  private isAddersAndElevationsEnabled = false;
+  private canvasSettings: CanvasSettings;
 
   constructor(
     private annotationClipboard: AnnotationClipboard,
@@ -45,6 +49,16 @@ export class ContextMenuComponent implements OnDestroy {
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((enableCopyPasteAnnotations) => {
         this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
+      });
+
+    this.stateService.enableAddersElevation$
+      .pipe(
+        takeWhile(() => this.isAlive),
+        withLatestFrom(this.stateService.canvasSettings$)
+      )
+      .subscribe(([enableAddersElevation, canvasSettings]) => {
+        this.isAddersAndElevationsEnabled = enableAddersElevation;
+        this.canvasSettings = canvasSettings;
       });
 
     this.stateService.enableMergeSplitAnnotations$
@@ -97,18 +111,14 @@ export class ContextMenuComponent implements OnDestroy {
     }
 
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canSplit(contextInfo)) {
-      const { selectedObject } = contextInfo;
-      const tool = this.toolsService.getAdditionTool(selectedObject);
-      if (tool) {
-        this.items.push({
-          id: 'splitMenuItem',
-          text: this.translocoService.translate('graphicalTakeoff.contextMenu.split'),
-          cssStyle: '',
-          callback: () => {
-            this.annotationSplitProcessor.splitAnnotationGroup(contextInfo);
-          },
-        });
-      }
+      this.items.push({
+        id: 'splitMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.split'),
+        cssStyle: '',
+        callback: () => {
+          // implmented in future task
+        },
+      });
     }
 
     if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {
@@ -169,6 +179,20 @@ export class ContextMenuComponent implements OnDestroy {
       });
     }
 
+    //adders and elevation
+    if (this.isAddersAndElevationsEnabled) {
+      if(this.canvasSettings.verticalLength === "Adder") {
+        if (this.contextProcessor.canToggleAdders(contextInfo)) {
+          this.items.push({
+            id: 'toggleAddersMenuItem',
+            text: this.getAdderMenuItemText(),
+            cssStyle: '',
+            callback: () => this.canvasManager.toggleAdderMode(!this.isInAdderMode),
+          });
+        }
+      }
+    }
+
     if (this.contextProcessor.canUndoInRun(contextInfo)) {
       this.items.push({
         id: 'undoInRunMenuItem',
@@ -186,6 +210,13 @@ export class ContextMenuComponent implements OnDestroy {
         callback: () => this.canvasManager.cancelRun(false),
       });
     }
+  }
+
+  private getAdderMenuItemText() {
+    if(!this.isInAdderMode) {
+      return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.enable');
+    }
+    return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.disable');
   }
 
   private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {

@@ -316,13 +316,12 @@ describe('MEPGridComponent', () => {
       };
       fixture.detectChanges();
 
-      spyOn(component.dxGrid.instance, 'columnOption');
+      spyOn(component.dxGrid.instance, 'option');
 
       component.groupByColumns = ['itemType'];
       fixture.detectChanges();
 
-      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemDescription', 'groupIndex', -1);
-      expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('itemType', 'groupIndex', 0);
+      expect(component.dxGrid.instance.option).toHaveBeenCalledWith(component.gridOptions);
     });
 
     it(`should cell template know grouping applied or not`, () => {

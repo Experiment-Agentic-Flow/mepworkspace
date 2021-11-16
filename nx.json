@@ -49,9 +49,6 @@
     "content-data": {
       "tags": ["scope:legacy"]
     },
-    "mepfeature": {
-      "tags": ["scope:legacy"]
-    },
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
@@ -519,6 +516,9 @@
     },
     "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-user-interface-mep-toast": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }

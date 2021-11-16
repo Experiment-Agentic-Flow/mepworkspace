@@ -1,24 +1,3 @@
-<div fxFlexFill fxLayout="column" [mepSpinner]="showBusy$ | async" mepSpinnerSize="large" mepSpinnerPosition="centre"
-  *transloco="let t; read: 'menu'">
-  <div fxFlex="40px" fxLayoutAlign="start center">
-    <nav id="top-navigation">Top navigation
-      <button id="btn-logout" (click)="logout()">
-        <i class="ticons ticons-power"></i>{{ 'Log out' }}
-      </button>
-    </nav>
-  </div>
-
-  <div fxFlex fxFlexFill fxLayout="row" id="centralContainer">
-
-    <div *ngIf="isSidebarShown" [fxFlex]="sidebarWidth" [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : ''">
-      <nav id="left-navigation">
-        Left navigation
-      </nav>
-    </div>
-
-    <div fxFlex id="mainContent" *transloco="let t">
-      <router-outlet></router-outlet>
-    </div>
-  </div>
-
+<div class="h-100">
+  <mep-layout></mep-layout>
 </div>

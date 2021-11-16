@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
-import {LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
+import {CanvasSettings, LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Injectable({
@@ -27,6 +27,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   polarSettings$: Observable<PolarSettings>;
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
+  enableAddersElevation$: Observable<boolean>;
+  canvasSettings$: Observable<CanvasSettings>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade) {
     super();
@@ -65,6 +67,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
+    this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
+    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
       map(([stylesEnabled,style]) => {
@@ -73,11 +77,13 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             fill: style.fillColor,
             stroke: style.lineColor,
             strokeWidth: style.strokeWidth,
-            vertexStroke: style.lineColor,
+            vertexStroke: style.pointColor,
             highlighterColor: style.highlighterColor,
             highlighterWidth: style.highlighterWidth,
             linePattern: style.linePattern,
-            styleId: style.id
+            styleId: style.id,
+            circleStyle: style.pointStyle,
+            radius: style.pointSize
           };
         }
         return  {
