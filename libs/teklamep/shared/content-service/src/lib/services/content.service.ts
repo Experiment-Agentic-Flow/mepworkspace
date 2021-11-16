@@ -113,6 +113,13 @@ export class ContentService implements IContentService {
       values: [productLine],
     };
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
+    if (PropertyMapping.ProductClassNameMap.get(fitting) === 'Pipe') {
+      const fittingTypeFilter: ViewBodyFilter = {
+        property: PropertyConstants.ProductType,
+        values: [PropertyMapping.ProductClassNameMap.get(fitting)],
+      };
+      bodyFilters.push(fittingTypeFilter);
+    }
     if (discipline !== Discipline.Piping) {
       const shapeFilter: ViewBodyFilter = {
         property: '',
