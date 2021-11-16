@@ -1,18 +1,14 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FlexLayoutModule } from '@angular/flex-layout';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, EMPTY } from 'rxjs';
-import { By } from '@angular/platform-browser';
-import { FlexLayoutModule } from '@angular/flex-layout';
-
-import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import * as LogRocket from 'logrocket';
-
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
-
+import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import * as LogRocket from 'logrocket';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
@@ -23,7 +19,7 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), FlexLayoutModule, RouterTestingModule],
-      declarations: [AppComponent, MockComponent(SpinnerDirective)],
+      declarations: [LayoutComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -68,7 +64,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => { });
+    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
@@ -88,8 +84,8 @@ describe('AppComponent', () => {
 
     const fixture = TestBed.createComponent(AppComponent);
 
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => { });
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => { });
+    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
+    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
 
     fixture.detectChanges();
 
@@ -112,33 +108,12 @@ describe('AppComponent', () => {
 
     const fixture = TestBed.createComponent(AppComponent);
 
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => { });
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => { });
+    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
+    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
 
     fixture.detectChanges();
 
     expect(initSpy).not.toHaveBeenCalled();
     expect(identifySpy).not.toHaveBeenCalled();
-  });
-
-  describe('busy spinner', () => {
-    it('should show a large spinner when showBusy$ is true', () => {
-      subject.showBusy$ = of(true);
-      fixture.detectChanges();
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-
-      expect(spinner.mepSpinner).toBeTruthy();
-      expect(spinner.mepSpinnerSize).toEqual('large');
-      expect(spinner.mepSpinnerPosition).toEqual('centre');
-    });
-
-    it('should not show a spinner when when showBusy$ is false', () => {
-      subject.showBusy$ = of(false);
-      fixture.detectChanges();
-
-      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
-
-      expect(spinner.mepSpinner).toBeFalsy();
-    });
   });
 });

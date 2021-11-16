@@ -46,7 +46,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
-import { MepFeatureApi, SharedFeatureFlagsDataAccessModule, MepFeatureAuthApi } from '@hcworkspace/shared/feature-flags/data-access';
+import {
+  MepFeatureApi,
+  SharedFeatureFlagsDataAccessModule,
+  MepFeatureAuthApi,
+} from '@hcworkspace/shared/feature-flags/data-access';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -217,6 +221,7 @@ import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/sh
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -397,6 +402,7 @@ import { StateService as SharedContentPricingStateServiceInterface } from '@hcwo
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
+    SharedContentDistributorPricingFeatureModule,
   ],
   bootstrap: [AppComponent],
 })
