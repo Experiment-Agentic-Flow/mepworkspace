@@ -156,7 +156,6 @@ describe('CanvasManager', () => {
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
     spyOn(PanMode, 'bindPanMode');
-    spyOn(PatternSearchTool, 'bindModePatternSearch');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
@@ -283,6 +282,7 @@ describe('CanvasManager', () => {
         jasmine.any(ConnectedLineTool),
         jasmine.any(PolygonWorkspaceTool),
         jasmine.any(HighlighterTool),
+        jasmine.any(PatternSearchTool),
       ]);
     });
 
@@ -963,6 +963,30 @@ describe('CanvasManager', () => {
 
         expect(activeCanvasService.setPolarMode).toHaveBeenCalledWith(value);
         expect(ActiveCanvas.polarMode).toEqual(value);
+      });
+    });
+  });
+
+  describe('toggleAdderMode', () => {
+    [true, false].forEach((state) => {
+      it(`should set activeCanvas adder mode to ${state}`, () => {
+        ActiveCanvas.adderMode = !state;
+
+        canvasManager.toggleAdderMode(state);
+        expect(ActiveCanvas.adderMode).toEqual(state);
+      });
+
+      it(`should invoke CallbackHandler with toggleAdderModeCallback with data as ${state}`, () => {
+        const state = true;
+        const invocation = {
+          name: Constants.CALLBACK.toggleAdderModeCallback,
+          type: 'notify',
+          data: state
+        };
+        const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+        canvasManager.toggleAdderMode(state);
+        expect(invokeSpy).toHaveBeenCalledWith(invocation);
       });
     });
   });

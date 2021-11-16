@@ -620,35 +620,6 @@
         }
       }
     },
-    "mepfeature": {
-      "projectType": "library",
-      "root": "libs/mepfeature",
-      "sourceRoot": "libs/mepfeature/src",
-      "prefix": "mep",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/mepfeature/tsconfig.lib.json", "libs/mepfeature/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/mepfeature/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/mepfeature/src/test.ts",
-            "tsConfig": "libs/mepfeature/tsconfig.spec.json",
-            "karmaConfig": "libs/mepfeature/karma.conf.js"
-          },
-          "outputs": ["testreports/mepfeature"]
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "ipaddress": {
       "projectType": "library",
       "root": "libs/ipaddress",
@@ -7063,6 +7034,38 @@
         }
       }
     },
+    "shared-autocount-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/autocount/data-access",
+      "sourceRoot": "libs/shared/autocount/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/autocount/data-access/tsconfig.lib.json",
+              "libs/shared/autocount/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/autocount/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/autocount/data-access/src/test.ts",
+            "tsConfig": "libs/shared/autocount/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/autocount/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-autocount-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-user-interface-mep-infographic": {
       "projectType": "library",
       "root": "libs/shared/user-interface/mep-infographic",
@@ -7322,6 +7325,38 @@
         }
       }
     },
+    "shared-autocount-model": {
+      "projectType": "library",
+      "root": "libs/shared/autocount/model",
+      "sourceRoot": "libs/shared/autocount/model/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/autocount/model/tsconfig.lib.json",
+              "libs/shared/autocount/model/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/autocount/model/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/autocount/model/src/test.ts",
+            "tsConfig": "libs/shared/autocount/model/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/autocount/model/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-autocount-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-feature-flags-data-access": {
       "projectType": "library",
       "root": "libs/shared/feature-flags/data-access",
@@ -7378,6 +7413,38 @@
             "karmaConfig": "libs/shared/feature-flags/model/karma.conf.js"
           },
           "outputs": ["testreports/shared-feature-flags-model"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-user-interface-mep-toast": {
+      "projectType": "library",
+      "root": "libs/shared/user-interface/mep-toast",
+      "sourceRoot": "libs/shared/user-interface/mep-toast/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/user-interface/mep-toast/tsconfig.lib.json",
+              "libs/shared/user-interface/mep-toast/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-toast/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/user-interface/mep-toast/src/test.ts",
+            "tsConfig": "libs/shared/user-interface/mep-toast/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-interface/mep-toast/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-user-interface-mep-toast"]
         }
       },
       "schematics": {
