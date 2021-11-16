@@ -291,11 +291,11 @@ export class OrchestrationEffects {
       map((action) => {
         const allEstimates: Estimate[] = cloneDeep(action.estimates);
         allEstimates.forEach((estimate: Estimate) => {
-          if (estimate.workBreakdownTreeList.length === 0 || estimate.workBreakdownTreeList.length === 1) {
-            return this.updateEstimateWbsTreeList(estimate, Tier.Base);
+          if (estimate.workBreakdownTreeList.length === 0) {
+            return this.updateEstimateWbsTreeList(estimate);
           }
           else {
-            return this.updateEstimateWbsTreeList(estimate, Tier.Pro);
+            return of(estimate);
           }
         });
         return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
@@ -344,11 +344,11 @@ export class OrchestrationEffects {
   }
 
   //after all estimates are loaded: set the workBreakdownTreeList in state
-  private updateEstimateWbsTreeList(estimate: Estimate, tier: Tier) {
+  private updateEstimateWbsTreeList(estimate: Estimate) {
     const wbsFilter: WbsTreeFilter = {
       industry: estimate.industry,
       region: estimate.region,
-      tier: tier,
+      tier: Tier.Base,
     };
 
     return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(

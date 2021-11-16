@@ -844,13 +844,13 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: EstimateActions.loadEstimatesSuccess({ estimates }) });
 
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const getRegionalWbsReferenceSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry').and.returnValue(of(expectedWbsReferenceData));
+      const getRegionalWbsReferenceSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTierAndIndustry');
 
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.updateEstimates$).toBeObservable(
         hot('a', { a: EstimateActions.updateEstimates({ updatedEstimates: estimates }) })
       );
-      expect(getRegionalWbsReferenceSpy).toHaveBeenCalled();
+      expect(getRegionalWbsReferenceSpy).not.toHaveBeenCalled();
     });
   });
 
