@@ -9,7 +9,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { PickList, SystemOrder, Hardware, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 @Component({ selector: 'mep-search-item', template: '' })

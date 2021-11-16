@@ -51,13 +51,11 @@ $tb_common_row_border_color: $col_gray_2;
 
 $tb_common_column_border_color: $col_gray_2;
 
-
 // compact grid variables
 $tb_compact_header_border_width: 1px;
 $tb_compact_header_border_style: solid;
 $tb_compact_header_height: $spacing-04;
 $tb_compact_header_padding_left_right: $spacing-02;
-
 
 $tb_compact_row_font-size: 12px;
 $tb_compact_row_font_weight: 400;
@@ -111,4 +109,4 @@ $tb_list_header_padding_left_right: $spacing-03;
 $tb_list_spacer_column: $spacing-05;
 
 $tb_list_selected_row_background_color: $col_blue_pale;
-$tb_list_hover_row_background_color:  $col_blue_palest;
+$tb_list_hover_row_background_color: $col_blue_palest;

@@ -178,11 +178,12 @@
   </button>
 </div>
 
-<div *dxTemplate="let action of 'customAction'" id="{{ action.id + 'Container' }}">
+<div *dxTemplate="let action of 'customAction'" id="{{ action.id + 'Container' }}" data-test="customAction">
   <button
     #customButtonActionElement
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id }}"
+    class="{{ action.templateCssClass }}"
     [ngClass]="{
       'btn-disabled': (action.disableItem$ | async),
       'btn image-button': action.imageSrc,

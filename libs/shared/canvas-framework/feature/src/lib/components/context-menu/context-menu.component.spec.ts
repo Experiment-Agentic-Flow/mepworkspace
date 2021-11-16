@@ -34,11 +34,15 @@ describe('ContextMenuComponent', () => {
   let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
 
-  const stateServiceStub: StateService = <any>{
-    enableCopyPasteAnnotations$: of(true),
-  };
-
   beforeEach(() => {
+    const stateServiceStub: StateService = <any>{
+      enableCopyPasteAnnotations$: of(true),
+      enableMergeSplitAnnotations$: of(true),
+      enableAddersElevation$: of(true),
+      canvasSettings$: of({ verticalLength: 'Adder'}),
+    };
+
+
     annotationClipboard = MockService(AnnotationClipboard);
     spyOnAllFunctions(annotationClipboard);
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
@@ -91,7 +95,10 @@ describe('ContextMenuComponent', () => {
           provide: AnnotationClipboard,
           useValue: annotationClipboard,
         },
-        { provide: StateService, useValue: stateServiceStub },
+        {
+          provide: StateService,
+          useValue: stateServiceStub
+        }
       ],
     }).compileComponents();
 
@@ -163,6 +170,57 @@ describe('ContextMenuComponent', () => {
 
           item.callback();
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+        });
+
+        it('should show enable adders item if canToggleAdders is true and isInAdderMode is false', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+
+          component.isInAdderMode = false;
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.enable');
+
+          item.callback();
+          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+        });
+
+        it('should not show adders item if canToggleAdders is false', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(false);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).not.toBeDefined();
+
+          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
+        });
+
+        it('should not show adders item if canToggleAdders is true and isAddersAndElevationsEnabled is false', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+          component['isAddersAndElevationsEnabled'] = false;
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).not.toBeDefined();
+
+          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
+        });
+
+        it('should show disable adders item if canToggleAdders is true and isInAdderMode is true', () => {
+          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+
+          component.isInAdderMode = true;
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.disable');
+
+          item.callback();
+          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(false);
         });
 
         it('should show cancel item if run can be canceled', () => {
@@ -341,6 +399,42 @@ describe('ContextMenuComponent', () => {
 
             expect(toolsService.getAdditionTool).not.toHaveBeenCalled();
             expect(canvasManager.changeTool).not.toHaveBeenCalled();
+          });
+
+          it('should show the "Split" item if the selected object supports split', () => {
+            selectedObject.groupType = 'groupType';
+            selectedObject.groupId = 'test-group-Id';
+            (contextProcessor.canSplit as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            const item = component.items.find((x) => x.id === 'splitMenuItem');
+            expect(item).toBeDefined();
+            expect(item.text).toBe('en.graphicalTakeoff.contextMenu.split');
+
+            // This could be implemented in future task
+            // item.callback();
+            // expect callback to have been called
+          });
+  
+          it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
+            (contextProcessor.canSplit as any).and.returnValue(false);
+
+            component.onShowing(e);
+
+            expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
+          });
+
+          it('should NOT show the "Split" item if the feature flag is not enabled', () => {
+            const stateServiceStub = TestBed.inject(StateService);
+            stateServiceStub.enableMergeSplitAnnotations$ = of(false);
+            const fixture = TestBed.createComponent(ContextMenuComponent);
+            const component = fixture.componentInstance;
+            (contextProcessor.canSplit as any).and.returnValue(true);
+
+            component.onShowing(e);
+
+            expect(component.items.some((x) => x.id === 'splitMenuItem')).toBe(false);
           });
 
           it('should not show the "Delete" item if the activeRun is in progress', () => {
