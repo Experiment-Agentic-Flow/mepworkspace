@@ -73,4 +73,8 @@ export class WbsFacade {
   resetUsedWorkBreakdowns() {
     this.store.dispatch(WbsActions.resetUsedWorkBreakdowns());
   }
+
+  getTreeIdColors(treeIds: string[]) {
+    return this.store.select(wbsQuery.getTreeIdColors, { treeIds: treeIds });
+  }
 }

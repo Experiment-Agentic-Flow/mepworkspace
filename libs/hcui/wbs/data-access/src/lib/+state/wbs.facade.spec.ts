@@ -388,4 +388,20 @@ describe('WbsFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetUsedWorkBreakdowns());
   });
+
+  it('getTreeIdColors should return WbsReferenceData list by treeIds', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const treeIds = ['1', '2']
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getTreeIdColors) {
+        return of(treeIds);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getTreeIdColors(treeIds).subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(treeIds);
+  });
 });
