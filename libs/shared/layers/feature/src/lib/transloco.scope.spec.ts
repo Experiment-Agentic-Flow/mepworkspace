@@ -9,33 +9,17 @@ describe('Shared layers feature transloco scope', () => {
   describe('Each language translation strings', () => {
 
     const layerSection = ["layer", "manageLayer", "selectLayer", "noItemsFound"];
-    const manageLayer = ["name", "defaultStyle", "createLayer", "defaultLayer"];
+    const manageLayer = ["name", "defaultStyle", "createLayer", "defaultLayer", "deleteLayer"];
     const createLayer = ["name", "enterName", "nameRequired", "duplicateName", "defaultStyle", "selectStyle", "create", "cancel"];
-
-    it('should check translation strings for en-US', async () => {
-      const result = await scopeLoader['en-US']();
-      expect(Object.keys(result.layerSection)).toEqual(layerSection);
-      expect(Object.keys(result.manageLayer)).toEqual(manageLayer);
-      expect(Object.keys(result.createLayer)).toEqual(createLayer);
-    })
-    it('should check translation strings for en-GB', async () => {
-      const result = await scopeLoader['en-GB']();
-      expect(Object.keys(result.layerSection)).toEqual(layerSection);
-      expect(Object.keys(result.manageLayer)).toEqual(manageLayer);
-      expect(Object.keys(result.createLayer)).toEqual(createLayer);
-    })
-    it('should check translation strings for Swiss German', async () => {
-      const result = await scopeLoader['de']();
-      expect(Object.keys(result.layerSection)).toEqual(layerSection);
-      expect(Object.keys(result.manageLayer)).toEqual(manageLayer);
-      expect(Object.keys(result.createLayer)).toEqual(createLayer);
-    })
-    it('should check translation strings for Swiss French', async () => {
-      const result = await scopeLoader['fr']();
-      expect(Object.keys(result.layerSection)).toEqual(layerSection);
-      expect(Object.keys(result.manageLayer)).toEqual(manageLayer);
-      expect(Object.keys(result.createLayer)).toEqual(createLayer);
-    })
+            
+    ['en-US', 'en-GB', 'de', 'fr'].forEach((value) =>
+      it(`should check translation strings for (${value})`, async () => {
+        const result = await scopeLoader['de']();
+        expect(Object.keys(result.layerSection)).toEqual(layerSection);
+        expect(Object.keys(result.manageLayer)).toEqual(manageLayer);
+        expect(Object.keys(result.createLayer)).toEqual(createLayer);
+      })
+    );
   })
 
   describe('Translation override', () => {

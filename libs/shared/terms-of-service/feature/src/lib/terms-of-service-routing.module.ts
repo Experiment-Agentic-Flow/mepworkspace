@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
-import { TopBarElements } from '@hcworkspace/data-models/estimate-models';
+import { RouterModule, Routes } from '@angular/router';
+import { TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { TermsOfServiceComponent } from './containers/terms-of-service/terms-of-service.component';
 import { TermsOfServiceResolverService } from './services/terms-of-service-resolver.service';
@@ -9,7 +9,7 @@ const routes: Routes = [
   {
     path: '',
     component: TermsOfServiceComponent,
-    resolve: { TermsOfServiceResolverService }
+    resolve: { TermsOfServiceResolverService },
   },
   {
     path: 'download',
@@ -17,18 +17,18 @@ const routes: Routes = [
     resolve: { TermsOfServiceResolverService },
     data: {
       topBarElements: <TopBarElements>{
-        isGainsightIconHidden: true,
-        isSettingsCogHidden: true,
-        isMenuIconAndEstimateNameHidden: true,
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
         isUserSettingsHidden: true,
-        isEstimateIconLinkActive: false,
       },
+      isSidebarShown: false
     },
-  }
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
 export class TermsOfServiceRoutingModule {}

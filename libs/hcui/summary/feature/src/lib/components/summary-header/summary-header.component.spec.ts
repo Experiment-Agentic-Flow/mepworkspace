@@ -12,7 +12,6 @@ describe('SummaryHeaderComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [SummaryHeaderComponent],
-      providers: [{ provide: Router, useFactory: () => router }],
     }).compileComponents();
   });
 
@@ -119,14 +118,14 @@ describe('SummaryHeaderComponent', () => {
       expect(fixture.debugElement.query(By.css('#get-price-button-action')).nativeElement.disabled).toBeFalsy();
     });
 
-    it('Should navigate to pricing on onGetPrice()', () => {
+    it('should emit an event when clicking get prices', () => {
       component.showSendQuoteButton = true;
       component.disableSendQuoteButton = true;
       fixture.detectChanges();
-      spyOn(router, 'navigate');
+      spyOn(component.getPricesTriggered, 'emit');
 
       component.onGetPrice();
-      expect(router.navigate).toHaveBeenCalledWith(['/summary/pricing']);
+      expect(component.getPricesTriggered.emit).toHaveBeenCalled();
     });
   });
 });

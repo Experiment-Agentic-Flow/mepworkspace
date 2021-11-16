@@ -1,5 +1,5 @@
 import { licenseQuery } from './license.selectors';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -138,15 +138,6 @@ describe('License Selectors', () => {
       storeState.license.featureData = features;
       const result = licenseQuery.featureFlagData(storeState);
       expect(result.TruEst_MCAA_Labor).toBe(true);
-    });
-
-    it('should return the TruEst_Schedule_Items feature flag for the current user if it has been acquired', () => {
-      const features = new FeatureToggleData();
-      features.TruEst_Schedule_Items = true;
-      storeState.license.flagsLoaded = true;
-      storeState.license.featureData = features;
-      const result = licenseQuery.featureFlagData(storeState);
-      expect(result.TruEst_Schedule_Items).toBe(true);
     });
 
     it('should return the feature flags if they have been loaded by group', () => {

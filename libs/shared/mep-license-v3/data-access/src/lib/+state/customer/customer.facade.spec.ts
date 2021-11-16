@@ -26,11 +26,12 @@ describe('CustomerFacade', () => {
   let configStub: MepLicenseConfig;
 
   beforeEach(() => {
-    createCustomer = (id: string, name = '', licenseType: LicenseType = LicenseType.EmsNamed): Customer => ({
+    createCustomer = (id: string, name = '', licenseType: LicenseType = LicenseType.EmsNamed, sku: string): Customer => ({
       id,
       name: name || `name-${id}`,
       licenseType: licenseType,
       ebsAccountNumber: '',
+      sku: sku
     });
 
     configStub = <any>{
@@ -91,7 +92,7 @@ describe('CustomerFacade', () => {
     expect(action).toEqual(CustomerActions.LoadCustomer(expectedLicenseProperties));
   });
 
-  it('selectCustomer() should dispatch a CheckoutLicense action', () => {
+  it('selectCustomer() should dispatch a loadLicense action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const customerId = 'CUSTOMER_ID_1';
 
@@ -99,6 +100,6 @@ describe('CustomerFacade', () => {
     facade.selectCustomer(customerId);
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(LicenseActions.CheckoutLicense({ customerId }));
+    expect(action).toEqual(LicenseActions.loadLicense({ customerId }));
   });
 });

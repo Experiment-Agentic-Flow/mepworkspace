@@ -14,6 +14,7 @@ import { using } from 'jasmine-test-cases';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
+import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 import { ManageExtendedWbsComponent } from './manage-extended-wbs.component';
 
 describe('ManageExtendedWbsComponent', () => {
@@ -33,9 +34,6 @@ describe('ManageExtendedWbsComponent', () => {
     get deletedWbsNodes$() {
       return of([]);
     },
-    get estimateWbsTreeList$() {
-      return of([]);
-    },
     toggleManageWbsSlider() {},
     bulkUpdateNodes() {},
     createNode() {},
@@ -43,7 +41,7 @@ describe('ManageExtendedWbsComponent', () => {
 
   const wbsStateService = <any>{
     get estimateWbsTreeList$() {
-      return EMPTY;
+      return of([]);
     },
   };
 
@@ -100,6 +98,10 @@ describe('ManageExtendedWbsComponent', () => {
 
   describe('ngOnInit', () => {
     it('ngOnInit() should set the grid options', () => {
+      const customerForestId = 'id1234';
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+
       const updateDataSourceSpy = spyOn(component, 'updateDataSource');
       component.gridOptions = <any>{
         columns: [
@@ -148,6 +150,10 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.gridOptions.onSelectionChanged).toBeDefined();
       expect(component.gridOptions.onToolbarPreparing).toBeDefined();
       expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+      expect(component.gridOptions.extensionMethods).toBeDefined();
+      expect((component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId).toEqual(
+        customerForestId
+      );
     });
 
     it('should call updateDataSource when customerWbsNodes$ emits and isNodeReactivated is true', () => {
@@ -253,7 +259,12 @@ describe('ManageExtendedWbsComponent', () => {
   });
 
   describe('onEditCanceled()', () => {
-    it('should delete a row with the index of indexOfEditedRow when the indexOfEditedRow is different of -1 and then set i to -1', () => {
+    it('should delete a row with the index of indexOfEditedRow when the indexOfEditedRow is different of -1 and then set it to -1', () => {
+      const rows = [
+        <any>{ isEditing: false, data: { id: '1', isNewNode: false, isPlaceholderRow: false } },
+        <any>{ isEditing: true, data: { id: '2', isNewNode: false, isPlaceholderRow: false } },
+      ];
+
       component.mepGrid = <any>{
         dxGrid: <any>{
           instance: <any>{
@@ -263,6 +274,7 @@ describe('ManageExtendedWbsComponent', () => {
                 return [<any>{ id: 0 }, <any>{ id: 1 }];
               },
             }),
+            getVisibleRows: jasmine.createSpy('getVisibleRow').and.returnValue(rows),
           },
         },
       };
@@ -276,7 +288,78 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.indexOfEditedRow).toEqual(-1);
     });
 
+    it('should update the placeholder row when the canceled row is a placeholder', () => {
+      const treeId1 = '123';
+      const treeId2 = '1234';
+      const rows = [
+        <any>{ isEditing: true, data: { id: '1', isNewNode: false, isPlaceholderRow: true, treeId: treeId1 } },
+        <any>{ isEditing: false, data: { id: '2', isNewNode: false, isPlaceholderRow: false, treeId: treeId2 } },
+      ];
+      const wbsTrees: WorkBreakdownTree[] = [
+        { id: treeId1, name: 'Area', color: 'blue' },
+        { id: treeId2, name: 'System', color: 'red' },
+      ];
+      const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+      const wbsNode: WbsNode = {
+        id: 'id',
+        nodeName: 'nodeName',
+        treeId: treeId1,
+        forestId: 'customerForestId',
+        deleted: false,
+      };
+      const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+      spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of([wbsNode]));
+
+      fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges(); 
+      
+      const selectedRowKey = '1';
+      const rowIndex = 0;
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue([selectedRowKey]),
+            getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(rowIndex),
+            deleteRow: jasmine.createSpy('deleteRow'),
+            getDataSource: jasmine.createSpy('getDataSource').and.returnValue({
+              items() {
+                return [<any>{ id: selectedRowKey, isPlaceholderRow: true }, <any>{ id: '2' }];
+              },
+              store: jasmine.createSpy('store').and.returnValue({
+                push: jasmine.createSpy('push'),
+              }),
+            }),
+            refresh: jasmine.createSpy('refresh').and.callThrough(),
+            getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
+            clearSelection: jasmine.createSpy('clearSelection').and.callThrough(),
+          },
+        },
+      };
+
+      component.indexOfEditedRow = 1;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = spyOn(translocoService, 'translate');
+
+      const selectedRowId = [];
+      component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
+
+      component.gridOptions.onEditCanceled(<any>{});
+
+      expect(translateSpy).toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.deleteRow).not.toHaveBeenCalled();
+      expect(component.mepGrid.dxGrid.instance.getDataSource().store().push).toHaveBeenCalled();
+      expect(selectedRowId[0]).toEqual(null);
+    });
+
     it('should delete the selected row when the indexOfEditedRow is -1', () => {
+      const rows = [
+        <any>{ isEditing: false, data: { id: '1', isNewNode: false } },
+        <any>{ isEditing: true, data: { id: '2', isNewNode: false } },
+      ];
       const selectedRowKey = 'rowKey';
       const rowIndex = 0;
       component.mepGrid = <any>{
@@ -292,6 +375,7 @@ describe('ManageExtendedWbsComponent', () => {
                 },
               };
             },
+            getVisibleRows: jasmine.createSpy('getVisibleRow').and.returnValue(rows),
           },
         },
       };
@@ -968,6 +1052,7 @@ describe('ManageExtendedWbsComponent', () => {
         component: <any>{ cancelEditData: jasmine.createSpy('cancelEditData') },
         currentDeselectedRowKeys: [],
         currentSelectedRowKeys: [],
+        selectedRowsData: [],
       };
 
       component.gridOptions.onSelectionChanged(event);
@@ -982,6 +1067,7 @@ describe('ManageExtendedWbsComponent', () => {
         <any>{ isEditing: false, data: { id: selectedRowKey, isNewNode: false } },
         <any>{ isEditing: true, data: { id: deselectedRowKey, isNewNode: true } },
       ];
+      const selectedRowsData = rows[0].data;
       const deselectedRowIndex = 1;
       const event = {
         component: <any>{
@@ -991,6 +1077,7 @@ describe('ManageExtendedWbsComponent', () => {
         },
         currentSelectedRowKeys: [selectedRowKey],
         currentDeselectedRowKeys: [deselectedRowKey],
+        selectedRowsData: [selectedRowsData],
       };
 
       component.gridOptions.onSelectionChanged(event);
@@ -1007,6 +1094,7 @@ describe('ManageExtendedWbsComponent', () => {
         <any>{ isEditing: true, data: { id: deselectedRowKey, isNewNode: false } },
       ];
       const deselectedRowIndex = 1;
+      const selectedRowsData = rows[0].data;
       const event = {
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
@@ -1015,6 +1103,7 @@ describe('ManageExtendedWbsComponent', () => {
         },
         currentSelectedRowKeys: [selectedRowKey],
         currentDeselectedRowKeys: [deselectedRowKey],
+        selectedRowsData: [selectedRowsData],
       };
 
       component.gridOptions.onSelectionChanged(event);
@@ -1031,6 +1120,7 @@ describe('ManageExtendedWbsComponent', () => {
         <any>{ isEditing: false, data: { id: deselectedRowKey, isNewNode: true } },
       ];
       const deselectedRowIndex = 1;
+      const selectedRowsData = rows[0].data;
       const event = {
         component: <any>{
           cancelEditData: jasmine.createSpy('cancelEditData'),
@@ -1039,6 +1129,7 @@ describe('ManageExtendedWbsComponent', () => {
         },
         currentSelectedRowKeys: [selectedRowKey],
         currentDeselectedRowKeys: [deselectedRowKey],
+        selectedRowsData: [selectedRowsData],
       };
 
       component.gridOptions.onSelectionChanged(event);
@@ -1046,5 +1137,49 @@ describe('ManageExtendedWbsComponent', () => {
       expect(component.indexOfEditedRow).toEqual(-1);
       expect(event.component.cancelEditData).not.toHaveBeenCalled();
     });
+
+    it('should disble the trashcan and not call cancelEditData when selectedRowData contains the placeholder row', () => {
+      const selectedRowKey = '112';
+      const deselectedRowKey = '113';
+      const rows = [
+        <any>{ isEditing: false, data: { id: selectedRowKey, isNewNode: false, isPlaceholderRow: true } },
+        <any>{ isEditing: false, data: { id: deselectedRowKey, isNewNode: true, isPlaceholderRow: false } },
+      ];
+      const deselectedRowIndex = 1;
+      const selectedRowsData = rows[0].data;
+      const event = {
+        component: <any>{
+          cancelEditData: jasmine.createSpy('cancelEditData'),
+          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(rows),
+          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(deselectedRowIndex),
+        },
+        currentSelectedRowKeys: [selectedRowKey],
+        currentDeselectedRowKeys: [deselectedRowKey],
+        selectedRowsData: [selectedRowsData],
+      };
+
+      const selectedRowId = [];
+      component.selectedRowId$.subscribe((result) => selectedRowId.push(result));
+
+      component.gridOptions.onSelectionChanged(event);
+
+      expect(component.indexOfEditedRow).toEqual(-1);
+      expect(event.component.cancelEditData).not.toHaveBeenCalled();
+      expect(selectedRowId[0]).toEqual(null);
+    });
+  });
+
+  it('should set the customer forest Id on customerForestId extension property from gridOptions.extensionMethods', () => {
+    const customerForestId = 'customer_ForestId';
+    const wbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
+
+    fixture = TestBed.createComponent(ManageExtendedWbsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const forestId = (component.gridOptions.extensionMethods as WBSGridExtensionMethods).customerForestId;
+
+    expect(forestId).toEqual(customerForestId);
   });
 });

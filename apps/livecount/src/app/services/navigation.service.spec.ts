@@ -1,4 +1,3 @@
-import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { NavigationService } from './navigation.service';
@@ -9,7 +8,7 @@ describe('NavigationService', () => {
     it('should NEVER display when an estimate is not selected', () => {
       const setupTranslationsMenu = <any>{ };
       const subject = new NavigationService(
-        <any>{ selectedEstimate$: of(), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ selectedEstimate$: of() },
         <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
         <any>{ allDrawings$: of([]) },
       );
@@ -23,7 +22,7 @@ describe('NavigationService', () => {
       it('should navigate to /ticksheet when there are no digital drawings.', () => {
         const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
         const subject = new NavigationService(
-          <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ selectedEstimate$: of({ physicalDrawings: [] }) },
           <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
           <any>{ allDrawings$: of([]) }
         );
@@ -37,7 +36,7 @@ describe('NavigationService', () => {
       it('should navigate to /takeoff when there are digital drawings.', () => {
         const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
         const subject = new NavigationService(
-          <any>{ selectedEstimate$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ selectedEstimate$: of({ physicalDrawings: [] }) },
           <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } },
           <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) }
         );

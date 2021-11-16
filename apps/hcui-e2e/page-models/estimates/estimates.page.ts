@@ -54,6 +54,11 @@ get gridSwiss(): EstimatesGrid {
   EstimateNameHeader = element(by.css('[class="title text-truncate"]'));
   getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
   
+  EstimateNameInRow = element.all(by.css('[data-test-field="name"]')).get(0);
+  EstimateIdInRow = element.all(by.css('[data-test-field="estimateid"]')).get(0);
+  StatusInRow = element.all(by.css('[data-test-field="status"]')).get(0);
+  SubmitByDateInRow = element.all(by.css('[data-test-field="dueDate"]')).get(0);
+  IndustryInRow = element.all(by.css('[data-test-field="industry"]')).get(0);
 
   public async ClickCreateEstimateButton() {
     await this.EventHandler.Click(this.CreateEstimateButton);
@@ -124,6 +129,32 @@ get gridSwiss(): EstimatesGrid {
   public async GetEstimateNameText() {
     return await this.EventHandler.GetElementText(this.EstimateName);
   }
+
+
+
+
+  public async GetEstimateNameInRowText() {
+    return await this.EventHandler.GetElementText(this.EstimateNameInRow);
+  }
+  
+  public async GetEstimateIdInRowText() {
+    return await this.EventHandler.GetElementText(this.EstimateIdInRow);
+  }
+
+  public async GetStatusInRowText() {
+    return await this.EventHandler.GetElementText(this.StatusInRow);
+  }
+
+  public async GetSubmitByDateInRowText() {
+    return await this.EventHandler.GetElementText(this.SubmitByDateInRow);
+  }
+  
+  public async GetIndustryInRowText() {
+    return await this.EventHandler.GetElementText(this.IndustryInRow);
+  }
+
+
+
 
   public async GetEstimateNameHeaderText() {
     return await this.EventHandler.GetElementText(this.EstimateNameHeader);
