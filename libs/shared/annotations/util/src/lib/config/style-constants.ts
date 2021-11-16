@@ -26,6 +26,14 @@ export class StyleConstants {
     },
   };
 
+  static readonly SELECT_SHADOW = {
+    color: 'rgba(0, 67, 123, 0.9)',
+    blur: 10,
+    offsetX: 0,
+    offsetY: 0,
+    affectStroke: true,
+  };
+
   static readonly UNLINKED_SHADOW = {
     color: 'rgba(0, 83, 239, 0.9)',
     blur: 6,

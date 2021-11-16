@@ -25,15 +25,17 @@ export class AnnotationObjectStyler {
     return `rgba(${r},${g},${b},${opacity})`;
   }
 
+  createSelectShadow() {
+    const options = this.buildShadowOptions(StyleConstants.SELECT_SHADOW);
+    return new fabric.Shadow(options);
+  }
+
   createUnlinkedShadow() {
-    return new fabric.Shadow(this.drawUnlinkedShadow());
+    const options = this.buildShadowOptions(StyleConstants.UNLINKED_SHADOW);
+    return new fabric.Shadow(options);
   }
 
-  private drawUnlinkedShadow() {
-    return this.drawShadow(StyleConstants.UNLINKED_SHADOW);
-  }
-
-  private drawShadow(options: any) {
+  private buildShadowOptions(options) {
     return {
       color: options.color || 'rgba(0,0,0,0.8)',
       blur: options.blur,
