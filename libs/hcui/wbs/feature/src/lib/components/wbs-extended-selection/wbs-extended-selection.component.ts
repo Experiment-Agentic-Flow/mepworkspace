@@ -4,12 +4,12 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { take, takeWhile } from 'rxjs/operators';
+import { map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { combineLatest } from 'rxjs';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { FormGroup, FormControl } from '@angular/forms';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -36,13 +36,12 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       expandMode: 'rowClick',
     },
   });
-
+  private readonly unsubscribe$ = new Subject<void>();
   dataSource: DataSource;
   activeWbsNodesExtended: WbsNodeExtended[];
   selectedNodesExtended: WbsNodeExtended[] = [];
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
-  isAlive = true;
   isRepaint = false;
 
   constructor(
@@ -68,8 +67,21 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
-      .pipe(takeWhile(() => this.isAlive))
+    this.wbsStateService.estimateWbsTreeList$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        switchMap((wbsTreeList) => {
+          return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+            map((data) => {
+              wbsTreeList.forEach((wbsTree) => {
+                wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
+              });
+              return wbsTreeList;
+            })
+          );
+        }),
+        withLatestFrom(this.wbsFacade.customerWbsNodes$)
+      )
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
           ? this.mapExtendedNodes(wbsTreeList, this.items)
@@ -242,7 +254,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 
   private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {
