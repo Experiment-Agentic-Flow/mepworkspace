@@ -19,7 +19,6 @@ export class FabricExtensionsService {
   ) {}
 
   initialize() {
-    console.log('extensions initialized');
     this.fabricExtensionsActiveSelection.initializeExtension();
     this.fabricExtensionsCircleStyled.initializeExtension();
     FabricExtensionsAmorphousVertex.initialize();
