@@ -118,9 +118,6 @@ export class NewStyleComponent implements OnInit {
   get fill() {
     return this.createStyleForm.get('fillColor').value;
   }
-  get strokeColor() {
-    return this.createStyleForm.get('lineColor').value;
-  }
   get vertexStroke() {
     return this.createStyleForm.get('pointColor').value;
   }
