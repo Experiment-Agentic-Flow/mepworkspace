@@ -1,4 +1,3 @@
-import { AnnotationObjectStyler } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -21,7 +20,7 @@ import Utilities from '../core/utilities';
  *
  */
 export default class SearchResultsTool {
-  static bindToolSearchResult(annotationObjectStyler: AnnotationObjectStyler, dataSerializer: DataSerializer) {
+  static bindToolSearchResult(dataSerializer: DataSerializer, utilities: Utilities) {
     var isSearchResult = function () {
       return ActiveTool.tool && 'searchResults' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
@@ -106,7 +105,7 @@ export default class SearchResultsTool {
         }
 
         pointList.push(point);
-        annotationObjectStyler.setSpecialStyle(point);
+        utilities.setObjectSpecialStyle(point);
         ActiveCanvas.canvas.add(point);
         objectsToSave.push(point);
         ActiveRun.run = objectsToSave;

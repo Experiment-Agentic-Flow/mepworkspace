@@ -1,10 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  AnnotationObjectStyler,
-  AnnotationReverter,
-  AnnotationsConstants,
-  ObjectUtils,
-} from '@hcworkspace/shared/annotations/util';
+import { AnnotationReverter, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -20,10 +15,10 @@ const { GROUP_TYPE } = AnnotationsConstants;
 })
 export class AnnotationDeleteProcessor {
   constructor(
-    private annotationObjectStyler: AnnotationObjectStyler,
     private annotationReverter: AnnotationReverter,
     private connection: Connection,
-    private dataSerializer: DataSerializer
+    private dataSerializer: DataSerializer,
+    private utilities: Utilities
   ) {}
 
   deleteActiveObjects(removeGroup = false) {
@@ -320,7 +315,7 @@ export class AnnotationDeleteProcessor {
 
     if (line1obj.counted !== counted) {
       line1obj.counted = counted;
-      this.annotationObjectStyler.setSpecialStyle(line1obj);
+      this.utilities.setObjectSpecialStyle(line1obj);
     }
 
     context.objectsToSave.push(obj);

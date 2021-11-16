@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -60,7 +60,6 @@ export class CanvasManager {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
-    private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private cursorEventsHandler: CursorEventsHandler,
     private cursorEventsProcessor: CursorEventsProcessor,
@@ -220,7 +219,7 @@ export class CanvasManager {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
       if (!object.takeoffId && !object.counted) {
         object.counted = true;
-        _this.annotationObjectStyler.setSpecialStyle(object); // required to normalize all the active styles
+        _this.utilities.setObjectSpecialStyle(object); // required to normalize all the active styles
       }
       //TODO add logic to update line1id/line2id to follow new connection model
 
@@ -308,14 +307,14 @@ export class CanvasManager {
     this.cursorEventsHandler.bindCursorEvents();
 
     //tools
-    PolygonTool.bindTool(this.annotationObjectStyler, this.dataSerializer, this.workspaceUtil);
+    PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
     CalibrateScaleTool.bindToolCalibrateScale(this.connection);
     ArrowLineTool.bindToolArrowLine(this.connection, this.dataSerializer);
-    RectangleTool.bindToolRectangle(this.annotationObjectStyler, this.workspaceUtil);
-    CircleTool.bindToolCircle(this.annotationObjectStyler, this.workspaceUtil);
+    RectangleTool.bindToolRectangle(this.utilities, this.workspaceUtil);
+    CircleTool.bindToolCircle(this.utilities, this.workspaceUtil);
     StickyNoteTool.bindToolStickyNote();
-    SearchResultsTool.bindToolSearchResult(this.annotationObjectStyler, this.dataSerializer);
-    LinkedViewTool.bindToolLinkedView(this.annotationObjectStyler, this.dataSerializer);
+    SearchResultsTool.bindToolSearchResult(this.dataSerializer, this.utilities);
+    LinkedViewTool.bindToolLinkedView(this.dataSerializer, this.utilities);
     PaintBrushTool.bindToolBrush(this.dataSerializer);
 
     const toolsHandler = new AnnotationToolsHandler();
@@ -323,18 +322,18 @@ export class CanvasManager {
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new RectangleWorkspaceTool(),
-      new PointGroupTool(this.annotationObjectStyler, this.dataSerializer),
+      new PointGroupTool(this.dataSerializer, this.utilities),
       new ConnectedLineTool(
-        this.annotationObjectStyler,
         this.connection,
         this.cursorEventsProcessor,
         this.dataSerializer,
         this.decoration,
+        this.utilities,
         this.workspaceUtil
       ),
-      new PolygonWorkspaceTool(this.annotationObjectStyler, this.workspaceUtil),
+      new PolygonWorkspaceTool(this.utilities, this.workspaceUtil),
       new HighlighterTool(this.dataSerializer),
-      new PatternSearchTool(this.annotationObjectStyler, this.utilities),
+      new PatternSearchTool(this.utilities),
     ]);
 
     //modes
@@ -664,7 +663,7 @@ export class CanvasManager {
 
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
-        this.annotationObjectStyler.setSpecialStyle(objects[obj]);
+        this.utilities.setObjectSpecialStyle(objects[obj]);
       }
     }
     ActiveCanvas.canvas.requestRenderAll();
@@ -798,7 +797,7 @@ export class CanvasManager {
         type: 'circleReview',
       });
 
-      this.annotationObjectStyler.setSpecialStyle(object);
+      this.utilities.setObjectSpecialStyle(object);
       ActiveCanvas.canvas.requestRenderAll();
     }
   }
@@ -815,7 +814,7 @@ export class CanvasManager {
               takeoffId: takeoffId,
             });
 
-            this.annotationObjectStyler.setSpecialStyle(objects[obj]);
+            this.utilities.setObjectSpecialStyle(objects[obj]);
 
             objectsToSave.push(objects[obj]);
           }
@@ -826,7 +825,7 @@ export class CanvasManager {
         takeoffId: takeoffId,
       });
 
-      this.annotationObjectStyler.setSpecialStyle(object);
+      this.utilities.setObjectSpecialStyle(object);
 
       objectsToSave.push(object);
     }
@@ -849,7 +848,7 @@ export class CanvasManager {
             locked: false,
           });
 
-          this.annotationObjectStyler.setSpecialStyle(objects[obj]);
+          this.utilities.setObjectSpecialStyle(objects[obj]);
 
           objectsToSave.push(objects[obj]);
         }
@@ -874,7 +873,7 @@ export class CanvasManager {
             counted: isCounted,
           });
 
-          this.annotationObjectStyler.setSpecialStyle(objects[obj]);
+          this.utilities.setObjectSpecialStyle(objects[obj]);
 
           objectsToSave.push(objects[obj]);
         }
@@ -909,7 +908,7 @@ export class CanvasManager {
           radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
         });
 
-        this.annotationObjectStyler.setSpecialStyle(objectGroup[obj]);
+        this.utilities.setObjectSpecialStyle(objectGroup[obj]);
 
         objectGroup[obj as any].dirty = true;
 
@@ -937,7 +936,7 @@ export class CanvasManager {
           text: properties.text,
         });
 
-        this.annotationObjectStyler.setSpecialStyle(objectGroup[obj as any]);
+        this.utilities.setObjectSpecialStyle(objectGroup[obj as any]);
 
         objectGroup[obj as any].dirty = true;
 
@@ -967,7 +966,7 @@ export class CanvasManager {
         length: properties.length,
         isIsometric: properties.isIsometric,
       });
-      this.annotationObjectStyler.setSpecialStyle(object);
+      this.utilities.setObjectSpecialStyle(object);
 
       object.dirty = true;
       objectsToSave.push(object);
@@ -1507,7 +1506,7 @@ export class CanvasManager {
           options.ordinal += 1;
           // build a new shape and add to canvas for each object in results
           var newShape = getShape(shape, options);
-          this.annotationObjectStyler.setSpecialStyle(newShape);
+          this.utilities.setObjectSpecialStyle(newShape);
           ActiveCanvas.canvas.add(newShape);
           resultsToSave.push(newShape);
         }
@@ -1582,7 +1581,7 @@ export class CanvasManager {
         // build a new shape and add to canvas for each object in results
         var newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
         newShape.reviewCircle = true;
-        this.annotationObjectStyler.setSpecialStyle(newShape);
+        this.utilities.setObjectSpecialStyle(newShape);
         Utilities.setObjectSelectionBehavior(newShape);
         ActiveCanvas.canvas.add(newShape);
         newShape.className = results[obj].className;

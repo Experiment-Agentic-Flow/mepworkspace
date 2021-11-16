@@ -1,4 +1,4 @@
-import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import * as $ from 'jquery';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
@@ -49,11 +49,11 @@ export default class ConnectedLineTool extends AnnotationTool {
   private runStarted = false;
 
   constructor(
-    private annotationObjectStyler: AnnotationObjectStyler,
     private connection: Connection,
     private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private decoration: Decoration,
+    private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {
     super();
@@ -188,8 +188,8 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.objectsToSave.push(circle);
     this.lines.push(this.lineInProgress);
 
-    this.annotationObjectStyler.setSpecialStyle(circle);
-    this.annotationObjectStyler.setSpecialStyle(this.lineInProgress);
+    this.utilities.setObjectSpecialStyle(circle);
+    this.utilities.setObjectSpecialStyle(this.lineInProgress);
 
     this.canvas.add(circle);
     this.canvas.add(this.lineInProgress);
@@ -258,7 +258,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.lineInProgress.showDecorations(false);
       }
 
-      this.annotationObjectStyler.setSpecialStyle(this.lineInProgress);
+      this.utilities.setObjectSpecialStyle(this.lineInProgress);
       this.canvas.requestRenderAll();
     }
   }
@@ -332,7 +332,7 @@ export default class ConnectedLineTool extends AnnotationTool {
             //if any line segments do not have a valid isoLength, the whole group will be uncounted until they enter it in the info directive.
 
             this.objectsToSave[i].counted = false;
-            this.annotationObjectStyler.setSpecialStyle(this.objectsToSave[i]);
+            this.utilities.setObjectSpecialStyle(this.objectsToSave[i]);
           }
           this.canvas.requestRenderAll();
         }
@@ -614,7 +614,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.lineInProgress.counted = true;
     }
 
-    this.annotationObjectStyler.setSpecialStyle(this.lineInProgress);
+    this.utilities.setObjectSpecialStyle(this.lineInProgress);
 
     const lineLengths = Calculate.getScaledLineLengths(this.lineInProgress);
     this.lineInProgress.length = lineLengths.length;

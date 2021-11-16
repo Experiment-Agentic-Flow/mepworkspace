@@ -1,4 +1,3 @@
-import { AnnotationObjectStyler } from '@hcworkspace/shared/annotations/util';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
@@ -11,7 +10,6 @@ import Utilities from '../core/utilities';
 import PatternSearchTool from './pattern-search';
 
 describe('PatternSearchTool', () => {
-  let annotationObjectStyler: AnnotationObjectStyler;
   let patternSearchTool: PatternSearchTool;
   let utilities: Utilities;
 
@@ -19,9 +17,6 @@ describe('PatternSearchTool', () => {
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     canvas = FabricCanvasMock.getCanvas();
-
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
 
     spyOn(CallbackHandler, 'invokePatternSearchArea');
 
@@ -31,7 +26,7 @@ describe('PatternSearchTool', () => {
     spyOnAllFunctions(utilities);
     spyOn(Utilities, 'resetActiveTool');
 
-    patternSearchTool = new PatternSearchTool(annotationObjectStyler, utilities);
+    patternSearchTool = new PatternSearchTool(utilities);
     patternSearchTool.initialize(canvas);
   });
 

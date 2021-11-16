@@ -1,4 +1,4 @@
-import { AnnotationObjectStyler, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveRun from '../+state/active-run';
@@ -25,7 +25,7 @@ import Utilities from '../core/utilities';
  *
  */
 export default class LinkedViewTool {
-  static bindToolLinkedView(annotationObjectStyler: AnnotationObjectStyler, dataSerializer: DataSerializer) {
+  static bindToolLinkedView(dataSerializer: DataSerializer, utilities: Utilities) {
     var isLinkedView = function () {
       return ActiveTool.tool && 'linkedView' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
@@ -88,7 +88,7 @@ export default class LinkedViewTool {
             fill: '#009ad9',
           });
           point = ObjectFactory.buildPathGroup(options, objects, pointer);
-          annotationObjectStyler.setSpecialStyle(point);
+          utilities.setObjectSpecialStyle(point);
           point.scaleToWidth(50);
           point.scaleToHeight(50);
 
