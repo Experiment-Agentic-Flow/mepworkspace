@@ -3,6 +3,7 @@ import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, 
 import { Currency } from '@hcworkspace/utils-common';
 import {
   ContentLanguage,
+  Discriminator,
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
@@ -150,7 +151,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       status: [],
       submitDate: [],
       laborUnits: [],
-      measurementUnits: [],
+      measurementUnits: [null, Validators.required],
       contentLanguageSelector: [null],
     });
     if (this.isCHLicense) {
@@ -174,20 +175,22 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setDefaultValues() {
-    this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(measurementUnit =>
-      this.defaultMeasurementUnits = measurementUnit);
-    this.currentMeasuringUnit =
-      this.isUkLicense || this.isCHLicense
-        ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
-        : this.defaultMeasurementUnits ?? 'UsScale';
+    this.currentMeasuringUnit = null;
+    if (this.isUkLicense || this.isCHLicense) {
+      this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
+      this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
+    }
+    else {
+      if (this.region === Discriminator.US) {
+        this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
+      }
+      this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
+    }
+    
     this.currentStatus = this.statuses.filter(
       (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
     )[0];
-    if (this.isUkLicense || this.isCHLicense) {
-      this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
-    } else {
-      this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
-    }
+
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);
     this.setControlValue('contentLanguageSelector', null);
   }
@@ -208,6 +211,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   public get showWarningForInvalidEstimateName() {
     return this.estimateForm.get('estimateName').invalid && this.isOnSubmit;
+  }
+
+  public get showWarningForInvalidMeasurementUnits() {
+    return this.estimateForm.get('measurementUnits').invalid && this.isOnSubmit;
   }
 
   public get showWarningForInvalidContentLanguage() {
