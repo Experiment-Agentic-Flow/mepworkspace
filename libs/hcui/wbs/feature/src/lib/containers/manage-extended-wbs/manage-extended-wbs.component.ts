@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { WbsNode } from '@hcworkspace/data-models/estimate-models';
-import { map, take, takeUntil } from 'rxjs/operators';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { map, takeUntil } from 'rxjs/operators';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { cloneDeep } from 'lodash';
 import { Guid } from 'guid-typescript';
@@ -13,13 +13,14 @@ import {
   createRequiredRule,
   createCustomRule,
   MEPColumnOptions,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ManageExtendedWbsGridColumnDefinition } from '../../components/configuration/manage-extended-wbs-grid-column-definition';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { CustomRule, RequiredRule } from 'devextreme/ui/validation_engine';
-import { Subject } from 'rxjs';
+import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid-extension-methods';
 
 @Component({
   selector: 'mep-manage-extended-wbs',
@@ -44,6 +45,7 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   tagNameColumn: MEPColumnOptions;
   indexOfEditedRow = -1; //used when the selection is changed from a new row which is in edit mode
   isNodeReactivated = false;
+  emptyCategories: WorkBreakdownTree[] = [];
 
   private readonly unsubscribe = new Subject<void>();
   private selectedRowId = new BehaviorSubject<string>(null);
@@ -84,34 +86,37 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       this.deletedWbsNodes = cloneDeep(deletedWbsNodes);
     });
 
-    this.wbsFacade.customerWbsNodes$.pipe(takeUntil(this.unsubscribe)).subscribe((customerWbsNodes) => {
-      this.customerWbsNodes = cloneDeep(customerWbsNodes);
+    combineLatest([this.wbsFacade.customerWbsNodes$, this.wbsStateService.estimateWbsTreeList$])
+      .pipe(
+        takeUntil(this.unsubscribe),
+        map(([customerWbsNodes, wbsTreeList]) => {
+          this.customerWbsNodes = cloneDeep(customerWbsNodes);
 
-      //when a node is reactivated, the row key (represented by node id) has to be the same as the reactivated node
-      //without updating the data source manually, the node will have the id set with the key of the new added row
-      if (this.isNodeReactivated) {
-        this.updateDataSource();
-        this.isNodeReactivated = false;
-      }
-    });
+          this.emptyCategories = wbsTreeList.filter((x) => !this.customerWbsNodes.find((tree) => x.id === tree.treeId));
+          //Add fake tree to empty category
+          this.emptyCategories.forEach((category) => {
+            const newNode = <any>{
+              id: Guid.create().toString(),
+              nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
+              treeId: category.id,
+              forestId: this.customerForestId,
+              isPlaceholderRow: true,
+            };
+            this.customerWbsNodes.push(newNode);
+          });
 
-    this.wbsFacade.customerForestId$.pipe(take(1)).subscribe((customerForestId) => {
+          //when a node is reactivated, the row key (represented by node id) has to be the same as the reactivated node
+          //without updating the data source manually, the node will have the id set with the key of the new added row
+          if (this.emptyCategories.length > 0 || this.isNodeReactivated) {
+            this.updateDataSource();
+            this.isNodeReactivated = false;
+          }
+        })
+      )
+      .subscribe();
+
+    this.wbsFacade.customerForestId$.pipe(takeUntil(this.unsubscribe)).subscribe((customerForestId) => {
       this.customerForestId = customerForestId;
-    });
-
-    this.wbsStateService.estimateWbsTreeList$.pipe(take(1)).subscribe((wbsTreeList) => {
-      const emptyCategories = wbsTreeList.filter((x) => !this.customerWbsNodes.find((tree) => x.id === tree.treeId));
-      //Add fake tree to empty category
-      emptyCategories.forEach((category) => {
-        const newNode = <any>{
-          id: Guid.create(),
-          nodeName: this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory'),
-          treeId: category.id,
-          forestId: this.customerForestId,
-          isPlaceholderRow: true,
-        };
-        this.customerWbsNodes.push(newNode);
-      });
     });
 
     this.configureGridOptions();
@@ -180,6 +185,22 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       const rowKey = gridInstance.getSelectedRowKeys()[0];
       rowIndexToDelete = gridInstance.getRowIndexByKey(rowKey);
     }
+
+    const rows = gridInstance.getVisibleRows();
+    const row = rows[rowIndexToDelete];
+    const rowData = row.data;
+    //if the canceled editing row is part of an empty category, update it with the placeholder information
+    if (this.emptyCategories.some((category) => category.id === rowData?.treeId)) {
+      const newItem = rowData;
+      newItem.isPlaceholderRow = true;
+      newItem.nodeName = this.translocoService.translate('workBreakdownStructure.treeNames.emptyCategory');
+      const dataSource = gridInstance.getDataSource();
+      dataSource.store().push([{ type: 'update', data: newItem, key: newItem.id }]);
+      gridInstance.refresh(true);
+      this.selectedRowId.next(null);
+      return;
+    }
+
     gridInstance.deleteRow(rowIndexToDelete);
   }
 
@@ -228,12 +249,13 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   }
 
   onSaved(event) {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
     //clear row selection after a row is updated
     if (event.changes[0].type === 'update') {
       //isNewNode property is used when a new row is added for a grouping
       //once the row is saved, set isNewNode on false
       event.changes[0].data.isNewNode = false;
-      const dxGridInstance = this.mepGrid.dxGrid.instance;
+      event.changes[0].data.isPlaceholderRow = false;
       dxGridInstance.clearSelection();
     }
   }
@@ -294,6 +316,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
         this.indexOfEditedRow = rowIndex;
         event.component.cancelEditData();
       }
+
+      if (event.selectedRowsData[0]?.isPlaceholderRow) {
+        this.selectedRowId.next(null);
+      }
     }
   }
 
@@ -312,16 +338,11 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
   }
 
   validateExistingWbs(options: { data?: any; value: string }) {
-    const newNode: WbsNode = {
-      id: options.data.id,
-      forestId: options.data.forestId,
-      nodeName: options.value,
-      treeId: options.data.treeId,
-      deleted: false,
-      isDefaultNodeCopy: false,
-    };
-    const nodeNameTrimed = newNode.nodeName.replace(/\s{2,}/g, ' ').trim();
-    const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === newNode.treeId);
+    const nodeName = options.value;
+    const treeId = options.data.treeId;
+
+    const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim();
+    const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === treeId);
 
     const existingNode = activeNodes.find((node) => node.nodeName === nodeNameTrimed);
 
@@ -369,6 +390,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
       (column) => column.dataField === this.columnDefinitions.tagName.dataField
     );
     this.tagNameColumn.validationRules = this.validationRules;
+
+    this.gridOptions.extensionMethods = createExtensionMethods(<WBSGridExtensionMethods>{
+      customerForestId: this.customerForestId,
+    });
   }
 
   ngOnDestroy() {

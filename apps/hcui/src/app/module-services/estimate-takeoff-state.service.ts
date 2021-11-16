@@ -49,7 +49,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   selectedDrawing$: Observable<Drawing>;
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
-  featureLineItemReplace$: Observable<boolean>;
+  featureReplaceLineItem$: Observable<boolean>;
   isFeatureProWbsEnabled$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
@@ -114,7 +114,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
-    this.featureLineItemReplace$ = this.licenseFacade.featureLineItemReplace$;
+    this.featureReplaceLineItem$ = this.licenseFacade.featureReplaceLineItem$;
 
     this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;

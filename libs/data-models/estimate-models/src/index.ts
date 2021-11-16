@@ -7,9 +7,8 @@ export * from './lib/models/scales/uom-model';
 export * from './lib/models/scales/scale-type';
 export * from './lib/models/styles/style.model';
 export * from './lib/models/styles/linePattern-type';
-export * from './lib/models/styles/pointStyle-type';
+export * from './lib/models/styles/circle-styles';
 export * from './lib/models/physical-drawing.model';
-export * from './lib/models/featureToggle-model';
 
 export * from './lib/models/catalog';
 
@@ -52,10 +51,7 @@ export * from './lib/models/wbs/workbreakdown-tree';
 export * from './lib/models/contract-management/contacts/contact';
 export * from './lib/models/contract-management/sites/site';
 export * from './lib/models/catalog-translated';
-export * from './lib/models/menu-type';
 export * from './lib/models/symbol-points/symbol-points';
-export * from './lib/models/menu-type';
-export * from './lib/models/top-bar-elements';
 export * from './lib/models/tier.model';
 export * from './lib/models/wbs/wbs-tree-filter.model';
 export * from './lib/models/wbs/wbs-node-extended';

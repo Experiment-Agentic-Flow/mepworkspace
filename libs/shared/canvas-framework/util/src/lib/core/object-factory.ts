@@ -58,6 +58,7 @@ export class ObjectFactory {
       styleId: ActiveTool.properties.styleId,
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
+      circleStyle: ActiveTool.properties.circleStyle,
     };
     return Object.assign(ObjectFactory.getActiveProperties(), defaults);
   }
@@ -78,14 +79,12 @@ export class ObjectFactory {
   static buildCircle(options: any, left: number, top: number) {
     const properties = this.buildProperties(options);
 
-    if (properties.strokeWidth > 4) properties.strokeWidth = 4;
-
     properties.left = left;
     properties.top = top;
     properties.stroke = properties.vertexStroke;
     properties.baseVertexStroke = properties.vertexStroke;
 
-    var circle = new fabric.Circle(properties);
+    const circle = new fabric.Circle(properties);
     Utilities.setObjectSelectionBehavior(circle);
     return circle;
   }

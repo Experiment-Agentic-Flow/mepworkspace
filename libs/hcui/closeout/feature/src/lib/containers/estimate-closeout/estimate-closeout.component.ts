@@ -1,4 +1,4 @@
-import { Observable } from 'rxjs';
+import { Observable, zip } from 'rxjs';
 import { filter, startWith, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';

@@ -105,22 +105,6 @@ describe('ItemManager Selectors', () => {
     expect(result).toEqual(<any>{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false});
   });
 
-  it('should return the active area', () => {
-    let mockActiveArea = <ActiveArea>{
-      id: "Active Area",
-      isItemList: false,
-      type: AreaType.ItemLibrary
-    };
-
-    const storeState = {
-      itemManager: {
-        activeArea: mockActiveArea
-      }
-    };
-    const results = itemManagerQuery.getActiveArea(storeState);
-    expect(results).toEqual(mockActiveArea);
-  });
-
   it('should return the parent folders', () => {
     let mockParentFolders = [
       <ItemManagerObject>{
@@ -386,9 +370,7 @@ describe('ItemManager Selectors', () => {
   it('should return the Cached CreateCustomItem Data from an array of items based on the currently selected item', () => {
     const storeState = {
       itemManager: {
-        activeArea: {
-          id: "selecteditem123"
-        },
+        id: "selecteditem123",
         createCustomItemFormState: [
           {
             itemListId: "notselected123",

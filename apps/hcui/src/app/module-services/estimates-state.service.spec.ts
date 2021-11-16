@@ -4,7 +4,6 @@ import { DiscriminatorIndustry, LocalesRecord, Tier, WbsTreeFilter } from '@hcwo
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/summary/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { BuildingDataSearchService } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -59,7 +58,6 @@ describe('EstimatesStateService', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: McaaFacade, useFactory: () => MockService(McaaFacade) },
         { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade) },
-        { provide: ScheduleItemsFacade, useFactory: () => MockService(ScheduleItemsFacade) },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade) },
         { provide: EstimateLineItemSummaryService, useFactory: () => MockService(EstimateLineItemSummaryService) },
@@ -68,16 +66,6 @@ describe('EstimatesStateService', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     });
-  });
-
-  it('should reset unassigned schedule items', () => {
-    const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-    const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(scheduleItemsFacade, 'resetUnassignedScheduleItems');
-
-    stateService.resetUnassignedScheduleItems();
-
-    expect(scheduleItemsFacade.resetUnassignedScheduleItems).toHaveBeenCalled();
   });
 
   it('should reset last user wbs node', () => {
@@ -102,8 +90,6 @@ describe('EstimatesStateService', () => {
 
   describe('estimateWbsTrees$', () => {
     it('should set estimateWbsReferenceTrees$ with the object returned from getRegionalWbsReferenceDataByTierAndIndustry selector', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of('UK'));
       spyOnProperty(appSettingsFacade, 'industry$').and.returnValue(of('Mechanical'));

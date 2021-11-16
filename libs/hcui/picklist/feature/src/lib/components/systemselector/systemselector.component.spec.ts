@@ -13,7 +13,7 @@ import { StateService } from '@hcworkspace/content-data';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ContextSetting, PicklistService } from '@hcworkspace/hcui/picklist/data-access';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import { Guid } from 'guid-typescript';
 
 describe('SystemselectorComponent', () => {
@@ -109,7 +109,7 @@ describe('SystemselectorComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the defaultMeasurementSystem to the first measurment system on the getEstimateSetup List', () => {
+    it('should set the defaultMeasurementSystem to the first measurment system on the getEstimateSystemSetup List', () => {
       component.ngOnInit();
       expect(component.defaultMeasurementSystem).toEqual('mes1');
     });

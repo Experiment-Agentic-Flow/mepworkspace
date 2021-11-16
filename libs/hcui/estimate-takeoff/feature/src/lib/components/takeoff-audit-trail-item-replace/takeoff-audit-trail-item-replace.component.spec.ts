@@ -1,10 +1,19 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { StateService } from '../../application-services/state.service';
+import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
+import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
+import DataSource from 'devextreme/data/data_source';
+import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -26,11 +35,36 @@ describe('TakeoffReplaceItemComponent', () => {
   let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
 
   beforeEach(async () => {
+    const stateServiceStub = MockService(StateService, {
+      favoritesContentProviders$: of([
+        <ContentProvider>{ providerKey: 'favorites', contentSearchConfig: { providerKey: 'favorites' } },
+      ]),
+      contentProviders$: of([
+        <ContentProvider>{ providerKey: 'building-data', contentSearchConfig: { providerKey: 'favorites' } },
+        <ContentProvider>{ providerKey: 'item-library', contentSearchConfig: { providerKey: 'item-library' } },
+        <ContentProvider>{ providerKey: 'assemblies', contentSearchConfig: { providerKey: 'assemblies' } },
+      ]),
+      selectedEstimateId$: of(),
+      accessToken$: of(),
+      selectedDrawing$: of(<Drawing>{}),
+    });
+    const estimateLineItemServiceStub: EstimateLineItemService = <any>{
+      getDataSourceConfiguration() {},
+      addAssemblyItem() {},
+    };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffReplaceItemComponent, SliderPanelMockComponent],
-    }).compileComponents();
+      declarations: [TakeoffReplaceItemComponent, SliderPanelMockComponent,
+        MockComponent(TakeoffToolbarComponent),
+        MockComponent(ContentSearchComponent),
+        MockComponent(CustomItemGridComponent),],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: StateService, useFactory: () => stateServiceStub },
+          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        ],
   });
+});
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
@@ -59,8 +93,8 @@ describe('TakeoffReplaceItemComponent', () => {
       expect(sliderPanelComponent.slideDirection).toEqual('bottom');
     });
 
-    it('should show slider panel upto 70% height of screen', () => {
-      expect(sliderPanelComponent.panelHeight).toEqual('70%');
+    it('should show slider panel upto 82.8% height of screen', () => {
+      expect(sliderPanelComponent.panelHeight).toEqual('82.8%');
     });
 
     it('should show slider panel upto 100% width of screen', () => {
@@ -103,5 +137,87 @@ describe('TakeoffReplaceItemComponent', () => {
 
       expect(component.closeReplaceItemSlider.emit).not.toHaveBeenCalled();
     });
+  });
+
+  describe('Takeoff Toolbar', () => {
+    let takeoffToolbarComponent: TakeoffToolbarComponent;
+    let fixture: ComponentFixture<TakeoffReplaceItemComponent>;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      fixture.detectChanges();
+      takeoffToolbarComponent = fixture.debugElement
+        .query(By.directive(TakeoffToolbarComponent))
+        .injector.get(TakeoffToolbarComponent);
+    });
+
+    it('should show the favorites tab', () => {
+      expect(takeoffToolbarComponent.showFavoritesTakeoff).toEqual(true);
+    });
+
+    it('should not show the audit trail tab', () => {
+      expect(takeoffToolbarComponent.showAuditTrail).toEqual(false);
+    });
+
+    it('should set the library search as default active tab', () => {
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+    });
+
+    it('should set library search as active tab when library search tab clicked', () => {
+      takeoffToolbarComponent.searchClicked.emit(ToolbarOptions.Search);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Search);
+    });
+
+    it('should set custom item as active tab when custom item tab clicked', () => {
+      takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.CustomItem);
+    });
+
+    it('should set favorites as active tab when favorites tab clicked', () => {
+      takeoffToolbarComponent.favoritesTakeoffClicked.emit(ToolbarOptions.Favorites);
+      fixture.detectChanges();
+
+      expect(takeoffToolbarComponent.activeToolbarItem).toEqual(ToolbarOptions.Favorites);
+    });
+  });
+
+  it('should set selectedCustomItems with event data', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const selectedCustomItems: any = [{ id: 1 }, { id: 2 }];
+    component.onCustomItemSelectionChanged(selectedCustomItems);
+
+    expect(component.selectedCustomItems).toEqual(selectedCustomItems);
+  });
+
+  it('should reset selectedCustomItems while onTakeoffToolbarItemClick called', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const toolbarItem: any = { id: 1 };
+    component.onTakeoffToolbarItemClick(toolbarItem);
+
+    expect(component.selectedCustomItems).toEqual([]);
+  });
+
+  it('constructor should set itemsDataSource', () => {
+    const dataSource: DataSource = <any>{};
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedEstimateId$ = of('id');
+    stateService.accessToken$ = of('token');
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+    spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource)
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    component.isAlive = true;
+    fixture.detectChanges();
+
+    expect(component.itemsDataSource).toEqual(dataSource);
   });
 });

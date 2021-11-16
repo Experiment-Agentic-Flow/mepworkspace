@@ -10,7 +10,6 @@ import * as PicklistsActions from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { ScheduleItemsFacade, loadUnassignedScheduleItems } from '@hcworkspace/schedule-items';
 import { PicklistsFacade } from './picklists.facade';
 import { PicklistService } from '../services/picklist.service';
 import { CreateJobItemModel } from '../models/create-job-item.model';
@@ -47,9 +46,7 @@ describe('PicklistsEffects', () => {
       estimates: {},
       picklists: {}
     };
-    const scheduleItemsFacade = <ScheduleItemsFacade>{
-      loadUnassignedScheduleItems() {}
-    };
+
     const pickListsFacade = <PicklistsFacade>{
       setIsModifyingSystem(isModifyingSystem: boolean) {}
     };
@@ -61,7 +58,6 @@ describe('PicklistsEffects', () => {
         DataPersistence,
         { provide: PicklistService, useFactory: () => picklistServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
         { provide: PicklistsFacade, useFactory: () => pickListsFacade },
         provideMockStore({ initialState }),
         provideMockActions(() => actions$)
@@ -211,7 +207,6 @@ describe('PicklistsEffects', () => {
     it('should dispatch an action contains the list of successfully retrieved system when save systems for estimate', () => {
       const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
       const picklistsFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
-      const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade) as ScheduleItemsFacade;
       const picklistService = TestBed.inject(PicklistService);
       const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
@@ -228,7 +223,6 @@ describe('PicklistsEffects', () => {
       });
 
       picklistsFacade.setIsModifyingSystem = jasmine.createSpy('setIsModifyingSystem');
-      scheduleItemsFacade.loadUnassignedScheduleItems = jasmine.createSpy('loadUnassignedScheduleItems');
       spyOn(picklistService, 'saveEstimateSystemSetup')
         .withArgs(<SystemSetupPayload>{
           estimateId: '1',
@@ -244,7 +238,6 @@ describe('PicklistsEffects', () => {
 
       expect(emits[0]).toEqual(new PicklistsActions.CreateSystemCreated(systems));
       expect(picklistsFacade.setIsModifyingSystem).toHaveBeenCalledWith(false);
-      expect(scheduleItemsFacade.loadUnassignedScheduleItems).toHaveBeenCalled();
     });
 
     it('should dispatch a failure action when there is an error while save systems for estimate', () => {
@@ -303,7 +296,6 @@ describe('PicklistsEffects', () => {
       actions$.next(new PicklistsActions.DeleteSystem(systems));
 
       expect(emits[0]).toEqual(new PicklistsActions.DeleteSystemDeleted(systems));
-      expect(emits[1]).toEqual(loadUnassignedScheduleItems());
     });
 
     it('should dispatch a failure action when there is an error while delete systems for estimate', () => {
