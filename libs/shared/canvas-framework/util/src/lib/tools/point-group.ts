@@ -1,5 +1,5 @@
-import _ from 'lodash';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import _ from 'lodash';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
@@ -22,7 +22,7 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(private dataSerializer: DataSerializer) {
+  constructor(private dataSerializer: DataSerializer, private utilities: Utilities) {
     super();
   }
 
@@ -89,7 +89,7 @@ export default class PointGroupTool extends AnnotationTool {
 
       const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y);
 
-      Utilities.setObjectSpecialStyle(point);
+      this.utilities.setObjectSpecialStyle(point);
       this.canvas.add(point);
 
       // Temporarily lock created points so that they cannot be selected/moved during the run.
