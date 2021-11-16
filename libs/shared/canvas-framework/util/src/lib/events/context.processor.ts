@@ -132,6 +132,12 @@ export class ContextProcessor {
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
   }
 
+  canSplit(contextInfo: ContextInfo) {
+    const { selectedObject, objects, group } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportSplit(selectedObject, group, objects));
+  }
+
   canDelete(contextInfo: ContextInfo) {
     if (!contextInfo) {
       return false;
