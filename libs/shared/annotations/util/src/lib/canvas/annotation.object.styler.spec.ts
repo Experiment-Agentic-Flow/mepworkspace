@@ -136,6 +136,19 @@ describe('AnnotationObjectStyler', () => {
     });
   });
 
+  describe('createSelectShadow()', () => {
+    it('should return a fabric shadow using select options', () => {
+      spyOn(fabric, 'Shadow').and.callFake(function (options) {
+        this.options = options;
+        return this;
+      });
+
+      const result = annotationObjectStyler.createSelectShadow() as any;
+
+      expect(result.options).toEqual(StyleConstants.SELECT_SHADOW);
+    });
+  });
+
   describe('createUnlinkedShadow()', () => {
     it('should return a fabric shadow using unlinked options', () => {
       spyOn(fabric, 'Shadow').and.callFake(function (options) {

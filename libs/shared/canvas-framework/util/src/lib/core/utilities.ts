@@ -176,7 +176,7 @@ export default class Utilities {
 
       this.updateSelectedObjectDecorations(obj);
 
-      obj.set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+      obj.set('shadow', this.annotationObjectStyler.createSelectShadow());
     });
     return group;
   }
