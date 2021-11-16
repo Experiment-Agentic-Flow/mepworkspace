@@ -130,7 +130,7 @@ export class ObjectEventsProcessor {
 
     if (e.target.apprentice !== undefined) {
       if (e.target.apprentice === true) {
-        this.annotationObjectStyler.setSpecialStyle(e.target);
+        this.utilities.setObjectSpecialStyle(e.target);
       }
     }
 
@@ -138,7 +138,7 @@ export class ObjectEventsProcessor {
       //these are decorative annotations, not takeoff, so they'll never be counted
       if (e.target.type !== 'stickyNote' && e.target.type !== 'path') {
         if (e.target.counted === false) {
-          this.annotationObjectStyler.setSpecialStyle(e.target);
+          this.utilities.setObjectSpecialStyle(e.target);
         }
       }
     }
@@ -217,7 +217,7 @@ export class ObjectEventsProcessor {
     if (ActiveTool.tool.name === '') {
       if (toggleCount) {
         selObject.counted = !selObject.counted;
-        this.annotationObjectStyler.setSpecialStyle(selObject);
+        this.utilities.setObjectSpecialStyle(selObject);
         this.dataSerializer.saveGroupByObject(selObject, {
           isNew: false,
           unCount: false,

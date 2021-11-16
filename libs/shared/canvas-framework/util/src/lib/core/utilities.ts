@@ -361,6 +361,10 @@ export default class Utilities {
     );
   }
 
+  setObjectSpecialStyle(obj) {
+    this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
+  }
+
   static isObjectTakeoffType(object: any) {
     switch (object.groupType) {
       case 'connectedLine':

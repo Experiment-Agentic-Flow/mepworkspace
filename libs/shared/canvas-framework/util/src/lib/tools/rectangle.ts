@@ -1,4 +1,4 @@
-import { AnnotationObjectStyler, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
@@ -18,7 +18,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
  *
  */
 export default class RectangleTool {
-  static bindToolRectangle(annotationObjectStyler: AnnotationObjectStyler, workspaceUtil: WorkspaceUtil) {
+  static bindToolRectangle(utilities: Utilities, workspaceUtil: WorkspaceUtil) {
     const utilitiesWorkspace = workspaceUtil;
     let mouseState: any;
     let rectangle: any;
@@ -41,7 +41,7 @@ export default class RectangleTool {
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
-        annotationObjectStyler.setSpecialStyle(rectangle);
+        utilities.setObjectSpecialStyle(rectangle);
         rectangle.setCoords();
         ActiveCanvas.foregroundCanvas.add(rectangle);
 

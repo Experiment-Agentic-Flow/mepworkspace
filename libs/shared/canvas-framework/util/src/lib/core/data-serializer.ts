@@ -18,7 +18,8 @@ import Utilities from './utilities';
 export default class DataSerializer {
   constructor(
     private annotationSerializer: AnnotationSerializer,
-    private annotationObjectStyler: AnnotationObjectStyler
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private utilities: Utilities
   ) {}
 
   serializeObject(objectToSerialize) {
@@ -90,7 +91,7 @@ export default class DataSerializer {
             if (options.unCount) {
               annotation.counted = false;
               groupCount.countedCount--;
-              this.annotationObjectStyler.setSpecialStyle(annotation);
+              this.utilities.setObjectSpecialStyle(annotation);
             }
             if (annotation.shadow) {
               annotation.set('shadow', null);

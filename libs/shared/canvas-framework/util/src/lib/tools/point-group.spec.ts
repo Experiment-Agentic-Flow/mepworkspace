@@ -16,20 +16,20 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import PointGroupTool from './point-group';
 
 describe('PointGroupTool', () => {
-  let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
+  let utilities: Utilities;
   let pointGroupTool: PointGroupTool;
 
   let spyResults: any;
 
   beforeEach(() => {
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    pointGroupTool = new PointGroupTool(annotationObjectStyler, dataSerializer);
+    pointGroupTool = new PointGroupTool(dataSerializer, utilities);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -110,7 +110,7 @@ describe('PointGroupTool', () => {
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
-        expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
+        expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
       });
@@ -199,7 +199,7 @@ describe('PointGroupTool', () => {
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, 2, 3);
-        expect(annotationObjectStyler.setSpecialStyle).toHaveBeenCalledWith(addedPoint);
+        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedPoint);
         expect(ActiveCanvas.canvas.add).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({
           name: Constants.CALLBACK.getCurrentRunCallBack,
@@ -431,7 +431,7 @@ describe('PointGroupTool', () => {
 
       expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
       expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
-      expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });

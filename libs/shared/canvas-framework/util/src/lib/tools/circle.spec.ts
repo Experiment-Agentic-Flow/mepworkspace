@@ -1,6 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { fabric } from 'fabric';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -19,7 +18,7 @@ import CircleTool from './circle';
 
 describe('Circle Tool', () => {
   let spyResult: any;
-  let annotationObjectStyler: AnnotationObjectStyler;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -27,14 +26,14 @@ describe('Circle Tool', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
 
     ActiveTool.tool.name = 'circle';
     ActiveMode.mode.name = MODES.select;
-    CircleTool.bindToolCircle(annotationObjectStyler, workspaceUtil);
+    CircleTool.bindToolCircle(utilities, workspaceUtil);
 
     spyResult = {
       ObjectFactory: {

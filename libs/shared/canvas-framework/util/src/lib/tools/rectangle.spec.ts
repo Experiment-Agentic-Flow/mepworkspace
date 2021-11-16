@@ -17,8 +17,8 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import RectangleTool from './rectangle';
 
 describe('RectangleTool', () => {
-  let annotationObjectStyler: AnnotationObjectStyler;
   let spyResult: any;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -29,12 +29,12 @@ describe('RectangleTool', () => {
     ActiveTool.tool.name = AnnotationsConstants.GROUP_TYPE.rectangle;
     ActiveMode.mode.name = MODES.select;
 
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
 
-    RectangleTool.bindToolRectangle(annotationObjectStyler, workspaceUtil);
+    RectangleTool.bindToolRectangle(utilities, workspaceUtil);
 
     spyResult = {
       ObjectFactory: {

@@ -18,8 +18,8 @@ import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly
 import { PolygonWorkspaceTool } from './polygon-workspace';
 
 describe('PolygonWorkspaceTool', () => {
-  let annotationObjectStyler: AnnotationObjectStyler;
   let polygonWorkspaceTool: PolygonWorkspaceTool;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
   let event: any;
@@ -31,11 +31,11 @@ describe('PolygonWorkspaceTool', () => {
   ];
 
   beforeEach(() => {
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     workspaceUtil = MockService(WorkspaceUtil);
-    polygonWorkspaceTool = new PolygonWorkspaceTool(annotationObjectStyler, workspaceUtil);
+    polygonWorkspaceTool = new PolygonWorkspaceTool(utilities, workspaceUtil);
     const proto = Object.getPrototypeOf(polygonWorkspaceTool);
     spyOn(proto, 'endWorkspaceRun');
 
@@ -302,7 +302,7 @@ describe('PolygonWorkspaceTool', () => {
       polygonWorkspaceTool.endRun();
 
       expect(ObjectFactory.buildPolygonWorkspace).not.toHaveBeenCalled();
-      expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
     });
 
     it('should build polygon workspace', () => {
@@ -319,7 +319,7 @@ describe('PolygonWorkspaceTool', () => {
 
       polygonWorkspaceTool.endRun();
 
-      expect(annotationObjectStyler.setSpecialStyle).toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
 
       expect(ObjectFactory.buildPolygonWorkspace).toHaveBeenCalledWith(
         {

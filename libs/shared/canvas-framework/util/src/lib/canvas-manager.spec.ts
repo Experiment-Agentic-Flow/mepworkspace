@@ -1,6 +1,5 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
-import { AnnotationObjectStyler } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
@@ -52,7 +51,6 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
-  let annotationObjectStyler: AnnotationObjectStyler;
   let connection: Connection;
   let canvasManager: CanvasManager;
   let cursorEventsHandler: CursorEventsHandler;
@@ -71,9 +69,6 @@ describe('CanvasManager', () => {
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
-
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
 
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
@@ -108,7 +103,6 @@ describe('CanvasManager', () => {
     canvasManager = new CanvasManager(
       activeCanvasService,
       annotationDeleteProcessor,
-      annotationObjectStyler,
       connection,
       cursorEventsHandler,
       cursorEventsProcessor,
@@ -226,7 +220,6 @@ describe('CanvasManager', () => {
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
-        annotationObjectStyler,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,
@@ -246,7 +239,6 @@ describe('CanvasManager', () => {
       canvasManager = new CanvasManager(
         activeCanvasService,
         annotationDeleteProcessor,
-        annotationObjectStyler,
         connection,
         cursorEventsHandler,
         cursorEventsProcessor,

@@ -24,19 +24,16 @@ import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extension
 import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
-  let annotationObjectStyler: AnnotationObjectStyler;
   let connectedLineTool: ConnectedLineTool;
   let connection: Connection;
   let cursorEventsProcessor: CursorEventsProcessor;
   let dataSerializer: DataSerializer;
   let decoration: Decoration;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
   let spyResults: any;
 
   beforeEach(() => {
-    annotationObjectStyler = MockService(AnnotationObjectStyler);
-    spyOnAllFunctions(annotationObjectStyler);
-
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
@@ -49,15 +46,18 @@ describe('ConnectedLineTool', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
     connectedLineTool = new ConnectedLineTool(
-      annotationObjectStyler,
       connection,
       cursorEventsProcessor,
       dataSerializer,
       decoration,
+      utilities,
       workspaceUtil
     );
 
@@ -280,7 +280,7 @@ describe('ConnectedLineTool', () => {
 
         expect(ObjectUtils.generateGuid).not.toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
-        expect(annotationObjectStyler.setSpecialStyle).not.toHaveBeenCalled();
+        expect(utilities.setObjectSpecialStyle).not.toHaveBeenCalled();
         expect(ActiveCanvas.foregroundCanvas.add).not.toHaveBeenCalled();
         expect(ActiveCanvas.foregroundCanvas.requestRenderAll).not.toHaveBeenCalled();
       });
@@ -461,7 +461,7 @@ describe('ConnectedLineTool', () => {
         expect(decoration.attach).toHaveBeenCalled();
         expect(UncountUtils.isUncountActive).toHaveBeenCalled();
         expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(circleOptions, 100, 200);
-        expect(annotationObjectStyler.setSpecialStyle).toHaveBeenCalledWith(addedCircle);
+        expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(addedCircle);
         expect(ActiveCanvas.foregroundCanvas.add).toHaveBeenCalled();
         expect(workspaceUtil.getDetailScale).toHaveBeenCalled();
         expect(CallbackHandler.invoke).toHaveBeenCalledWith({

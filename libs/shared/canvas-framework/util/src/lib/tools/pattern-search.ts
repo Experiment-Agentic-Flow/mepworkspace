@@ -1,4 +1,4 @@
-import { AnnotationObjectStyler, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
@@ -15,7 +15,7 @@ export default class PatternSearchTool extends AnnotationTool {
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
-  constructor(private annotationObjectStyler: AnnotationObjectStyler, private utilities: Utilities) {
+  constructor(private utilities: Utilities) {
     super();
   }
 
@@ -44,7 +44,7 @@ export default class PatternSearchTool extends AnnotationTool {
     this.mouseState = 'down';
     this.options.groupId = ObjectUtils.generateGuid();
     this.rectangle = ObjectFactory.buildRectangle(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 0, 0);
-    this.annotationObjectStyler.setSpecialStyle(this.rectangle);
+    this.utilities.setObjectSpecialStyle(this.rectangle);
     this.rectangle.setCoords();
     this.canvas.add(this.rectangle);
   }
