@@ -52,6 +52,43 @@ export default class DataSerializer {
     this.saveObjects(objectsToSave, options);
   }
 
+  
+
+  //will send all objects that have changed as one transaction.
+  saveObjectsAsTransaction(objectsToSave: any[], options: SaveOptions) {
+    const defaultOptions: SaveOptions = {
+      isNew: false,
+      unCount: false,
+      notify: false,
+      context: null,
+      recalcOrdinal: false,
+      runEnded: false,
+      isTransaction: false
+    };
+    options = Object.assign(defaultOptions, options);
+
+    const groupedObjects = _.groupBy(objectsToSave, 'groupId');
+    const transaction = [];
+
+    for (let key in groupedObjects) {
+      if (groupedObjects.hasOwnProperty(key)) {
+        const groupedAnnotations = groupedObjects[key];
+        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
+        // prevent null saves
+        if (commandData?.objects.length > 0) {
+          transaction.push(commandData);
+        }
+      }
+    }
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.saveAnnotationsCallBack,
+      type: 'data',
+      action: 'save',
+      data: { objects: transaction, options: {isTransaction: true}},
+    });
+  }
+
   /**
    * Saves objects to the database
    * @param objectToSave the object to serialize.
@@ -74,69 +111,77 @@ export default class DataSerializer {
       if (groupedObjects.hasOwnProperty(key)) {
         const groupedAnnotations = groupedObjects[key];
 
-        let objects = [];
-        let groupCount = Utilities.getObjectGroupCounts(groupedAnnotations);
-        for (let obj in groupedAnnotations) {
-          if (objectsToSave.hasOwnProperty(obj)) {
-            //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
-            let hasShadow = false;
-            let annotation = groupedAnnotations[obj];
-
-            this.moveToBackgroundCanvas(annotation);
-
-            if (options.unCount) {
-              annotation.counted = false;
-              groupCount.countedCount--;
-              Utilities.setObjectSpecialStyle(annotation);
-            }
-            if (annotation.shadow) {
-              annotation.set('shadow', null);
-              hasShadow = true;
-            }
-            if (annotation.groupId === undefined) {
-              annotation.groupId = ObjectUtils.generateGuid();
-            }
-
-            if (options.recalcOrdinal) {
-              annotation.ordinal = +obj + 1;
-            }
-
-            //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
-            if (annotation.multiDrawingLink) {
-              annotation.multiDrawingLink.thisLength = groupCount.countedLength;
-              annotation.multiDrawingLink.thisCount = groupCount.countedCount;
-              var storedDrawingCounts = annotation.multiDrawingLink.allCounts;
-              for (var obj2 in storedDrawingCounts) {
-                if (storedDrawingCounts.hasOwnProperty(obj2)) {
-                  if (storedDrawingCounts[obj2].revisionId === annotation.drawingId) {
-                    storedDrawingCounts[obj2].length = groupCount.countedLength;
-                    storedDrawingCounts[obj2].count = groupCount.countedCount;
-                    storedDrawingCounts[obj2].segment = groupCount.countedSegments;
-                  }
-                }
-              }
-            }
-
-            const object = this.serializeObject(annotation);
-
-            objects.push(object);
-            //  objects.push(annotation);
-            //TODO remove side effects
-            if (Config.renderShadows && hasShadow)
-              annotation.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.UNLINKED_SHADOW)));
-          }
-        }
+       const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
+       
         // prevent null saves
-        if (objects.length > 0) {
+        if (commandData?.objects.length > 0) {
           CallbackHandler.invoke({
             name: Constants.CALLBACK.saveAnnotationsCallBack,
             type: 'data',
             action: 'save',
-            data: { objects: objects, options: options, groupCount: groupCount },
+            data: commandData,
           });
         }
       }
     }
+  }
+
+  getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options){
+    let objects = [];
+    let groupCount = Utilities.getObjectGroupCounts(groupedAnnotations);
+    
+    for (let obj in groupedAnnotations) {
+      if (objectsToSave.hasOwnProperty(obj)) {
+        //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
+        let hasShadow = false;
+        let annotation = groupedAnnotations[obj];
+
+        this.moveToBackgroundCanvas(annotation);
+
+        if (options.unCount) {
+          annotation.counted = false;
+          groupCount.countedCount--;
+          Utilities.setObjectSpecialStyle(annotation);
+        }
+        if (annotation.shadow) {
+          annotation.set('shadow', null);
+          hasShadow = true;
+        }
+        if (annotation.groupId === undefined) {
+          annotation.groupId = ObjectUtils.generateGuid();
+        }
+
+        if (options.recalcOrdinal) {
+          annotation.ordinal = +obj + 1;
+        }
+
+        //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
+        if (annotation.multiDrawingLink) {
+          annotation.multiDrawingLink.thisLength = groupCount.countedLength;
+          annotation.multiDrawingLink.thisCount = groupCount.countedCount;
+          var storedDrawingCounts = annotation.multiDrawingLink.allCounts;
+          for (var obj2 in storedDrawingCounts) {
+            if (storedDrawingCounts.hasOwnProperty(obj2)) {
+              if (storedDrawingCounts[obj2].revisionId === annotation.drawingId) {
+                storedDrawingCounts[obj2].length = groupCount.countedLength;
+                storedDrawingCounts[obj2].count = groupCount.countedCount;
+                storedDrawingCounts[obj2].segment = groupCount.countedSegments;
+              }
+            }
+          }
+        }
+
+        const object = this.serializeObject(annotation);
+
+        objects.push(object);
+        //  objects.push(annotation);
+        //TODO remove side effects
+        if (Config.renderShadows && hasShadow)
+          annotation.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.UNLINKED_SHADOW)));
+      }
+    }
+
+    return { objects: objects, options: options, groupCount: groupCount }
   }
 
   private moveToBackgroundCanvas(obj) {
@@ -193,4 +238,5 @@ interface SaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
+  isTransaction?: boolean;
 }

@@ -211,6 +211,31 @@ export class AnnotationsEffects {
     })
   ));
 
+  saveNonTakeoffAnnotationGroups$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveNonTakeoffAnnotationGroups),
+    withLatestFrom(this.stateService.userId$, this.stateService.userName$),
+    concatMap(([action, userId, userName]) => {
+      action.payload.forEach((group) => {
+        if (!group.user) {
+         group.user = {
+            id: userId,
+            name: userName
+          }
+        }
+      });
+
+      return this.annotationsService.saveNonTakeoffAnnotationGroups(action.payload).pipe(
+        map(_ => {
+          return AnnotationActions.saveNonTakeoffAnnotationGroupsSuccess(action.payload);
+        }),
+        catchError(_ => {
+          return of(AnnotationActions.saveNonTakeoffAnnotationGroupsError());
+        })
+      )
+    })
+  ));
+
+
   updateAnnotationsForScaleChange$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.updateAnnotationScale),
     concatMap(action => {

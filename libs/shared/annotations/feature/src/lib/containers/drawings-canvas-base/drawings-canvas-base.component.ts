@@ -674,6 +674,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           return;
         }
 
+        if (event.data.options.isTransaction === true){
+          this.saveAnnotationsAsTransaction(event.data.objects);
+        }
+
         const { objects, groupCount, options } = event.data;
         this.saveAnnotationObjects(objects, groupCount, options);
         break;
@@ -703,7 +707,41 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     }
   }
 
-  private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
+  //Saves multiple annotationGroups in one transaction
+  private saveAnnotationsAsTransaction(transaction){
+    const annotationGroups = [];
+
+    transaction.forEach(command => {
+      if (!command){
+        return;
+      }
+      
+      const objects = command?.objects;
+      if (objects?.length < 1) {
+        return;
+      }
+  
+      const isLinked = Boolean(objects[0].takeoffId);
+      if (isLinked) {
+        const options = command.options;
+        if (options?.runEnded && options?.isNew) {
+          // No need to save as a transaction and emit as normal
+          // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
+          this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+          return;
+        }
+        annotationGroups.push(this.getLinkedAnnotationObjectsAsAnnotationGroup(objects, command.groupCount));
+      } else {
+        annotationGroups.push(this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects));
+      }
+    });
+    
+    //Only implemented unlinked annotations, linked annotations are still to be implemented
+    this.annotationsFacade.saveNonTakeoffAnnotationGroups(annotationGroups);
+    
+  }
+
+  private getUnlinkedAnnotationObjectsAsAnnotationGroup(objects: (Annotation & { rawShape: string })[]): AnnotationGroup {
     const partialGroup = this.annotationSerializer.groupObjects(objects) as AnnotationGroup;
     const existingGroup = this.annotationGroups.find((g) => g.id === objects[0].groupId);
     let annotationGroup;
@@ -724,13 +762,15 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         ...partialGroup,
       } as AnnotationGroup;
     }
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+
+    return annotationGroup;
   }
 
-  private updateLinkedAnnotationObjects(
+  private getLinkedAnnotationObjectsAsAnnotationGroup(
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
-  ) {
+  ): {annotationGroup: AnnotationGroup, quantity: number} {
+    
     const estimateLineItemId = objects[0].takeoffId;
     const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
     if (!existingGroup) {
@@ -745,6 +785,28 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     };
 
     const quantity = groupCount.countedLength === 0 ? groupCount.countedCount : groupCount.countedLength;
+
+    return {annotationGroup: annotationGroup, quantity: quantity};
+  }
+
+
+  private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
+    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
+    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
+  }
+
+  private updateLinkedAnnotationObjects(
+    objects: (Annotation & { rawShape: string })[],
+    groupCount: { countedLength: number; countedCount: number }
+  ) {
+    const group = this.getLinkedAnnotationObjectsAsAnnotationGroup(objects, groupCount);
+
+    if(!group){
+      return;
+    }
+
+    const annotationGroup = group.annotationGroup;
+    const quantity = group.quantity;
 
     this.canvasAnnotationsUpdated.emit({ annotationGroup, quantity });
   }

@@ -57,6 +57,20 @@ export const saveNonTakeoffAnnotationsError = createAction(
   '[Annotations] Save Non-Takeoff Annotations Error'
 )
 
+export const saveNonTakeoffAnnotationGroups = createAction(
+  '[Annotations] Save Non-Takeoff Annotations Groups',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const saveNonTakeoffAnnotationGroupsSuccess = createAction(
+  '[Annotations] Save Non-Takeoff Annotations Groups Success',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const saveNonTakeoffAnnotationGroupsError = createAction(
+  '[Annotations] Save Non-Takeoff Annotations Groups Error'
+)
+
 export const annotationsError = createAction(
   '[Annotations] Annotations Error'
 );
@@ -181,6 +195,9 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
+  saveNonTakeoffAnnotationGroups,
+  saveNonTakeoffAnnotationGroupsSuccess,
+  saveNonTakeoffAnnotationGroupsError,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
   clearActiveCanvasCommand,
