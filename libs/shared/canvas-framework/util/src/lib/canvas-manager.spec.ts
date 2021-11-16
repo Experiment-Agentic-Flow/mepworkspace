@@ -967,6 +967,30 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('toggleAdderMode', () => {
+    [true, false].forEach((state) => {
+      it(`should set activeCanvas adder mode to ${state}`, () => {
+        ActiveCanvas.adderMode = !state;
+
+        canvasManager.toggleAdderMode(state);
+        expect(ActiveCanvas.adderMode).toEqual(state);
+      });
+
+      it(`should invoke CallbackHandler with toggleAdderModeCallback with data as ${state}`, () => {
+        const state = true;
+        const invocation = {
+          name: Constants.CALLBACK.toggleAdderModeCallback,
+          type: 'notify',
+          data: state
+        };
+        const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+        canvasManager.toggleAdderMode(state);
+        expect(invokeSpy).toHaveBeenCalledWith(invocation);
+      });
+    });
+  });
+
   describe('setAdderValue()', () => {
     it('should set the canvas adder value to the passed in argument value', () => {
       canvasManager.setAdderValue(89.41);

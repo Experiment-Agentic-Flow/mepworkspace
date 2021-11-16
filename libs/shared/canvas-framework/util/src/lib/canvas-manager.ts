@@ -396,6 +396,11 @@ export class CanvasManager {
 
   toggleAdderMode(state: boolean) {
     ActiveCanvas.adderMode = state;
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.toggleAdderModeCallback,
+      type: 'notify',
+      data: state
+    });
   }
 
   setInitialDimensions() {
@@ -1215,7 +1220,7 @@ export class CanvasManager {
     Utilities.clearSelection();
   }
 
-  resetTools() {
+  resetActiveTool() {
     Utilities.resetActiveTool();
   }
 

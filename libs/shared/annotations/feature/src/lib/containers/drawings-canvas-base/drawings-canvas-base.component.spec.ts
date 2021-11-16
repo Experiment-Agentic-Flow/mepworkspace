@@ -31,7 +31,7 @@ import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolb
 import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
-import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
+import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
@@ -327,6 +327,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AutoCountSearchPopupComponent),
         MockComponent(AdderElevationPaneComponent),
         MockComponent(AutoCountSearchResultComponent),
+        MockComponent(AutoCountToastComponent),
       ],
       imports: [
         TranslocoTestingModule],
@@ -374,7 +375,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.adderElevationMode).toEqual('Elevation');
     });
-    
+
     it('should set adder value using the user\'s canvas settings adder value if in "Adder" mode', () => {
       component.adderElevationMode = 'Elevation';
       const stateServiceStub = TestBed.inject(StateService);
@@ -382,9 +383,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15
       });
-  
+
       component.ngOnInit();
-  
+
       expect(component.canvasSettingsAdderValue).toBe(15);
       expect(component.adderOrElevationValue).toBe(15);
       expect(component.adderCanvasValue).toBe(15);
@@ -400,9 +401,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.canvasSettingsAdderValue = 15;
       component.adderOrElevationValue = 15;
       component.adderCanvasValue = 15;
-      
+
       component.ngOnInit();
-  
+
       expect(component.canvasSettingsAdderValue).toBe(15);
       expect(component.adderOrElevationValue).toBe(15);
       expect(component.adderCanvasValue).toBe(15);
@@ -551,6 +552,24 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.toggleAdderMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
+      });
+
+      it('should show the AutoCount toaster if the active tool is AutoCount', () => {
+        component.isAutoCountToasterShown = false;
+        const canvasService = TestBed.inject(ActiveCanvasService);
+
+        canvasService.activeTool$.next('Auto Count');
+
+        expect(component.isAutoCountToasterShown).toBeTruthy();
+      });
+
+      it('should hide the AutoCount toaster if the active tool is not AutoCount', () => {
+        component.isAutoCountToasterShown = true;
+        const canvasService = TestBed.inject(ActiveCanvasService);
+
+        canvasService.activeTool$.next('connectedLine');
+
+        expect(component.isAutoCountToasterShown).toBeFalsy();
       });
     });
 
@@ -1387,6 +1406,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
+    describe('toggleAdderModeCallBack', () => {
+      it('should call toggleAdderElevationPane and toggleAdderMode on toggleAdderModeCallback', () => {
+        const event = { name: CANVAS_CALLBACK.toggleAdderModeCallback, data: true };
+        const paneSpy = spyOn(component, 'toggleAdderElevationPane');
+        const modeSpy = spyOn(component, 'toggleAdderMode');
+
+        component.onNotifyUser(event);
+
+        expect(paneSpy).toHaveBeenCalledWith(event.data);
+        expect(modeSpy).toHaveBeenCalledWith(event.data);
+      });
+    });
+
     describe('toggleAutoCountResults', () => {
       it('should toggle isAnnotationPropertiesOpen on toggleAutoCountResults', () => {
         const event = { name: CANVAS_CALLBACK.toggleAutoCountResultsCallback };
@@ -1426,6 +1458,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         });
 
         expect(popup.display).toHaveBeenCalledWith('test-url', { ...area });
+      });
+
+      it('should toggle isAutoCountToasterShown on patternSearchAreaCallBack', () => {
+        const event = { name: CANVAS_CALLBACK.patternSearchAreaCallBack };
+        component.isAutoCountToasterShown = true;
+
+        component.onNotifyUser(event);
+        expect(component.isAutoCountToasterShown).toBeFalsy();
+
+        component.onNotifyUser(event);
+        expect(component.isAutoCountToasterShown).toBeTruthy();
       });
     });
   });
@@ -2151,6 +2194,20 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.activateAutoCountTool();
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+      });
+    })
+
+    describe('onAutCountToastCancelled', () => {
+      it('should call setActiveCommand with resetActiveTool', () => {
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const toolsService = TestBed.inject(ToolsService);
+        const expectedValue = "testObject";
+        const toolSpy = spyOn(toolsService, 'buildSimpleCommand').and.returnValue(expectedValue as any);
+
+        component.onAutoCountToastCancelled();
+
+        expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue);
       });
     })
 

@@ -327,19 +327,6 @@ describe('Item Manager Reducer', () => {
 
   });
 
-  describe('Set Selected Area', () => {
-    it('should set the active area into store', () => {
-      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.FavoriteLists };
-      const initialState: ItemManagerState = <any>{
-        activeArea: null
-      };
-
-      const action = ItemManagerActions.setActiveArea(selectedArea);
-      const newState: ItemManagerState = itemManagerReducer(initialState, action);
-      expect(newState.activeArea).toBe(selectedArea);
-    });
-  });
-
   describe('setBreadCrumbs', () => {
     it('should set the breadcrumbs into store', () => {
       const breadcrumbs: Breadcrumb[] = [
