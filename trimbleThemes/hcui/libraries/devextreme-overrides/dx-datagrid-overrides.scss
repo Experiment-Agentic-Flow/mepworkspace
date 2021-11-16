@@ -1,12 +1,12 @@
-:host ::ng-deep .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers{
+:host ::ng-deep .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
   border: $tb_header_border_width $tb_header_border_style $tb_header_border_color;
-  & .dx-datagrid-table .dx-row{
-    > td{
+  & .dx-datagrid-table .dx-row {
+    > td {
       border-top: 1px solid $tb_row_border_color;
     }
-    &.dx-datagrid-filter-row{
+    &.dx-datagrid-filter-row {
       border-bottom: 0;
-      > td{
+      > td {
         border-bottom: 0;
         .dx-texteditor.dx-editor-outlined {
           border-radius: 0;
@@ -16,14 +16,13 @@
   }
 }
 
-
 :host ::ng-deep tr.dx-row.dx-header-row td {
   height: $tb_header_height;
-  &.dx-editor-cell{
+  &.dx-editor-cell {
     background-color: $col_white;
   }
 
-  & div.dx-datagrid-text-content{
+  & div.dx-datagrid-text-content {
     color: $tb_header_color;
     background-color: $tb_header_background_color;
     border: $tb_header_border_width $tb_header_border_color;
@@ -40,7 +39,7 @@
       font-size: $tb_header_font_size;
       font-weight: $tb_header_font_weight;
     }
-    &.dx-text-content-alignment-right{
+    &.dx-text-content-alignment-right {
       text-align: $tb_header_numeric_align;
       justify-content: flex-end;
     }
@@ -48,20 +47,20 @@
 }
 
 // Non-header row styling
-:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row{
+:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row {
   & td {
     height: $tb_row_height;
     background-color: $tb_row_background_color;
     vertical-align: middle;
-    text-align:center;
+    text-align: center;
     padding: $tb_row_padding_top $tb_row_padding_right $tb_row_padding_bottom $tb_row_padding_left;
 
-    &.dx-editor-cell{
+    &.dx-editor-cell {
       background-color: $col_white;
     }
 
-    & div.dx-template-wrapper{
-      vertical-align:middle;
+    & div.dx-template-wrapper {
+      vertical-align: middle;
       font-size: $tb_row_font_size;
       color: $tb_row_color;
       background-color: $tb_row_background_color;
@@ -70,55 +69,61 @@
       line-height: $tb_row_height;
     }
   }
-  &.dx-row-inserted td div.dx-template-wrapper{
+  &.dx-row-inserted td div.dx-template-wrapper {
     background-color: $col_white;
   }
-  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused){
-    & > td.editable-cell:not(.dx-focused),& > td:not(.dx-focused) {
+  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
+    & > td.editable-cell:not(.dx-focused),
+    & > td:not(.dx-focused) {
       background-color: $col_yellow_pale_darkened;
     }
   }
 
-  &.dx-selection{
-    & td{
+  &.dx-selection {
+    & td {
       background-color: $tb_row_selected_background_color;
       color: $tb_row_selected_color;
 
-      & div.dx-template-wrapper{
+      & div.dx-template-wrapper {
         background-color: $tb_row_selected_background_color;
       }
-      &.editable-cell{
+      &.editable-cell {
         background-color: $tb_row_selected_background_color;
-        &  > div{
+        & > div {
           background-color: $tb_row_selected_background_color;
         }
       }
     }
   }
-  &.dx-selection.dx-row:not(.dx-row-focused){
-    &:hover:not(.dx-row-lines) > td, &:not(.dx-row-lines) > td {
+  &.dx-selection.dx-row:not(.dx-row-focused) {
+    &:hover:not(.dx-row-lines) > td,
+    &:not(.dx-row-lines) > td {
       border-bottom: 1px solid$col_blue_dark_3;
       border-top: 1px solid $col_blue_dark_3;
     }
   }
-  &:hover td, &.dx-state-hover td{
+  &:hover td,
+  &.dx-state-hover td {
     background-color: $col_yellow_pale_darkened;
 
-    & div.dx-template-wrapper{
+    & div.dx-template-wrapper {
       background-color: $col_yellow_pale_darkened;
     }
-    &.editable-cell{
+    &.editable-cell {
       background-color: $col_yellow_pale_2;
       cursor: pointer;
-      &  > div{
+      & > div {
         background-color: $col_yellow_pale_2;
         cursor: pointer;
       }
     }
   }
 }
-:host::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row.dx-state-hover:not(.dx-row-focused){
-  & > td, & > tr > td, & > td, & > tr > td {
+:host::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row.dx-state-hover:not(.dx-row-focused) {
+  & > td,
+  & > tr > td,
+  & > td,
+  & > tr > td {
     background-color: $col_yellow_pale_darkened;
   }
 }

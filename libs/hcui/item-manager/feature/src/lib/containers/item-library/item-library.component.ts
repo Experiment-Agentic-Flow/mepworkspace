@@ -49,8 +49,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
 
       this.itemManagerFacade.resetFolderState();
       this.activeElement$ = this.itemManagerFacade.selectedItemId$;
-      this.activeArea = {id:'', isItemList: false, type: AreaType.ItemLibrary }
-      this.itemManagerFacade.setSelectedArea(this.activeArea);
+      this.activeArea = { id:'', isItemList: false, type: AreaType.ItemLibrary };
       this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$
       .pipe(takeWhile( () => this.alive),
       distinctUntilChanged((previous, current) => {
@@ -183,7 +182,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     }
     if (this.getActiveElementType() === "itemList") {
       this.resetActiveElement(true);
-      this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
+      this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists };
       this.router.navigate(['/mycontent/lists', id]);
       return;
     }
