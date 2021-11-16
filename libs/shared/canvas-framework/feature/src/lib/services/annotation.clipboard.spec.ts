@@ -50,9 +50,13 @@ describe('AnnotationClipboard', () => {
 
   beforeEach(() => {
     canvasManagerStub = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManagerStub);
+
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
+
     cursorEventsProcessor = MockService(CursorEventsProcessor);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
@@ -168,12 +172,13 @@ describe('AnnotationClipboard', () => {
     );
     spyOn(annotationObjectStylerStub, 'setSpecialStyle');
 
-    spyOn(canvasManagerStub, 'bindObjectDecorations');
-    spyOn(canvasManagerStub, 'getActiveCanvas').and.callFake(() => fabricCanvasMock);
-    spyOn(canvasManagerStub, 'getActiveDrawingScale').and.callFake(() => spyResult.CanvasManager.getActiveDrawingScale);
-    spyOn(canvasManagerStub, 'getObjectsByGroupId').and.callFake(() => spyResult.CanvasManager.getObjectsByGroupId);
-    spyOn(canvasManagerStub, 'saveObjects');
-    spyOn(canvasManagerStub, 'connectObject');
+    (canvasManagerStub.getActiveCanvas as jasmine.Spy).and.callFake(() => fabricCanvasMock);
+    (canvasManagerStub.getActiveDrawingScale as jasmine.Spy).and.callFake(
+      () => spyResult.CanvasManager.getActiveDrawingScale
+    );
+    (canvasManagerStub.getObjectsByGroupId as jasmine.Spy).and.callFake(
+      () => spyResult.CanvasManager.getObjectsByGroupId
+    );
 
     spyOn(cursorEventsProcessor, 'getLastCanvasPointer').and.callFake(
       () => spyResult.CanvasManager.getLastCanvasPointer
@@ -786,8 +791,7 @@ describe('AnnotationClipboard', () => {
         const clipboardObjects = clipboard.getObjects();
         expect(clipboardObjects.length).toEqual(3);
 
-        expect(canvasManagerStub.connectObject).toHaveBeenCalledWith(startAmorphousVertex, connectionStart);
-        expect(canvasManagerStub.connectObject).toHaveBeenCalledWith(endAmorphousVertex, connectionEnd);
+        expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(dimensionLine);
         expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(dimensionLine);
       });
 
@@ -967,8 +971,6 @@ describe('AnnotationClipboard', () => {
       spyResult.ObjectUtils.getObjectsOfObject = highlighterLine;
       spyResult.CanvasManager.getObjectsByGroupId = highlighterLine;
 
-      spyOn(canvasManagerStub, 'bindConnectedObjects');
-
       annotationClipboard.copy();
       annotationClipboard.paste();
 
@@ -979,7 +981,6 @@ describe('AnnotationClipboard', () => {
       expect(clipboardObjects.length).toEqual(3);
 
       expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(highlighterLine);
-      
     });
   });
 
