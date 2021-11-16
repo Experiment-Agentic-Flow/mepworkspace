@@ -7,6 +7,7 @@ import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
 import {CanvasSettings, LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -23,13 +24,14 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
+  enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
 
-  constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade) {
+  constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -62,13 +64,16 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enablePolarModeTool$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
+    this.enableLayers$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
+    );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
-      map(([stylesEnabled,style]) => {
-        if(stylesEnabled) {
+    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+      map(([stylesEnabled, layersEnabled, style, layerId]) => {
+        if(stylesEnabled && layersEnabled) {
           return  {
             fill: style.fillColor,
             stroke: style.lineColor,
@@ -79,7 +84,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             linePattern: style.linePattern,
             styleId: style.id,
             circleStyle: style.pointStyle,
-            radius: style.pointSize
+            radius: style.pointSize,
+            layerId
           };
         }
         return  {
