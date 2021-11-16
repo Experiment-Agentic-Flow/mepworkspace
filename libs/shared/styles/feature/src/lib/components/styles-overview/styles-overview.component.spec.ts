@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { LinePatternType, PointStyleType } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('StylesOverviewComponent', () => {
@@ -52,7 +52,7 @@ describe('StylesOverviewComponent', () => {
   const confirmationDialogStub: ConfirmationDialog = <any>{
     deleteConfirmation() { }
   };
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -115,7 +115,7 @@ describe('StylesOverviewComponent', () => {
       {
         id: '132556',
         name: 'CUSTOM RANK',
-        pointStyle: PointStyleType.Circle,
+        pointStyle: 'circle',
         strokeWidth: 25,
         highlighterWidth: 8,
         linePattern: LinePatternType.Dotted,
@@ -194,7 +194,7 @@ describe('StylesOverviewComponent', () => {
 
       expect(createSpy).toHaveBeenCalled();
     });
-    
+
     it('should call editStyle when edit button is clicked', () => {
       const fixture = TestBed.createComponent(StylesOverviewComponent);
       const component = fixture.componentInstance;
@@ -398,5 +398,5 @@ describe('StylesOverviewComponent', () => {
       expect(deleteStyleSpy ).toHaveBeenCalled();
     })
   });
-  
+
 });

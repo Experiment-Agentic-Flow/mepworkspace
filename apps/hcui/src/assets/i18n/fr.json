@@ -688,7 +688,11 @@
       "undoInRun": "Annuler",
       "deleteAnnotation": "Supprimer",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "adder": {
+        "enable": "Activer les additionneurs",
+        "disable": "Désactiver les additionneurs"
+      }
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -757,6 +761,10 @@
       "primarySearchLabel": "Recherche primaire:",
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats"
+    },
+    "autoCountToast": {
+      "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
+      "cancelButton": "Annuler"
     }
   },
   "autoCount": {

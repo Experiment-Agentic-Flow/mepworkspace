@@ -55,37 +55,26 @@ export class AnnotationObjectInfo {
     }
   }
 
-  static supportSplit(clickedObject, selectedObjects, group) {
-    if (!clickedObject || !clickedObject.groupType) {
+  static supportSplit(obj, group, subGroup) {
+    if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
     }
 
-    if (AnnotationObjectInfo.haveMultipageLink(clickedObject)){
+    if (this.haveMultipageLink(obj)){
       return false;
     }
 
-    switch (clickedObject.groupType.toLowerCase()) {
-      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
-        if (!group || !selectedObjects) {
-          return false;
-        }
-
-        // Prevent split if all points in group are selected
-        if (selectedObjects.length === group.length) {
-          return false;
-        }
-        return true;
+    switch(obj.groupType.toLowerCase()) {
       case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
-        if (!group) {
-          return false;
-        }
         // Prevent split on first or last points in length run
-        if (clickedObject.type === AnnotationsConstants.TYPE.circle && [group[0].id, group[group.length - 1].id].includes(clickedObject.id)) {
+        if (group[0].id === obj.id || group[group.length - 1].id === obj.id) {
           return false;
         }
-        return true;
+        return !obj.isIsometric;
+      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
       case AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase():
-        return true;
+        // Prevent split if all points in group are selected
+        return Array.isArray(subGroup) && subGroup.length > 0 && subGroup.length < group.length;
       default:
         return false;
     }
@@ -118,7 +107,9 @@ export class AnnotationObjectInfo {
   }
 
   static haveMultipageLink(objects) {
-    return Array.isArray(objects)
-        && objects.some(obj => obj && obj.multiDrawingLink && obj.multiDrawingLink.linkRevisionId !== 'PENDING');
+    return Array.isArray(objects) && objects.some(obj => {
+      const linkId = obj?.multiDrawingLink?.linkRevisionId;
+      return linkId && linkId !== 'PENDING';
+    });
   }
 }
