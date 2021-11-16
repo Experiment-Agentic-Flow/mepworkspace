@@ -16,7 +16,6 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
   constructor(public formBuilder: FormBuilder) { }
 
   ngOnInit(): void {
-    this.initControlStatus(this.performanceSettingsViewModel.performanceLevel);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -49,6 +48,7 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
         Validators.max(5000)
       ]]
     });
+    this.initControlStatus(this.performanceSettingsViewModel.performanceLevel);
   }
 
   onPerformanceLevelChange(e) {
