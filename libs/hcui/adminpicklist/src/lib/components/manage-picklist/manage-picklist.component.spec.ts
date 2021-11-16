@@ -9,7 +9,7 @@ import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
+import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import { PickList, SystemOrder } from '@hcworkspace/hcui/picklist/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
 import { PickListViewModel } from '../../model/picklist-view.model';
