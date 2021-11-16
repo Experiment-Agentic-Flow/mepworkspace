@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { CropImageService } from '../../application-services/crop-image.service';
 
 @Component({
   selector: 'mep-autocount-search-popup',
@@ -29,13 +30,15 @@ export class AutoCountSearchPopupComponent {
   customRotationInterval = 5;
   private url: string;
   private area: PatternSearchArea;
+  imgDataURL: string;
 
   @Output() editSearchArea = new EventEmitter();
 
   constructor(
     formBuilder: FormBuilder,
     private autocountFacade: AutocountFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private cropImageService: CropImageService
   ) {
     this.rotationsList = [
       {
@@ -62,7 +65,11 @@ export class AutoCountSearchPopupComponent {
   display(url: string, area: PatternSearchArea) {
     this.url = url;
     this.area = area;
-    this.isDisplayedModal = true;
+
+    return this.cropImageService.getDataUrls([area], url, 0).then((item) => {
+      this.imgDataURL = item[0];
+      this.isDisplayedModal = true;
+    });
   }
 
   search() {
