@@ -116,10 +116,12 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.polarSettingsData = event.value?.polarSettings
     this.saveSettings();
   }
+
   onPerformanceSettingsChanged(event) {
     this.performanceSettingsData = event.value?.performanceSettings
     this.saveSettings();
   }
+  
   saveSettings() {
     const objectToSave = {
       canvasSettings: {
