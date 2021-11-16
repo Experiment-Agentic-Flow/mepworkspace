@@ -11,7 +11,7 @@ let prodConfig = {
     credentials: {
       username: 'test_email@mailinator.com',
       password: 'Welcome12345!',
-      url: 'https://dev-services.trimbleplatform.ninja/',
+      url: 'https://services.trimbleplatform.com/',
     },
   },
 };
