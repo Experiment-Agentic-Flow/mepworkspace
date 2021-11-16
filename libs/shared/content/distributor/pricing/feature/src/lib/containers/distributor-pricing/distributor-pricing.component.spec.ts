@@ -1,27 +1,111 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { DistributorPricingComponent } from './distributor-pricing.component';
+import { TestBed, waitForAsync } from '@angular/core/testing';
+import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { MockComponent, MockService } from 'ng-mocks';
+import { Component } from '@angular/core';
+import { By } from '@angular/platform-browser';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DistributorPricingComponent } from './distributor-pricing.component';
+import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
+
+@Component({ template: '' })
+class StubComponent {}
 
 describe('DistributorPricingComponent', () => {
-  let component: DistributorPricingComponent;
-  let fixture: ComponentFixture<DistributorPricingComponent>;
+  let router: Router;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports:[RouterTestingModule],
-      declarations: [ DistributorPricingComponent ]
+  beforeEach(
+    waitForAsync(() => {
+      const routes: Routes = [
+        {
+          path: '',
+          component: DistributorPricingComponent,
+          children: [
+            { path: 'summary', component: StubComponent },
+            { path: 'summary/pricing', component: StubComponent },
+          ],
+        },
+      ];
+
+      TestBed.configureTestingModule({
+        imports: [RouterTestingModule.withRoutes(routes), TranslocoTestingModule, TranslocoLocaleModule.init()],
+        declarations: [DistributorPricingComponent, StubComponent, MockComponent(NavigationBreadcrumbsComponent)],
+        providers: [
+          {
+            provide: StateService,
+            useFactory: () =>
+              MockService(StateService, {
+                startingBreadcrumb$: of([
+                  { name: 'estimate-name', path: '/summary' },
+                  { name: 'Summary', path: '/summary' },
+                ]),
+                pricingRoute: '/summary/pricing',
+              }),
+          },
+        ],
+      }).compileComponents();
+
+      router = TestBed.inject(Router);
     })
-    .compileComponents();
-  });
+  );
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(DistributorPricingComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+  beforeEach(() => {});
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(DistributorPricingComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
+  });
+
+  describe('Breadcrumbs', () => {
+    it('should not show breadcrumb if page is not a summary pricing page', async () => {
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      await fixture.ngZone.run(() => router.navigate(['summary']));
+      fixture.detectChanges();
+
+      const breadcrumbComponent = fixture.debugElement.query(By.directive(NavigationBreadcrumbsComponent));
+      expect(breadcrumbComponent).toBeNull();
+    });
+
+    it('should show breadcrumb if page is a summary pricing page', async () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translateObject = () => <any>'Summary';
+  
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      await fixture.ngZone.run(() => router.navigate(['summary/pricing']));
+      fixture.detectChanges();
+
+      const breadcrumbComponent = fixture.debugElement
+        .query(By.directive(NavigationBreadcrumbsComponent))
+        .injector.get(NavigationBreadcrumbsComponent);
+
+      expect(breadcrumbComponent.breadcrumbList).toEqual([
+        {
+          name: 'estimate-name',
+          path: '/summary',
+        },
+        {
+          name: translocoService.translateObject('distributorPricing.priceSettings.summary', {
+            value: 'Summary',
+          }),
+          path: '/summary',
+        },
+        {
+          name: translocoService.translateObject('distributorPricing.priceSettings', {
+            value: 'Price Settings',
+          }),
+          path: '/summary/pricing',
+        },
+      ]);
+    });
   });
 });
