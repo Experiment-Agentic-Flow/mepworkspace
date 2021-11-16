@@ -23,22 +23,6 @@ export default class Config {
     below: [4, 4],
   };
 
-  static SELECT_SHADOW = {
-    color: 'rgba(0, 67, 123, 0.9)',
-    blur: 10,
-    offsetX: 0,
-    offsetY: 0,
-    affectStroke: true,
-  };
-
-  static UNLINKED_SHADOW = {
-    color: 'rgba(0, 83, 239, 0.9)',
-    blur: 6,
-    offsetX: 0,
-    offsetY: 0,
-    affectStroke: true,
-  };
-
   static snapAngles = [0, 45, 90, 135, 180, 225, 270, 315, 360];
   static showAdderAndElevation = true;
   static renderShadows = true;
