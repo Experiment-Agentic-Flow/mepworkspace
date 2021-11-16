@@ -50,6 +50,9 @@ describe('SettingsManagementComponent', () => {
     get enableStylesFeature$() {
       return of(true);
     },
+    get enablePerformanceFeature$() {
+      return of(true);
+    } 
   };
 
   beforeEach(async () => {
@@ -215,6 +218,35 @@ describe('SettingsManagementComponent', () => {
   
       const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
       expect(scalesElement).toBeNull();
+    });
+  });
+
+  describe('performance feature', () => {
+    it('should enable performance features tab when enablePerformanceFeature$', () => {
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enablePerformanceFeature$").and.returnValue(of(true));
+
+      fixture.detectChanges();
+
+      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
+      expect(performanceElement).toBeDefined();
+    });
+
+    it('should not enable performance features tab when enablePerformanceFeature$ is false', () => {
+
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enablePerformanceFeature$").and.returnValue(of(false));
+
+      fixture.detectChanges();
+      component.tabs = [];
+      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
+      expect(performanceElement).toBeNull();
     });
   });
   

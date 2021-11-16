@@ -19,6 +19,7 @@ export interface IEnvironment {
   readonly features: IEnvironmentFeatures;
 
   readonly ampURI: string;
+  readonly autocountURI: string;
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
@@ -94,6 +95,7 @@ interface IEnvironmentFeatures {
   autoCountTool: boolean;
   filters: boolean;
   mergeSplit: boolean;
+  canvasRendering: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -116,6 +118,7 @@ export class IEnvironmentTest implements IEnvironment {
   features = null;
 
   ampURI = null;
+  autocountURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;
