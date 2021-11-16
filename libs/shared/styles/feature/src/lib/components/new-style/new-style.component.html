@@ -1,6 +1,6 @@
 <form [formGroup]="createStyleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
-    <dx-scroll-view height="470px">
+    <dx-scroll-view height="480px">
       <div class="custom-style-content">
         <div class="row">
           <div class="form-group col">
@@ -124,10 +124,8 @@
           </div>
         </div>
 
-
-<!--      Only for dev-test, remove or hide this row-->
-        <div class="row" style="padding-left: 25px; display: flex; flex-direction: column;">
-          <span style="padding-top: 18px; font-size: 1.1em;">Point Preview</span>
+        <div class="row" id="pointPreviewContainer">
+          <span id="pointPreviewText">{{t('pointPreviewText')}}</span>
           <mep-point-style-viewer
               [circleStyle]="circleStyle"
               [fill]="fill"

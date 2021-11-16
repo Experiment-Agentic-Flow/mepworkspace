@@ -22,7 +22,7 @@ export class PointStyleViewerComponent implements OnInit, OnChanges {
 
   constructor(){}
 
-get circleOptions() {
+  get circleOptions() {
   return  {
     left: 25,
     top: 25,
@@ -44,7 +44,7 @@ get circleOptions() {
     setTimeout(() =>{
       this.canvas = new fabric.StaticCanvas(this.canvasId);
       this.canvas.add(
-          new fabric.Circle(this.circleOptions),
+        new fabric.Circle(this.circleOptions),
       );
     });
   }
@@ -54,12 +54,6 @@ get circleOptions() {
       return;
     }
 
-    for (const propName in changes) {
-      if(this.circleOptions.hasOwnProperty(propName)){
-        const changedProp = changes[propName];
-        this.circleOptions[propName] = changedProp.currentValue;
-      }
-    }
     const options = this.circleOptions;
     this.canvas.clear();
     this.canvas.add(
