@@ -172,7 +172,7 @@ describe('LoginOrchestrationEffects', () => {
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: CustomerSelected(customer) });
+    actions$ = hot('a', { a: LicenseActionTypes.CustomerSelected(customer) });
 
     expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22') })

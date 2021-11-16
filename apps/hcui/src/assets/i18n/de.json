@@ -1173,10 +1173,6 @@
     "favoriteLists": "Favoritenlisten"
   },
   "eula": {
-    "decline": "Ablehnen",
-    "accept": "Annehmen",
-    "termsTitle": "Nutzungsbedingungen",
-    "termsSubtitle": "Wenn Sie diese Produkt nutzen wollen, müssen Sie den Nutzungsbedingungen zustimmen.",
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
     "trialExpiredHeaderMessage": "Es würde uns sehr leid tun, wenn Sie uns verlassen würden!",
