@@ -9,8 +9,8 @@ import {
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { Observable } from 'rxjs';
-import { takeWhile, map, take } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+import { map, takeUntil, switchMap } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
@@ -23,7 +23,7 @@ import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
   @Output() wbsBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();
 
-  alive = true;
+  private readonly unsubscribe$ = new Subject<void>();
   dataSource$: Observable<DataSource>;
   updatedBreakdownPayload: BreakdownPayloadModel;
   drawingAdjHours: string;
@@ -37,7 +37,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     fr: { name: 150, initialHours: 107, wbsFactor: 170, adjHours: 190, globalAdjHours: 130, totalHours: 190 },
   };
 
-  workBreakdownTree: WorkBreakdownTree[] = [];
+  workBreakdownTrees: WorkBreakdownTree[] = [];
   selectedBreakdown: string;
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
@@ -58,14 +58,28 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
         })
       ))
 
-    this.closeoutFacade.breakdown$.pipe(takeWhile(() => this.alive)).subscribe((data) => {
+    this.closeoutFacade.breakdown$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
       this.updatedBreakdownPayload = _.cloneDeep(data);
       this.selectedBreakdown = data.selectedBreakdown;
     });
 
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-      this.workBreakdownTree = selectedEstimate.workBreakdownTreeList;
-    });
+    this.stateService.estimateWbsTreeList$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        switchMap((wbsTreeList) => {
+          return this.stateService.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+            map((data) => {
+              wbsTreeList.forEach((wbsTree) => {
+                wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
+              });
+              return wbsTreeList;
+            })
+          );
+        })
+      )
+      .subscribe((wbsTreeList) => {
+        this.workBreakdownTrees = wbsTreeList;
+      });
   }
 
   dataSourceUpdating(key: string, update: Partial<Pick<Breakdown, UpdatablePropertyNamesBreakdown>>) {
@@ -108,10 +122,11 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
   }
 
   getColor() {
-    return this.workBreakdownTree.find((tree) => tree.name === this.selectedBreakdown).color;
+    // search done by name property because in the closeout database the selectedBreakdown contains the enum value for the selected breakdown.
+    return this.workBreakdownTrees.find((tree) => tree.name === this.selectedBreakdown).color;
   }
 
   ngOnDestroy() {
-    this.alive = false;
+    this.unsubscribe$.next();
   }
 }

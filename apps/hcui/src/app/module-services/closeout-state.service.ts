@@ -6,6 +6,8 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {
@@ -15,12 +17,14 @@ export class CloseoutStateApiService extends CloseoutStateService {
   hideSystems$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateId$: Observable<string>;
+  estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 
   constructor(
     private estimateExportFacade: EstimateExportFacade,
     private estimateFacade: EstimatesFacade,
     private hideSystemsService: HideSystemsService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.allEstimates$ = this.estimateFacade.allEstimates$;
@@ -29,9 +33,13 @@ export class CloseoutStateApiService extends CloseoutStateService {
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
+    this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;
   }
 
   exportEstimate(selectedEstimate: Estimate) {
     this.estimateExportFacade.exportEstimate(selectedEstimate);
+  }
+  getTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
+    return this.wbsFacade.getTreeIdColors(treeIds);
   }
 }
