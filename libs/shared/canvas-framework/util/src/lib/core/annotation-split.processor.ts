@@ -41,9 +41,7 @@ export class AnnotationSplitProcessor {
         }
     });
 
-    this.dataSerializer.saveObjects(newGroup, { isNew: false });
-
-    this.dataSerializer.saveObjects([...objectsToSplit], { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjectsAsTransaction([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null });
   }
 
   private setNewGroupProperties(obj, newGroupId) {
