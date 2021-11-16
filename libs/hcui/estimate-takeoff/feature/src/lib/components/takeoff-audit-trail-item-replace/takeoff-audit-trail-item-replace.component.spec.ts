@@ -215,7 +215,6 @@ describe('TakeoffReplaceItemComponent', () => {
     spyOn(estimateLineItemService, 'getDataSourceConfiguration').and.returnValue(dataSource)
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
-    component.isAlive = true;
     fixture.detectChanges();
 
     expect(component.itemsDataSource).toEqual(dataSource);
