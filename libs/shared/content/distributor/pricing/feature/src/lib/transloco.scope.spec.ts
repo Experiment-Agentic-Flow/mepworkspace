@@ -11,7 +11,7 @@ describe('Distributor pricing transloco scope', () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Pricing Settings' },
+          priceSettings: 'Pricing Settings',
         })
       );
     });
@@ -20,7 +20,7 @@ describe('Distributor pricing transloco scope', () => {
       const result = await scopeLoader['en-GB']();
       expect(result).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Pricing Settings' },
+          priceSettings: 'Pricing Settings',
         })
       );
     });
@@ -29,7 +29,7 @@ describe('Distributor pricing transloco scope', () => {
       const result = await scopeLoader['de']();
       expect(result).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Einstellungen zur Preisgestaltung' },
+          priceSettings: 'Einstellungen zur Preisgestaltung',
         })
       );
     });
@@ -38,7 +38,7 @@ describe('Distributor pricing transloco scope', () => {
       const result = await scopeLoader['fr']();
       expect(result).toEqual(
         jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Paramètres de tarification' },
+          priceSettings: 'Paramètres de tarification',
         })
       );
     });
@@ -48,21 +48,17 @@ describe('Distributor pricing transloco scope', () => {
     it('should override value when US translation called', async () => {
       SharedContentDistributorPricingFeatureModule.overrideTranslations({
         'en-US': {
-          priceSettings: {
-            priceSettings: 'pS',
-          },
+          priceSettings: 'pS',
         },
       });
       const result = await scopeLoader['en-US']();
-      expect(result.priceSettings.priceSettings).toEqual('pS');
+      expect(result.priceSettings).toEqual('pS');
     });
 
     it('should not override value when UK translation called', async () => {
       SharedContentDistributorPricingFeatureModule.overrideTranslations({
         'en-US': {
-          priceSettings: {
-            priceSettings: 'pS',
-          },
+          priceSettings: 'pS',
         },
       });
       const result = await scopeLoader['en-GB']();

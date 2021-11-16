@@ -7420,6 +7420,38 @@
           "style": "scss"
         }
       }
+    },
+    "shared-user-interface-mep-toast": {
+      "projectType": "library",
+      "root": "libs/shared/user-interface/mep-toast",
+      "sourceRoot": "libs/shared/user-interface/mep-toast/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/user-interface/mep-toast/tsconfig.lib.json",
+              "libs/shared/user-interface/mep-toast/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/user-interface/mep-toast/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/user-interface/mep-toast/src/test.ts",
+            "tsConfig": "libs/shared/user-interface/mep-toast/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/user-interface/mep-toast/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-user-interface-mep-toast"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
