@@ -4,7 +4,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { EstimatesFacade, Estimate } from "@hcworkspace/hcui/estimates/data-access";
 import { StateService } from '@hcworkspace/hcui/content-providers/feature'
-import { FeatureToggleData } from "@hcworkspace/data-models/estimate-models";
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
@@ -14,7 +14,7 @@ export class ContentProvidersStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   isLicenseLoaded$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>
-  
+
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
     super();
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
