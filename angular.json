@@ -7454,7 +7454,7 @@
       "projectType": "library",
       "root": "libs/shared/content/distributor/shared/ui",
       "sourceRoot": "libs/shared/content/distributor/shared/ui/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
@@ -7472,7 +7472,8 @@
             "main": "libs/shared/content/distributor/shared/ui/src/test.ts",
             "tsConfig": "libs/shared/content/distributor/shared/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/content/distributor/shared/ui/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-content-distributor-shared-ui"]
         }
       },
       "schematics": {
