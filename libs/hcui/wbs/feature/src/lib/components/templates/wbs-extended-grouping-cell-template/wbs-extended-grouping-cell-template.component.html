@@ -3,12 +3,12 @@
   *dxTemplate="let cell of 'wbsExtendedGroupingCellTemplate'"
   [attr.data-test-group-header]="cell.column.dataField"
   [attr.data-test-group-value]="cell.key"
+  class="header"
 >
   <span
-    class="vertical-center"
     [style.background]="getColor(cell.data)"
   ></span>
-  <div class="vertical-center" style="margin-left: 23px">
+  <div class="header-text">
     {{ getTreeName(cell) }}
   </div>
 </div>
