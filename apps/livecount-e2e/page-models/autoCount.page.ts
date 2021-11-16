@@ -1,10 +1,12 @@
-import { by, element } from 'protractor/built';
+import { by, browser, element } from 'protractor/built';
 import { EventHandler } from '../../hcui-e2e/common/handlers/event-handler';
-
+import { BrowserWaitHelper } from '../../hcui-e2e/common/helpers/common/browser-wait.helper';
 export class AutoCountPage {
   constructor() {
+    this.BrowserWaitHelper = new BrowserWaitHelper()
     this.EventHandler = new EventHandler();
   }
+  BrowserWaitHelper: BrowserWaitHelper;
   EventHandler: EventHandler;
 
   //element locators
@@ -13,7 +15,8 @@ export class AutoCountPage {
   RotationOptions = element(by.id('createSearchRotationSelect'));
   ItemToSelectInRotationOptionDropdown = element.all(by.css('[class="ng-option-label"]'));
   CreateSearchNameAutoCount = element(by.id('createSearchNameInput'));
-  ConfidenceSlide = element(by.css("[id='createSearchConfidence']")).element(by.css("[class='dx-overlay-content dx-popup-normal dx-resizable dx-popup-inherit-height']"));
+  //ConfidenceSlide = element(by.css("[id='createSearchConfidence']")).element(by.css("[class='dx-overlay-content dx-popup-normal dx-resizable dx-popup-inherit-height']"));
+  ConfidenceSlide = element(by.id('createSearchConfidence'))
   ConfidencePercentValue = element(by.xpath("//dx-slider[@id='createSearchConfidence']//div[@class='dx-popup-content']"))
   CustomRotationStartSlide = element(by.css(".dx-rangeslider-start-handle > .dx-popup"));
   CustomRotationStartDegreesValue = element(by.css(".dx-rangeslider-start-handle .dx-popup-content"))
@@ -33,6 +36,7 @@ export class AutoCountPage {
   SlideCustomRotationNameHeader= element(by.xpath("//strong[contains(.,'Custom Rotation:')]"));
   SlideIntervalNameHeader= element(by.css('[for="createSearchCustomRotationInterval"]'));
   closeAutoCountSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
+  AutoCountSidePanelPrimarySearchResult = element.all(by.css('[class="clickable-text"]'))
 
   public async ClickNewSearchSidePanelButton() {
     await this.EventHandler.Click(this.NewSearchButtonSidePanel);
@@ -47,9 +51,13 @@ export class AutoCountPage {
   };
 
   public async SlideConfidencePercent(confidenceSlideValue) {
-    await this.EventHandler.MouseMove(this.ConfidenceSlide, {x:0, y:0});
-    await this.EventHandler.MouseDown(this.ConfidenceSlide);
-    await this.EventHandler.MouseMove(this.ConfidenceSlide, {x:confidenceSlideValue, y:0});
+    // values for slider confidence percent
+      // || 10% : 29  || 20% : 62  || 30% : 95  || 40% : 128 || 50% : 160  ||
+      // || 60% : 195 || 70% : 228 || 80% : 260 || 90% : 293  || 100% : 326 ||
+    await browser.actions().mouseMove(this.ConfidenceSlide, {x:0, y:0}).perform();
+    await browser.actions().mouseDown().perform();
+    await browser.actions().mouseMove(this.ConfidenceSlide, {x:confidenceSlideValue, y:0}).perform();
+    await browser.actions().mouseUp().perform();
   };
 
   public async ClickRotationOptionAutoCountModal() {
@@ -153,5 +161,13 @@ export class AutoCountPage {
   public async ClickCloseAutoCountSidePanel() {
     await this.EventHandler.Click(this.closeAutoCountSidePanel);
   };
+
+public async waitForPrimarySearchResultCountToBeReturned(index) {
+  await this.BrowserWaitHelper.BrowserWaitUntilVisibilityOf(this.AutoCountSidePanelPrimarySearchResult.get(index), 600000)
+}
+
+public async GetTextAutoCountSidePanelPrimarySearchResult(index) {
+  return await this.EventHandler.GetElementText(this.AutoCountSidePanelPrimarySearchResult, index)
+}
 
 } // end AutoCountPage
