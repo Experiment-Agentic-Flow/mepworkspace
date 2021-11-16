@@ -38,6 +38,8 @@
     "totalLength": "Gesamtlänge",
     "totalCount": "Gesamtanzahl",
     "of": "von",
+    "area": "Bereich",
+    "perimeter": "Umfang",
     "nameLabel": "Name",
     "namePlaceholder": "Name eingeben",
     "nameRequired": "Name ist erforderlich",

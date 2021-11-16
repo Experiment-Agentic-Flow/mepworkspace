@@ -38,6 +38,8 @@
     "totalLength": "Longueur totale",
     "totalCount": "Nombre total",
     "of": "sur",
+    "area": "Zone",
+    "perimeter": "Périmètre",
     "nameLabel": "Nom",
     "namePlaceholder": "Entrer un nom",
     "nameRequired": "Le nom est requis",
