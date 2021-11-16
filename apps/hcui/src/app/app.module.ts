@@ -46,7 +46,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { IpaddressModule } from '@hcworkspace/ipaddress';
 import { ipAddressConfig } from './module-configs/ipaddressConfig';
-import { MepFeatureApi, SharedFeatureFlagsDataAccessModule, MepFeatureAuthApi } from '@hcworkspace/shared/feature-flags/data-access';
+import {
+  MepFeatureApi,
+  SharedFeatureFlagsDataAccessModule,
+  MepFeatureAuthApi,
+} from '@hcworkspace/shared/feature-flags/data-access';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
@@ -215,14 +219,12 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
+import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
+import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 
 @NgModule({
-  declarations: [
-    ApierrorComponent,
-    McaaUserSettingComponent,
-    AppComponent,
-  ],
+  declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: SummaryStateServiceDataAccessInterface, useExisting: SummaryFeatureStateService },
@@ -255,6 +257,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+    { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: DrawingsNavigationService,
@@ -399,10 +402,10 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedContentDistributorPricingDataAccessModule.forRoot(distributorPricingDataAccessConfig),
-    SharedContentDistributorPricingFeatureModule
+    SharedContentDistributorPricingFeatureModule,
   ],
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }
