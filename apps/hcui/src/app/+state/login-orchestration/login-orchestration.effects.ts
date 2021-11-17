@@ -86,7 +86,7 @@ export class LoginOrchestrationEffects {
     private appSettingsFacade: ApplicationSettingsFacade,
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade
-  ) {}
+  ) { }
 
   @Effect({ dispatch: false })
   userAccessError$ = this.actions$.pipe(
