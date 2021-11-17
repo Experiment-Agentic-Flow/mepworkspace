@@ -2,7 +2,6 @@ import { initialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
 
 describe('GraphicalTakeoff Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
   let state;
 
   beforeEach(() => {
@@ -57,6 +56,14 @@ describe('GraphicalTakeoff Selectors', () => {
       state2.graphicalTakeoff.saveAnnotationsFailure = true;
       const result2 = GraphicalTakeoffSelectors.getSaveAnnotationsFailure(state2);
       expect(result2).toEqual(true);
+    });
+
+    it("getUpdateScaleSuccess() should return the current 'updateScaleSuccess' state", () => {
+      const state = { graphicalTakeoff: { updateScaleSuccess: true } };
+
+      const result = GraphicalTakeoffSelectors.getUpdateScaleSuccess(state);
+  
+      expect(result).toBe(true);
     });
   });
 });
