@@ -25,7 +25,6 @@ import {
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import * as _ from 'lodash';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 export interface AnnotationsState {
@@ -121,11 +120,13 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
-    case saveNonTakeoffAnnotationGroupsSuccess.type:{
-      const updatedGroupsRemoved = _.without(state.annotationGroups, ...action.payload);
+    case saveNonTakeoffAnnotationGroupsSuccess.type:{      
+      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  action.payload.findIndex((group) => group.id === item.id) === -1);
       state = {
         ...state, 
-        annotationGroups:[ updatedGroupsRemoved, action.payload], isCanvasRefreshEnabled: false };
+        annotationGroups:[ ...updatedGroupsRemoved, ...action.payload], 
+        isCanvasRefreshEnabled: false 
+      };
       break;
     }
     case deleteAnnotationGroupByEstimateLineItemId.type: {
