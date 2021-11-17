@@ -8,7 +8,7 @@ import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, cat
 import { cloneDeep } from 'lodash';
 import { of } from 'rxjs';
 
-import { EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 

@@ -2,10 +2,9 @@ import { Injectable } from "@angular/core";
 import { combineLatest, Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import { DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
-import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
+import { EstimatesFacade } from "@hcworkspace/shared/estimates/data-access";
 import { ContentViewType } from "@hcworkspace/hcui/shared/ui";
 import { LicenseFacade } from "@hcworkspace/shared/mep-license/data-access";
-
 
 @Injectable({ providedIn: 'root' })
 export class ContentViewTypeService {

@@ -1,6 +1,6 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { NewContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';

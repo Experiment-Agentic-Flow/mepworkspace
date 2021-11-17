@@ -1,5 +1,5 @@
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { EstimatesConfig } from '../config/estimatesConfig';
+import { EstimatesConfig } from '../config/estimates.config';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';

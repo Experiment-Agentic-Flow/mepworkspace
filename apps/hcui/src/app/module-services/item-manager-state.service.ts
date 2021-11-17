@@ -2,15 +2,15 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { CompanySettings, ContentProvider, DiscriminatorIndustry, FeatureToggleData} from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ItemManagerStateService extends StateService {
   alive = true;
@@ -24,7 +24,7 @@ export class ItemManagerStateService extends StateService {
     private contentProviderFactory: ContentProviderFactory,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: EstimatesFacade
   ) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -34,7 +34,7 @@ export class ItemManagerStateService extends StateService {
     this.userId$ = this.mepAuthenticateFacade.userId$;
   }
 
-  clearSelectedEstimate(){
+  clearSelectedEstimate() {
     this.estimatesFacade.clearSelectedEstimate();
   }
 

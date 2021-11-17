@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -9,7 +9,7 @@ import { environment } from '../../environments/environment';
 @Injectable({
   providedIn: 'root'
 })
-export class DrawingsDataAccessStateService extends StateService {  
+export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   enableNewScales$: Observable<boolean>;
 

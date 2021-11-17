@@ -2,7 +2,7 @@ import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/r
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { throwError, merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { EstimatesFacade, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { filter, switchMapTo, switchMap, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 

@@ -4,7 +4,7 @@ import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 @Component({
   selector: 'mep-breakmaster',

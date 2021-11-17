@@ -5,7 +5,7 @@ import { CloseoutFacade } from './closeout.facade';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { DataPersistence } from '@nrwl/angular';
-import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { map, concatMap, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
@@ -23,7 +23,7 @@ export class CloseoutEffects {
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadLabor, {
     run: (action: CloseoutActions.LoadLabor, state: any) => {
-      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+      const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
       return this.closeoutService.getLabor(stateEstimate.selectedId).pipe(
         map((data) => {
           return new CloseoutActions.LaborLoaded(data);
@@ -40,7 +40,7 @@ export class CloseoutEffects {
   @Effect()
   loadTotalLabor$ = this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadTotalLabor, {
     run: (action: CloseoutActions.LoadTotalLabor, state: any) => {
-      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+      const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
       return this.closeoutService.getTotalLabor(stateEstimate.selectedId).pipe(
         map((data) => {
           return new CloseoutActions.TotalLaborLoaded(data);
@@ -59,7 +59,7 @@ export class CloseoutEffects {
     CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData,
     {
       run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
-        const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+        const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
         return this.closeoutService.getTotalLaborUsingLineItemData(stateEstimate.selectedId, action.payload).pipe(
           map((data) => {
             return new CloseoutActions.TotalLaborLoaded(data);
@@ -77,7 +77,7 @@ export class CloseoutEffects {
   @Effect()
   saveLabor$ = this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.CreateLaborPayloadModel, {
     run: (action: CloseoutActions.CreateLaborPayloadModel, state: any) => {
-      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
       action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService
         .saveLabor(action.payload)
@@ -98,7 +98,7 @@ export class CloseoutEffects {
   @Effect() startReview$ = this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.StartLabor, {
     run: (action: CloseoutActions.StartLabor, state: any) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].labor };
-      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
       payload.estimateId = stateEstimates.selectedId;
       switch (action.payload) {
         case LaborSection.Direct: {
@@ -150,7 +150,7 @@ export class CloseoutEffects {
     CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModel,
     {
       run: (action: CloseoutActions.CreateEquipmentPayloadModel, state: any) => {
-        const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+        const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
         action.payload.estimateId = stateEstimates.selectedId;
         return this.closeoutService
           .saveEquipment(action.payload)
@@ -192,7 +192,7 @@ export class CloseoutEffects {
     CloseoutActions.CloseoutActionTypes.CreateGeneralExpensePayloadModel,
     {
       run: (action: CloseoutActions.CreateGeneralExpensePayloadModel, state: any) => {
-        const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+        const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
         action.payload.estimateId = stateEstimates.selectedId;
         return this.closeoutService
           .saveGeneralExpense(action.payload)
@@ -216,7 +216,7 @@ export class CloseoutEffects {
   @Effect()
   loadSub$ = this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadSub, {
     run: (action: CloseoutActions.LoadSub, state: any) => {
-      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
+      const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
       return this.closeoutService.getSub(stateEstimate.selectedId).pipe(
         map((data) => {
           return new CloseoutActions.SubLoaded(data);
@@ -233,7 +233,7 @@ export class CloseoutEffects {
   @Effect()
   saveSub$ = this.dataPersistence.pessimisticUpdate(CloseoutActions.CloseoutActionTypes.CreateSubPayloadModel, {
     run: (action: CloseoutActions.CreateSubPayloadModel, state: any) => {
-      const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
+      const stateEstimates = { ...state[ESTIMATES_FEATURE_KEY] };
       action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService
         .saveSub(action.payload)

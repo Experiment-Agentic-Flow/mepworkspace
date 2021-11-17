@@ -1,7 +1,7 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { ContractPayloadModel, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 
