@@ -4,16 +4,32 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { PriceSettingsComponent } from './price-settings.component';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 
 describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
+  const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+    selectDistributors() {}
+  });
+
+  const stateServiceStub = MockService(StateService, {
+    myDistributors$: of([]),
+    loadMyDistributors() {}
+  });
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [PriceSettingsComponent, MockComponent(MEPGridComponent)],
+      providers: [
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub }
+      ]
     }).compileComponents();
   });
 

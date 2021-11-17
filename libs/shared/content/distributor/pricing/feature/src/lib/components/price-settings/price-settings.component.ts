@@ -1,8 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { PriceSettingsDistributorsGridColumnDefinition } from './configuration/price-settings-distributors-grid-column-defenition';
 import { PriceSettingsDistributorsGridConfig } from './configuration/price-settings-distributors-grid.config';
+import { StateService } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Component({
   selector: 'mep-price-settings',
@@ -10,20 +14,41 @@ import { PriceSettingsDistributorsGridConfig } from './configuration/price-setti
   styleUrls: ['./price-settings.component.scss'],
   providers: [PriceSettingsDistributorsGridConfig, PriceSettingsDistributorsGridColumnDefinition],
 })
-export class PriceSettingsComponent implements OnInit {
-  constructor(private translocoService: TranslocoService, private gridConfig: PriceSettingsDistributorsGridConfig) {}
+export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
+  private unsubscribe = new Subject();
+
+  constructor(
+    private translocoService: TranslocoService,
+    private gridConfig: PriceSettingsDistributorsGridConfig,
+    private stateService: StateService,
+    private distributorPricingFacade: DistributorPricingFacade
+  ) {}
 
   ngOnInit(): void {
     this.gridOptions = this.setupGridOptions();
-    this.gridOptions.dataSource = [];
+    this.setupDataSource();
   }
+
+  private setupDataSource() {
+    this.stateService.loadMyDistributors();
+    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
+      this.gridOptions.dataSource = myDistributors;
+    });
+  }
+
   private setupGridOptions(): MEPGridOptions {
     const options = this.gridConfig.getGridOptions();
     options.loadPanel = { enabled: false };
 
     options.editing.allowUpdating = false;
     options.scrolling.showScrollbar = 'onHover';
+    options.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always',
+      allowSelectAll: false
+    });
+    options.onSelectionChanged = this.onPickDistributors;
 
     options.noDataInfoGraphic = {
       imageSrc: 'assets/estimation/images/sad-faces.svg',
@@ -32,5 +57,13 @@ export class PriceSettingsComponent implements OnInit {
       showOnlyOnInitialLoad: false,
     };
     return options;
+  }
+
+  private onPickDistributors = (event) => {
+    this.distributorPricingFacade.selectDistributors(event.selectedRowsData);
+  };
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }
