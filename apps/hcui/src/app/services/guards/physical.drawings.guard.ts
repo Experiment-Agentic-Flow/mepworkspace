@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 

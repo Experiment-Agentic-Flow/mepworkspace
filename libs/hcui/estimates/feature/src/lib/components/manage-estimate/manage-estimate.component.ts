@@ -20,7 +20,7 @@ import {
 } from '@hcworkspace/shared/estimates/model';
 import { combineLatest, Observable } from 'rxjs';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
+import { EstimatesFacade } from "@hcworkspace/shared/estimates/data-access";
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 
 @Component({

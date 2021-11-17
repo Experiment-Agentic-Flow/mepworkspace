@@ -9,7 +9,7 @@ import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchService, LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsDataFilter, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService, TopazFiqlQueryService, FiqlComparison, TopazDataFilter} from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TicksheetService } from './ticksheet.service';
 
@@ -91,7 +91,7 @@ export class ContentDataService {
       .subscribe(([isEUContent, estimate]) => {
       if (isEUContent || estimate.industry === DiscriminatorIndustry.Electrical) {
         this.tsiItemCodeSource.next(id);
-      } 
+      }
       else {
         this.fittingIdSource.next(id);
       }
@@ -128,7 +128,7 @@ export class ContentDataService {
       switchMap(([isEUContent, estimate]) => {
         if (isEUContent) {
           return this.luckinsSearchService.getItemDetails(itemId);
-        } 
+        }
         else if (estimate.industry === DiscriminatorIndustry.Electrical){
           return this.topazSearchService.getItemDetails(itemId);
         }

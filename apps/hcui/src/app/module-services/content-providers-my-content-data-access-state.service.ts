@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 

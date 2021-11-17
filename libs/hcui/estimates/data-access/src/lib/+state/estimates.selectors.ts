@@ -1,129 +1,28 @@
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { estimatesQuery, ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estimates/data-access';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { EstimatesState, ESTIMATE_FEATURE_KEY } from './estimates.reducer';
-import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimates/model';
+import { HcuiEstimateState } from './estimates.reducer';
 
-// Lookup the 'Estimates' feature state managed by NgRx
-const getEstimatesState = createFeatureSelector<EstimatesState>(ESTIMATE_FEATURE_KEY);
-
-const getLoaded = createSelector(getEstimatesState, (state: EstimatesState) => state.loaded);
-
-const getError = createSelector(getEstimatesState, (state: EstimatesState) => state.error);
-
-const getAllEstimates = createSelector(getEstimatesState, getLoaded, (state: EstimatesState, isLoaded) => {
-  return isLoaded ? state.estimateList : [];
-});
-
-const getSelectedId = createSelector(getEstimatesState, (state: EstimatesState) => state.selectedId);
-
-const getSelectedEstimateLoaded = createSelector(
-  getEstimatesState,
-  (state: EstimatesState) => state.selectedEstimateLoaded
-);
-
-const getSelectedEstimate = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const result = estimates.find((it) => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
-
-const getSelectedEstimatePhysicalDrawings = createSelector(getSelectedEstimate, (estimate) => {
-  if (estimate) return estimate.physicalDrawings ? estimate.physicalDrawings : [];
-  else return [];
-});
-
-const getSelectedEstimateMeasurementSystem = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const target = estimates.find((pkp) => pkp['id'] === id);
-  return target ? target.measurementSystem : undefined;
-});
-
-const getIsSelectedEstimateImperial = createSelector(getSelectedEstimateMeasurementSystem, (uom) => {
-  return uom === MeasurementSystem.UsScale ? true : false;
-});
-
-const getEstimateLaborChangeSaving = createSelector(getEstimatesState, (state: EstimatesState) => {
-  return state.estimateLaborChangeSaving;
-});
-
-const getCurrency = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
-  const selectedEstimateCurrency = isLoaded ? estimate?.currency : undefined;
-  return selectedEstimateCurrency;
-});
-
-const getSelectedPhysicalDrawingId = createSelector(
-  getEstimatesState,
-  (state: EstimatesState) => state.selectedPhysicalDrawingId
-);
-
-const getSelectedPhysicalDrawing = createSelector(
-  getSelectedEstimatePhysicalDrawings,
-  getSelectedPhysicalDrawingId,
-  (physicalDrawings, selectedPhysicalDrawingId) => {
-    if (physicalDrawings) {
-      //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
-      const result = physicalDrawings.find((it) => it['id'] === selectedPhysicalDrawingId);
-      return result ? result : undefined;
-    }
-    return null;
-  }
-);
-
-const getCurrentStatus = createSelector(getAllEstimates, (estimates: Estimate[]) => (id: string) => {
-  const estimate = estimates.find((estimate) => estimate.id === id);
-  return estimate ? estimate.status : '';
-});
-
-const getCurrentLaborUnits = createSelector(getAllEstimates, getSelectedId, (estimates, id) => {
-  const target = estimates.find((pkp) => pkp['id'] === id);
-  return target ? target.laborUnits : undefined;
-});
-
-const getRegion = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
-  const selectedEstimateRegion = isLoaded && estimate ? estimate.region : null;
-  return selectedEstimateRegion;
-});
-
-const getIndustry = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
-  const selectedEstimateIndustry = isLoaded && estimate ? estimate.industry : null;
-  return selectedEstimateIndustry;
-});
-
-const getWbsTreeList = createSelector(getSelectedEstimate, getLoaded, (estimate: Estimate, isLoaded) => {
-  const selectedEstimateWbsTreeList = isLoaded && estimate ? (estimate as HcuiEstimate).workBreakdownTreeList : [];
-  return selectedEstimateWbsTreeList;
-});
-
-const getSpinnerState = createSelector(getEstimatesState, (state) => state.isSpinnerVisible);
-
-const getActionResultState = createSelector(getEstimatesState, (state) => state.isActionResultSuccessfull);
+const getEstimatesState = createFeatureSelector<HcuiEstimateState>(ESTIMATES_FEATURE_KEY);
 
 const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 
-const getHasEstimatesWithoutAProject = createSelector(getAllEstimates, (estimates) => {
+const getHasEstimatesWithoutAProject = createSelector(estimatesQuery.getAllEstimates, (estimates) => {
   const result = estimates.some((estimate) => !(estimate as HcuiEstimate).projectId);
   return result;
 });
 
-export const estimatesQuery = {
-  getLoaded,
-  getError,
-  getAllEstimates,
-  getSelectedEstimateLoaded,
-  getSelectedId,
-  getSelectedEstimate,
-  getSelectedEstimatePhysicalDrawings,
-  getSelectedEstimateMeasurementSystem,
-  getIsSelectedEstimateImperial,
-  getEstimateLaborChangeSaving,
-  getCurrency,
-  getSelectedPhysicalDrawingId,
-  getSelectedPhysicalDrawing,
-  getCurrentStatus,
-  getCurrentLaborUnits,
-  getRegion,
-  getIndustry,
-  getWbsTreeList,
-  getSpinnerState,
-  getActionResultState,
+const getWbsTreeList = createSelector(
+  estimatesQuery.getSelectedEstimate,
+  estimatesQuery.getLoaded,
+  (estimate: HcuiEstimate, isLoaded) => {
+    const selectedEstimateWbsTreeList = isLoaded && estimate ? estimate.workBreakdownTreeList : [];
+    return selectedEstimateWbsTreeList;
+  }
+);
+
+export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
   getHasEstimatesWithoutAProject,
+  getWbsTreeList,
 };

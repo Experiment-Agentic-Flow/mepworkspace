@@ -1,4 +1,4 @@
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';

@@ -4,7 +4,7 @@ import {
   EstimateTakeoffFacade,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';

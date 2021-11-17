@@ -79,7 +79,7 @@ import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
@@ -209,8 +209,7 @@ import {
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { HcuiEstimatesModelModule } from '@hcworkspace/hcui/estimates/model';
-
+import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
 @NgModule({
   declarations: [
     ApierrorComponent,
@@ -300,6 +299,14 @@ import { HcuiEstimatesModelModule } from '@hcworkspace/hcui/estimates/model';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
+    {
+      provide: EstimatesConfig,
+      useValue: estimatesConfig as EstimatesConfig ,
+    },
+    {
+      provide: HcuiEstimatesConfig,
+      useValue: estimatesConfig,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -329,7 +336,7 @@ import { HcuiEstimatesModelModule } from '@hcworkspace/hcui/estimates/model';
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
-    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
+    HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
     HcuiProjectsDataAccessModule.forRoot(projectsConfig),
     UiCommonModule,
@@ -387,7 +394,6 @@ import { HcuiEstimatesModelModule } from '@hcworkspace/hcui/estimates/model';
     SharedLoginOrchestrationDataAccessModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
-    HcuiEstimatesModelModule
   ],
   bootstrap: [AppComponent],
 })

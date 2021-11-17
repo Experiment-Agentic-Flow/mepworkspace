@@ -2,7 +2,7 @@
 import { Injectable } from "@angular/core";
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
+import { EstimatesFacade } from "@hcworkspace/shared/estimates/data-access";
 import { StateService } from '@hcworkspace/hcui/content-providers/feature'
 import { FeatureToggleData } from "@hcworkspace/data-models/estimate-models";
 import { Estimate } from "@hcworkspace/shared/estimates/model";

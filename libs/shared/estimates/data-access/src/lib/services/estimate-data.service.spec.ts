@@ -1,10 +1,10 @@
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimateDataService } from './estimate-data.service';
-import { EstimatesConfig } from '../config/estimatesConfig';
+import { EstimatesConfig } from '../../../../../../hcui/estimates/data-access/src/lib/config/estimates.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, inject } from '@angular/core/testing';
-import { draft, Estimate } from '../models/estimate';
+import { draft, Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;

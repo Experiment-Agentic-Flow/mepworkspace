@@ -3,7 +3,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { diff } from 'deep-object-diff';
