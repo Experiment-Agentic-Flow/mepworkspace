@@ -274,7 +274,51 @@ describe('Layers Reducer', () => {
       };
       expect(result).toEqual(expected);
     }));
+ 
+    it('isLayerSaveInProgress should set true when editLayerNode is received', fakeAsync(() => {
+      const state = { isLayerSaveInProgress: false };
+      const result = reducer(<any>state, LayersActions.editLayerNode({ layerName: 'layerName', styleId: 'style-id' }));
+      expect(result.isLayerSaveInProgress).toBeTruthy();
+    }));
 
+    it('isLayerSaveInProgress should set true when editLayerNodeFailure is received', fakeAsync(() => {
+      const state = { isLayerSaveInProgress: true };
+      const result = reducer(<any>state, LayersActions.editLayerNodeFailure(<any>{}));
+      expect(result.isLayerSaveInProgress).toBeFalsy();
+    }));
+    it('should update isLayerSaveInProgress as false when editLayerNodeSuccess is received', fakeAsync(() => {
+      const state = {
+        layers: [<LayerNode>{
+          forestId: "forest-id",
+          treeId: "tree-id",
+          id: "layer-1",
+          nodeName: "nodeName",
+        }],
+        selectedLayerId: 'layer-1',
+        isLayerSaveInProgress: true
+      };
+
+      const treeInfo = <LayerNode>{
+        forestId: "forest-id",
+        treeId: "tree-id",
+        id: "layer-1"
+      };
+      const result = reducer(<any>state, LayersActions.editLayerNodeSuccess({ node: treeInfo }));
+
+      const expected = <any>{
+        layers: [<LayerNode>{
+          forestId: "forest-id",
+          treeId: "tree-id",
+          id: "layer-1",
+          nodeName: "nodeName",
+        }],
+        selectedLayerId: null,
+        isLayerSaveInProgress: false,
+        createLayerPopupVisible: false
+      };
+      expect(result).toEqual(expected);
+    }));
+    
     it('should update activeLayerId as default when it is same as deleted layer id', fakeAsync(() => {
       const state = {
         layers: [<LayerNode>{
@@ -306,4 +350,5 @@ describe('Layers Reducer', () => {
       expect(result.activeLayerId).toEqual('1');
     });
   });
+
 });
