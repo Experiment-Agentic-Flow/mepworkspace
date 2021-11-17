@@ -7,6 +7,7 @@ import {
   CursorEventsProcessor,
   KeyboardEventsHandler,
   AnnotationDeleteProcessor,
+  AnnotationSplitProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -33,6 +34,7 @@ describe('ContextMenuComponent', () => {
   let cursorProcessor: CursorEventsProcessor;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let toolsService: ToolsService;
+  let annotationSplitProcessor: AnnotationSplitProcessor;
 
   beforeEach(() => {
     const stateServiceStub: StateService = <any>{
@@ -57,6 +59,8 @@ describe('ContextMenuComponent', () => {
     spyOnAllFunctions(keyboardEventsHandler);
     toolsService = MockService(ToolsService);
     spyOnAllFunctions(toolsService);
+    annotationSplitProcessor = MockService(AnnotationSplitProcessor);
+    spyOnAllFunctions(annotationSplitProcessor);
 
     TestBed.configureTestingModule({
       declarations: [
@@ -98,6 +102,10 @@ describe('ContextMenuComponent', () => {
         {
           provide: StateService,
           useValue: stateServiceStub
+        },
+        {
+          provide: AnnotationSplitProcessor,
+          useValue: annotationSplitProcessor
         }
       ],
     }).compileComponents();
@@ -142,8 +150,36 @@ describe('ContextMenuComponent', () => {
       describe('if contextInfo is returned', () => {
         let contextInfo: ContextInfo;
         beforeEach(() => {
-          contextInfo = {} as ContextInfo;
+          contextInfo = { objects: [{id:'test'}] } as ContextInfo;
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
+        });
+
+        it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem', () => {
+          (contextProcessor.canSplit as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'splitMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.split');
+
+          item.callback();
+
+          expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}] });
+        });
+
+        it('should show the "Delete" item if the activeRun is not in progress', () => {
+          (contextProcessor.canDelete as any).and.returnValue(true);
+
+          component.onShowing(e);
+
+          const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
+          expect(item).toBeDefined();
+          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.deleteAnnotation');
+
+          item.callback();
+
+          expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith();
         });
 
         it('should show undo item if run supports undo', () => {
