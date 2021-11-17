@@ -123,6 +123,18 @@ describe('LayersFacade', () => {
     });
   });
 
+  describe('editLayer', () => {
+    it('should dispatch a editLayerNode action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.editLayer('layer-name', 'style-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.editLayerNode({ layerName: 'layer-name', styleId: 'style-id' }));
+    });
+  });
+
   describe('setActiveLayer', () => {
     it('should dispatch the action setActiveLayer', () => {
       const mockStore = TestBed.inject(Store);
