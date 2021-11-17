@@ -1,11 +1,9 @@
-import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, LaborUnits, MeasurementSystem, DRAFT } from '@hcworkspace/shared/estimates/model';
 import { Currency } from '@hcworkspace/utils-common';
 
 import * as EstimateActions from './estimates.actions';
 import { EstimatesState, initialState, estimatesReducer } from './estimates.reducer';
-import { MeasurementSystem, Estimate, draft } from '../models';
-import { LaborUnits } from './../models/estimate';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = (it) => it['id'];
@@ -17,18 +15,15 @@ describe('Estimates Reducer', () => {
       name: string,
       isDeleted: boolean,
       measurementSystem: MeasurementSystem,
-      projectId: string,
       estimateid: string,
       estimatorName: string,
       laborUnits: LaborUnits,
-      dueDate: Date,
-      workBreakdownTreeList?: WorkBreakdownTree
+      dueDate: Date
     ): Estimate => ({
       id,
       name: name || `name-${id}`,
       isDeleted: isDeleted,
       measurementSystem: measurementSystem,
-      projectId: projectId,
       estimateid: estimateid,
       estimatorName: estimatorName,
       dueDate: dueDate,
@@ -41,7 +36,7 @@ describe('Estimates Reducer', () => {
       mcaaLaborChosen: false,
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
-      status: draft,
+      status: DRAFT,
       contentLanguage: 'en',
     });
   });
@@ -54,7 +49,6 @@ describe('Estimates Reducer', () => {
           'name',
           false,
           MeasurementSystem.UsScale,
-          'projectId',
           'estimateid',
           'estimatorname',
           new Date()
@@ -64,7 +58,6 @@ describe('Estimates Reducer', () => {
           'name',
           false,
           MeasurementSystem.MetricScale,
-          'projectId',
           'estimateid',
           'estimatorname',
           new Date()
@@ -86,34 +79,18 @@ describe('Estimates Reducer', () => {
           'name',
           false,
           MeasurementSystem.UsScale,
-          'projectId',
           'estimateid',
           'estimatorname',
-          new Date(),
-          [
-            <WorkBreakdownTree>{
-              color: 'red',
-              id: 'treeId',
-              name: 'WorkBreakdwon',
-            },
-          ]
+          new Date()
         ),
         createEstimates(
           'PRODUCT-BBB',
           'name',
           false,
           MeasurementSystem.MetricScale,
-          'projectId',
           'estimateid',
           'estimatorname',
-          new Date(),
-          [
-            <WorkBreakdownTree>{
-              color: 'red',
-              id: 'treeId',
-              name: 'WorkBreakdwon',
-            },
-          ]
+          new Date()
         ),
       ];
       const action = EstimateActions.updateEstimates({ updatedEstimates: estimates });
@@ -132,7 +109,6 @@ describe('Estimates Reducer', () => {
         'name',
         false,
         MeasurementSystem.UsScale,
-        'projectId',
         'estimateid',
         'estimatorname',
         new Date()
@@ -142,7 +118,6 @@ describe('Estimates Reducer', () => {
         'name',
         false,
         MeasurementSystem.MetricScale,
-        'projectId',
         'estimateid',
         'estimatorname',
         new Date()
@@ -164,6 +139,44 @@ describe('Estimates Reducer', () => {
 
     expect(nextResult.estimateList[0].firstDrawingThumbUri).toBe('a');
     expect(nextResult.estimateList[1].firstDrawingThumbUri).toBe('b');
+  });
+  it('should not copy drawing data to estimate when  the estimate is not in the list', () => {
+    const estimates = [
+      createEstimates(
+        'PRODUCT-AAA',
+        'name',
+        false,
+        MeasurementSystem.UsScale,
+        'estimateid',
+        'estimatorname',
+        new Date()
+      ),
+      createEstimates(
+        'PRODUCT-BBB',
+        'name',
+        false,
+        MeasurementSystem.MetricScale,
+        'estimateid',
+        'estimatorname',
+        new Date()
+      ),
+    ];
+
+    const action = EstimateActions.loadEstimatesSuccess({ estimates });
+    const result: EstimatesState = estimatesReducer(initialState, action);
+    expect(result.loaded).toBe(true);
+    expect(result.estimateList.length).toBe(2);
+
+    const drawData = [
+      { estimateId: 'PRODUCT-AAA1', rotation: 0, thumbnailPath: 'a' },
+      { estimateId: 'PRODUCT-BBB1', rotation: 0, thumbnailPath: 'b' },
+    ];
+    const nextAction = EstimateActions.loadThumbNailsSuccess({ drawingViews: <any>drawData });
+
+    const nextResult = estimatesReducer(result, nextAction);
+
+    expect(nextResult.estimateList[0].firstDrawingThumbUri).not.toBe('a');
+    expect(nextResult.estimateList[1].firstDrawingThumbUri).not.toBe('b');
   });
 
   describe('SelectPhysicalDrawing', () => {
@@ -327,7 +340,6 @@ describe('Estimates Reducer', () => {
       'newEstimate',
       false,
       MeasurementSystem.UsScale,
-      'projectId',
       'estimateid',
       'estimatorname',
       new Date()
@@ -350,7 +362,6 @@ describe('Estimates Reducer', () => {
       'newEstimate',
       false,
       MeasurementSystem.UsScale,
-      'projectId',
       'estimateid',
       'estimatorname',
       new Date(),
@@ -432,7 +443,6 @@ describe('Estimates Reducer', () => {
           'name',
           false,
           MeasurementSystem.UsScale,
-          'projectId',
           'estimateid',
           'estimatorname',
           new Date()
@@ -458,7 +468,6 @@ describe('Estimates Reducer', () => {
           'name',
           false,
           MeasurementSystem.UsScale,
-          'projectId',
           'estimateid',
           'estimatorname',
           new Date()
@@ -479,51 +488,5 @@ describe('Estimates Reducer', () => {
 
     expect(result.isSpinnerVisible).toBeFalsy();
     expect(result.isActionResultSuccessfull).toBeFalsy();
-  });
-
-  it('should set estimatesForProjectStatus to success and remove all estimates where the project id is the same as passed in on deleteAllEstimatesForProjectSuccess', () => {
-    const state = {
-      estimateList: [
-        { id: 'id1', name: 'estimate1', projectId: null, laborUnits: LaborUnits.UKLabour },
-        { id: 'id2', name: 'estimate2', projectId: 'Proj_2', laborUnits: LaborUnits.CHLabour },
-        { id: 'id1', name: 'estimate1', projectId: 'proj_1', laborUnits: LaborUnits.UKLabour },
-        { id: 'id2', name: 'estimate2', projectId: 'proj_1', laborUnits: LaborUnits.CHLabour },
-      ],
-      estimatesForProjectStatus: undefined,
-    };
-
-    const result = estimatesReducer(
-      <any>state,
-      EstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: 'proj_1' })
-    );
-
-    expect(result.estimateList).toEqual(<any>[
-      { id: 'id1', name: 'estimate1', projectId: null, laborUnits: LaborUnits.UKLabour },
-      { id: 'id2', name: 'estimate2', projectId: 'Proj_2', laborUnits: LaborUnits.CHLabour },
-    ]);
-    expect(result.estimatesForProjectStatus).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
-  });
-
-  it('should set estimatesForProjectStatus to fail on deleteAllEstimatesForProjectFailure', () => {
-    const state = {
-      estimatesForProjectStatus: undefined,
-    };
-
-    const result = estimatesReducer(<any>state, EstimateActions.deleteAllEstimatesForProjectFailure({ error: null }));
-
-    expect(result.estimatesForProjectStatus).toEqual(ProjectStatus.DeleteAllEstimatesForProjectFailed);
-  });
-
-  it('should set estimatesForProjectStatus to pending on DeleteAllEstimatesForProject', () => {
-    const state = {
-      estimatesForProjectStatus: undefined,
-    };
-
-    const result = estimatesReducer(
-      <any>state,
-      EstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' })
-    );
-
-    expect(result.estimatesForProjectStatus).toEqual(ProjectStatus.DeleteAllEstimatesForProjectPending);
   });
 });
