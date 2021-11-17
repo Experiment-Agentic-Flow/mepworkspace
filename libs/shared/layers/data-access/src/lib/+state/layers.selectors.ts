@@ -30,7 +30,7 @@ const getActiveLayer = createSelector(getLayersState, (state) => {
   return state.layers.find(x => x.id === state.activeLayerId) || state.layers.find(x => x.id === 'default') || null;
 });
 
-const getActiveLayerId = createSelector(getActiveLayer, layer => layer.id);
+const getActiveLayerId = createSelector(getActiveLayer, layer => layer?.id);
 
 export const layersQuery = {
     getLayersState,
