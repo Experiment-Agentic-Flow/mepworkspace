@@ -6,7 +6,6 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
 import { NodeSolution, UniqueArticleData } from '../util/element-model';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
@@ -31,9 +30,11 @@ export class SolutionService {
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
+        'Use-Topaz-V3': UserConfig.UseTopazV3.toString(),
         Authorization: `Bearer ${UserConfig.GetAccessToken}`
       })
     };
+
     const node = UserConfig.GetDtoNodeJson;
     // use this for testing
     // tslint:disable-next-line: max-line-length
