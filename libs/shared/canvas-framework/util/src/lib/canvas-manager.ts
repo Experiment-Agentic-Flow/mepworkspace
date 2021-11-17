@@ -999,7 +999,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
@@ -1042,7 +1042,7 @@ export class CanvasManager {
 
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+      this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
       this.bindObjectDecorations();
     }
   }
@@ -1068,7 +1068,7 @@ export class CanvasManager {
   private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
