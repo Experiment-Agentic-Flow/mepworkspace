@@ -37,7 +37,9 @@
     "unknown": "Unbekannt",
     "totalLength": "Gesamtlänge",
     "totalCount": "Gesamtanzahl",
-    "of": "von"
+    "of": "von",
+    "area": "Bereich",
+    "perimeter": "Umfang"
   },
   "sidebar": {
     "annotation": "Anmerkung",

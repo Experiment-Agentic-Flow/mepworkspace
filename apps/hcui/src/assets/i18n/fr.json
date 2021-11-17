@@ -675,6 +675,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
+      "split": "Fractionner",
       "commit": "Valider",
       "cancel": "Annuler",
       "bringToFront": "Mettre au premier plan",
