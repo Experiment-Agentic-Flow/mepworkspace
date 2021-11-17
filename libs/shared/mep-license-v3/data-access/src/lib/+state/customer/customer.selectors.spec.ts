@@ -124,4 +124,20 @@ describe('Customer Selectors', () => {
     expect(result).not.toBeNull();
     expect(result).toBe(storeState.customer.showCustomerSelection);
   });
+
+  describe('getSku()', () => {
+    it('getSku() should return the sku from the customer state', () => {
+      const result = customerQuery.getSku(storeState);
+
+      expect(result).toEqual('sku-product-2');
+    });
+
+    it('should return null if the current customer is not found', () => {
+      storeState.customer.selectedId = "incorrect";
+
+      const result = customerQuery.getSku(storeState);
+      expect(result).toEqual(null);
+    });
+
+  });
 });

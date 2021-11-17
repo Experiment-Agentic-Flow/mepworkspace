@@ -21,6 +21,7 @@ export interface IEnvironment {
   readonly regionLocales: LocalesRecord;
   featureFlagURI: string;
   readonly aptrinsicKey: string;
+  readonly termsURI: string;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -45,4 +46,5 @@ export class IEnvironmentTest implements IEnvironment {
   regionLocales = null;
   featureFlagURI = null;
   aptrinsicKey = null;
+  termsURI = null;
 }
