@@ -1,10 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -20,8 +19,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
   annotationCount: {counted:number, totalCount:number};
-  includeInCount;
-  includeInCount$;
+  includeInCount: boolean;
+
   constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationType$ = this.annotationsFacade.annotationType$;
@@ -29,13 +28,6 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-   this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(selectedId => {
-    if(selectedId){
-    this.annotationsFacade.annotationCountedValue$.pipe(takeWhile(() => this.alive)).subscribe(annotationId => {
-      this.includeInCount = annotationId;
-     });
-    }
-  });
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
       this.annotationGroupDetails = annotationGroup;
     });
@@ -47,13 +39,21 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationCount => {
       this.annotationCount = annotationCount;
     });
+    
+    this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(annotationId => {
+      if (annotationId) {
+        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(counted => {
+          this.includeInCount = this.annotationCount?.counted === 0 ? false  : counted;
+        });
+      }
+    });
   }
  
   ngOnDestroy(): void {
     this.alive = false;
   }
-  onCheckboxChange(e){
-    //const count = this.includeInCount 
+  
+  onIncludeInCountChange(e) {
     this.annotationsFacade.includeInCount(e.target.checked);
   }
 }

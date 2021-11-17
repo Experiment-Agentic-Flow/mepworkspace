@@ -27,7 +27,7 @@ export class AnnotationsFacade {
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
-  annotationCountedValue$ = this.store.select(annotationsQuery.getIncludeInCount);
+  countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -96,25 +96,27 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
   }
 
-  setSelectedAnnotationGroup(annotationId: string) {
-    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationId));
-  }
-  setSelectedAnnotationId(annotationId: string){
-    this.store.dispatch(AnnotationActions.setSelectedAnnotationId(annotationId));
+  setSelectedAnnotationGroup(annotationGroupId: string) {
+    this.store.dispatch(AnnotationActions.setSelectedAnnotation(annotationGroupId));
   }
 
   clearSelectedAnnotationGroup() {
     this.store.dispatch(AnnotationActions.clearSelectedAnnotation());
   }
-  clearSelectedAnnotationId(){
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotationId());
-  }
 
   selectedAnnotationStyleChanged(styleId: string){
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
-  
-  includeInCount(count: boolean){
-    this.store.dispatch(AnnotationActions.includeInCount(count));
+
+  setSelectedAnnotationId(annotationId: string){
+    this.store.dispatch(AnnotationActions.setSelectedAnnotationId(annotationId));
+  }
+
+  clearSelectedAnnotationId(){
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotationId());
+  }
+
+  includeInCount(counted: boolean){
+    this.store.dispatch(AnnotationActions.includeInCount(counted));
   }
 }
