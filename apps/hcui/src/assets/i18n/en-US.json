@@ -898,6 +898,10 @@
       "size": "Size"
     }
   },
+  "origin": {
+    "Manual": "Manual",
+    "Model3D": "3D Model"
+  },
   "source": {
     "ItemLibrary": "Item Library",
     "Assemblies": "Assemblies",

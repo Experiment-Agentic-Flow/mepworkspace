@@ -12,6 +12,7 @@ export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
 export * from './lib/models/catalog';
+export * from './lib/models/origin';
 
 export * from './lib/models/thumbnail-model';
 
@@ -52,6 +53,7 @@ export * from './lib/models/wbs/workbreakdown-tree';
 export * from './lib/models/contract-management/contacts/contact';
 export * from './lib/models/contract-management/sites/site';
 export * from './lib/models/catalog-translated';
+export * from './lib/models/origin-translated';
 export * from './lib/models/symbol-points/symbol-points';
 export * from './lib/models/tier.model';
 export * from './lib/models/wbs/wbs-tree-filter.model';

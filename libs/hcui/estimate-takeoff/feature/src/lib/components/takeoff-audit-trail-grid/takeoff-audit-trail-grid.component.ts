@@ -26,7 +26,7 @@ import {
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
-import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, EstimateLineItem, Origin, OriginTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
@@ -55,6 +55,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   sourceFilterValues: CatalogTranslated[] = [];
+  originFilterValues: OriginTranslated[] = [];
 
   deletedWbsNodes: WbsNode[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -83,6 +84,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
+      this.originFilterValues = this.gridConfigFactory.getOriginFilterValues(viewType);
       this.createGridOptions();
     });
 
@@ -145,10 +147,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       displayExpr: 'translation',
     };
 
+    this.gridOptions.columns.find((col) => col.dataField === 'origin').lookup = {
+      dataSource: (options) => {
+        return {
+          store: this.originFilterValues,
+          filter: options.data ? ['Origin', '=', options.data.Origin] : null,
+        };
+      },
+      valueExpr: 'key',
+      displayExpr: 'translation',
+    };
+
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
 
     this.gridOptions.columns.find((col) => col.dataField === 'drawingName').calculateCellValue = this.getDrawingName;
+    this.gridOptions.columns.find((col) => col.dataField === 'origin').calculateCellValue = this.getOrigin;
   }
 
   private prepareGridToolBar() {
@@ -374,6 +388,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   refreshGrid() {
     this.mepGrid.dxGrid?.instance.refresh();
   }
+
+  getOrigin = (rowData) => {
+    if (!rowData.origin) {
+      return Origin.Manual;
+    }
+    return rowData.origin;
+  };
 
   getWbsTreeNameFromDatafield(dataField: string) {
     if (dataField === 'workBreakdown1') {
