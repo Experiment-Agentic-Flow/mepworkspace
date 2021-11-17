@@ -11,6 +11,7 @@ import { CanvasCommand, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-m
 import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -79,9 +80,11 @@ export class CanvasToolbarComponent implements OnInit {
     }
   }
 
-  setActiveStyle(styleId: string) {
-    if(styleId) {
-      this.stateService.setActiveStyle(styleId);
+  setActiveLayerAndStyle(layer: LayerNode) {
+    this.stateService.setActiveLayer(layer.id);
+
+    if (layer.metadata.styleReferenceId) {
+      this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }
 

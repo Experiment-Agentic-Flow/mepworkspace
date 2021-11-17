@@ -13,13 +13,15 @@ import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
   const stateServiceStub = {
     featureLayers$: of(),
-    setActiveStyle: () => {}
+    setActiveStyle: () => {},
+    setActiveLayer: () => {}
   };
   const drawingFacadeStub = <any>{
     loaded$: of([]),
@@ -215,20 +217,31 @@ describe('CanvasToolbarComponent', () => {
     );
   });
 
-  describe('setActiveStyle$', () => {
-    it('should set style id if defined', () => {
+  describe('setActiveLayerAndStyle', () => {
+    it('should set active layer by id', () => {
       const stateServiceStub = TestBed.inject(StateService);
-      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
+      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveLayer');
+      const layer = { id: '1', metadata: { styleReferenceId: '1' }} as LayerNode;
 
-      component.setActiveStyle('1');
+      component.setActiveLayerAndStyle(layer);
       expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
     });
 
-    it('should not set style id if defined', () => {
+    it('should set style id if defined', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
+      const layer = { id: '1', metadata: { styleReferenceId: '1' }} as LayerNode;
+
+      component.setActiveLayerAndStyle(layer);
+      expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
+    });
+
+    it('should not set style id if null', () => {
       const stateServiceStub = TestBed.inject(StateService);
       const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
 
-      component.setActiveStyle(null);
+      const layer = { id: '1', metadata: { styleReferenceId: null }} as LayerNode;
+      component.setActiveLayerAndStyle(layer);
       expect(setActiveStyleSpy).not.toHaveBeenCalled();
     });
   });
