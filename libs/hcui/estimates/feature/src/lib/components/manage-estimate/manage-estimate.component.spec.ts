@@ -260,11 +260,12 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('should set selectedMeasuringUnit to imperial when not ukLicense or chLicense', () => {
+      it('should set selectedMeasuringUnit to imperial when not ukLicense or chLicense and if the user is from US region', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.defaultMeasurementUnits$ = of('UsScale');
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
@@ -1143,6 +1144,31 @@ describe('ManageEstimateComponent', () => {
 
             expect(estimateNameControl.errors).toBeDefined();
             expect(component.showWarningForInvalidEstimateName).toBeFalsy();
+          }
+        );
+    });
+
+    describe('get() showWarningForInvalidMeasurementUnits', () => {
+      using
+        .cases([''], [null], [undefined])
+        .it(
+          'measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation',
+          (measurementUnits) => {
+            const stateServiceStub: StateService = TestBed.inject(StateService);
+            stateServiceStub.isCHLicense$ = of(false);
+            stateServiceStub.isUkLicense$ = of(false);
+            stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            component.isNewEstimate = true;
+            fixture.detectChanges();
+
+            const measurementUnitsControl = component.estimateForm.get('measurementUnits');
+            measurementUnitsControl.setValue(measurementUnits);
+            component.isOnSubmit = true;
+
+            expect(measurementUnitsControl.errors).toBeDefined();
+            expect(component.showWarningForInvalidMeasurementUnits).toBe(true);
           }
         );
     });

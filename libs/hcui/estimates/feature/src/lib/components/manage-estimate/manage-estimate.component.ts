@@ -175,24 +175,27 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setDefaultValues() {
-    this.currentMeasuringUnit = null;
-    if (this.isUkLicense || this.isCHLicense) {
-      this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
-      this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
-    }
-    else {
-      if (this.region === Discriminator.US) {
-        this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
+    this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(defaultMeasurementUnits => this.defaultMeasurementUnits = defaultMeasurementUnits);
+      if (this.isUkLicense || this.isCHLicense) {
+        this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
+        this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
       }
-      this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
-    }
-    
-    this.currentStatus = this.statuses.filter(
-      (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
-    )[0];
+      else {
+        this.currentMeasuringUnit = this.defaultMeasurementUnits ?? this.getEnumKeyAsString(MeasurementSystem.UsScale);
+        // Force radio buttons unselected CA users
+        if (this.region === Discriminator.CA) {
+          this.currentMeasuringUnit = null;
+        }
+        this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
+      }
+      
+      this.currentStatus = this.statuses.filter(
+        (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
+      )[0];
 
-    this.setControlValue('measurementUnits', this.currentMeasuringUnit);
-    this.setControlValue('contentLanguageSelector', null);
+      this.setControlValue('measurementUnits', this.currentMeasuringUnit);
+      this.setControlValue('contentLanguageSelector', null);
+    
   }
 
   onShowing() {
