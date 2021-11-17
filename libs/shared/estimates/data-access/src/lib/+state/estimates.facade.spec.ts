@@ -4,14 +4,13 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { of, EMPTY } from 'rxjs';
 
 import { Currency } from '@hcworkspace/utils-common';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { Region, DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 import * as EstimateActions from './estimates.actions';
-import { Estimate, draft, LaborUnits } from '../models';
 import { EstimatesFacade } from './estimates.facade';
 import { EstimatesState, EstimatePartialState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
+import { DRAFT, Estimate, LaborUnits } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
@@ -38,7 +37,7 @@ describe('EstimatesFacade', () => {
           mcaaLaborChosen: false,
           region: 'US',
           industry: 'Mechanical',
-          status: draft,
+          status: DRAFT,
           contentLanguage: 'en',
         },
       ],
@@ -148,55 +147,6 @@ describe('EstimatesFacade', () => {
     });
   });
 
-  describe('selectedEstimateWbsTreeList$', () => {
-    it('should provide the selected estimate wbs tree list from state', () => {
-      const wbsTreeList = <WorkBreakdownTree[]>[
-        {
-          color: 'red',
-          id: 'treeId',
-          name: 'WorkBreakdown',
-        },
-      ];
-
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getWbsTreeList) {
-          return of(wbsTreeList);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-
-      const emits = [];
-      subject.wbsTreeList$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toEqual(wbsTreeList);
-    });
-  });
-
-  describe('hasOrphanedEstimates$', () => {
-    it('should provide the the hasOrphanedEstimate status from state', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === estimatesQuery.getHasEstimatesWithoutAProject) {
-          return of(true);
-        }
-        return EMPTY;
-      });
-
-      const subject = new EstimatesFacade(store);
-
-      const emits = [];
-      subject.hasEstimatesWithoutAProject$.subscribe((val) => {
-        emits.push(val);
-      });
-
-      expect(emits[0]).toBe(true);
-    });
-  });
-
   it('loadAll() should dispatch a LoadEstimates', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
@@ -283,24 +233,6 @@ describe('EstimatesFacade', () => {
     });
 
     expect(emits[0]).toEqual('Draft');
-  });
-
-  it('estimatesForProjectStatus$ should return the status for the the estimates in a project', () => {
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === estimatesQuery.getEstimatesForProjectStatus) {
-        return of(ProjectStatus.DeleteAllEstimatesForProjectFailed);
-      }
-      return EMPTY;
-    });
-
-    const subject = new EstimatesFacade(store);
-    const emits = [];
-
-    subject.estimatesForProjectStatus$.subscribe((result) => {
-      emits.push(result);
-    });
-
-    expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectFailed);
   });
 
   it('selectedEstimateRegion$ should return the region of the selected Estimate', () => {
@@ -395,7 +327,6 @@ describe('EstimatesFacade', () => {
     expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
 
-
   it('editEstimate should dispatch EditEstimate action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
@@ -453,15 +384,5 @@ describe('EstimatesFacade', () => {
 
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(EstimateActions.clearSelectedEstimate());
-  });
-
-  it('deleteAllEstimatesForProject should dispatch a DeleteAllEstimatesForProject action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    facade.deleteAllEstimatesForProject('proj_123');
-
-    const action = dispatchSpy.calls.first().args[0];
-
-    expect(action).toEqual(EstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }));
   });
 });

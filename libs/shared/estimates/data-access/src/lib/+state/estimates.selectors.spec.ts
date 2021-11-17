@@ -1,8 +1,7 @@
+import { Estimate, LaborUnits, MeasurementSystem, DRAFT } from '@hcworkspace/shared/estimates/model';
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -16,19 +15,15 @@ describe('Estimates Selectors', () => {
       name: string,
       isDeleted: boolean,
       measurementSystem: MeasurementSystem,
-      projectId: string,
       estimateid: string,
       estimatorName: string,
       dueDate: Date,
-      isPricingLoaded: boolean = undefined,
-      workBreakdownTreeList: WorkBreakdownTree[] = [],
       physicalDrawings: PhysicalDrawing[] = []
     ): Estimate => ({
       id,
       name: name || `name-${id}`,
       isDeleted: isDeleted,
       measurementSystem: measurementSystem,
-      projectId: projectId,
       estimateid: estimateid,
       estimatorName: estimatorName,
       dueDate: dueDate,
@@ -41,9 +36,8 @@ describe('Estimates Selectors', () => {
       mcaaLaborChosen: false,
       region: 'US',
       industry: DiscriminatorIndustry.Mechanical,
-      status: draft,
+      status: DRAFT,
       contentLanguage: 'en',
-      workBreakdownTreeList: workBreakdownTreeList,
     });
 
     storeState = {
@@ -54,24 +48,19 @@ describe('Estimates Selectors', () => {
             'name',
             false,
             MeasurementSystem.MetricScale,
-            'projectId',
             'estimateid',
             'estimatorname',
-            new Date(),
-            true
+            new Date()
           ),
           createEstimates(
             'PRODUCT-BBB',
             'name',
             false,
             MeasurementSystem.UsScale,
-            'projectId',
             'estimateid',
             'estimatorname',
             new Date(),
-            false,
-            [<WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red' }],
-            <any>[
+            [
               { id: 'drawing1', name: 'name-drawing1' },
               { id: 'drawing2', name: 'name-drawing2' },
             ]
@@ -81,7 +70,6 @@ describe('Estimates Selectors', () => {
             'name',
             false,
             MeasurementSystem.UsScale,
-            'projectId',
             'estimateid',
             'estimatorname',
             new Date()
@@ -100,7 +88,6 @@ describe('Estimates Selectors', () => {
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
-        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess,
       },
     };
   });
@@ -140,23 +127,12 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    describe('getHasEstimatesWithoutAProject()', () => {
-      it('should return false if all estimates have a project id', () => {
-        storeState.estimates.estimateList[0].projectId = 'Proj1';
-        const result = estimatesQuery.getHasEstimatesWithoutAProject(storeState);
-
-        expect(result).toBe(false);
-      });
-
-      it('should return true if any estimates dont have a project id', () => {
-        storeState.estimates.estimateList[0].projectId = '';
-        const result = estimatesQuery.getHasEstimatesWithoutAProject(storeState);
-
-        expect(result).toBe(true);
-      });
-    });
-
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
+      storeState.estimates.estimateList[1].physicalDrawings = [
+        { id: 'drawing1', name: 'name-drawing1' },
+        { id: 'drawing2', name: 'name-drawing2' },
+      ];
+
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
       expect(result).toEqual(<any>[
         { id: 'drawing1', name: 'name-drawing1' },
@@ -222,7 +198,7 @@ describe('Estimates Selectors', () => {
     it('getCurrentStatus() should return the currentStatus', () => {
       const currentStatus = estimatesQuery.getCurrentStatus(storeState);
       const result = currentStatus('PRODUCT-AAA');
-      expect(result).toEqual(draft);
+      expect(result).toEqual(DRAFT);
     });
 
     it('getCurrentStatus() should return empty string in case the estimate is not found', () => {
@@ -309,38 +285,6 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getActionResultState(storeState);
 
       expect(result).toBe(false);
-    });
-
-    it('getEstimatesForProjectStatus() should return the action estimates for project status', () => {
-      const result = estimatesQuery.getEstimatesForProjectStatus(storeState);
-
-      expect(result).toBe(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
-    });
-  });
-
-  describe('getWbsTreeList()', () => {
-    it('should return the list of wbs tree, for each estimate', () => {
-      storeState.estimates.selectedId = 'PRODUCT-BBB';
-      const result = estimatesQuery.getWbsTreeList(storeState);
-
-      expect(result).toEqual([
-        <WorkBreakdownTree>{
-          color: 'red',
-          id: 'treeId',
-          name: 'WorkBreakdown',
-        },
-      ]);
-    });
-
-    it('should return an empty list if the estimate is not loaded', () => {
-      const updatedState = {
-        estimates: {
-          loaded: false,
-        },
-      };
-
-      const result = estimatesQuery.getWbsTreeList(updatedState);
-      expect(result).toEqual([]);
     });
   });
 });

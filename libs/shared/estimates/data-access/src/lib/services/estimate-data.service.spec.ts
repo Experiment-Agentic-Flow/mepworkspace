@@ -1,10 +1,11 @@
 import { Currency } from '@hcworkspace/utils-common';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimateDataService } from './estimate-data.service';
-import { EstimatesConfig } from '../../../../../../hcui/estimates/data-access/src/lib/config/estimates.config';
+import { EstimatesConfig } from '../config/estimates.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed, inject } from '@angular/core/testing';
-import { draft, Estimate } from '@hcworkspace/shared/estimates/model';
+import { Estimate } from 'libs/shared/estimates/model/src/lib/models/estimate';
+import { DRAFT } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
@@ -50,7 +51,7 @@ describe('EstimateDataService', () => {
 
   describe('getEstimate', () => {
     it('should return the specified from the server', () => {
-      const testId = 'testId'
+      const testId = 'testId';
       config.estimateDataURI = 'http://service/estimatedata/estimate';
 
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -187,7 +188,6 @@ describe('EstimateDataService', () => {
         id: 'abc',
         name: 'ekp',
         isDeleted: false,
-        projectId: '',
         estimateid: 'id1',
         estimatorName: 'string',
         dueDate: null,
@@ -202,7 +202,7 @@ describe('EstimateDataService', () => {
         mcaaLaborChosen: true,
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
-        status: draft,
+        status: DRAFT,
         contentLanguage: 'en',
       };
 
@@ -227,7 +227,6 @@ describe('EstimateDataService', () => {
         id: 'abc',
         name: 'ekp',
         isDeleted: false,
-        projectId: '',
         estimateid: 'id1',
         estimatorName: 'string',
         dueDate: null,
@@ -242,7 +241,7 @@ describe('EstimateDataService', () => {
         mcaaLaborChosen: true,
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
-        status: draft,
+        status: DRAFT,
         contentLanguage: 'en',
       };
 
