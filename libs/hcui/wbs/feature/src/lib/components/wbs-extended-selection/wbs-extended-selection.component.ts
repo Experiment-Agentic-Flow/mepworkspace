@@ -74,7 +74,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
           return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
             map((data) => {
               wbsTreeList.forEach((wbsTree) => {
-                wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
+                wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
               });
               return wbsTreeList;
             })

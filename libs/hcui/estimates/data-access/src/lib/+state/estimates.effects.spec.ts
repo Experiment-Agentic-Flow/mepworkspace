@@ -105,27 +105,7 @@ describe('EstimatesEffects', () => {
       expect(console.error).toHaveBeenCalledTimes(2);
     });
 
-    it('should emit a LoadEstimateSuccess action with the payload of the retrieved estimate that includes the drawing thumbnail Uri', () => {
-      const estimateService = TestBed.inject(EstimateService);
-
-      const createEstimateResponse = cold('-a|', { a: <any>{ id: 'estimate-1' } }, null);
-      spyOn(estimateService, 'getEstimate').and.returnValue(createEstimateResponse);
-
-      const subject = TestBed.inject(EstimatesEffects);
-
-      actions$ = hot('-a', { a: EstimateActions.loadEstimate({ id: 'estimate-1' }) });
-      expect(subject.loadEstimate$).toBeObservable(
-        hot('--a', {
-          a: EstimateActions.loadEstimateSuccess({
-            estimate: <any>{
-              id: 'estimate-1',
-            },
-          }),
-        })
-      );
-    });
-
-    it('should emit an EstimatesLoaded action after success retrieving estimates', () => {
+    it('should emit a LoadEstimatesSuccess action after success retrieving estimates', () => {
       const subject = TestBed.inject(EstimatesEffects);
 
       const estimateResponse = of([
@@ -159,6 +139,56 @@ describe('EstimatesEffects', () => {
       subject.loadEstimates$.subscribe();
 
       expect(serviceSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadEstimate$', () => {
+    it('should emit an error action when there has been error retrieving an estimate', () => {
+      const estimateService = TestBed.inject(EstimateService);
+      const subject = TestBed.inject(EstimatesEffects);
+
+      const response = cold('#', null, 'error');
+      spyOn(estimateService, 'getEstimate').and.returnValue(response);
+
+      actions$ = hot('-a', { a: EstimateActions.loadEstimate({ id: 'estimate-1' }) });
+
+      expect(subject.loadEstimate$).toBeObservable(
+        hot('-a', { a: EstimateActions.loadEstimateFailure({ error: 'error' }) })
+      );
+      expect(console.error).toHaveBeenCalledTimes(2);
+    });
+
+    it('should emit a LoadEstimateSuccess action after success retrieving estimate', () => {
+      const estimateService = TestBed.inject(EstimateService);
+
+      const response = cold('-a|', { a: <any>{ id: 'estimate-1' } }, null);
+      spyOn(estimateService, 'getEstimate').and.returnValue(response);
+
+      const subject = TestBed.inject(EstimatesEffects);
+
+      actions$ = hot('-a', { a: EstimateActions.loadEstimate({ id: 'estimate-1' }) });
+      expect(subject.loadEstimate$).toBeObservable(
+        hot('--a', {
+          a: EstimateActions.loadEstimateSuccess({
+            estimate: <any>{
+              id: 'estimate-1',
+            },
+          }),
+        })
+      );
+    });
+
+    it('should call EstimateDataService', () => {
+      const estimateService = TestBed.inject(EstimateService);
+      const subject = TestBed.inject(EstimatesEffects);
+      const id = 'estimate-1';
+      const serviceSpy = spyOn(estimateService, 'getEstimate').and.returnValue(of(<Estimate>{}));
+      actions$ = of(EstimateActions.loadEstimate({ id: id }));
+
+      subject.loadEstimate$.subscribe();
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(id);
     });
   });
 
