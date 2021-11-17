@@ -54,7 +54,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         },
       ]);
     },
-    getTreeIdColors() {
+    getWorkBreakdownTreeIdColors() {
       return of([
         <any>{
           treeId: 'id1',
@@ -286,14 +286,18 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     const estimateWbsTreeList = [
       <WorkBreakdownTree>{
         id: 'id1',
-        name: 'WorkBreakdown2',
+        name: 'Work Breakdown',
       },
       <WorkBreakdownTree>{
         id: 'id2',
-        name: 'WorkBreakdown3',
+        name: 'WorkBreakdown2',
       },
       <WorkBreakdownTree>{
         id: 'id3',
+        name: 'WorkBreakdown3',
+      },
+      <WorkBreakdownTree>{
+        id: 'id4',
         name: 'WorkBreakdown4',
       },
     ];
@@ -310,25 +314,22 @@ describe('BreakWorkBreakdownStructureComponent', () => {
         treeId: 'id3',
         color: 'green',
       },
+      {
+        treeId: 'id4',
+        color: 'yellow',
+      },
     ];
-
-    const dummyPayload = {
-      selectedBreakdown: BreakdownType.WorkBreakdown3,
-    };
 
     const stateService = TestBed.inject(CloseoutStateService);
     spyOnProperty(stateService, 'estimateWbsTreeList$').and.returnValue(of(estimateWbsTreeList));
-    spyOn(stateService, 'getTreeIdColors').and.returnValue(of(treeIdColors));
-
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'breakdown$').and.returnValue(of(dummyPayload));
+    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
 
     fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const result = component.getColor();
+    const result = component.getWorkBreakdownCategoryColor();
 
-    expect(result).toEqual(estimateWbsTreeList[1].color);
+    expect(result).toEqual(estimateWbsTreeList[0].color);
   });
 });
