@@ -13,9 +13,9 @@ describe('StylesOverviewGridColumnDefinition', () => {
   describe('configure custom item columns', () => {
     const cases = [
       { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "20%" } },
-      { propertyName: 'pointStyle', expected: { dataField: 'pointStyle', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
+      { propertyName: 'pointStyle', expected: { dataField: 'pointStyle', alignment: 'left', cssClass: 'read-only-cell', width: "7%" } },
       { propertyName: 'pointSize', expected: { dataField: 'pointSize', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
-      { propertyName: 'strokeWidth', expected: { dataField: 'strokeWidth', alignment: 'left', cssClass: 'read-only-cell', width: "15%" } },
+      { propertyName: 'strokeWidth', expected: { dataField: 'strokeWidth', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
       { propertyName: 'lineColor', expected: { dataField: 'lineColor', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
       { propertyName: 'linePattern', expected: { dataField: 'linePattern', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
       { propertyName: 'highlighterColor', expected: { dataField: 'highlighterColor', alignment: 'left', cssClass: 'read-only-cell', width: "13%" } },

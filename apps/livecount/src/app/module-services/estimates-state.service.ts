@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -27,10 +27,10 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
-  selectedProjectId$: Observable<string>;
+  selectedProjectId$ = of(null);
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
+  isFeatureProWbsEnabled$ = of(false);
 
   constructor(
     licenseFacade: LicenseFacade,

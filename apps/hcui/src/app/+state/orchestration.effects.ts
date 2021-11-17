@@ -1,6 +1,7 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
@@ -309,6 +310,14 @@ export class OrchestrationEffects {
     filter(([action, layersFeature]) => layersFeature),
     map((action) => {
       return LayersActions.initializeEstimateTree();
+    })
+  ));
+
+  clearDrawings$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateActions.clearSelectedEstimate),
+    map((action) => {
+      return new DrawingsActions.ClearDrawings();
     })
   ));
 
