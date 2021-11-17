@@ -105,10 +105,10 @@ export class AnnotationsService {
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotations', annotationGroup);
   }
 
-  saveNonTakeoffAnnotationGroups(annotationGroups: AnnotationGroup[]) {
+  saveAnnotationGroups(annotationGroups: AnnotationGroup[]) {
     const formData = new FormData();
     formData.append('values', JSON.stringify(annotationGroups));
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotationGroups', annotationGroups);
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroups);
   }
 
   loadAnnotationsForDrawing(drawingId: string) {

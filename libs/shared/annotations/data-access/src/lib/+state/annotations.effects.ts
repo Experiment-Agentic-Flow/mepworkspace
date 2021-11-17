@@ -211,8 +211,8 @@ export class AnnotationsEffects {
     })
   ));
 
-  saveNonTakeoffAnnotationGroups$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.saveNonTakeoffAnnotationGroups),
+  splitAnnotations$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.splitAnnotations),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
       action.payload.forEach((group) => {
@@ -224,12 +224,12 @@ export class AnnotationsEffects {
         }
       });
 
-      return this.annotationsService.saveNonTakeoffAnnotationGroups(action.payload).pipe(
+      return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          return AnnotationActions.saveNonTakeoffAnnotationGroupsSuccess(action.payload);
+          return AnnotationActions.splitAnnotationsSuccess(action.payload);
         }),
         catchError(_ => {
-          return of(AnnotationActions.saveNonTakeoffAnnotationGroupsError());
+          return of(AnnotationActions.splitAnnotationsError());
         })
       )
     })

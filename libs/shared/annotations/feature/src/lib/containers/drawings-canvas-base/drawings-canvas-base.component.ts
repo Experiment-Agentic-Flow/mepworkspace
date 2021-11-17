@@ -23,6 +23,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { SaveType } from 'libs/shared/canvas-framework/util/src/lib/core/data-serializer';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -674,8 +675,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           return;
         }
 
-        if (event.data.options.isTransaction === true){
-          this.saveAnnotationsAsTransaction(event.data.objects);
+        if (event.data.options.saveType === SaveType.split){
+          this.saveAnnotationsAsTransaction(event.data.objects, event.data.options.saveType);
         }
         else
         {
@@ -710,7 +711,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //Saves multiple annotationGroups in one transaction
-  private saveAnnotationsAsTransaction(transaction){
+  private saveAnnotationsAsTransaction(transaction, saveType){
     const annotationGroups = [];
 
     transaction.forEach(command => {
@@ -739,8 +740,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     });
     
     //Only implemented unlinked annotations, linked annotations are still to be implemented
-    this.annotationsFacade.saveNonTakeoffAnnotationGroups(annotationGroups);
-    
+
+    switch(saveType){
+      case SaveType.split:
+        this.annotationsFacade.splitAnnotations(annotationGroups);
+        break;
+    }
   }
 
   private getUnlinkedAnnotationObjectsAsAnnotationGroup(objects: (Annotation & { rawShape: string })[]): AnnotationGroup {
