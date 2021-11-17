@@ -1,33 +1,42 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
 import {
+  DxoTooltipTestDoubleComponent,
   DxPopupTestDoubleComponent,
   DxSliderTestDoubleComponent,
-  DxoTooltipTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
 
 describe('AutocountSearchPopupComponent', () => {
   let component: AutoCountSearchPopupComponent;
   let fixture: ComponentFixture<AutoCountSearchPopupComponent>;
 
+  let autocountFacade: AutocountFacade;
   beforeEach(async () => {
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
+
     await TestBed.configureTestingModule({
-      imports: [
-        TranslocoTestingModule,
-        NgSelectModule,
-        FormsModule,        
-        ReactiveFormsModule,
-      ],
+      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [
         DxPopupTestDoubleComponent,
         DxSliderTestDoubleComponent,
         DxoTooltipTestDoubleComponent,
         AutoCountSearchPopupComponent,
       ],
-      providers: [FormBuilder, { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        FormBuilder,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        {
+          provide: AutocountFacade,
+          useValue: autocountFacade,
+        },
+      ],
     }).compileComponents();
   });
 
@@ -44,46 +53,79 @@ describe('AutocountSearchPopupComponent', () => {
   describe('display()', () => {
     it('should display modal window', () => {
       expect(component.isDisplayedModal).toBeFalsy();
-      component.display();
+      component.display('', {} as PatternSearchArea);
       expect(component.isDisplayedModal).toBeTruthy();
     });
   });
 
   describe('search()', () => {
     it('should hide modal window', () => {
-      component.display();
+      component.display('', {} as PatternSearchArea);
       expect(component.isDisplayedModal).toBeTruthy();
 
       component.search();
 
       expect(component.isDisplayedModal).toBeFalsy();
     });
+
+    it('should create pattern search', () => {
+      component.searchName.setValue('My Fixture');
+      component.selectedConfidence = 65;
+
+      component.display('test-url', {
+        canvasHeight: 0,
+        canvasWidth: 1,
+        canvasX: 2,
+        canvasY: 3,
+        patternHeight: 4,
+        patternWidth: 5,
+        patternX: 6,
+        patternY: 7,
+      });
+      component.search();
+
+      expect(autocountFacade.createPatternSearch).toHaveBeenCalledWith({
+        x: 6,
+        y: 7,
+        width: 5,
+        height: 4,
+        confidence: 0.65,
+        rotations: [0],
+        url: 'test-url',
+        name: 'My Fixture',
+      });
+    });
   });
 
   describe('cancel()', () => {
     it('should hide modal window', () => {
-      component.display();
+      component.display('', {} as PatternSearchArea);
       expect(component.isDisplayedModal).toBeTruthy();
 
       component.cancel();
 
       expect(component.isDisplayedModal).toBeFalsy();
     });
-  });
 
-  describe('formatConfidence()', () => {
-    it('confidence should contains %', () => {
-      const value = 80;
+    it('should reset name', () => {
+      component.display('', {} as PatternSearchArea);
+      component.searchName.setValue('My Fixture');
 
-      expect(component.formatConfidence(value)).toEqual(value + '%');
+      component.cancel();
+
+      expect(component.searchName.value).toEqual('');
     });
   });
 
-  describe('formatDegrease()', () => {
-    it('the value should contains degrease char', () => {
-      const value = 10;
+  describe('formatConfidence()', () => {
+    it('result should contain %', () => {
+      expect(component.formatConfidence(80)).toEqual('80%');
+    });
+  });
 
-      expect(component.formatDegrease(value)).toEqual(value + '°');
+  describe('formatDegrees()', () => {
+    it('result should contain degrees char', () => {
+      expect(component.formatDegrees(10)).toEqual('10°');
     });
   });
 
@@ -112,7 +154,7 @@ describe('AutocountSearchPopupComponent', () => {
 
   describe('editSelection()', () => {
     it('should hide modal dialog', () => {
-      component.display();
+      component.display('', {} as PatternSearchArea);
       expect(component.isDisplayedModal).toBeTruthy();
 
       component.editSelection();

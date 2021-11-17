@@ -57,7 +57,6 @@ describe('FavoriteItemsComponent', () => {
           items:[{id: "test"}]
         }),
       setToolbarItems(toolbarItems: MEPToolbarItem[]) {},
-      setSelectedArea() {},
       setSelectedItem(item: any) {},
       loadFavorite(favoriteId){},
       setBreadcrumbs(crumbs){},

@@ -10,7 +10,6 @@ import { takeWhile } from 'rxjs/operators';
   templateUrl: './subaddquote.component.html',
   styleUrls: ['./subaddquote.component.scss'],
 })
-
 export class SubaddquoteComponent implements OnInit, OnDestroy {
   alive = true;
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
@@ -65,12 +64,15 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
       (x) => x.id === this.subContractorGroupModel.id
     );
     this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
+    this.contractPayloadModel.estimateId = this.estimateId;
 
     //if only one subContractor, we're creating a subContractor
     //and need context to which subcontractorgroup to add
     //the subcontractor/quote to
     if (this.subContractorGroupModel.subContractors.length === 1) {
-      this.closeoutFacade.saveSub(this.contractPayloadModel);
+      this.isV2Estimate
+        ? this.closeoutFacade.saveSubUsingLineItemData(this.contractPayloadModel)
+        : this.closeoutFacade.saveSub(this.contractPayloadModel);
     } else {
       this.isV2Estimate
         ? this.closeoutFacade.updateQuoteUsingLineItemData(this.subContractorsSingle, this.estimateId)

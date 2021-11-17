@@ -235,7 +235,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.status = this.currentStatus.type as EstimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
-    this.estimateViewModel.version = 2;
+    this.estimateViewModel.version = this.isNewEstimate ? 2 : this.estimateViewModel.version;
 
     if (this.isNewEstimate) {
       this.estimateViewModel.projectId = this.projectId;

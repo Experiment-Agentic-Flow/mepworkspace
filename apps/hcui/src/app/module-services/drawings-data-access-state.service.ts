@@ -7,18 +7,25 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string>;
+  isometricScale$: Observable<boolean>;
   enableNewScales$: Observable<boolean>;
+  enableAutoCount$: Observable<boolean>;
 
   constructor(private estimatesFacade: EstimatesFacade, private licenseFacade: LicenseFacade) {
     super();
     const environmentFeatures = environment.features;
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale))
-    this.enableNewScales$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales)
+    );
+    this.enableAutoCount$ = this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
+    );
   }
 }

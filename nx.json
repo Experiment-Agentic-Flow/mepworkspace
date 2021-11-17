@@ -49,9 +49,6 @@
     "content-data": {
       "tags": ["scope:legacy"]
     },
-    "mepfeature": {
-      "tags": ["scope:legacy"]
-    },
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
@@ -484,6 +481,12 @@
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
+    "shared-autocount-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-autocount-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
     "shared-user-interface-mep-infographic": {
       "tags": ["scope:shared", "type:ui"]
     },
@@ -525,6 +528,9 @@
     },
     "hcui-estimates-model": {
       "tags": ["scope:hcui", "type:model"]
+    },
+    "shared-user-interface-mep-toast": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }

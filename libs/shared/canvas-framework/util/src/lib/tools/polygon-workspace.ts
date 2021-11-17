@@ -19,7 +19,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
   private polygon = null;
   private runStarted = false;
 
-  constructor(private workspaceUtil: WorkspaceUtil) {
+  constructor(private utilities: Utilities, private workspaceUtil: WorkspaceUtil) {
     super();
   }
 
@@ -144,7 +144,7 @@ export class PolygonWorkspaceTool extends WorkspaceTool {
     // initially the polygon is build with coords of center as top and left
     this.canvas.add(this.polygon);
     this.polygon.setCoords();
-    Utilities.setObjectSpecialStyle(this.polygon);
+    this.utilities.setObjectSpecialStyle(this.polygon);
 
     //clear placeholder lines
     this.canvas.remove(...this.objectsToRemove);

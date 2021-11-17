@@ -1,4 +1,4 @@
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { Observable } from 'rxjs';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 

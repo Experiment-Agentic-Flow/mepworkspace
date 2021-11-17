@@ -4,8 +4,8 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from "@hcworkspace/shared/estimates/data-access";
 import { StateService } from '@hcworkspace/hcui/content-providers/feature'
-import { FeatureToggleData } from "@hcworkspace/data-models/estimate-models";
 import { Estimate } from "@hcworkspace/shared/estimates/model";
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
