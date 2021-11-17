@@ -1,35 +1,37 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { PriceSettingsComponent } from './price-settings.component';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
   const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-    selectDistributors() {}
+    selectDistributors() {},
   });
 
   const stateServiceStub = MockService(StateService, {
     myDistributors$: of([]),
-    loadMyDistributors() {}
+    loadMyDistributors() {},
   });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [PriceSettingsComponent, MockComponent(MEPGridComponent)],
+      declarations: [PriceSettingsComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub }
-      ]
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
     }).compileComponents();
   });
 
@@ -79,10 +81,26 @@ describe('PriceSettingsComponent', () => {
       expect(panelTitle.textContent).toContain('translated-title');
     });
 
+    it('grid selection should call the facade to update store with selected distributors for pricing', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'selectDistributors');
+      const distributorsMock = [{ distributorId: 'id', name: 'example' }];
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
+  
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(distributorsMock);
+    });
+
     describe('configuration', () => {
       it('should not allow grid editing', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+      });
+
+      it('should not allow selecting all grid items', () => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeFalsy();
       });
     });
 
