@@ -177,8 +177,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     this.stateService.toggleAddTakeoffItemSlider(false);
-    const activeDrawingClone = { id: drawingId, name: drawingName, isDigitalDrawing };
-    this.activeDrawing = { ...activeDrawingClone };
     this.isScaleSet = isScaleSet;
     this.closeBottomPanel();
 
