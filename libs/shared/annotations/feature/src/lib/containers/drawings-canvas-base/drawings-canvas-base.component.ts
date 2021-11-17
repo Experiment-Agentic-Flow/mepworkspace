@@ -715,36 +715,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     const annotationGroups = [];
 
     transaction.forEach(command => {
-      if (!command){
-        return;
-      }
-      
-      const objects = command?.objects;
+      const objects = command.objects;
       if (objects?.length < 1) {
         return;
       }
   
       const isLinked = Boolean(objects[0].takeoffId);
-      if (isLinked) {
-        const options = command.options;
-        if (options?.runEnded && options?.isNew) {
-          // No need to save as a transaction and emit as normal
-          // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-          this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
-          return;
-        }
-        annotationGroups.push(this.getLinkedAnnotationObjectsAsAnnotationGroup(objects, command.groupCount));
+      const options = command.options;
+      if (isLinked && options?.runEnded && options?.isNew) {
+        // No need to save as a transaction and emit as normal
+        // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
+        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
+        return;
       } else {
         annotationGroups.push(this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects));
       }
     });
     
-    //Only implemented unlinked annotations, linked annotations are still to be implemented
-
-    switch(saveType){
-      case SaveType.split:
-        this.annotationsFacade.splitAnnotations(annotationGroups);
-        break;
+    if (annotationGroups.length > 0){
+      switch(saveType){
+        case SaveType.split:
+          this.annotationsFacade.splitAnnotations(annotationGroups);
+          break;
+      }
     }
   }
 

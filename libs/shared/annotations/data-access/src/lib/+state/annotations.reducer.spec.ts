@@ -400,6 +400,96 @@ describe('Annotations Reducer', () => {
 
   });
 
+  describe('splitAnnotationsSuccess', () => {
+    it('should add an array of annotation groups in annotationGroups', () => {
+      const mockNewAnnotationGroups = [
+        {
+          id: '111',
+          annotations:[],
+          drawingId:'222',
+          estimateId: '333',
+          estimateLineItemId: null,
+          measureType: null
+        },
+        {
+          id: '112',
+          annotations:[],
+          drawingId:'222',
+          estimateId: '333',
+          estimateLineItemId: null,
+          measureType: null
+        }
+      ]
+      
+     
+
+      const action = annotationsActions.splitAnnotationsSuccess(mockNewAnnotationGroups);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(2);
+      expect(result.annotationGroups).toEqual(mockNewAnnotationGroups);
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+
+    it('should find and replace any existing annotation groups in annotationGroups', () => {
+      const mockNewAnnotationGroups = [
+        {
+          id: 'g1',
+          annotations: <any>[
+            { id: "a1", type: "line", groupType: "arrow", groupId: "g1" },
+            { id: "a2", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
+            { id: "a3", type: "circle", groupType: "arrow", groupId: "g1" }
+          ],
+          drawingId:'222',
+          estimateId: '333',
+          estimateLineItemId: null,
+          measureType: null
+      },
+      {
+        id: 'g2',
+        annotations: <any>[
+          { id: "a12", type: "line", groupType: "arrow", groupId: "g1" },
+          { id: "a22", type: "triangle", groupType: "arrow", groupId: "g1", height: 4242},
+          { id: "a32", type: "circle", groupType: "arrow", groupId: "g1" }
+        ],
+        drawingId:'222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        measureType: null
+      }
+    ]
+
+      const state = <any>{...initialState, annotationGroups: [
+        {
+          ...mockNewAnnotationGroups[0],
+          annotations: [ { id: "aold", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
+        },
+        {
+          ...mockNewAnnotationGroups[1],
+          annotations: [ { id: "a1old", type: "triangle", groupType: "triangle", groupId: "g1", height: 42 } ],
+        },
+        { ...mockNewAnnotationGroups[0], id: 'g3' },
+      ]};
+
+      const action = annotationsActions.splitAnnotationsSuccess(mockNewAnnotationGroups);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(3);
+      expect(result.annotationGroups.some(a => a.id === "g3"));
+      const found = result.annotationGroups.find(a => a.id === "g1");
+      expect(found.annotations.length).toEqual(3);
+      expect(found.annotations[1].height).toEqual(4242);
+
+      const found1 = result.annotationGroups.find(a => a.id === "g2");
+      expect(found1.annotations.length).toEqual(3);
+      expect(found1.annotations[0].id).toEqual("a12");
+      expect(result.isCanvasRefreshEnabled).toBe(false);
+    });
+
+  });
+
   describe('updateAnnotationGroupSuccess', () => {
     it('should replace an existing annotation group in annotationGroups', () => {
       const mockNewAnnotationGroup: AnnotationGroup = {
