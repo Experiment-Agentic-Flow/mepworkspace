@@ -21,13 +21,14 @@ import WorkspaceUtil from '../core/utilities.workspace';
  *          self.CALLBACK.presentCalibratedScaleCallBack
  */
 export default class CircleTool {
-  static bindToolCircle(workspaceUtil: WorkspaceUtil) {
+  static bindToolCircle(utilities: Utilities, workspaceUtil: WorkspaceUtil) {
     const utilitiesWorkspace = workspaceUtil;
     var options = {
       groupId: '',
       groupType: 'circle',
       detailScaleMultiplier: 0,
       workspaceId: '',
+      circleStyle: Constants.CIRCLE_STYLES.circle,
     };
 
     var mouseState: any;
@@ -44,7 +45,7 @@ export default class CircleTool {
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
         circle = ObjectFactory.buildCircle(options, mouseStartCoord.x, mouseStartCoord.y);
-        Utilities.setObjectSpecialStyle(circle);
+        utilities.setObjectSpecialStyle(circle);
         circle.setCoords();
         ActiveCanvas.foregroundCanvas.add(circle);
 
@@ -66,7 +67,7 @@ export default class CircleTool {
         Calculate.setCircleDimensions(circle, radius);
 
         Utilities.displayAreaAndPerimeter(circle);
-        Utilities.setObjectSpecialStyle(circle);
+        utilities.setObjectSpecialStyle(circle);
         circle.setCoords();
         ActiveCanvas.foregroundCanvas.requestRenderAll();
       }

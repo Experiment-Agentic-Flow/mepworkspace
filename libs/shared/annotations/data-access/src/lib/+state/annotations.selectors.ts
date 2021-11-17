@@ -81,10 +81,10 @@ const getAnnotationCount = createSelector(getSelectedAnnotationGroup, (currentAn
   }
 });
 
-const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
-  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-    const totalSegmentsCount = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line).length;
-    const countedSegments = currentAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line && x.counted === true).length;
+const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationGroup, (selectedAnnotation) => {
+  if (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
+    const totalSegmentsCount = selectedAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line).length;
+    const countedSegments = selectedAnnotation.annotations.filter((x) => x.type === AnnotationsConstants.TYPE.line && x.counted === true).length;
     return { countedSegments: countedSegments, totalCount: totalSegmentsCount };
   }
   return { countedSegments: 0, totalCount: 0 };

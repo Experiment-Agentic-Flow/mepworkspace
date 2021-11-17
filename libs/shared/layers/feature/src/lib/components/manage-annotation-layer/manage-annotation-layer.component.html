@@ -47,7 +47,7 @@
     [width]="420"
     [height]="260"
     [showTitle]="true"
-    title="{{t('createLayer')}}"
+    title="{{ !layer ? t('createLayer') : t('editLayer') }}"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [showCloseButton]="true"
@@ -57,6 +57,6 @@
     mepSpinnerSize="large"
     (onShowing)="onShowing($event)"
   >
-    <mep-new-layer></mep-new-layer>    
+    <mep-new-layer [layer]="layer"></mep-new-layer>    
   </dx-popup>
 </div>

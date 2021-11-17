@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'mep-welcome',

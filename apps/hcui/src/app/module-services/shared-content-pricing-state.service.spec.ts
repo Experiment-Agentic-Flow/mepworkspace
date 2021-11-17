@@ -1,0 +1,50 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
+
+describe('SharedContentPricingStateService', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        SharedContentPricingStateService,
+        {
+          provide: TranslocoService,
+          useFactory: () =>
+            MockService(TranslocoService, <any>{
+              selectTranslateObject() {
+                return of({ summary: 'Summary' });
+              },
+            }),
+        },
+        {
+          provide: NavigationFacade,
+          useFactory: () =>
+            MockService(NavigationFacade, {
+              title$: of('estimate-name'),
+            }),
+        },
+      ],
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(SharedContentPricingStateService);
+    expect(subject).toBeTruthy();
+  });
+
+  it('should build the starting breadcrumb', () => {
+    const subject = TestBed.inject(SharedContentPricingStateService);
+
+    const emits = [];
+    subject.startingBreadcrumb$.subscribe((breadcrumb) => emits.push(breadcrumb));
+
+    expect(emits[0].length).toEqual(2);
+    expect(emits[0][0]).toEqual({ name: 'estimate-name', path: '/summary' });
+    expect(emits[0][1]).toEqual({ name: 'Summary', path: '/summary' });
+  });
+});

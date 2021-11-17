@@ -38,7 +38,9 @@
     "totalLength": "Gesamtlänge",
     "totalCount": "Gesamtanzahl",
     "of": "von",
-    "totalSegments": "Segmente insgesamt"
+    "totalSegments": "Segmente insgesamt",
+    "area": "Bereich",
+    "perimeter": "Umfang"
   },
   "sidebar": {
     "annotation": "Anmerkung",
