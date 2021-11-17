@@ -1,24 +1,26 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AnnotationObjectInfo,
   AnnotationObjectStyler,
   AnnotationsConstants,
-  RuleResultFactory,
-  ObjectUtils,
-  AnnotationObjectInfo,
   ClipboardRulesService,
+  ObjectUtils,
+  RuleResultFactory,
 } from '@hcworkspace/shared/annotations/util';
-import { AnnotationClipboard } from './annotation.clipboard';
-import { ToastService } from '@hcworkspace/utils-common';
 import {
   CanvasManager,
   CursorEventsProcessor,
   FabricExtensionsService,
-  ObjectConnection,
+  ObjectConnectionIds,
   ObjectFactory,
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { MockService } from 'ng-mocks';
+import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { fabric } from 'fabric';
+import * as _ from 'lodash';
+import { MockService } from 'ng-mocks';
+import { AnnotationClipboard } from './annotation.clipboard';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
@@ -683,11 +685,29 @@ describe('AnnotationClipboard', () => {
       it('should set connections and details scale multiplier for dimensionLine', () => {
         const groupId = 'groupId';
 
+        spyOn(fabric, 'Group').and.callFake(function (objects) {
+          this.type = 'group';
+          this._objects = objects;
+          this.clone = function (cloneCallback) {
+            cloneCallback(Object.assign({}, this));
+          };
+          this.set = function (propertySet) {
+            Object.assign(this, propertySet);
+          };
+          this.getObjects = function () {
+            return [...this._objects];
+          };
+          this.ungroupOnCanvas = () => {};
+          return this as fabric.Group;
+        });
+
         let startAmorphousVertex = {
+          id: 'old-startAmorphousVertex-id',
           type: 'amorphousVertex',
           groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
           ordinal: 1,
           groupId,
+          connectionIds: [] as ObjectConnectionIds[],
           clone: function (cloneCallback) {
             cloneCallback(Object.assign({}, this));
           },
@@ -701,18 +721,9 @@ describe('AnnotationClipboard', () => {
             bl: { x: 1, y: 2 },
             br: { x: 2, y: 2 },
           }),
-          toObject: function (properties) {
-            if (typeof properties === 'function') {
-              return properties;
-            }
-
-            const clone = Object.assign({}, this);
-            delete clone.group;
-            return clone;
-          },
-          _set: jasmine.createSpy('fabric.Object._set'),
         };
         let line = {
+          id: 'old-line-id',
           type: 'line',
           groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
           ordinal: 2,
@@ -730,22 +741,14 @@ describe('AnnotationClipboard', () => {
             bl: { x: 1, y: 2 },
             br: { x: 2, y: 2 },
           }),
-          toObject: function (properties) {
-            if (typeof properties === 'function') {
-              return properties;
-            }
-
-            const clone = Object.assign({}, this);
-            delete clone.group;
-            return clone;
-          },
-          _set: jasmine.createSpy('fabric.Object._set'),
         };
         let endAmorphousVertex = {
+          id: 'old-endAmorphousVertex-id',
           type: 'amorphousVertex',
           groupType: AnnotationsConstants.GROUP_TYPE.dimensionLine,
           ordinal: 3,
           groupId,
+          connectionIds: [] as ObjectConnectionIds[],
           clone: function (cloneCallback) {
             cloneCallback(Object.assign({}, this));
           },
@@ -759,27 +762,27 @@ describe('AnnotationClipboard', () => {
             bl: { x: 1, y: 2 },
             br: { x: 2, y: 2 },
           }),
-          toObject: function (properties) {
-            if (typeof properties === 'function') {
-              return properties;
-            }
-
-            const clone = Object.assign({}, this);
-            delete clone.group;
-            return clone;
-          },
-          _set: jasmine.createSpy('fabric.Object._set'),
         };
 
-        const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: endAmorphousVertex }];
-        const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: startAmorphousVertex }];
+        const connectionStart: ObjectConnectionIds = {
+          attach: 'start',
+          lineId: line.id,
+          mirrorObjId: endAmorphousVertex.id,
+        };
+        startAmorphousVertex.connectionIds.push(connectionStart);
+        const connectionEnd: ObjectConnectionIds = {
+          attach: 'end',
+          lineId: line.id,
+          mirrorObjId: startAmorphousVertex.id,
+        };
+        endAmorphousVertex.connectionIds.push(connectionEnd);
 
-        const dimensionLine = [startAmorphousVertex, line, endAmorphousVertex];
+        const dimensionLine: any[] = [startAmorphousVertex, line, endAmorphousVertex];
 
         spyResult.activeObject = startAmorphousVertex;
 
-        spyResult.ObjectUtils.getObjectsOfObject = dimensionLine;
-        spyResult.CanvasManager.getObjectsByGroupId = dimensionLine;
+        spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(dimensionLine);
+        spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(dimensionLine);
 
         annotationClipboard.copy();
 
@@ -791,8 +794,15 @@ describe('AnnotationClipboard', () => {
         const clipboardObjects = clipboard.getObjects();
         expect(clipboardObjects.length).toEqual(3);
 
-        expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(dimensionLine);
-        expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(dimensionLine);
+        expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+        const savedObjects = (canvasManagerStub.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+        expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+        expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
+
+        expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
+        expect(savedObjects[0].connectionIds[0].mirrorObjId).toEqual(savedObjects[2].id);
+        expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
+        expect(savedObjects[2].connectionIds[0].mirrorObjId).toEqual(savedObjects[0].id);
       });
 
       [AnnotationsConstants.GROUP_TYPE.polygonWorkspace, AnnotationsConstants.GROUP_TYPE.rectangleWorkspace].forEach(
