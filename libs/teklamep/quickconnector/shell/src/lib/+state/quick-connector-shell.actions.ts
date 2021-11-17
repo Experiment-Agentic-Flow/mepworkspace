@@ -36,7 +36,7 @@ export const loadSuccess = createAction(
  */
 export const loadDescriptions = createAction(
   '[Solutions list] Load descriptions',
-  props<{ entities: Entity[] }>()
+  props<{ entities: Entity[] | string[] }>()
 );
 
 /**

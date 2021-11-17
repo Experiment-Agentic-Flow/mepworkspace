@@ -8,14 +8,18 @@ import { map, switchMap, catchError, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import * as _ from 'lodash';
 import { of } from 'rxjs';
-
+import { UserConfig } from '../user-config/user-config';
 import * as actions from '../+state/quick-connector-shell.actions';
 import { SolutionService } from '../solution-service/solution-service.service';
 import { MsdsService } from '../msds-service/msds.service';
 import { Entity } from '../util/element-model';
+import { IContentProviderService } from '../interfaces/content-provider-interface';
+import { DiscoveryService } from '../discovery-service/discovery.service';
 
 @Injectable()
 export class QCEffects {
+  dataService:IContentProviderService;
+
   stringEmpty = '';
   stringWhiteSpace = ' ';
   catalogArticleKey = 'catalogArticle';
@@ -25,7 +29,10 @@ export class QCEffects {
     private readonly store$: Store<any>,
     private readonly solutionService: SolutionService,
     private readonly msdsService: MsdsService,
-  ) {}
+    private readonly discoveryService: DiscoveryService
+  ) {
+    this.dataService = this.msdsService;
+  }
 
   loadSolutions$ = createEffect(() =>
     this.actions$.pipe(
@@ -52,8 +59,9 @@ export class QCEffects {
             }
           })
         );
+        this.dataService = UserConfig.UseTopazV3 ? this.discoveryService : this.msdsService;
 
-        return this.msdsService.getComponents(ids)
+        return this.dataService.getComponents(ids)
         .pipe(map(entities => actions.loadDescriptions({ entities })),
         catchError(err => of(actions.error({error: err})))
         );
@@ -72,6 +80,7 @@ export class QCEffects {
         sol.uniqueArticleData.map(data => {
           if (data.trimbleId === ent.id) {
             data.descriptionToDisplay = this.getDescription(ent);
+            console.log(data.descriptionToDisplay);
           }
         });
       });
@@ -81,28 +90,28 @@ export class QCEffects {
   )
   );
 
-  private getDescription(ent: Entity): string {
+  private getDescription(ent: Entity): string { // handle Topaz component
     return (
-      ent.attributeSets[this.catalogArticleKey].data.articleProviderName +
+      ent.catalogArticleProperties['articleProviderName'] +
       this.stringWhiteSpace +
-      ent.attributeSets[this.catalogArticleKey].data.productlineName +
+      ent.catalogArticleProperties['productlineName'] +
       this.stringWhiteSpace +
-      ent.attributeSets[this.catalogArticleKey].data.productSeries +
+      ent.catalogArticleProperties['productSeries'] +
       this.stringWhiteSpace +
-      (ent.attributeSets[this.catalogArticleKey].data.diameter1Description
-        ? ent.attributeSets[this.catalogArticleKey].data.diameter1Description
+      (ent.catalogArticleProperties['diameter1Description']
+        ? ent.catalogArticleProperties['diameter1Description']
         : this.stringEmpty) +
       this.stringWhiteSpace +
-      (ent.attributeSets[this.catalogArticleKey].data.diameter2Description
-        ? ent.attributeSets[this.catalogArticleKey].data.diameter2Description
+      (ent.catalogArticleProperties['diameter2Description']
+        ? ent.catalogArticleProperties['diameter2Description']
         : this.stringEmpty) +
       this.stringWhiteSpace +
-      (ent.attributeSets[this.catalogArticleKey].data.diameter3Description
-        ? ent.attributeSets[this.catalogArticleKey].data.diameter3Description
+      (ent.catalogArticleProperties['diameter3Description']
+        ? ent.catalogArticleProperties['diameter3Description']
         : this.stringEmpty) +
       this.stringWhiteSpace +
-      (ent.attributeSets[this.catalogArticleKey].data.diameter4Description
-        ? ent.attributeSets[this.catalogArticleKey].data.diameter4Description
+      (ent.catalogArticleProperties['diameter4Description']
+        ? ent.catalogArticleProperties['diameter4Description']
         : this.stringEmpty)
     );
   }
