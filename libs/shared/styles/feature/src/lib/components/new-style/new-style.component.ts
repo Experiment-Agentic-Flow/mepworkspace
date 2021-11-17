@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { LinePatternType, CIRCLE_STYLES, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, CIRCLE_STYLES, Style, linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
@@ -110,5 +110,24 @@ export class NewStyleComponent implements OnInit {
 
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
+  }
+
+  get circleStyle() {
+    return this.createStyleForm.get('pointStyle').value;
+  }
+  get fill() {
+    return this.createStyleForm.get('fillColor').value;
+  }
+  get vertexStroke() {
+    return this.createStyleForm.get('pointColor').value;
+  }
+  get strokeWidth() {
+    return this.createStyleForm.get('strokeWidth').value;
+  }
+  get radius() {
+    return this.createStyleForm.get('pointSize').value;
+  }
+  get linePattern() {
+    return linePatternMap[this.createStyleForm.get('linePattern').value];
   }
 }

@@ -38,6 +38,9 @@
     "totalLength": "Gesamtlänge",
     "totalCount": "Gesamtanzahl",
     "of": "von",
+    "totalSegments": "Segmente insgesamt",
+    "area": "Bereich",
+    "perimeter": "Umfang",
     "includeInCount": "In die Zählung einbeziehen"
   },
   "sidebar": {

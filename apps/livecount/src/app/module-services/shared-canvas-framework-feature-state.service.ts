@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
-import {LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
+import {CanvasSettings, LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 
 @Injectable({
@@ -14,6 +14,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   lcFeatures$ = of(true);
   enableCopyPasteAnnotations$: Observable<boolean>;
+  enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
@@ -26,6 +27,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   polarSettings$: Observable<PolarSettings>;
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
+  enableAddersElevation$: Observable<boolean>;
+  canvasSettings$: Observable<CanvasSettings>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade) {
     super();
@@ -34,6 +37,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
+    );
+    this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
@@ -61,6 +67,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
       map((data) => data.TruEst_LC_PolarMode || environmentFeatures.polarModeSettings)
     );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
+    this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
+    this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
       map(([stylesEnabled,style]) => {

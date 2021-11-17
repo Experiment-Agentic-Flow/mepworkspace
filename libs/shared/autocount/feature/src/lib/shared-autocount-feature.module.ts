@@ -2,12 +2,14 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AutoCountSidePanelComponent } from './components/autocount-side-panel/autocount-side-panel.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxPopupModule, DxRangeSliderModule, DxSliderModule, DxTooltipModule } from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
+import { AutoCountToastComponent } from './components/autocount-toast/autocount-toast.component';
 
 @NgModule({
   imports: [
@@ -20,9 +22,10 @@ import { AutoCountSearchResultComponent } from './components/autocount-search-re
     DxRangeSliderModule,
     DxTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepToastModule,
     TranslocoModule,
   ],
-  declarations: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent],
-  exports: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent],
+  declarations: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent],
+  exports: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent],
 })
 export class SharedAutocountFeatureModule {}

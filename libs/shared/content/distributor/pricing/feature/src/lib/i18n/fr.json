@@ -1,5 +1,8 @@
 {
-  "priceSettings": {
-    "priceSettings": "Paramètres de tarification"
+  "priceSettings": "Paramètres de tarification",
+  "distributorsGrid": {
+    "listTitle": "Sélectionner les distributeurs",
+    "noDataInfographicTitle": "Aucune connexion avec le distributeur",
+    "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer"
   }
 }
