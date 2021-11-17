@@ -1,62 +1,156 @@
-import { EstimatesEntity } from './estimates.models';
-import { State, estimatesAdapter, initialState } from './estimates.reducer';
-import * as EstimatesSelectors from './estimates.selectors';
+import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Currency } from '@hcworkspace/utils-common';
+import { hcuiEstimatesQuery } from './estimates.selectors';
 
-describe('Estimates Selectors', () => {
+describe('Hcui Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getEstimatesId = (it) => it['id'];
-  const createEstimatesEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as EstimatesEntity);
+  const createEstimates = (
+    id: string,
+    name: string,
+    isDeleted: boolean,
+    measurementSystem: MeasurementSystem,
+    projectId: string,
+    estimateid: string,
+    estimatorName: string,
+    dueDate: Date,
+    isPricingLoaded: boolean = undefined,
+    workBreakdownTreeList: WorkBreakdownTree[] = [],
+    physicalDrawings: PhysicalDrawing[] = []
+  ): HcuiEstimate => ({
+    id,
+    name: name || `name-${id}`,
+    isDeleted: isDeleted,
+    measurementSystem: measurementSystem,
+    projectId: projectId,
+    estimateid: estimateid,
+    estimatorName: estimatorName,
+    dueDate: dueDate,
+    createdDate: null,
+    laborUnits: LaborUnits.TrimbleLabor,
+    priceUpdateAvailable: null,
+    datePriceUpdateAvailable: null,
+    physicalDrawings: physicalDrawings,
+    currency: Currency.USD,
+    mcaaLaborChosen: false,
+    region: 'US',
+    industry: DiscriminatorIndustry.Mechanical,
+    status: DRAFT,
+    contentLanguage: 'en',
+    workBreakdownTreeList: workBreakdownTreeList,
+  });
 
-  let state;
+  let storeState;
 
   beforeEach(() => {
-    state = {
-      estimates: estimatesAdapter.setAll(
-        [
-          createEstimatesEntity('PRODUCT-AAA'),
-          createEstimatesEntity('PRODUCT-BBB'),
-          createEstimatesEntity('PRODUCT-CCC'),
+    storeState = {
+      estimates: {
+        estimateList: [
+          createEstimates(
+            'PRODUCT-AAA',
+            'name',
+            false,
+            MeasurementSystem.MetricScale,
+            'projectId',
+            'estimateid',
+            'estimatorname',
+            new Date(),
+            true
+          ),
+          createEstimates(
+            'PRODUCT-BBB',
+            'name',
+            false,
+            MeasurementSystem.UsScale,
+            'projectId',
+            'estimateid',
+            'estimatorname',
+            new Date(),
+            false,
+            [<WorkBreakdownTree>{ id: 'treeId', name: 'WorkBreakdown', color: 'red' }],
+            <any>[
+              { id: 'drawing1', name: 'name-drawing1' },
+              { id: 'drawing2', name: 'name-drawing2' },
+            ]
+          ),
+          createEstimates(
+            'PRODUCT-CCC',
+            'name',
+            false,
+            MeasurementSystem.UsScale,
+            'projectId',
+            'estimateid',
+            'estimatorname',
+            new Date()
+          ),
         ],
-        {
-          ...initialState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-        }
-      ),
+        selectedId: 'PRODUCT-BBB',
+        error: ERROR_MSG,
+        loaded: true,
+        selectedEstimateLoaded: true,
+        selectedPhysicalDrawingId: 'drawing2',
+        estimatesNavigationList: {
+          estimate1: 'estimate1-id',
+          estimate2: 'estimate2-id',
+        },
+        successOnEstimateTransfer: true,
+        errorOnEstimateTransfer: false,
+        isSpinnerVisible: false,
+        isActionResultSuccessfull: false,
+        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess,
+      },
     };
   });
 
   describe('Estimates Selectors', () => {
-    it('getAllEstimates() should return the list of Estimates', () => {
-      const results = EstimatesSelectors.getAllEstimates(state);
-      const selId = getEstimatesId(results[1]);
+    it('getEstimatesForProjectStatus() should return the action estimates for project status', () => {
+      const result = hcuiEstimatesQuery.getEstimatesForProjectStatus(storeState);
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(result).toBe(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
     });
 
-    it('getSelected() should return the selected Entity', () => {
-      const result = EstimatesSelectors.getSelected(state);
-      const selId = getEstimatesId(result);
+    describe('getHasEstimatesWithoutAProject()', () => {
+      it('should return false if all estimates have a project id', () => {
+        storeState.estimates.estimateList[0].projectId = 'Proj1';
+        const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
 
-      expect(selId).toBe('PRODUCT-BBB');
+        expect(result).toBe(false);
+      });
+
+      it('should return true if any estimates dont have a project id', () => {
+        storeState.estimates.estimateList[0].projectId = '';
+        const result = hcuiEstimatesQuery.getHasEstimatesWithoutAProject(storeState);
+
+        expect(result).toBe(true);
+      });
     });
 
-    it("getEstimatesLoaded() should return the current 'loaded' status", () => {
-      const result = EstimatesSelectors.getEstimatesLoaded(state);
+    describe('getWbsTreeList()', () => {
+      it('should return the list of wbs tree, for each estimate', () => {
+        storeState.estimates.selectedId = 'PRODUCT-BBB';
+        const result = hcuiEstimatesQuery.getWbsTreeList(storeState);
 
-      expect(result).toBe(true);
-    });
+        expect(result).toEqual([
+          <WorkBreakdownTree>{
+            color: 'red',
+            id: 'treeId',
+            name: 'WorkBreakdown',
+          },
+        ]);
+      });
 
-    it("getEstimatesError() should return the current 'error' state", () => {
-      const result = EstimatesSelectors.getEstimatesError(state);
+      it('should return an empty list if the estimate is not loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false,
+          },
+        };
 
-      expect(result).toBe(ERROR_MSG);
+        const result = hcuiEstimatesQuery.getWbsTreeList(updatedState);
+        expect(result).toEqual([]);
+      });
     });
   });
 });

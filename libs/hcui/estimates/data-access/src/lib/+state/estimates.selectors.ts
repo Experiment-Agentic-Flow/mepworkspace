@@ -1,9 +1,9 @@
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { estimatesQuery, ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estimates/data-access';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { HcuiEstimateState } from './estimates.reducer';
+import { HcuiEstimatesState } from './estimates.reducer';
 
-const getEstimatesState = createFeatureSelector<HcuiEstimateState>(ESTIMATES_FEATURE_KEY);
+const getEstimatesState = createFeatureSelector<HcuiEstimatesState>(ESTIMATES_FEATURE_KEY);
 
 const getEstimatesForProjectStatus = createSelector(getEstimatesState, (state) => state.estimatesForProjectStatus);
 

@@ -1,13 +1,17 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { Observable, of } from 'rxjs';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
 export class EstimatesGuard implements CanActivate {
-  constructor(private estimatesFacade: EstimatesFacade, private projectsFacade: ProjectsFacade, private router: Router) {}
+  constructor(
+    private estimatesFacade: HcuiEstimatesFacade,
+    private projectsFacade: ProjectsFacade,
+    private router: Router
+  ) {}
 
   buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
@@ -18,8 +22,10 @@ export class EstimatesGuard implements CanActivate {
     return this.estimatesFacade.selectedEstimate$.pipe(
       withLatestFrom(this.projectsFacade.selectedProject$),
       switchMap(([estimate, project]) => {
-        if(project) {
-          return estimate === undefined ? this.buildTree(`${next.data?.estimatesGuard?.redirectTo}/${project.id}`) : of(true);
+        if (project) {
+          return estimate === undefined
+            ? this.buildTree(`${next.data?.estimatesGuard?.redirectTo}/${project.id}`)
+            : of(true);
         }
         return estimate === undefined ? this.buildTree(next.data?.estimatesGuard?.redirectTo) : of(true);
       })

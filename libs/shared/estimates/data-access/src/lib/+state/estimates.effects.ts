@@ -49,24 +49,6 @@ export class EstimatesEffects {
     )
   );
 
-  // loadThumbNails$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(EstimateActions.loadThumbNails),
-  //     switchMap((action) => {
-  //       return this.estimateService.getThumbNails(action.estimateIds).pipe(
-  //         map((data) => {
-  //           return EstimateActions.loadThumbNailsSuccess({ drawingViews: data });
-  //         }),
-  //         catchError((error) => {
-  //           console.error('Estimates Thumbnails Error', error);
-  //           this.apiErrorRaise(error, 'loadThumbNails');
-  //           return of(EstimateActions.loadEstimatesFailure({ error }));
-  //         })
-  //       );
-  //     })
-  //   )
-  // );
-
   createEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.createEstimate),
