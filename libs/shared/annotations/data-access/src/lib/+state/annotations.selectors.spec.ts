@@ -491,4 +491,94 @@ describe('Annotations Selectors', () => {
       expect(result).toBeUndefined();
     });
   });
+
+  it('should return selectedAnnotationId', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: '123',
+        selectedAnnotationId: 'id-1',
+        annotationGroups: <AnnotationGroup[]>[{
+          id: 'id-1',
+          user: { id: 'id', name: 'test' }
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationId(storeState);
+    expect(result).toEqual(storeState.annotations.annotationGroups[0].id);
+  });
+
+  describe('getCountedValueByAnnotationId', () => {
+    it('should return true if selected annotation counted value is true', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-1',
+          selectedAnnotationId: 'test-1',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-1',
+            annotations: [
+              <Annotation>{ id: 'test-1', type: AnnotationsConstants.GROUP_TYPE.connectedLine, counted: true, groupType: AnnotationsConstants.GROUP_TYPE.connectedLine }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getCountedValueByAnnotationId(storeState);
+      expect(result).toBeTruthy();
+
+    });
+
+    it('should return false if selected annotation counted value is false', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          selectedAnnotationId: 'id-1',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ id: 'id-1', type: AnnotationsConstants.GROUP_TYPE.pointGroup, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getCountedValueByAnnotationId(storeState);
+      expect(result).toBeFalsy();
+    });
+
+    it('should return undefined when no annotations available for getCountedValueByAnnotationId', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          annotationGroups: undefined
+        }
+      }
+
+      const result = annotationsQuery.getCountedValueByAnnotationId(storeState);
+      expect(result).toBeUndefined();
+    });
+    
+    it('should return false when annotations do not have counted property', () => {
+      storeState = {
+        annotations: {
+          ...storeState.annotations,
+          selectedAnnotationGroupId: 'id-2',
+          selectedAnnotationId: 'id-1',
+          annotationGroups: <AnnotationGroup[]>[{
+            id: 'id-2',
+            annotations: [
+              <Annotation>{ id: 'id', type: AnnotationsConstants.GROUP_TYPE.pointGroup, groupType: AnnotationsConstants.GROUP_TYPE.pointGroup }
+            ]
+          }]
+        }
+      }
+
+      const result = annotationsQuery.getCountedValueByAnnotationId(storeState);
+      expect(result).toBeFalsy();
+    });
+  });
 });

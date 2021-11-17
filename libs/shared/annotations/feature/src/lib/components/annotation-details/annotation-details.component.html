@@ -7,11 +7,13 @@
 
         <div id="annotation-content">
             <div class="row">
-                <div class="annotation-type col" *ngIf="!!(annotationType$ | async)"><span>{{ t(annotationType$ | async) }}</span>
+                <div class="annotation-type" [ngClass]="annotationCount ? 'col-4' : 'col'" *ngIf="!!(annotationType$ | async)">
+                    <span>{{ t(annotationType$ | async) }}</span>
                 </div>
-                <div class="annotation-type col" *ngIf="annotationCount">
-                    <input type="checkbox" id="show-on-drawing" class="include-in-count" [(ngModel)]="includeInCount" (change)="onCheckboxChange($event)">
-                    <span class="label-text">{{ t('includeInCount') }}</span>
+                <div class="annotation-details col" *ngIf="annotationCount">
+                    <input type="checkbox" class="include-in-checkbox" [(ngModel)]="includeInCount"
+                        (change)="onIncludeInCountChange($event)">
+                    <span class="include-in-count-text">{{ t('includeInCount') }}</span>
                 </div>
             </div>
             <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>

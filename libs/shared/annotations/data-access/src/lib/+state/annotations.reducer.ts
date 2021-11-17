@@ -20,7 +20,7 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation, setSelectedAnnotationId, clearSelectedAnnotationId, includeInCount, IncludeInCountSuccess
+  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation, setSelectedAnnotationId, clearSelectedAnnotationId
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -244,14 +244,7 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case setSelectedAnnotation.type: {
       state = {
         ...state,
-        selectedAnnotationGroupId: action.annotationId
-      };
-      break;
-    }
-    case setSelectedAnnotationId.type: {
-      state = {
-        ...state,
-        selectedAnnotationId: action.annotationId
+        selectedAnnotationGroupId: action.annotationGroupId
       };
       break;
     }
@@ -259,6 +252,13 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         selectedAnnotationGroupId: null
+      };
+      break;
+    }
+    case setSelectedAnnotationId.type: {
+      state = {
+        ...state,
+        selectedAnnotationId: action.annotationId
       };
       break;
     }

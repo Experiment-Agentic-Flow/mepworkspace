@@ -270,19 +270,17 @@ export class AnnotationsEffects {
     })
   ));
 
-  
-  includeInCount$ =  createEffect(() => this.actions$.pipe(
+  includeInCountChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.includeInCount),
     withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
     concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
       const commandArgs = {
         groupId: selectedAnnotationGroup.id,
         id: selectedAnnotationId,
-        counted: action.count
+        counted: action.counted
       };
-    //  const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectCounted, commandArgs);
-    const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
-    command.executeImmediately = true;
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
+      command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));

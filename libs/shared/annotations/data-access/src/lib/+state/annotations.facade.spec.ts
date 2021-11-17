@@ -352,4 +352,36 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
     })
   });
+
+  describe('setSelectedAnnotationId', () => {
+    it('should dispatch a setSelectedAnnotationId action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.setSelectedAnnotationId('123');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotationId('123'));
+    })
+  });
+
+  describe('clearSelectedAnnotationId', () => {
+    it('clearSelectedAnnotationId should dispatch a clearSelectedAnnotationId action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.clearSelectedAnnotationId();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotationId());
+    })
+  });
+
+  describe('includeInCount', () => {
+    it('includeInCount should dispatch a includeInCount action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.includeInCount(true);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInCount(true));
+    })
+  });
+
 });

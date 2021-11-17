@@ -941,32 +941,41 @@ export class CanvasManager {
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
+
   updateObjectCountById(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
-    if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
+    let objectGroup: any[];
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    const index = objectGroup.findIndex(x => x.id === properties.id) + '';
+    const type = objectGroup.filter(x => x.id === properties.id)[0].type;
+    
+    for (var obj in objectGroup) {
+      if (objectGroup.hasOwnProperty(obj)) {
+        if (type === AnnotationsConstants.TYPE.line) {
+          if (objectGroup[obj as any].type === AnnotationsConstants.TYPE.circle) {
+            objectGroup[obj as any].counted = properties.counted;
+          }
+        } else if (obj === index) {
+          objectGroup[obj as any].counted = properties.counted;
+        }
+      }
+      Utilities.setObjectSpecialStyle(objectGroup[obj as any]);
+
+      objectGroup[obj as any].dirty = true;
+
+      objectsToSave.push(objectGroup[obj as any]);
     }
 
-    // for (var obj in objectGroup) {
-    const index = objectGroup.findIndex(x => x.id === properties.id);
-    if (objectGroup.hasOwnProperty(index)) {
-      objectGroup[index as any].set({
-        counted: properties.counted
-      });
-
-      Utilities.setObjectSpecialStyle(objectGroup[index as any]);
-
-      objectGroup[index as any].dirty = true;
-
-      objectsToSave.push(objectGroup[index as any]);
-    }
-    // }
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
+
   updateObjectTakeoff(properties: any) {
     var object;
     var objectsToSave = [];

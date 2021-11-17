@@ -83,10 +83,10 @@ const getAnnotationCount = createSelector(getSelectedAnnotationGroup, (currentAn
 
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 const getSelectedAnnotationId = createSelector(getAnnotationsState, (state) => state.selectedAnnotationId);
-const getIncludeInCount = createSelector(getSelectedAnnotationGroup,getSelectedAnnotationId, (currentAnnotation, selectedAnnotationId) => {
-  if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
-    const annotation =  currentAnnotation.annotations.filter((x) => x.id === selectedAnnotationId);
-     return annotation[0]?.hasOwnProperty('counted') && annotation[0].counted !== null  ? annotation[0].counted : false;
+const getCountedValueByAnnotationId = createSelector(getSelectedAnnotationGroup, getSelectedAnnotationId, (selectedAnnotation, selectedAnnotationId) => {
+  if (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+    const annotation = selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId);
+    return annotation[0]?.hasOwnProperty('counted') && annotation[0].counted !== null ? annotation[0].counted : false;
   }
 });
 export const annotationsQuery = {
@@ -107,5 +107,5 @@ export const annotationsQuery = {
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId,
   getSelectedAnnotationId,
-  getIncludeInCount
+  getCountedValueByAnnotationId
 };

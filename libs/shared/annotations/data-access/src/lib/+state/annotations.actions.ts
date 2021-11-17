@@ -144,11 +144,16 @@ export const updateAnnotationScaleFailure = createAction(
 
 export const setSelectedAnnotation = createAction(
   '[Annotations] Set Selected Annotation',
-  (annotationId: string) => ({ annotationId })
+  (annotationGroupId: string) => ({ annotationGroupId })
 );
 
 export const clearSelectedAnnotation = createAction(
   '[Annotations] Clear Selected Annotation'
+);
+
+export const annotationStyleChanged = createAction(
+    '[Annotations] Style Changed',
+    (selectedStyleId: string) => ({ selectedStyleId })
 );
 
 export const setSelectedAnnotationId = createAction(
@@ -160,14 +165,9 @@ export const clearSelectedAnnotationId = createAction(
   '[Annotations] Clear Selected Annotation Id'
 );
 
-export const annotationStyleChanged = createAction(
-    '[Annotations] Style Changed',
-    (selectedStyleId: string) => ({ selectedStyleId })
-);
-
 export const includeInCount = createAction(
   '[Annotations] Include In Count',
-  (count: boolean) => ({ count })
+  (counted: boolean) => ({ counted })
 );
 
 const allAnnotationActions = union({
@@ -202,9 +202,9 @@ const allAnnotationActions = union({
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
   setSelectedAnnotation,
-  setSelectedAnnotationId,
   clearSelectedAnnotation,
   annotationStyleChanged,
+  setSelectedAnnotationId,
   clearSelectedAnnotationId,
   includeInCount
 });
