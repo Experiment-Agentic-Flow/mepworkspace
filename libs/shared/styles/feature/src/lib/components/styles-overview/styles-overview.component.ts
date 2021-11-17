@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {FabricExtensionsService} from '@hcworkspace/shared/canvas-framework/util';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
@@ -30,10 +31,12 @@ export class StylesOverviewComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private stylesGridConfig: StylesOverviewGridConfig,
     private translocoService: TranslocoService,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
+    fabricExtensionsService: FabricExtensionsService
   ) {
     this.stylesFacade.clearSelectedStyle();
     this.configureGridOptions();
+    fabricExtensionsService.initialize();
   }
 
   ngOnInit(): void {
