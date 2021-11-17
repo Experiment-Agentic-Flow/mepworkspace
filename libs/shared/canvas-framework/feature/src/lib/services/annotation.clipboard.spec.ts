@@ -105,16 +105,6 @@ describe('AnnotationClipboard', () => {
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
         }),
-        toObject: function (properties) {
-          if (typeof properties === 'function') {
-            return properties;
-          }
-
-          const clone = Object.assign({}, this);
-          delete clone.group;
-          return clone;
-        },
-        _set: jasmine.createSpy('fabric.Object._set'),
       },
       clipboardRulesServiceStub: {
         isValidObject: ruleResultFactory.success(),
@@ -153,6 +143,22 @@ describe('AnnotationClipboard', () => {
       requestRenderAll: jasmine.createSpy('fabricCanvas.requestRenderAll'),
       setActiveObject: jasmine.createSpy('fabricCanvas.setActiveObject'),
     };
+
+    spyOn(fabric, 'Group').and.callFake(function (objects) {
+      this.type = 'group';
+      this._objects = objects;
+      this.clone = function (cloneCallback) {
+        cloneCallback(Object.assign({}, this));
+      };
+      this.set = function (propertySet) {
+        Object.assign(this, propertySet);
+      };
+      this.getObjects = function () {
+        return [...this._objects];
+      };
+      this.ungroupOnCanvas = () => {};
+      return this as fabric.Group;
+    });
 
     (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 34, top: 56 });
     (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({ left: 78, top: 91 });
@@ -311,16 +317,6 @@ describe('AnnotationClipboard', () => {
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
             }),
-            toObject: function (properties) {
-              if (typeof properties === 'function') {
-                return properties;
-              }
-
-              const clone = Object.assign({}, this);
-              delete clone.group;
-              return clone;
-            },
-            _set: jasmine.createSpy('fabric.Object._set'),
           },
           {
             type: 'line',
@@ -340,16 +336,6 @@ describe('AnnotationClipboard', () => {
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
             }),
-            toObject: function (properties) {
-              if (typeof properties === 'function') {
-                return properties;
-              }
-
-              const clone = Object.assign({}, this);
-              delete clone.group;
-              return clone;
-            },
-            _set: jasmine.createSpy('fabric.Object._set'),
           },
           {
             type: 'amorphousVertex',
@@ -369,16 +355,6 @@ describe('AnnotationClipboard', () => {
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
             }),
-            toObject: function (properties) {
-              if (typeof properties === 'function') {
-                return properties;
-              }
-
-              const clone = Object.assign({}, this);
-              delete clone.group;
-              return clone;
-            },
-            _set: jasmine.createSpy('fabric.Object._set'),
           },
         ];
         spyResult.activeObject = dimensionLine[0]; // amorphousVertex
@@ -434,16 +410,6 @@ describe('AnnotationClipboard', () => {
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
             }),
-            toObject: function (properties) {
-              if (typeof properties === 'function') {
-                return properties;
-              }
-
-              const clone = Object.assign({}, this);
-              delete clone.group;
-              return clone;
-            },
-            _set: jasmine.createSpy('fabric.Object._set'),
           };
         } else {
           //create line
@@ -465,16 +431,6 @@ describe('AnnotationClipboard', () => {
               bl: { x: 1, y: 2 },
               br: { x: 2, y: 2 },
             }),
-            toObject: function (properties) {
-              if (typeof properties === 'function') {
-                return properties;
-              }
-
-              const clone = Object.assign({}, this);
-              delete clone.group;
-              return clone;
-            },
-            _set: jasmine.createSpy('fabric.Object._set'),
           };
         }
         highlighterLine.push(annotation);
@@ -685,22 +641,6 @@ describe('AnnotationClipboard', () => {
       it('should set connections and details scale multiplier for dimensionLine', () => {
         const groupId = 'groupId';
 
-        spyOn(fabric, 'Group').and.callFake(function (objects) {
-          this.type = 'group';
-          this._objects = objects;
-          this.clone = function (cloneCallback) {
-            cloneCallback(Object.assign({}, this));
-          };
-          this.set = function (propertySet) {
-            Object.assign(this, propertySet);
-          };
-          this.getObjects = function () {
-            return [...this._objects];
-          };
-          this.ungroupOnCanvas = () => {};
-          return this as fabric.Group;
-        });
-
         let startAmorphousVertex = {
           id: 'old-startAmorphousVertex-id',
           type: 'amorphousVertex',
@@ -868,7 +808,7 @@ describe('AnnotationClipboard', () => {
 
     it('should update connections for highlighterLine', () => {
       const groupId = 'groupId';
-      let highlighterLine = [];
+
       const line = {
         id: 2,
         type: AnnotationsConstants.TYPE.line,
@@ -888,18 +828,7 @@ describe('AnnotationClipboard', () => {
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
         }),
-        toObject: function (properties) {
-          if (typeof properties === 'function') {
-            return properties;
-          }
-
-          const clone = Object.assign({}, this);
-          delete clone.group;
-          return clone;
-        },
-        _set: jasmine.createSpy('fabric.Object._set'),
       };
-      highlighterLine.push(line);
 
       const circle1 = {
         id: 1,
@@ -920,16 +849,6 @@ describe('AnnotationClipboard', () => {
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
         }),
-        toObject: function (properties) {
-          if (typeof properties === 'function') {
-            return properties;
-          }
-
-          const clone = Object.assign({}, this);
-          delete clone.group;
-          return clone;
-        },
-        _set: jasmine.createSpy('fabric.Object._set'),
         connectionIds: [
           {
             attach: 'start',
@@ -937,7 +856,6 @@ describe('AnnotationClipboard', () => {
           },
         ],
       };
-      highlighterLine.push(circle1);
 
       const circle2 = {
         id: 3,
@@ -958,16 +876,6 @@ describe('AnnotationClipboard', () => {
           bl: { x: 1, y: 2 },
           br: { x: 2, y: 2 },
         }),
-        toObject: function (properties) {
-          if (typeof properties === 'function') {
-            return properties;
-          }
-
-          const clone = Object.assign({}, this);
-          delete clone.group;
-          return clone;
-        },
-        _set: jasmine.createSpy('fabric.Object._set'),
         connectionIds: [
           {
             attach: 'end',
@@ -975,11 +883,12 @@ describe('AnnotationClipboard', () => {
           },
         ],
       };
-      highlighterLine.push(circle2);
 
-      spyResult.activeObject = circle1;
-      spyResult.ObjectUtils.getObjectsOfObject = highlighterLine;
-      spyResult.CanvasManager.getObjectsByGroupId = highlighterLine;
+      const highlighterLine = [circle1, line, circle2];
+
+      spyResult.activeObject = _.cloneDeep(highlighterLine);
+      spyResult.ObjectUtils.getObjectsOfObject = _.cloneDeep(highlighterLine);
+      spyResult.CanvasManager.getObjectsByGroupId = _.cloneDeep(highlighterLine);
 
       annotationClipboard.copy();
       annotationClipboard.paste();
@@ -990,7 +899,13 @@ describe('AnnotationClipboard', () => {
       const clipboardObjects = clipboard.getObjects();
       expect(clipboardObjects.length).toEqual(3);
 
-      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(highlighterLine);
+      expect(canvasManagerStub.saveObjects).toHaveBeenCalled();
+      const savedObjects = (canvasManagerStub.saveObjects as jasmine.Spy).calls.mostRecent().args[0];
+      expect(canvasManagerStub.bindConnectedObjects).toHaveBeenCalledWith(savedObjects);
+      expect(workspaceUtil.setObjectsWorkspace).toHaveBeenCalledWith(savedObjects);
+
+      expect(savedObjects[0].connectionIds[0].lineId).toEqual(savedObjects[1].id);
+      expect(savedObjects[2].connectionIds[0].lineId).toEqual(savedObjects[1].id);
     });
   });
 
