@@ -62,8 +62,7 @@ export default class DataSerializer {
       notify: false,
       context: null,
       recalcOrdinal: false,
-      runEnded: false,
-      isTransaction: false
+      runEnded: false
     };
     options = Object.assign(defaultOptions, options);
 
@@ -85,7 +84,7 @@ export default class DataSerializer {
       name: Constants.CALLBACK.saveAnnotationsCallBack,
       type: 'data',
       action: 'save',
-      data: { objects: transaction, options: {isTransaction: true}},
+      data: { objects: transaction, options: {saveType: options.saveType}},
     });
   }
 
@@ -238,5 +237,10 @@ interface SaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
-  isTransaction?: boolean;
+  saveType?: SaveType;  
+}
+
+export enum SaveType {
+  split = "SPLIT",
+  merge = "MERGE"
 }

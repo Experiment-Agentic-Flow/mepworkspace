@@ -1,6 +1,6 @@
 import { ObjectUtils } from "@hcworkspace/shared/annotations/util";
 import ActiveCanvas from "../+state/active-canvas";
-import DataSerializer from "./data-serializer";
+import DataSerializer, { SaveType } from "./data-serializer";
 import Utilities from "./utilities";
 import { Injectable } from "@angular/core";
 
@@ -41,7 +41,7 @@ export class AnnotationSplitProcessor {
         }
     });
 
-    this.dataSerializer.saveObjectsAsTransaction([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjectsAsTransaction([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
   }
 
   private setNewGroupProperties(obj, newGroupId) {
