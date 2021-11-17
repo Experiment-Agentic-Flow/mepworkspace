@@ -33,6 +33,7 @@ describe('EstimatesComponent', () => {
           return of();
         },
         loadThumbNails(a) {},
+        clearSelectedEstimate() {}
       };
 
       const activatedRouteMock = <any>{
