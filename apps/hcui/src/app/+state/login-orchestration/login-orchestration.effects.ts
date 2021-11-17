@@ -117,7 +117,7 @@ export class LoginOrchestrationEffects {
   sameCustomerSelection$ = this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
     withLatestFrom(this.licenseFacade.featureProjects$),
-    tap(([_,featureProjects]) => {
+    tap(([_, featureProjects]) => {
       const home = featureProjects ? 'projects' : 'estimates';
       this.router.navigate([home]);
     })
@@ -168,21 +168,13 @@ export class LoginOrchestrationEffects {
   @Effect()
   fetchFlags$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SessionAcquired),
-    mergeMap(() => [new RequestInitialFeatureFlags(),
-    new RequestLoadUserSettings(), loadScales()
-    ])
+    mergeMap(() => [new RequestInitialFeatureFlags(), new RequestLoadUserSettings(), loadScales()])
   );
 
   @Effect()
   loadSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
     map(() => new LoadCompanySettings())
-  );
-
-  @Effect({ dispatch: false })
-  navigateEulaPage$ = this.actions$.pipe(
-    ofType(TermsActions.userNeedsToAcceptTerms),
-    tap(() => this.router.navigate(['eula']))
   );
 
   @Effect({ dispatch: false })
@@ -208,7 +200,7 @@ export class LoginOrchestrationEffects {
   navigateToHome$ = this.actions$.pipe(
     ofType(OrchestrationActions.navigateToHome),
     withLatestFrom(this.licenseFacade.featureProjects$),
-    tap(([_,featureProjects]) => {
+    tap(([_, featureProjects]) => {
       const home = featureProjects ? 'projects' : 'estimates';
       this.router.navigate([home]);
     }),
@@ -302,7 +294,6 @@ export class LoginOrchestrationEffects {
     ),
     map(() => OrchestrationActions.checkNextActionWithFeatureFlag())
   );
-
 
   @Effect()
   initializeLayersForest$ = this.actions$.pipe(

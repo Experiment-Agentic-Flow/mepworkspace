@@ -101,7 +101,7 @@ export enum COMMAND {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport = 'svgExport',
-  updateAnnotationCountedByGroupId = "updateAnnotationCountedByGroupId",
+  resetActiveTool = 'resetActiveTool',
   updateObjectCountById = "updateObjectCountById"
 }
 
@@ -153,7 +153,7 @@ export enum CANVAS_CALLBACK {
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
   foregroundCanvasCallback = 'foregroundCanvasCallback',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
-  toggleAdderMode = 'toggleAdderMode',
+  toggleAdderModeCallback = 'toggleAdderModeCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack'
 }
 

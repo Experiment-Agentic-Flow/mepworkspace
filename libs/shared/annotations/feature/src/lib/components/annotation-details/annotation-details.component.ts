@@ -19,6 +19,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
   annotationCount: {counted:number, totalCount:number};
+  annotationSegmentsCount: {countedSegments:number, totalCount:number};
   includeInCount: boolean;
 
   constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
@@ -39,7 +40,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationCount => {
       this.annotationCount = annotationCount;
     });
-    
+
+    this.annotationsFacade.selectedAnnotationSegmentsCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationSegmentsCount => {
+      this.annotationSegmentsCount = annotationSegmentsCount;
+    });
+
     this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(annotationId => {
       if (annotationId) {
         this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(counted => {

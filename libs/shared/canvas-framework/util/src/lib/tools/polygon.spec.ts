@@ -22,7 +22,9 @@ describe('PolygonTool', () => {
   ];
 
   let addedPolygonOnCanvas;
+
   let dataSerializer: DataSerializer;
+  let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -33,9 +35,12 @@ describe('PolygonTool', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
     workspaceUtil = MockService(WorkspaceUtil);
 
-    PolygonTool.bindTool(dataSerializer, workspaceUtil);
+    PolygonTool.bindTool(dataSerializer, utilities, workspaceUtil);
 
     addedPolygonOnCanvas = null;
   });
