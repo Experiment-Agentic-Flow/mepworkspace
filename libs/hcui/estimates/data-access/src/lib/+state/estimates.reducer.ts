@@ -1,27 +1,30 @@
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { EstimatesState, initialState } from '@hcworkspace/shared/estimates/data-access';
-import { Action, combineReducers, createReducer, on } from '@ngrx/store';
+import {
+  reducer as sharedEstimatesReducer,
+  EstimatesState,
+  initialState,
+} from '@hcworkspace/shared/estimates/data-access';
+import { Action, createReducer, on } from '@ngrx/store';
 import * as HcuiEstimateActions from './estimates.actions';
-import { estimatesReducer as sharedEstimatesReducer } from '@hcworkspace/shared/estimates/data-access';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
-export interface HcuiEstimateState extends EstimatesState {
+export interface HcuiEstimatesState extends EstimatesState {
   estimatesForProjectStatus?: ProjectStatus;
 }
 
 export interface EstimatesPartialState {
-  readonly [ESTIMATES_FEATURE_KEY]: HcuiEstimateState;
+  readonly [ESTIMATES_FEATURE_KEY]: HcuiEstimatesState;
 }
 
-export const hcuiInitialState: HcuiEstimateState = {
+export const hcuiInitialState: HcuiEstimatesState = {
   ...initialState,
   estimatesForProjectStatus: null,
 };
 
 const estimatesReducer = createReducer(
-  initialState,
+  hcuiInitialState,
   on(HcuiEstimateActions.deleteAllEstimatesForProject, (state) => ({
     ...state,
     estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectPending,
@@ -39,8 +42,8 @@ const estimatesReducer = createReducer(
   }))
 );
 
-export function reducer(state: HcuiEstimateState | undefined, action: Action) {
-  const currentState = sharedEstimatesReducer(state, action);
+export function reducer(state: HcuiEstimatesState | undefined, action: Action) {
+  const baseEstimateState = sharedEstimatesReducer(state, action);
 
-  return estimatesReducer(currentState, action);
+  return estimatesReducer(baseEstimateState, action);
 }

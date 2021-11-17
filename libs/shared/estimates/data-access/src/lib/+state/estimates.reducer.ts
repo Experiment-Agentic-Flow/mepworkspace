@@ -1,8 +1,7 @@
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-
 import * as EstimateActions from './estimates.actions';
-import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
@@ -33,10 +32,9 @@ export const initialState: EstimatesState = {
   estimatesNavigationList: {},
   isSpinnerVisible: false,
   isActionResultSuccessfull: false,
-
 };
 
-const reducer = createReducer(
+const estimatesReducer = createReducer(
   initialState,
   on(EstimateActions.loadEstimates, (state) => ({ ...state, loaded: false, estimateLaborChangeSaving: false })),
   on(EstimateActions.loadEstimatesSuccess, (state, action) => ({
@@ -162,6 +160,6 @@ const reducer = createReducer(
   }))
 );
 
-export function estimatesReducer(state: EstimatesState | undefined, action: Action) {
-  return reducer(state, action);
+export function reducer(state: EstimatesState | undefined, action: Action) {
+  return estimatesReducer(state, action);
 }

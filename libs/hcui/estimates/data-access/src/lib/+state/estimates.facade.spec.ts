@@ -1,105 +1,148 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
+import { LaborUnits, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DRAFT } from '@hcworkspace/shared/estimates/model';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
+import * as HcuiEstimateActions from './estimates.actions';
+import { HcuiEstimatesFacade } from './estimates.facade';
+import { EstimatesPartialState, HcuiEstimatesState } from './estimates.reducer';
+import { hcuiEstimatesQuery } from './estimates.selectors';
 
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
+describe('HcuiEstimatesFacade', () => {
+  beforeEach(() => {
+    const initialState: HcuiEstimatesState = {
+      estimateList: [
+        <HcuiEstimate>{
+          id: 'estimateId',
+          name: 'estname',
+          isDeleted: false,
+          measurementSystem: null,
+          projectId: 'projectId',
+          estimateid: 'estimateid',
+          estimatorName: 'estimatorName',
+          dueDate: null,
+          createdDate: new Date(),
+          laborUnits: LaborUnits.TrimbleLabor,
+          priceUpdateAvailable: null,
+          datePriceUpdateAvailable: new Date(),
+          physicalDrawings: [],
+          currency: null,
+          mcaaLaborChosen: false,
+          region: 'US',
+          industry: 'Mechanical',
+          status: DRAFT,
+          contentLanguage: 'en',
+        },
+      ],
+      loaded: false,
+      selectedId: null,
+      selectedEstimateLoaded: false,
+      estimateLaborChangeSaving: false,
+      selectedPhysicalDrawingId: null,
+      estimatesNavigationList: {},
+      isSpinnerVisible: false,
+      isActionResultSuccessfull: false,
+    };
 
-import { NxModule } from '@nrwl/angular';
-
-import { EstimatesEntity } from './estimates.models';
-import { EstimatesEffects } from './estimates.effects';
-import { EstimatesFacade } from './estimates.facade';
-
-import * as EstimatesSelectors from './estimates.selectors';
-import * as EstimatesActions from './estimates.actions';
-import { ESTIMATES_FEATURE_KEY, State, initialState, reducer } from './estimates.reducer';
-
-interface TestSchema {
-  estimates: State;
-}
-
-describe('EstimatesFacade', () => {
-  let facade: EstimatesFacade;
-  let store: Store<TestSchema>;
-  const createEstimatesEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as EstimatesEntity);
-
-  beforeEach(() => {});
-
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer), EffectsModule.forFeature([EstimatesEffects])],
-        providers: [EstimatesFacade],
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
-
-      store = TestBed.get(Store);
-      facade = TestBed.get(EstimatesFacade);
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        HcuiEstimatesFacade,
+        provideMockStore({
+          initialState,
+        }),
+      ],
     });
+  });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allEstimates$);
-        let isLoaded = await readFirst(facade.loaded$);
+  describe('hasEstimatesWithoutAProject$', () => {
+    it('hasEstimatesWithoutAProject$ should return true if there are estimates without a project', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getHasEstimatesWithoutAProject) {
+          return of(true);
+        }
+        return EMPTY;
+      });
 
-        facade.dispatch(EstimatesActions.loadEstimates());
+      const subject = new HcuiEstimatesFacade(store);
+      const emits = [];
 
-        list = await readFirst(facade.allEstimates$);
-        isLoaded = await readFirst(facade.loaded$);
+      subject.hasEstimatesWithoutAProject$.subscribe((result) => {
+        emits.push(result);
+      });
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+      expect(emits[0]).toEqual(true);
     });
+  });
 
-    /**
-     * Use `loadEstimatesSuccess` to manually update list
-     */
-    it('allEstimates$ should return the loaded list; and loaded flag == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allEstimates$);
-        let isLoaded = await readFirst(facade.loaded$);
+  describe('estimatesForProjectStatus$', () => {
+    it('estimatesForProjectStatus$ should return the status for the the estimates in a project', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getEstimatesForProjectStatus) {
+          return of(ProjectStatus.DeleteAllEstimatesForProjectFailed);
+        }
+        return EMPTY;
+      });
 
-        facade.dispatch(
-          EstimatesActions.loadEstimatesSuccess({
-            estimates: [createEstimatesEntity('AAA'), createEstimatesEntity('BBB')],
-          })
-        );
+      const subject = new HcuiEstimatesFacade(store);
+      const emits = [];
 
-        list = await readFirst(facade.allEstimates$);
-        isLoaded = await readFirst(facade.loaded$);
+      subject.estimatesForProjectStatus$.subscribe((result) => {
+        emits.push(result);
+      });
 
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
-      }
+      expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectFailed);
     });
+  });
+
+  describe('wbsTreeList$', () => {
+    it('should provide the selected estimate wbs tree list from state', () => {
+      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+
+      const wbsTreeList = <WorkBreakdownTree[]>[
+        {
+          color: 'red',
+          id: 'treeId',
+          name: 'WorkBreakdown',
+        },
+      ];
+
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === hcuiEstimatesQuery.getWbsTreeList) {
+          return of(wbsTreeList);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = new HcuiEstimatesFacade(store);
+
+      const emits = [];
+      subject.wbsTreeList$.subscribe((val) => {
+        emits.push(val);
+      });
+
+      expect(emits[0]).toEqual(wbsTreeList);
+    });
+  });
+
+  it('deleteAllEstimatesForProject should dispatch a DeleteAllEstimatesForProject action', () => {
+    const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const subject = new HcuiEstimatesFacade(store);
+    subject.deleteAllEstimatesForProject('proj_123');
+
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }));
   });
 });

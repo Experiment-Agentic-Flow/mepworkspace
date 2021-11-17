@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -16,11 +17,9 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 
 @Component({
   selector: 'mep-estimate-grid',
@@ -50,7 +49,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   constructor(
     private gridConfig: EstimateGridConfig,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
     private route: ActivatedRoute,
     private stateService: StateService,
@@ -71,7 +70,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.estimatesFacade.allEstimates$
       .pipe(
-        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$, this.stateService.featureProjects$),
+        withLatestFrom(
+          this.estimatesFacade.loaded$,
+          this.stateService.selectedProjectId$,
+          this.stateService.featureProjects$
+        ),
         filter(([, , selectedProjectId, featureProjects]) => selectedProjectId !== undefined || !featureProjects),
         takeUntil(this.unsubscribe$)
       )
@@ -104,7 +107,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   onRowDblClick = (e) => {
     this.estimatesFacade.selectEstimate(e.data.id);
-    if(this.isFeatureProWbsEnabled) {
+    if (this.isFeatureProWbsEnabled) {
       this.stateService.resetUsedWorkBreakdowns();
     } else {
       this.stateService.resetLastUserWbsNode();
@@ -144,8 +147,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
         },
-      }
-    ]
+      },
+    ];
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,

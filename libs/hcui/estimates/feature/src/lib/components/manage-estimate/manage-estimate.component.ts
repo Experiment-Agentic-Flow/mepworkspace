@@ -1,27 +1,22 @@
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { Currency } from '@hcworkspace/utils-common';
 import {
   ContentLanguage,
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree,
+  WorkBreakdownTree
 } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import { map, take, takeWhile } from 'rxjs/operators';
-import {
-  DRAFT,
-  EstimateStatus,
-  LaborUnits,
-  MeasurementSystem,
-} from '@hcworkspace/shared/estimates/model';
 import { combineLatest, Observable } from 'rxjs';
-import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { EstimatesFacade } from "@hcworkspace/shared/estimates/data-access";
-import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { map, take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -66,7 +61,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
-    private estimateFacade: EstimatesFacade
+    private estimateFacade: HcuiEstimatesFacade
   ) {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -174,8 +169,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setDefaultValues() {
-    this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(measurementUnit =>
-      this.defaultMeasurementUnits = measurementUnit);
+    this.estimateStateService.defaultMeasurementUnits$
+      .pipe(take(1))
+      .subscribe((measurementUnit) => (this.defaultMeasurementUnits = measurementUnit));
     this.currentMeasuringUnit =
       this.isUkLicense || this.isCHLicense
         ? this.getEnumKeyAsString(MeasurementSystem.MetricScale)
