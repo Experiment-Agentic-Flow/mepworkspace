@@ -35,7 +35,6 @@ describe('WbsExtendedSelectionComponent', () => {
       return of([
         <any>{
           treeId: '9999',
-          name: 'node1',
           color: 'red',
         },
       ]);
@@ -1513,7 +1512,64 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(component.selectedNodesExtended).toEqual([]);
       expect(event.cells[0].cellElement.style.borderLeft).toEqual('4px solid');      
       expect(event.cells[0].cellElement.style.borderLeftColor).toEqual(event.data.color);
-
     });
+  });
+
+  it('should not populate color property if tree is not found', () => {
+    const treeId1 = '123';
+    const treeId2 = '1234';
+    const nameTree1 = 'Tree1';
+    const nameTree2 = 'Tree2';
+    const wbsTrees: WorkBreakdownTree[] = [
+      { id: treeId1, name: nameTree1, color: undefined },
+      { id: treeId2, name: nameTree2, color: undefined },
+    ];
+    const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+
+    const forestId = 'forest1';
+    const wbsNodes: WbsNode[] = [
+      {
+        id: '1',
+        nodeName: 'node1',
+        treeId: treeId1,
+        forestId: forestId,
+      },
+      {
+        id: '2',
+        nodeName: 'node2',
+        treeId: treeId2,
+        forestId: forestId,
+      },
+    ];
+    const expectedWbsNodes: WbsNodeExtended[] = [
+      {
+        id: '1',
+        nodeName: 'node1',
+        treeId: treeId1,
+        forestId: forestId,
+        treeName: nameTree1,
+        color: undefined,
+        isSelected: false
+      },
+      {
+        id: '2',
+        nodeName: 'node2',
+        treeId: treeId2,
+        forestId: forestId,
+        treeName: nameTree2,
+        color: undefined,
+        isSelected: false
+      },
+    ];
+    const treeIdColors = [];
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    spyOnProperty(wbsFacade, 'customerWbsNodes$').and.returnValue(of(wbsNodes));    
+    spyOn(wbsFacade, 'getTreeIdColors').and.returnValue(of(treeIdColors));
+    const fixture = TestBed.createComponent(WbsExtendedSelectionComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    
+    expect(component.activeWbsNodesExtended).toEqual(expectedWbsNodes);
   });
 });

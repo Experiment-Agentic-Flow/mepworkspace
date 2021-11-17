@@ -74,7 +74,7 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.resetUsedWorkBreakdowns());
   }
 
-  getTreeIdColors(treeIds: string[]) {
+  getTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
     return this.store.select(wbsQuery.getTreeIdColors, { treeIds: treeIds });
   }
 }
