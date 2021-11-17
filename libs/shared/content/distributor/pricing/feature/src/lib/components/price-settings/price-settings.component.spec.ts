@@ -153,8 +153,8 @@ describe('PriceSettingsComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.onCancelClick();
-      fixture.detectChanges();
+      const btnCancel = fixture.debugElement.query(By.css('#btnCancel')).nativeElement as HTMLButtonElement;
+      btnCancel.click();
 
       expect(router.navigate).toHaveBeenCalledWith(['/summary']);
     });
