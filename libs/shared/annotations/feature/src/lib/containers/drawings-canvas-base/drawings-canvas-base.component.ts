@@ -677,9 +677,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         if (event.data.options.isTransaction === true){
           this.saveAnnotationsAsTransaction(event.data.objects);
         }
-
-        const { objects, groupCount, options } = event.data;
-        this.saveAnnotationObjects(objects, groupCount, options);
+        else
+        {
+          const { objects, groupCount, options } = event.data;
+          this.saveAnnotationObjects(objects, groupCount, options);
+        }
         break;
       }
     }
