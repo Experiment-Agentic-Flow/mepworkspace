@@ -10,6 +10,10 @@ const getLicenseState = createFeatureSelector<LicensePartialState, LicenseState>
 const getLicenseLoaded = createSelector(getLicenseState, (state: LicenseState) => state.loaded);
 
 const getLicenseError = createSelector(getLicenseState, (state: LicenseState) => state.error);
+const licenseCheckedOut = createSelector(
+  getLicenseState,
+  (state: LicenseState) => state.license != null ? true : false
+);
 
 const getFlagsLoaded = createSelector(getLicenseState, (state: LicenseState) => state.flagsLoaded);
 
@@ -30,4 +34,5 @@ export const licenseQuery = {
   getFlagsLoaded,
   getFlagsByGroupLoaded,
   getFlagsData,
-};
+  licenseCheckedOut
+}
