@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {SharedCanvasFrameworkFeatureModule} from '@hcworkspace/shared/canvas-framework/feature';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxDataGridModule, DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -15,6 +16,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ColorPickerModule } from 'ngx-color-picker';
 import { LinePreviewTemplateComponent } from './components/styles-overview/configuration/templates/line-preview-template/line-preview-template.component';
 import { StyleSelectorComponent } from './components/style-selector/style-selector.component';
+import { PointStyleTemplateComponent } from './components/styles-overview/configuration/templates/point-style-template/point-style-template.component';
 
 @NgModule({
   imports: [
@@ -31,9 +33,10 @@ import { StyleSelectorComponent } from './components/style-selector/style-select
     ReactiveFormsModule,
     SharedUiModule,
     AngularSvgIconModule,
-    FormsModule
+    FormsModule,
+    SharedCanvasFrameworkFeatureModule
   ],
-  declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent],
+  declarations: [StylesOverviewComponent, NewStyleComponent, LinePreviewTemplateComponent, StyleSelectorComponent, PointStyleTemplateComponent],
   exports: [StylesOverviewComponent, StyleSelectorComponent],
   providers: [
     {

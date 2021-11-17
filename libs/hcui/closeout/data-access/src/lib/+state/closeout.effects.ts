@@ -1,15 +1,15 @@
-import * as CloseoutActions from './closeout.actions';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { BreakdownsPayload } from '../models';
-import { CloseoutFacade } from './closeout.facade';
-import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
-import { CloseoutService } from '../services/closeout.service';
-import { DataPersistence } from '@nrwl/angular';
-import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { map, concatMap, catchError, switchMap, withLatestFrom } from 'rxjs/operators';
+import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { DataPersistence } from '@nrwl/angular';
 import { of } from 'rxjs';
+import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { BreakdownsPayload } from '../models';
+import { CloseoutService } from '../services/closeout.service';
+import * as CloseoutActions from './closeout.actions';
+import { CloseoutFacade } from './closeout.facade';
+import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 
 @Injectable()
 export class CloseoutEffects {
@@ -18,7 +18,7 @@ export class CloseoutEffects {
     private closeoutFacade: CloseoutFacade,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
     private closeoutService: CloseoutService
-  ) {}
+  ) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   
   loadLabor$ = createEffect(() => this.dataPersistence.fetch(CloseoutActions.CloseoutActionTypes.LoadLabor, {
@@ -806,6 +806,25 @@ export class CloseoutEffects {
             console.error('Error', error);
             this.apiErrorRaise(error, 'createGeneralExpensePayloadModelUsingLineItem');
             return of(CloseoutActions.createGeneralExpensePayloadModelUsingLineItemFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  saveSubUsingLineItemData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.saveSubPayloadModelUsingLineItem),
+      switchMap((action) => {
+        return this.closeoutService.saveSub(action.data).pipe(
+          concatMap((data) => [
+            CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data }),
+            CloseoutActions.createLineItemPayload({ estimateId: action.data.estimateId }),
+          ]),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'saveSubPayloadModelUsingLineItem');
+            return of(CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error }));
           })
         );
       })

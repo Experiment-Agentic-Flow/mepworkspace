@@ -68,7 +68,7 @@ export class LoginEffects {
   
   sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
-    tap(() => this.navigateToEstimates())
+    tap(() => this.navigateToJobs())
   ), { dispatch: false });
 
   
@@ -91,9 +91,9 @@ export class LoginEffects {
   ));
 
   
-  navigateToEstimates$ = createEffect(() => this.actions$.pipe(
+  navigateToJobs$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    tap(() => this.navigateToEstimates())
+    tap(() => this.navigateToJobs())
   ), { dispatch: false });
 
   
@@ -129,8 +129,8 @@ export class LoginEffects {
     })
   ));
 
-  private navigateToEstimates() {
-    this.router.navigate([ROUTE_PATHS.ESTIMATES]);
+  private navigateToJobs() {
+    this.router.navigate([ROUTE_PATHS.JOBS]);
     this.toastService.info('Welcome to LiveCount!');
   }
 }
