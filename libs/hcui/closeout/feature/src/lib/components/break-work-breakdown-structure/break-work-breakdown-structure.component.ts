@@ -67,7 +67,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unsubscribe$),
         switchMap((wbsTreeList) => {
-          return this.stateService.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+          return this.stateService.getWorkBreakdownTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
             map((data) => {
               wbsTreeList.forEach((wbsTree) => {
                 wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
@@ -121,7 +121,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     return wbsBreakdowns.sort(sortFn);
   }
 
-  getColor() {
+  getWorkBreakdownCategoryColor() {
     // search done by name property because in the closeout database the selectedBreakdown contains the enum value for the selected breakdown.
     return this.workBreakdownTrees.find((tree) => tree.name === this.selectedBreakdown).color;
   }

@@ -51,6 +51,10 @@ export class WbsFacade {
     return this.store.select(wbsQuery.getWbsByIndustryRegionTier, wbsTreeFilter);
   }
 
+  getTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
+    return this.store.select(wbsQuery.getTreeIdColors, { treeIds: treeIds });
+  }
+
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.store.dispatch(WbsActions.loadNodes({ treesInformation: treesInformation }));
   }
@@ -72,9 +76,5 @@ export class WbsFacade {
 
   resetUsedWorkBreakdowns() {
     this.store.dispatch(WbsActions.resetUsedWorkBreakdowns());
-  }
-
-  getTreeIdColors(treeIds: string[]) {
-    return this.store.select(wbsQuery.getTreeIdColors, { treeIds: treeIds });
   }
 }

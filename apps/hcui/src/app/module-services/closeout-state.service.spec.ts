@@ -124,7 +124,7 @@ describe('CloseoutStateService', () => {
     const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
     const treeIds: string[] = ['1', '2'];
 
-    subject.getTreeIdColors(treeIds);
+    subject.getWorkBreakdownTreeIdColors(treeIds);
 
     expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
