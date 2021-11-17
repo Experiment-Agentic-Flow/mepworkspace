@@ -143,13 +143,8 @@ export default class Calculate {
     area = sum1 - sum2;
     area = area / 2;
 
-    // not sure why but multiplying the area by the scale multiplier twice gets the correct answer,
-    // someone that's better at math should look at
-    if (polygon.detailScaleMultiplier !== null && polygon.detailScaleMultiplier !== undefined) {
-      area = area * polygon.detailScaleMultiplier;
-    } else {
-      area = area * Config.SCALEMULTIPLIER;
-    }
+    const scaleMultiplier = polygon.detailScaleMultiplier || Config.SCALEMULTIPLIER;
+    area *= Math.pow(scaleMultiplier, 2);
 
     area = Math.round(area * 10000) / 10000;
     area = Math.abs(area);
