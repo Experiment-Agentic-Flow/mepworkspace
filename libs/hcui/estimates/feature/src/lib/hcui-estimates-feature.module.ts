@@ -34,37 +34,6 @@ import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 
-export const estimatesRoutes: Route[] = [
-  {
-    path: '',
-    component: EstimatesComponent,
-    resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
-    },
-    data: {
-      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-    },
-    canActivate: [AntiFeatureFlagGuard],
-  },
-  {
-    path: ':projectId',
-    pathMatch: 'full',
-    component: EstimatesComponent,
-    resolve: {
-      EstimatesResolverService,
-      user: UserResolverService,
-    },
-    data: {
-      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      menuType: HcuiMenuType.Projects,
-      menuItemIds: ['menuEstimates'],
-    },
-    canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
-    canActivateChild: [FeatureFlagGuard],
-  },
-];
-
 @NgModule({
   imports: [
     FormsModule,
@@ -95,6 +64,7 @@ export const estimatesRoutes: Route[] = [
     FlexLayoutModule,
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
+  exports: [EstimatesComponent],
   providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
 })
 export class HcuiEstimatesFeatureModule {}
