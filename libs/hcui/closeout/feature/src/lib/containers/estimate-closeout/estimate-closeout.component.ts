@@ -68,12 +68,12 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
     });
 
-    zip(
+    combineLatest([
       this.closeoutFacade.lineItemTotalLabor$,
       this.closeoutFacade.lineItemTotalPrice$,
       this.closeoutFacade.lineItemDrawingBreakdowns$,
       this.closeoutFacade.lineItemWbsBreakdowns$,
-    )
+    ])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([totalLabor, totalPrice, drawingBreakdowns, wbsBreakdowns]) => {
         totalLabor = totalLabor ?? 0;

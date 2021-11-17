@@ -9,7 +9,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile, distinctUntilChanged, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 @Component({
   selector: 'mep-item-library',
@@ -49,8 +49,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
 
       this.itemManagerFacade.resetFolderState();
       this.activeElement$ = this.itemManagerFacade.selectedItemId$;
-      this.activeArea = {id:'', isItemList: false, type: AreaType.ItemLibrary }
-      this.itemManagerFacade.setSelectedArea(this.activeArea);
+      this.activeArea = { id:'', isItemList: false, type: AreaType.ItemLibrary };
       this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$
       .pipe(takeWhile( () => this.alive),
       distinctUntilChanged((previous, current) => {
@@ -183,7 +182,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     }
     if (this.getActiveElementType() === "itemList") {
       this.resetActiveElement(true);
-      this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
+      this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists };
       this.router.navigate(['/mycontent/lists', id]);
       return;
     }

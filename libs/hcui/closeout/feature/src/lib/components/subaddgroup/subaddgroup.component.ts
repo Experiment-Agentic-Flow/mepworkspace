@@ -1,20 +1,19 @@
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import {
+  CloseoutFacade,
   ContractPayloadModel,
   NewContractPayloadModel,
   SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-subaddgroup',
   templateUrl: './subaddgroup.component.html',
   styleUrls: ['./subaddgroup.component.scss'],
 })
-
 export class SubaddgroupComponent implements OnInit, OnDestroy {
   savingSub$ = this.closeoutFacade.savingSub$;
   savingSub = false;
@@ -72,8 +71,12 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
 
   addSubContractorGroupClick() {
     this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
+    this.contractPayloadModel.estimateId = this.estimateId;
+
     if (!this.savingSub && !this.contractPayloadModel.id) {
-      this.closeoutFacade.saveSub(this.contractPayloadModel);
+      this.isV2Estimate
+        ? this.closeoutFacade.saveSubUsingLineItemData(this.contractPayloadModel)
+        : this.closeoutFacade.saveSub(this.contractPayloadModel);
     } else {
       // Only update if subcontract record has been created
       if (this.contractPayloadModel.id) {

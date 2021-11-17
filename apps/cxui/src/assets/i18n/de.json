@@ -7,5 +7,17 @@
     "chooseYourCompany": "Ihr Unternehmen wählen",
     "company": "Unternehmen",
     "continue": "Fortsetzen"
+  },
+  "settingsMenu": {
+    "termsOfService": "Nutzungsbedingungen",
+    "signOut": "Ausloggen",
+    "signOutConfirm": "Wollen Sie sich wirklich abmelden?",
+    "signOutCancel": "Abbrechen",
+    "tooltip": {
+      "mainMenu": "Hauptmenü",
+      "home": "Startseite",
+      "help": "Hilfe",
+      "profile": "Profil"
+    }
   }
 }

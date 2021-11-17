@@ -29,6 +29,6 @@ export class CustomerFacade {
   }
 
   selectCustomer(customerId: string) {
-    this.store.dispatch(LicenseActions.CheckoutLicense({ customerId: customerId }));
+    this.store.dispatch(LicenseActions.loadLicense({ customerId: customerId }));
   }
 }
