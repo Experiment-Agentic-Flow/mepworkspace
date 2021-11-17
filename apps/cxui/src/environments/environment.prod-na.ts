@@ -21,4 +21,5 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   applicationHome: 'welcome',
   aptrinsicKey: '',
+  termsURI: 'https://services.trimbleplatform.com/termsofservices',
 };
