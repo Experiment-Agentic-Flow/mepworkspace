@@ -174,6 +174,47 @@ export class LayersEffects {
     )
   );
 
+  editLayerNode$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(LayersActions.editLayerNode),
+    withLatestFrom(this.layersFacade.activeForestId$, this.layersFacade.activeTreeId$, this.layersFacade.selectedLayerId$),
+    switchMap(([action, forestId, treeId, layerId]) => {
+
+      const nodeToCreate: LayerNode = <LayerNode>{
+        forestId: forestId,
+        treeId: treeId,
+        id:layerId,
+        nodeName: action.layerName,
+        metadata: <LayerMetadata>{
+          styleReferenceId: action.styleId
+        }
+      };
+      return this.organizerService.editNode(nodeToCreate).pipe(
+        map((result) => {
+          if (result.response.ok) {
+            const resultNode: LayerNode = <LayerNode>{
+              forestId: result.data.forestId,
+              treeId: result.data.treeId,
+              id: result.data.id,
+              nodeName: result.data.name,
+              metadata: nodeToCreate.metadata
+            };
+            return LayersActions.editLayerNodeSuccess({ node: resultNode });
+          } else {
+            const statusText = result.response.statusText;
+            this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+            return LayersActions.editLayerNodeFailure({ error: statusText });
+          }
+        }),
+        catchError((error) => {
+          this.logsFacade.saveLog(`${error.message}`, 'error');
+          return of(LayersActions.editLayerNodeFailure({ error }));
+        })
+      );
+    })
+  )
+);
+
   checkAndCreateLayersTreeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LayersActions.checkAndCreateLayersTreeSuccess, LayersActions.createLayerTreeSuccess),

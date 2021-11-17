@@ -1,4 +1,5 @@
 import { CANVAS_OBJECT_GROUP_TYPE as GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -10,12 +11,10 @@ import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
-import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import WorkspaceUtil from '../core/utilities.workspace';
 
 export default class PolygonTool {
-  
-  static bindTool(dataSerializer: DataSerializer, workspaceUtil: WorkspaceUtil) {
+  static bindTool(dataSerializer: DataSerializer, utilities: Utilities, workspaceUtil: WorkspaceUtil) {
     const utilitiesWorkspace = workspaceUtil;
     const options = resetOptions();
 
@@ -153,7 +152,7 @@ export default class PolygonTool {
       canvas.add(polygon);
       polygon.setCoords();
       polygon.sendToBack();
-      Utilities.setObjectSpecialStyle(polygon);
+      utilities.setObjectSpecialStyle(polygon);
 
       //clear placeholder lines
       canvas.remove(...objectsToRemove);

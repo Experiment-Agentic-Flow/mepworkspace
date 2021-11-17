@@ -29,7 +29,9 @@ describe('Shared annotations feature transloco scope', () => {
       "totalLength",
       "totalCount",
       "of",
-      "totalSegments"
+      "totalSegments",
+      "area",
+      "perimeter"
     ];
     const sidebar = ["annotation", "apply", "close"];
 
