@@ -32,7 +32,7 @@
   <div class="control-section" *ngIf="(enableLayersFeature$ | async)">
     <div class="inner-container right-separator">
       <mep-layer-selector
-          (layerSelectionChanged)="this.stateService.setActiveLayer($event.id); setActiveStyle($event.metadata?.styleReferenceId)"></mep-layer-selector>
+          (layerSelectionChanged)="setActiveLayerAndStyle($event)"></mep-layer-selector>
     </div>
  </div>
   <div class="control-section" *ngIf="(enableStylesFeature$ | async)">

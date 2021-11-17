@@ -85,7 +85,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {
-        if(stylesEnabled && layersEnabled) {
+        if(stylesEnabled) {
           return  {
             fill: style.fillColor,
             stroke: style.lineColor,
@@ -97,7 +97,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             styleId: style.id,
             circleStyle: style.pointStyle,
             radius: style.pointSize,
-            layerId
+            layerId: layersEnabled ? layerId : 'default'
           };
         }
         return  {
