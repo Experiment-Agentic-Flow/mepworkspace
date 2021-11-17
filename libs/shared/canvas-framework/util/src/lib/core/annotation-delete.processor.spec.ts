@@ -1,25 +1,29 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationReverter, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection, ObjectConnectionIds } from './connection';
 import DataSerializer from './data-serializer';
-import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import Selector from './selector';
 import Utilities from './utilities';
-import { MockService } from 'ng-mocks';
 
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationObjectStyler: AnnotationObjectStyler;
   let annotationReverter: AnnotationReverter;
   let connection: Connection;
   let dataSerializer: DataSerializer;
 
   let spyResults;
   beforeEach(() => {
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
+
     annotationReverter = MockService(AnnotationReverter);
     spyOnAllFunctions(annotationReverter);
 
@@ -47,10 +51,13 @@ describe('AnnotationDeleteProcessor', () => {
     spyOn(ObjectUtils, 'destroy');
     spyOn(Selector, 'getObjectGroup').and.callFake(() => [...spyResults.Selector.getObjectGroup]);
     spyOn(Utilities, 'clearCanvasTextObjects');
-    spyOn(Utilities, 'setObjectSpecialStyle');
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [
+        {
+          provide: AnnotationObjectStyler,
+          useValue: annotationObjectStyler,
+        },
         {
           provide: AnnotationReverter,
           useValue: annotationReverter,
@@ -166,14 +173,6 @@ describe('AnnotationDeleteProcessor', () => {
 
   describe('deleteObjects()', () => {
     let objectToDelete;
-
-    beforeEach(() => {
-      // spyOn(annotationManager.utils, 'getObjectGroup').and.callFake(() => [
-      //   ...spyResults.Selector.getObjectGroup,
-      // ]);
-      // spyOn(annotationManager.utils, 'saveObjects').and.callFake(() => $q.resolve());
-      // spyOn(annotationManager.utils, 'setObjectSpecialStyle');
-    });
 
     describe('if objectsToSave.length > 0', () => {
       beforeEach(() => {
