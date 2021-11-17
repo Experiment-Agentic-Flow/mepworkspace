@@ -29,6 +29,7 @@ describe('Shared annotations feature transloco scope', () => {
       "totalLength",
       "totalCount",
       "of",
+      "totalSegments",
       "area",
       "perimeter",
       "nameLabel",

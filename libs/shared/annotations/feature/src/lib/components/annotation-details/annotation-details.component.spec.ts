@@ -23,6 +23,7 @@ describe('AnnotationDetailsComponent', () => {
     annotationType$: of(),
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
+    selectedAnnotationSegmentsCount$: of(),
     selectedAnnotationWorkspaceLabelChanged() {},
     selectedAnnotationWorkspaceDetailScaleChanged() {}
   }
@@ -81,6 +82,20 @@ describe('AnnotationDetailsComponent', () => {
     fixture.detectChanges();
     annotationsFacade.annotationCount$.subscribe((data) => {
       expect(component.annotationCount).toEqual(data);
+    });
+  });
+
+  it('should get selectedAnnotationSegmentsCount on ngOnInit()', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationSegmentsCount$ = of(
+      {
+        countedSegments: 2, totalCount: 2
+      })
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    annotationsFacade.selectedAnnotationSegmentsCount$.subscribe((data) => {
+      expect(component.annotationSegmentsCount).toEqual(data);
     });
   });
 

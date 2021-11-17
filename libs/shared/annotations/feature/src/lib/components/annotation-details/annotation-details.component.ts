@@ -23,6 +23,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
   annotationCount: {counted:number, totalCount:number};
+  annotationSegmentsCount: {countedSegments:number, totalCount:number};
   scales$: Observable<Scale[]>;
   form: FormGroup;
   unsubscribe = new Subject();
@@ -35,7 +36,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     return this.form.get('detailScale');
   }
 
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, formBuilder: FormBuilder, translocoService: TranslocoService,private scalesService: ScalesService) {
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, formBuilder: FormBuilder, translocoService: TranslocoService, private scalesService: ScalesService) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
       detailScale: [null, [Validators.required]],
@@ -67,6 +68,10 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationCount => {
       this.annotationCount = annotationCount;
+    });
+
+    this.annotationsFacade.selectedAnnotationSegmentsCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationSegmentsCount => {
+      this.annotationSegmentsCount = annotationSegmentsCount;
     });
 
     this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe(annotationType => {

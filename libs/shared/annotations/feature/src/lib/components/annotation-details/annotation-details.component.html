@@ -17,6 +17,10 @@
             <div class="annotation-details"><label>{{ t('perimeter') }}: </label> <span class="annotation-detail-value">
                     {{annotationGroupDetails.annotations[0].length.toFixed(2)}} {{annotationLengthUom}}</span></div>
         </div>
+        <div class="annotation-details" *ngIf="annotationSegmentsCount.totalCount>0"><label>{{ t('totalSegments') }}: </label>
+          <span class="annotation-detail-value"> {{annotationSegmentsCount.countedSegments}} {{ t('of') }}
+            {{annotationSegmentsCount.totalCount}} </span></div>
+
              <form id="updateWorkspaceForm" [formGroup]="form" *ngIf="annotationType?.includes('Workspace')">
               <div class="form-group">
                 <label for="updateWorkspaceNameInput" class="theme-input-label">
