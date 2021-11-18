@@ -28,6 +28,7 @@ export class AnnotationsFacade {
   selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentsCount);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
+  selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 

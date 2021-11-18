@@ -65,32 +65,18 @@ describe('LayerSelectorComponent', () => {
     });
   });
 
-  it('activeLayerId$ should return current active layer id', () => {
-    const mockLayerId = 'node1';
-    const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.activeLayerId$ = of(mockLayerId);
-
-    const fixture = TestBed.createComponent(LayerSelectorComponent);
-    const component = fixture.componentInstance;
+  it('should set _selectedLayerId for the input selectedLayer', () => {
+    component._selectedLayerId = null;
+    component.selectedLayer = 'test-layer';
     fixture.detectChanges();
-
-    layersFacade.activeLayerId$.subscribe((activeLayerId) => {
-      expect(component._selectedLayerId).toBe(activeLayerId);
-    });
+    expect(component._selectedLayerId).toEqual('test-layer');
   });
 
-  it('activeLayerId$ should return default if active layer id is undefined', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.activeLayerId$ = of(undefined);
-
-    const fixture = TestBed.createComponent(LayerSelectorComponent);
-    const component = fixture.componentInstance;
+  it('should set _selectedLayerId for the input selectedLayer is empty', () => {
+    component._selectedLayerId = null;
+    component.selectedLayer =  null;
     fixture.detectChanges();
-
-    layersFacade.activeLayerId$.subscribe((activeLayerId) => {
-      expect(activeLayerId).toBe(undefined);
-      expect(component._selectedLayerId).toBe('default');
-    });
+    expect(component._selectedLayerId).toEqual('default');
   });
 
   it('onLayerSelectionChanged should emit layerSelectionChanged event', () => {
