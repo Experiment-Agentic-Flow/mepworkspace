@@ -49,8 +49,8 @@ describe('TakeoffReplaceItemComponent', () => {
       selectedDrawing$: of(<Drawing>{}),
     });
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() {},
-      addAssemblyItem() {},
+      getDataSourceConfiguration() { },
+      addAssemblyItem() { },
     };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -58,13 +58,13 @@ describe('TakeoffReplaceItemComponent', () => {
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+      ],
+    });
   });
-});
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
@@ -185,14 +185,29 @@ describe('TakeoffReplaceItemComponent', () => {
     });
   });
 
-  it('should set selectedCustomItems with event data', () => {
+  it('should set selectedCustomItems with event data and activate the replace button', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
+
+    const takeoffToolbarComponent = fixture.debugElement
+      .query(By.directive(TakeoffToolbarComponent))
+      .injector.get(TakeoffToolbarComponent);
+    takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+    fixture.detectChanges()
+
     const selectedCustomItems: any = [{ id: 1 }, { id: 2 }];
-    component.onCustomItemSelectionChanged(selectedCustomItems);
+    const customItemGridComponent = fixture.debugElement
+      .query(By.directive(CustomItemGridComponent))
+      .injector.get(CustomItemGridComponent);
+
+    customItemGridComponent.selectionChanged.emit(selectedCustomItems);
+    fixture.detectChanges()
+
+    const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
     expect(component.selectedCustomItems).toEqual(selectedCustomItems);
+    expect(replaceItem.disabled).toEqual(false);
   });
 
   it('should reset selectedCustomItems while onTakeoffToolbarItemClick called', () => {
