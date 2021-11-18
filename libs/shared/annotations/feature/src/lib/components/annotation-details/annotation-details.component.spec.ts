@@ -4,6 +4,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -18,12 +19,13 @@ describe('AnnotationDetailsComponent', () => {
     annotationType$: of(),
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
-    selectedAnnotationSegmentsCount$: of()
+    selectedAnnotationSegmentsCount$: of(),
+    selectedAnnotationNoteTextChanged() {}
   }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule],
       declarations: [AnnotationDetailsComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },

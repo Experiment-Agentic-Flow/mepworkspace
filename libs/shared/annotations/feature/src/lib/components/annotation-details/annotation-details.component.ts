@@ -1,8 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -18,17 +20,32 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationType$: Observable<string>;
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
+  annotationType: string;
+  updateNoteform: FormGroup;
   annotationCount: {counted:number, totalCount:number};
+  previouseText:boolean = false;
   annotationSegmentsCount: {countedSegments:number, totalCount:number};
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
+  previouseNoteTextValue: string;
+  private updateNotetextValue: Subject<string> = new Subject();
+  get text() {
+    return this.updateNoteform.get('text');
+  }
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, private formBuilder: FormBuilder) {
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationType$ = this.annotationsFacade.annotationType$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
+    this.updateNoteform = formBuilder.group({
+      text: [''],    
+    });
   }
 
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
       this.annotationGroupDetails = annotationGroup;
+      if (this.annotationGroupDetails?.annotations[0]?.groupType ===  AnnotationsConstants.GROUP_TYPE.stickyNote) {
+        this.previouseNoteTextValue = this.annotationGroupDetails.annotations[0]?.text;
+        this.text.setValue(this.annotationGroupDetails.annotations[0]?.text);
+      }
     });
 
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
@@ -42,9 +59,23 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.selectedAnnotationSegmentsCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationSegmentsCount => {
       this.annotationSegmentsCount = annotationSegmentsCount;
     });
+
+    this.annotationsFacade.annotationType$.pipe(takeWhile(() => this.alive)).subscribe(annotationType => {
+      this.annotationType = annotationType;
+    });
+
+    this.updateNotetextValue.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
+     if(this.previouseNoteTextValue != selectedNoteTextValue){
+      this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
+     }   
+    });
+    
   }
  
   ngOnDestroy(): void {
     this.alive = false;
+  }
+  changeNoteText(ev) {
+    this.updateNotetextValue.next(ev);
   }
 }

@@ -997,4 +997,42 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.adderValue).toEqual(89.41);
     });
   });
+  describe('updateObjectNoteText', () => {
+    it('should save objects with updated label value', () => {
+      const options = { isNew: false, unCount: false, notify: true, context: null };
+      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean, type: string };
+      groupObj1 = { groupId: 'gid1', id: 'go1', text: 'text', set: jasmine.createSpy('set'), dirty: true, type: 'stickyNote' };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+      const properties = { groupId: 'gid1', text: "text" }
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', text: 'text data', id: 'test', set: jasmine.createSpy('set'), dirty: false, type: 'stickyNote' },
+      ] as any[]);
+
+
+      canvasManager.updateObjectNoteText(properties);
+      utilities.setObjectSpecialStyle(properties);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+    it('should not update text when properties do not have groupId', () => {
+      const properties = { id: 'test1', text: 'text' }
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', text: 'text data', id: 'test', type: 'stickyNote' },
+      ] as any[]);
+
+      canvasManager.updateObjectNoteText(properties);
+
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
+    });
+  });
 });

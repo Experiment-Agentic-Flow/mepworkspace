@@ -42,4 +42,10 @@
       line-height: 21px;
     }
   }
+  #updatNoteForm {
+    min-width: 264px;
+    .form-group {
+      margin: 16px;
+    }
+  }
 }
