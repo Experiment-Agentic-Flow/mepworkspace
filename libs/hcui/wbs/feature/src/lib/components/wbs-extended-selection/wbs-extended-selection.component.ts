@@ -10,6 +10,7 @@ import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-m
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { FormGroup, FormControl } from '@angular/forms';
 import { Subject } from 'rxjs';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -69,9 +70,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
 
     this.wbsStateService.estimateWbsTreeList$
       .pipe(
-        takeUntil(this.unsubscribe$),
         switchMap((estimateWbsTreeList) => {
-          const wbsTreeList = [...estimateWbsTreeList]          
+          const wbsTreeList = cloneDeep(estimateWbsTreeList);
           return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
             map((data) => {
               wbsTreeList.forEach((wbsTree) => {
@@ -81,7 +81,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
             })
           );
         }),
-        withLatestFrom(this.wbsFacade.customerWbsNodes$)
+        withLatestFrom(this.wbsFacade.customerWbsNodes$),
+        takeUntil(this.unsubscribe$),
       )
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
