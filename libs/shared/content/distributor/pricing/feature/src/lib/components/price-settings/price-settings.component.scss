@@ -4,11 +4,25 @@
   height: 100%;
   .title {
     padding: 14px 14px 0 14px;
+    display: flex;
+    align-items: flex-start;
+    .items {
+      flex-basis: 100%;
+    }
+    .action-items {
+      display: flex;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .action-item {
+      min-width: 100px;
+      margin-left: 6px;
+    }
   }
   .price-setting-distributors-grid-container {
     display: flex;
     flex-direction: column;
-    height: calc(100vh - 160px);
+    height: calc(100vh - 200px);
     border-top: 1px solid $col_gray_2;
     border-bottom: 1px solid $col_gray_2;
     margin: 0 14px 20px 14px;

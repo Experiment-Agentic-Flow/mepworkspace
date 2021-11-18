@@ -13,6 +13,20 @@ const routes: Routes = [
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
+    path: 'eula',
+    loadChildren: () =>
+      import('@hcworkspace/shared/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'customers',
     canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,

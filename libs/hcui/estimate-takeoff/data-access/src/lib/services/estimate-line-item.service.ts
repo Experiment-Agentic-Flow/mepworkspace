@@ -20,6 +20,9 @@ import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
+import { Store } from '@ngrx/store';
+import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
+import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 
 @Injectable({
   providedIn: 'root',
@@ -38,7 +41,8 @@ export class EstimateLineItemService {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private httpClient: HttpClient,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private store: Store<EstimateTakeoffPartialState>
   ) {}
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
@@ -49,7 +53,7 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       formData,
       this.headers
-    );
+    );    
   }
 
   calculateAssemblyPriceLabor(
@@ -137,18 +141,13 @@ export class EstimateLineItemService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(requestOptions.filterOptions),
+      onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
     });
 
     this.auditTrailDataSource = datasource;
 
     return datasource;
-  }
-
-  reloadItems() {
-    if (this.auditTrailDataSource) {
-      this.auditTrailDataSource.reload();
-    }
   }
 
   updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
