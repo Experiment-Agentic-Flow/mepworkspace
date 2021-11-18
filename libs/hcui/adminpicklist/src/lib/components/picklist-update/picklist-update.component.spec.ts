@@ -5,7 +5,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import { SystemOrder, PickList } from '@hcworkspace/hcui/picklist/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';

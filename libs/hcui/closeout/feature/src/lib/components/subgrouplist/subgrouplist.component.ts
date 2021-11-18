@@ -4,7 +4,6 @@ import DataSource from 'devextreme/data/data_source';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, Input, HostListener } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { takeWhile } from 'rxjs/operators';
@@ -13,6 +12,7 @@ import {
   NewSubContractorGroupModel,
   SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-subgrouplist',
@@ -37,7 +37,7 @@ export class SubgrouplistComponent implements OnInit {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   ngOnInit(): void {

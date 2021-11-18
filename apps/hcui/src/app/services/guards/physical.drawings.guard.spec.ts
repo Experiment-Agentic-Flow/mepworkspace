@@ -1,9 +1,10 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PhysicalDrawingsGuard } from './physical.drawings.guard';
 import {  of } from 'rxjs';
 import { Router } from '@angular/router';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 
 describe('Physical Drawings Guard', () => {
@@ -19,11 +20,11 @@ describe('Physical Drawings Guard', () => {
               PhysicalDrawingsGuard,
                 { provide: EstimatesFacade, useValue: {} },
                 { provide: Router, useFactory: () => router },
-                { provide: LicenseFacade, useValue: {}}                
+                { provide: LicenseFacade, useValue: {}}
             ]
         });
     });
-    
+
     describe('Physical Drawings Guard', () => {
       [{ version: 1 }, { version: undefined }, { version: null }].forEach((testcase) => {
         it('should return false, when the selected estimate has physical drawings and version is 1 or undefined', async () => {
@@ -69,7 +70,7 @@ describe('Physical Drawings Guard', () => {
       it('should navigate to ticksheet, when selected estimate has physical drawings', async () => {
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
-        
+
         const router = TestBed.inject(Router);
         const routerSpy = spyOn(router, 'navigate');
 

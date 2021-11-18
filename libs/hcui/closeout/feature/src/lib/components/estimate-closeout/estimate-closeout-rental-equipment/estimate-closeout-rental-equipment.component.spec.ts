@@ -6,7 +6,7 @@ import { CloseoutStateService } from '../../../application-services/closeout-sta
 import { EstimateCloseoutRentalEquipmentComponent } from './estimate-closeout-rental-equipment.component';
 import * as _ from 'lodash';
 import { Component, Input } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '', selector: 'mep-equipmenttab' })
 class EquipmentMockComponent {
@@ -90,7 +90,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     version: 1,
   }
 
-  let estimatesFacadeStub: EstimatesFacade;
+  let estimatesFacadeStub: HcuiEstimatesFacade;
   estimatesFacadeStub = <any>{
     selectedEstimate$:of(dummyEstimate)
   }
@@ -102,7 +102,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     }).compileComponents();
   });

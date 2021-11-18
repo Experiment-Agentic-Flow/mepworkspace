@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
@@ -40,7 +40,7 @@ export class LaborComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private stateService: CloseoutStateService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {
     this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
       this.isUKLicense = featureFlagData.TruEst_UKLicense;

@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {

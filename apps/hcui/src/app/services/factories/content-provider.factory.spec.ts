@@ -22,8 +22,8 @@ import {
   TopazCaElectricalContentProvider,
   TopazUsElectricalContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ItemManagerFacade, itemManagerReducer } from '@hcworkspace/hcui/item-manager/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;

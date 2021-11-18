@@ -1,3 +1,4 @@
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
@@ -29,7 +30,6 @@ import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { EstimateLineItemSummaryService } from '../services/estimate-line-item-summary.service';
 import { SummaryFacade } from './summary.facade';
@@ -44,7 +44,7 @@ export class SummaryEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private summaryFacade: SummaryFacade

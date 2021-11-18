@@ -5,7 +5,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
-import { EstimateActions, Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
@@ -44,6 +43,9 @@ import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access'
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
 
@@ -780,14 +782,14 @@ describe('Orchestration effects', () => {
       ];
 
       const estimates = [
-        <Estimate>{
+        <HcuiEstimate>{
           workBreakdownTreeList: [],
           estimateid: 'estimateId',
         },
       ];
 
       const expectedEstimates = [
-        <Estimate>{
+        <HcuiEstimate>{
           workBreakdownTreeList: [
             <WorkBreakdownTree>{
               color: expectedWbsReferenceData[0].color,
@@ -829,7 +831,7 @@ describe('Orchestration effects', () => {
       ];
 
       const estimates = [
-        <Estimate>{
+        <HcuiEstimate>{
           workBreakdownTreeList: [
             <WorkBreakdownTree>{
               color: expectedWbsReferenceData[0].color,

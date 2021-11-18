@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ContentViewTypeService } from './content-view-type.service';
 import { EMPTY, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ContentViewTypeService', () => {
-  const licenseFacade = { 
+  const licenseFacade = {
     isUkLicenseFlag$: EMPTY,
     isCHLicenseFlag$: EMPTY
   };

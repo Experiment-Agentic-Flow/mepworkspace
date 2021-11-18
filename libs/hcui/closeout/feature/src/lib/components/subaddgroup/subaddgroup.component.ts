@@ -5,7 +5,7 @@ import {
   NewContractPayloadModel,
   SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 
@@ -47,7 +47,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   ngOnInit() {
