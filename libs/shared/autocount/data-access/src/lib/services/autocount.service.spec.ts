@@ -1,0 +1,99 @@
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { cold } from 'jasmine-marbles';
+import { AutocountConfig } from '../config/autocount.config';
+import { AutocountService } from './autocount.service';
+
+describe('AutocountService', () => {
+  let autocountService: AutocountService;
+  let autocountConfig: AutocountConfig;
+  let httpTestingController: HttpTestingController;
+
+  beforeEach(() => {
+    autocountConfig = {
+      autocountURI: 'autocount-uri',
+    };
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [AutocountService, { provide: AutocountConfig, useFactory: () => autocountConfig }],
+    });
+
+    autocountService = TestBed.inject(AutocountService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+  });
+
+  describe('createPatternSearch', () => {
+    it('should throw if given height is negative', () => {
+      const result = autocountService.createPatternSearch({
+        height: -1,
+      } as SearchTemplate);
+
+      expect(result).toBeObservable(cold('#', null, 'Error invalid template height or width'));
+    });
+
+    it('should throw if given width is negative', () => {
+      const result = autocountService.createPatternSearch({
+        width: -1,
+      } as SearchTemplate);
+
+      httpTestingController.expectNone('autocount-uri/pattern');
+
+      expect(result).toBeObservable(cold('#', null, 'Error invalid template height or width'));
+    });
+
+    it('should return result of POST with valid template to /pattern', (done) => {
+      autocountService
+        .createPatternSearch({
+          x: 10.2,
+          y: 30.45,
+          width: 50.243,
+          height: 30.23,
+          confidence: 0.8,
+          rotations: [0],
+          url: 'test-url',
+          name: 'My Fixture',
+        })
+        .subscribe((result) => {
+          expect(result).toEqual({ data: true });
+          done();
+        });
+
+      const req = httpTestingController.expectOne('autocount-uri/pattern');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        searchId: undefined,
+        centerx: 10.2,
+        centery: 30.45,
+        width: 50,
+        height: 30,
+        confidence: 0.8,
+        rotations: [0],
+        imageurl: 'test-url',
+        name: 'My Fixture',
+        delta: 50,
+        points: undefined,
+        styleId: undefined,
+      });
+      req.flush({ data: true });
+    });
+  });
+
+  describe('getPatternResults', () => {
+    it('should return result of POST with encoded url to /pattern/list', (done) => {
+      const testSearch = { name: 'test' } as SearchResult;
+      autocountService.getPatternResults('test-url').subscribe((result) => {
+        expect(result).toEqual({ data: [testSearch] });
+        done();
+      });
+
+      const req = httpTestingController.expectOne('autocount-uri/pattern/list');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        url: 'dGVzdC11cmw=',
+      });
+      req.flush({ data: [testSearch] });
+    });
+  });
+});

@@ -1,3 +1,5 @@
+import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
+
 export enum MODES {
   crosshair = 'crosshair',
   pan = 'pan',
@@ -17,6 +19,7 @@ export enum CURSORS {
   activeTool = 'crosshair',
 }
 
+/** @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/button */
 export enum MOUSE_EVENT_BUTTONS {
   /** Main button pressed, usually the left button or the un-initialized state */
   left = 0,
@@ -29,6 +32,17 @@ export enum MOUSE_EVENT_BUTTONS {
   /** Fifth button, typically the Browser Forward button */
   fifth = 4,
 }
+
+/** @see https://pretagteam.com/question/fabricjs-right-mouse-click */
+export enum FABRIC_MOUSE_EVENT_BUTTONS {
+  /** left button */
+  left = 1,
+  /** middle button */
+  middle = 2,
+  /** right button */
+  right = 3,
+}
+
 
 export default class Constants {
   static KEY_CODES = {
@@ -78,7 +92,7 @@ export default class Constants {
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
-    toggleAdderMode: 'toggleAdderMode'
+    toggleAdderModeCallback: 'toggleAdderModeCallback'
   };
 
   static EVENTS = {
@@ -93,16 +107,5 @@ export default class Constants {
     newObjectAdded: 'custom:newObjectAdded',
   };
 
-  static CIRCLE_STYLES = {
-    default: 'circle',
-    circle: 'circle',
-    circleOutline: 'circleOutline',
-    cross: 'cross',
-    crossDiagonal: 'crossDiagonal',
-    square: 'square',
-    squareOutline: 'squareOutline',
-    triangle: 'triangle',
-    triangleOutline: 'triangleOutline',
-    symbolPoint: 'symbolPoint',
-  };
+  static CIRCLE_STYLES = CIRCLE_STYLES;
 }

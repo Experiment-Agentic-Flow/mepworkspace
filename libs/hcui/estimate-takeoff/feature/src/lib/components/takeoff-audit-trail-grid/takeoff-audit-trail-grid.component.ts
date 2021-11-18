@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -32,6 +32,7 @@ import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-tra
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -78,7 +79,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -147,6 +149,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.onToolbarPreparing = (e) => (e.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' });
     this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
 
     this.gridOptions.columns.find((col) => col.dataField === 'drawingName').calculateCellValue = this.getDrawingName;
   }
@@ -271,6 +274,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngAfterViewInit() {
+    this.estimateTakeoffFacade.isAuditTrailLoaded$
+      .pipe(
+        filter((loaded) => !loaded),
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(() => {
+        this.refreshGrid();
+      });
+
     this.stateService.featureLineItemAttachments$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((featureLineItemAttachments) => {

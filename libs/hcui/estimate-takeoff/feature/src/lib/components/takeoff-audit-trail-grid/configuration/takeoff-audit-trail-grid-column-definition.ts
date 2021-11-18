@@ -68,6 +68,10 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((isAutomaticFittings) => {
       this.origin.visible = isAutomaticFittings;
     })
+
+    this.stateService.featureLineItemAttachments$.subscribe(isAttachmentsEnabled => {
+      this.attachments.visible = isAttachmentsEnabled;
+    });
   }
 
   source = createColumnOptions({

@@ -27,7 +27,8 @@ export class NavigationService {
     const drawingsLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimate$]).pipe(
       map(([menuText, estimate]) => {
         const entry = [];
-        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
+        const isEstimateNoPhysicalDrawings = estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0;
+        if (isEstimateNoPhysicalDrawings || estimate?.version === 2) {
           entry.push({ text: menuText.drawings, link: '/drawings', dataTest: 'drawings-link' });
         }
         return entry;

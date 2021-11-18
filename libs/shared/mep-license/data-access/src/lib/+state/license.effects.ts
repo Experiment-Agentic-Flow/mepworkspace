@@ -1,6 +1,6 @@
 import { EstimateService } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { LicenseState } from './license.reducer';
 
@@ -24,14 +24,14 @@ import {
 } from './license.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
 import { RestLicenseService } from '../services/rest-license.service';
 
 @Injectable()
 export class LicenseEffects {
-  @Effect()
-  loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
+  
+  loadedLicense$ = createEffect(() => this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
     run: (action: LicenseCheckedOut, state: LicenseState) => {
       return this.estimateService.saveConfigureMaterialsandItemsSeed().pipe(
         map(data => {
@@ -43,10 +43,10 @@ export class LicenseEffects {
       console.error('Error', error);
       return new LicenseLoadError(error);
     }
-  });
+  }));
 
-  @Effect()
-  checkoutLicense$ = this.actions$.pipe(
+  
+  checkoutLicense$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.CheckoutLicense),
     map((action: CheckoutLicense) => action),
     switchMap(action =>
@@ -57,10 +57,10 @@ export class LicenseEffects {
         catchError(error => of(new LicenseLoadError(error)))
       )
     )
-  );
+  ));
 
-  @Effect()
-  validateLicense$ = this.actions$.pipe(
+  
+  validateLicense$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.ValidateLicense),
     map((action: ValidateLicense) => action),
     switchMap(action => {
@@ -77,10 +77,10 @@ export class LicenseEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  requestTrial$ = this.actions$.pipe(
+  
+  requestTrial$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.RequestTrial),
     map((action: RequestTrial) => action),
     switchMap(() =>
@@ -89,10 +89,10 @@ export class LicenseEffects {
         catchError(error => of(new TrialRequestError(error)))
       )
     )
-  );
+  ));
 
-  @Effect()
-  requestFlagsWithoutGroup$ = this.actions$.pipe(
+  
+  requestFlagsWithoutGroup$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.RequestInitialFeatureFlags),
     map((action: RequestInitialFeatureFlags) => action),
     switchMap(() =>
@@ -107,10 +107,10 @@ export class LicenseEffects {
         catchError(() => of(new FeatureFlagError()))
       )
     )
-  );
+  ));
 
-  @Effect()
-  loadFeatureFlagsByGroup$ = this.actions$.pipe(
+  
+  loadFeatureFlagsByGroup$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.LoadFeatureFlagsByGroup),
     map((action: LoadFeatureFlagsByGroup) => action),
     switchMap(action =>
@@ -125,7 +125,7 @@ export class LicenseEffects {
         catchError(() => of(new FeatureFlagError()))
       )
     )
-  );
+  ));
 
   constructor(
     private actions$: Actions,

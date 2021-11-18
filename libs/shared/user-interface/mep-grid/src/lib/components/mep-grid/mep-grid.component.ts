@@ -3,11 +3,14 @@ import {
   Component,
   ComponentFactoryResolver,
   ContentChildren,
+  ElementRef,
   EventEmitter,
+  HostListener,
   Input,
   OnInit,
   Output,
   QueryList,
+  TemplateRef,
   Type,
   ViewChild,
 } from '@angular/core';
@@ -18,10 +21,13 @@ import { MEPTemplateDirective } from './templates/mep-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import * as $ from 'jquery';
 import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
-import { dxToolbarOptions } from 'devextreme/ui/toolbar';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, ReplaySubject } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
+import { defaultCustomButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { dxToolbarOptions } from 'devextreme/ui/toolbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 
 @Component({
   selector: 'mep-grid',
@@ -30,25 +36,33 @@ import { map, tap } from 'rxjs/operators';
 })
 export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
+  @ViewChild('grid', { read: ElementRef }) dxGridElementRef: ElementRef<HTMLElement>;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
-
+  @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
 
   @Input() gridOptions: MEPGridOptions;
-
   @Input() set groupByColumns(groupByColumns: string[]) {
     this._groupByColumns = groupByColumns;
     this.applyColumnGroupings();
   }
 
+  // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
 
   _groupByColumns: string[] = [];
-  private customCellTemplateComponents = [];
   isGroupingApplied = false;
   isInfoGraphicVisible$: Observable<boolean>;
+  columnPickerItems: ColumnPickerItem[];
+  get columnPickerMaxHeight() {
+    return `${this.renderedGridHeight - this.toolbarHeightOffset}px`;
+  }
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
+  private customCellTemplateComponents = [];
+  private renderedGridHeight;
+  private readonly toolbarHeightOffset = 40;
+
+  constructor(private componentFactoryResolver: ComponentFactoryResolver, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -61,46 +75,109 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this.loadCustomCellTemplates(this.gridOptions.columns);
     this.applySummaryTotalsStyles();
     this.applyReadOnlyColumnStyles();
+
     if (this.gridOptions.noDataInfoGraphic) {
       this.setupInfoGraphic();
     }
   }
 
-  private setupInfoGraphic() {
-    let isInitialLoad = true;
-    const isDataGridEmpty$ = new ReplaySubject(1);
-    const setupDataGridEmpty = (dataSource) => {
-      if (dataSource instanceof DataSource) {
-        dataSource.on('changed', () => {
-          isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
-        });
-      }
-      if (dataSource instanceof Array) {
-        isDataGridEmpty$.next(dataSource.length === 0);
-      }
-    };
-    setupDataGridEmpty(this.gridOptions.dataSource);
-
-    this.gridOptions.onOptionChanged = (e) => {
-      if (e.fullName !== 'dataSource') return;
-      setupDataGridEmpty(e.value);
-    };
-
-    this.isInfoGraphicVisible$ = isDataGridEmpty$.pipe(
-      map(
-        (isEmpty) =>
-          (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
-          (isEmpty && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
-      ),
-      tap(() => {
-        isInitialLoad = false;
-      })
-    );
+  ngAfterViewInit() {
+    this.dxGrid.instance.on('cellClick', this.onCellClick);
   }
 
-  ngAfterViewInit() {
-    this.dxGrid.instance.on('contentReady', this.onContentReady);
-    this.dxGrid.instance.on('cellClick', this.onCellClick);
+  onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
+    if (event?.selectedRowKeys?.length) {
+      this.selectedRowEvent.emit(event.selectedRowsData);
+    }
+  }
+
+  onCellClick = (e: { component: dxDataGrid; column: dxDataGridColumn; rowIndex: number }) => {
+    const gridInstance = e.component.instance();
+    if (
+      e.rowIndex !== undefined &&
+      e.column.dataField === rowSelectorColumn.dataField &&
+      gridInstance.getSelectedRowKeys().length === 1 &&
+      gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
+    ) {
+      gridInstance.clearSelection();
+      gridInstance.repaintRows([e.rowIndex]);
+    }
+  };
+
+  onColumnPickerSelectionChanged(e: { selection: ColumnPickerItem[] }) {
+    e.selection.forEach((item) => {
+      this.dxGrid.instance.columnOption(item.key, 'visible', item.isSelected);
+    });
+  }
+
+  onGridContentReady = (event: any) => {
+    this.renderedGridHeight = event.element?.offsetHeight;
+    if (this.gridOptions.summary?.totalsLabelText) {
+      this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
+    }
+  };
+
+  /**
+   * This event is called multiple times during initialization by the dxGrid.
+   * Consumers of mep-grid will handle the this event callback after all here are handled
+   * **/
+  onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
+    if (this.gridOptions.toolbarOptions?.visible) {
+      this.setupConsumerToolbarItems(e.toolbarOptions.items);
+
+      if (this.gridOptions.toolbarOptions?.showColumnPicker) {
+        this.setupGridColumnPicker(e.toolbarOptions.items);
+      }
+    }
+  }
+
+  onToolbarItemClicked(e) {
+    this.gridOptions.toolbarOptions.toolbarItemClicked?.call(e);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(e) {
+    this.renderedGridHeight = this.dxGridElementRef.nativeElement.offsetHeight;
+  }
+
+  private addSummaryTotalsLabel(event: any, totalLabelText: string) {
+    const totalsRow = $(event.component.element()).find('.dx-datagrid-total-footer .dx-datagrid-content');
+    const totalsLabel = totalsRow.find('.overall-total-label');
+    if (totalsRow.length > 0 && totalsLabel.length === 0) {
+      const divTotalLabel = document.createElement('div');
+      divTotalLabel.className = 'overall-total-label';
+      divTotalLabel.innerHTML = totalLabelText;
+      setTimeout(() => totalsRow.append(divTotalLabel), 1);
+    }
+  }
+
+  private applyColumnGroupings() {
+    this.gridOptions.columns.forEach((column) => {
+      column.groupIndex = this._groupByColumns.indexOf(column.dataField);
+    });
+
+    this.isGroupingApplied = this._groupByColumns.length > 0;
+
+    this.customCellTemplateComponents.forEach((component) => {
+      component.instance.isGroupingApplied = this.isGroupingApplied;
+    });
+
+    this.dxGrid?.instance.option(this.gridOptions);
+  }
+
+  private applyReadOnlyColumnStyles() {
+    this.gridOptions.columns.forEach((column: dxDataGridColumn) => {
+      column.cssClass = addOrRemoveReadOnlyCSS(
+        this.gridOptions.editing?.allowUpdating && column.allowEditing,
+        column.cssClass
+      );
+    });
+  }
+
+  private applySummaryTotalsStyles() {
+    this.gridOptions.summary?.totalItems?.forEach((item) => {
+      item.cssClass = [item.cssClass, 'overall-total'].join(' ');
+    });
   }
 
   /**
@@ -137,80 +214,76 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     });
   }
 
-  private applyColumnGroupings() {
-    this.gridOptions.columns.forEach((column) => {
-      column.groupIndex = this._groupByColumns.indexOf(column.dataField);
+  private setupGridColumnPicker(gridToolbarItems: any[]) {
+    const columnPickerId = 'columnPicker';
+    if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
+
+    gridToolbarItems.unshift({
+      ...defaultCustomButtonToolbarItem,
+      location: 'before',
+      id: columnPickerId,
+      imageSrc: 'assets/shared/images/column-picker.svg',
+      tooltipText: this.translocoService.translate('mepGrid.toolbar.showHideColumns'),
+      showPopupOnClick: true,
+      popupTemplateRef: this.columnPickerTemplate,
+      itemClicked: () => {
+        this.setupGridColumnPickerItems();
+      },
+    } as MEPToolbarItem);
+  }
+
+  private setupGridColumnPickerItems() {
+    this.columnPickerItems = [];
+    const visibleColumns = this.dxGrid.instance.getVisibleColumns();
+    this.gridOptions.columns
+      .filter((column) => column.showInColumnChooser && column.visible)
+      .forEach((column) => {
+        this.columnPickerItems.push({
+          key: column.dataField,
+          text: column.caption,
+          isSelected: !!visibleColumns.find((vc) => vc.dataField === column.dataField),
+        });
+      });
+
+    this.columnPickerItems = this.columnPickerItems.sort((a, b) => a.text.localeCompare(b.text));
+  }
+
+  private setupConsumerToolbarItems(gridToolbarItems) {
+    const consumerToolbarItems = this.gridOptions.toolbarOptions.items.filter((item) => {
+      return !gridToolbarItems.includes(item);
     });
-
-    this.isGroupingApplied = this._groupByColumns.length > 0;
-
-    this.customCellTemplateComponents.forEach((component) => {
-      component.instance.isGroupingApplied = this.isGroupingApplied;
-    });
-
-    this.dxGrid?.instance.option(this.gridOptions);
+    gridToolbarItems.unshift(...consumerToolbarItems);
   }
 
-  onContentReady = (event: any) => {
-    if (this.gridOptions.summary?.totalsLabelText) {
-      this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
-    }
-  };
+  private setupInfoGraphic() {
+    let isInitialLoad = true;
+    const isDataGridEmpty$ = new ReplaySubject(1);
+    const setupDataGridEmpty = (dataSource) => {
+      if (dataSource instanceof DataSource) {
+        dataSource.on('changed', () => {
+          isDataGridEmpty$.next(this.dxGrid.instance.totalCount() === 0);
+        });
+      }
+      if (dataSource instanceof Array) {
+        isDataGridEmpty$.next(dataSource.length === 0);
+      }
+    };
+    setupDataGridEmpty(this.gridOptions.dataSource);
 
-  private addSummaryTotalsLabel(event: any, totalLabelText: string) {
-    const totalsRow = $(event.component.element()).find('.dx-datagrid-total-footer .dx-datagrid-content');
-    const totalsLabel = totalsRow.find('.overall-total-label');
-    if (totalsRow.length > 0 && totalsLabel.length === 0) {
-      const divTotalLabel = document.createElement('div');
-      divTotalLabel.className = 'overall-total-label';
-      divTotalLabel.innerHTML = totalLabelText;
-      setTimeout(() => totalsRow.append(divTotalLabel), 1);
-    }
+    this.gridOptions.onOptionChanged = (e) => {
+      if (e.fullName !== 'dataSource') return;
+      setupDataGridEmpty(e.value);
+    };
+
+    this.isInfoGraphicVisible$ = isDataGridEmpty$.pipe(
+      map(
+        (isEmpty) =>
+          (isEmpty && !this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad) ||
+          (isEmpty && this.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad && isInitialLoad)
+      ),
+      tap(() => {
+        isInitialLoad = false;
+      })
+    );
   }
-
-  private applySummaryTotalsStyles() {
-    this.gridOptions.summary?.totalItems?.forEach((item) => {
-      item.cssClass = [item.cssClass, 'overall-total'].join(' ');
-    });
-  }
-
-  onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
-    if (event?.selectedRowKeys?.length) {
-      this.selectedRowEvent.emit(event.selectedRowsData);
-    }
-  }
-
-  private applyReadOnlyColumnStyles() {
-    this.gridOptions.columns.forEach((column: dxDataGridColumn) => {
-      column.cssClass = addOrRemoveReadOnlyCSS(
-        this.gridOptions.editing?.allowUpdating && column.allowEditing,
-        column.cssClass
-      );
-    });
-  }
-
-  onToolbarPreparing(e: { toolbarOptions: dxToolbarOptions }) {
-    if (this.gridOptions.toolbarOptions?.visible) {
-      e.toolbarOptions.items = [...this.gridOptions.toolbarOptions.items];
-    }
-  }
-
-  onToolbarItemClicked(e) {
-    if (this.gridOptions.toolbarOptions.toolbarItemClicked) {
-      this.gridOptions.toolbarOptions.toolbarItemClicked(e);
-    }
-  }
-
-  onCellClick = (e: { component: dxDataGrid; column: dxDataGridColumn; rowIndex: number }) => {
-    const gridInstance = e.component.instance();
-    if (
-      e.rowIndex !== undefined &&
-      e.column.dataField === rowSelectorColumn.dataField &&
-      gridInstance.getSelectedRowKeys().length === 1 &&
-      gridInstance.getSelectedRowKeys()[0] === gridInstance.getKeyByRowIndex(e.rowIndex)
-    ) {
-      gridInstance.clearSelection();
-      gridInstance.repaintRows([e.rowIndex]);
-    }
-  };
 }

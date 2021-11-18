@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
 import { concatMap, catchError, mergeMap, mapTo, map, switchMap, withLatestFrom, take } from 'rxjs/operators';
@@ -74,44 +74,51 @@ export class DrawingsEffects {
     private toastService: ToastService,
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
-    private store: Store<any>,
     private stateService: StateService,
     private isometricScaleService: IsometricScalesService
   ) { }
 
-  loadDrawings$ = createEffect(() => this.actions$.pipe(
-    ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
-    switchMap((action: any) =>
-      this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-        map((data) => {
-          data = data.map((d) => {
-            d.isDigitalDrawing = true;
-            return d;
-          });
+  loadDrawings$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+      switchMap((action: any) =>
+        this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
+          withLatestFrom(this.stateService.enableAutoCount$),
+          map(([data, isAutoCountEnabled]) => {
+            data = data.map((d) => {
+              if (isAutoCountEnabled) {
+                // mock raster image path until conversion to png is implemented
+                d.rasterImagePath = `https://dev-content.mepdevelopment.com/mep-swag.yolo-07506a2db4834fb9800c1e7b38e921881.png?drawingId=${d.id}`;
+              }
+              d.isDigitalDrawing = true;
+              return d;
+            });
 
-          data.push(<any>{
-            id: action.estimateId,
-            estimateId: action.estimateId,
-            name: this.translocoService.translate('ticksheet.noDrawing'),
-            imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
-            isDigitalDrawing: false,
-            order: 1000000,
-          });
-          if (action.type === DrawingsActionTypes.LoadDrawings) {
-            return new DrawingsLoaded(data);
-          } else {
-            return new RefreshDrawingsSuccess(data);
-          }
-        }),
-        catchError((error) => {
-          this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
-          return of(new DrawingsLoadError(error));
-        })
-      ))
-  ));
+            data.push(<any>{
+              id: action.estimateId,
+              estimateId: action.estimateId,
+              name: this.translocoService.translate('ticksheet.noDrawing'),
+              imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+              isDigitalDrawing: false,
+              order: 1000000,
+            });
+            if (action.type === DrawingsActionTypes.LoadDrawings) {
+              return new DrawingsLoaded(data);
+            } else {
+              return new RefreshDrawingsSuccess(data);
+            }
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
+            return of(new DrawingsLoadError(error));
+          })
+        )
+      )
+    )
+  );
 
-  @Effect()
-  convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
+  
+  convertDrawing$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
       return this.drawingService
         .convertDrawing(action.convertId, action.filename, action.estimateId, action.userId)
@@ -131,10 +138,10 @@ export class DrawingsEffects {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
       return new ConvertDrawingError(error, action.convertId);
     },
-  });
+  }));
 
-  @Effect()
-  deleteDrawing$ = this.actions$.pipe(
+  
+  deleteDrawing$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
     concatMap((action) =>
       this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess(action.drawingId)))
@@ -147,10 +154,10 @@ export class DrawingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  deleteDrawings$ = this.actions$.pipe(
+  
+  deleteDrawings$ = createEffect(() => this.actions$.pipe(
     ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
     concatMap((action) =>
       this.drawingService.deleteDrawings(action.drawingIds).pipe(mapTo(new DeleteDrawingsSuccess(action.drawingIds)))
@@ -159,10 +166,10 @@ export class DrawingsEffects {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
       return of(new DeleteDrawingsError());
     })
-  );
+  ));
 
-  @Effect()
-  editDrawingName$ = this.actions$.pipe(
+  
+  editDrawingName$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.EditDrawingName),
     concatMap((action) => {
       return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
@@ -173,10 +180,10 @@ export class DrawingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  getDrawingsWithAnnotations$ =  this.actions$.pipe(
+  
+  getDrawingsWithAnnotations$ = createEffect(() =>  this.actions$.pipe(
     ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),
     concatMap(action => {
       return this.drawingService.getDrawingsWithAnnotations(action.payload).pipe(
@@ -190,10 +197,10 @@ export class DrawingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  editDrawingStatus$ = this.actions$.pipe(
+  
+  editDrawingStatus$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingStatus>(DrawingsActionTypes.EditDrawingStatus),
     concatMap((action) => {
       return this.drawingService.updateDrawingStatus(action.drawingId, action.newStatus).pipe(
@@ -204,10 +211,10 @@ export class DrawingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  editDrawingOrder$ = this.actions$.pipe(
+  
+  editDrawingOrder$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingOrder>(DrawingsActionTypes.EditDrawingOrder),
     concatMap((action) => {
       return this.drawingService.updateDrawingOrder(action.id, action.newValue).pipe(
@@ -218,10 +225,10 @@ export class DrawingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  editDrawingScale$ = this.actions$.pipe(
+  
+  editDrawingScale$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingScale>(DrawingsActionTypes.EditDrawingScale),
     withLatestFrom(this.stateService.enableNewScales$),
     concatMap(([action, enableNewDrwingList]) => {
@@ -243,10 +250,10 @@ export class DrawingsEffects {
         );
       }
     })
-  );
+  ));
 
-  @Effect()
-  editMultipleDrawingsScale$ = this.actions$.pipe(
+  
+  editMultipleDrawingsScale$ = createEffect(() => this.actions$.pipe(
       ofType<EditMultipleDrawingsScale>(DrawingsActionTypes.EditMultipleDrawingsScale),
       concatMap((action) => {
         return this.drawingService.updateMultipleDrawingsFullScale(action.drawingIds, action.newScale).pipe(
@@ -254,10 +261,10 @@ export class DrawingsEffects {
           catchError((_) => of(new EditMultipleDrawingsScaleError()))
         );
       })
-  );
+  ));
 
-  @Effect()
-  editDrawingRotation$ = this.actions$.pipe(
+  
+  editDrawingRotation$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
     concatMap((action) => {
       return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(        
@@ -268,10 +275,10 @@ export class DrawingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
+  
+  loadDrawingScales$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
     run: (action: LoadDrawingScales, state: any) => {
       const isMetric: boolean = state.estimates.estimateList
         .find((x) => x.id === state.estimates.selectedId)
@@ -298,10 +305,10 @@ export class DrawingsEffects {
     onError: (action: LoadDrawingScales, error) => {
       return new DrawingScalesLoadError(error);
     },
-  });
+  }));
 
-  @Effect()
-  saveCalibratedDrawingScale$ = this.actions$.pipe(
+  
+  saveCalibratedDrawingScale$ = createEffect(() => this.actions$.pipe(
     ofType<SaveCalibratedDrawingScale>(DrawingsActionTypes.SaveCalibratedDrawingScale),
     withLatestFrom(this.stateService.enableNewScales$),
     concatMap(([action, enableNewDrawingList]) => {
@@ -317,11 +324,11 @@ export class DrawingsEffects {
         );
       }
     })
-  );
+  ));
 
   // Conversion Serverless
-  @Effect()
-  requestUploadDrawingBatch$ = this.actions$.pipe(
+  
+  requestUploadDrawingBatch$ = createEffect(() => this.actions$.pipe(
     ofType<RequestUploadDrawingBatch>(DrawingsActionTypes.RequestUploadDrawingBatch),
     concatMap((action) => this.drawingService.requestUploadDrawings(action.requests)
       .pipe(
@@ -330,10 +337,10 @@ export class DrawingsEffects {
           this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
           return of(new RequestUploadDrawingBatchError(error));
         })))
-  );
+  ));
 
-  @Effect()
-  uploadDrawing$ = this.actions$.pipe(
+  
+  uploadDrawing$ = createEffect(() => this.actions$.pipe(
     ofType<UploadDrawing>(DrawingsActionTypes.UploadDrawing),
     concatMap((action) => this.drawingService.uploadDrawings(action.response, action.files)
       .pipe(map(data => new UploadDrawingSuccess(data)),
@@ -341,11 +348,11 @@ export class DrawingsEffects {
           this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
           return of(new UploadDrawingError(error));
         })))
-  );
+  ));
 
 
-  @Effect()
-  queryUploadedDrawings$ = this.actions$.pipe(
+  
+  queryUploadedDrawings$ = createEffect(() => this.actions$.pipe(
     ofType<QueryUploadedDrawings>(DrawingsActionTypes.QueryUploadedDrawings),
     concatMap((action) => {
       return this.drawingService
@@ -358,5 +365,5 @@ export class DrawingsEffects {
           })
         );
     })
-  );
+  ));
 }
