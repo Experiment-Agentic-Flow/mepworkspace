@@ -1,5 +1,5 @@
 import { COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
@@ -20,9 +20,7 @@ const getCurrentLineItemQuantity = createSelector(getAnnotationsState, (state) =
 
   const isLengthBased = state.currentAnnotation.measureType === 'length';
   return isLengthBased
-? state.currentAnnotation.annotations
-      .filter((x) => x.length > 0 && x.type === 'line' && x.counted === true)
-      .reduce((totalLength, annotation) => totalLength + annotation.length, 0)
+    ? getAnnotationTotalLength(state.currentAnnotation.annotations)
     : state.currentAnnotation.annotations.length;
 });
 
@@ -66,10 +64,7 @@ const getAnnotationType = createSelector(getSelectedAnnotationGroup, (currentAnn
 
 const getAnnotationLength = createSelector(getSelectedAnnotationGroup, (currentAnnotation) => {
   if (currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.dimensionLine || currentAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
-    return parseFloat(currentAnnotation.annotations
-      .filter((x) => x.length > 0 && x.type === AnnotationsConstants.TYPE.line)
-      .reduce((totalLength, annotation) => totalLength + annotation.length, 0).toFixed(2)
-    )
+    return parseFloat(getAnnotationTotalLength(currentAnnotation.annotations).toFixed(2));
   }
 });
 
@@ -91,6 +86,23 @@ const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationG
 });
 
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
+
+function getAnnotationTotalLength(annotations: Annotation[]) {
+  return annotations
+  .filter((x) => {
+    return (x.length > 0 && x.type === AnnotationsConstants.TYPE.line && x.counted === true) || (x.type === AnnotationsConstants.TYPE.circle && x.adder && x.adder > 0)
+  })
+  .reduce((totalLength, annotation) => {
+    let length = totalLength;
+    if(annotation.type === AnnotationsConstants.TYPE.line && annotation.length && annotation.length > 0) {
+      length += annotation.length;
+    }
+    if(annotation.type === AnnotationsConstants.TYPE.circle && annotation.adder && annotation.adder > 0) {
+      length += annotation.adder;
+    }
+    return length;
+  }, 0);
+}
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
