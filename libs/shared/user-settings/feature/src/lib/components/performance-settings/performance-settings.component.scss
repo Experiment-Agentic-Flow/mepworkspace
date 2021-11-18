@@ -1,0 +1,62 @@
+@import 'trimbleThemes/hcui/theme';
+
+#performance-settings {
+  background-color: $col_white;
+  width: 100%;
+  height: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 25px;
+
+  form label {
+    color: $col_black;
+    font-size: 12px;
+  }
+  label {
+    font-weight: 700;
+  }
+  .perfomance-level {
+    vertical-align: middle;
+    width: 20px;
+    height: 20px;
+  }
+  .label-text {
+    margin-left: 10px;
+    font-weight: bold;
+  }
+  .margin-top {
+    margin-top: 5px;
+  }
+
+  .invalid {
+    color: $col_red;
+    font-size: 10px;
+  }
+
+  .custom-performance {
+    padding-top: 5px;
+    margin-left: 30px;
+    
+    p {
+      margin-left: 23px;
+    }
+    
+    .cacheMs {
+      margin-left: 23px;
+    }
+    
+    .cacheDuration {
+      margin-left: 23px;
+    }
+
+    .invalid {
+      margin-left: 23px;
+    }
+  }
+
+  div p {
+    margin-left: 30px;
+  }
+}

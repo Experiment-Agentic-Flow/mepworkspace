@@ -41,7 +41,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() removeRow = new EventEmitter<any>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
+  constructor(private stateService: StateService, 
+              private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
@@ -101,6 +102,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   onDuplicationSuccess() {
     this.auditTrailGrid.clearRowSelection();
+    this.refreshAuditTrail();
+  }
+
+  refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
   }
 }
