@@ -15,7 +15,6 @@ export abstract class StateService {
   abstract enableStyles$: Observable<boolean>;
   abstract polarSettings$: Observable<PolarSettings>;
   abstract enablePolarModeTool$: Observable<boolean>;
-  abstract selectedOrDefaultStyle$: Observable<CanvasStyleProperties>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
 }

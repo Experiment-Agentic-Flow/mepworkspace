@@ -132,11 +132,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
     this.canvasManager.changeMode({ name: MODES.select });
 
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(_ => this.isAlive)).subscribe(
-      selectedStyle => {
-          selectedStyle.linePattern = linePatternMap[selectedStyle.linePattern];
-          this.canvasManager.changeToolProperties(selectedStyle)
-      });
   }
 
   private getSnapAngles(interval) {

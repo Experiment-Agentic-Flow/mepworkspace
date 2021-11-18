@@ -34,7 +34,6 @@ describe('ToolsService', () => {
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
-    selectedOrDefaultStyle$: of(),
   };
 
   let toolsProvider: ToolsProvider;
@@ -328,6 +327,12 @@ describe('ToolsService', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         groupId: 'gid',
+        fill: 'fill',
+        stroke:'stroke',
+        strokeWidth: 2,
+        linePattern:'linePattern',
+        circleStyle: 'circle',
+        radius: 2
       });
 
       expect(tool).toEqual({
@@ -336,6 +341,7 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2}
         },
       });
     });
@@ -346,6 +352,12 @@ describe('ToolsService', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         groupId: 'gid',
+        fill: 'fill',
+        stroke:'stroke',
+        strokeWidth: 2,
+        linePattern:'linePattern',
+        circleStyle: 'circle',
+        radius: 2
       });
 
       expect(tool).toEqual({
@@ -354,6 +366,7 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2}
         },
       });
     });
