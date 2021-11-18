@@ -16,13 +16,13 @@ describe('Draw Note annotation and verify annotation properties', () => {
   const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
-  const xArray = CoordinatesResources.XCoord900;
-  const yArray = CoordinatesResources.YCoord85;
+  const xArray = [CoordinatesResources.XCoord900];
+  const yArray = [CoordinatesResources.YCoord85];
 
   beforeAll(async () => {
     await _createEstimateHelper.CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
     await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
-    await _noteHelper.SelectNoteUpdateNoteText(xArray, yArray, 'Custom Text');
+    await _noteHelper.SelectNoteUpdateNoteText(xArray[0], yArray[0], 'Custom Text');
     await browser.sleep(1000);
   });
 

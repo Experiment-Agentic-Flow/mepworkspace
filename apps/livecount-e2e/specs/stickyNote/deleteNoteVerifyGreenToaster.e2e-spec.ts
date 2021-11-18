@@ -30,13 +30,13 @@ describe('Delete Note annotation and verify green toaster', () => {
 
   describe('Delete Note annotation with Shift Delete keys - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = CoordinatesResources.XCoord1000;
-      const yArray = CoordinatesResources.YCoord85;
+      const xArray = [CoordinatesResources.XCoord1000];
+      const yArray = [CoordinatesResources.YCoord85];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
-      await _noteHelper.SelectNoteUpdateNoteText(xArray, yArray, 'Custom Text');
-      await browser.sleep(1500);
-      await _annotationHelper.deleteAnnotationWithShiftDelete(xArray, yArray);
+      await _noteHelper.SelectNoteUpdateNoteText(xArray[0], yArray[0], 'Custom Text');
+      await _annotationHelper.deleteAnnotationWithShiftDelete(xArray[0], yArray[0]);
+      await browser.sleep(500);
     });
     
     it('should Delete note annotation by shift delete keys - verify green toaster', () => {
@@ -46,13 +46,13 @@ describe('Delete Note annotation and verify green toaster', () => {
 
   describe('Delete Note annotation with Delete key - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = CoordinatesResources.XCoord1000;
-      const yArray = CoordinatesResources.YCoord150;
+      const xArray = [CoordinatesResources.XCoord1000];
+      const yArray = [CoordinatesResources.YCoord150];
   
       await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
-      await _noteHelper.SelectNoteUpdateNoteText(xArray, yArray, 'Custom Text');
-      await browser.sleep(1500);
-      await _annotationHelper.deleteAnnotationWithDeleteKey(xArray, yArray);
+      await _noteHelper.SelectNoteUpdateNoteText(xArray[0], yArray[0], 'Custom Text');
+      await _annotationHelper.deleteAnnotationWithDeleteKey(xArray[0], yArray[0]);
+      await browser.sleep(500);
     });
     
     it('should Delete note annotation by delete key - verify green toaster', async() => {
@@ -62,13 +62,13 @@ describe('Delete Note annotation and verify green toaster', () => {
 
   describe('Delete Note annotation with Right Click - verify green toaster', () => {
     beforeAll(async () => {
-      const xArray = CoordinatesResources.XCoord1000;
-      const yArray = CoordinatesResources.YCoord300;
+      const xArray = [CoordinatesResources.XCoord1000];
+      const yArray = [CoordinatesResources.YCoord300];
 
       await _annotationDrawHelper.DrawAnyBasicAnnotation('note', 'click', xArray, yArray, false);
-      await _noteHelper.SelectNoteUpdateNoteText(xArray, yArray, 'Custom Text');
-      await browser.sleep(1500);
-      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray, yArray, 'delete');
+      await _noteHelper.SelectNoteUpdateNoteText(xArray[0], yArray[0], 'Custom Text');
+      await _contextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', xArray[0], yArray[0], 'delete');
+      await browser.sleep(500);
     });
 
     it('should Delete note annotation by right click - verify green toaster', async() => {
