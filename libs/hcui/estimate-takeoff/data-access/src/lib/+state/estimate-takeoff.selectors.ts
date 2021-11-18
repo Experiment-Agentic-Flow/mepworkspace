@@ -39,9 +39,8 @@ export const getIsLineItemError = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemError
 );
 
-export const getAvailableLineItemSizes = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.availableLineItemSizes.map(size => size.size)
+export const getAvailableLineItemSizes = createSelector(getEstimateTakeoffState, (state: EstimateTakeoffState) =>
+  state.availableLineItemSizes.map((size) => size.size)
 );
 
 export const getIsLineItemDescriptionUniqueError = createSelector(
@@ -49,7 +48,15 @@ export const getIsLineItemDescriptionUniqueError = createSelector(
   (state: EstimateTakeoffState) => state.isLineItemDescriptionUniqueError
 );
 
-const getEstimateItemToCreate = createSelector(getEstimateTakeoffState, (state: EstimateTakeoffState) => state.lineItemToCreate);
+const getEstimateItemToCreate = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.lineItemToCreate
+);
+
+export const getIsAuditTrailLoaded = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isAuditTrailLoaded
+);
 
 export const estimateTakeoffQuery = {
   getEstimateTakeoffActivated,
@@ -61,5 +68,6 @@ export const estimateTakeoffQuery = {
   getIsLineItemError,
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,
-  getEstimateItemToCreate
+  getEstimateItemToCreate,
+  getIsAuditTrailLoaded,
 };

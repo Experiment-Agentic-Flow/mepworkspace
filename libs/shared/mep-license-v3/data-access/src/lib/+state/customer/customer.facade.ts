@@ -17,6 +17,8 @@ export class CustomerFacade {
   customerSelected$ = this.store.select(customerQuery.customerSelected);
   customer$ = this.store.select(customerQuery.getCustomer);
   showCustomerSelection$ = this.store.select(customerQuery.getShowCustomerSelection);
+  sku$ = this.store.select(customerQuery.getSku);
+  
   constructor(
     private store: Store<fromCustomer.CustomerPartialState>,
     @Inject(MepLicenseConfig) private config: MepLicenseConfig
