@@ -2,6 +2,7 @@ import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
+import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
@@ -9,13 +10,16 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { CURSORS, MODES } from './config/constants';
+import Constants, { MODES } from './config/constants';
+import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
-import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
+import DataSerializer from './core/data-serializer';
+import Decoration from './core/decoration';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
+import { PolarUtils } from './core/utilities.polar';
 import WorkspaceUtil from './core/utilities.workspace';
 import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
@@ -25,7 +29,6 @@ import { FabricExtensionsAnnotationCanvas, PositionSettings } from './extensions
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
 import PanMode from './modes/pan';
-import PatternSearchTool from './tools/pattern-search';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -35,6 +38,7 @@ import HighlighterTool from './tools/highlighter';
 import HighlighterLineTool from './tools/highlighter-line';
 import LinkedViewTool from './tools/linked-view';
 import PaintBrushTool from './tools/paint-brush';
+import PatternSearchTool from './tools/pattern-search';
 import PointGroupTool from './tools/point-group';
 import PolygonTool from './tools/polygon';
 import { PolygonWorkspaceTool } from './tools/polygon-workspace';
@@ -43,11 +47,6 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
-import { PolarUtils } from './core/utilities.polar';
-import Decoration from './core/decoration';
-import DataSerializer from './core/data-serializer';
-import { TestBed } from '@angular/core/testing';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -803,8 +802,8 @@ describe('CanvasManager', () => {
     it(`it should fire sendElevationChange for each canvas`, () => {
       canvasManager.sendElevationChange(1);
 
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
-      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, {elevation: 1});
+      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, { elevation: 1 });
+      expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, { elevation: 1 });
     });
   });
 
@@ -981,7 +980,7 @@ describe('CanvasManager', () => {
         const invocation = {
           name: Constants.CALLBACK.toggleAdderModeCallback,
           type: 'notify',
-          data: state
+          data: state,
         };
         const invokeSpy = spyOn(CallbackHandler, 'invoke');
 

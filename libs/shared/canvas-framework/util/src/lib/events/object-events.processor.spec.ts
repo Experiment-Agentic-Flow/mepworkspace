@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectStyler, AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
@@ -19,6 +19,7 @@ import { ObjectEventsProcessor } from './object-events.processor';
 describe('ObjectEventsProcessor', () => {
   let objectEventsProcessor: ObjectEventsProcessor;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
+  let annotationObjectStyler: AnnotationObjectStyler;
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
@@ -38,6 +39,9 @@ describe('ObjectEventsProcessor', () => {
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
+
+    annotationObjectStyler = MockService(AnnotationObjectStyler);
+    spyOnAllFunctions(annotationObjectStyler);
 
     ActiveMode.mode.name = MODES.select;
 
@@ -64,7 +68,6 @@ describe('ObjectEventsProcessor', () => {
     spyOn(Selector, 'getObjectGroup').and.callFake((groupId) => spyResults.Selector.getObjectGroup[groupId] || []);
 
     spyOn(Utilities, 'clearCanvasTextObjects');
-    spyOn(Utilities, 'deselectObjectsByGroup');
     spyOn(Utilities, 'displayAreaAndPerimeter');
     (workspaceUtil.updateWorkspaceOnObjects as jasmine.Spy).and.callFake((modifiedObjects) => new Set(modifiedObjects));
 
@@ -73,6 +76,10 @@ describe('ObjectEventsProcessor', () => {
         {
           provide: AnnotationDeleteProcessor,
           useValue: annotationDeleteProcessor,
+        },
+        {
+          provide: AnnotationObjectStyler,
+          useValue: annotationObjectStyler,
         },
         {
           provide: DataSerializer,
@@ -477,9 +484,10 @@ describe('ObjectEventsProcessor', () => {
         this._objects = [...objects];
         this.getObjects = () => this._objects;
       } as any);
-      spyResults.Selector.getObjectGroup[
+      spyResults.Selector.getObjectGroup[GROUP_ID] = AnnotationsHelper.generateAnnotationObjects_connectedLine(
+        3,
         GROUP_ID
-      ] = AnnotationsHelper.generateAnnotationObjects_connectedLine(3, GROUP_ID);
+      );
     });
 
     it('should multi select group of target object', () => {
@@ -505,9 +513,9 @@ describe('ObjectEventsProcessor', () => {
     });
 
     it('should not multi select if target group only has 1 object', function () {
-      spyResults.Selector.getObjectGroup[
-        GROUP_ID
-      ] = AnnotationsHelper.generateAnnotationObjects_circles(1, { groupId: GROUP_ID });
+      spyResults.Selector.getObjectGroup[GROUP_ID] = AnnotationsHelper.generateAnnotationObjects_circles(1, {
+        groupId: GROUP_ID,
+      });
 
       const e = { target: getGroup(GROUP_ID)[0] };
       objectEventsProcessor.onMouseDoubleClick(e);

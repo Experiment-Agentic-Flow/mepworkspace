@@ -18,7 +18,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
  *
  */
 export default class RectangleTool {
-  static bindToolRectangle(workspaceUtil: WorkspaceUtil) {
+  static bindToolRectangle(utilities: Utilities, workspaceUtil: WorkspaceUtil) {
     const utilitiesWorkspace = workspaceUtil;
     let mouseState: any;
     let rectangle: any;
@@ -41,7 +41,7 @@ export default class RectangleTool {
         mouseState = 'down';
         options.groupId = ObjectUtils.generateGuid();
         rectangle = ObjectFactory.buildRectangle(options, mouseStartCoord.y, mouseStartCoord.x, 0, 0);
-        Utilities.setObjectSpecialStyle(rectangle);
+        utilities.setObjectSpecialStyle(rectangle);
         rectangle.setCoords();
         ActiveCanvas.foregroundCanvas.add(rectangle);
 
