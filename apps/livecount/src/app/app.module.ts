@@ -1,3 +1,4 @@
+import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { StoreModule } from '@ngrx/store';
@@ -41,7 +42,6 @@ import { CurentUserComponent } from './curent-user/curent-user.component';
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
@@ -88,6 +88,7 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
 import { LayersStateService as layersStateServiceInterface, SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { layersConfig } from './module-configs/layers.config';
+import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -110,11 +111,11 @@ import { layersConfig } from './module-configs/layers.config';
     SharedDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     SharedAnnotationsDataAccessModule.forRoot(annotationsConfig),
     SharedAutocountDataAccessModule.forRoot(autocountConfig),
     HotkeyModule.forRoot(),
+    HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     // LivecountGraphicalTakeoffFeatureModule,
     GainsightModule.forRoot({} as any), // TODO: add config
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
@@ -131,7 +132,7 @@ import { layersConfig } from './module-configs/layers.config';
     SharedStylesDataAccessModule.forRoot(stylesConfig),
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUiModule,
-    SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedLayersDataAccessModule.forRoot(layersConfig),  
   ],
   providers: [
     EstimatesGuard,
@@ -162,6 +163,14 @@ import { layersConfig } from './module-configs/layers.config';
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService  },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+    {
+      provide: EstimatesConfig,
+      useValue: estimatesConfig
+    },
+    {
+      provide: HcuiEstimatesConfig,
+      useValue: estimatesConfig as HcuiEstimatesConfig
+    },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],
