@@ -104,10 +104,6 @@ export default class PatternSearchTool extends AnnotationTool {
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(object);
 
     CallbackHandler.invokePatternSearchArea({
-      canvasWidth: object.width,
-      canvasHeight: object.height,
-      canvasX: object.left,
-      canvasY: object.top,
       patternWidth,
       patternHeight,
       patternX,

@@ -10,6 +10,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { CropImageService } from '../../application-services/crop-image.service';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
 
 describe('AutocountSearchPopupComponent', () => {
@@ -17,9 +18,15 @@ describe('AutocountSearchPopupComponent', () => {
   let fixture: ComponentFixture<AutoCountSearchPopupComponent>;
 
   let autocountFacade: AutocountFacade;
+  let cropImageService: CropImageService;
+  const promisedData = ['__test__'];
+
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+
+    cropImageService = MockService(CropImageService);
+    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
@@ -36,6 +43,10 @@ describe('AutocountSearchPopupComponent', () => {
           provide: AutocountFacade,
           useValue: autocountFacade,
         },
+        {
+          provide: CropImageService,
+          useValue: cropImageService,
+        },
       ],
     }).compileComponents();
   });
@@ -51,16 +62,30 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('display()', () => {
-    it('should display modal window', () => {
-      expect(component.isDisplayedModal).toBeFalsy();
+    it('should call getDataUrls', () => {
       component.display('', {} as PatternSearchArea);
+
+      expect(cropImageService.getDataUrls).toHaveBeenCalled();
+    });
+
+    it('should set image data url', async () => {
+      await component.display('', {} as PatternSearchArea);
+
+      expect(component.imgDataURL).toEqual(promisedData[0]);
+    });
+
+    it('should display modal window', async () => {
+      expect(component.isDisplayedModal).toBeFalsy();
+      await component.display('', {} as PatternSearchArea);
+
       expect(component.isDisplayedModal).toBeTruthy();
     });
   });
 
   describe('search()', () => {
-    it('should hide modal window', () => {
-      component.display('', {} as PatternSearchArea);
+    it('should hide modal window', async () => {
+      await component.display('', {} as PatternSearchArea);
+
       expect(component.isDisplayedModal).toBeTruthy();
 
       component.search();
@@ -73,10 +98,6 @@ describe('AutocountSearchPopupComponent', () => {
       component.selectedConfidence = 65;
 
       component.display('test-url', {
-        canvasHeight: 0,
-        canvasWidth: 1,
-        canvasX: 2,
-        canvasY: 3,
         patternHeight: 4,
         patternWidth: 5,
         patternX: 6,
@@ -98,8 +119,9 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('cancel()', () => {
-    it('should hide modal window', () => {
-      component.display('', {} as PatternSearchArea);
+    it('should hide modal window', async () => {
+      await component.display('', {} as PatternSearchArea);
+
       expect(component.isDisplayedModal).toBeTruthy();
 
       component.cancel();
@@ -153,8 +175,9 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('editSelection()', () => {
-    it('should hide modal dialog', () => {
-      component.display('', {} as PatternSearchArea);
+    it('should hide modal dialog', async () => {
+      await component.display('', {} as PatternSearchArea);
+
       expect(component.isDisplayedModal).toBeTruthy();
 
       component.editSelection();
