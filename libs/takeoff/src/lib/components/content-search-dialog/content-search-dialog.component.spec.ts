@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/old-takeoff/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('ContentSearchDialogComponent', () => {
   beforeEach(async () => {
@@ -234,7 +234,7 @@ describe('ContentSearchDialogComponent', () => {
     const component = fixture.componentInstance;
     component.visible = true;
     fixture.detectChanges();
-    
+
     const popup = fixture.debugElement
       .query(By.directive(DxPopupTestDoubleComponent))
       .injector.get(DxPopupTestDoubleComponent);
@@ -288,13 +288,13 @@ describe('ContentSearchDialogComponent', () => {
     expect(component.visible).toBeFalsy();
   });
 
-  it('should report that the create new button was clicked', () => { 
+  it('should report that the create new button was clicked', () => {
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
     component.visible = true;
     component.searchOptions = new ContentSearchOptions();
     fixture.detectChanges();
-    
+
     const popup = fixture.debugElement
       .query(By.directive(DxPopupTestDoubleComponent))
       .injector.get(DxPopupTestDoubleComponent);
@@ -310,7 +310,7 @@ describe('ContentSearchDialogComponent', () => {
     contentSearch.searchReady.emit(scopedSearchOptions);
 
     component.createNewItemClick.emit = jasmine.createSpy('emit');
-    
+
     // Act
     createNewItemSubject.next();
     fixture.detectChanges();
