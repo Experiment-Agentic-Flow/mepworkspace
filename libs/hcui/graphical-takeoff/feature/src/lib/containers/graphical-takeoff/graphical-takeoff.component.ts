@@ -56,7 +56,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
-        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+        this.takeoffBottomPanel?.auditTrail?.refreshAuditTrail();
       });
 
     this.stateService.currentAnnotation$
