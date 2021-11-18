@@ -6,6 +6,8 @@ import { CloseoutStateApiService } from './closeout-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
@@ -25,6 +27,15 @@ describe('CloseoutStateService', () => {
       get currency$() {
         return EMPTY;
       },
+      get wbsTreeList$() {
+        return EMPTY;
+      },
+    };
+
+    const wbsFacadeStub = <any>{
+      getTreeIdColors() {
+        return of();
+      },
     };
 
     TestBed.configureTestingModule({
@@ -33,6 +44,7 @@ describe('CloseoutStateService', () => {
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         EstimateExportFacade,
         provideMockStore(),
       ],
@@ -87,5 +99,33 @@ describe('CloseoutStateService', () => {
     subject.currency$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual('USD');
+  });
+
+  it('should set estimateWbsTreeList$ to value of wbsTreeList$ from the estimateFacade', () => {
+    const tree : WorkBreakdownTree = {
+      id: 'treeId',
+      name: 'treeName',
+      color: 'red'
+    }
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of([tree]));
+
+    const emits = [];
+    const subject = TestBed.inject(CloseoutStateApiService);
+    subject.estimateWbsTreeList$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual([tree]);
+  });
+
+  it('should call getTreeIdColors from wbsFacade', () => {
+    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+    const exportSpy = spyOn(wbsFacade, 'getTreeIdColors');
+
+    const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
+    const treeIds: string[] = ['1', '2'];
+
+    subject.getWorkBreakdownTreeIdColors(treeIds);
+
+    expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
 });
