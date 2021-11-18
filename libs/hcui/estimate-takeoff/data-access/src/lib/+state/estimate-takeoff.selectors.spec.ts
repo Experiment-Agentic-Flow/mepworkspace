@@ -75,9 +75,17 @@ describe('EstimateTakeoff Selectors', () => {
       id: 'id',
       itemDescription: 'itemDescription',
     };
-    const storeState = { estimateTakeoff:{lineItemToCreate: estimateItem}};
+    const storeState = { estimateTakeoff: { lineItemToCreate: estimateItem } };
     const result = estimateTakeoffQuery.getEstimateItemToCreate(storeState);
 
     expect(result).toEqual(estimateItem);
+  });
+
+  it("getIsAuditTrailLoaded() should return the current 'isAuditTrailLoaded' status", () => {
+    const storeState = { estimateTakeoff: { isAuditTrailLoaded: true } };
+
+    const result = estimateTakeoffQuery.getIsAuditTrailLoaded(storeState);
+
+    expect(result).toBe(true);
   });
 });

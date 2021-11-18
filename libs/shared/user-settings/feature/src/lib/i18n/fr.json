@@ -35,5 +35,23 @@
     "defaultMeasurementUnits": "Unités de mesure par défaut",
     "metricMeasurementUnits": "Métrique (centimètres, mètres)",
     "imperialMeasurementUnits": "Impériale (pieds, pouces)"
+  },
+  "performanceSettings": {
+    "performance": "Performance",
+    "default": "Par défaut",
+    "defaultDesctiption": "Performances panoramique/zoom par défaut et fidélité plus élevée",
+    "faster": "Plus rapides",
+    "fasterDescription": "Performances panoramique/zoom plus rapides et fidélité moyenne",
+    "fastest": "Les plus rapides",
+    "fastestDescription": "Performances panoramique/zoom les plus rapides et fidélité plus faibl",
+    "custom": "Personnalisées",
+    "customDescription": "Personnaliser les valeurs de performances de rendu",
+    "skip": "Ignorer",
+    "skipDescription": "En cas d'activation pendant le mode panoramique, les annotations sont ignorées (masquées) de la vue jusqu'à l'arrêt du mode panoramique. L'activation peut augmenter les performances",
+    "keepCaching": "Conserver la mise en cache",
+    "keepCachingDescriptiopn": "En cas d'activation, les annotations qui étaient précédemment situées hors de l'écran (hors de la vue) sont replacées sur l'écran (dans la vue) une fois le mode panoramique arrêté. L'activation de cette option peut augmenter les performances",
+    "cacheMs": "Cache (ms)",
+    "cacheMsDescription": "Personnalisez le temps (en millisecondes) pendant lequel les annotations ignorées (cachées) sont replacées sur l'écran (dans la vue). Des valeurs plus élevées peuvent augmenter les performances",
+    "cacheMsError": "Le cache doit être compris entre 100 ms et 5000 ms"
   }
 }
