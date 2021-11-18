@@ -43,7 +43,7 @@ export class CanvasSettingsComponent implements OnChanges {
 
   }
 
-  formValuesChanges() {
+  formValuesChanges() {   
     this.canvasSettingsForm.valueChanges
       .pipe(distinctUntilChanged(), debounceTime(1000))
       .subscribe(data => {

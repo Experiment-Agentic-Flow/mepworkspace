@@ -644,6 +644,57 @@ describe('AnnotationEffects', () => {
   describe('annotationWorkspaceLabelChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const label = 'workspace test';
+
+      const mockCommand = <any>{
+        command: 'updateObjectLabel',
+        commandArgs: {
+          groupId: 'group-id',
+          label: label,
+        },
+        executeImmediately: true,
+      };
+
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceLabelChanged(label) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationWorkspaceLabelChanged$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
+        })
+      );
+    });
+  });
+
+  describe('annotationWorkspaceDetailScaleChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const detailScale = { id: '1', name: '1: 100' };
+
+      const mockCommand = <any>{
+        command: 'updateObjectDetailScale',
+        commandArgs: {
+          groupId: 'group-id',
+          detailScale: detailScale,
+        },
+        executeImmediately: true,
+      };
+
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' });
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationWorkspaceDetailScaleChanged(detailScale) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationWorkspaceDetailScaleChanged$).toBeObservable(
+        hot('a', {
+          a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
+        })
+      );
+    });
+  });
+  describe('annotationWorkspaceLabelChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
       const text = 'test';
 
       const mockCommand = <any>{
