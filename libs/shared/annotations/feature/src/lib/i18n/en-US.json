@@ -40,7 +40,8 @@
     "of": "of",
     "totalSegments": "Total Segments",
     "area": "Area",
-    "perimeter": "Perimeter"
+    "perimeter": "Perimeter",
+    "text": "Text"
   },
   "sidebar": {
     "annotation": "Annotation",

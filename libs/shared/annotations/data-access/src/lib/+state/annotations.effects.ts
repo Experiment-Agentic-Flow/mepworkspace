@@ -233,7 +233,19 @@ export class AnnotationsEffects {
       })
     )
   );
-
+  annotationNoteTextChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationNoteTextChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotation]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation?.id,
+        text: action.text,
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectNoteText, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),

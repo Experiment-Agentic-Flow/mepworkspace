@@ -40,7 +40,8 @@
     "of": "von",
     "totalSegments": "Segmente insgesamt",
     "area": "Bereich",
-    "perimeter": "Umfang"
+    "perimeter": "Umfang",
+    "text": "Text"
   },
   "sidebar": {
     "annotation": "Anmerkung",

@@ -40,7 +40,8 @@
     "of": "sur",
     "totalSegments": "Total de segments",
     "area": "Zone",
-    "perimeter": "Périmètre"
+    "perimeter": "Périmètre",
+    "text": "Texte"
   },
   "sidebar": {
     "annotation": "Annotation",

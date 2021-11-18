@@ -83,6 +83,7 @@ export enum COMMAND {
   endRun = 'endRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
+  updateObjectNoteText = 'updateObjectNoteText',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   setActualSize = 'setActualSize',
