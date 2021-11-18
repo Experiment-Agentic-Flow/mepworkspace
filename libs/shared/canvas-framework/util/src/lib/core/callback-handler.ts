@@ -1,6 +1,6 @@
 import Constants from '../config/constants';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
-import { UnitOfMeasure } from '@hcworkspace/shared/drawings/data-access';
+import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 export default class CallbackHandler {

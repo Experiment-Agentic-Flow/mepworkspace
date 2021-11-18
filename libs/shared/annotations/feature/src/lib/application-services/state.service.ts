@@ -1,5 +1,5 @@
-import { CanvasSettings } from "@hcworkspace/data-models/estimate-models";
-import { Drawing, Scale } from "@hcworkspace/shared/drawings/data-access";
+import { CanvasSettings, Scale } from "@hcworkspace/data-models/estimate-models";
+import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { Observable } from "rxjs";
 

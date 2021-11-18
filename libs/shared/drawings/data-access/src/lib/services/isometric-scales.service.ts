@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Scale, SCALE_TYPE } from '../models/scale-model';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +28,7 @@ export class IsometricScalesService {
         isMetric: false,
       },
       order: 1,
-      scaleType: SCALE_TYPE.NoScale,
+      scaleType: ScaleType.NoScale,
     };
 
     return isoScale;
@@ -54,7 +54,7 @@ export class IsometricScalesService {
         isMetric: true,
       },
       order: 1,
-      scaleType: SCALE_TYPE.NoScale,
+      scaleType: ScaleType.NoScale,
     };
 
     return isoMetricScale;
