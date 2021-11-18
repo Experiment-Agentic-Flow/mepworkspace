@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { defaultSecondaryButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
@@ -147,6 +148,39 @@ describe('PriceSettingsComponent', () => {
       it('should configure no data infographics to show always', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      });
+    });
+
+    fdescribe('getPricesButton', () => {
+      it('should have a translated label', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        translocoService.translate = jasmine
+          .createSpy('translate')
+          .and.returnValue('')
+          .withArgs('distributorPricing.getPrices', undefined, 'en')
+          .and.returnValue('translated-label');
+
+        const fixture = TestBed.createComponent(PriceSettingsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const btnCancel = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+
+        expect(btnCancel.textContent).toContain('translated-label');
+      });
+
+      it('click should begin getting distributor prices', () => {
+        const fixture = TestBed.createComponent(PriceSettingsComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        spyOn(component, 'onGetPrices');
+        
+        const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+        btnGetPrices.click()
+
+
+        expect(component.onGetPrices).toHaveBeenCalled();
       });
     });
   });
