@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ContentDataStateService } from './content-data-state.service';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('ContentDataStateService', () => {
   beforeEach(() => {

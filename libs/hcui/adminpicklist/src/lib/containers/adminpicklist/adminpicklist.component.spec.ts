@@ -11,7 +11,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Input, Directive } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import {
   PicklistService,
   SystemViewModel,

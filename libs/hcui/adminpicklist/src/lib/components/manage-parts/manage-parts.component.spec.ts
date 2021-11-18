@@ -7,7 +7,7 @@ import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { PickList, SystemOrder, Hardware, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/shared/feature-flags/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';

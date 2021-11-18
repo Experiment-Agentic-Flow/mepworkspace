@@ -2,12 +2,12 @@ import { map, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { diff } from 'deep-object-diff';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import * as _ from 'lodash';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-estimate-closeout-labor',
@@ -28,7 +28,7 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   ngOnInit(): void {

@@ -8,7 +8,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import {
   SystemViewModel,
   ContextSetting,
@@ -90,7 +90,7 @@ describe('PicklistComponent', () => {
 
     const adminpicklist = TestBed.inject(AdminPicklistService);
     adminpicklist.systemsToUpdate$ = of(undefined);
-    
+
     myFixture.detectChanges();
 
     expect(component).toBeTruthy();
