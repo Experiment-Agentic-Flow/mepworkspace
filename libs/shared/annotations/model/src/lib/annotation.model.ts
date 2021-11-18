@@ -79,4 +79,6 @@ export interface Annotation {
   workspaceId?: string;
   highlighterPath?: string;
   styleId?: string;
+  circleStyle?: string;
+  label?: string;
 }

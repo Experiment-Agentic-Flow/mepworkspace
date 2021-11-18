@@ -11,12 +11,14 @@ class WrapperComponent {
   gridOptions;
 }
 describe('MEPGridOptionsDirective', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
-      declarations: [WrapperComponent, MEPGridOptionsDirective],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [DevextremeTestDoublesModule],
+        declarations: [WrapperComponent, MEPGridOptionsDirective],
+      }).compileComponents();
+    })
+  );
 
   it('should set the grid option for the dx data grid', () => {
     const fixture = TestBed.createComponent(WrapperComponent);
@@ -41,7 +43,7 @@ describe('MEPGridOptionsDirective', () => {
         };
         fixture.componentInstance.gridOptions = gridOptions;
         fixture.detectChanges();
-        expect((gridOptions.stateStoring as any).ignoreColumnOptionNames).toEqual([]);
+        expect((gridOptions.stateStoring as any).ignoreColumnOptionNames).toEqual(['groupIndex']);
       });
     });
 

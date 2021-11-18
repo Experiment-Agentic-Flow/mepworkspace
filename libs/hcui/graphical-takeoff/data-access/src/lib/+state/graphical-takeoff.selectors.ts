@@ -14,3 +14,7 @@ export const getSaveAnnotationsSuccess = createSelector(getGraphicalTakeoffState
 export const getSaveAnnotationsFailure = createSelector(getGraphicalTakeoffState, (state: GraphicalTakeoffState) => 
   state.saveAnnotationsFailure
 );
+
+export const getUpdateScaleSuccess = createSelector(getGraphicalTakeoffState, (state: GraphicalTakeoffState) => 
+  state.updateScaleSuccess
+);
