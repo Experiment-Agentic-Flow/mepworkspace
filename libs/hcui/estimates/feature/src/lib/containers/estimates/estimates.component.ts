@@ -48,6 +48,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         const estimateIdList = allEstimates.map((a) => a.id);
         this.estimatesFacade.loadThumbNails(estimateIdList);
       });
+
+    this.estimatesFacade.clearSelectedEstimate();
   }
 
   ngOnDestroy() {

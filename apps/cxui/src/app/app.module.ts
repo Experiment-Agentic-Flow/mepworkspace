@@ -1,8 +1,11 @@
+
+import { BrowserModule } from '@angular/platform-browser';
+import { NgModule } from '@angular/core';
+import { TranslocoRootModule } from './transloco-root.module';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { CommonModule } from '@angular/common';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
-import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { LoggerModule } from '@hcworkspace/logger';
@@ -22,8 +25,10 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DataPersistence } from '@nrwl/angular';
+
+import { termsConfig } from './module-configs/terms.config';
+import { HttpInterceptService } from './services/httpintercept.service';
 import * as env from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
@@ -47,9 +52,9 @@ import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation
 import { navigationConfig } from './module-configs/navigation.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { HttpInterceptService } from './services/httpintercept.service';
-import { TranslocoRootModule } from './transloco-root.module';
 
+import { SharedTermsOfServiceDataAccessModule,  StateService as TermsStateServiceInterface,} from '@hcworkspace/shared/terms-of-service/data-access';
+import { TermsStateService } from './module-services/terms-state.service';
 @NgModule({
   declarations: [AppComponent, ProjectsComponent],
   imports: [
@@ -75,6 +80,7 @@ import { TranslocoRootModule } from './transloco-root.module';
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
+    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
@@ -98,6 +104,7 @@ import { TranslocoRootModule } from './transloco-root.module';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
   ],
   bootstrap: [AppComponent],
 })
