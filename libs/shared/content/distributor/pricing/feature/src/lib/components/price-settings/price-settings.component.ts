@@ -45,8 +45,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
     options.scrolling.showScrollbar = 'onHover';
     options.selection = createSelectionOptions({
       mode: 'multiple',
-      showCheckBoxesMode: 'always',
-      allowSelectAll: false
+      showCheckBoxesMode: 'always'
     });
     options.onSelectionChanged = this.onPickDistributors;
 
