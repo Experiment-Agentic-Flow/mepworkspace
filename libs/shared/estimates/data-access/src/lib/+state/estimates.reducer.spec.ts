@@ -3,7 +3,7 @@ import { Estimate, LaborUnits, MeasurementSystem, DRAFT } from '@hcworkspace/sha
 import { Currency } from '@hcworkspace/utils-common';
 
 import * as EstimateActions from './estimates.actions';
-import { EstimatesState, initialState, estimatesReducer } from './estimates.reducer';
+import { EstimatesState, initialState, reducer } from './estimates.reducer';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = (it) => it['id'];
@@ -64,7 +64,7 @@ describe('Estimates Reducer', () => {
         ),
       ];
       const action = EstimateActions.loadEstimatesSuccess({ estimates });
-      const result: EstimatesState = estimatesReducer(initialState, action);
+      const result: EstimatesState = reducer(initialState, action);
       const selId: string = getEstimatesId(result.estimateList[1]);
 
       expect(result.loaded).toBe(true);
@@ -94,7 +94,7 @@ describe('Estimates Reducer', () => {
         ),
       ];
       const action = EstimateActions.updateEstimates({ updatedEstimates: estimates });
-      const result: EstimatesState = estimatesReducer(initialState, action);
+      const result: EstimatesState = reducer(initialState, action);
       const selId: string = getEstimatesId(result.estimateList[1]);
 
       expect(result.estimateList.length).toBe(2);
@@ -125,7 +125,7 @@ describe('Estimates Reducer', () => {
     ];
 
     const action = EstimateActions.loadEstimatesSuccess({ estimates });
-    const result: EstimatesState = estimatesReducer(initialState, action);
+    const result: EstimatesState = reducer(initialState, action);
     expect(result.loaded).toBe(true);
     expect(result.estimateList.length).toBe(2);
 
@@ -135,7 +135,7 @@ describe('Estimates Reducer', () => {
     ];
     const nextAction = EstimateActions.loadThumbNailsSuccess({ drawingViews: <any>drawData });
 
-    const nextResult = estimatesReducer(result, nextAction);
+    const nextResult = reducer(result, nextAction);
 
     expect(nextResult.estimateList[0].firstDrawingThumbUri).toBe('a');
     expect(nextResult.estimateList[1].firstDrawingThumbUri).toBe('b');
@@ -163,7 +163,7 @@ describe('Estimates Reducer', () => {
     ];
 
     const action = EstimateActions.loadEstimatesSuccess({ estimates });
-    const result: EstimatesState = estimatesReducer(initialState, action);
+    const result: EstimatesState = reducer(initialState, action);
     expect(result.loaded).toBe(true);
     expect(result.estimateList.length).toBe(2);
 
@@ -173,7 +173,7 @@ describe('Estimates Reducer', () => {
     ];
     const nextAction = EstimateActions.loadThumbNailsSuccess({ drawingViews: <any>drawData });
 
-    const nextResult = estimatesReducer(result, nextAction);
+    const nextResult = reducer(result, nextAction);
 
     expect(nextResult.estimateList[0].firstDrawingThumbUri).not.toBe('a');
     expect(nextResult.estimateList[1].firstDrawingThumbUri).not.toBe('b');
@@ -182,7 +182,7 @@ describe('Estimates Reducer', () => {
   describe('SelectPhysicalDrawing', () => {
     it('SelectDrawing - should set the selectedId', () => {
       const state = <any>{ selectedPhysicalDrawingId: null };
-      const result = estimatesReducer(<any>state, EstimateActions.selectPhysicalDrawing({ drawingId: 'drawing-id' }));
+      const result = reducer(<any>state, EstimateActions.selectPhysicalDrawing({ drawingId: 'drawing-id' }));
       expect(result).toEqual(<any>{
         selectedPhysicalDrawingId: 'drawing-id',
       });
@@ -195,7 +195,7 @@ describe('Estimates Reducer', () => {
         estimateList: [{ id: 'estimate-1' }, { id: 'estimate-2' }, { id: 'estimate-3' }, { id: 'estimate-4' }],
       };
 
-      const result = estimatesReducer(
+      const result = reducer(
         state,
         EstimateActions.loadEstimateFirstDrawingSuccess({
           drawing: {
@@ -227,7 +227,7 @@ describe('Estimates Reducer', () => {
         ],
       };
 
-      const result = estimatesReducer(
+      const result = reducer(
         state,
         EstimateActions.loadEstimateFirstDrawingSuccess({
           drawing: { estimateId: 'estimate-2', thumbnailPath: null, rotation: 0 },
@@ -249,7 +249,7 @@ describe('Estimates Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = estimatesReducer(initialState, action);
+      const result = reducer(initialState, action);
 
       expect(result).toBe(initialState);
     });
@@ -263,7 +263,7 @@ describe('Estimates Reducer', () => {
           { id: 'estimate-id-2', name: 'existing-estimate-2' },
         ],
       };
-      const result = estimatesReducer(
+      const result = reducer(
         <any>state,
         EstimateActions.loadEstimateSuccess({
           estimate: <any>{
@@ -300,7 +300,7 @@ describe('Estimates Reducer', () => {
       estimateLaborChangeSaving: true,
     };
 
-    const result = estimatesReducer(previousState, EstimateActions.editEstimateFailure({ error: 'error' }));
+    const result = reducer(previousState, EstimateActions.editEstimateFailure({ error: 'error' }));
 
     expect(result.estimateLaborChangeSaving).toEqual(false);
     expect(result.isSpinnerVisible).toEqual(false);
@@ -316,7 +316,7 @@ describe('Estimates Reducer', () => {
       selectedEstimateLoaded: true,
     };
 
-    const result = estimatesReducer(<any>state, EstimateActions.loadEstimate({ id: 'id1' }));
+    const result = reducer(<any>state, EstimateActions.loadEstimate({ id: 'id1' }));
 
     expect(result.estimateList).toEqual(
       jasmine.arrayContaining(<Estimate[]>[
@@ -345,7 +345,7 @@ describe('Estimates Reducer', () => {
       new Date()
     );
 
-    const result = estimatesReducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
+    const result = reducer(<any>state, EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }));
 
     expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[updatedEstimate]));
     expect(result.isSpinnerVisible).toBeFalsy();
@@ -368,7 +368,7 @@ describe('Estimates Reducer', () => {
       LaborUnits.TrimbleLabor
     );
 
-    const result = estimatesReducer(<any>state, EstimateActions.createEstimateSuccess({ estimate }));
+    const result = reducer(<any>state, EstimateActions.createEstimateSuccess({ estimate }));
 
     expect(result.selectedPhysicalDrawingId).toBeNull();
     expect(result.isSpinnerVisible).toBeFalsy();
@@ -380,7 +380,7 @@ describe('Estimates Reducer', () => {
       estimateList: [{ id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }],
     };
 
-    const result = estimatesReducer(<any>state, EstimateActions.selectEstimate({ id: 'id1' }));
+    const result = reducer(<any>state, EstimateActions.selectEstimate({ id: 'id1' }));
 
     expect(result.selectedPhysicalDrawingId).toBeNull();
   });
@@ -390,7 +390,7 @@ describe('Estimates Reducer', () => {
       estimateLaborChangeSaving: true,
     };
 
-    const result = estimatesReducer(<any>state, EstimateActions.loadEstimates());
+    const result = reducer(<any>state, EstimateActions.loadEstimates());
 
     expect(result.estimateLaborChangeSaving).toBeFalsy();
   });
@@ -403,7 +403,7 @@ describe('Estimates Reducer', () => {
       ],
     };
 
-    const result = estimatesReducer(<any>state, EstimateActions.deleteEstimateSuccess({ id: 'id1' }));
+    const result = reducer(<any>state, EstimateActions.deleteEstimateSuccess({ id: 'id1' }));
 
     expect(result.selectedId).toBeNull();
   });
@@ -414,7 +414,7 @@ describe('Estimates Reducer', () => {
       selectedEstimateLoaded: true,
     };
 
-    const result = estimatesReducer(previousState, EstimateActions.clearSelectedEstimate());
+    const result = reducer(previousState, EstimateActions.clearSelectedEstimate());
 
     expect(result.selectedId).toEqual(null);
     expect(result.selectedEstimateLoaded).toEqual(false);
@@ -425,7 +425,7 @@ describe('Estimates Reducer', () => {
       estimateLaborChangeSaving: false,
     };
 
-    const result = estimatesReducer(<any>state, EstimateActions.changeLaborSavingStatus({ change: true }));
+    const result = reducer(<any>state, EstimateActions.changeLaborSavingStatus({ change: true }));
 
     expect(result.estimateLaborChangeSaving).toBeTruthy();
   });
@@ -435,7 +435,7 @@ describe('Estimates Reducer', () => {
       isSpinnerVisible: true,
     };
 
-    const result = estimatesReducer(
+    const result = reducer(
       <any>state,
       EstimateActions.createEstimate({
         estimate: createEstimates(
@@ -460,7 +460,7 @@ describe('Estimates Reducer', () => {
       isActionResultSuccessfull: false,
     };
 
-    const result = estimatesReducer(
+    const result = reducer(
       <any>state,
       EstimateActions.editEstimate({
         estimate: createEstimates(
@@ -484,7 +484,7 @@ describe('Estimates Reducer', () => {
       isSpinnerVisible: true,
     };
 
-    const result = estimatesReducer(<any>state, EstimateActions.createEstimateFailure({ error: 'error' }));
+    const result = reducer(<any>state, EstimateActions.createEstimateFailure({ error: 'error' }));
 
     expect(result.isSpinnerVisible).toBeFalsy();
     expect(result.isActionResultSuccessfull).toBeFalsy();
