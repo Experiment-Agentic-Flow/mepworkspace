@@ -61,7 +61,7 @@ export class AutoCountSearchPopupComponent {
     });
   }
 
-  display(url: string, area: PatternSearchArea) {
+  init(url: string, area: PatternSearchArea) {
     this.url = url;
     this.area = area;
 
@@ -77,7 +77,7 @@ export class AutoCountSearchPopupComponent {
 
   private createPatternSearch() {
     const name = this.searchName.value;
-    const confidence = this.selectedConfidence / 100;
+    const confidence = this.selectedConfidence / 100;    
     this.autocountFacade.createPatternSearch({
       x: this.area.patternX,
       y: this.area.patternY,

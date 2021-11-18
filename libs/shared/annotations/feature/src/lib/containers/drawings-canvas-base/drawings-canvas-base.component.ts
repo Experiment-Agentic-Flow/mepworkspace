@@ -128,8 +128,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService
-  )
-  {
+  ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
@@ -143,7 +142,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (this.adderElevationMode === 'Elevation') {
         this.toggleAdderElevationPane(!this.showAdderElevationPane);
         this.toggleAdderMode(false);
-        this.setElevation(10);// to be changed to a dynamic value later
+        this.setElevation(10); // to be changed to a dynamic value later
       }
     }
   }
@@ -299,26 +298,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.stateService.canvasSettings$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((settings) => {
-        this.adderElevationMode = settings.verticalLength;
-        if (this.adderElevationMode === 'Adder') {
-          this.canvasSettingsAdderValue = settings.adderValue;
-          this.setDefaultAddersValue();
-        }
-      });
+    this.stateService.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((settings) => {
+      this.adderElevationMode = settings.verticalLength;
+      if (this.adderElevationMode === 'Adder') {
+        this.canvasSettingsAdderValue = settings.adderValue;
+        this.setDefaultAddersValue();
+      }
+    });
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
 
-        if(this.activeTool !== 'connectedLine') {
-          this.toggleAdderElevationPane(false);
-          this.toggleAdderMode(false);
-        }
+      if (this.activeTool !== 'connectedLine') {
+        this.toggleAdderElevationPane(false);
+        this.toggleAdderMode(false);
+      }
 
-        this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
-      });
+      this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
+    });
   }
 
   streamActiveScale() {
@@ -344,7 +341,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
-  onAdderOrElevationValueSubmitted(value){
+  onAdderOrElevationValueSubmitted(value) {
     this.adderOrElevationValue = value;
     if (this.adderElevationMode === 'Adder') {
       this.adderCanvasValue = value;
@@ -644,11 +641,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         break;
-      case CANVAS_CALLBACK.patternSearchAreaCallBack: 
+      case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;
-        this.autoCountSearchPopupComponent.display(url, event.data);
+        this.autoCountSearchPopupComponent.init(url, event.data);
         this.isAutoCountSearchPatternVisible = true;
-        this.isAutoCountToasterShown= !this.isAutoCountToasterShown;
+        this.isAutoCountToasterShown = !this.isAutoCountToasterShown;
         break;
       case CANVAS_CALLBACK.toggleAdderModeCallback:
         this.toggleAdderElevationPane(event.data);
@@ -962,9 +959,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     //Unable to remove padding without use of ng-deep (without :host)
     //so I have to set it here to keep change local to component
     const contentElement = e.component.content();
-    if (e.element.id === this.autoCountSearchResultPopupId) {      
+    if (e.element.id === this.autoCountSearchResultPopupId) {
       contentElement.style.padding = '0 16px';
-    } else if (e.element.id === this.autoCountSearchPatternPopupId) {      
+    } else if (e.element.id === this.autoCountSearchPatternPopupId) {
       contentElement.style.padding = '0';
     }
   }

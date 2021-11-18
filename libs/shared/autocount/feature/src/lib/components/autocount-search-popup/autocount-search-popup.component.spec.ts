@@ -60,19 +60,19 @@ describe('AutocountSearchPopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('display()', () => {
+  describe('init()', () => {
     beforeEach(() => {
       spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
     });
 
     it('should call getDataUrls', () => {
-      component.display('', {} as PatternSearchArea);
+      component.init('', {} as PatternSearchArea);
 
       expect(cropImageService.getDataUrls).toHaveBeenCalled();
     });
 
     it('should set image data url', async () => {
-      await component.display('', {} as PatternSearchArea);
+      await component.init('', {} as PatternSearchArea);
 
       expect(component.imgDataURL).toEqual(promisedData[0]);
     });
@@ -84,7 +84,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should hide modal window', () => {
-      component.display('', {} as PatternSearchArea);
+      component.init('', {} as PatternSearchArea);
       const closedSpy = spyOn(component.close, 'emit');
 
       component.search();
@@ -96,7 +96,7 @@ describe('AutocountSearchPopupComponent', () => {
       component.searchName.setValue('My Fixture');
       component.selectedConfidence = 65;
 
-      component.display('test-url', {
+      component.init('test-url', {
         patternHeight: 4,
         patternWidth: 5,
         patternX: 6,
