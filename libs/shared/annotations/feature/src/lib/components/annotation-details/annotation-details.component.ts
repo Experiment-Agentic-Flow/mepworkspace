@@ -1,9 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
-import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
+import { AnnotationGroup, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { Observable, Subject } from 'rxjs';
+import { map, takeWhile, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
+import { ScalesService } from '../../services/scales.service';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({
   selector: 'mep-annotation-details',
@@ -15,20 +19,47 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   alive = true;
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
-  annotationType$: Observable<string>;
+  annotationType: string;
   annotationLength$: Observable<number>;
   annotationLengthUom: string;
   annotationCount: {counted:number, totalCount:number};
   annotationSegmentsCount: {countedSegments:number, totalCount:number};
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade) {
+  scales$: Observable<Scale[]>;
+  form: FormGroup;
+  unsubscribe = new Subject();
+
+  get label() {
+    return this.form.get('label');
+  }
+
+  get detailScale() {
+    return this.form.get('detailScale');
+  }
+
+  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, formBuilder: FormBuilder, translocoService: TranslocoService, private scalesService: ScalesService) {
+    this.form = formBuilder.group({
+      label: ['', [Validators.required]],
+      detailScale: [null, [Validators.required]],
+    });
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
-    this.annotationType$ = this.annotationsFacade.annotationType$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
+
+    const calibratedScale = {
+      id: SCALE_TO_BE_CALIBRATED_ID,
+      name: translocoService.translate('sharedAnnotations.canvas.calibratedScaleName'),
+    } as Scale;
+
+    this.scales$ = scalesService.scales$.pipe(map((scales) => [...scales, calibratedScale]));
   }
 
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
       this.annotationGroupDetails = annotationGroup;
+      if (this.annotationGroupDetails?.annotations[0]) {
+        const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
+        this.detailScale.setValue(detailScale?.name);
+        this.label.setValue(this.annotationGroupDetails.annotations[0].label);
+      }
     });
 
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
@@ -42,9 +73,24 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.selectedAnnotationSegmentsCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationSegmentsCount => {
       this.annotationSegmentsCount = annotationSegmentsCount;
     });
+
+    this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe(annotationType => {
+      this.annotationType = annotationType;
+    });
   }
- 
+
+  onWorkspaceLabelChanged(event: string) {
+    if (event) {
+      this.annotationsFacade.selectedAnnotationWorkspaceLabelChanged(event);
+    }
+  }
+
+  onWorkspaceDetailScaleChanged(event: Scale) {
+    this.annotationsFacade.selectedAnnotationWorkspaceDetailScaleChanged(event);
+  }
+
   ngOnDestroy(): void {
     this.alive = false;
+    this.unsubscribe.next();
   }
 }

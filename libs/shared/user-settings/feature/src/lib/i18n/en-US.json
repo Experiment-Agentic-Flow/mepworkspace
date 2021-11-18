@@ -35,5 +35,23 @@
     "defaultMeasurementUnits": "Default Measurement Units",
     "metricMeasurementUnits": "Metric (centimeters, meters)",
     "imperialMeasurementUnits": "Imperial (feet, inches)"
+  },
+  "performanceSettings": {
+    "performance": "Performance",
+    "default": "Default",
+    "defaultDescription": "Default pan/zoom performance and higher fidelity",
+    "faster": "Faster",
+    "fasterDescription": "Faster pan/zoom performance and medium fidelity",
+    "fastest": "Fastest",
+    "fastestDescription": "Fastest pan/zoom performance and lower fidelity",
+    "custom": "Custom",
+    "customDescription": "Customize render performance values",
+    "skip": "Skip",
+    "skipDescription": "If enabled, when panning, annotations are dismissed (hidden) from view until pan operation is completed. Enabling may increase performance",
+    "keepCaching": "Keep Caching",
+    "keepCachingDescription": "If enabled, annotations which were previously off screen (out of view) are brought on screen (into view) only after the pan operation is ended. Enabling may increase performance",
+    "cacheMs": "Cache (ms)",
+    "cacheMsDescription": "Customize the time (in milliseconds) for when dismissed (hidden) annotations are brought on screen (into view). Higher values may increase performance",
+    "cacheMsError": "Cache must be between 100 ms and 5000 ms"
   }
 }
