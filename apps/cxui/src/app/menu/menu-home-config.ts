@@ -15,11 +15,12 @@ export class MenuHomeConfig {
   private getMenuItems() {
     const menuTopItems: Menu[] = [];
     menuTopItems.push(this.menuDefinition.projects());
-    const menuButtomItems: Menu[] = [];
+    const menuBottomItems: Menu[] = [];
+    menuBottomItems.push(this.menuDefinition.myDistributors());
 
     const menuOptions: MenuOptions = {
       menuTop: menuTopItems,
-      menuBottom: menuButtomItems,
+      menuBottom: menuBottomItems,
     };
 
     this.menuOptions$ = of(menuOptions);
