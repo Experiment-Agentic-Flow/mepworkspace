@@ -37,7 +37,10 @@
     "unknown": "Unknown",
     "totalLength": "Total Length",
     "totalCount": "Total Count",
-    "of": "of"
+    "of": "of",
+    "totalSegments": "Total Segments",
+    "area": "Area",
+    "perimeter": "Perimeter"
   },
   "sidebar": {
     "annotation": "Annotation",

@@ -1,12 +1,12 @@
 
-import { CanvasSettings, UserAppData, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PerformanceSettings, UserAppData, UserData } from '@hcworkspace/data-models/estimate-models';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
-import { SettingsState, initialState, reducer } from './user-settings.reducer';
+import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
   const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
-  const defaultData: { canvasSettings: CanvasSettings } = {
+  const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings } = {
     canvasSettings: {
       verticalLength: '',
       adderValue: 0,
@@ -15,7 +15,8 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
         polarCountEnabled: false,
         angleInterval: 45,
       }
-    }
+    },
+    performanceSettings: defaultPerformanceData
   }
   beforeEach(() => { });
 
