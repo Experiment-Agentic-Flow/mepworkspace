@@ -1446,14 +1446,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
           By.directive(AutoCountSearchPopupComponent)
         ).componentInstance;
-        spyOn(popup, 'display');
+        spyOn(popup, 'init');
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK.patternSearchAreaCallBack,
           data: { ...area },
         });
 
-        expect(popup.display).toHaveBeenCalledWith('test-url', { ...area });
+        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });
         expect(component.isAutoCountSearchPatternVisible).toEqual(true);
       });
 

@@ -42,9 +42,9 @@
           class="createSearchSelect"
           [clearable]="false"
           [searchable]="false"
-          formControlName="rotation"
           [items]="rotationsList"
           [(ngModel)]="selectedRotation"
+          [ngModelOptions]="{ standalone: true }"
           appendTo="body"
         >
         </ng-select>
