@@ -369,11 +369,12 @@ describe('ManageEstimateComponent', () => {
         expect(component.estimateForm.get('contentLanguageSelector').value).toBeNull();
       });
 
-      it('should set `measurementUnits` control value to null for Canadian user', () => {
+      it('should set `measurementUnits` control value to null/undefined for Canadian user', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.defaultMeasurementUnits$ = of(undefined)
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
@@ -381,7 +382,7 @@ describe('ManageEstimateComponent', () => {
 
         component.setDefaultValues();
 
-        expect(component.estimateForm.get('measurementUnits').value).toBeNull();
+        expect(component.estimateForm.get('measurementUnits').value).toBeUndefined();
       });
     });
 
