@@ -1,31 +1,29 @@
-import { TestBed } from '@angular/core/testing';
-
-import { Observable, of, throwError } from 'rxjs';
-
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
-import { provideMockActions } from '@ngrx/effects/testing';
-
-import { NxModule } from '@nrwl/angular';
+import * as CloseoutActions from './closeout.actions';
+import { CloseoutEffects } from './closeout.effects';
+import { CloseoutFacade } from './closeout.facade';
+import { CloseoutService } from '../services/closeout.service';
 import { DataPersistence } from '@nrwl/angular';
+import { EffectsModule } from '@ngrx/effects';
+import { LaborSection } from './closeout.reducer';
+import { NxModule } from '@nrwl/angular';
+import { Observable, of, throwError } from 'rxjs';
+import { StoreModule } from '@ngrx/store';
+import { TestBed } from '@angular/core/testing';
 import { cold, hot } from '@nrwl/angular/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
-import { CloseoutEffects } from './closeout.effects';
-import { CloseoutService } from '../services/closeout.service';
-import * as CloseoutActions from './closeout.actions';
 import {
-  FinalPricingPayloadModel,
-  RentalEquipmentPricingModel,
-  FinalPricingAdjustmentResponse,
-  FinalPricingTOMmodel,
-  MaterialPricingModel,
-  LaborPricingModel,
   AllLaborPayloadModel,
   BreakdownsPayload,
+  FinalPricingAdjustmentResponse,
+  FinalPricingPayloadModel,
+  FinalPricingTOMmodel,
+  LaborPricingModel,
+  MaterialPricingModel,
+  RentalEquipmentPricingModel,
 } from '../models';
-import { LaborSection } from './closeout.reducer';
-import { CloseoutFacade } from './closeout.facade';
+
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -1170,6 +1168,46 @@ describe('CloseoutEffects', () => {
 
       expect(subject.saveEquipmentUsingLineItemData$).toBeObservable(
         hot('-a', { a: CloseoutActions.createEquipmentPayloadModelUsingLineItemFailure({ error: 'error' }) })
+      );
+    });
+  });
+
+  describe('saveSubPayloadModelUsingLineItem$', () => {
+    it('should emit a createSubPayloadModelUsingLineItemSuccess and createLineItemPayload actions', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      const responseStub = cold('-a|', { a: <any>{ id: '123', estimateId: 'estId' } }, null);
+      spyOn(closeoutService, 'saveSub').and.returnValue(responseStub);
+
+      const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
+
+      const subject = TestBed.inject(CloseoutEffects);
+      actions = hot('-a', {
+        a: CloseoutActions.saveSubPayloadModelUsingLineItem({
+          data: <any>{ id: '123', estimateId: 'estId' },
+        }),
+      });
+
+      expect(subject.saveSubUsingLineItemData$).toBeObservable(
+        hot('--(ab)', {
+          a: CloseoutActions.createSubPayloadModelUsingLineItemSuccess({ data: <any>{ id: '123', estimateId: 'estId' } }),
+          b: CloseoutActions.createLineItemPayload({ estimateId: 'estId' }),
+        })
+      );
+    });
+
+    it('should emit a createSubPayloadModelUsingLineItemFailure on error from server', () => {
+      const closeoutService = TestBed.inject(CloseoutService);
+      const responseStub = cold('#', null, 'error');
+      spyOn(closeoutService, 'saveSub').and.returnValue(responseStub);
+
+      TestBed.inject(CloseoutFacade);
+      const subject = TestBed.inject(CloseoutEffects);
+      actions = hot('-a', {
+        a: CloseoutActions.saveSubPayloadModelUsingLineItem({ data: <any>{ id: 1 } }),
+      });
+
+      expect(subject.saveSubUsingLineItemData$).toBeObservable(
+        hot('-a', { a: CloseoutActions.createSubPayloadModelUsingLineItemFailure({ error: 'error' }) })
       );
     });
   });

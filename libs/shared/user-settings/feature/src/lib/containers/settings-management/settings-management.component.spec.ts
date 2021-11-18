@@ -20,6 +20,13 @@ describe('SettingsManagementComponent', () => {
     @Input() userSettingsViewModel;
     @Output() userSettingSavedEvent: EventEmitter<any> = new EventEmitter<any>();
   }
+
+  @Component({ selector: 'mep-performance-settings', template: '' })
+  class MockPerformanceSettingsComponent {
+    @Input() performanceSettingsViewModel;
+    @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
+  }
+
   const settingsData: { canvasSettings: CanvasSettings, polarSettings: PolarSettings } = {
     canvasSettings: {
       verticalLength: '',
@@ -50,12 +57,16 @@ describe('SettingsManagementComponent', () => {
     get enableStylesFeature$() {
       return of(true);
     },
+    get enablePerformanceFeature$() {
+      return of(true);
+    }
   };
 
   beforeEach(async () => {
     const sharedSettingsFacadeStub = <any>{
       canvasSettings$: of(''),
       polarSettings$: of(''),
+      performanceSettings$: of(''),
       saveUserSettings() { }
     };
     history.pushState({ tabName: '' }, '');
@@ -66,7 +77,7 @@ describe('SettingsManagementComponent', () => {
         TranslocoLocaleModule.init(),
         DevextremeTestDoublesModule
       ],
-      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent],
+      declarations: [SettingsManagementComponent, MockUserSettingsManagementComponent, MockPerformanceSettingsComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
@@ -128,6 +139,21 @@ describe('SettingsManagementComponent', () => {
       expect(component.saveSettings).toHaveBeenCalled();
     });
 
+    it('should call onPerformanceSettingsChanged when no value', () => {
+      const event = { value: null };
+      spyOn(component, 'saveSettings').and.callThrough();
+
+      component.onPerformanceSettingsChanged(event);
+      expect(component.saveSettings).toHaveBeenCalled();
+    });
+    
+    it('should call onPerformanceSettingsChanged', () => {
+      const event = { value: { performanceSettings: <any>{} } };
+      spyOn(component, 'saveSettings').and.callThrough();
+
+      component.onPerformanceSettingsChanged(event);
+      expect(component.saveSettings).toHaveBeenCalled();
+    });
   });
 
   describe('scales feature', () => {
@@ -137,7 +163,7 @@ describe('SettingsManagementComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, "enableNewScalesFeature$").and.returnValue(of(true));
- 
+
       fixture.detectChanges();
 
       const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
@@ -147,13 +173,13 @@ describe('SettingsManagementComponent', () => {
     it('should not enable scales features tab when enableNewScalesFeature is false', () => {
 
       fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;  
+      component = fixture.componentInstance;
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, "enableNewScalesFeature$").and.returnValue(of(false));
 
       fixture.detectChanges();
-  
+
       const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
       expect(scalesElement).toBeNull();
     });
@@ -185,7 +211,7 @@ describe('SettingsManagementComponent', () => {
     spyOnProperty(stateService, "enableSymbolPointsFeature$").and.returnValue(of(false));
 
     fixture.detectChanges();
-    component.tabs = <any>[{ name: 'userSettings'}];
+    component.tabs = <any>[{ name: 'userSettings' }];
     expect(component.tabs.length).toEqual(1);
   });
 
@@ -196,7 +222,7 @@ describe('SettingsManagementComponent', () => {
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, "enableStylesFeature$").and.returnValue(of(true));
- 
+
       fixture.detectChanges();
 
       const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
@@ -206,18 +232,47 @@ describe('SettingsManagementComponent', () => {
     it('should not enable scales features tab when enableStylesFeature is false', () => {
 
       fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;  
+      component = fixture.componentInstance;
 
       const stateService = TestBed.inject(StateService);
       spyOnProperty(stateService, "enableStylesFeature$").and.returnValue(of(false));
 
       fixture.detectChanges();
-  
+
       const scalesElement = fixture.debugElement.query(By.css('#styles-settings'));
       expect(scalesElement).toBeNull();
     });
   });
-  
+
+  describe('performance feature', () => {
+    it('should enable performance features tab when enablePerformanceFeature$', () => {
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enablePerformanceFeature$").and.returnValue(of(true));
+
+      fixture.detectChanges();
+
+      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
+      expect(performanceElement).toBeDefined();
+    });
+
+    it('should not enable performance features tab when enablePerformanceFeature$ is false', () => {
+
+      fixture = TestBed.createComponent(SettingsManagementComponent);
+      component = fixture.componentInstance;
+
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, "enablePerformanceFeature$").and.returnValue(of(false));
+
+      fixture.detectChanges();
+      component.tabs = [];
+      const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
+      expect(performanceElement).toBeNull();
+    });
+  });
+
   describe('setTabIndex()', () => {
     it('should call setTabIndex when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
