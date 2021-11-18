@@ -8,6 +8,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
+import { Router } from '@angular/router';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('PriceSettingsComponent', () => {
@@ -20,8 +21,13 @@ describe('PriceSettingsComponent', () => {
 
   const stateServiceStub = MockService(StateService, {
     myDistributors$: of([]),
-    loadMyDistributors() {},
+    startingBreadcrumb$: of([]),
+    loadMyDistributors() {}
   });
+
+  const router: Router = <any>{
+    navigate() {},
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -31,6 +37,7 @@ describe('PriceSettingsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: Router, useFactory: () => router }
       ],
     }).compileComponents();
   });
@@ -134,6 +141,44 @@ describe('PriceSettingsComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
       });
+    });
+  });
+
+  describe('cancelButton', () => {
+    it('should have a translated label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('distributorPricing.cancel', undefined, 'en')
+        .and.returnValue('translated-label');
+
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnCancel = fixture.debugElement.query(By.css('#btnCancel')).nativeElement as HTMLButtonElement;
+
+      expect(btnCancel.textContent).toContain('translated-label');
+    });
+
+    it('click should navigate to consumer route', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of([
+        { name: 'estimate-name', path: '/summary' },
+        { name: 'Summary', path: '/summary' },
+      ]);
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnCancel = fixture.debugElement.query(By.css('#btnCancel')).nativeElement as HTMLButtonElement;
+      btnCancel.click();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/summary']);
     });
   });
 });

@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
   TakeoffAddItemComponentReadyEventArgs,
   TakeoffAddItemMeasureTypeEventArgs,
   TakeoffAddItemQuantityClearedEventArgs,
+  TakeoffAuditTrailComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.model';
 
@@ -13,6 +14,8 @@ import { TakeoffBottomPanelType } from '../../models/takeoff-bottom-panel-type.m
 })
 export class TakeoffBottomPanelComponent {
   constructor() {}
+
+  @ViewChild(TakeoffAuditTrailComponent) auditTrail: TakeoffAuditTrailComponent;
 
   @Input() activePanel: TakeoffBottomPanelType;
   @Input() isPanelOpen = true;
