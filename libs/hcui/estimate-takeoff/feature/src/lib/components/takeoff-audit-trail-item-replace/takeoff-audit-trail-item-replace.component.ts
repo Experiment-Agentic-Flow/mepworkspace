@@ -31,6 +31,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
 
   constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+    this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -115,7 +116,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
       )
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers.map((provider) => provider.contentSearchConfig);
-        this.contentSearchOptions.actions.addSearchItem.isVisible = false;
       });
   }
 
