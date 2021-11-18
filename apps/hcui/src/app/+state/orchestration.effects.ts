@@ -1,8 +1,9 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, skipUntil} from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
@@ -78,8 +79,8 @@ export class OrchestrationEffects {
     { dispatch: false}
   )
 
-  @Effect()
-  navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
+  
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
     switchMap(() => {
       return of(new CollapseTicksheetPanel(false));
@@ -87,10 +88,10 @@ export class OrchestrationEffects {
     tap(() => {
       this.router.navigate(['drawings'], { state: { waitForResolver: true } });
     })
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  navigateToDrawings$ = this.actions$.pipe(
+  
+  navigateToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.createEstimateSuccess),
     switchMapTo(this.licenseFacade.featureDrawingList$),
     tap((featureDrawingList) => {
@@ -100,28 +101,28 @@ export class OrchestrationEffects {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
       }
     })
-  );
+  ), { dispatch: false });
 
-  @Effect({ dispatch: false })
-  navigateToProjectEstimates$ = this.actions$.pipe(
+  
+  navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
     filter(
       (action) => action.type === createProjectSuccess.type
     ),
     tap((action: any) => {
       this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  customSizeAdded$ = this.actions$.pipe(
+  
+  customSizeAdded$ = createEffect(() => this.actions$.pipe(
     ofType(PicklistsActionTypes.CustomSizeAdded),
     map((action: CustomSizeAdded) => {
       return new TakeoffSetCustomSize(action.sizeId);
     })
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  apiError$ = this.actions$.pipe(
+  
+  apiError$ = createEffect(() => this.actions$.pipe(
     ofType(
       CloseoutActionTypes.ApiErrorCloseout,
       EstimateActions.apiErrorEstimates,
@@ -132,16 +133,16 @@ export class OrchestrationEffects {
     tap(([errorString, auth]: [any, boolean]) => {
       this.navigateApiError(errorString);
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  priceUpdateApplied$ = this.actions$.pipe(
+  
+  priceUpdateApplied$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
     map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({id: action.payload}))
-  );
+  ));
 
-  @Effect()
-  activateEstimateTakeoff$ = this.actions$.pipe(
+  
+  activateEstimateTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(ROUTER_NAVIGATION),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
@@ -150,10 +151,10 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff');
     }),
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
-  );
+  ));
 
-  @Effect()
-  deactivateEstimateTakeoff$ = this.actions$.pipe(
+  
+  deactivateEstimateTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(ROUTER_REQUEST),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
@@ -162,7 +163,7 @@ export class OrchestrationEffects {
       return !url.startsWith('/estimate-takeoff');
     }),
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: false }))
-  );
+  ));
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -171,8 +172,8 @@ export class OrchestrationEffects {
     )
   );
 
-  @Effect()
-  hideOpenedSlidersAndTakeoffButton$ = this.actions$.pipe(
+  
+  hideOpenedSlidersAndTakeoffButton$ = createEffect(() => this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
@@ -185,10 +186,10 @@ export class OrchestrationEffects {
       EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
       WbsActions.toggleManageWbsSlider({ isOpened: false }),
     ])
-  );
+  ));
 
-  @Effect()
-  graphicalQuantityChanged$ = this.actions$.pipe(
+  
+  graphicalQuantityChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
     withLatestFrom(
       this.estimateTakeoffFacade.selectedLineItem$,
@@ -220,10 +221,10 @@ export class OrchestrationEffects {
           })
         );
     })
-  );
+  ));
 
-  @Effect()
-  laborUnitsChanged$ = this.actions$.pipe(
+  
+  laborUnitsChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.changeLaborUnits),
     switchMap(action => {
       return this.estimateLineItemSummaryService
@@ -273,7 +274,7 @@ export class OrchestrationEffects {
           })
         );
     })
-  );
+  ));
 
   cacheLineItemToCreate$ = createEffect(() =>
     this.actions$.pipe(
@@ -308,6 +309,14 @@ export class OrchestrationEffects {
     filter(([action, layersFeature]) => layersFeature),
     map((action) => {
       return LayersActions.initializeEstimateTree();
+    })
+  ));
+
+  clearDrawings$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateActions.clearSelectedEstimate),
+    map((action) => {
+      return new DrawingsActions.ClearDrawings();
     })
   ));
 

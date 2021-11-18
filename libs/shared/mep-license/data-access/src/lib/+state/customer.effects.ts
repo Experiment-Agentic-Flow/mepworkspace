@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { map, switchMap, catchError } from 'rxjs/operators';
 
@@ -22,8 +22,8 @@ import { Customer } from '../models/customer.model';
 
 @Injectable()
 export class CustomerEffects {
-  @Effect()
-  loadCustomer$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
+  
+  loadCustomer$ = createEffect(() => this.dataPersistence.fetch(CustomerActionTypes.LoadCustomer, {
     run: (action: LoadCustomer) => {
       return this.restlicenseService.getCustomers().pipe(
         map(data => {
@@ -34,10 +34,10 @@ export class CustomerEffects {
     onError: (action: LoadCustomer, error) => {
       return new CustomerLoadError(error);
     }
-  });
+  }));
 
-  @Effect()
-  customerSelected$ = this.actions$.pipe(
+  
+  customerSelected$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.CustomerSelected),
     map((action: CustomerSelected) => action.payload),
     switchMap(payload =>
@@ -48,10 +48,10 @@ export class CustomerEffects {
         catchError(error => of(new CustomerLoadError(error)))
       )
     )
-  );
+  ));
 
-  @Effect()
-  selectCustomer$ = this.actions$.pipe(
+  
+  selectCustomer$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.CustomerLoaded),
     map((action: CustomerLoaded) => {
       const customerList: Customer[] = action.payload;
@@ -62,15 +62,15 @@ export class CustomerEffects {
       }
       return new ShowCustomerSelection();
     })
-  );
+  ));
 
-  @Effect()
-  autoSelectCustomer$ = this.actions$.pipe(
+  
+  autoSelectCustomer$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.AutoSelectCustomer),
     map((action: AutoSelectCustomer) => {
       return new CustomerSelected(action.payload);
     })
-  );
+  ));
 
   constructor(
     private actions$: Actions,
