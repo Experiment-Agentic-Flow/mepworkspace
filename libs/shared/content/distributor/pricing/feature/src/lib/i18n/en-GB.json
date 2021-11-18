@@ -1,5 +1,6 @@
 {
   "priceSettings": "Pricing Settings",
+  "cancel": "Cancel",
   "distributorsGrid": {
     "listTitle": "Pick Distributors",
     "noDataInfographicTitle": "No Distributor Connections",

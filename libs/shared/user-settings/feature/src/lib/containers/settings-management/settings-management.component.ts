@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PerformanceSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -16,8 +16,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   tabs = [];
   canvasSettings$: Observable<CanvasSettings>;
   polarSettings$: Observable<PolarSettings>;
+  performanceSettings$: Observable<PerformanceSettings>;
+
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
+  performanceSettingsData: PerformanceSettings;
   enableNewScalesFeature$: Observable<boolean>;
   enableStylesFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
@@ -34,6 +37,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.enableNewScalesFeature$ = this.stateService.enableNewScalesFeature$;
     this.enableStylesFeature$ = this.stateService.enableStylesFeature$;
     this.enablePerformanceFeature$ = this.stateService.enablePerformanceFeature$;
+    this.performanceSettings$ = this.sharedUserSettingsFacade.performanceSettings$;
 
   }
 
@@ -44,7 +48,9 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.polarSettings$.pipe(takeWhile(() => this.alive)).subscribe(polarSettings => {
       this.polarSettingsData = polarSettings;
     });
-
+    this.performanceSettings$.pipe(takeWhile(() => this.alive)).subscribe(performanceSettings => {
+      this.performanceSettingsData = performanceSettings;      
+    });
     combineLatest([this.stateService.enableAddersElevationFeature$,
     this.stateService.enablePolarModeSettingsfeature$,
     this.stateService.enableShowOnDrawingFeature$,
@@ -84,7 +90,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.enablePerformanceFeature$.pipe(takeWhile(() => this.alive)).subscribe(enablePerformanceFeature => {
       if (enablePerformanceFeature) {
         this.tabs.push({
-          name: 'performance',
+          name: 'performanceSettings.performance',
           disabled: false,
           template: 'performance'
         });
@@ -111,12 +117,18 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.saveSettings();
   }
 
+  onPerformanceSettingsChanged(event) {
+    this.performanceSettingsData = event.value?.performanceSettings
+    this.saveSettings();
+  }
+  
   saveSettings() {
     const objectToSave = {
       canvasSettings: {
         ...this.canvasSettingsData,
         polarSettings: { ...this.polarSettingsData }
-      }
+      },
+      performanceSettings: this.performanceSettingsData
     }
     this.sharedUserSettingsFacade.saveUserSettings(objectToSave);
   }

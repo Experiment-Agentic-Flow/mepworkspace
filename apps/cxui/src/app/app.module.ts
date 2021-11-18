@@ -1,3 +1,4 @@
+
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { TranslocoRootModule } from './transloco-root.module';
@@ -27,6 +28,7 @@ import { LoggerModule } from '@hcworkspace/logger';
 import { StateService as ApplicationSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 
 import { loggerConfig } from './module-configs/logger.config';
+import { termsConfig } from './module-configs/terms.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { AppRoutingModule } from './app-routing.module';
 import { HttpInterceptService } from './services/httpintercept.service';
@@ -52,6 +54,8 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { GainsightModule } from '@hcworkspace/gainsight';
 
+import { SharedTermsOfServiceDataAccessModule,  StateService as TermsStateServiceInterface,} from '@hcworkspace/shared/terms-of-service/data-access';
+import { TermsStateService } from './module-services/terms-state.service';
 @NgModule({
   declarations: [AppComponent, WelcomeComponent],
   imports: [
@@ -77,6 +81,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
     SharedMepLicenseV3DataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
+    SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
     LoggerModule.forRoot(loggerConfig),
@@ -100,6 +105,7 @@ import { GainsightModule } from '@hcworkspace/gainsight';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
   ],
   bootstrap: [AppComponent],
 })

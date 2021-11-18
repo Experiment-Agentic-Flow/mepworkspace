@@ -1,5 +1,6 @@
 {
   "priceSettings": "Einstellungen zur Preisgestaltung",
+  "cancel": "Abbrechen",
   "distributorsGrid": {
     "listTitle": "Lieferanten auswählen",
     "noDataInfographicTitle": "Keine Lieferantenbeziehungen",

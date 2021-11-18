@@ -97,4 +97,12 @@ describe('License Selectors', () => {
       expect(result).toEqual(expectedFeatureFlagData);
     });
   });
+  describe('licenseCheckedOut()', () => {
+    it("should return the true if the license is not null", () => {
+      storeState.license.license ={};
+      const result = licenseQuery.licenseCheckedOut(storeState);
+
+      expect(result).toEqual(true);
+    });
+  });
 });
