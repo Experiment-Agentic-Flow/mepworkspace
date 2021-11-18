@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { switchMap, map } from 'rxjs/operators';
 import { PicklistsPartialState } from './picklists.reducer';
@@ -14,8 +14,8 @@ import { ContextSetting } from '../models/context-setting.model';
 @Injectable()
 export class PicklistsEffects {
 
-  @Effect()
-  loadPicklists$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPicklists, {
+  
+  loadPicklists$ = createEffect(() => this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPicklists, {
     run: (action: PicklistsActions.LoadPicklists, state: any) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
       const curEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
@@ -31,10 +31,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.LoadPicklists, error) => {
       return new PicklistsActions.PicklistsLoadError(error);
     }
-  });
+  }));
 
-  @Effect()
-  loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPicklistsForTenant, {
+  
+  loadPicklistsForTenant$ = createEffect(() => this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPicklistsForTenant, {
     run: (action: PicklistsActions.LoadPicklistsForTenant, state: any) => {
       const curEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
       return this.picklistService
@@ -49,10 +49,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.LoadPicklistsForTenant, error) => {
       return new PicklistsActions.PicklistsLoadErrorForTenant(error);
     }
-  });
+  }));
 
-  @Effect()
-  createConfigure$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateSystem, {
+  
+  createConfigure$ = createEffect(() => this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateSystem, {
     run: (action: PicklistsActions.CreateSystem, state: any) => {
       const systemSetupPayloadRec: SystemSetupPayload = {
         estimateId: state.estimates.selectedId,
@@ -70,10 +70,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.CreateSystem, error) => {
       return new PicklistsActions.CreateSystemCreateError(error);
     }
-  });
+  }));
 
-  @Effect()
-  deleteSystem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.DeleteSystem, {
+  
+  deleteSystem$ = createEffect(() => this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.DeleteSystem, {
     run: (action: PicklistsActions.DeleteSystem, state: any) => {
       const systemSetupPayloadRec: SystemSetupPayload = {
         estimateId: state.estimates.selectedId,
@@ -89,10 +89,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.DeleteSystem, error) => {
       return new PicklistsActions.DeleteSystemDeleteError(error);
     }
-  });
+  }));
 
-  @Effect()
-  loadedFlatSystems$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadFlatSystems, {
+  
+  loadedFlatSystems$ = createEffect(() => this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadFlatSystems, {
     run: (action: PicklistsActions.LoadFlatSystems, state: any) => {
       return this.picklistService.getFlatSystems(state.estimates.selectedId).pipe(
         map(data => {
@@ -103,10 +103,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.LoadFlatSystems, error) => {
       return new PicklistsActions.FlatSystemsLoadError(error);
     }
-  });
+  }));
 
-  @Effect()
-  loadedParts$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPickListParts, {
+  
+  loadedParts$ = createEffect(() => this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPickListParts, {
     run: (action: PicklistsActions.LoadPickListParts, state: PicklistsPartialState) => {
       return this.picklistService.getPicklistParts(state.picklists.takeoffPicklistId).pipe(
         map(data => {
@@ -117,10 +117,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.LoadPickListParts, error) => {
       return new PicklistsActions.PartsLoadedError(error);
     }
-  });
+  }));
 
-  @Effect()
-  createNewJobItem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewJobItem, {
+  
+  createNewJobItem$ = createEffect(() => this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewJobItem, {
     run: (action: PicklistsActions.CreateNewJobItem, state: any) => {
       const {
         itemName,
@@ -163,10 +163,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.CreateNewJobItem, error) => {
       return new PicklistsActions.CreateNewItemError(error);
     }
-  });
+  }));
 
-  @Effect()
-  createNewBDItem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewBDItem, {
+  
+  createNewBDItem$ = createEffect(() => this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewBDItem, {
     run: (action: PicklistsActions.CreateNewBDItem, state: any) => {
       return this.picklistService
         .addBDItem(action.payload, state.estimates.selectedId, state.picklists.takeoffPicklistId)
@@ -183,10 +183,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.CreateNewBDItem, error) => {
       return new PicklistsActions.CreateNewItemError(error);
     }
-  });
+  }));
 
-  @Effect()
-  reloadParts$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.CustomItemAdded, {
+  
+  reloadParts$ = createEffect(() => this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.CustomItemAdded, {
     run: (action: PicklistsActions.CustomItemAdded, state: any) => {
       return this.picklistService.getPicklistParts(state.picklists.takeoffPicklistId).pipe(
         map(data => {
@@ -197,10 +197,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.CustomItemAdded, error) => {
       return new PicklistsActions.PartsLoadedError(error);
     }
-  });
+  }));
 
-  @Effect()
-  loadCurrentItemPrice$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.ItemSizeSelected, {
+  
+  loadCurrentItemPrice$ = createEffect(() => this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.ItemSizeSelected, {
     //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState
     run: (action: PicklistsActions.ItemSizeSelected, state: any) => {
       const itemId = state.picklists.selectedTakeoffItemId;
@@ -215,10 +215,10 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.ItemSizeSelected, error) => {
       return new PicklistsActions.SelectedItemPriceLoadedError(error);
     }
-  });
+  }));
 
-  @Effect()
-  customItemSize$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.ItemCustomSize, {
+  
+  customItemSize$ = createEffect(() => this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.ItemCustomSize, {
     //devnote: typed as 'any' because a BUG in nrwl means state can't be typed as ConfigureMaterialState
     run: (action: PicklistsActions.ItemCustomSize, state: any) => {
       action.payload.itemId = state.picklists.selectedTakeoffItemId;
@@ -231,7 +231,7 @@ export class PicklistsEffects {
     onError: (action: PicklistsActions.ItemCustomSize, error) => {
       return new PicklistsActions.CustomSizeError(error);
     }
-  });
+  }));
 
   constructor(
     private logsFacade: LogsFacade,

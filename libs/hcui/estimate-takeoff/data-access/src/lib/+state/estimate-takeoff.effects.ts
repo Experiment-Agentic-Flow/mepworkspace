@@ -80,16 +80,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  deleteEstimateLineItemSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItemSuccess),
-      switchMap((action) => {
-        this.estimateItemService.reloadItems();
-        return of(EstimateTakeoffActions.deleteLineItemReloadSuccess());
-      })
-    )
-  );
-
   calculateAssemblyPriceLabour$ = createEffect(() =>
     this.actions$.pipe(
       ofType(

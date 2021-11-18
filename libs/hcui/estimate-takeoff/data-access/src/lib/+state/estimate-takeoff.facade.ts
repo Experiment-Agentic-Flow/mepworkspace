@@ -10,6 +10,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 })
 export class EstimateTakeoffFacade {
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
+  isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isEstimateTakeoffActivated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
@@ -88,5 +89,9 @@ export class EstimateTakeoffFacade {
 
   buildLineItem(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
     this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
+  }
+
+  resetIsAuditTrailLoaded() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsAuditTrailLoaded());
   }
 }

@@ -15,6 +15,7 @@ export class SharedUserSettingsFacade {
   IsUserSettingsLoaded$ = this.store.select(userSettingsQuery.getIsUserSettingsLoaded);
   canvasSettings$ = this.store.select(userSettingsQuery.getCanvasSettings);
   polarSettings$ = this.store.select(userSettingsQuery.getPolarSettings);
+  performanceSettings$ = this.store.select(userSettingsQuery.getPerformanceSettings);
 
   loadUserSettings() {
     this.store.dispatch(sharedSettingsActions.LoadUserSettings());
