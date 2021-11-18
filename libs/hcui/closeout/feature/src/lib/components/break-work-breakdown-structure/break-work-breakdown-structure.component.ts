@@ -11,7 +11,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil, switchMap } from 'rxjs/operators';
-import * as _ from 'lodash';
+import { cloneDeep } from 'lodash';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
@@ -59,14 +59,15 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
       ))
 
     this.closeoutFacade.breakdown$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
-      this.updatedBreakdownPayload = _.cloneDeep(data);
+      this.updatedBreakdownPayload = cloneDeep(data);
       this.selectedBreakdown = data.selectedBreakdown;
     });
 
     this.stateService.estimateWbsTreeList$
       .pipe(
         takeUntil(this.unsubscribe$),
-        switchMap((wbsTreeList) => {
+        switchMap((estimateWbsTreeList) => {
+          const wbsTreeList = cloneDeep(estimateWbsTreeList);
           return this.stateService.getWorkBreakdownTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
             map((data) => {
               wbsTreeList.forEach((wbsTree) => {

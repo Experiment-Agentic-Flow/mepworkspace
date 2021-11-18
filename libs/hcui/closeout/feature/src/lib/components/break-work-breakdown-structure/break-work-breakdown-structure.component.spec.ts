@@ -330,6 +330,6 @@ describe('BreakWorkBreakdownStructureComponent', () => {
 
     const result = component.getWorkBreakdownCategoryColor();
 
-    expect(result).toEqual(estimateWbsTreeList[0].color);
+    expect(result).toEqual(treeIdColors[0].color);
   });
 });
