@@ -8,5 +8,7 @@
     "distributorId": "Distributor ID",
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address"
-  }
+  },
+  "getPrices": "Get Prices",
+  "pricingResults": "Pricing Results"
 }
