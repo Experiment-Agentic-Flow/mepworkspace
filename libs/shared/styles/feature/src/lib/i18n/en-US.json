@@ -57,7 +57,8 @@
     "create": "Create",
     "cancel": "Cancel",
     "save": "Save",
-    "duplicateName": "Please enter a unique style name"
+    "duplicateName": "Please enter a unique style name",
+    "pointPreviewText": "Point Preview"
   },
   "styleSelector": {
     "manageStyles": "Manage Styles"

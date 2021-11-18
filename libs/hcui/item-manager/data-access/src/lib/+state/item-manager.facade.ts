@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { ItemManagerPartialState, itemManagerReducer } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
+import { ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
@@ -14,7 +14,6 @@ export class ItemManagerFacade {
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
   partList$ = this.store.pipe(select(itemManagerQuery.getPartList));
-  activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
   selectedItem$ = this.store.pipe(select(itemManagerQuery.getSelectedItem));
   selectedId$ = this.store.pipe(select(itemManagerQuery.getId));
@@ -61,10 +60,6 @@ export class ItemManagerFacade {
 
   loadFavoriteLists() {
    this.store.dispatch(ItemManagerActions.loadFavoriteLists());
-  }
-
-  setSelectedArea(area: ActiveArea) {
-    this.store.dispatch(ItemManagerActions.setActiveArea(area));
   }
 
   setSelectedItem(itemId: string) {
