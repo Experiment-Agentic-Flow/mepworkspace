@@ -104,6 +104,13 @@ describe('PriceSettingsComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
       });
+
+      it('should allow multiple selection', () => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
+      });
     });
 
     describe('noDataInfographics', () => {
