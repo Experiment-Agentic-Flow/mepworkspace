@@ -56,7 +56,18 @@ describe('ContentService', () => {
 
   using
     .cases(
-      ['Piping', []],
+      ['Piping', [], 'bend', []],
+      [
+        'Piping',
+        [],
+        'flowpath',
+        [
+          {
+            property: PropertyConstants.ProductType,
+            values: ['Pipe'],
+          },
+        ],
+      ],
       [
         'Ventilation',
         [
@@ -65,10 +76,11 @@ describe('ContentService', () => {
             values: [],
           },
         ],
+        'bend',
+        [],
       ]
     )
-    .it('getCollectionList', (discipline, shapeFilter) => {
-      const fitting = 'bend';
+    .it('getCollectionList', (discipline, shapeFilter, fitting, productTypeFilter) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
@@ -84,7 +96,7 @@ describe('ContentService', () => {
         values: [productLine],
       };
       let expectedBodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
-      expectedBodyFilters = [...expectedBodyFilters, ...shapeFilter];
+      expectedBodyFilters = [...expectedBodyFilters, ...productTypeFilter, ...shapeFilter];
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
