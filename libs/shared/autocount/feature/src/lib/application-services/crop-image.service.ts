@@ -6,17 +6,25 @@ import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 })
 export class CropImageService {
   private dataUrlCache: { [key: string]: string } = {};
+  private imageCache: { [url: string]: HTMLImageElement } = {};
 
   async getDataUrls(areas: PatternSearchArea[], url: string, padding: number): Promise<string[]> {
     const result: string[] = [];
+    
+    let img = this.imageCache[url];
 
-    const img = await this.createImage(url);
+    if (!img) {
+      this.invalidateCache();
+      img = await this.createImage(url);
+      this.imageCache[url] = img;
+    }
+
     const cropCanvas = document.createElement('canvas');
     areas.forEach((item) => {
       const centerX = item.patternX;
       const centerY = img.height - item.patternY;
 
-      const key = this.getDataUrlKey(centerX, centerY, item.patternWidth, item.canvasHeight, padding);
+      const key = this.getDataUrlKey(centerX, centerY, item.patternWidth, item.patternHeight, padding);
       const cachedDataUrl = this.dataUrlCache[key];
       if (cachedDataUrl) {
         result.push(cachedDataUrl);
@@ -38,11 +46,16 @@ export class CropImageService {
     return result;
   }
 
+  private invalidateCache () {
+    this.imageCache = {};
+    this.dataUrlCache = {};
+  }
+
   private async createImage(url: string): Promise<HTMLImageElement> {
     return new Promise<HTMLImageElement>((resolve) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.src = url; 
+      img.src = url;
       img.onload = () => resolve(img);
     });
   }

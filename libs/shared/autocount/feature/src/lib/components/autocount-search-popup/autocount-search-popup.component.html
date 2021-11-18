@@ -114,12 +114,11 @@
     </div>
     <div id="createSearchRightSide">
       <div id="createSearchGraphicalElementInfo">
-        <h4>Graphical element used for this Auto Count:</h4>
+        <h4>{{ t('graphicalElement') }}</h4>
       </div>
       <div id="createSearchGraphicalElement">
         <img
-          id="createSearchGraphicalElementImage"
-          [ngClass]="{ custom: selectedRotation.value == CUSTOM_ROTATION }"
+          id="createSearchGraphicalElementImage"          
           [src]="imgDataURL"
         />
       </div>
