@@ -116,6 +116,35 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'deleteEstimate',
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedEstimate(this.selectedRows?.value[0]);
+        },
+      },
+      {
+        ...defaultEditToolbarItem,
+        id: 'editEstimate',
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editEstimate();
+        },
+      },
+      {
+        ...defaultCreateToolbarItem,
+        hideItem$: this.hideCreateEstimateButton$,
+        disableItem$: of(false),
+        id: 'createEstimate',
+        text: this.translocoService.translate('estimates.createEstimate'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createEstimate();
+        },
+      }
+    ]
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
@@ -152,33 +181,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     const { items } = event.toolbarOptions;
     const searchPanel = items.find((item) => item.name === 'searchPanel');
     searchPanel.location = 'before';
-
-    items.unshift(
-      {
-        ...defaultDeleteToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedEstimate(this.selectedRows?.value[0]);
-        },
-      },
-      {
-        ...defaultEditToolbarItem,
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.editEstimate();
-        },
-      },
-      {
-        ...defaultCreateToolbarItem,
-        hideItem$: this.hideCreateEstimateButton$,
-        disableItem$: of(false),
-        id: 'createEstimate',
-        text: this.translocoService.translate('estimates.createEstimate'),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.createEstimate();
-        },
-      }
-    );
   }
 
   deleteSelectedEstimate(estimate: EstimateViewModel) {

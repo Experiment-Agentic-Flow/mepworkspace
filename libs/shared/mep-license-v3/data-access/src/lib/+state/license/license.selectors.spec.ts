@@ -1,3 +1,7 @@
+import { using } from 'jasmine-test-cases';
+
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
+
 import { licenseQuery } from './license.selectors';
 
 describe('License Selectors', () => {
@@ -10,6 +14,9 @@ describe('License Selectors', () => {
         loaded: true,
         error: ERROR_MSG,
         license: null,
+        flagsLoaded: false,
+        flagsByGroupLoaded: false,
+        featureFlagsData: null,
       },
     };
   });
@@ -33,6 +40,69 @@ describe('License Selectors', () => {
       const result = licenseQuery.getLicenseError(storeState);
 
       expect(result).toEqual(expectedError);
+    });
+  });
+
+  describe('Flags Loaded', () => {
+    it("getFlagsLoaded() should get the current 'flagsLoaded' status", () => {
+      storeState.license.flagsLoaded = false;
+      const expectedFlagsLoaded = false;
+
+      const result = licenseQuery.getFlagsLoaded(storeState);
+
+      expect(result).toEqual(expectedFlagsLoaded);
+    });
+  });
+
+  describe('Flags By Group Loaded', () => {
+    it("flagsByGroupLoaded() should get the current 'flagsByGroupLoaded' status", () => {
+      storeState.license.flagsByGroupLoaded = false;
+      const expectedFlagsByGroupLoaded = false;
+
+      const result = licenseQuery.getFlagsLoaded(storeState);
+
+      expect(result).toEqual(expectedFlagsByGroupLoaded);
+    });
+  });
+
+  describe('Flags Data', () => {
+    using
+      .cases([true, false], [false, true], [true, true])
+      .it(
+        "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
+        (flagsLoaded, flagsByGroupLoaded) => {
+          let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
+          testFeatureFlagData.IndirectLabor = true;
+          storeState.license.featureFlagsData = testFeatureFlagData;
+          storeState.license.flagsLoaded = flagsLoaded;
+          storeState.license.flagsByGroupLoaded = flagsByGroupLoaded;
+          const expectedFeatureFlagData = testFeatureFlagData;
+
+          const result = licenseQuery.getFlagsData(storeState);
+
+          expect(result).toEqual(expectedFeatureFlagData);
+        }
+      );
+
+    it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
+      let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
+      testFeatureFlagData.IndirectLabor = true;
+      storeState.license.featureFlagsData = testFeatureFlagData;
+      storeState.license.flagsLoaded = false;
+      storeState.license.flagsByGroupLoaded = false;
+      const expectedFeatureFlagData = FeatureFlagsData.initialFeatureData;
+
+      const result = licenseQuery.getFlagsData(storeState);
+
+      expect(result).toEqual(expectedFeatureFlagData);
+    });
+  });
+  describe('licenseCheckedOut()', () => {
+    it("should return the true if the license is not null", () => {
+      storeState.license.license ={};
+      const result = licenseQuery.licenseCheckedOut(storeState);
+
+      expect(result).toEqual(true);
     });
   });
 });

@@ -1,9 +1,9 @@
 <div class="item-manager" *transloco="let t; read: 'itemManager'">
-  <div class="item-manager-action-bar" [ngClass]="{ 'item-list-action-bar': isItemListActive$ | async }">
+  <div class="item-manager-action-bar" [ngClass]="{ 'item-list-action-bar': isItemListActive }">
     <div
       class="breadcrumbs"
       [ngClass]="{
-        'item-list-breadcrumbs': isItemListActive$ | async
+        'item-list-breadcrumbs': isItemListActive
       }"
     >
       <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
@@ -12,13 +12,13 @@
     <div
       class="item-header"
       [ngClass]="{
-        'item-list-item-header': isItemListActive$ | async
+        'item-list-item-header': isItemListActive
       }"
     >
       {{ (header$ | async) }}
     </div>
 
-    <ng-container *ngIf="isItemLibraryActive$ | async">
+    <ng-container *ngIf="isItemLibraryActive">
       <button
         *ngIf="selectedItemId$ | async"
         id="editNameButton"
@@ -39,7 +39,7 @@
     </ng-container>
 
     <mep-toolbar
-      *ngIf="isFavoritesActive$ | async"
+      *ngIf="isFavoritesActive"
       id="actionToolBar"
       [toolbarItems]="activeComponent.toolbarItems"
       [toolbarHeight]="55"
@@ -47,7 +47,7 @@
     >
     </mep-toolbar>
 
-    <ng-container class="dropdown" *ngIf="isItemLibraryActive$ | async">
+    <ng-container class="dropdown" *ngIf="isItemLibraryActive">
       <button
         class="btn btn-primary action-bar-button"
         id="itemMgrAddNewDropDown"
@@ -66,7 +66,7 @@
     </ng-container>
   </div>
 
-  <div *ngIf="isItemListActive$ | async" id="searchAndButtonsContainer">
+  <div *ngIf="isItemListActive" id="searchAndButtonsContainer">
     <mep-toolbar
       id="actionToolBar"
       [toolbarItems]="activeComponent.toolbarItems"
@@ -76,8 +76,8 @@
     </mep-toolbar>
   </div>
 
-  <div class="item-manager-content" [ngClass]="{ 'item-manager-content-item-list': isItemListActive$ | async }">
-    <div *ngIf="showNavSidebar$ | async" id="itemMgrNavSidebar" class="nav-sidebar" data-dismiss="selected">
+  <div class="item-manager-content" [ngClass]="{ 'item-manager-content-item-list': isItemListActive }">
+    <div *ngIf="showNavSidebar" id="itemMgrNavSidebar" class="nav-sidebar" data-dismiss="selected">
       <mep-navigation-sidebar
         *ngIf="navDataItems"
         [navData]="navDataItems"

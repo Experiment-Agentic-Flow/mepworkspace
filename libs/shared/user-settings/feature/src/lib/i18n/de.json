@@ -1,6 +1,7 @@
 {
   "settings": "Einstellungen",
   "scales": "Massstäbe",
+  "performance": "Leistung",
   "canvasSettings": {
     "userSettings": "Benutzereinstellungen",
     "verticalLength": "Vertikale Länge",
@@ -34,5 +35,23 @@
     "defaultMeasurementUnits": "Standardmengeneinheiten",
     "metricMeasurementUnits": "Metrisch (Zentimeter, Meter)",
     "imperialMeasurementUnits": "Imperial (Fuss, Zoll)"
+  },
+  "performanceSettings": {
+    "performance": "Leistung",
+    "default": "Standard",
+    "defaultDesctiption": "Standard-Schwenk-/Zoomleistung und höhere Wiedergabetreue",
+    "faster": "Schneller",
+    "fasterDescription": "Schnelleres Schwenken/Zoomen und mittlere Wiedergabetreue",
+    "fastest": "Am schnellsten",
+    "fastestDescription": "Schnellstes Schwenken/Zoomen und niedrigere Wiedergabetreue",
+    "custom": "Benutzerdefiniert",
+    "customDescription": "Anpassen der Rendering-Leistungswerte",
+    "skip": "Überspringen",
+    "skipDescription": "Wenn diese Option aktiviert ist, werden die Anmerkungen beim Schwenken ausgeblendet, bis der Schwenkvorgang abgeschlossen ist. Durch Aktivieren dieser Option kann die Leistung erhöht werden",
+    "keepCaching": "Caching beibehalten",
+    "keepCachingDescriptiopn": "Wenn diese Option aktiviert ist, werden Anmerkungen, die sich zuvor außerhalb des Bildschirms befunden haben, erst nach Beendigung des Schwenkvorgangs auf den Bildschirm gebracht (sichtbar). Durch Aktivieren dieser Option kann die Leistung erhöht werden",
+    "cacheMs": "Cache (ms)",
+    "cacheMsDescription": "Legen Sie die Zeit (in Millisekunden) fest, nach der ausgeblendete (versteckte) Anmerkungen auf dem Bildschirm angezeigt werden. Durch höhere Werte kann die Leistung erhöht werden",
+    "cacheMsError": "Der Cache muss zwischen 100 ms und 5000 ms liegen"
   }
 }

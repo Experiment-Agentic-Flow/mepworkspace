@@ -230,7 +230,7 @@ export class EntityListComponent implements OnInit {
           const result = await scrollBarLoadFunction();
 
           entities = !result || !result.entitiesResulted ? [] : entities.concat(result.entitiesResulted);
-          validationLoadData.isNextPage = result.isNextPage;
+          validationLoadData.isNextPage = result?.isNextPage;
           resetPage = false;
         }
         if (entities.length !== 0) {
