@@ -228,8 +228,8 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    describe('setDefaultValues', () => {
-      it('should set selectedMeasuringUnit to metric for ukLicense', () => {
+   describe('setDefaultValues', () => {
+      it('should set currentMeasuringUnit to metric for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
@@ -245,7 +245,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('should set selectedMeasuringUnit to metric for chLicense', () => {
+      it('should set currentMeasuringUnit to metric for chLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(true);
         stateServiceStub.isUkLicense$ = of(false);
@@ -260,17 +260,53 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('should set selectedMeasuringUnit to imperial when not ukLicense or chLicense and if the user is from US region', () => {
+      ['CA','US'].forEach(region =>{
+        it(`should set currentMeasuringUnit to the user's default value if value is present, for ${region} user`, () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isCHLicense$ = of(false);
+          stateServiceStub.isUkLicense$ = of(false);
+          stateServiceStub.companySettings$ = of(<any>{ region: region, industry: 'Mechanical' });
+          stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+  
+          const expectedResult = 'MetricScale';
+  
+          component.setDefaultValues();
+  
+          expect(component.currentMeasuringUnit).toEqual(expectedResult);
+        });
+      });
+
+      it(`should set currentMeasuringUnit to imperial for US user with no default value set`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
         stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
-        stateServiceStub.defaultMeasurementUnits$ = of('UsScale');
+        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
         const expectedResult = 'UsScale';
+
+        component.setDefaultValues();
+
+        expect(component.currentMeasuringUnit).toEqual(expectedResult);
+      });
+
+      it(`should not preselect a measurement system for CA user with no default value set`, () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const expectedResult = undefined;
 
         component.setDefaultValues();
 
