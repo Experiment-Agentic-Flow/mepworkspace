@@ -26,7 +26,6 @@ describe('AutocountSearchPopupComponent', () => {
     spyOnAllFunctions(autocountFacade);
 
     cropImageService = MockService(CropImageService);
-    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
@@ -62,6 +61,10 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('display()', () => {
+    beforeEach(() => {
+      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
+    });
+
     it('should call getDataUrls', () => {
       component.display('', {} as PatternSearchArea);
 
@@ -73,24 +76,20 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.imgDataURL).toEqual(promisedData[0]);
     });
-
-    it('should display modal window', async () => {
-      expect(component.isDisplayedModal).toBeFalsy();
-      await component.display('', {} as PatternSearchArea);
-
-      expect(component.isDisplayedModal).toBeTruthy();
-    });
   });
 
   describe('search()', () => {
-    it('should hide modal window', async () => {
-      await component.display('', {} as PatternSearchArea);
+    beforeEach(() => {
+      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
+    });
 
-      expect(component.isDisplayedModal).toBeTruthy();
+    it('should hide modal window', () => {
+      component.display('', {} as PatternSearchArea);
+      const closedSpy = spyOn(component.close, 'emit');
 
       component.search();
 
-      expect(component.isDisplayedModal).toBeFalsy();
+      expect(closedSpy).toHaveBeenCalled();
     });
 
     it('should create pattern search', () => {
@@ -119,18 +118,15 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('cancel()', () => {
-    it('should hide modal window', async () => {
-      await component.display('', {} as PatternSearchArea);
-
-      expect(component.isDisplayedModal).toBeTruthy();
+    it('should hide modal window', () => {
+      const closedSpy = spyOn(component.close, 'emit');
 
       component.cancel();
 
-      expect(component.isDisplayedModal).toBeFalsy();
+      expect(closedSpy).toHaveBeenCalled();
     });
 
     it('should reset name', () => {
-      component.display('', {} as PatternSearchArea);
       component.searchName.setValue('My Fixture');
 
       component.cancel();
@@ -175,14 +171,12 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('editSelection()', () => {
-    it('should hide modal dialog', async () => {
-      await component.display('', {} as PatternSearchArea);
-
-      expect(component.isDisplayedModal).toBeTruthy();
+    it('should hide modal dialog', () => {
+      const closedSpy = spyOn(component.close, 'emit');
 
       component.editSelection();
 
-      expect(component.isDisplayedModal).toBeFalsy();
+      expect(closedSpy).toHaveBeenCalled();
     });
 
     it('should emit editSearchArea event', () => {

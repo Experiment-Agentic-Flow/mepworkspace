@@ -83,6 +83,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeTool: string;
   SPACE_BAR: string = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
+  readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -111,6 +112,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public adderElevationMode = '';
   isAutoCountSearchResultVisible = false;
+  isAutoCountSearchPatternVisible = false;
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -645,6 +647,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.patternSearchAreaCallBack: 
         const url = this.activeDrawing?.rasterImagePath;
         this.autoCountSearchPopupComponent.display(url, event.data);
+        this.isAutoCountSearchPatternVisible = true;
         this.isAutoCountToasterShown= !this.isAutoCountToasterShown;
         break;
       case CANVAS_CALLBACK.toggleAdderModeCallback:
@@ -958,9 +961,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onContentReady(e) {
     //Unable to remove padding without use of ng-deep (without :host)
     //so I have to set it here to keep change local to component
-    if (e.element.id === this.autoCountSearchResultPopupId) {
-      const contentElement = e.component.content();
+    const contentElement = e.component.content();
+    if (e.element.id === this.autoCountSearchResultPopupId) {      
       contentElement.style.padding = '0 16px';
+    } else if (e.element.id === this.autoCountSearchPatternPopupId) {      
+      contentElement.style.padding = '0';
     }
   }
 
@@ -973,6 +978,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCloseAutoCountSearchResult(): void {
     this.isAutoCountSearchResultVisible = false;
+  }
+
+  onCloseAutoCountSearchPattern(): void {
+    this.isAutoCountSearchPatternVisible = false;
   }
 
   private setDefaultAddersValue(): void {

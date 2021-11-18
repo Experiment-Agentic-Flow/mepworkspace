@@ -15,8 +15,6 @@ export class AutoCountSearchPopupComponent {
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
 
-  isDisplayedModal = false;
-
   formGroup: FormGroup;
   get searchName() {
     return this.formGroup.get('searchName');
@@ -33,6 +31,7 @@ export class AutoCountSearchPopupComponent {
   imgDataURL: string;
 
   @Output() editSearchArea = new EventEmitter();
+  @Output() close = new EventEmitter();
 
   constructor(
     formBuilder: FormBuilder,
@@ -67,14 +66,13 @@ export class AutoCountSearchPopupComponent {
     this.area = area;
 
     return this.cropImageService.getDataUrls([area], url, 0).then((item) => {
-      this.imgDataURL = item[0];
-      this.isDisplayedModal = true;
+      this.imgDataURL = item[0];      
     });
   }
 
   search() {
     this.createPatternSearch();
-    this.reset();
+    this.onClose();
   }
 
   private createPatternSearch() {
@@ -93,12 +91,12 @@ export class AutoCountSearchPopupComponent {
   }
 
   cancel() {
-    this.reset();
+    this.onClose();
   }
 
   editSelection() {
     this.editSearchArea.emit();
-    this.reset();
+    this.onClose();
   }
 
   formatConfidence(value: number) {
@@ -121,8 +119,8 @@ export class AutoCountSearchPopupComponent {
     return value + '';
   };
 
-  private reset() {
+  private onClose() {
     this.searchName.setValue('');
-    this.isDisplayedModal = false;
+    this.close.emit();    
   }
 }
