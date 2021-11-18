@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../application-services/state.service';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 @Injectable({
   providedIn: 'root'

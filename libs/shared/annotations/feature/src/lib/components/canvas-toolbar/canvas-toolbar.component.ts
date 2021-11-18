@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
