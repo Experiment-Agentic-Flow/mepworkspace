@@ -1,5 +1,5 @@
-import {SimpleChange} from '@angular/core';
-import {ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
+import { SimpleChange } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PointStyleViewerComponent } from './point-style-viewer.component';
 
 describe('PointStyleViewerComponent', () => {
@@ -7,7 +7,10 @@ describe('PointStyleViewerComponent', () => {
   let fixture: ComponentFixture<PointStyleViewerComponent>;
   const mockCanvasObj = <any> {
     add: jasmine.createSpy('add'),
-    clear: jasmine.createSpy('clear')
+    clear: jasmine.createSpy('clear'),
+    lowerCanvasEl: {
+      getContext: jasmine.createSpy('getContext')
+    }
   };
   const mockCircleOptions = {
     circleStyle: 'circle',
