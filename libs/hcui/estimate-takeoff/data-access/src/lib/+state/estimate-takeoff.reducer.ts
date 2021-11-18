@@ -6,6 +6,7 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
 export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
+  isAuditTrailLoaded: boolean;
   isAddTakeoffSliderOpened: boolean;
   selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
@@ -33,6 +34,7 @@ export const initialState: EstimateTakeoffState = {
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
   lineItemToCreate: undefined,
+  isAuditTrailLoaded: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -126,6 +128,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemDeleted: true,
+        isAuditTrailLoaded: false,
       };
       break;
     }
@@ -279,6 +282,19 @@ export function estimatesTakeoffReducer(
         lineItemToCreate: action.lineItem,
       };
       break;
+    }
+    case EstimateTakeoffActions.resetIsAuditTrailLoaded.type: {
+      state = {
+        ...state,
+        isAuditTrailLoaded: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.auditTrailLoadedSuccess.type: {
+      state = {
+        ...state,
+        isAuditTrailLoaded: true,
+      }
     }
   }
   return state;

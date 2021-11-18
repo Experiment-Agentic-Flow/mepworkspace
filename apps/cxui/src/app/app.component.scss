@@ -38,3 +38,7 @@ h1 {
 #mainContent {
   text-align: center;
 }
+
+#mainContent ::ng-deep #pdf-viewer {
+  margin-top: 5px;
+}

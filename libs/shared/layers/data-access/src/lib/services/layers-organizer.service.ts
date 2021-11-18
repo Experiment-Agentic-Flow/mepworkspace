@@ -87,6 +87,14 @@ export class LayersOrganizerService {
     return from(this.organizerClient.createNode(layerNode.forestId, layerNode.treeId, nodeRequest));
   }
 
+  editNode(layerNode: LayerNode): Observable<TC.ServiceResponse<TC.NodeResponse>> {
+    const nodeRequest: TC.UpdateNodeRequest = {
+      name: layerNode.nodeName,
+      metadata: layerNode.metadata
+    };
+    return from(this.organizerClient.updateNode(layerNode.forestId, layerNode.treeId,layerNode.id, nodeRequest));
+  }
+
   //Connect Organizer does not handle the activations and claims refresh when a user first request resources on organizer API and this cause authorization issues
   //A retry mechanism was introduced here which checks if the user already contains a tree with the same id (there is the assumption that each forest should contain only unique trees based on the wbs reference data trees)
   //In case it is a 409 error (the tree already exists), it means the user was not authorized to access it on the first login so the calls to refresh Connect Activations and Claims Cache are done and an error set with 'retry' boolean on true is thrown (which will be handled in effect)

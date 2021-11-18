@@ -1,14 +1,13 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
 
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
 
 export const GRAPHICAL_TAKEOFF_FEATURE_KEY = 'graphicalTakeoff';
 
 export interface GraphicalTakeoffState {
   saveAnnotationsSuccess: boolean;
   saveAnnotationsFailure: boolean;
+  updateScaleSuccess: boolean;
 }
 
 export interface GraphicalTakeoffPartialState {
@@ -18,7 +17,8 @@ export interface GraphicalTakeoffPartialState {
 export const initialState: GraphicalTakeoffState = {
   // set initial required properties
   saveAnnotationsSuccess: false,
-  saveAnnotationsFailure: false
+  saveAnnotationsFailure: false,
+  updateScaleSuccess: false
 };
 
 const graphicalTakeoffReducer = createReducer(
@@ -35,6 +35,14 @@ const graphicalTakeoffReducer = createReducer(
   on(GraphicalTakeoffActions.saveAnnotationsFailure, (state) => ({ 
     ...state, 
     saveAnnotationsFailure: true 
+  })),
+  on(GraphicalTakeoffActions.updateScaleSuccess, (state) => ({
+    ...state,
+    updateScaleSuccess: true
+  })),
+  on(GraphicalTakeoffActions.auditTrailRefreshed, (state) => ({
+    ...state,
+    updateScaleSuccess: false
   }))
 );
 

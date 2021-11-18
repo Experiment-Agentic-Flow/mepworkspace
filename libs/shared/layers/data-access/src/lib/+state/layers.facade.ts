@@ -22,6 +22,9 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
   }
 
+  editLayer(layerName: string, styleId: string) {
+    this.store.dispatch(LayersActions.editLayerNode({ layerName, styleId }));
+  }
   toggleCreateLayerDialog = (toggleDialog: boolean) =>
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
 
