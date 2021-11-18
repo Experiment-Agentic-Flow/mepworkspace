@@ -39,13 +39,7 @@
   margin-top: $spacing-02;
 }
 
-::ng-deep .autocount-search-dialog {
-  & .dx-popup-content {
-    padding: 0;
-  }
-}
-
-::ng-deep #createSearchLeftSide {
+:host ::ng-deep #createSearchLeftSide {
   font-size: $font-size-regular;
 
   .dx-field .dx-slider {
