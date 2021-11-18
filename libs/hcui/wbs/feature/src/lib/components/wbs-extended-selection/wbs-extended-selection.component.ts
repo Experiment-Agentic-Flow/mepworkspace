@@ -70,7 +70,8 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.wbsStateService.estimateWbsTreeList$
       .pipe(
         takeUntil(this.unsubscribe$),
-        switchMap((wbsTreeList) => {
+        switchMap((estimateWbsTreeList) => {
+          const wbsTreeList = [...estimateWbsTreeList]          
           return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
             map((data) => {
               wbsTreeList.forEach((wbsTree) => {
