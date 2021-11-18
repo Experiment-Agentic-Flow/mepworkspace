@@ -266,7 +266,8 @@ describe('DrawingsCanvasBaseComponent', () => {
       featureAnnotationProperties$: of(false),
       featureLayers$: of(false),
       featureStyles$: of(false),
-      styles$:of(),
+      styles$: of(),
+      selectedOrDefaultStyle$: of({}),
       canvasSettings$: of({
         verticalLength: "Adder",
         adderValue: 15
@@ -872,7 +873,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('onToolSelected calls setActiveCommand', () => {
       const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-      component.onToolSelected(<any>{ id: 'test-command' });
+      component.onToolSelected(<any>{ id: 'test-command', tool: { } });
       expect(setActiveCommandSpy).toHaveBeenCalled();
     });
 

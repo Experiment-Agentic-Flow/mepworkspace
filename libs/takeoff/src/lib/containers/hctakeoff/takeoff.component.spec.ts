@@ -329,7 +329,6 @@ describe('TakeoffComponent', () => {
     polarSettings$: of(polarSettings),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
-    selectedOrDefaultStyle$: of(),
   };
 
   beforeEach(waitForAsync(() => {

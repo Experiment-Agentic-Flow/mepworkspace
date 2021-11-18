@@ -70,31 +70,5 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
-      map(([stylesEnabled,style]) => {
-        if(stylesEnabled) {
-          return  {
-            fill: style.fillColor,
-            stroke: style.lineColor,
-            strokeWidth: style.strokeWidth,
-            vertexStroke: style.pointColor,
-            highlighterColor: style.highlighterColor,
-            highlighterWidth: style.highlighterWidth,
-            linePattern: style.linePattern,
-            styleId: style.id,
-            circleStyle: style.pointStyle,
-            radius: style.pointSize
-          };
-        }
-        return  {
-          stroke: '#084a91',
-          strokeWidth: 3,
-          vertexStroke: '#084a91',
-          fill: '#084a91',
-          linePattern: LinePatternType.Solid,
-          styleId: 'default'
-        };
-      }
-    ));
   }
 }

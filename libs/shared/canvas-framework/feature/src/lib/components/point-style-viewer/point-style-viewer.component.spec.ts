@@ -9,7 +9,7 @@ describe('PointStyleViewerComponent', () => {
     add: jasmine.createSpy('add'),
     clear: jasmine.createSpy('clear'),
     lowerCanvasEl: {
-      getContext: jasmine.createSpy('getContext')
+      getContext() {}
     }
   };
   const mockCircleOptions = {

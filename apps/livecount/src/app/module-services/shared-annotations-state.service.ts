@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import {linePatternMap, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
@@ -39,6 +39,7 @@ export class SharedAnnotationStateService extends StateService {
   featureStyles$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<any>;
+  selectedOrDefaultStyle$: Observable<any>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -89,6 +90,20 @@ export class SharedAnnotationStateService extends StateService {
     this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
     this.activeStyleId$ = this.stylesFacade.activeStyleId$;
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
+    this.selectedOrDefaultStyle$ = this.stylesFacade.activeStyle$.pipe(map(style => {
+      return  {
+        fill: style.fillColor,
+        stroke: style.lineColor,
+        strokeWidth: style.strokeWidth,
+        vertexStroke: style.pointColor,
+        highlighterColor: style.highlighterColor,
+        highlighterWidth: style.highlighterWidth,
+        linePattern: linePatternMap[style.linePattern],
+        styleId: style.id,
+        circleStyle: style.pointStyle,
+        radius: style.pointSize
+      };
+    }));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
