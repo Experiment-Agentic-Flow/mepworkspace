@@ -23,7 +23,7 @@ export class StylesOverviewGridConfig {
   }
 
   private getGridColumns() {
-    const { name, pointStyle, pointSize, strokeWidth, lineColor, linePattern, highlighterColor, highlighterWidth } = this.columnDefinitions;
-    return [name, pointStyle, pointSize, strokeWidth, lineColor, linePattern, highlighterColor, highlighterWidth];
+    const { name, pointStyle, pointSize, strokeWidth, lineColor, linePattern, highlighterColor, highlighterWidth, fillColor, pointColor } = this.columnDefinitions;
+    return [name, pointStyle, pointSize, strokeWidth, lineColor, linePattern, highlighterColor, highlighterWidth, fillColor, pointColor];
   }
 }

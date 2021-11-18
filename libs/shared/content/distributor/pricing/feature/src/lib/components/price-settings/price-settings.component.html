@@ -1,5 +1,26 @@
-<div class="price-setting-container" *transloco="let t; read: 'distributorPricing.priceSettings'">
+<div class="price-setting-container" *transloco="let t; read: 'distributorPricing'">
   <div class="title">
-    <h2 id="priceSettingsTitle">{{ t('priceSettings') }}</h2>
+    <h2 class="items" id="priceSettingsTitle">{{ t('priceSettings') }}</h2>
+    <div class="items action-items">
+      <button id="btnCancel" class="theme-button-secondary action-item" (click)="onCancelClick()">
+        {{ t('cancel') }}
+      </button>
+    </div>
+  </div>
+  <div class="title">
+    <h4 id="distributorGridTitle">{{ t('distributorsGrid.listTitle') }}</h4>
+  </div>
+  <div
+    class="price-setting-distributors-grid-container"
+    [mepSpinner]="showBusy"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
+  >
+    <mep-grid
+      #distributorsGrid
+      id="distributorsGrid"
+      class="mep-grid mep-grid-list"
+      [gridOptions]="gridOptions"
+    ></mep-grid>
   </div>
 </div>

@@ -41,6 +41,7 @@ import {
   UnitsOfMeasurementLoaded,
   UploadDrawing,
   UploadDrawingSuccess,
+  ClearDrawings,
 } from './drawings.actions';
 import { drawingsReducer, DrawingsState, getFirstOrPreferedDrawingId, initialState } from './drawings.reducer';
 
@@ -273,6 +274,30 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, new ClearSelectedDrawing());
       expect(result.selectedDrawingScaleId).toBeFalsy();
       expect(result.selectedId).toBeFalsy();
+    });
+
+    it('ClearDrawings - should clear the drawings list, selected scale id, selected drawing id and set loaded to false, selectedId to null ', () => {
+      const drawings = [
+        { id: 'drawing-1', order: 1, rotation: 0 },
+        { id: 'drawing-2', order: 2, rotation: 0 },
+        { id: 'drawing-3', order: 3, rotation: 0 },
+      ];
+
+      const state = {
+        drawingList: drawings,
+        selectedDrawingScaleId: 'abc',
+        selectedDrawingIds: ['123', 'abc'],
+        loaded: true,
+        selectedId: 'abc'
+      };
+
+      const result = drawingsReducer(<any>state, new ClearDrawings());
+
+      expect(result.drawingsList).toEqual([]);
+      expect(result.selectedDrawingScaleId).toBeNull();
+      expect(result.selectedDrawingIds).toEqual([]);
+      expect(result.loaded).toBeFalsy();
+      expect(result.selectedId).toBeNull();
     });
 
     it('EditDrawingRotation - should set rotation to new rotation', () => {
