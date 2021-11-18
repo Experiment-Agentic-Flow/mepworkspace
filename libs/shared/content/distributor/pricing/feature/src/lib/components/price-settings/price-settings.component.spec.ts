@@ -97,11 +97,6 @@ describe('PriceSettingsComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
       });
-
-      it('should not allow selecting all grid items', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeFalsy();
-      });
     });
 
     describe('noDataInfographics', () => {
