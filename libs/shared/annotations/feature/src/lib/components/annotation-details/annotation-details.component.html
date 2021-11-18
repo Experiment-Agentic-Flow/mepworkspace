@@ -6,7 +6,7 @@
 
 
         <div id="annotation-content">
-            <div class="annotation-type" *ngIf="!!(annotationType$ | async)"><span>{{ t(annotationType$ | async) }}</span></div>
+            <div class="annotation-type" *ngIf="!!annotationType"><span>{{ t(annotationType) }}</span></div>
             <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>
             <div class="annotation-details" *ngIf="!!(annotationLength$ | async)"><label>{{ t('totalLength') }}: </label> <span class="annotation-detail-value">  {{annotationLength$ | async }} {{ annotationLengthUom}} </span></div>
             <div class="annotation-details" *ngIf="annotationCount"><label>{{ t('totalCount') }}: </label> <span class="annotation-detail-value">  {{annotationCount.counted}} {{ t('of') }} {{annotationCount.totalCount}} </span></div>
@@ -32,6 +32,44 @@
             
             </form>
 
+             <form id="updateWorkspaceForm" [formGroup]="form" *ngIf="annotationType?.includes('Workspace')">
+              <div class="form-group">
+                <label for="updateWorkspaceNameInput" class="theme-input-label">
+                  {{ t('nameLabel') }}
+                  <span class="item-required-mark">&nbsp;*</span>
+                </label>
+                <input
+                  id="updateWorkspaceNameInput"
+                  class="theme-input"
+                  name="workspaceLabel"
+                  formControlName="label"
+                  (change)="onWorkspaceLabelChanged($event.target.value)"
+                  [placeholder]="t('namePlaceholder')"
+                  [class.invalid]="label.errors"
+                />
+                <div class="theme-input-error-message" *ngIf="label.errors && label.errors.required">
+                  {{ t('nameRequired') }}
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="theme-input-label" for="updateWorkspaceScaleInput">
+                  {{ t('scaleLabel') }}
+                  <span class="item-required-mark">&nbsp;*</span>
+                </label>
+                <ng-select
+                  id="updateWorkspaceScaleInput"
+                  bindLabel="name"
+                  formControlName="detailScale"
+                  (change)="onWorkspaceDetailScaleChanged($event)"
+                  [clearable]="false"
+                  [searchable]="false"
+                >
+                  <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
+                    {{ scale.name }}
+                  </ng-option>
+                </ng-select>
+              </div>
+            </form>
         </div>
     </div>
 </div>

@@ -32,33 +32,42 @@ describe('Shared annotations feature transloco scope', () => {
       "totalSegments",
       "area",
       "perimeter",
-       "text"
+       "text",
+      "nameLabel",
+      "namePlaceholder",
+      "nameRequired",
+      "scaleLabel"
     ];
     const sidebar = ["annotation", "apply", "close"];
+    const canvas = ["calibratedScaleName"];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+      expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
     })
     it('should check translation strings for en-GB', async () => {
       const result = await scopeLoader['en-GB']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+      expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
     })
     it('should check translation strings for Swiss German', async () => {
       const result = await scopeLoader['de']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+      expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
     })
     it('should check translation strings for Swiss French', async () => {
       const result = await scopeLoader['fr']();
       expect(Object.keys(result.filters)).toEqual(jasmine.objectContaining(filters));
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
+      expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
     })
   })
 

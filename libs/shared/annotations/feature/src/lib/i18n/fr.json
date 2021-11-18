@@ -41,11 +41,18 @@
     "totalSegments": "Total de segments",
     "area": "Zone",
     "perimeter": "Périmètre",
-    "text": "Texte"
+    "text": "Texte",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Entrer un nom",
+    "nameRequired": "Le nom est requis",
+    "scaleLabel": "Échelle"
   },
   "sidebar": {
     "annotation": "Annotation",
     "apply": "Appliquer",
     "close": "Fermer"
+  },
+  "canvas": {
+    "calibratedScaleName": "[Calibrated]"
   }
 }
