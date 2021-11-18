@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
@@ -30,8 +30,8 @@ import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
-  @Effect()
-  loadCompanySettings$ = this.actions$.pipe(
+  
+  loadCompanySettings$ = createEffect(() => this.actions$.pipe(
     ofType(AppSettingsActionTypes.LoadCompanySettings),
     switchMap(() => {
       return this.companySettingsService.getCompanySettings().pipe(
@@ -49,10 +49,10 @@ export class ApplicationSettingsEffects {
       this.handleError('Error loading company settings', error);
       return of(new ApplicationSettingsError(error));
     })
-  );
+  ));
 
-  @Effect()
-  saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
+  
+  saveCompanySettings$ = createEffect(() => this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
     run: (action: SaveCompanySettings) => {
       return this.companySettingsService.saveCompanySettings(action.payload).pipe(
         map((companySettings: CompanySettings) => {
@@ -69,10 +69,10 @@ export class ApplicationSettingsEffects {
       }
       return new ApplicationSettingsError(error);
     },
-  });
+  }));
 
-  @Effect()
-  buildCompanySettings$ = this.actions$.pipe(
+  
+  buildCompanySettings$ = createEffect(() => this.actions$.pipe(
     ofType(AppSettingsActionTypes.BuildCompanySettings),
     withLatestFrom(this.applicationSettingsFacade.regionSettings$),
     switchMap(([action, regionSettings]) => {
@@ -88,19 +88,19 @@ export class ApplicationSettingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  updateIndustrySettings$ = this.actions$.pipe(
+  
+  updateIndustrySettings$ = createEffect(() => this.actions$.pipe(
     ofType(AppSettingsActionTypes.SetDefaultIndustrySetting),
     map((action: SetDefaultIndustrySetting) => {
       action.payload.industry = 'Mechanical';
       return new SaveCompanySettings(action.payload);
     })
-  );
+  ));
 
-  @Effect()
-  updateWbsForest$ = this.actions$.pipe(
+  
+  updateWbsForest$ = createEffect(() => this.actions$.pipe(
     ofType<SaveCompanyWbsForest>(AppSettingsActionTypes.SaveCompanyWbsForest),
     exhaustMap((action) => {
       return this.companySettingsService.saveCompanySettings(action.payload).pipe(
@@ -113,10 +113,10 @@ export class ApplicationSettingsEffects {
         })
       );
     })
-  );
+  ));
 
-  @Effect()
-  updateDefaultMeasurementUnits$ = this.actions$.pipe(
+  
+  updateDefaultMeasurementUnits$ = createEffect(() => this.actions$.pipe(
     ofType(AppSettingsActionTypes.SetDefaultMeasurementUnits),
     withLatestFrom(this.applicationSettingsFacade.companySettings$),
     switchMap(([action, companySettings]) => {
@@ -132,7 +132,7 @@ export class ApplicationSettingsEffects {
         })
       );
     })
-  );
+  ));
 
   private handleError(operation, error) {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');

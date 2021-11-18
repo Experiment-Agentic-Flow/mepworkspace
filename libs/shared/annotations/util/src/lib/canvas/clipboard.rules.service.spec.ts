@@ -62,10 +62,9 @@ describe('ClipboardRulesService', () => {
     describe('groupTypeAllowsCopy', () => {
       [
         AnnotationsConstants.GROUP_TYPE.arrow,
-        AnnotationsConstants.GROUP_TYPE.connectedLine,        
+        AnnotationsConstants.GROUP_TYPE.connectedLine,
         AnnotationsConstants.GROUP_TYPE.legend,
         AnnotationsConstants.GROUP_TYPE.linkedView,
-        AnnotationsConstants.GROUP_TYPE.pointGroup,
         AnnotationsConstants.GROUP_TYPE.searchBox,
         AnnotationsConstants.GROUP_TYPE.searchResults,
       ].forEach((groupType) => {
@@ -85,17 +84,18 @@ describe('ClipboardRulesService', () => {
       });
 
       [
-        AnnotationsConstants.GROUP_TYPE.polygonCircle,
-        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
         AnnotationsConstants.GROUP_TYPE.circle,
-        AnnotationsConstants.GROUP_TYPE.rectangle,
-        AnnotationsConstants.GROUP_TYPE.stickyNote,
-        AnnotationsConstants.GROUP_TYPE.highlighter,
+        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
         AnnotationsConstants.GROUP_TYPE.dimensionLine,
+        AnnotationsConstants.GROUP_TYPE.highlighter,
+        AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        AnnotationsConstants.GROUP_TYPE.pointGroup,
+        AnnotationsConstants.GROUP_TYPE.polygonCircle,
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
         AnnotationsConstants.GROUP_TYPE.polygonWorkspaceCircle,
+        AnnotationsConstants.GROUP_TYPE.rectangle,
         AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
-        AnnotationsConstants.GROUP_TYPE.highlighterLine
+        AnnotationsConstants.GROUP_TYPE.stickyNote,
       ].forEach((groupType) => {
         it(`should return "passed" for groupType = '${groupType}'`, () => {
           const annotation = AnnotationsHelper.generateAnnotationObject({ groupType });
