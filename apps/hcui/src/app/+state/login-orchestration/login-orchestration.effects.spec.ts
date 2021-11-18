@@ -111,7 +111,7 @@ describe('LoginOrchestrationEffects', () => {
       get featureFlagData$() {
         return EMPTY;
       },
-      featureProjects$: EMPTY
+      featureProjects$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -243,7 +243,6 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
-
   it('should dispatch RequestTrial on NoCustomerAvailable action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -317,7 +316,7 @@ describe('LoginOrchestrationEffects', () => {
       hot('(abc)', {
         a: new RequestInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
-        c: loadScales()
+        c: loadScales(),
       })
     );
   });
@@ -434,17 +433,6 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
 
     expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
-  });
-
-  it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.userNeedsToAcceptTerms });
-
-    expect(subject.navigateEulaPage$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['eula']);
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {

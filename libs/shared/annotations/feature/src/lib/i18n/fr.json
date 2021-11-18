@@ -38,12 +38,20 @@
     "totalLength": "Longueur totale",
     "totalCount": "Nombre total",
     "of": "sur",
+    "totalSegments": "Total de segments",
     "area": "Zone",
-    "perimeter": "Périmètre"
+    "perimeter": "Périmètre",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Entrer un nom",
+    "nameRequired": "Le nom est requis",
+    "scaleLabel": "Échelle"
   },
   "sidebar": {
     "annotation": "Annotation",
     "apply": "Appliquer",
     "close": "Fermer"
+  },
+  "canvas": {
+    "calibratedScaleName": "[Calibrated]"
   }
 }
