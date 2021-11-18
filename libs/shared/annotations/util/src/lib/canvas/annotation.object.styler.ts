@@ -25,7 +25,17 @@ export class AnnotationObjectStyler {
     return `rgba(${r},${g},${b},${opacity})`;
   }
 
-  drawShadow(options: any) {
+  createSelectShadow() {
+    const options = this.buildShadowOptions(StyleConstants.SELECT_SHADOW);
+    return new fabric.Shadow(options);
+  }
+
+  createUnlinkedShadow() {
+    const options = this.buildShadowOptions(StyleConstants.UNLINKED_SHADOW);
+    return new fabric.Shadow(options);
+  }
+
+  private buildShadowOptions(options) {
     return {
       color: options.color || 'rgba(0,0,0,0.8)',
       blur: options.blur,
@@ -35,7 +45,7 @@ export class AnnotationObjectStyler {
     };
   }
 
-  setSpecialStyle(obj: any, options?: any) {
+  setSpecialStyle(obj: any, options?: { renderShadows?: boolean }) {
     if (!obj || obj.type === 'text' || !obj.groupType) {
       return;
     }
@@ -50,7 +60,7 @@ export class AnnotationObjectStyler {
     const objectStyles = this.readObjectStyles(obj);
 
     if (options.renderShadows && objectStyles.isTakeoff && objectStyles.counted && !objectStyles.linked) {
-      obj.set('shadow', new fabric.Shadow(this.drawShadow(StyleConstants.UNLINKED_SHADOW)));
+      obj.set('shadow', this.createUnlinkedShadow());
     } else {
       obj.set('shadow', null);
     }
