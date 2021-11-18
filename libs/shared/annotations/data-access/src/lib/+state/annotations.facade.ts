@@ -6,6 +6,7 @@ import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
+import { Scale } from "@hcworkspace/shared/drawings/data-access";
 
 @Injectable()
 export class AnnotationsFacade {
@@ -105,5 +106,13 @@ export class AnnotationsFacade {
 
   selectedAnnotationStyleChanged(styleId: string){
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
+  }
+
+  selectedAnnotationWorkspaceLabelChanged(label: string) {
+    this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
+  }
+
+  selectedAnnotationWorkspaceDetailScaleChanged(detailScale: Scale) {
+    this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
   }
 }

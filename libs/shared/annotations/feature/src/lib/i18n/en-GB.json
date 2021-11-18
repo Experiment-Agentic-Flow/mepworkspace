@@ -40,11 +40,18 @@
     "of": "of",
     "totalSegments": "Total Segments",
     "area": "Area",
-    "perimeter": "Perimeter"
+    "perimeter": "Perimeter",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "nameRequired": "Name is required",
+    "scaleLabel": "Scale"
   },
   "sidebar": {
     "annotation": "Annotation",
     "apply":"Apply",
     "close":"Close"
+  },
+  "canvas": {
+    "calibratedScaleName": "Calibrated"
   }
 }
