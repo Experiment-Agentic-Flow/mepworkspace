@@ -14,14 +14,24 @@ export class AnnotationSplitProcessor {
   ) { }
 
   splitAnnotationGroup(event: any) {
+    if (!event){
+      return;
+    }
+
     const objectsToSplit = event.objects;
+    if (!objectsToSplit || objectsToSplit.length < 1){
+      return;
+    }
 
     const location = ActiveCanvas.canvas.getPointer(event);
     if (!location) {
         return;
     }
 
-    let group = event.group;
+    const group = event.group;
+    if (!group || group.length < 1){
+      return;
+    }
 
     if (group[0].groupType === 'connectedLine') {
     // Split code for connected line to implement
@@ -41,7 +51,10 @@ export class AnnotationSplitProcessor {
         }
     });
 
-    this.dataSerializer.saveObjectsAsTransaction([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+    //Only save if there is both an original group that was split and a new group that denotes what anootations were split
+    if (newGroup.length > 0){
+      this.dataSerializer.saveObjectsAsTransaction([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+    }
   }
 
   private setNewGroupProperties(obj, newGroupId) {

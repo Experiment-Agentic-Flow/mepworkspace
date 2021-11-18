@@ -154,7 +154,7 @@ describe('ContextMenuComponent', () => {
           (cursorProcessor.onContextMenu as any).and.returnValue(contextInfo);
         });
 
-        it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem', () => {
+        it('should call splitAnnotationGroup passing in the contextInfo on splitMenuItem when split is chosen', () => {
           (contextProcessor.canSplit as any).and.returnValue(true);
 
           component.onShowing(e);
@@ -166,20 +166,6 @@ describe('ContextMenuComponent', () => {
           item.callback();
 
           expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}] });
-        });
-
-        it('should show the "Delete" item if the activeRun is not in progress', () => {
-          (contextProcessor.canDelete as any).and.returnValue(true);
-
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
-          expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.deleteAnnotation');
-
-          item.callback();
-
-          expect(annotationDeleteProcessor.deleteActiveObjects).toHaveBeenCalledWith();
         });
 
         it('should show undo item if run supports undo', () => {
