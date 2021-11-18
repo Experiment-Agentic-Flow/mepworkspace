@@ -181,10 +181,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
       }
       else {
-        this.currentMeasuringUnit = this.defaultMeasurementUnits ?? this.getEnumKeyAsString(MeasurementSystem.UsScale);
-        // Force radio buttons unselected CA users
-        if (this.region === Discriminator.CA) {
-          this.currentMeasuringUnit = null;
+        this.currentMeasuringUnit = this.defaultMeasurementUnits;
+        if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
+          this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
         }
         this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
       }
