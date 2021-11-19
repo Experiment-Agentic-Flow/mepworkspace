@@ -22,4 +22,5 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   applicationHome: 'welcome',
   aptrinsicKey: '',
+  termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
 };

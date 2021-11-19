@@ -54,6 +54,11 @@
                 "glob": "pdf.worker.js",
                 "input": "node_modules/ngx-extended-pdf-viewer/assets",
                 "output": "/assets/"
+              },
+              {
+                "glob": "**/*",
+                "input": "assets/estimation/images/menu",
+                "output": "/assets/images/menu"
               }
             ],
             "styles": [
@@ -6310,12 +6315,32 @@
             "tsConfig": "apps/cxui/tsconfig.app.json",
             "aot": true,
             "assets": [
-              "apps/cxui/src/favicon.ico", 
+              "apps/cxui/src/favicon.ico",
               "apps/cxui/src/assets",
               {
                 "glob": "**/*",
                 "input": "assets/shared",
                 "output": "/assets/shared"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+                "output": "/assets"
+              },
+              {
+                "glob": "pdf.worker.js",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets",
+                "output": "/assets/"
               }
             ],
             "styles": [
@@ -7293,38 +7318,6 @@
         }
       }
     },
-    "shared-content-providers-topaz-discovery-data-access": {
-      "projectType": "library",
-      "root": "libs/shared/content-providers/topaz/discovery/data-access",
-      "sourceRoot": "libs/shared/content-providers/topaz/discovery/data-access/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/shared/content-providers/topaz/discovery/data-access/tsconfig.lib.json",
-              "libs/shared/content-providers/topaz/discovery/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/discovery/data-access/**/*"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/shared/content-providers/topaz/discovery/data-access/src/test.ts",
-            "tsConfig": "libs/shared/content-providers/topaz/discovery/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/content-providers/topaz/discovery/data-access/karma.conf.js"
-          },
-          "outputs": ["testreports/shared-content-providers-topaz-discovery-data-access"]
-        }
-      },
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
     "shared-autocount-model": {
       "projectType": "library",
       "root": "libs/shared/autocount/model",
@@ -7445,6 +7438,70 @@
             "karmaConfig": "libs/shared/user-interface/mep-toast/karma.conf.js"
           },
           "outputs": ["testreports/shared-user-interface-mep-toast"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-provider-topaz-assemblies-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content/provider/topaz/assemblies/data-access",
+      "sourceRoot": "libs/shared/content/provider/topaz/assemblies/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/provider/topaz/assemblies/data-access/tsconfig.lib.json",
+              "libs/shared/content/provider/topaz/assemblies/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/provider/topaz/assemblies/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/provider/topaz/assemblies/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content/provider/topaz/assemblies/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/provider/topaz/assemblies/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-provider-topaz-assemblies-data-access"]
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-provider-topaz-discovery-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content/provider/topaz/discovery/data-access",
+      "sourceRoot": "libs/shared/content/provider/topaz/discovery/data-access/src",
+      "prefix": "mep",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content/provider/topaz/discovery/data-access/tsconfig.lib.json",
+              "libs/shared/content/provider/topaz/discovery/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content/provider/topaz/discovery/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content/provider/topaz/discovery/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content/provider/topaz/discovery/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content/provider/topaz/discovery/data-access/karma.conf.js"
+          },
+          "outputs": ["testreports/shared-content-provider-topaz-discovery-data-access"]
         }
       },
       "schematics": {

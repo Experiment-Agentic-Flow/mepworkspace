@@ -1,6 +1,7 @@
 import { createAction, union } from '@ngrx/store';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 
 export const createAnnotationGroup = createAction(
   '[Annotations] Create AnnotationGroup',
@@ -55,20 +56,6 @@ export const saveNonTakeoffAnnotationsSuccess = createAction(
 
 export const saveNonTakeoffAnnotationsError = createAction(
   '[Annotations] Save Non-Takeoff Annotations Error'
-)
-
-export const splitAnnotations = createAction(
-  '[Annotations] Split Annotations',
-  (payload: AnnotationGroup[]) => ({payload})
-)
-
-export const splitAnnotationsSuccess = createAction(
-  '[Annotations] Split Annotations Success',
-  (payload: AnnotationGroup[]) => ({payload})
-)
-
-export const splitAnnotationsError = createAction(
-  '[Annotations] Split Annotations Error'
 )
 
 export const annotationsError = createAction(
@@ -170,6 +157,30 @@ export const annotationStyleChanged = createAction(
     (selectedStyleId: string) => ({ selectedStyleId })
 );
 
+export const annotationWorkspaceLabelChanged = createAction(
+  '[Annotations] Workspace label Changed',
+  (label: string) => ({ label })
+);
+
+export const annotationWorkspaceDetailScaleChanged = createAction(
+  '[Annotations] Workspace detail scale Changed',
+  (detailScale: Scale) => ({ detailScale })
+);
+
+export const splitAnnotations = createAction(
+  '[Annotations] Split Annotations',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const splitAnnotationsSuccess = createAction(
+  '[Annotations] Split Annotations Success',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const splitAnnotationsError = createAction(
+  '[Annotations] Split Annotations Error'
+)
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -195,9 +206,6 @@ const allAnnotationActions = union({
   saveNonTakeoffAnnotations,
   saveNonTakeoffAnnotationsSuccess,
   saveNonTakeoffAnnotationsError,
-  splitAnnotations,
-  splitAnnotationsSuccess,
-  splitAnnotationsError,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
   clearActiveCanvasCommand,
@@ -206,7 +214,12 @@ const allAnnotationActions = union({
   updateAnnotationScaleFailure,
   setSelectedAnnotation,
   clearSelectedAnnotation,
-  annotationStyleChanged
+  annotationStyleChanged,
+  annotationWorkspaceLabelChanged,
+  annotationWorkspaceDetailScaleChanged,
+  splitAnnotations,
+  splitAnnotationsSuccess,
+  splitAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
