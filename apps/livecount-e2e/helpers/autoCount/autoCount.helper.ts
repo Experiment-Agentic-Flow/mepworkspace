@@ -19,11 +19,11 @@ export class AutoCountHelper {
     xArray,
     yArray,
     primarySearchName,
-    confidenceSlideValue,
+    confidenceSliderValue,
     rotationOption: 'Original Rotation' | '90° Rotations' | 'Custom Rotations',
-    customRotationStartValue?,
     customRotationEndValue?,
-    intervalSlideValue?
+    customRotationStartValue?,
+    intervalSliderValue?
   ) {
     switch (sidePanelOption) {
       case 'newSearch':
@@ -37,13 +37,14 @@ export class AutoCountHelper {
           yArray[1]
         );
         await this.AutoCountPage.SendKeysCreateSearchNameFieldAutoCount(primarySearchName);
-        await this.AutoCountPage.SlideConfidencePercent(confidenceSlideValue);
+        await this.AutoCountPage.SlideConfidencePercent(confidenceSliderValue);
         await this.AutoCountPage.ClickRotationOptionAutoCountModal();
         await this.AutoCountPage.ClickItemToSelectInRotationOptionDropdown(rotationOption);
         if (rotationOption === 'Custom Rotations') {
-          await this.AutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
           await this.AutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
-          await this.AutoCountPage.IntervalDegreesSlide(intervalSlideValue);
+          await browser.sleep(1000)
+          await this.AutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
+          await this.AutoCountPage.IntervalDegreesSlide(intervalSliderValue);
         }
         break;
       case 'repeatSearch':
@@ -58,8 +59,8 @@ export class AutoCountHelper {
     primarySearchName,
     confidenceSlideValue,
     rotationOption,
-    customRotationStartValue?,
     customRotationEndValue?,
+    customRotationStartValue?,
     intervalSlideValue?
   ) {
     await this.DefineAutoCountSearchAreaWithParameters(
@@ -70,8 +71,8 @@ export class AutoCountHelper {
       primarySearchName,
       confidenceSlideValue,
       rotationOption,
-      customRotationStartValue,
       customRotationEndValue,
+      customRotationStartValue,
       intervalSlideValue
     );
     await this.AutoCountPage.ClickCreateSearchButtonModalAutoCount();

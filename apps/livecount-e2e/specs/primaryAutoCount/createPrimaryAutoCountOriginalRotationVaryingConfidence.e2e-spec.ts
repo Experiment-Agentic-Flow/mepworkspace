@@ -1,14 +1,16 @@
 import { browser } from 'protractor/built';
 import { AutoCountPage } from '../../page-models/autoCount.page';
 import { AutoCountHelper } from '../../helpers/autoCount/autoCount.helper';
+import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
 import { CanvasNavigationToolbarPage } from '../../page-models/canvasNavigationToolBar.page';
 import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
 import * as CoordinatesResources from '../../resources/autoCount/autoCountCoordinates.resources.json';
 
-describe('Run Primary Auto Count with varying confidence and verify name and count returned on annotation side panel', () => {
+describe('Run Primary Auto Count with original rotation and varying confidence then verify name and count returned on annotation side panel', () => {
   const _autoCountHelper = new AutoCountHelper();
   const _autoCountPage = new AutoCountPage();
+  const _canvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
 
   const projectName = 'LCC Automation';
   const drawingName = 'AutoCountDrawingPDF.pdf';
@@ -37,52 +39,70 @@ describe('Run Primary Auto Count with varying confidence and verify name and cou
         260,
         'Original Rotation'
       );
-      await _autoCountPage.waitForPrimarySearchResultCountToBeReturned(1);
+      await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
     });
 
-    it('should verify name and count for returned search run with original rotation at 80 percent confidence', async () => {
-      expect(await _autoCountPage.GetTextAutoCountSidePanelPrimarySearchResult(0)).toBe(primarySearchName);
-      expect(await _autoCountPage.GetTextAutoCountSidePanelPrimarySearchResult(1)).toBe('114/114');
+    afterAll(async () => {
+      await _canvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar('autoCount');
+    });
+
+    it('should verify name for returned search run with original rotation at 80 percent confidence', async () => {
+      expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 Original 80%');
+    });
+    it('should verify count for returned search run with original rotation at 80 percent confidence', async () => {
+      expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('114/114');
     });
   });
 
-  describe('Verify name and count returned on side panel for primary search on A1 area with Original Rotation at 60 percent confidence ', () => {
-    const primarySearchName = 'A1 Original 60%';
+  describe('Verify name and count returned on side panel for primary search on A1 area with Original Rotation at 50 percent confidence ', () => {
+    const primarySearchName = 'A1 Original 50%';
 
     beforeAll(async () => {
       await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
         xArray,
         yArray,
         primarySearchName,
-        195,
+        160,
         'Original Rotation'
       );
-      await _autoCountPage.waitForPrimarySearchResultCountToBeReturned(3);
+      await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
     });
 
-    it('should verify name and count for returned search run with original rotation at 60 percent confidence', async () => {
-      expect(await _autoCountPage.GetTextAutoCountSidePanelPrimarySearchResult(2)).toBe(primarySearchName);
-      expect(await _autoCountPage.GetTextAutoCountSidePanelPrimarySearchResult(3)).toBe('268/268');
+    afterAll(async () => {
+      await _canvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar('autoCount');
+    });
+
+    it('should verify name for returned search run with original rotation at 50 percent confidence', async () => {
+      expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 Original 50%');
+    });
+    it('should verify count for returned search run with original rotation at 50 percent confidence', async () => {
+      expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('171/171');
     });
   });
 
-  describe('Verify name and count returned on side panel for primary search on A1 area with Original Rotation at 40 percent confidence ', () => {
-    const primarySearchName = 'A1 Original 40%';
+    describe('Verify name and count returned on side panel for primary search on A1 area with Original Rotation at 20 percent confidence ', () => {
+      const primarySearchName = 'A1 Original 20%';
 
-    beforeAll(async () => {
-      await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
-        xArray,
-        yArray,
-        primarySearchName,
-        128,
-        'Original Rotation'
-      );
-      await _autoCountPage.waitForPrimarySearchResultCountToBeReturned(5);
-    });
+      beforeAll(async () => {
+        await _autoCountHelper.CreateNewPrimaryAutoCountSearchWithParameters(
+          xArray,
+          yArray,
+          primarySearchName,
+          62,
+          'Original Rotation'
+        );
+        await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
+      });
 
-    it('should verify name and count for returned search run with original rotation at 40 percent confidence', async () => {
-      expect(await _autoCountPage.GetTextAutoCountSidePanelPrimarySearchResult(4)).toBe(primarySearchName);
-      expect(await _autoCountPage.GetTextAutoCountSidePanelPrimarySearchResult(5)).toBe('114/114');
+      afterAll(async () => {
+        await _canvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar('autoCount');
+      });
+
+      it('should verify name for returned search run with original rotation at 20 percent confidence', async () => {
+        expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 Original 20%');
+      });
+      it('should verify count for returned search run with original rotation at 20 percent confidence', async () => {
+        expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('2264/2264');
+      });
     });
-  });
 });
