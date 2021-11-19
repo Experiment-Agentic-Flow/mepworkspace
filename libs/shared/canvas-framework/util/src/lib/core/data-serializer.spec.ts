@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { util } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
@@ -9,10 +10,14 @@ import Utilities from './utilities';
 describe('DataSerializer', () => {
   let annotationSerializer: AnnotationSerializer;
   let dataSerializer: DataSerializer;
+  let utilities: Utilities;
 
   beforeEach(() => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
 
     CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'invoke');
@@ -24,6 +29,10 @@ describe('DataSerializer', () => {
         {
           provide: AnnotationSerializer,
           useValue: annotationSerializer,
+        },
+        {
+          provide: Utilities,
+          useValue: utilities,
         },
       ],
     }).inject(DataSerializer);
@@ -83,6 +92,7 @@ describe('DataSerializer', () => {
   });
 
   describe('getSaveAnnotationsCommandData', () => {
+    
     it('should call getObjectGroupCounts', () => {
       spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{});
 
@@ -92,20 +102,18 @@ describe('DataSerializer', () => {
     });
 
     it('should call setObjectSpecialStyle passing in the annotation and setting counted to false and reducing countedCount by one if uncount is true', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});
-      spyOn(Utilities, 'setObjectSpecialStyle').and.returnValue();
+      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});     
       spyOn(dataSerializer,'serializeObject').and.returnValue(<any>[])
 
       const returnedCommand = dataSerializer.getSaveAnnotationsCommandData([{id: "1234", counted: true, groupId: "1234" }],[{id: "5678"},{id: "1234"}],{unCount: true});
 
       expect(dataSerializer.serializeObject).toHaveBeenCalledWith({id: "1234", counted: false, groupId: "1234" })
-      expect(Utilities.setObjectSpecialStyle).toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
       expect(returnedCommand.groupCount.countedCount).toEqual(4);
     });
 
     it('should set shadow to null, if annotation has a shadow', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});
-      spyOn(Utilities, 'setObjectSpecialStyle').and.returnValue();
+      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});     
       spyOn(dataSerializer,'serializeObject').and.returnValue(<any>[])
 
 
@@ -118,8 +126,7 @@ describe('DataSerializer', () => {
     });
 
     it('should set ordinal if recalcOrdinal is true', () => {
-      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});
-      spyOn(Utilities, 'setObjectSpecialStyle').and.returnValue();
+      spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5});     
       spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
 
 
@@ -133,7 +140,6 @@ describe('DataSerializer', () => {
 
     it('should set the multiDrawingLink properties if multiDrawingLink is true', () => {
       spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5, countedLength: 10.1,countedSegments: 8 });
-      spyOn(Utilities, 'setObjectSpecialStyle').and.returnValue();
       spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
 
 
@@ -179,7 +185,6 @@ describe('DataSerializer', () => {
 
     it('should not set allCounts properties if multiDrawingLink is true but the drawingId doesnt match the revisionId', () => {
       spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5, countedLength: 10.1,countedSegments: 8 });
-      spyOn(Utilities, 'setObjectSpecialStyle').and.returnValue();
       spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
 
 
@@ -225,9 +230,7 @@ describe('DataSerializer', () => {
 
     it('should return a command object with all properties set', () => {
       spyOn(Utilities, 'getObjectGroupCounts').and.returnValue(<any>{countedCount: 5, countedLength: 10.1,countedSegments: 8 });
-      spyOn(Utilities, 'setObjectSpecialStyle').and.returnValue();
       spyOn(dataSerializer,'serializeObject').and.callFake((obj) => obj);
-
 
       const annotation1 = {
         id: "1234", 
