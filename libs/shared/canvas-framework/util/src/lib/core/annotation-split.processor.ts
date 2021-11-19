@@ -11,6 +11,7 @@ export class AnnotationSplitProcessor {
 
   constructor(
       private dataSerializer: DataSerializer,
+      private utilities: Utilities
   ) { }
 
   splitAnnotationGroup(event: any) {
@@ -60,6 +61,6 @@ export class AnnotationSplitProcessor {
   private setNewGroupProperties(obj, newGroupId) {
     obj.groupId = newGroupId;
     delete obj.takeoffId;
-    Utilities.setObjectSpecialStyle(obj);
+    this.utilities.setObjectSpecialStyle(obj);
   }
 }
