@@ -253,6 +253,7 @@ describe('AnnotationDetailsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
+    component.label.setValue('');
     const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
     component.onWorkspaceLabelChanged();
 
