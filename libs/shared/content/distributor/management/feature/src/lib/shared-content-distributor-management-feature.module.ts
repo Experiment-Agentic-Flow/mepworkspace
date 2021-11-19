@@ -16,6 +16,7 @@ import { DistributorManagementComponent } from './containers/distributor-managem
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
 import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
+import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -54,13 +55,14 @@ export const distributorsFeatureRoutes: Route[] = [
     DxDataGridModule,
     RouterModule,
     SharedUiModule,
+    SharedContentDistributorSharedUiModule,
   ],
   declarations: [
     DistributorManagementComponent,
     DistributorsGridComponent,
     DistributorStatusCellTemplateComponent,
     AddDistributorComponent,
-    RequestConnectionDialogComponent
+    RequestConnectionDialogComponent,
   ],
   providers: [
     {
