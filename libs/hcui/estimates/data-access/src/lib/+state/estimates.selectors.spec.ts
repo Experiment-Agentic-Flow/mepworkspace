@@ -44,6 +44,7 @@ describe('Estimates Selectors', () => {
       status: draft,
       contentLanguage: 'en',
       workBreakdownTreeList: workBreakdownTreeList,
+      isModelBased: false
     });
 
     storeState = {
