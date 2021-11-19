@@ -121,6 +121,7 @@ export class AutoCountSearchPopupComponent {
 
   private onClose() {
     this.searchName.setValue('');
+    this.imgDataURL = '';
     this.close.emit();    
   }
 }

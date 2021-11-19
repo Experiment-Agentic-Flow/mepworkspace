@@ -83,7 +83,7 @@ describe('AutocountSearchPopupComponent', () => {
       spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
     });
 
-    it('should hide modal window', () => {
+    it('should emit close event', () => {
       component.init('', {} as PatternSearchArea);
       const closedSpy = spyOn(component.close, 'emit');
 
@@ -115,10 +115,19 @@ describe('AutocountSearchPopupComponent', () => {
         name: 'My Fixture',
       });
     });
+
+    it('should reset image data url', () => {
+      component.init('', {} as PatternSearchArea);
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.search();
+
+      expect(component.imgDataURL).toEqual('');
+    });
   });
 
   describe('cancel()', () => {
-    it('should hide modal window', () => {
+    it('should emit close event', () => {
       const closedSpy = spyOn(component.close, 'emit');
 
       component.cancel();
@@ -133,6 +142,15 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.searchName.value).toEqual('');
     });
+
+    it('should reset image data url', () => {
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.cancel();
+
+      expect(component.imgDataURL).toEqual('');
+    });
+
   });
 
   describe('formatConfidence()', () => {
@@ -170,8 +188,8 @@ describe('AutocountSearchPopupComponent', () => {
     });
   });
 
-  describe('editSelection()', () => {
-    it('should hide modal dialog', () => {
+  describe('editSelection()', () => {    
+    it('should emit close event', () => {
       const closedSpy = spyOn(component.close, 'emit');
 
       component.editSelection();
@@ -186,5 +204,14 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.editSearchArea.emit).toHaveBeenCalled();
     });
+
+    it('should reset image data url', () => {
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.editSelection();
+
+      expect(component.imgDataURL).toEqual('');
+    });
+
   });
 });
