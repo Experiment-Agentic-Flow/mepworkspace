@@ -228,8 +228,8 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    describe('setDefaultValues', () => {
-      it('should set selectedMeasuringUnit to metric for ukLicense', () => {
+   describe('setDefaultValues', () => {
+      it('should set currentMeasuringUnit to metric for ukLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(true);
@@ -245,7 +245,7 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('should set selectedMeasuringUnit to metric for chLicense', () => {
+      it('should set currentMeasuringUnit to metric for chLicense', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(true);
         stateServiceStub.isUkLicense$ = of(false);
@@ -260,16 +260,53 @@ describe('ManageEstimateComponent', () => {
         expect(component.currentMeasuringUnit).toEqual(expectedResult);
       });
 
-      it('should set selectedMeasuringUnit to imperial when not ukLicense or chLicense', () => {
+      ['CA','US'].forEach(region =>{
+        it(`should set currentMeasuringUnit to the user's default value if value is present, for ${region} user`, () => {
+          const stateServiceStub: StateService = TestBed.inject(StateService);
+          stateServiceStub.isCHLicense$ = of(false);
+          stateServiceStub.isUkLicense$ = of(false);
+          stateServiceStub.companySettings$ = of(<any>{ region: region, industry: 'Mechanical' });
+          stateServiceStub.defaultMeasurementUnits$ = of('MetricScale');
+          const fixture = TestBed.createComponent(ManageEstimateComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+  
+          const expectedResult = 'MetricScale';
+  
+          component.setDefaultValues();
+  
+          expect(component.currentMeasuringUnit).toEqual(expectedResult);
+        });
+      });
+
+      it(`should set currentMeasuringUnit to imperial for US user with no default value set`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
         stateServiceStub.isUkLicense$ = of(false);
-        stateServiceStub.defaultMeasurementUnits$ = of('UsScale');
+        stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
         const expectedResult = 'UsScale';
+
+        component.setDefaultValues();
+
+        expect(component.currentMeasuringUnit).toEqual(expectedResult);
+      });
+
+      it(`should not preselect a measurement system for CA user with no default value set`, () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.defaultMeasurementUnits$ = of(undefined);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        const expectedResult = undefined;
 
         component.setDefaultValues();
 
@@ -366,6 +403,22 @@ describe('ManageEstimateComponent', () => {
         component.setDefaultValues();
 
         expect(component.estimateForm.get('contentLanguageSelector').value).toBeNull();
+      });
+
+      it('should set `measurementUnits` control value to null/undefined for Canadian user', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isCHLicense$ = of(false);
+        stateServiceStub.isUkLicense$ = of(false);
+        stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+        stateServiceStub.defaultMeasurementUnits$ = of(undefined)
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
+
+        fixture.detectChanges();
+
+        component.setDefaultValues();
+
+        expect(component.estimateForm.get('measurementUnits').value).toBeUndefined();
       });
     });
 
@@ -813,6 +866,7 @@ describe('ManageEstimateComponent', () => {
         component.setDefaultValues();
 
         component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel.version = 2;
         component.isNewEstimate = false;
         component.projectId = 'test';
         component.estimateForm.get('estimateName').setValue('test_estimate_name');
@@ -996,7 +1050,7 @@ describe('ManageEstimateComponent', () => {
             treeName: 'WorkBreakdown',
           },
         ];
-    
+
         const expectedWbsTreeList = [
           <WorkBreakdownTree>{
             color: 'red',
@@ -1127,6 +1181,31 @@ describe('ManageEstimateComponent', () => {
 
             expect(estimateNameControl.errors).toBeDefined();
             expect(component.showWarningForInvalidEstimateName).toBeFalsy();
+          }
+        );
+    });
+
+    describe('get() showWarningForInvalidMeasurementUnits', () => {
+      using
+        .cases([''], [null], [undefined])
+        .it(
+          'measurementUnits should show required error message when measurement units field radio buttons are not selected during estimate creation',
+          (measurementUnits) => {
+            const stateServiceStub: StateService = TestBed.inject(StateService);
+            stateServiceStub.isCHLicense$ = of(false);
+            stateServiceStub.isUkLicense$ = of(false);
+            stateServiceStub.companySettings$ = of(<any>{ region: 'CA', industry: 'Mechanical' });
+            const fixture = TestBed.createComponent(ManageEstimateComponent);
+            const component = fixture.componentInstance;
+            component.isNewEstimate = true;
+            fixture.detectChanges();
+
+            const measurementUnitsControl = component.estimateForm.get('measurementUnits');
+            measurementUnitsControl.setValue(measurementUnits);
+            component.isOnSubmit = true;
+
+            expect(measurementUnitsControl.errors).toBeDefined();
+            expect(component.showWarningForInvalidMeasurementUnits).toBe(true);
           }
         );
     });

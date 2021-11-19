@@ -675,6 +675,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
+      "split": "Fractionner",
       "commit": "Valider",
       "cancel": "Annuler",
       "bringToFront": "Mettre au premier plan",
@@ -687,7 +688,11 @@
       "undoInRun": "Annuler",
       "deleteAnnotation": "Supprimer",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "adder": {
+        "enable": "Activer les additionneurs",
+        "disable": "Désactiver les additionneurs"
+      }
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -750,7 +755,20 @@
       "customRotationIntervalLabel": "Intervalle",
       "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
       "editSelection":"Modifier la sélection"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Recherche primaire:",
+      "closeButton": "Fermer",
+      "drawResultsButton": "Dessiner les résultats"
+    },
+    "autoCountToast": {
+      "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
+      "cancelButton": "Annuler"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -1160,10 +1178,6 @@
     "favoriteLists": "Listes préférées"
   },
   "eula": {
-    "decline": "Refuser",
-    "accept": "Accepter",
-    "termsTitle": "Conditions d'utilisation",
-    "termsSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",

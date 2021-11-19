@@ -19,6 +19,7 @@ export interface IEnvironment {
   readonly features: IEnvironmentFeatures;
 
   readonly ampURI: string;
+  readonly autocountURI: string;
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
@@ -31,6 +32,8 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
+  readonly distributorManagementURI: string;
+  readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
@@ -68,7 +71,6 @@ export interface IEnvironment {
   readonly topazCloudURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
-  readonly distributorManagementURI: string;
 }
 
 interface IEnvironmentFeatures {
@@ -93,6 +95,7 @@ interface IEnvironmentFeatures {
   autoCountTool: boolean;
   filters: boolean;
   mergeSplit: boolean;
+  canvasRendering: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -115,6 +118,7 @@ export class IEnvironmentTest implements IEnvironment {
   features = null;
 
   ampURI = null;
+  autocountURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;
@@ -127,6 +131,8 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;
+  distributorManagementURI = null;
+  distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   drawingConvertURI = null;
   drawingScalesURI = null;
@@ -164,5 +170,4 @@ export class IEnvironmentTest implements IEnvironment {
   topazCloudURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
-  distributorManagementURI = null;
 }

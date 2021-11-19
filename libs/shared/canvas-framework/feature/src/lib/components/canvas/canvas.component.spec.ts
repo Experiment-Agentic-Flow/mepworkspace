@@ -61,6 +61,7 @@ describe('CanvasComponent', () => {
   @Component({ selector: 'mep-canvas-context-menu', template: '' })
   class ContextMenuComponentStubComponent {
     @Input() target;
+    @Input() isInAdderMode;
   }
 
   beforeEach(() => {

@@ -138,17 +138,6 @@ describe('ItemManagerFacade', () => {
     })
   });
 
-  describe('Selected Area', () => {
-    it('should dispatch an action to set selected area', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(ItemManagerFacade);
-      const mockSelectedArea = {id:'', name: '', isItemList: false, type: AreaType.ItemLibrary };
-      subject.setSelectedArea(mockSelectedArea);
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setActiveArea(mockSelectedArea));
-    });
-  });
-
   describe('Selected Item', () => {
     it('should dispatch an action to set selected item', () => {
       const storeStub = TestBed.inject(Store);

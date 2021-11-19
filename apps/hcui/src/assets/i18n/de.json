@@ -675,6 +675,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
+      "split": "Teilen",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "bringToFront": "Nach vorne bringen",
@@ -687,7 +688,11 @@
       "undoInRun": "Rückgängig machen",
       "deleteAnnotation": "Löschen",
       "copy": "Kopieren",
-      "paste": "Einfügen"
+      "paste": "Einfügen",
+      "adder": {
+        "enable": "Addierer aktivieren",
+        "disable": "Addierer deaktivieren"
+      }
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -750,7 +755,20 @@
       "customRotationIntervalLabel": "Intervall",
       "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
       "editSelection":"Auswahl bearbeiten"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Primärsuche:",
+      "closeButton": "Schliessen",
+      "drawResultsButton": "Ergebnisse zeichnen"
+    },
+    "autoCountToast": {
+      "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+      "cancelButton": "Abbrechen"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -1160,10 +1178,6 @@
     "favoriteLists": "Favoritenlisten"
   },
   "eula": {
-    "decline": "Ablehnen",
-    "accept": "Annehmen",
-    "termsTitle": "Nutzungsbedingungen",
-    "termsSubtitle": "Wenn Sie diese Produkt nutzen wollen, müssen Sie den Nutzungsbedingungen zustimmen.",
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
     "trialExpiredHeaderMessage": "Es würde uns sehr leid tun, wenn Sie uns verlassen würden!",

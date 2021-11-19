@@ -11,6 +11,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -81,6 +82,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getSourceFilterValues() {},
     };
 
+    const estimateTakeoffFacadeStub = <any>{
+      isAuditTrailLoaded$: of(false)
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -93,6 +98,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
       ],
     }).compileComponents();
   });
@@ -295,12 +301,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const refreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+    const refreshGridSpy = spyOn(component, 'refreshGrid');
     component.refreshGrid();
 
     fixture.detectChanges();
-    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    expect(refreshGridSpy).toHaveBeenCalledTimes(1);
   });
+
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -336,6 +343,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+      expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
     });
     it('should set grid with the correct filter options for alphanumeric columns', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);

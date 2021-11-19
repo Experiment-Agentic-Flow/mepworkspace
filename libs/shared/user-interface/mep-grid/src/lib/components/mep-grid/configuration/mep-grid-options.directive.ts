@@ -16,6 +16,7 @@ export class MEPGridOptionsDirective implements AfterViewInit {
   ngAfterViewInit() {
     this.options.stateStoring.customLoad = this.customLoad;
     this.options.stateStoring.customSave = this.customSave;
+    (this.options.stateStoring as any).ignoreColumnOptionNames = ['groupIndex'];
     this.host.instance.option(this.options);
   }
 

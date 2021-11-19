@@ -20,8 +20,7 @@ export class SummaryHeaderComponent {
   @Input() showGetPriceButton = false;
   @Input() disableGetPriceButton = true;
   @Input() getPriceButtonDisabledTooltip: string;
-
-  constructor(private router: Router) {}
+  @Output() getPricesTriggered = new EventEmitter();
 
   onDownloadBom() {
     this.downloadBomTriggered.emit();
@@ -32,6 +31,6 @@ export class SummaryHeaderComponent {
   }
 
   onGetPrice() {
-    this.router.navigate(['/summary/pricing']);
+    this.getPricesTriggered.emit();
   }
 }
