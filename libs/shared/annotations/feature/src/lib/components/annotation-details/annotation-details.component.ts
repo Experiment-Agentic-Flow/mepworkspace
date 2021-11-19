@@ -98,10 +98,12 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
-  onWorkspaceLabelChanged(event: string) {
-    if (event) {
-      this.annotationsFacade.selectedAnnotationWorkspaceLabelChanged(event);
+  onWorkspaceLabelChanged() {
+    this.label.setValue((this.label.value || '').trim());
+    if (this.label.invalid) {
+      return;
     }
+    this.annotationsFacade.selectedAnnotationWorkspaceLabelChanged(this.label.value);
   }
 
   onWorkspaceDetailScaleChanged(event: Scale) {
