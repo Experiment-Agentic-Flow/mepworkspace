@@ -54,3 +54,15 @@
     }
   }
 }
+
+#updateWorkspaceForm {
+  min-width: 264px;
+
+  .item-required-mark {
+    color: $col_red;
+  }
+
+  .form-group {
+    margin: 16px;
+  }
+}
