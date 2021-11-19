@@ -4,11 +4,12 @@ import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user
 import { PriceSettingsDistributorsGridColumnDefinition } from './configuration/price-settings-distributors-grid-column-defenition';
 import { PriceSettingsDistributorsGridConfig } from './configuration/price-settings-distributors-grid.config';
 import { StateService } from '../../application-services/state.service';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { Router } from '@angular/router';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-price-settings',
@@ -22,6 +23,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
+  selectedDistributors$: Observable<Distributor[]>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -36,6 +38,8 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.gridOptions = this.setupGridOptions();
     this.setupDataSource();
+
+    this.selectedDistributors$ = this.distributorPricingFacade.selectedDistributors$.pipe(takeUntil(this.unsubscribe));
   }
 
   private setupDataSource() {
