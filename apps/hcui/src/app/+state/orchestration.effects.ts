@@ -287,21 +287,21 @@ export class OrchestrationEffects {
   );
 
   updateEstimates$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesSuccess),
-      map((action) => {
-        const allEstimates: Estimate[] = cloneDeep(action.estimates);
-        allEstimates.forEach((estimate: Estimate) => {
-          if (estimate.workBreakdownTreeList.length === 0) {
-            return this.updateEstimateWbsTreeList(estimate);
-          }
-          else {
-            return of(estimate);
-          }
-        });
-        return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
-      })
-    ));
+  this.actions$.pipe(
+    ofType(EstimateActions.loadEstimatesSuccess),
+    map((action) => {
+      const allEstimates: Estimate[] = cloneDeep(action.estimates);
+      allEstimates.forEach((estimate: Estimate) => {
+        if (estimate.workBreakdownTreeList.length === 0) {
+          return this.updateEstimateWbsTreeList(estimate);
+        }
+        else {
+          return of(estimate);
+        }
+      });
+      return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
+    })
+  ));
 
   selectOrCreateEstimate$ = createEffect(() =>
   this.actions$.pipe(

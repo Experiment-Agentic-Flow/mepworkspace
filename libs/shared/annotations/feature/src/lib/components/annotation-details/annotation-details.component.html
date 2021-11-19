@@ -42,7 +42,7 @@
                   class="theme-input"
                   name="workspaceLabel"
                   formControlName="label"
-                  (change)="onWorkspaceLabelChanged($event.target.value)"
+                  (change)="onWorkspaceLabelChanged()"
                   [placeholder]="t('namePlaceholder')"
                   [class.invalid]="label.errors"
                 />
