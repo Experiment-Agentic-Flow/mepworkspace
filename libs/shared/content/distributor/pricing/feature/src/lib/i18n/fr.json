@@ -1,9 +1,12 @@
 {
   "priceSettings": "Paramètres de tarification",
+  "cancel": "Annuler",
   "distributorsGrid": {
     "listTitle": "Sélectionner les distributeurs",
     "noDataInfographicTitle": "Aucune connexion avec le distributeur",
-    "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer"
-  },
-  "cancel": "Annuler"
+    "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer",
+    "distributorId": "ID du distributeur",
+    "distributorName": "Nom du distributeur",
+    "distributorAddress": "Adresse du distributeur"
+  }
 }
