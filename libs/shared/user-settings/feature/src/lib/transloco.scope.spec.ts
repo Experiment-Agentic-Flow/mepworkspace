@@ -42,6 +42,24 @@ describe('Shared settings feature transloco scope', () => {
       'metricMeasurementUnits',
       'imperialMeasurementUnits'
     ]
+    const performanceSettingsKeys = [
+      'performance',
+      'default',
+      'defaultDescription',
+      'faster',
+      'fasterDescription',
+      'fastest',
+      'fastestDescription',
+      'custom',
+      'customDescription',
+      'skip',
+      'skipDescription',
+      'keepCaching',
+      'keepCachingDescription',
+      'cacheMs',
+      'cacheMsDescription',
+      'cacheMsError'
+    ]
 
     it('should check translation strings for US', async () => {
       const result = await scopeLoader['en-US']();
@@ -49,6 +67,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.polarSettings)).toEqual(polarSettingsKeys);
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
+      expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
     });
 
     it('should check translation strings for UK', async () => {
@@ -57,6 +76,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.polarSettings)).toEqual(polarSettingsKeys);
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
+      expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
     });
 
     it('should check translation strings for Swiss German', async () => {
@@ -65,6 +85,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.polarSettings)).toEqual(polarSettingsKeys);
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
+      expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
     });
 
     it('should check translation strings for Swiss French', async () => {
@@ -73,6 +94,7 @@ describe('Shared settings feature transloco scope', () => {
       expect(Object.keys(result.polarSettings)).toEqual(polarSettingsKeys);
       expect(Object.keys(result.symbolPoints)).toEqual(symbolPointsKeys);
       expect(Object.keys(result.measurementUnits)).toEqual(measurementUnitsKeys);
+      expect(Object.keys(result.performanceSettings)).toEqual(performanceSettingsKeys);
     });
 
   })
