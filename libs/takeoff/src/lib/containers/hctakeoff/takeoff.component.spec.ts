@@ -68,8 +68,7 @@ import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 class FakeComponent {}
 
 @Directive({
-  // tslint:disable-next-line:directive-selector
-  selector: '[uniqueDrawingName]',
+  selector: '[mepUniqueDrawingName]',
   providers: [
     {
       provide: NG_ASYNC_VALIDATORS,
@@ -80,7 +79,7 @@ class FakeComponent {}
 })
 class UniqueDrawingNameValidatorStubDirective {
   // tslint:disable-next-line: no-input-rename
-  @Input('uniqueDrawingName') originalName;
+  @Input('mepUniqueDrawingName') originalName;
   validate = (control: AbstractControl) => (control.value === 'NON-UNIQUE-NAME' ? of({ uniqueName: true }) : of(null));
 }
 
