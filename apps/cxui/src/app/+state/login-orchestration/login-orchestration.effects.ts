@@ -16,7 +16,7 @@ export class LoginOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActionTypes.sameCustomerSelection, LicenseActionTypes.loadLicenseSuccess),
-        tap(() => this.router.navigate(['welcome']))
+        tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
   );
@@ -70,7 +70,7 @@ export class LoginOrchestrationEffects {
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ]),
 
-        tap(() => this.router.navigate(['welcome']))
+        tap(() => this.router.navigate(['projects']))
       ),
     { dispatch: false }
   );
