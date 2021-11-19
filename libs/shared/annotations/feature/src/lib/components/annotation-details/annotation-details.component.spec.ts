@@ -233,19 +233,30 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
-  it('onWorkspaceLabelChanged should call selectedAnnotationWorkspaceLabelChanged on facade to update workspace name', () => {
+  it('onWorkspaceLabelChanged should call selectedAnnotationWorkspaceLabelChanged on facade to update workspace name without whitespace', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
-    const label = 'workspace test';
-
+    const label = '                   workspace test';
     fixture.detectChanges();
+
+    component.label.setValue(label);
     const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
+    component.onWorkspaceLabelChanged();
 
-    component.onWorkspaceLabelChanged(label);
+    expect(annotationsFacadeSpy).toHaveBeenCalledWith('workspace test');
+  });
+
+  it('onWorkspaceLabelChanged should not call selectedAnnotationWorkspaceLabelChanged on facade if label is invalid', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(annotationsFacadeSpy).toHaveBeenCalledWith(label);
+    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
+    component.onWorkspaceLabelChanged();
+
+    expect(annotationsFacadeSpy).not.toHaveBeenCalled();
   });
 
   it('onWorkspaceDetailScaleChanged should call selectedAnnotationWorkspaceDetailScaleChanged on facade to update workspace detail scale', () => {
@@ -253,12 +264,10 @@ describe('AnnotationDetailsComponent', () => {
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
     const mockDetailScale = { id: '123', scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } } };
-
     fixture.detectChanges();
+
     const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
-
     component.onWorkspaceDetailScaleChanged(mockDetailScale);
-    fixture.detectChanges();
 
     expect(annotationsFacadeSpy).toHaveBeenCalledWith(mockDetailScale);
   });
