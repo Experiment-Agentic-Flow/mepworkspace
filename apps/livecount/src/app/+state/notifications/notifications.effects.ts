@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { createAction, props } from '@ngrx/store';
 import { map, mergeMap, catchError } from 'rxjs/operators';
 import { combineLatest, merge, of } from 'rxjs';
@@ -24,11 +24,11 @@ interface EstimatingAction {
 
 @Injectable()
 export class NotificationEffects {
-  constructor(private actions$: Actions<HubAction>, private mepAuthenticationFacade: MepAuthenticateFacade) {}
+  constructor(private actions$: Actions<HubAction>, private mepAuthenticationFacade: MepAuthenticateFacade) { }
 
   // when hub is created, SIGNALR_HUB_UNSTARTED is dispatched
-  @Effect()
-  initRealtime$ = this.actions$.pipe(
+
+  initRealtime$ = createEffect(() => this.actions$.pipe(
     ofType(SIGNALR_HUB_UNSTARTED),
     mergeMapHubToAction(({ hub }) => {
       const whenEvent$ = hub.on<string>('ReceiveMessageToUser').pipe(
@@ -39,7 +39,7 @@ export class NotificationEffects {
           const actionParams = payload.actionParams;
           console.log(payload);
           console.log(actionParams);
-          
+
           return createAction(action)();
         })
       );
@@ -61,26 +61,26 @@ export class NotificationEffects {
 
       return merge(whenEvent$, hubStart$);
     })
-  );
+  ));
 
-  @Effect()
-  sendEvent$ = this.actions$.pipe(
-    ofType(''), // TODO : create a custom action
-    mergeMap(({ params }) => {
-      const hubName = environment.notificationsSettings.notificationsHubName;
-      const hub = findHub(hubName);
-      if (!hub) {
-        return of(hubNotFound({ hubName }));
-      }
 
-      // TODO : send event to the hub
-      return hub.send('SendMessageToUser', params).pipe(
-        map((_) => {}),
-        catchError((error) => of(true))
-      );
-    })
-  );
+  // sendEvent$ = createEffect(() => this.actions$.pipe(
+  //   ofType(''), // TODO : create a custom action
+  //   mergeMap(({ params }) => {
+  //     const hubName = environment.notificationsSettings.notificationsHubName;
+  //     const hub = findHub(hubName);
+  //     if (!hub) {
+  //       return hubNotFound({ hubName });
+  //     }
 
-  @Effect({ dispatch: false })
-  whenDisconnected$ = createReconnectEffect(this.actions$, 5 * 1000);
+  //     // TODO : send event to the hub
+  //     return hub.send('SendMessageToUser', params).pipe(
+  //       map((_) => {}),
+  //       catchError((error) => of(true))
+  //     );
+  //   })
+  // ));
+
+
+  whenDisconnected$ = createEffect(() => createReconnectEffect(this.actions$, 5 * 1000), { dispatch: false });
 }

@@ -4,6 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 import {
   LogoutSuccess,
@@ -102,5 +103,16 @@ describe('LoginOrchestrationEffects', () => {
       expect(subject.navigateToCustomers$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['customers']);
     });
+  });
+
+  it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.userNeedsToAcceptTerms });
+
+    expect(subject.navigateEulaPage$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['eula']);
   });
 });

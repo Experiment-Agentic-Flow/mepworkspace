@@ -28,6 +28,7 @@ export class ContextMenuComponent implements OnDestroy {
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
   private isAlive = true;
   private useCopyPasteAnnotationsFeature = false;
+  private useMergeSplitAnnotationsFeature = false;
   private isAddersAndElevationsEnabled = false;
   private canvasSettings: CanvasSettings;
 
@@ -48,7 +49,7 @@ export class ContextMenuComponent implements OnDestroy {
         this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
       });
 
-      this.stateService.enableAddersElevation$
+    this.stateService.enableAddersElevation$
       .pipe(
         takeWhile(() => this.isAlive),
         withLatestFrom(this.stateService.canvasSettings$)
@@ -56,6 +57,12 @@ export class ContextMenuComponent implements OnDestroy {
       .subscribe(([enableAddersElevation, canvasSettings]) => {
         this.isAddersAndElevationsEnabled = enableAddersElevation;
         this.canvasSettings = canvasSettings;
+      });
+
+    this.stateService.enableMergeSplitAnnotations$
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe((enableMergeSplitAnnotations) => {
+        this.useMergeSplitAnnotationsFeature = enableMergeSplitAnnotations;
       });
   }
 
@@ -99,6 +106,17 @@ export class ContextMenuComponent implements OnDestroy {
           },
         });
       }
+    }
+
+    if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canSplit(contextInfo)) {
+      this.items.push({
+        id: 'splitMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.split'),
+        cssStyle: '',
+        callback: () => {
+          // implmented in future task
+        },
+      });
     }
 
     if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {

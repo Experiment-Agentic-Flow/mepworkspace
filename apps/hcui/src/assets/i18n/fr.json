@@ -675,6 +675,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
+      "split": "Fractionner",
       "commit": "Valider",
       "cancel": "Annuler",
       "bringToFront": "Mettre au premier plan",
@@ -1173,10 +1174,6 @@
     "favoriteLists": "Listes préférées"
   },
   "eula": {
-    "decline": "Refuser",
-    "accept": "Accepter",
-    "termsTitle": "Conditions d'utilisation",
-    "termsSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
