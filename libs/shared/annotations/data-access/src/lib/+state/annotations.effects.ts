@@ -239,20 +239,60 @@ export class AnnotationsEffects {
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
     concatMap(([action, styles, selectedAnnotation]) => {
       const selectedStyle = styles.find(s => s.id === action.selectedStyleId);
-      const { lineColor, fillColor, strokeWidth } = selectedStyle;
-      const linePattern = linePatternMap[selectedStyle.linePattern].strokeDashArray;
+      const {
+        lineColor: baseStroke,
+        fillColor: baseFill,
+        strokeWidth,
+        pointStyle: circleStyle,
+        pointColor: baseVertexStroke,
+        pointSize: radius,
+        highlighterColor,
+        highlighterWidth
+      } = selectedStyle;
+
+      const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
       const commandArgs = {
         groupId: selectedAnnotation.id,
-        baseVertexStroke: lineColor,
-        baseFill: fillColor,
-        baseStrokeDashArray: linePattern,
-        baseStroke: lineColor,
-        stroke: lineColor,
-        strokeWidth: strokeWidth,
-        vertexStroke: lineColor,
-        styleId: action.selectedStyleId
+        highlighterColor,
+        highlighterWidth,
+        strokeWidth,
+        baseVertexStroke,
+        baseFill,
+        baseStrokeDashArray,
+        baseStroke,
+        styleId: action.selectedStyleId,
+        circleStyle,
+        radius
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationWorkspaceLabelChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationWorkspaceLabelChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotation]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation.id,
+        label: action.label,
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLabel, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationWorkspaceDetailScaleChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationWorkspaceDetailScaleChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotation]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation.id,
+        detailScale: action.detailScale
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectDetailScale, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })

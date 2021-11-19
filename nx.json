@@ -49,9 +49,6 @@
     "content-data": {
       "tags": ["scope:legacy"]
     },
-    "mepfeature": {
-      "tags": ["scope:legacy"]
-    },
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
@@ -484,6 +481,12 @@
     "shared-autocount-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
+    "shared-autocount-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-autocount-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
     "shared-user-interface-mep-infographic": {
       "tags": ["scope:shared", "type:ui"]
     },
@@ -505,14 +508,23 @@
     "shared-content-distributor-pricing-model": {
       "tags": ["scope:shared", "type:model"]
     },
-    "shared-content-providers-topaz-discovery-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
-    },
     "shared-feature-flags-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
     "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
+    },
+    "shared-content-provider-topaz-assemblies-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-provider-topaz-discovery-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-user-interface-mep-toast": {
+      "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-content-distributor-shared-ui": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }

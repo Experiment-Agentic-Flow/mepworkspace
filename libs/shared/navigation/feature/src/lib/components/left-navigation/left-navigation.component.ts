@@ -1,6 +1,6 @@
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { NavigationConfig, NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType, MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MenuType, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Observable, of, Subject } from 'rxjs';
 import { takeUntil, withLatestFrom } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
@@ -32,7 +32,7 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
       });
   }
 
-  setMenuOptions(menuType: HcuiMenuType) {
+  setMenuOptions(menuType: MenuType) {
     if (menuType === undefined && this.navigationConfig.isDevelopment) {
       const menuOptions: MenuOptions = <any>{
         noMenuMessage:

@@ -5,6 +5,7 @@ import { hot } from 'jasmine-marbles';
 import { SharedCanvasFrameworkFeatureStateService } from './shared-canvas-framework-feature-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { of } from 'rxjs';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 describe('SharedCanvasFrameworkFeatureStateService', () => {
   let licenseFacade: Partial<LicenseFacade>;
@@ -17,12 +18,16 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       saveUserSettings() {},
     }
     const stylesFacadeStub = {};
+    const layersFacadeStub = {
+      activeLayerId$: of()
+    };
     TestBed.configureTestingModule({
       providers: [
         SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub}
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub},
+        { provide: LayersFacade, useFactory: () => layersFacadeStub}
       ],
     });
   });
@@ -33,6 +38,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableMergeSplitAnnotations$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -114,6 +128,24 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_PolarMode: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enablePolarModeTool$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableAddersElevation$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableLayers$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableLayers$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

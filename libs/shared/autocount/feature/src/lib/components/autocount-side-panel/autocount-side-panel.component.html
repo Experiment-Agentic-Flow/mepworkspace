@@ -17,14 +17,37 @@
     </ng-template>
 
     <ng-template #panelContent>
-      <p>autoCount-panel!</p>
+      <dx-accordion
+        #accordionSearchResults
+        [dataSource]="searchResults$ | async"
+        [collapsible]="true"
+        [multiple]="true"
+        [selectedItem]="null"
+      >
+        <div *dxTemplate="let searchResult of 'title'">
+          <div id="searchItemContainer">
+            <div id="searchItemNameContainer" class="nameContainer" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+              {{ searchResult.name }}
+            </div>
+            <div id="searchItemActionContainer" class="actionsContainer">
+              <div id="searchItemMatches" *ngIf="searchResult.isDone" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+                {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
+              </div>
+              <i id="searchItemDelete" class="ticons ticons-trash_outline" [hidden]="!searchResult.isDone" (click)="$event.stopPropagation();"></i>
+            </div>
+          </div>
+        </div>
+        <div *dxTemplate="let searchResult of 'item'">
+          <!-- search item inside content -->
+        </div>
+      </dx-accordion>
     </ng-template>
 
     <ng-template #panelFooter>
       <button id="repeatSearchButton" type="button" class="theme-button-secondary submit-button" disabled>
         {{ t('repeatSearch') }}
       </button>
-      <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onLaunchNewSerach()">
+      <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">
         {{ t('newSearch') }}
       </button>
     </ng-template>
