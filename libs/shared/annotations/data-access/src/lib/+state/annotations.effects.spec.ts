@@ -692,7 +692,7 @@ describe('AnnotationEffects', () => {
       );
     });
   });
-  describe('annotationWorkspaceLabelChanged$', () => {
+  describe('annotationNoteTextChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const text = 'test';

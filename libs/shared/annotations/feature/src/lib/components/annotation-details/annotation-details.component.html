@@ -24,9 +24,8 @@
               <div class="form-group">
                 <label for="updateNoteTextInput" class="theme-input-label">
                   {{ t('text') }}
-                  <span class="item-required-mark">&nbsp;*</span>
                 </label>
-                <input #updateNoteTextInput id="updateNoteTextInput" (keyup)="changeNoteText($event.target.value)" class="theme-input" name="workspaceLabel"
+                <input #updateNoteTextInput id="updateNoteTextInput"  (keyup)="onChangeNoteText($event.target.value)" class="theme-input" name="workspaceLabel"
                   formControlName="text" [placeholder]="t('text')" />          
               </div>
             

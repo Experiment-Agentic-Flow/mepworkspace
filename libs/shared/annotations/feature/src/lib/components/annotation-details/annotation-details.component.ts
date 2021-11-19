@@ -39,7 +39,8 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     return this.form.get('detailScale');
   }
   previouseNoteTextValue: string;
-  private updateNotetextValue: Subject<string> = new Subject();
+   updateNotetextValue: Subject<string> = new Subject();
+   updateNotetextValue$ = this.updateNotetextValue.asObservable();
   get text() {
     return this.updateNoteform.get('text');
   }
@@ -69,9 +70,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
         this.detailScale.setValue(detailScale?.name);
         this.label.setValue(this.annotationGroupDetails.annotations[0].label);
-        if (this.annotationGroupDetails?.annotations[0]?.groupType ===  AnnotationsConstants.GROUP_TYPE.stickyNote) {
-          this.previouseNoteTextValue = this.annotationGroupDetails.annotations[0]?.text;
-          this.text.setValue(this.annotationGroupDetails.annotations[0]?.text);
+        if (this.annotationGroupDetails.annotations[0].groupType ===  AnnotationsConstants.GROUP_TYPE.stickyNote) {
+          this.previouseNoteTextValue = this.annotationGroupDetails.annotations[0].text;
+          this.text.setValue(this.annotationGroupDetails.annotations[0].text);
         }
       }
     });
@@ -92,11 +93,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       this.annotationType = annotationType;
     });
     
-    this.updateNotetextValue.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
-      if(this.previouseNoteTextValue != selectedNoteTextValue){
-       this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
-      }   
-     });
+    this.updateNotetextValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
+      this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
+    });
   }
 
   onWorkspaceLabelChanged(event: string) {
@@ -113,7 +112,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
   }
-  changeNoteText(ev) {
-    this.updateNotetextValue.next(ev);
+  onChangeNoteText(event: string) {
+    if (event && this.previouseNoteTextValue != event) {
+    this.updateNotetextValue.next(event);
+    }
   }
 }
