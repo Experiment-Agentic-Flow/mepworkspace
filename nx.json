@@ -522,6 +522,9 @@
     },
     "shared-user-interface-mep-toast": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-content-distributor-shared-ui": {
+      "tags": ["scope:shared", "type:ui"]
     }
   }
 }
