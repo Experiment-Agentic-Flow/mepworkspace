@@ -15,6 +15,8 @@ export class LayersFacade {
   isBusy$ = this.store.select(layersQuery.isBusy);
   IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
   selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
+  activeLayer$ = this.store.select(layersQuery.getActiveLayer);
+  activeLayerId$ = this.store.select(layersQuery.getActiveLayerId);
 
   constructor(private store: Store<fromLayers.LayersPartialState>) { }
 
@@ -39,4 +41,8 @@ export class LayersFacade {
 
   deleteLayer = () =>
     this.store.dispatch(LayersActions.deleteLayer());
+
+  setActiveLayer = (layerId: string) => {
+    this.store.dispatch(LayersActions.setActiveLayer({ layerId }));
+  }
 }
