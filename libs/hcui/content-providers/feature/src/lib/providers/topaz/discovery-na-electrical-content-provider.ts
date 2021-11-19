@@ -5,7 +5,10 @@ import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
-import { DiscoverySearchAdapter, DiscoverySearchService } from '@hcworkspace/shared/content-providers/topaz/discovery/data-access';
+import {
+  DiscoverySearchAdapter,
+  DiscoverySearchService,
+} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
@@ -46,7 +49,7 @@ export class DiscoveryNAElectricalContentProvider implements ContentProvider {
           itemDescription: topazFitting.longDescription,
           size: topazFitting.size,
           measureType: topazFitting.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
-          laborHours:  topazFitting.trimbleLabor || 0,
+          laborHours: topazFitting.trimbleLabor || 0,
           unitPrice: topazFitting.usPrice,
           itemId: itemId,
           manufacturerName: topazFitting.manufacturerName,
