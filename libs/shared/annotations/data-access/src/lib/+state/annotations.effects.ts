@@ -246,6 +246,7 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
+  
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
