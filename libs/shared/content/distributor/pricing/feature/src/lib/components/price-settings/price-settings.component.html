@@ -2,14 +2,24 @@
   <div class="title">
     <h2 class="items" id="priceSettingsTitle">{{ t('priceSettings') }}</h2>
     <div class="items action-items">
-      <button id="btnCancel" class="theme-button-secondary action-item" (click)="onCancelClick()">
-        {{ t('cancel') }}
-      </button>
-    </div>
-  </div>
-      <button id="btnGetPrices" class="theme-button-primary action-item" (click)="onGetPrices()">
+      <div class="action-button">
+        <button id="btnCancel" class="theme-button-secondary action-item" (click)="onCancelClick()">
+          {{ t('cancel') }}
+        </button>
+      </div>
+      <div class="action-button" id="getPricesDiv">
+      <button id="btnGetPrices" 
+          class="theme-button-primary action-item" 
+          [disabled]="(selectedDistributors$ | async).length === 0" 
+          (click)="onGetPrices()">
         {{ t('getPrices') }}
       </button>
+        <dx-tooltip target="#getPricesDiv" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ (selectedDistributors$ | async).length === 0 ? 'disabled' : '' }}</p>
+          </div>
+        </dx-tooltip>
+      </div>
     </div>
   <div class="title">
     <h4 id="distributorGridTitle">{{ t('distributorsGrid.listTitle') }}</h4>

@@ -19,7 +19,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
         component: PriceSettingsComponent,
       },
       {
-        path: 'summary/pricing/pricing-results',
+        path: 'pricing-results',
         component: PricingResultsComponent,
       }
     ],
