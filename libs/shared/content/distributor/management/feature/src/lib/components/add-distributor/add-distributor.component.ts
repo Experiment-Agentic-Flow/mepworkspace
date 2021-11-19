@@ -28,10 +28,10 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   searchPerformed = false;
   searchCriteriaForm: FormGroup;
   distances: DistributorDistance[] = [
-    { description: '1 mile', distance: 1 },
-    { description: '5 miles', distance: 5 },
-    { description: '10 miles', distance: 10 },
-    { description: '15 miles', distance: 15 },
+    { description: '1 mile', distance: 1609 },
+    { description: '5 miles', distance: 8047 },
+    { description: '10 miles', distance: 16093 },
+    { description: '15 miles', distance: 24140 },
     { description: 'over 20 miles', distance: -1 },
   ];
   industries = ['Electrical', 'Mechanical', 'Plumbing', 'H&V'];

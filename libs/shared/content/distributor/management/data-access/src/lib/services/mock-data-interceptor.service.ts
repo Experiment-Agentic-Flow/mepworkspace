@@ -86,9 +86,6 @@ export class MockDataInterceptService implements HttpInterceptor {
         return {
           ...distributor,
           status: DistributorStatus.Available,
-          distance: distributor.distance
-            ? distributor.distance + (distributor.distance === 1 ? ' mile' : ' miles')
-            : undefined,
         };
       });
   }

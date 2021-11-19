@@ -3,6 +3,7 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/templates/distributor-status-cell-template.component';
 import { AddDistributorGridColumnDefinition } from './add-distributor-grid-column-definition';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { DistributorDistanceCellTemplateComponent } from '../templates/distributor-distance-cell-template.component';
 
 describe('AddDistributorGridColumnDefinition', () => {
   beforeEach(() => {
@@ -45,6 +46,10 @@ describe('AddDistributorGridColumnDefinition', () => {
         propertyName: 'distance',
         expected: {
           dataField: 'distance',
+          customCellTemplate: {
+            templateName: 'distanceTemplate',
+            component: DistributorDistanceCellTemplateComponent,
+          },
         },
       },
       {
