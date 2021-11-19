@@ -9,8 +9,8 @@ describe('Shared layers feature transloco scope', () => {
   describe('Each language translation strings', () => {
 
     const layerSection = ["layer", "manageLayer", "selectLayer", "noItemsFound"];
-    const manageLayer = ["name", "defaultStyle", "createLayer", "defaultLayer", "deleteLayer"];
-    const createLayer = ["name", "enterName", "nameRequired", "duplicateName", "defaultStyle", "selectStyle", "create", "cancel"];
+    const manageLayer = ["name", "defaultStyle", "createLayer", "defaultLayer", "deleteLayer", "editLayer"];
+    const createLayer = ["name", "enterName", "nameRequired", "duplicateName", "defaultStyle", "selectStyle", "create", "cancel", "save"];
             
     ['en-US', 'en-GB', 'de', 'fr'].forEach((value) =>
       it(`should check translation strings for (${value})`, async () => {
