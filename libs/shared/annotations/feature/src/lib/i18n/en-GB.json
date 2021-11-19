@@ -41,11 +41,18 @@
     "totalSegments": "Total Segments",
     "area": "Area",
     "perimeter": "Perimeter",
-    "includeInCount": "Include in Count"
+    "includeInCount": "Include in Count",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "nameRequired": "Name is required",
+    "scaleLabel": "Scale"
   },
   "sidebar": {
     "annotation": "Annotation",
     "apply":"Apply",
     "close":"Close"
+  },
+  "canvas": {
+    "calibratedScaleName": "Calibrated"
   }
 }

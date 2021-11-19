@@ -5,9 +5,3 @@ export * from './lib/config/topaz-data-access.config';
 export * from './lib/models/topaz-item-view.model';
 export * from './lib/models/topaz-data-filter.model'
 export * from './lib/adapters/topaz-search.adapter';
-export * from './lib/adapters/assembly-search.adapter';
-export * from './lib/services/assembly-search.service';
-export * from './lib/models/assemblies/assembly-detail.model';
-export * from './lib/models/assemblies/assembly-component.model';
-export * from './lib/models/assemblies/accubid-data.model';
-export * from './lib/models/assemblies/trade-service-data.model';

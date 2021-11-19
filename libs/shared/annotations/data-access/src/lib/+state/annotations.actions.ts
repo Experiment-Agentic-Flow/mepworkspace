@@ -1,6 +1,7 @@
 import { createAction, union } from '@ngrx/store';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/shared/drawings/data-access';
 
 export const createAnnotationGroup = createAction(
   '[Annotations] Create AnnotationGroup',
@@ -168,6 +169,16 @@ export const clearSelectedAnnotationId = createAction(
 export const includeInCount = createAction(
   '[Annotations] Include In Count',
   (counted: boolean) => ({ counted })
+  );
+  
+export const annotationWorkspaceLabelChanged = createAction(
+  '[Annotations] Workspace label Changed',
+  (label: string) => ({ label })
+);
+
+export const annotationWorkspaceDetailScaleChanged = createAction(
+  '[Annotations] Workspace detail scale Changed',
+  (detailScale: Scale) => ({ detailScale })
 );
 
 const allAnnotationActions = union({
@@ -206,7 +217,9 @@ const allAnnotationActions = union({
   annotationStyleChanged,
   setSelectedAnnotationId,
   clearSelectedAnnotationId,
-  includeInCount
+  includeInCount,
+  annotationWorkspaceLabelChanged,
+  annotationWorkspaceDetailScaleChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
