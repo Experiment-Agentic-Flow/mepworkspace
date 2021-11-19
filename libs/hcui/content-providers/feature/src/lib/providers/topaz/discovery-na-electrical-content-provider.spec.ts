@@ -3,7 +3,7 @@ import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/
 import {
   DiscoverySearchAdapter,
   DiscoverySearchService,
-} from '@hcworkspace/shared/content-providers/topaz/discovery/data-access';
+} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { scopeName } from '../../transloco.scope';

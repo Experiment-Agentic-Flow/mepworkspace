@@ -38,6 +38,21 @@ const getWbsByIndustryRegionTier = createSelector(
       : []
 );
 
+const getTreeIdColors = createSelector(
+  getAllWbsReferenceData,
+  (wbsReferenceData: WbsReferenceData[], props: { treeIds: string[] }) =>
+    wbsReferenceData
+      ? wbsReferenceData
+          .filter((data) => props.treeIds.find((treeId) => treeId === data.treeId))
+          .map((data) => {
+            return {
+              treeId: data.treeId, 
+              color: data.color
+            };
+          })
+      : []
+);
+
 //WBS forest
 const getForestId = createSelector(getWbsState, (state) => state.customerForest);
 
@@ -88,5 +103,6 @@ export const wbsQuery = {
   getFilteredActiveNodes,
   getIsManageWbsSliderOpened,
   getIsWbsUpdateInProgress,
-  getLastUsedWorkBreakdowns
+  getLastUsedWorkBreakdowns,
+  getTreeIdColors
 };
