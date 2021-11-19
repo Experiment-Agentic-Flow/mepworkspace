@@ -126,7 +126,7 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   private isValidCoordinate(coordinate: number): boolean {
-    return !isNaN(coordinate) && coordinate != 0;
+    return !isNaN(coordinate) && coordinate !== 0;
   }
 
   private calculatePatternArea(object: fabric.Rect) {
