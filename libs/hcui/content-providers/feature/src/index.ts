@@ -1,5 +1,4 @@
-export * from './lib/hcui-content-providers-feature.module';
-export * from './lib/providers/assemblies/assemblies-content-provider';
+export * from './lib/hcui-content-providers-feature.module';;
 export * from './lib/providers/building-data/building-data-content-provider';
 export * from './lib/providers/my-content/item-library-content-provider';
 export * from './lib/providers/my-content/favorites-content-provider';
@@ -9,5 +8,5 @@ export * from './lib/providers/luckins/luckins-igh-content-provider';
 export * from './lib/providers/topaz/topaz-ca-electrical-content-provider';
 export * from './lib/providers/topaz/topaz-us-electrical-content-provider';
 export * from './lib/providers/topaz/discovery-na-electrical-content-provider';
-export * from './lib/providers/topaz/discovery-assemblies-content-provider';
+export * from './lib/providers/topaz/assemblies-content-provider';
 export * from './lib/application-services/state.service';
