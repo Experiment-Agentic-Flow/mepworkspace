@@ -270,8 +270,8 @@ describe('Wbs Selectors', () => {
     const result = wbsQuery.getLastUsedWorkBreakdowns(storeState);
     expect(result).toEqual([<any>{ nodeName: 'lastUsedNode' }]);
   });
-
-  it('getTreeIdColors should return a WbsReferenceData list by provided treeIds', () => {
+  
+  it('getTreeIdColors should return a list with the treeId and color', () => {
     const wbsReferenceDataList: WbsReferenceData[] = [
       <any>{
         treeId: '1',
@@ -290,7 +290,7 @@ describe('Wbs Selectors', () => {
       },
     ];
 
-    const expectedwbsReferenceDataList = [
+    const treeIdColorPairList = [
       <any>{
         treeId: '1',
         color: 'red',        
@@ -313,7 +313,7 @@ describe('Wbs Selectors', () => {
 
     expect(result).toBeTruthy();
     expect(result.length).toEqual(2);
-    expect(result).toEqual(expectedwbsReferenceDataList);
+    expect(result).toEqual(treeIdColorPairList);
   });
 
   it('getTreeIdColors should return an empty list when no tree is found by provided treeIds', () => {
