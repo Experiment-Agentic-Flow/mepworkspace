@@ -96,7 +96,9 @@ exports.config = {
     // './specs/polygonWorkspace/drawPolygonWorkspaceWithCustomStyle.e2e-spec.ts',
     // './specs/rectangularWorkspace/drawRectangularWorkspaceWithCustomStyle.e2e-spec.ts',
     // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
-   './specs/primaryAutoCount/createPrimaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts'
+    // './specs/primaryAutoCount/createPrimaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
+    './specs/primaryAutoCount/createPrimaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
@@ -133,7 +135,7 @@ exports.config = {
     showColors: true,
     defaultTimeoutInterval: 600000,
     print: function () {
-
+      
     }
   },
   onPrepare() {
