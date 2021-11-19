@@ -1,0 +1,86 @@
+<div class="performance-settings" id="performance-settings" *transloco="let t; read: 'settings'">
+  <form [formGroup]="performanceSettingsForm" novalidate class="settings-form" *ngIf="performanceSettingsForm">
+
+    <div class="form-group">
+      <div>
+        <input type="radio" class="perfomance-level" value="Default" formControlName="performanceLevel"
+          (change)="onPerformanceLevelChange($event)"
+          [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('performanceLevel').errors?.required}">
+        <span class="label-text">{{ t('performanceSettings.default') }}</span>
+        <p>
+          {{ t('performanceSettings.defaultDescription') }}
+        </p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div>
+        <input type="radio" class="perfomance-level" value="Faster" formControlName="performanceLevel"
+          (change)="onPerformanceLevelChange($event)"
+          [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('performanceLevel').errors?.required}">
+        <span class="label-text">{{ t('performanceSettings.faster') }}</span>
+        <p>
+          {{ t('performanceSettings.fasterDescription') }}
+        </p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div>
+        <input type="radio" class="perfomance-level" value="Fastest" formControlName="performanceLevel"
+          (change)="onPerformanceLevelChange($event)"
+          [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('performanceLevel').errors?.required}">
+        <span class="label-text">{{ t('performanceSettings.fastest') }}</span>
+        <p>
+          {{ t('performanceSettings.fastestDescription') }}
+        </p>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div>
+        <input type="radio" class="perfomance-level" value="Custom" formControlName="performanceLevel"
+          (change)="onPerformanceLevelChange($event)"
+          [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('performanceLevel').errors?.required}">
+        <span class="label-text">{{ t('performanceSettings.custom') }}</span>
+        <p>
+          {{ t('performanceSettings.customDescription') }}
+        </p>
+        <div class="custom-performance">
+          <div>
+            <input type="checkbox" class="isSkip" formControlName="isSkip"
+              [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('isSkip').errors?.required}">
+            <span class="label-text">{{ t('performanceSettings.skip') }}</span>
+            <p>
+              {{ t('performanceSettings.skipDescription') }}
+            </p>
+          </div>
+
+          <div>
+            <input type="checkbox" class="isKeepCaching" formControlName="isKeepCaching"
+              [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('isKeepCaching').errors?.required}">
+            <span class="label-text">{{ t('performanceSettings.keepCaching') }}</span>
+            <p>
+              {{ t('performanceSettings.keepCachingDescription') }}
+            </p>
+          </div>
+
+          <div>
+            <span class="label-text cacheMs">{{ t('performanceSettings.cacheMs') }}</span>
+            <p>
+              {{ t('performanceSettings.cacheMsDescription') }}
+            </p>
+            <input type="number" class="cacheDuration" formControlName="cacheDuration"
+              [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('cacheDuration').errors?.required}">
+
+            <div *ngIf="!performanceSettingsForm.pristine && performanceSettingsForm.get('cacheDuration').errors"
+              class="invalid">
+              {{ t('performanceSettings.cacheMsError') }}
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

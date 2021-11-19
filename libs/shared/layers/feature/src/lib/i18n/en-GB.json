@@ -10,7 +10,8 @@
     "defaultStyle": "Default Style",
     "createLayer": "Create Layer",
     "defaultLayer": "Default",
-    "deleteLayer": "Delete"
+    "deleteLayer": "Delete",
+    "editLayer": "Edit Layer"
   },
   "createLayer": {
     "name": "Name",
@@ -20,6 +21,7 @@
     "defaultStyle": "Default Style",
     "selectStyle": "Select Style",
     "create": "Create",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "save": "Save"
   }
 }

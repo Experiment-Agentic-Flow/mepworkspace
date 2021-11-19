@@ -1,0 +1,21 @@
+<ng-select
+  id="layer-selector"
+  [clearable]="false"
+  [searchable]="false"
+  [items]="layers$ | async"
+  [(ngModel)]="_selectedLayerId"
+  (change)="onLayerSelectionChanged($event)"
+  bindLabel="nodeName"
+  bindValue="id"
+  [loading]="true"
+  [closeOnSelect]="true"
+>
+  <ng-template ng-loadingspinner-tmp>
+    <span></span>
+  </ng-template>
+  <ng-template ng-footer-tmp *transloco="let t; read: 'layersFeature.layerSection'">
+    <div id="manage-layers" (click)="onManageLayerClicked()">
+      {{ t('manageLayer') }}
+    </div>
+  </ng-template>
+</ng-select>
