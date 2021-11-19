@@ -1,4 +1,4 @@
-export { ObjectConnection } from './lib/core/connection';
+export { ObjectConnection, ObjectConnectionIds } from './lib/core/connection';
 export * from './lib/canvas-manager';
 export * from './lib/core/annotation-delete.processor';
 export * from './lib/config/constants';

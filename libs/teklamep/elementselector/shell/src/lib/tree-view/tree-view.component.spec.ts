@@ -53,7 +53,6 @@ describe('TreeViewComponent', () => {
 
   const newValue = 'test_value';
   const noDataWarning = false;
-
   const testManufacturers = [
     {
       id: 'test_id',
@@ -133,6 +132,7 @@ describe('TreeViewComponent', () => {
     },
     EditComponent: {
       editComponent: undefined,
+      isComponentLoading: false,
     },
     SelectedItem: {
       manufacturerName: 'test_manufacturerName',
@@ -454,6 +454,26 @@ describe('TreeViewComponent', () => {
 
     expect(service.toggleWarning).toHaveBeenCalledTimes(1);
     expect(service.toggleWarning).toHaveBeenCalledWith(errorUtil.noDataWarning);
+  });
+
+  it('test on init close warning when component is loading', () => {
+    (component as any).handlerService = service;
+    spyOn(service, 'toggleWarning');
+    store.setState({
+      ...mockedState,
+      EditComponent: {
+        ...mockedState.EditComponent,
+        isComponentLoading: true,
+      },
+      TreeView: {
+        ...mockedState.TreeView,
+        manufacturers: [],
+        noContent: true,
+      },
+    });
+
+    expect(service.toggleWarning).toHaveBeenCalledTimes(1);
+    expect(service.toggleWarning).toHaveBeenCalledWith(errorUtil.noDataWarning, true);
   });
 
   using
@@ -824,13 +844,14 @@ describe('TreeViewComponent', () => {
 
     using
       .cases(
-        [undefined, 0],
+        [undefined, true, 0],
         [
           {
             attributeSets: {
               item: { data: { manufacturer: 'invalid_manufacturer' } },
             },
           },
+          false,
           0,
         ],
         [
@@ -844,6 +865,7 @@ describe('TreeViewComponent', () => {
               },
             },
           },
+          false,
           0,
         ],
         [
@@ -854,12 +876,13 @@ describe('TreeViewComponent', () => {
               },
             },
           },
+          false,
           1,
         ]
       )
-      .it('preselectProductLine', (editComponent, selectItemCalledTimes) => {
+      .it('preselectProductLine', (editComponent, isComponentLoading, selectItemCalledTimes) => {
         spyOn(component, 'selectItem').and.callFake(() => {});
-        store.setState({ ...mockedState, EditComponent: { editComponent } });
+        store.setState({ ...mockedState, EditComponent: { editComponent, isComponentLoading } });
         component.manufacturers = TreeViewComponentMocks.manufacturers;
 
         component.preselectProductLine();
