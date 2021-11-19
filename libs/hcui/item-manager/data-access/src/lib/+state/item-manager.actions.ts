@@ -1,7 +1,6 @@
 import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
-import { ActiveArea } from '../models/active-area';
 import { FavoriteViewModel, FavoriteItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export const loadFolder = createAction(
@@ -105,11 +104,6 @@ export const addFavoriteListSuccess = createAction (
 export const addFavoriteListFailed = createAction (
     '[Item Manager] Add Favorite List Error',
     (payload: any) => ({payload})
-);
-
-export const setActiveArea = createAction(
-    '[Item Manager] Set Active Area',
-    (payload: ActiveArea) => ({payload})
 );
 
 export const setSelectedItem = createAction(
@@ -344,7 +338,6 @@ const allItemManagerActions = union({
   loadFavoriteLists,
   loadFavoriteListsSuccess,
   loadFavoriteListsFailed,
-  setActiveArea,
   setSelectedItem,
   setBreadCrumbs,
   setHeader,

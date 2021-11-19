@@ -59,7 +59,8 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     filters: false,
-    mergeSplit: false
+    mergeSplit: false,
+    canvasRendering: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
@@ -74,6 +75,8 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
+  distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
+  distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod url yet
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
@@ -110,5 +113,4 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-  distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
 };

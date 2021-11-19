@@ -7,12 +7,13 @@ import { ContentDataService } from './content-data.service';
 import {
   ComponentPropertyPathConstants,
   PropertyConstants,
+  FileResponse,
   ViewBodyFilter,
+  FileItem,
 } from '@hcworkspace/teklamep/shared/content-service';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { FilterProperties } from './models/filter-properties';
-import { SearchFilterCategory } from './models/search-filter-category';
 
 describe('ContentDataService', () => {
   let service: ContentDataService;
@@ -276,23 +277,11 @@ describe('ContentDataService', () => {
       ],
     };
 
-    const file = {
-      items: [
-        {
-          identifier: 'imageId1',
-          item: {
-            downloadUrl: 'mockUrlImage',
-            filePath: 'mock.png',
-          },
-        },
-        {
-          identifier: 'tirmbimId2',
-          item: {
-            downloadUrl: 'mockUrlTrimbim',
-            filePath: 'mock.trb',
-          },
-        },
-      ],
+    const file: FileResponse = {
+      itemCount: 1,
+      items: [],
+      missingCount: 0,
+      requestCount: 1,
     };
 
     spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
@@ -300,15 +289,15 @@ describe('ContentDataService', () => {
     spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
     spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
     spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
+    spyOn(service, 'setImageAndTrimbim').and.callFake(() => {});
 
     const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
 
     expect(result.data.length).toEqual(2);
-    expect(result.data[0].image).toEqual(file.items[0].item.downloadUrl);
-    expect(result.data[0].trimbimUrl).toEqual(file.items[1].item.downloadUrl);
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+    expect(service.setImageAndTrimbim).toHaveBeenCalledTimes(2);
   });
 
   it('getPaginatedDataByFiltersNoFiles', async () => {
@@ -348,72 +337,6 @@ describe('ContentDataService', () => {
     expect(result.data[0].trimbimUrl).toBeUndefined();
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
-    expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
-  });
-
-  it('getPaginatedDataByFiltersOnlyImages', async () => {
-    const testData = {
-      items: [
-        {
-          id: 'test_1',
-          contributors: [
-            {
-              provider: 'stabi',
-              files: [
-                {
-                  fileId: 'imageId1',
-                },
-                {
-                  fileId: 'tirmbimId1',
-                },
-              ],
-            },
-          ],
-        },
-        {
-          id: 'test_2',
-          contributors: [
-            {
-              provider: 'stabi',
-              files: [
-                {
-                  fileId: 'imageId2',
-                },
-                {
-                  fileId: 'tirmbimId2',
-                },
-              ],
-            },
-          ],
-        },
-      ],
-    };
-
-    const file = {
-      items: [
-        {
-          identifier: 'imageId1',
-          item: {
-            downloadUrl: 'mockUrlImage',
-            filePath: 'mock.png',
-          },
-        },
-      ],
-    };
-
-    spyOn(service as any, 'createViewFilters').and.returnValue(undefined);
-    spyOn(service as any, 'createComponentFilters').and.returnValue(undefined);
-    spyOn(service as any, 'checkPaginatedDataInCache').and.returnValue(undefined);
-    spyOn((service as any).contentService, 'getPaginatedDataByFilters').and.returnValue(of(testData));
-    spyOn(service as any, 'getComponentFiles').and.returnValue(of(file));
-
-    const result = await service.getPaginatedDataByFilters(undefined, 1, 1);
-
-    expect(result.data.length).toEqual(2);
-    expect(result.data[0].image).toEqual(file.items[0].item.downloadUrl);
-    expect(result.data[0].trimbimUrl).toEqual(undefined);
-    expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentFiles).toHaveBeenCalledTimes(2);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
   });
 
@@ -471,6 +394,60 @@ describe('ContentDataService', () => {
     expect((service as any).contentService.getPaginatedDataByFilters).toHaveBeenCalledTimes(0);
     expect((service as any).getComponentFiles).toHaveBeenCalledTimes(0);
     expect((service as any).checkPaginatedDataInCache).toHaveBeenCalledTimes(1);
+  });
+
+  it('setImageAndTrimbim', () => {
+    const fileItem: FileItem = {
+      identifier: 'id',
+      item: {
+        downloadUrl: 'trimbimUrl',
+        fileId: 'fileId1',
+        filePath: 'somepath.trb',
+        md5: 'md51',
+        size: 1,
+      },
+    };
+    const testFileResponse: FileResponse = {
+      itemCount: 1,
+      items: [fileItem, { ...fileItem, item: { ...fileItem.item, filePath: 'image.png', downloadUrl: 'imageUrl' } }],
+      missingCount: 0,
+      requestCount: 1,
+    };
+
+    const element: any = { id: 'someElement' };
+
+    service.setImageAndTrimbim(testFileResponse, element);
+
+    expect(element.image).toEqual('imageUrl');
+    expect(element.trimbimUrl).toEqual('trimbimUrl');
+  });
+
+  it('setImageAndTrimbim - no files', () => {
+    const testFileResponse: FileResponse = {
+      itemCount: 1,
+      items: [],
+      missingCount: 0,
+      requestCount: 1,
+    };
+
+    const element: any = { id: 'someElement' };
+
+    service.setImageAndTrimbim(testFileResponse, element);
+
+    expect(element.image).toEqual(undefined);
+    expect(element.trimbimUrl).toEqual(undefined);
+  });
+
+  it('setImageAndTrimbim - null response', () => {
+    const element: any = { id: 'someElement' };
+
+    const elementCoppy: any = { ...element };
+
+    service.setImageAndTrimbim(null, element);
+
+    expect(element.image).not.toBeDefined();
+    expect(element.trimbimUrl).not.toBeDefined();
+    expect(element).toEqual(elementCoppy);
   });
 
   it('getAllManufacturersForFilters', async () => {

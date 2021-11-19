@@ -31,7 +31,7 @@ export class NewGraphicalTakeoffPage {
   CommitButton = element(by.id('submitButton'));
   CreateAndCommitGraphicalButton = element(by.id('submitButton'));
   CreateAndCommitFullScreenButton = element(by.id('submitButton'));
-  CreateItemButton = element(by.id('commonButtonContainer'));
+  CreateItemButton = element(by.id('secondaryButtonContainer'));
   ContentSource = element(by.id('contentSearchContainer')).element(by.id('content-sources'));
   ContentSourceToSelect = element.all(by.css('[class="ng-option-label"]'));
   CustomItemButton = element(by.id('estimateTakeoffCustomItem'));

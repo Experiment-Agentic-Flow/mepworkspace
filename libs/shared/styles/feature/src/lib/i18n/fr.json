@@ -57,7 +57,8 @@
     "create": "Créer",
     "cancel": "Annuler",
     "save": "Enregistrer",
-    "duplicateName": "Veuillez entrer un nom de style unique"
+    "duplicateName": "Veuillez entrer un nom de style unique",
+    "pointPreviewText": "Aperçu de la puce"
   },
   "styleSelector": {
     "manageStyles": "Gérer les styles"
