@@ -29,6 +29,12 @@
       </ng-select>
     </div>
   </div>
+  <div class="control-section" *ngIf="(enableLayersFeature$ | async)">
+    <div class="inner-container right-separator">
+      <mep-layer-selector
+          (layerSelectionChanged)="setActiveLayerAndStyle($event)"></mep-layer-selector>
+    </div>
+ </div>
   <div class="control-section" *ngIf="(enableStylesFeature$ | async)">
     <div class="inner-container right-separator styles-container">
       <mep-style-selector
