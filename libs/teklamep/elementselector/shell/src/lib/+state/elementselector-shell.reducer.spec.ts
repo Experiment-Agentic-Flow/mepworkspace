@@ -119,6 +119,7 @@ describe('ESShell Reducer', () => {
     },
     EditComponent: {
       editComponent: undefined,
+      isComponentLoading: true
     },
     SelectedItem: {
       manufacturerName: 'test_manufacturerName',
@@ -135,12 +136,14 @@ describe('ESShell Reducer', () => {
 
     using
       .cases(
-        [{} as any, initialEditComponentState.editComponent],
+        [{} as any, initialEditComponentState.editComponent, true],
         [
           ESActions.loadToBeEditedComponentSuccess({
             editComponent: newValue,
+      
           }),
           newValue,
+          false,
         ],
         [
           ESActions.loadToBeEditedComponentFail({
@@ -148,11 +151,13 @@ describe('ESShell Reducer', () => {
             errorType: newValue,
           }),
           null,
+          false
         ]
       )
-      .it('actions', (action, expectedEditComponent) => {
+      .it('actions', (action, expectedEditComponent, expectedLoadingState) => {
         const result = reducerEditComponent(initialEditComponentState, action);
         expect(result.editComponent).toBe(expectedEditComponent);
+        expect(result.isComponentLoading).toBe(expectedLoadingState);
       });
   });
 
