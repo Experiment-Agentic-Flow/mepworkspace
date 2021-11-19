@@ -203,7 +203,8 @@
       "@hcworkspace/shared/content/provider/topaz/discovery/data-access": [
         "libs/shared/content/provider/topaz/discovery/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"]
+      "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
+      "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
