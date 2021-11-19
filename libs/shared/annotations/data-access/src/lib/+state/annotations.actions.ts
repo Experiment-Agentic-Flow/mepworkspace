@@ -161,6 +161,7 @@ export const annotationNoteTextChanged = createAction(
   '[Annotations] Note text Changed',
   (text: string) => ({ text })
 );
+
 export const annotationWorkspaceLabelChanged = createAction(
   '[Annotations] Workspace label Changed',
   (label: string) => ({ label })
