@@ -12,6 +12,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
  @Injectable()
 export class TakeoffAuditTrailGridUkConfig {
   options: MEPGridOptions;
+
   constructor(
     private columnDefinitions: TakeoffAuditTrailGridColumnDefinition,
     private stateService: StateService,
@@ -24,6 +25,7 @@ export class TakeoffAuditTrailGridUkConfig {
       this.options.currencySymbol = symbol;
     });
   }
+  
   private getGridColumns() {
     return [
       this.columnDefinitions.catalogNumber,
