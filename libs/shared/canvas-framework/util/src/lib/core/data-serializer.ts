@@ -1,3 +1,5 @@
+import { Injectable } from '@angular/core';
+import { AnnotationObjectStyler, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import Config from '../config/config';
@@ -5,8 +7,6 @@ import Constants from '../config/constants';
 import CallbackHandler from './callback-handler';
 import Selector from './selector';
 import Utilities from './utilities';
-import { AnnotationObjectInfo, AnnotationSerializer, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { Injectable } from '@angular/core';
 
 /**
  * data persistence functions
@@ -16,7 +16,11 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export default class DataSerializer {
-  constructor(private annotationSerializer: AnnotationSerializer) {}
+  constructor(
+    private annotationSerializer: AnnotationSerializer,
+    private annotationObjectStyler: AnnotationObjectStyler,
+    private utilities: Utilities
+  ) {}
 
   serializeObject(objectToSerialize) {
     if (objectToSerialize.id === undefined) {
@@ -87,7 +91,7 @@ export default class DataSerializer {
             if (options.unCount) {
               annotation.counted = false;
               groupCount.countedCount--;
-              Utilities.setObjectSpecialStyle(annotation);
+              this.utilities.setObjectSpecialStyle(annotation);
             }
             if (annotation.shadow) {
               annotation.set('shadow', null);
@@ -122,8 +126,9 @@ export default class DataSerializer {
             objects.push(object);
             //  objects.push(annotation);
             //TODO remove side effects
-            if (Config.renderShadows && hasShadow)
-              annotation.set('shadow', new fabric.Shadow(Utilities.drawShadow(Config.UNLINKED_SHADOW)));
+            if (Config.renderShadows && hasShadow) {
+              annotation.set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+            }
           }
         }
         // prevent null saves

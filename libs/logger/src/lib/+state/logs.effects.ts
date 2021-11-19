@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions } from '@ngrx/effects';
+import { createEffect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 
 import { LogsPartialState, Log } from './logs.reducer';
@@ -9,8 +9,8 @@ import { map } from 'rxjs/operators';
 
 @Injectable()
 export class LogsEffects {
-  @Effect()
-  loadLogs$ = this.dataPersistence.fetch(LogsActionTypes.LoadLogs, {
+  
+  loadLogs$ = createEffect(() => this.dataPersistence.fetch(LogsActionTypes.LoadLogs, {
     run: (action: LoadLogs, state: LogsPartialState) => {
       return this.loggerService.getLogs().pipe(
         map ( data => {
@@ -23,10 +23,10 @@ export class LogsEffects {
       console.error('Error', error);
       return new LogsLoadError(error);
     }
-  });
+  }));
 
-  @Effect()
-  saveLog$ = this.dataPersistence.pessimisticUpdate(LogsActionTypes.AddLog, {
+  
+  saveLog$ = createEffect(() => this.dataPersistence.pessimisticUpdate(LogsActionTypes.AddLog, {
     run: (action: AddLog) => {
       return this.loggerService.saveLog(action.logType, action.message).pipe(
         map ( data => {
@@ -38,7 +38,7 @@ export class LogsEffects {
       console.error('Error', error);
       return new AddLogError(error);
     }
-  });
+  }));
 
   constructor(
     private actions$: Actions,

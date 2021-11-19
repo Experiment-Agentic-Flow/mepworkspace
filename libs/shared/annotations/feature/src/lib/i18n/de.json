@@ -37,11 +37,21 @@
     "unknown": "Unbekannt",
     "totalLength": "Gesamtlänge",
     "totalCount": "Gesamtanzahl",
-    "of": "von"
+    "of": "von",
+    "totalSegments": "Segmente insgesamt",
+    "area": "Bereich",
+    "perimeter": "Umfang",
+    "nameLabel": "Name",
+    "namePlaceholder": "Name eingeben",
+    "nameRequired": "Name ist erforderlich",
+    "scaleLabel": "Masstab"
   },
   "sidebar": {
     "annotation": "Anmerkung",
     "apply": "Anwenden",
     "close": "Schliessen"
+  },
+  "canvas": {
+    "calibratedScaleName": "[Calibrated]"
   }
 }

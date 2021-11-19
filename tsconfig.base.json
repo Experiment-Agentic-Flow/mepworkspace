@@ -194,12 +194,15 @@
       "@hcworkspace/shared/content/distributor/pricing/model": [
         "libs/shared/content/distributor/pricing/model/src/index.ts"
       ],
-      "@hcworkspace/shared/content-providers/topaz/discovery/data-access": [
-        "libs/shared/content-providers/topaz/discovery/data-access/src/index.ts"
-      ],
       "@hcworkspace/shared/canvas-framework/feature": ["libs/shared/canvas-framework/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
+      "@hcworkspace/shared/content/provider/topaz/assemblies/data-access": [
+        "libs/shared/content/provider/topaz/assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/content/provider/topaz/discovery/data-access": [
+        "libs/shared/content/provider/topaz/discovery/data-access/src/index.ts"
+      ],
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"]
     }
