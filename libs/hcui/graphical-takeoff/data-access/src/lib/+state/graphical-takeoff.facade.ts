@@ -15,7 +15,8 @@ export class GraphicalTakeoffFacade {
 
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
-
+  updateScaleSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getUpdateScaleSuccess);
+  
   saveAnnotations() {
       this.store.dispatch(GraphicalTakeoffActions.saveAnnotations());
   }
