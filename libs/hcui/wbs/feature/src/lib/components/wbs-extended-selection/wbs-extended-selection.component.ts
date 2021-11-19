@@ -4,12 +4,13 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { take, takeWhile } from 'rxjs/operators';
+import { map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { combineLatest } from 'rxjs';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { FormGroup, FormControl } from '@angular/forms';
+import { Subject } from 'rxjs';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-wbs-extended-selection',
@@ -36,13 +37,12 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       expandMode: 'rowClick',
     },
   });
-
+  private readonly unsubscribe$ = new Subject<void>();
   dataSource: DataSource;
   activeWbsNodesExtended: WbsNodeExtended[];
   selectedNodesExtended: WbsNodeExtended[] = [];
   selectedNodesKeys: string[] = [];
   isDropDownOpened = false;
-  isAlive = true;
   isRepaint = false;
 
   constructor(
@@ -68,8 +68,22 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest([this.wbsStateService.estimateWbsTreeList$, this.wbsFacade.customerWbsNodes$])
-      .pipe(takeWhile(() => this.isAlive))
+    this.wbsStateService.estimateWbsTreeList$
+      .pipe(
+        switchMap((estimateWbsTreeList) => {
+          const wbsTreeList = cloneDeep(estimateWbsTreeList);
+          return this.wbsFacade.getTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
+            map((data) => {
+              wbsTreeList.forEach((wbsTree) => {
+                wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
+              });
+              return wbsTreeList;
+            })
+          );
+        }),
+        withLatestFrom(this.wbsFacade.customerWbsNodes$),
+        takeUntil(this.unsubscribe$),
+      )
       .subscribe(([wbsTreeList, customerWbsNodes]) => {
         this.activeWbsNodesExtended = this.items
           ? this.mapExtendedNodes(wbsTreeList, this.items)
@@ -82,6 +96,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.selection.showRowSelector = false;
     this.gridOptions.onRowClick = this.onRowClick;
+    this.gridOptions.onRowPrepared = this.onRowPrepared;
     this.gridOptions.filterRow = {
       visible: true,
       resetOperationText: this.translocoService.translate('estimateTakeoff.grid.options.reset'),
@@ -205,6 +220,16 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
     );
   }
 
+  onRowPrepared = (e) => {
+    if (!this.isSimpleMode) {
+      // Dynamically add a colored row border based on the color of the tree, for all rows of type 'data'
+      if (e && e.data && e.rowType === 'data') {
+        e.cells[0].cellElement.style.borderLeft = '4px solid';
+        e.cells[0].cellElement.style.borderLeftColor = e.data.color;
+      }
+    }
+  };
+
   onSelectedNodeRemoval(removedNode: WbsNodeExtended) {
     removedNode.isSelected = false; //set as false, so the checkbox is removed
 
@@ -231,7 +256,7 @@ export class WbsExtendedSelectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 
   private removeWbsFormControls(selectedWbsNode: WbsNodeExtended) {

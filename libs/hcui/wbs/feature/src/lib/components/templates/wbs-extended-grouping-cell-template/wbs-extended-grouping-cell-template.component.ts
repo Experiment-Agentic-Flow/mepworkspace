@@ -17,4 +17,8 @@ export class WbsExtendedGroupingCellTemplateComponent extends BaseCellTemplateCo
   getTreeName = (rowData) => {
     return rowData.displayValue;
   };
+
+  getColor = (rowData) => {
+    return rowData.collapsedItems ? rowData.collapsedItems[0].color : rowData.items[0].color;
+  };
 }
