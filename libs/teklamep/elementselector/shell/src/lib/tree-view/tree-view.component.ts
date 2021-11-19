@@ -39,6 +39,7 @@ export class TreeViewComponent implements OnInit {
     private readonly filtersStore: Store<fromESState.FiltersState>,
     private readonly editCompStore: Store<fromESState.EditComponentState>,
     private readonly selectedItemStore: Store<fromESState.SelectedItemState>,
+    private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly aptrinsicService: AptrinsicService
   ) {}
 
@@ -57,6 +58,7 @@ export class TreeViewComponent implements OnInit {
   selectedProductLine = this.emptyProductLine;
   searchValue = this.emptyString;
   selectedRowElement: any;
+  isComponentLoading = false;
   private isSelection = false;
   private initialPreselection = false;
 
@@ -65,6 +67,11 @@ export class TreeViewComponent implements OnInit {
    */
   ngOnInit() {
     this.initialPreselection = true;
+    
+    this.storeEditComponent.pipe(select(fromESState.getEditComponentLoadingStatus)).subscribe((result) => {
+      this.isComponentLoading = result;
+    });
+
     this.productsStore.pipe(select(fromESState.getTreeViewManufacturers)).subscribe((result) => {
       // after reading the result from state we must create a deep colone
       // to add the additional needed data
@@ -80,7 +87,7 @@ export class TreeViewComponent implements OnInit {
           this.selectedProductLine = this.emptyProductLine;
         }
       }
-      data.noContent
+      data.noContent && !this.isComponentLoading
         ? // show warning
           this.handlerService.toggleWarning(errorUtil.noDataWarning)
         : // close warning
