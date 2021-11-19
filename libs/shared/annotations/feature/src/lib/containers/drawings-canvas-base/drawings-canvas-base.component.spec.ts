@@ -1433,7 +1433,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('patternSearchAreaCallBack', () => {
-      it('should display autocount search popup for the active drawing', () => {
+      it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {
           rasterImagePath: 'test-url'
         } as Drawing;
@@ -1453,7 +1453,22 @@ describe('DrawingsCanvasBaseComponent', () => {
           data: { ...area },
         });
 
-        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });
+        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });        
+      });
+
+      it('should display autocount search popup for the active drawing', () => {
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+        };
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.patternSearchAreaCallBack,
+          data: { ...area },
+        });
+
         expect(component.isAutoCountSearchPatternVisible).toEqual(true);
       });
 

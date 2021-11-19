@@ -107,15 +107,26 @@ export default class PatternSearchTool extends AnnotationTool {
 
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(object);
 
-    CallbackHandler.invokePatternSearchArea({
-      patternWidth,
-      patternHeight,
-      patternX,
-      patternY,
-    });
+    if (
+      this.isValidCoordinate(patternWidth) &&
+      this.isValidCoordinate(patternHeight) &&
+      this.isValidCoordinate(patternX) &&
+      this.isValidCoordinate(patternY)
+    ) {
+      CallbackHandler.invokePatternSearchArea({
+        patternWidth,
+        patternHeight,
+        patternX,
+        patternY,
+      });
 
+      this.resetToolState();
+    }
     this.canvas.clear();
-    this.resetToolState();
+  }
+
+  private isValidCoordinate(coordinate: number): boolean {
+    return !isNaN(coordinate) && coordinate != 0;
   }
 
   private calculatePatternArea(object: fabric.Rect) {
