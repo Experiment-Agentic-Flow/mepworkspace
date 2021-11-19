@@ -14,9 +14,9 @@ class FormGroupStubDirective {
   @Input() formGroup;
 }
 
-@Directive({ selector: '[uniqueItemName]' })
+@Directive({ selector: '[mepUniqueItemName]' })
 class UniqueItemNameStubDirective {
-  @Input('uniqueItemName') originalName;
+  @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;
   @Input('sourceListFieldName') sourceField;
 
@@ -114,7 +114,7 @@ describe('NewLayerComponent', () => {
   it('should call on ngOnInit', () => {
     const layer = <any>{
       metadata: {styleReferenceId :"1222"},
-      nodeName: 'test',  
+      nodeName: 'test',
     }
     component.layer = layer;
     component.ngOnInit();
@@ -125,14 +125,14 @@ describe('NewLayerComponent', () => {
     it('should submitted true and call editLayer() on style facade if form is valid', () => {
       const layer = <any>{
         layerDefaultStyle: "1222",
-        name: 'test',  
+        name: 'test',
       }
 
       component.createLayerForm.patchValue(layer);
       component.layer = layer;
       const layersFacade = TestBed.inject(LayersFacade);
       const facadeSpy = spyOn(layersFacade, 'editLayer');
-  
+
       fixture.detectChanges();
 
       component.onCreateOrEditLayer();

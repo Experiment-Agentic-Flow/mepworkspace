@@ -34,8 +34,7 @@ class RouterLinkTestDoubleDirective {
 }
 
 @Directive({
-  // tslint:disable-next-line:directive-selector
-  selector: '[uniqueQuoteName]',
+  selector: '[mepUniqueQuoteName]',
   providers: [
     {
       provide: NG_ASYNC_VALIDATORS,
@@ -46,8 +45,7 @@ class RouterLinkTestDoubleDirective {
 })
 
 class UniqueQuoteNameValidatorStubDirective {
-  // tslint:disable-next-line: no-input-rename
-  @Input('uniqueQuoteName') originalName;
+  @Input('mepUniqueQuoteName') originalName;
   validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
 }
 
@@ -111,7 +109,7 @@ describe('Priced items component', () => {
       luckinsCancelCheckForPriceUpdate() { },
       applyPriceUpdateForLuckinsItems() { },
       isCHLicense$: of(false),
-      hideSystems$: of(false)      
+      hideSystems$: of(false)
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
