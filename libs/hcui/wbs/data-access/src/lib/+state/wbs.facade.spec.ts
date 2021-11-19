@@ -392,7 +392,7 @@ describe('WbsFacade', () => {
   it('getTreeIdColors should return a list with treeId and color by treeIds', () => {
     const subject = TestBed.inject(WbsFacade);
     const treeIds = ['1', '2'];
-    const treeIdColors = [
+    const treeIdColorPairList = [
       {
         treeId: '1',
         color: 'red',
@@ -405,13 +405,13 @@ describe('WbsFacade', () => {
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === wbsQuery.getTreeIdColors) {
-        return of(treeIdColors);
+        return of(treeIdColorPairList);
       }
       return EMPTY;
     });
 
     const emits = [];
     subject.getTreeIdColors(treeIds).subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(treeIdColors);
+    expect(emits[0]).toEqual(treeIdColorPairList);
   });
 });
