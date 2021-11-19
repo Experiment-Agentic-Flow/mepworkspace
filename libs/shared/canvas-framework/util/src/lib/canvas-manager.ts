@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
@@ -16,7 +16,7 @@ import Config from './config/config';
 import Constants, { MODES } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Calculate from './core/calculate';
-import CallbackHandler from './core/callback-handler';
+import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
@@ -976,6 +976,100 @@ export class CanvasManager {
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
+  }
+
+  updateObjectLabel(properties: any) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+
+    if (!properties.groupId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+    objectGroup.forEach((obj: any) => {
+      if (obj) {
+        obj.set({
+          label: properties.label,
+        });
+
+        obj.dirty = true;
+        objectsToSave.push(obj);
+      }
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+  }
+
+  updateObjectDetailScale(properties: any) {
+    let objectGroup: any[];
+    let objectsToSave = [];
+    let canSave = false;
+
+    if (!properties.groupId) {
+      return;
+    }
+
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+    objectGroup.forEach((obj: any) => {
+      if (obj) {
+        if (properties.detailScale?.id !== SCALE_TO_BE_CALIBRATED_ID) {
+          obj.set({
+            detailScale: properties.detailScale,
+          });
+        };
+
+        obj.dirty = true;
+
+        const workspace: SaveWorkspaceCallbackData = {
+          workspace: obj,
+          saveCallback: () => {
+            this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
+          },
+          cancelCallback: () => {},
+        };
+
+        if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
+          CallbackHandler.invokeCalibrateWorkspaceCallback(workspace);
+        } else {
+          canSave = true;
+          objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
+        }
+      }
+    });
+
+    if (canSave) {
+      ActiveCanvas.canvas.requestRenderAll();
+      this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+      this.bindObjectDecorations();
+    }
+  }
+
+  private prepareObjectDetailScaleToSave(obj: any, objectGroup: any[], objectsToSave: any[]) {
+    const collidingObjects = this.workspaceUtil.getCollidingObjects(obj);
+
+    if (collidingObjects.length > 0 && obj.detailScale?.drawingUoM?.isMetric) {
+      let changedObjects = this.workspaceUtil.updateAnnotationsScale(collidingObjects, obj.detailScale);
+
+      changedObjects = changedObjects.filter(
+        (a) =>
+          a.groupType !== AnnotationsConstants.GROUP_TYPE.polygonWorkspace &&
+          a.groupType !== AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+      );
+
+      objectGroup.push(...changedObjects);
+    }
+    objectsToSave = objectGroup;
+    return objectsToSave;
+  }
+
+  private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
+    objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
+    ActiveCanvas.canvas.requestRenderAll();
+    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
   }
 
   convertSVGStringToObject(svgString: any) {

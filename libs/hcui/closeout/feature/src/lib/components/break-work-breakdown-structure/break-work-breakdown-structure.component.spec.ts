@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
-import { Breakdown, BreakdownPayloadModel, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
+import { Breakdown, BreakdownPayloadModel, BreakdownType, CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { BreakWorkBreakdownStructureComponent } from './break-work-breakdown-structure.component';
 import { using } from 'jasmine-test-cases';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
 describe('BreakWorkBreakdownStructureComponent', () => {
   let component: BreakWorkBreakdownStructureComponent;
@@ -27,7 +29,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
   const dummyPayload: BreakdownPayloadModel = {
     id: '1',
     estimateId: '3',
-    selectedBreakdown: null,
+    selectedBreakdown: BreakdownType.WorkBreakdown,
     globalFactors: [],
     systemBreakdowns: [],
     drawingBreakdowns: [],
@@ -43,6 +45,25 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     },
   };
 
+  const closeoutStateService = <any>{
+    get estimateWbsTreeList$() {
+      return of([
+        <WorkBreakdownTree>{
+          id: 'id1',
+          name: 'Work Breakdown',
+        },
+      ]);
+    },
+    getWorkBreakdownTreeIdColors() {
+      return of([
+        <any>{
+          treeId: 'id1',
+          color: 'yellow',
+        },
+      ]);
+    },
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [BreakWorkBreakdownStructureComponent, SignedDecimalPipe],
@@ -50,6 +71,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
+        { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
     }).compileComponents();
   });
@@ -258,5 +280,56 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     for (let index = 0; index < result.length; index++) {
       expect(result[index].name).toEqual(expectedResult[index].name);
     }
+  });
+
+  it('should set the proper color based on the selectedBreakdown', () => {
+    const estimateWbsTreeList = [
+      <WorkBreakdownTree>{
+        id: 'id1',
+        name: 'Work Breakdown',
+      },
+      <WorkBreakdownTree>{
+        id: 'id2',
+        name: 'WorkBreakdown2',
+      },
+      <WorkBreakdownTree>{
+        id: 'id3',
+        name: 'WorkBreakdown3',
+      },
+      <WorkBreakdownTree>{
+        id: 'id4',
+        name: 'WorkBreakdown4',
+      },
+    ];
+    const treeIdColors = [
+      {
+        treeId: 'id1',
+        color: 'red',
+      },
+      {
+        treeId: 'id2',
+        color: 'blue',
+      },
+      {
+        treeId: 'id3',
+        color: 'green',
+      },
+      {
+        treeId: 'id4',
+        color: 'yellow',
+      },
+    ];
+
+    const stateService = TestBed.inject(CloseoutStateService);
+    spyOnProperty(stateService, 'estimateWbsTreeList$').and.returnValue(of(estimateWbsTreeList));
+    spyOn(stateService, 'getWorkBreakdownTreeIdColors').and.returnValue(of(treeIdColors));
+
+    fixture = TestBed.createComponent(BreakWorkBreakdownStructureComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = component.getWorkBreakdownCategoryColor();
+
+    expect(result).toEqual(treeIdColors[0].color);
   });
 });
