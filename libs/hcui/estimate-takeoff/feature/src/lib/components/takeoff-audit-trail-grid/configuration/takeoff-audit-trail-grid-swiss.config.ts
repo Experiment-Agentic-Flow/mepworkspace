@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog, CatalogTranslated, Origin, OriginTranslated } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
@@ -60,16 +60,5 @@ export class TakeoffAuditTrailGridSwissConfig {
       },
     ];
     return sourceFilterValues;
-  }
-
-  getOriginFilterValues() {
-    const originFilterValues: OriginTranslated[] = [
-      { key: Origin.Manual, translation: this.translocoService.translate(`origin.${Origin.Manual}`) },
-      {
-        key: Object.keys(Origin).filter((x) => Origin[x] == Origin.Model3D).toString(),
-        translation: this.translocoService.translate('origin.Model3D'),
-      },
-    ];
-    return originFilterValues;
   }
 }
