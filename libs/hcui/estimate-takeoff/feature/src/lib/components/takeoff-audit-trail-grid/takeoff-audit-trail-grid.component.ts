@@ -400,7 +400,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.mepGrid.dxGrid?.instance.refresh();
   }
 
-
   getWbsTreeNameFromDatafield(dataField: string) {
     if (dataField === 'workBreakdown1') {
       return 'Work Breakdown';

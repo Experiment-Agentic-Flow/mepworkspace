@@ -45,18 +45,16 @@ export class TakeoffAuditTrailGridConfigFactory {
   };
 
   getOriginValues = (): OriginTranslated[] => {
-    {
-      const originValues: OriginTranslated[] = [
-        { 
-          key: Origin.Manual, 
-          translation: this.translocoService.translate(`origin.${Origin.Manual}`) 
-        },
-        {
-          key: Origin.Model3D,
-          translation: this.translocoService.translate('origin.Model3D'),
-        },
-      ];
-      return originValues;
-    }
+    const originValues: OriginTranslated[] = [
+      {
+        key: Origin.Manual,
+        translation: this.translocoService.translate(`origin.${Origin.Manual}`),
+      },
+      {
+        key: Origin.Model3D,
+        translation: this.translocoService.translate('origin.Model3D'),
+      },
+    ];
+    return originValues;
   };
 }
