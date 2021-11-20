@@ -24,7 +24,7 @@ export interface EstimateLineItem {
   material: string;
   measureType?: ItemMeasureType;
   netPrice: number;
-  origin?: Origin;
+  origin: Origin;
   priceLaborUnit: number;
   priceLaborUnitDisplayValue: string;
   priceTotal: number;
