@@ -16,13 +16,10 @@ export class ScalesService {
       this.stateService.allNewScales$,
       this.stateService.allCalibratedScales$,
       this.stateService.selectedDrawing$,
-      this.stateService.enableNewScales$,
     ]).pipe(
       distinctUntilChanged(),
-      map(([oldScales, newScales, calibratedScales, drawing, isNewScalesFeatureEnabled]) => {
-        if (!isNewScalesFeatureEnabled) {
-          return [...oldScales];  //Remember: oldScales have calibrated scales in them!
-        }
+      map(([oldScales, newScales, calibratedScales, drawing]) => {
+
 
         const isScaleFoundInNewScalesList = [...newScales, ...calibratedScales].some(scale => scale.id === drawing?.scaleId);
 
@@ -50,10 +47,9 @@ export class ScalesService {
     this.selectedScale$ = combineLatest([
       this.stateService.selectedDrawing$,
       this.stateService.activeDrawingScale$,
-      this.stateService.enableNewScales$
     ]).pipe(
-      map(([selectedDrawing, activeDrawingScale, newScalesEnabled]) =>{
-          if(newScalesEnabled && selectedDrawing?.scale) {
+      map(([selectedDrawing, activeDrawingScale]) =>{
+          if(selectedDrawing?.scale) {
             return selectedDrawing.scale;
           }
           return activeDrawingScale;

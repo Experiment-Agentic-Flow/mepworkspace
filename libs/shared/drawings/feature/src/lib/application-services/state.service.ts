@@ -5,7 +5,6 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract enableMultiSelection$: Observable<boolean>;
-    abstract enableNewScales$: Observable<boolean>;
     abstract enableReordering$: Observable<boolean>;
     abstract enableNewDrawingList$: Observable<boolean>;
     abstract userId$: Observable<string>;
