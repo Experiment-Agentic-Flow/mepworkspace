@@ -66,7 +66,7 @@ export class AutoCountSearchPopupComponent {
     this.area = area;
 
     return this.cropImageService.getDataUrls([area], url, 0).then((item) => {
-      this.imgDataURL = item[0];      
+      this.imgDataURL = item[0];
     });
   }
 
@@ -77,7 +77,7 @@ export class AutoCountSearchPopupComponent {
 
   private createPatternSearch() {
     const name = this.searchName.value;
-    const confidence = this.selectedConfidence / 100;    
+    const confidence = this.selectedConfidence / 100;
     this.autocountFacade.createPatternSearch({
       x: this.area.patternX,
       y: this.area.patternY,
@@ -120,8 +120,12 @@ export class AutoCountSearchPopupComponent {
   };
 
   private onClose() {
+    this.reset();
+    this.close.emit();
+  }
+
+  private reset() {
     this.searchName.setValue('');
     this.imgDataURL = '';
-    this.close.emit();    
   }
 }

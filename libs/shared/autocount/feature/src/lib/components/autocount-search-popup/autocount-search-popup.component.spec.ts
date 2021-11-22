@@ -124,6 +124,15 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.imgDataURL).toEqual('');
     });
+
+    it('should reset name', () => {
+      component.init('', {} as PatternSearchArea);
+      component.searchName.setValue('My Fixture');
+
+      component.search();
+
+      expect(component.searchName.value).toEqual('');
+    });
   });
 
   describe('cancel()', () => {
@@ -150,7 +159,6 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.imgDataURL).toEqual('');
     });
-
   });
 
   describe('formatConfidence()', () => {
@@ -188,7 +196,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
   });
 
-  describe('editSelection()', () => {    
+  describe('editSelection()', () => {
     it('should emit close event', () => {
       const closedSpy = spyOn(component.close, 'emit');
 
@@ -213,5 +221,12 @@ describe('AutocountSearchPopupComponent', () => {
       expect(component.imgDataURL).toEqual('');
     });
 
+    it('should reset name', () => {
+      component.searchName.setValue('My Fixture');
+
+      component.editSelection();
+
+      expect(component.searchName.value).toEqual('');
+    });
   });
 });
