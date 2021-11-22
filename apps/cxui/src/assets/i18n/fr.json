@@ -19,5 +19,8 @@
       "help": "Aide",
       "profile": "Profil"
     }
+  },
+  "leftNavigation": {
+    "projects": "Projets"
   }
 }

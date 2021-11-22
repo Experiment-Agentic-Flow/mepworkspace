@@ -92,20 +92,20 @@ describe('LoginEffects', () => {
     expect(effects.customerSelection$).toBeObservable(hot('a', { a: new CustomerSelected(customer) }));
   });
 
-  it(`should navigateto "${ROUTE_PATHS.ESTIMATES}" route on "${LicenseActionTypes.SameCustomerSelection}"`, (done) => {
+  it(`should navigateto "${ROUTE_PATHS.JOBS}" route on "${LicenseActionTypes.SameCustomerSelection}"`, (done) => {
     actions$ = of({ type: LicenseActionTypes.SameCustomerSelection });
 
     effects.sameCustomerSelection$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.ESTIMATES);
+      expectNavigatedTo(ROUTE_PATHS.JOBS);
       done();
     });
   });
 
-  it(`should navigateto "${ROUTE_PATHS.ESTIMATES}" route on "${LicenseActionTypes.InitialFeatureFlagSuccess}"`, (done) => {
+  it(`should navigateto "${ROUTE_PATHS.JOBS}" route on "${LicenseActionTypes.InitialFeatureFlagSuccess}"`, (done) => {
     actions$ = of({ type: LicenseActionTypes.InitialFeatureFlagSuccess });
 
-    effects.navigateToEstimates$.subscribe(() => {
-      expectNavigatedTo(ROUTE_PATHS.ESTIMATES);
+    effects.navigateToJobs$.subscribe(() => {
+      expectNavigatedTo(ROUTE_PATHS.JOBS);
       done();
     });
   });
