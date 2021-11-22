@@ -39,6 +39,13 @@
   margin-top: $spacing-02;
 }
 
+#customRotationResultsLabel {
+  white-space: nowrap;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 :host ::ng-deep #createSearchLeftSide {
   font-size: $font-size-regular;
 
