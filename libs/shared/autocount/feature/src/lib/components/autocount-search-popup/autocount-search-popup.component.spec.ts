@@ -126,11 +126,11 @@ describe('AutocountSearchPopupComponent', () => {
 
     it('should reset name', () => {
       component.init('', {} as PatternSearchArea);
-      component.searchName.setValue('My Fixture');
+      component.searchName = 'My Fixture';
 
       component.search();
 
-      expect(component.searchName.value).toEqual('');
+      expect(component.searchName).toEqual('');
     });
   });
 
@@ -221,11 +221,11 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should reset name', () => {
-      component.searchName.setValue('My Fixture');
+      component.searchName = 'My Fixture';
 
       component.editSelection();
 
-      expect(component.searchName.value).toEqual('');
+      expect(component.searchName).toEqual('');
     });
   });
 
