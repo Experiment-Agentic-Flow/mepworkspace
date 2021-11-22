@@ -20,6 +20,7 @@ export class TakeoffItemToReplaceGridConfig {
   ) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
+      editing: {allowUpdating: false},
     });
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
