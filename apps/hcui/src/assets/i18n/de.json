@@ -900,7 +900,7 @@
       "failedUpdate": "Failed to update the Audit Trail"
     },
     "replaceItem": {
-      "title": "[Replace Item]",
+      "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]"
     },
     "footer": {
