@@ -1,5 +1,5 @@
 import { SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PointStyleViewerComponent } from './point-style-viewer.component';
 
 describe('PointStyleViewerComponent', () => {
@@ -37,7 +37,7 @@ describe('PointStyleViewerComponent', () => {
 
   describe('ngOnChanges()', () => {
 
-    it('should update circleOptions based on the changed property', () =>{
+    it('should update circleOptions based on the changed property', fakeAsync(() =>{
       component.canvas = mockCanvasObj;
 
       spyOnProperty(component,'circleOptions').and.callFake(() => mockCircleOptions);
@@ -48,10 +48,12 @@ describe('PointStyleViewerComponent', () => {
 
       fixture.detectChanges();
 
+      tick(50);
+
       mockCircleOptions.circleStyle = 'triangle';
       expect(component.circleOptions).toBe(mockCircleOptions);
       expect(component.canvas.clear).toHaveBeenCalled();
       expect(component.canvas.add).toHaveBeenCalled();
-    });
+    }));
   });
 });

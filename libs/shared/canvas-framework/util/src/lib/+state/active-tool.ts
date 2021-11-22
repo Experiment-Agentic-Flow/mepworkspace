@@ -57,7 +57,8 @@ export default class ActiveTool {
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
     styleId: 'default',
-    circleStyle: Constants.CIRCLE_STYLES.circle
+    circleStyle: Constants.CIRCLE_STYLES.circle,
+    layerId: 'default'
   };
 
   static changeProperties(properties) {
@@ -95,7 +96,9 @@ export default class ActiveTool {
     if (props.hasOwnProperty('radius')){
       ActiveTool.properties.radius = props.radius;
     }
-
+    if (props.hasOwnProperty('layerId')){
+      ActiveTool.properties.layerId = props.layerId;
+    }
   }
 
   static setTool(tool: any) {
