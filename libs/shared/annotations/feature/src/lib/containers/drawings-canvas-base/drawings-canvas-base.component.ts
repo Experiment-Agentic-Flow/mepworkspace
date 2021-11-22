@@ -721,12 +721,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   
       const isLinked = Boolean(objects[0].takeoffId);
       const options = command.options;
-      if (isLinked && options?.runEnded && options?.isNew) {
-        // No need to save as a transaction and emit as normal
-        // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
-        this.canvasCallback.emit({ name: CANVAS_CALLBACK.endRunCallBack });
-        return;
-      } else {
+      if (!isLinked) {
         annotationGroups.push(this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects));
       }
     });
