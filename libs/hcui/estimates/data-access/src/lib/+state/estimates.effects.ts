@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { EstimateActions, EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimates/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -15,16 +13,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actions$.pipe(
       ofType(EstimateActions.createEstimate),
       switchMap((action) => {
-        const estimateWbsTrees: WorkBreakdownTree[] = (action.estimate as HcuiEstimate).workBreakdownTreeList;
-
         return this.estimateDataService.createEstimate(action.estimate).pipe(
           map((data) => {
-            if (estimateWbsTrees) {
-              //retain the reference color for each estimateWbsTree only in estimate state (not on server)
-              (data as HcuiEstimate).workBreakdownTreeList.forEach((wbsTree) => {
-                estimateWbsTrees.filter((x) => x.id === wbsTree.id).map((item) => (wbsTree.color = item.color));
-              });
-            }
             return EstimateActions.createEstimateSuccess({ estimate: data });
           }),
           catchError((error) => {

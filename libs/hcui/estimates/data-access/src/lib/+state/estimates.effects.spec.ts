@@ -113,46 +113,6 @@ describe('HcuiEstimatesEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should set the color on each wbsReferenceTree before EstimateCreated action is dispatched', () => {
-      const serviceStub = TestBed.inject(EstimateDataService);
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-
-      const createdEstimateResponse = of(<any>{
-        id: '12345',
-        workBreakdownTreeList: [
-          <WorkBreakdownTree>{
-            color: null,
-            id: 'treeId',
-            name: 'WorkBreakdown',
-          },
-        ],
-      });
-
-      const serviceSpy = spyOn(serviceStub, 'createEstimate').and.returnValue(createdEstimateResponse);
-
-      const wbsReferenceTrees = [
-        <WorkBreakdownTree>{
-          color: 'red',
-          id: 'treeId',
-          name: 'WorkBreakdown',
-        },
-      ];
-
-      actions$ = of(
-        EstimateActions.createEstimate({
-          estimate: <any>{ id: '12345', workBreakdownTreeList: wbsReferenceTrees },
-        })
-      );
-
-      let result;
-      subject.createEstimate$.subscribe((res) => {
-        result = res;
-      });
-
-      expect(result.estimate.workBreakdownTreeList[0].color).toEqual(wbsReferenceTrees[0].color);
-      expect(serviceSpy).toHaveBeenCalled();
-    });
-
     it('should display red toaster when there has been error creating an estimate', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
       const subject = TestBed.inject(HcuiEstimatesEffects);
