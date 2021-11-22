@@ -2,6 +2,9 @@
 
 .distributor-pricing-container {
   height: 100%;
+  .content {
+    height: calc(100vh - 149px);
+  }
 }
 
 .distributor-pricing-breadcrumbs {

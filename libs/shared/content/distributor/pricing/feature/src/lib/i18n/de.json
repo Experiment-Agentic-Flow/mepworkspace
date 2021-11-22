@@ -1,8 +1,12 @@
 {
   "priceSettings": "Einstellungen zur Preisgestaltung",
+  "cancel": "Abbrechen",
   "distributorsGrid": {
     "listTitle": "Lieferanten auswählen",
     "noDataInfographicTitle": "Keine Lieferantenbeziehungen",
-    "noDataInfographicMessage": "Bitte richten Sie neue Lieferantenbeziehungen in &quot;Meine Lieferanten&quot; um zu beginnen"
+    "noDataInfographicMessage": "Bitte richten Sie neue Lieferantenbeziehungen in &quot;Meine Lieferanten&quot; um zu beginnen",
+    "distributorId": "Lieferant-ID",
+    "distributorName": "Name des Lieferanten",
+    "distributorAddress": "Adresse des Lieferanten"
   }
 }

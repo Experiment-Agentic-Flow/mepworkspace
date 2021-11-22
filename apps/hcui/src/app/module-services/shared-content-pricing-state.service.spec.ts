@@ -5,6 +5,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
@@ -28,6 +29,13 @@ describe('SharedContentPricingStateService', () => {
               title$: of('estimate-name'),
             }),
         },
+        {
+          provide: DistributorManagementFacade,
+          useFactory: () =>
+            MockService(DistributorManagementFacade, {
+              loadMyDistributors() {}
+            })
+        }
       ],
     });
   });
@@ -46,5 +54,15 @@ describe('SharedContentPricingStateService', () => {
     expect(emits[0].length).toEqual(2);
     expect(emits[0][0]).toEqual({ name: 'estimate-name', path: '/summary' });
     expect(emits[0][1]).toEqual({ name: 'Summary', path: '/summary' });
+  });
+
+  it('should call distributor management to load my distributors', () => {
+    const subject = TestBed.inject(SharedContentPricingStateService);
+    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+    const loadMyDistributorsSpy = spyOn(distributorManagementFacade, 'loadMyDistributors');
+
+    subject.loadMyDistributors();
+
+    expect(loadMyDistributorsSpy).toHaveBeenCalled();
   });
 });

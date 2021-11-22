@@ -215,6 +215,16 @@ describe('Drawings Selectors', () => {
 
         expect(result).toBeUndefined();
       });
+
+      it('should return the scale directly from the drawing if it exists', () => {
+        let selDrawing = storeState.drawings.drawingsList.find((d) => d.id === storeState.drawings.selectedId);
+        let testScale = <Scale>{ name: 'testScale' }
+        selDrawing.scale = testScale;
+
+        const result = drawingsQuery.getActiveDrawingScale(storeState);
+
+        expect(result).toEqual(testScale);
+      });
     });
 
     describe('getAllCalibratedDrawingScales()', () => {

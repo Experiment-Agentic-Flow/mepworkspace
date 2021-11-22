@@ -32,7 +32,8 @@ describe('LayersFacade', () => {
     isLayerSaveInProgress: false,
     manageLayersVisible: false,
     isLayerDeleteInProgress: false,
-    selectedLayerId: null
+    selectedLayerId: null,
+    activeLayerId: null
   };
   let store: MockStore<LayersPartialState>;
 
@@ -119,6 +120,30 @@ describe('LayersFacade', () => {
       subject.deleteLayer();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.deleteLayer());
+    });
+  });
+
+  describe('editLayer', () => {
+    it('should dispatch a editLayerNode action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.editLayer('layer-name', 'style-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.editLayerNode({ layerName: 'layer-name', styleId: 'style-id' }));
+    });
+  });
+
+  describe('setActiveLayer', () => {
+    it('should dispatch the action setActiveLayer', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = LayersActions.setActiveLayer({ layerId: 'test' });
+      const subject = TestBed.inject(LayersFacade);
+      subject.setActiveLayer('test');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
   });
 

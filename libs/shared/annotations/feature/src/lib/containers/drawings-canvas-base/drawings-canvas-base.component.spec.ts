@@ -1433,15 +1433,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('patternSearchAreaCallBack', () => {
-      it('should display autocount search popup for the active drawing', () => {
+      it('should init autocount search popup for the active drawing', () => {
         component.activeDrawing = {
           rasterImagePath: 'test-url'
         } as Drawing;
         const area: PatternSearchArea = {
-          canvasHeight: 1,
-          canvasWidth: 2,
-          canvasX: 3,
-          canvasY: 4,
           patternHeight: 5,
           patternWidth: 6,
           patternX: 7,
@@ -1450,14 +1446,30 @@ describe('DrawingsCanvasBaseComponent', () => {
         const popup: AutoCountSearchPopupComponent = fixture.debugElement.query(
           By.directive(AutoCountSearchPopupComponent)
         ).componentInstance;
-        spyOn(popup, 'display');
+        spyOn(popup, 'init');
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK.patternSearchAreaCallBack,
           data: { ...area },
         });
 
-        expect(popup.display).toHaveBeenCalledWith('test-url', { ...area });
+        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });        
+      });
+
+      it('should display autocount search popup for the active drawing', () => {
+        const area: PatternSearchArea = {
+          patternHeight: 5,
+          patternWidth: 6,
+          patternX: 7,
+          patternY: 8,
+        };
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK.patternSearchAreaCallBack,
+          data: { ...area },
+        });
+
+        expect(component.isAutoCountSearchPatternVisible).toEqual(true);
       });
 
       it('should toggle isAutoCountToasterShown on patternSearchAreaCallBack', () => {
@@ -2616,24 +2628,41 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     });
   });
+  
+  describe('AutoCountSearchResult', () => {
+    describe('onCloseAutoCountSearchPattern', () => {
+      it('should close search result dialog', () => {
+        component.isAutoCountSearchPatternVisible = true;
+  
+        component.onCloseAutoCountSearchPattern();
+  
+        expect(component.isAutoCountSearchPatternVisible).toEqual(false);
+      });
+    });
+  });
 
   describe('onContentReady', () => {
-    it('should set padding for dx-popup', () => {
-      fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+    const parameters = [
+      { input: 'autoCountSearchResultPopup', result: '0 16px' },
+      { input: 'autoCountSearchPatternPopup', result: '0' },
+    ];
+    parameters.forEach((parameter) => {
+      it('should set padding for dx-popup', () => {
+        fixture = TestBed.createComponent(DrawingsCanvasBaseComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchResultPopup'))
-        .componentInstance as DxPopupComponent;
-      const contentElement = { style: { padding: undefined } };
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: component.autoCountSearchResultPopupId },
-      };
+        const popup = fixture.debugElement.query(By.css('#'+parameter.input)).componentInstance as DxPopupComponent;
+        const contentElement = { style: { padding: undefined } };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id: parameter.input },
+        };
 
-      popup.onContentReady.emit(args);
+        popup.onContentReady.emit(args);
 
-      expect(contentElement.style.padding).toEqual('0 16px');
+        expect(contentElement.style.padding).toEqual(parameter.result);
+      });
     });
   });
 });
