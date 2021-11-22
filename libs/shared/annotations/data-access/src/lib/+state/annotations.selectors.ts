@@ -87,7 +87,7 @@ const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationG
 
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 
-const getSelectedAnnotationLayerId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.layerId || 'default');
+const getSelectedAnnotationLayerId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.layerId || '');
 
 function getAnnotationTotalLength(annotations: Annotation[]) {
   return annotations

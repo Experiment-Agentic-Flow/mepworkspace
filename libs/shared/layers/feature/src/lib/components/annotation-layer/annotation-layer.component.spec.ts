@@ -14,6 +14,7 @@ describe('AnnotationLayerComponent', () => {
   let fixture: ComponentFixture<AnnotationLayerComponent>;
   const stateServiceStub = {
     featureLayers$: of(),
+    selectedAnnotationLayerId$: of()
   };
 
   const layersFacadeStub = {

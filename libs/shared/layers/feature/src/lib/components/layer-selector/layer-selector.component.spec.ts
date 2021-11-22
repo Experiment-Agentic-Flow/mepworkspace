@@ -12,7 +12,7 @@ describe('LayerSelectorComponent', () => {
   let fixture: ComponentFixture<LayerSelectorComponent>;
 
   const layersFacadeStub = {
-    layers$: of(),
+    allLayers$: of(),
     activeLayerId$: of(),
     toggleManageLayerSlider: () => {},
   };
@@ -40,7 +40,7 @@ describe('LayerSelectorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('layers$ should return all layers from the state', () => {
+  it('allLayers$ should return all layers from the state', () => {
     const forestId = 'testForest';
     const treeId = 'testtreeId';
     const mockLayerNode: LayerNode = {
@@ -54,29 +54,63 @@ describe('LayerSelectorComponent', () => {
     };
 
     const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.layers$ = of([mockLayerNode]);
+    layersFacade.allLayers$ = of([mockLayerNode]);
 
     const fixture = TestBed.createComponent(LayerSelectorComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.layers$.subscribe((layers) => {
-      expect(layers).toEqual([mockLayerNode]);
+    component.allLayers$.subscribe((allLayers) => {
+      expect(allLayers).toEqual([mockLayerNode]);
     });
   });
 
-  it('should set _selectedLayerId for the input selectedLayer', () => {
+  it('allLayers$ should return layers from the state with deleted layer', () => {
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const mockLayerNode: LayerNode = {
+      forestId: forestId,
+      treeId: treeId,
+      nodeName: 'testNodeName',
+      id: '1',
+      metadata: {
+        styleReferenceId: 'style-id',
+      },
+      deleted: true
+    };
+
+    const layersFacade = TestBed.inject(LayersFacade);
+    layersFacade.allLayers$ = of([mockLayerNode]);
+
+    const fixture = TestBed.createComponent(LayerSelectorComponent);
+    const component = fixture.componentInstance;
+    component._selectedLayerId = null;
+    component.selectedLayer = '1';
+    fixture.detectChanges();
+
+    component.allLayers$.subscribe((allLayers) => {
+      expect(allLayers).toEqual([mockLayerNode]);
+    });
+  });
+
+  it('should set given _selectedLayerId for the input selectedLayer', () => {
     component._selectedLayerId = null;
     component.selectedLayer = 'test-layer';
     fixture.detectChanges();
     expect(component._selectedLayerId).toEqual('test-layer');
+    component.selectedLayerId$.subscribe(selectedLayerId => {
+      expect(selectedLayerId).toBe('test-layer');
+    });
   });
 
-  it('should set _selectedLayerId for the input selectedLayer is empty', () => {
+  it('should set empty string _selectedLayerId for the input selectedLayer is empty', () => {
     component._selectedLayerId = null;
     component.selectedLayer =  null;
     fixture.detectChanges();
-    expect(component._selectedLayerId).toEqual('default');
+    expect(component._selectedLayerId).toEqual('');
+    component.selectedLayerId$.subscribe(selectedLayerId => {
+      expect(selectedLayerId).toBe('');
+    });
   });
 
   it('onLayerSelectionChanged should emit layerSelectionChanged event', () => {
