@@ -39,7 +39,7 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
         293,
         '90° Rotations'
       );
-      await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
+      await _autoCountPage.WaitForReturnedAutoCountSearchResult(0);
     });
 
     afterAll(async () => {
@@ -47,10 +47,10 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
     });
 
     it('should verify name for returned search run with 90 rotation at 90 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 90 Rotation 90%');
+      expect(await _autoCountPage.GetAutoCountSearchName(0)).toBe(primarySearchName);
     });
     it('should verify count for returned search run with 90 rotation at 90 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('91/91');
+      expect(await _autoCountPage.GetAutoCountSearchCount(0)).toBe('99/99');
     });
   });
 
@@ -65,7 +65,7 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
         195,
         '90° Rotations'
       );
-      await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
+      await _autoCountPage.WaitForReturnedAutoCountSearchResult(1);
     });
 
     afterAll(async () => {
@@ -73,10 +73,10 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
     });
 
     it('should verify name for returned search run with 90 rotation at 60 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 90 Rotation 60%');
+      expect(await _autoCountPage.GetAutoCountSearchName(1)).toBe(primarySearchName);
     });
     it('should verify count for returned search run with 90 rotation at 60 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('114/114');
+      expect(await _autoCountPage.GetAutoCountSearchCount(1)).toBe('126/126');
     });
   });
 
@@ -91,7 +91,7 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
           95,
           '90° Rotations'
         );
-        await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
+        await _autoCountPage.WaitForReturnedAutoCountSearchResult(2);
       });
 
       afterAll(async () => {
@@ -99,10 +99,10 @@ describe('Run Primary Auto Count with 90 rotations and varying confidence then v
       });
 
       it('should verify name for returned search run with 90 rotation at 30 percent confidence', async () => {
-        expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 90 Rotation 30%');
+        expect(await _autoCountPage.GetAutoCountSearchName(2)).toBe(primarySearchName);
       });
       it('should verify count for returned search run with 90 rotation at 30 percent confidence', async () => {
-        expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('899/899');
+        expect(await _autoCountPage.GetAutoCountSearchCount(2)).toBe('1414/1414');
       });
     });
 });

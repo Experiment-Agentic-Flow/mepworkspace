@@ -38,7 +38,7 @@ switch (process.env.TEST_ENV) {
 exports.config = {
   allScriptsTimeout: 600000,
   specs: [
-    // './specs/logon/logon.e2e-spec.ts',
+     './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
     // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
@@ -98,7 +98,7 @@ exports.config = {
     // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
     // './specs/primaryAutoCount/createPrimaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts',
     // './specs/primaryAutoCount/createPrimaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
-    './specs/primaryAutoCount/createPrimaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',

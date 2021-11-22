@@ -39,7 +39,7 @@ describe('Run Primary Auto Count with original rotation and varying confidence t
         260,
         'Original Rotation'
       );
-      await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
+      await _autoCountPage.WaitForReturnedAutoCountSearchResult(0);
     });
 
     afterAll(async () => {
@@ -47,10 +47,10 @@ describe('Run Primary Auto Count with original rotation and varying confidence t
     });
 
     it('should verify name for returned search run with original rotation at 80 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 Original 80%');
+      expect(await _autoCountPage.GetAutoCountSearchName(0)).toBe(primarySearchName);
     });
     it('should verify count for returned search run with original rotation at 80 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('114/114');
+      expect(await _autoCountPage.GetAutoCountSearchCount(0)).toBe('114/114');
     });
   });
 
@@ -65,7 +65,7 @@ describe('Run Primary Auto Count with original rotation and varying confidence t
         160,
         'Original Rotation'
       );
-      await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
+      await _autoCountPage.WaitForReturnedAutoCountSearchResult(1);
     });
 
     afterAll(async () => {
@@ -73,10 +73,10 @@ describe('Run Primary Auto Count with original rotation and varying confidence t
     });
 
     it('should verify name for returned search run with original rotation at 50 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 Original 50%');
+      expect(await _autoCountPage.GetAutoCountSearchName(1)).toBe(primarySearchName);
     });
     it('should verify count for returned search run with original rotation at 50 percent confidence', async () => {
-      expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('171/171');
+      expect(await _autoCountPage.GetAutoCountSearchCount(1)).toBe('171/171');
     });
   });
 
@@ -91,7 +91,7 @@ describe('Run Primary Auto Count with original rotation and varying confidence t
           62,
           'Original Rotation'
         );
-        await _autoCountPage.WaitForReturnedAutoCountSearchResult(primarySearchName);
+        await _autoCountPage.WaitForReturnedAutoCountSearchResult(2);
       });
 
       afterAll(async () => {
@@ -99,10 +99,10 @@ describe('Run Primary Auto Count with original rotation and varying confidence t
       });
 
       it('should verify name for returned search run with original rotation at 20 percent confidence', async () => {
-        expect(await _autoCountPage.GetAutoCountSearchName(primarySearchName)).toBe('A1 Original 20%');
+        expect(await _autoCountPage.GetAutoCountSearchName(2)).toBe(primarySearchName);
       });
       it('should verify count for returned search run with original rotation at 20 percent confidence', async () => {
-        expect(await _autoCountPage.GetAutoCountSearchCount(primarySearchName)).toBe('2264/2264');
+        expect(await _autoCountPage.GetAutoCountSearchCount(2)).toBe('2264/2264');
       });
     });
 });
