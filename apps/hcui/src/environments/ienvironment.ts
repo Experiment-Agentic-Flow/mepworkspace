@@ -76,7 +76,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
   drawingList: boolean;
-  newScales: boolean;
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
