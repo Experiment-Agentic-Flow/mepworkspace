@@ -19,7 +19,7 @@
         <mep-content-search-filter-panel></mep-content-search-filter-panel>
       </div>
       <div id="search-results-panel">
-        <mep-content-search-results-panel [options]="options.searchResults"></mep-content-search-results-panel>
+        <mep-content-search-results-panel [options]="options.searchResults" (itemSelected)="onItemSelected($event)"></mep-content-search-results-panel>
       </div>
     </div>
   </div>
