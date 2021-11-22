@@ -755,7 +755,8 @@
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
       "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
-      "editSelection":"Modifier la sélection"
+      "editSelection":"Modifier la sélection",
+      "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Comptage automatique",
@@ -900,7 +901,7 @@
       "failedUpdate": "Failed to update the Audit Trail"
     },
     "replaceItem": {
-      "title": "[Replace Item]",
+      "title": "Remplacer l'article",
       "findAMatchTitle": "[Find A Match]"
     },
     "footer": {

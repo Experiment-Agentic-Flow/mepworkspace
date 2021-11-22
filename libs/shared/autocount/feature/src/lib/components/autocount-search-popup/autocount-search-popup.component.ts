@@ -2,6 +2,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { CropImageService } from '../../application-services/crop-image.service';
 
 @Component({
   selector: 'mep-autocount-search-popup',
@@ -12,8 +13,6 @@ export class AutoCountSearchPopupComponent {
   private readonly ORIGINAL_ROTATION = 'original';
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
-
-  isDisplayedModal = false;
 
   searchName = '';
   selectedConfidence = 80;
@@ -26,10 +25,16 @@ export class AutoCountSearchPopupComponent {
   customRotationInterval = 5;
   private url: string;
   private area: PatternSearchArea;
+  imgDataURL: string;
 
   @Output() editSearchArea = new EventEmitter();
+  @Output() close = new EventEmitter();
 
-  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private translocoService: TranslocoService,
+    private cropImageService: CropImageService
+  ) {
     this.rotationsList = [
       {
         value: this.ORIGINAL_ROTATION,
@@ -48,15 +53,18 @@ export class AutoCountSearchPopupComponent {
     this.onChangeRotation();
   }
 
-  display(url: string, area: PatternSearchArea) {
+  init(url: string, area: PatternSearchArea) {
     this.url = url;
     this.area = area;
-    this.isDisplayedModal = true;
+
+    return this.cropImageService.getDataUrls([area], url, 0).then((item) => {
+      this.imgDataURL = item[0];
+    });
   }
 
   search() {
     this.createPatternSearch();
-    this.reset();
+    this.onClose();
   }
 
   private createPatternSearch() {
@@ -74,12 +82,12 @@ export class AutoCountSearchPopupComponent {
   }
 
   cancel() {
-    this.reset();
+    this.onClose();
   }
 
   editSelection() {
     this.editSearchArea.emit();
-    this.reset();
+    this.onClose();
   }
 
   formatConfidence(value: number) {
@@ -127,8 +135,13 @@ export class AutoCountSearchPopupComponent {
     this.customRotationResults = this.rotations.toString();
   }
 
+  private onClose() {
+    this.reset();
+    this.close.emit();
+  }
+
   private reset() {
     this.searchName = '';
-    this.isDisplayedModal = false;
+    this.imgDataURL = '';
   }
 }

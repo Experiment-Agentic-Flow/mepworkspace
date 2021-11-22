@@ -10,6 +10,7 @@ import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { CropImageService } from '../../application-services/crop-image.service';
 import { AutoCountSearchPopupComponent } from './autocount-search-popup.component';
 
 describe('AutocountSearchPopupComponent', () => {
@@ -17,9 +18,14 @@ describe('AutocountSearchPopupComponent', () => {
   let fixture: ComponentFixture<AutoCountSearchPopupComponent>;
 
   let autocountFacade: AutocountFacade;
+  let cropImageService: CropImageService;
+  const promisedData = ['__test__'];
+
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
+
+    cropImageService = MockService(CropImageService);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
@@ -35,6 +41,10 @@ describe('AutocountSearchPopupComponent', () => {
           provide: AutocountFacade,
           useValue: autocountFacade,
         },
+        {
+          provide: CropImageService,
+          useValue: cropImageService,
+        },
       ],
     }).compileComponents();
   });
@@ -49,33 +59,43 @@ describe('AutocountSearchPopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('display()', () => {
-    it('should display modal window', () => {
-      expect(component.isDisplayedModal).toBeFalsy();
-      component.display('', {} as PatternSearchArea);
-      expect(component.isDisplayedModal).toBeTruthy();
+  describe('init()', () => {
+    beforeEach(() => {
+      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
+    });
+
+    it('should call getDataUrls', () => {
+      component.init('', {} as PatternSearchArea);
+
+      expect(cropImageService.getDataUrls).toHaveBeenCalled();
+    });
+
+    it('should set image data url', async () => {
+      await component.init('', {} as PatternSearchArea);
+
+      expect(component.imgDataURL).toEqual(promisedData[0]);
     });
   });
 
   describe('search()', () => {
-    it('should hide modal window', () => {
-      component.display('', {} as PatternSearchArea);
-      expect(component.isDisplayedModal).toBeTruthy();
+    beforeEach(() => {
+      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
+    });
+
+    it('should emit close event', () => {
+      component.init('', {} as PatternSearchArea);
+      const closedSpy = spyOn(component.close, 'emit');
 
       component.search();
 
-      expect(component.isDisplayedModal).toBeFalsy();
+      expect(closedSpy).toHaveBeenCalled();
     });
 
     it('should create pattern search', () => {
       component.searchName = 'My Fixture';
       component.selectedConfidence = 65;
 
-      component.display('test-url', {
-        canvasHeight: 0,
-        canvasWidth: 1,
-        canvasX: 2,
-        canvasY: 3,
+      component.init('test-url', {
         patternHeight: 4,
         patternWidth: 5,
         patternX: 6,
@@ -94,25 +114,49 @@ describe('AutocountSearchPopupComponent', () => {
         name: 'My Fixture',
       });
     });
-  });
 
-  describe('cancel()', () => {
-    it('should hide modal window', () => {
-      component.display('', {} as PatternSearchArea);
-      expect(component.isDisplayedModal).toBeTruthy();
+    it('should reset image data url', () => {
+      component.init('', {} as PatternSearchArea);
+      component.imgDataURL = '_Test_Image_URL_';
 
-      component.cancel();
+      component.search();
 
-      expect(component.isDisplayedModal).toBeFalsy();
+      expect(component.imgDataURL).toEqual('');
     });
 
     it('should reset name', () => {
-      component.display('', {} as PatternSearchArea);
+      component.init('', {} as PatternSearchArea);
+      component.searchName.setValue('My Fixture');
+
+      component.search();
+
+      expect(component.searchName.value).toEqual('');
+    });
+  });
+
+  describe('cancel()', () => {
+    it('should emit close event', () => {
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.cancel();
+
+      expect(closedSpy).toHaveBeenCalled();
+    });
+
+    it('should reset name', () => {
       component.searchName = 'My Fixture';
 
       component.cancel();
 
       expect(component.searchName).toEqual('');
+    });
+
+    it('should reset image data url', () => {
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.cancel();
+
+      expect(component.imgDataURL).toEqual('');
     });
   });
 
@@ -152,13 +196,12 @@ describe('AutocountSearchPopupComponent', () => {
   });
 
   describe('editSelection()', () => {
-    it('should hide modal dialog', () => {
-      component.display('', {} as PatternSearchArea);
-      expect(component.isDisplayedModal).toBeTruthy();
+    it('should emit close event', () => {
+      const closedSpy = spyOn(component.close, 'emit');
 
       component.editSelection();
 
-      expect(component.isDisplayedModal).toBeFalsy();
+      expect(closedSpy).toHaveBeenCalled();
     });
 
     it('should emit editSearchArea event', () => {
@@ -167,6 +210,22 @@ describe('AutocountSearchPopupComponent', () => {
       component.editSelection();
 
       expect(component.editSearchArea.emit).toHaveBeenCalled();
+    });
+
+    it('should reset image data url', () => {
+      component.imgDataURL = '_Test_Image_URL_';
+
+      component.editSelection();
+
+      expect(component.imgDataURL).toEqual('');
+    });
+
+    it('should reset name', () => {
+      component.searchName.setValue('My Fixture');
+
+      component.editSelection();
+
+      expect(component.searchName.value).toEqual('');
     });
   });
 
