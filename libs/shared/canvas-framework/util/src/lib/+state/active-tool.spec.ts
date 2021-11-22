@@ -178,6 +178,17 @@ describe('ActiveTool', () => {
       expect(ActiveTool.properties.radius).toBe(3);
     });
 
+    it('should set layerId if given', () => {
+      ActiveTool.properties.layerId = 'default';
+      ActiveTool.changeProperties({ layerId: 'given' });
+      expect(ActiveTool.properties.layerId).toBe('given');
+    });
+
+    it('should NOT set layerId if NOT given', () => {
+      ActiveTool.properties.layerId = 'default';
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.layerId).toBe('default');
+    });
   });
 
   describe('setTool()', () => {

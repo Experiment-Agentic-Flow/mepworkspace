@@ -4,7 +4,7 @@
 
   .checkmark-icon {
     position: absolute;
-    right: 0px;
+    right: 0;
     margin-right: 10px;
     color: #0d6aad;
   }
@@ -13,3 +13,9 @@
     padding-right: 5px;
   }
 } 
+
+::ng-deep #wbsExtendedGrid .dx-datagrid-rowsview .dx-row td:first-child {   
+  padding: 0 !important;
+  width: 2px !important; 
+  min-width: 2px !important;   
+}

@@ -81,4 +81,5 @@ export interface Annotation {
   styleId?: string;
   circleStyle?: string;
   label?: string;
+  layerId?: string;
 }

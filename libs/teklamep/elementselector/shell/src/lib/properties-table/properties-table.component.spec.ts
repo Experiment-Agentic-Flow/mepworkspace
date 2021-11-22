@@ -102,6 +102,7 @@ describe('PropertiesTableComponent', () => {
 
   const testEditComponent = {
     editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' },
+    isComponentLoading: false
   };
 
   const property: Property = {
@@ -143,6 +144,7 @@ describe('PropertiesTableComponent', () => {
     },
     EditComponent: {
       editComponent: undefined,
+      isCompononentLoading: false,
     },
   };
 
