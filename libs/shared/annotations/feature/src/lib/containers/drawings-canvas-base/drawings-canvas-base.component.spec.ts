@@ -1796,34 +1796,6 @@ describe('DrawingsCanvasBaseComponent', () => {
           expect(annotationsFacadeStub.splitAnnotations).not.toHaveBeenCalled();
         });
 
-        it(`should emit endRun and not call splitAnnotations if the run has ended and is new and linked annotations`, () => {
-          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId: "12345" };
-          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
-          const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId: "123456" };
-          const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
-          
-          const fakeEvent = {
-            action: 'save',
-            data: {
-              objects: [
-                { objects: mockCanvasObjects, options: { runEnded: true, isNew: true } },
-                { objects: mockCanvasObjects2, options: { runEnded: true, isNew: true } }
-              ],
-              options: { saveType: SaveType.split }
-            }
-          };
-          
-          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
-
-         
-
-          component.onDataChanged(fakeEvent);
-
-          expect(component.canvasCallback.emit).toHaveBeenCalledWith({ name: CANVAS_CALLBACK.endRunCallBack });
-          expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
-          expect(annotationsFacadeStub.splitAnnotations).not.toHaveBeenCalled();
-        });
-
       });
 
       describe('if annotations are unlinked', () => {
