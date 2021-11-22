@@ -1,10 +1,20 @@
 import { inject, TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 
 describe('MenuHomeConfig', () => {
+  const menuDefinitionStub = {
+    projects() {
+      return <any>{ id: 'menuProjects' };
+    },
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [MenuHomeConfig],
+      providers: [
+        MenuHomeConfig,
+        { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
+      ],
     });
   });
 
@@ -12,7 +22,7 @@ describe('MenuHomeConfig', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should get the home menu empty', () => {
+  it('should get the home menu with Projects', () => {
     const subject = TestBed.inject(MenuHomeConfig);
 
     const emissions = [];
@@ -20,7 +30,8 @@ describe('MenuHomeConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(0);
+    expect(emissions[0].menuTop.length).toEqual(1);
+    expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
     expect(emissions[0].menuBottom.length).toEqual(0);
   });
 });

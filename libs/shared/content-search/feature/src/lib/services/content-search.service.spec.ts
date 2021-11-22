@@ -400,5 +400,20 @@ describe('ContentSearchService', () => {
 
       expect(subject.events.createNewItem$).toEqual(createNewItemObservable);
     });
+
+    it('should expose an event stream that publishes the search item that was selected in the grid', () => {
+      const expectedSelectedItem = { id: '1' };
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+      eventService.getEventObservable = jasmine
+        .createSpy('getEventObservable')
+        .withArgs(ContentSearchEventKeys.actions.selectedItem)
+        .and.returnValue(of(expectedSelectedItem));
+
+      const subject = TestBed.inject(ContentSearchService);
+      let selectedItem;
+      subject.events.selectedItem$.subscribe((data) => (selectedItem = data));
+
+      expect(selectedItem).toEqual(expectedSelectedItem);
+    });
   });
 });

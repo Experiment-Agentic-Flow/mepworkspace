@@ -126,17 +126,21 @@
         </div>
 
         <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-          <label class="theme-input-label">{{ t('estimates.measurementUnits') }}</label>
+          <label class="theme-input-label  t-input-required-asterisk">{{ t('estimates.measurementUnits') }}</label>
           <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
             <input
               [id]="choice"
               type="radio"
               [value]="choice"
+              [class.invalid]="showWarningForInvalidMeasurementUnits"
               formControlName="measurementUnits"
               [checked]="currentMeasuringUnit == choice"
             />
             <label class="theme-radio-label" [for]="choice">{{ t('estimates.measurementUnitTypes.' + choice) }}</label>
           </div>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
+            {{ t('estimates.unitsRequired') }}
+          </label>
         </div>
 
         <div class="form-group" *ngIf="isCHLicense">
