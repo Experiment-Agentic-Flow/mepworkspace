@@ -1,4 +1,8 @@
-<div class="replace-item-container" (click)="clickOnOutsideOfSliderPanel($event)">
+<div
+  class="replace-item-container"
+  (click)="clickOnOutsideOfSliderPanel($event)"
+  *transloco="let t; read: 'estimateTakeoff.replaceItem'"
+>
   <mep-slider-panel
     id="replaceItemSlider"
     direction="bottom"
@@ -13,11 +17,21 @@
     [mepBusySize]="'medium'"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">{{ 'estimateTakeoff.replaceItem.title' | transloco }}</h2>
+      <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
     </ng-template>
 
     <ng-template #panelContent>
-      <h2 class="matching-panel-title">{{ 'estimateTakeoff.replaceItem.findAMatchTitle' | transloco }}</h2>
+      <div class="replace-action-items">
+        <button
+          id="replaceItemButton"
+          class="theme-button-primary replace-item"
+          [disabled]="!(isReplaceItemButtonEnabled$ | async)"
+          (click)="replaceItemClicked()"
+        >
+          {{ t('title') }}
+        </button>
+      </div>
+      <h2 class="matching-panel-title">{{ t('findAMatchTitle') }}</h2>
       <div class="audittrail-item-replace-panel">
         <div class="audittrail-item-replace-toolbar">
           <mep-takeoff-toolbar
@@ -31,14 +45,8 @@
           </mep-takeoff-toolbar>
         </div>
         <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
-          <ng-container
-            *ngSwitchCase="toolbarOptions.Favorites"
-            [ngTemplateOutlet]="replaceItemSearch"
-          ></ng-container>
-          <ng-container
-            *ngSwitchCase="toolbarOptions.Search"
-            [ngTemplateOutlet]="replaceItemSearch"
-          ></ng-container>
+          <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
+          <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
           <ng-container
             *ngSwitchCase="toolbarOptions.CustomItem"
             [ngTemplateOutlet]="replaceItemSearchCustomItems"
@@ -52,6 +60,7 @@
     <mep-content-search
       [attr.data-test]="replaceItemSearch"
       [options]="contentSearchOptions"
+      (searchReady)="onContentSearchReady($event)"
     ></mep-content-search>
   </ng-template>
   <ng-template #replaceItemSearchCustomItems>
