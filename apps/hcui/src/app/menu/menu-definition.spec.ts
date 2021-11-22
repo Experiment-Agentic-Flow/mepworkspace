@@ -177,7 +177,7 @@ describe('Service: MenuDefinition', () => {
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.myDistributors();
     expect(data.link).toEqual('/mydistributors');
-    expect(data.icon).toEqual('icon-mydistributors.svg');
+    expect(data.icon).toEqual('icon-my-distributors.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuMyDistributors');
   });

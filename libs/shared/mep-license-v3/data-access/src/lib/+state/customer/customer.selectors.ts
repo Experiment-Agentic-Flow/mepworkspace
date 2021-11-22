@@ -1,3 +1,4 @@
+import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CustomerState } from './customer.reducer';
 
@@ -31,6 +32,9 @@ const getShowCustomerSelection = createSelector(
   getCustomerState,
   (customerState: CustomerState) => customerState.showCustomerSelection
 );
+const getSku = createSelector(getSelectedCustomer, (currentCustomer: Customer) =>
+  currentCustomer ? currentCustomer.sku : null
+);
 
 export const customerQuery = {
   getLoaded,
@@ -42,4 +46,5 @@ export const customerQuery = {
   getCustomer,
   getCustomerCount,
   getShowCustomerSelection,
+  getSku,
 };

@@ -11,6 +11,7 @@ import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application
 import { GetSession, SessionAcquired } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 
@@ -43,7 +44,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sameCustomerSelection$', () => {
-    it('should navigate to welcome page', () => {
+    it('should navigate to projects page', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -51,18 +52,18 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActionTypes.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+      expect(routerSpy).toHaveBeenCalledWith(['projects']);
     });
   });
 
-  it('should dispatch loadLicense on CustomerSelected action', () => {
+  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
     const customer = <any>{ id: '1234' };
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: LicenseActionTypes.CustomerSelected(customer) });
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.loadLicense$).toBeObservable(
       hot('a', { a: LicenseActionTypes.loadLicense({ customerId: customer.id }) })
@@ -142,7 +143,7 @@ describe('LoginOrchestrationEffects', () => {
         b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
-    expect(routerSpy).toHaveBeenCalledWith(['welcome']);
+    expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
   it('should dispatch loadInitialFeatureFlags on SessionAcquired action', () => {
@@ -161,6 +162,20 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
+    );
+  });
+
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerSelected action', () => {
+    const customer = <any>{ id: '1234', sku: 'sku22' };
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'customer$').and.returnValue(of(customer));
+
+    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
+
+    actions$ = hot('a', { a: LicenseActionTypes.CustomerSelected(customer) });
+
+    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
+      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku22') })
     );
   });
 });
