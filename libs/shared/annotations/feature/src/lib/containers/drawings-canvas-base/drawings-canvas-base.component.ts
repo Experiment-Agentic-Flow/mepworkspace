@@ -84,6 +84,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeTool: string;
   SPACE_BAR: string = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
+  readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -112,6 +113,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationUsers: AnnotationUser[] = [];
   public adderElevationMode = '';
   isAutoCountSearchResultVisible = false;
+  isAutoCountSearchPatternVisible = false;
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -127,8 +129,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
     private activeCanvasService: ActiveCanvasService
-  )
-  {
+  ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
 
@@ -142,7 +143,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (this.adderElevationMode === 'Elevation') {
         this.toggleAdderElevationPane(!this.showAdderElevationPane);
         this.toggleAdderMode(false);
-        this.setElevation(10);// to be changed to a dynamic value later
+        this.setElevation(10); // to be changed to a dynamic value later
       }
     }
   }
@@ -298,26 +299,24 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.stateService.canvasSettings$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((settings) => {
-        this.adderElevationMode = settings.verticalLength;
-        if (this.adderElevationMode === 'Adder') {
-          this.canvasSettingsAdderValue = settings.adderValue;
-          this.setDefaultAddersValue();
-        }
-      });
+    this.stateService.canvasSettings$.pipe(takeWhile(() => this.alive)).subscribe((settings) => {
+      this.adderElevationMode = settings.verticalLength;
+      if (this.adderElevationMode === 'Adder') {
+        this.canvasSettingsAdderValue = settings.adderValue;
+        this.setDefaultAddersValue();
+      }
+    });
 
     this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
       this.activeTool = activeTool;
 
-        if(this.activeTool !== 'connectedLine') {
-          this.toggleAdderElevationPane(false);
-          this.toggleAdderMode(false);
-        }
+      if (this.activeTool !== 'connectedLine') {
+        this.toggleAdderElevationPane(false);
+        this.toggleAdderMode(false);
+      }
 
-        this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
-      });
+      this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
+    });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) =>{
       this.activeStyle = style;
@@ -347,7 +346,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
   }
 
-  onAdderOrElevationValueSubmitted(value){
+  onAdderOrElevationValueSubmitted(value) {
     this.adderOrElevationValue = value;
     if (this.adderElevationMode === 'Adder') {
       this.adderCanvasValue = value;
@@ -651,8 +650,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;
-        this.autoCountSearchPopupComponent.display(url, event.data);
-        this.isAutoCountToasterShown= !this.isAutoCountToasterShown;
+        this.autoCountSearchPopupComponent.init(url, event.data);
+        this.isAutoCountSearchPatternVisible = true;
+        this.isAutoCountToasterShown = !this.isAutoCountToasterShown;
         break;
       case CANVAS_CALLBACK.toggleAdderModeCallback:
         this.toggleAdderElevationPane(event.data);
@@ -965,9 +965,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onContentReady(e) {
     //Unable to remove padding without use of ng-deep (without :host)
     //so I have to set it here to keep change local to component
+    const contentElement = e.component.content();
     if (e.element.id === this.autoCountSearchResultPopupId) {
-      const contentElement = e.component.content();
       contentElement.style.padding = '0 16px';
+    } else if (e.element.id === this.autoCountSearchPatternPopupId) {
+      contentElement.style.padding = '0';
     }
   }
 
@@ -980,6 +982,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onCloseAutoCountSearchResult(): void {
     this.isAutoCountSearchResultVisible = false;
+  }
+
+  onCloseAutoCountSearchPattern(): void {
+    this.isAutoCountSearchPatternVisible = false;
   }
 
   private setDefaultAddersValue(): void {
