@@ -1,5 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Catalog,
+  ContentProvider,
+  EstimateLineItem,
+  WbsNodeExtended,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -7,6 +12,8 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
 import { switchMap, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -19,6 +26,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
   @Input() hasGraphicalTakeoff: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
+  @Output() replicationSuccess = new EventEmitter();
 
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
@@ -29,8 +37,16 @@ export class TakeoffReplaceItemComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
+  isFeatureProWbsEnabled: boolean;
+  showBusy = false;
 
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+  constructor(
+    private stateService: StateService,
+    private estimateItemService: EstimateLineItemService,
+    private cd: ChangeDetectorRef,
+    private translocoService: TranslocoService,
+    private toastService: ToastService
+  ) {
     this.configureSearchProviders();
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -50,7 +66,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
       });
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -68,15 +84,14 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.selectedItem$
-      .subscribe((selectedItem: { data: any }) => {
-        const selecteItemData = selectedItem.data;
-        if (selecteItemData == null) {
-          this.enableReplaceItemButton.next(false);
-          return;
-        }
-        this.enableReplaceItemButton.next(true);
-      });
+    options.api.events.selectedItem$.subscribe((selectedItem: { data: any }) => {
+      const selecteItemData = selectedItem.data;
+      if (selecteItemData == null) {
+        this.enableReplaceItemButton.next(false);
+        return;
+      }
+      this.enableReplaceItemButton.next(true);
+    });
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
@@ -88,6 +103,31 @@ export class TakeoffReplaceItemComponent implements OnInit {
     this.activeToolbarItemSubject.next(toolbarItem);
     this.selectedCustomItems = [];
     this.enableReplaceItemButton.next(false);
+  }
+
+  onReplaceItemClicked() {
+    this.showBusy = true;
+
+    this.estimateItemService.duplicateEstimateLineItem(this.replaceItem).subscribe(
+      () => {
+        this.toastService.success(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', {
+            itemDescription: this.replaceItem.itemDescription,
+          })
+        );
+        this.closePanel();
+        this.replicationSuccess.emit();
+      },
+      () => {
+        this.showBusy = false;
+        this.toastService.error(
+          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', {
+            itemDescription: this.replaceItem.itemDescription,
+          })
+        );
+        this.cd.markForCheck();
+      }
+    );
   }
 
   private closePanel() {

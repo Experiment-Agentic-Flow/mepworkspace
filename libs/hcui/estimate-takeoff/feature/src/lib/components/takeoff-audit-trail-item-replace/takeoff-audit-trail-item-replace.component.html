@@ -26,13 +26,24 @@
           id="replaceItemButton"
           class="theme-button-primary replace-item"
           [disabled]="!(isReplaceItemButtonEnabled$ | async)"
-          (click)="replaceItemClicked()"
+          (click)="onReplaceItemClicked()"
         >
           {{ t('title') }}
         </button>
       </div>
-      <h2 class="matching-panel-title">{{ t('findAMatchTitle') }}</h2>
+      <h2>{{ t('itemToReplaceTitle') }}</h2>
+      <div class="item-to-replace-grid">
+          <mep-takeoff-item-to-replace-grid
+            [itemToReplace]="replaceItem"
+            (searchClicked)="onTakeoffToolbarItemClick($event)"
+            (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"
+            (addCustomItemClicked)="onTakeoffToolbarItemClick($event)"
+          >
+          </mep-takeoff-item-to-replace-grid>
+        </div>
+      <h2>{{ t('findAMatchTitle') }}</h2>
       <div class="audittrail-item-replace-panel">
+
         <div class="audittrail-item-replace-toolbar">
           <mep-takeoff-toolbar
             [showAuditTrail]="false"
@@ -44,6 +55,7 @@
           >
           </mep-takeoff-toolbar>
         </div>
+
         <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
           <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
           <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="replaceItemSearch"></ng-container>

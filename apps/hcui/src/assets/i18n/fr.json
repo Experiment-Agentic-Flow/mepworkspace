@@ -900,7 +900,8 @@
     },
     "replaceItem": {
       "title": "Remplacer l'article",
-      "findAMatchTitle": "[Find A Match]"
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "[Item To Replace]"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
