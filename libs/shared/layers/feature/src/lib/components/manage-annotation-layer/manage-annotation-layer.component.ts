@@ -73,16 +73,15 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       {
         location: 'after',
-        template: 'editAction',
-        disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
-        tooltipText: this.translocoService.translate('stylesFeature.style.edit'),
-       
-      },
-      {
-        location: 'after',
         template: 'deleteAction',
         disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
         tooltipText: this.translocoService.translate('layersFeature.manageLayer.deleteLayer'),
+      },
+      {
+        location: 'after',
+        template: 'editAction',
+        disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
+        tooltipText: this.translocoService.translate('stylesFeature.style.edit')
       },
       {
         location: 'after',

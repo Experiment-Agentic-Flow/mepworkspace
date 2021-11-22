@@ -458,14 +458,15 @@ function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, prop
 
 //Sets one or more properties on one or more drawings and returns the updated list.
 function setProperties<k extends keyof Drawing>(items: Drawing[], changedItems: { key: string, changes: { property: k, value: Drawing[k] }[] }[] ) {
+  const itemsClone = [...items];
   changedItems.forEach((changedDrawing) =>{
-    const i = items.findIndex(d => d.id === changedDrawing.key);
-    const newItem = { ...items[i] };
+    const i = itemsClone.findIndex(d => d.id === changedDrawing.key);
+    const newItem = { ...itemsClone[i] };
     changedDrawing.changes.forEach(change => {
       newItem[change.property] = change.value;
     })
-    items[i] = newItem;
+    itemsClone[i] = newItem;
   });
 
-  return [...items];
+  return [...itemsClone];
 }

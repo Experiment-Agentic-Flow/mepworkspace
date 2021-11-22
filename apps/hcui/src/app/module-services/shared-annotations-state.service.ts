@@ -14,6 +14,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -40,6 +41,7 @@ export class SharedAnnotationStateService extends StateService {
   featureStyles$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
+  activeLayerId$: Observable<string>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -49,6 +51,7 @@ export class SharedAnnotationStateService extends StateService {
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
+  setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -59,7 +62,8 @@ export class SharedAnnotationStateService extends StateService {
     private licenseFacade: LicenseFacade,
     private scalesFacade: ScalesFacade,
     private stylesFacade: StylesFacade,
-    private userSettingsFacade: SharedUserSettingsFacade
+    private userSettingsFacade: SharedUserSettingsFacade,
+    private layersFacade: LayersFacade
     ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -89,8 +93,17 @@ export class SharedAnnotationStateService extends StateService {
     this.featureAnnotationProperties$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties));
     this.featureLayers$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
     this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
-    this.activeStyleId$ = this.stylesFacade.activeStyleId$;
+    this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
+      map(([layer, styleId]) => {
+        if (layer.metadata?.styleReferenceId) {
+          styleId = layer.metadata.styleReferenceId;
+          return styleId;
+        }
+        return styleId;
+      })
+    );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
+    this.activeLayerId$ = this.layersFacade.activeLayerId$;
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
