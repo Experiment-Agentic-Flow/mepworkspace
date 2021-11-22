@@ -5,10 +5,10 @@
 export class PropertyMapping {
   static ProductClassNameMap: Map<string, string> = new Map([
     ['bend', 'Elbow'],
-    ['connection', 'Connection'],
+    ['connection', 'Union'],
     ['coupling', 'Coupling'],
-    ['doubletee', 'Doubletee'],
-    ['endpiece', 'Endpiece'],
+    ['doubletee', 'Cross'],
+    ['endpiece', 'Cap'],
     ['reducer', 'Reducer'],
     ['tee', 'Tee'],
     ['flowpath', 'Pipe'],

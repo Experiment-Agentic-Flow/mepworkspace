@@ -55,6 +55,7 @@ export class ClipboardRulesService {
         obj.groupType &&
         [
           AnnotationsConstants.GROUP_TYPE.circle,
+          AnnotationsConstants.GROUP_TYPE.connectedLine,
           AnnotationsConstants.GROUP_TYPE.connectedPolygon,
           AnnotationsConstants.GROUP_TYPE.dimensionLine,
           AnnotationsConstants.GROUP_TYPE.highlighter,
