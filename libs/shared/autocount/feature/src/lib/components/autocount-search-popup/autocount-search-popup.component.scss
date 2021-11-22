@@ -38,6 +38,13 @@
   margin-top: $spacing-02;
 }
 
+#customRotationResultsLabel {
+  white-space: nowrap;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 ::ng-deep .autocount-search-dialog {
   & .dx-popup-content {
     padding: 0;

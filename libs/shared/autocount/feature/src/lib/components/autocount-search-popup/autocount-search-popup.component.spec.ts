@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import {
   DxoTooltipTestDoubleComponent,
   DxPopupTestDoubleComponent,
@@ -22,7 +22,7 @@ describe('AutocountSearchPopupComponent', () => {
     spyOnAllFunctions(autocountFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, NgSelectModule, FormsModule],
       declarations: [
         DxPopupTestDoubleComponent,
         DxSliderTestDoubleComponent,
@@ -30,7 +30,6 @@ describe('AutocountSearchPopupComponent', () => {
         AutoCountSearchPopupComponent,
       ],
       providers: [
-        FormBuilder,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: AutocountFacade,
@@ -69,7 +68,7 @@ describe('AutocountSearchPopupComponent', () => {
     });
 
     it('should create pattern search', () => {
-      component.searchName.setValue('My Fixture');
+      component.searchName = 'My Fixture';
       component.selectedConfidence = 65;
 
       component.display('test-url', {
@@ -109,11 +108,11 @@ describe('AutocountSearchPopupComponent', () => {
 
     it('should reset name', () => {
       component.display('', {} as PatternSearchArea);
-      component.searchName.setValue('My Fixture');
+      component.searchName = 'My Fixture';
 
       component.cancel();
 
-      expect(component.searchName.value).toEqual('');
+      expect(component.searchName).toEqual('');
     });
   });
 
@@ -169,5 +168,52 @@ describe('AutocountSearchPopupComponent', () => {
 
       expect(component.editSearchArea.emit).toHaveBeenCalled();
     });
+  });
+
+  describe('onChangeRotation()', () => {
+    it('should set rotations list for original rotation', () => {
+      component.selectedRotation = { value: 'original', label: 'original' };
+      component.onChangeRotation();
+
+      expect(component.rotations).toEqual([0]);
+      expect(component.customRotationResults).toEqual('0');
+    });
+
+    it('should set rotations list for cardinal rotation', () => {
+      component.selectedRotation = { value: '90', label: '90' };
+      component.onChangeRotation();
+
+      expect(component.rotations).toEqual([0, 90, 180, 270]);
+      expect(component.customRotationResults).toEqual('0,90,180,270');
+    });
+
+    it('should set rotations list for custom rotation', fakeAsync(() => {
+      component.selectedRotation = { value: 'custom', label: 'custom' };
+      component.customRotationStart = 15;
+      component.customRotationEnd = 85;
+      component.customRotationInterval = 15;
+      component.onChangeRotation();
+
+      tick(10);
+
+      expect(component.rotations).toEqual([15, 30, 45, 60, 75]);
+      expect(component.customRotationResults).toEqual('15,30,45,60,75');
+    }));
+  });
+
+  describe('onChangedInterval()', () => {
+    it('should set custom rotation results', fakeAsync(() => {
+      component.selectedRotation = { value: 'custom', label: 'custom' };
+      component.customRotationStart = 12;
+      component.customRotationEnd = 90;
+      component.customRotationInterval = 10;
+
+      component.onChangedInterval();
+
+      tick(10);
+
+      expect(component.rotations).toEqual([12, 22, 32, 42, 52, 62, 72, 82]);
+      expect(component.customRotationResults).toEqual('12,22,32,42,52,62,72,82');
+    }));
   });
 });

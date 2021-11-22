@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,14 +15,12 @@ export class AutoCountSearchPopupComponent {
 
   isDisplayedModal = false;
 
-  formGroup: FormGroup;
-  get searchName() {
-    return this.formGroup.get('searchName');
-  }
+  searchName = '';
   selectedConfidence = 80;
-  rotationsList: Array<{ value: string; label: string }>;
+  private rotationsList: Array<{ value: string; label: string }>;
   selectedRotation: { value: string; label: string };
-  customRotationResults = '';
+  rotations = [0];
+  customRotationResults = this.rotations.toString();
   customRotationStart = 0;
   customRotationEnd = 90;
   customRotationInterval = 5;
@@ -32,11 +29,7 @@ export class AutoCountSearchPopupComponent {
 
   @Output() editSearchArea = new EventEmitter();
 
-  constructor(
-    formBuilder: FormBuilder,
-    private autocountFacade: AutocountFacade,
-    private translocoService: TranslocoService
-  ) {
+  constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
     this.rotationsList = [
       {
         value: this.ORIGINAL_ROTATION,
@@ -52,11 +45,7 @@ export class AutoCountSearchPopupComponent {
       },
     ];
     this.selectedRotation = this.rotationsList[0];
-
-    this.formGroup = formBuilder.group({
-      searchName: '',
-      rotation: [this.selectedRotation, [Validators.required]],
-    });
+    this.onChangeRotation();
   }
 
   display(url: string, area: PatternSearchArea) {
@@ -71,7 +60,6 @@ export class AutoCountSearchPopupComponent {
   }
 
   private createPatternSearch() {
-    const name = this.searchName.value;
     const confidence = this.selectedConfidence / 100;
     this.autocountFacade.createPatternSearch({
       x: this.area.patternX,
@@ -79,9 +67,9 @@ export class AutoCountSearchPopupComponent {
       width: this.area.patternWidth,
       height: this.area.patternHeight,
       confidence,
-      rotations: [0 /*, 90*/], //TODO: use rotation from inputs
+      rotations: this.rotations,
       url: this.url,
-      name,
+      name: this.searchName,
     });
   }
 
@@ -114,8 +102,33 @@ export class AutoCountSearchPopupComponent {
     return value + '';
   };
 
+  onChangedInterval(): void {
+    let temp: Array<number> = [];
+
+    for (let index = this.customRotationStart; index <= this.customRotationEnd; index += this.customRotationInterval) {
+      temp.push(index);
+    }
+
+    setTimeout(() => {
+      this.rotations = temp;
+      this.customRotationResults = this.rotations.toString();
+    });
+  }
+
+  onChangeRotation(): void {
+    if (this.selectedRotation.value === this.ORIGINAL_ROTATION) {
+      this.rotations = [0];
+    } else if (this.selectedRotation.value === this.CARDINAL_ROTATION) {
+      this.rotations = [0, 90, 180, 270];
+    } else {
+      this.onChangedInterval();
+    }
+
+    this.customRotationResults = this.rotations.toString();
+  }
+
   private reset() {
-    this.searchName.setValue('');
+    this.searchName = '';
     this.isDisplayedModal = false;
   }
 }
