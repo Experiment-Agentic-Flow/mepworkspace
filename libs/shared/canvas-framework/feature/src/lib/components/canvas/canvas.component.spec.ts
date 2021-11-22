@@ -53,7 +53,6 @@ describe('CanvasComponent', () => {
     get polarSettings$() {
       return of(polarSettings);
     },
-    selectedOrDefaultStyle$: of(),
   };
 
   let spyResult: any;
@@ -849,5 +848,5 @@ describe('CanvasComponent', () => {
     expect(component.options.snapAngles[0]).toBe(0);
     expect(component.options.snapAngles[8]).toBe(360);
   });
-  
+
 });
