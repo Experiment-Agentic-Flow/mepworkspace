@@ -45,7 +45,7 @@ export class NewGraphicalTakeoffPage {
   MeasureType = element(by.id('measureTypeSelect'));
   MeasureTypeToSelect = element.all(by.css('[class="ng-option-label"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="ng-option-label"]'));
-  DrawingDropdownArrow = element(by.css('[class="ng-arrow-wrapper"]'))
+  DrawingDropdownArrow = element(by.css('[class="ng-arrow-wrapper"]'));
   ItemToSelectInDrawingDropdown = element.all(by.css('[class="drawing-option-name"]'));
   ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   ManufacturerFilterIcon = element.all(by.css('[class="dx-column-indicators"]')).get(4);
@@ -53,13 +53,13 @@ export class NewGraphicalTakeoffPage {
   NextSummaryButton = element(by.id('nextButton'));
   RectangleShape = element(by.id('canvasToolRectangle'));
   ScaleDropdown = element(by.id('scale-selector'));
-  SearchButton = element(by.id('contentSearchContainer')).element(by.id('btnSearch'));
+  SearchButton = element(by.id('btnSearch'));
   SearchIcon = element(by.id('estimateTakeoffSearch'));
   TakeoffButton = element(by.id('contentSearchContainer')).element(by.id('add-search-item'));
   TypeHereToSearchTextbox = element(by.id('contentSearchContainer')).element(by.id('contentSearchInput'));
   RightMenuCommitItem = element(by.id('commitRunMenuItem'));
   DrawingDropdown = element(by.css('[class="drawing-tab"]')).element(by.css('[class="ng-input"]'));
-  
+
   public async ClickArrowShape() {
     await this.EventHandler.Click(this.ArrowShape);
   }
@@ -211,5 +211,4 @@ export class NewGraphicalTakeoffPage {
   public async ClickDrawingDropdown() {
     await this.EventHandler.Click(this.DrawingDropdown);
   }
-
 } // end NewGraphicalTakeoffPage
