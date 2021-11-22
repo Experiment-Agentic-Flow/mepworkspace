@@ -14,6 +14,7 @@ import { ContentSearchConfigurationService } from './content-search-configuratio
 import { ItemAddedEvent } from '../models/events/item-added-event';
 import { ContentSearchEventKeys } from '../models/events/content-search-event-keys';
 import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ItemSelectedEvent } from '../models/events/item-selected-event';
 
 /**
  * Service that provides all interactions with Content Search
@@ -33,6 +34,9 @@ export class ContentSearchService {
       },
       get createNewItem$(): Observable<any> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.createNewItem);
+      },
+      get selectedItem$(): Observable<ItemSelectedEvent> {
+        return eventService.getEventObservable(ContentSearchEventKeys.actions.selectedItem);
       },
     };
   }
