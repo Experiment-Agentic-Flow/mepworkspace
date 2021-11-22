@@ -15,6 +15,7 @@ import { SymbolPointsManagementComponent } from './components/symbol-points-mana
 import { DxListModule, DxSelectBoxModule, DxButtonModule, DxTextBoxModule, DxTooltipModule, DxCheckBoxModule } from 'devextreme-angular';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { DefaultMeasurementUnitsComponent } from './components/default-measurement-units/default-measurement-units.component';
+import { PerformanceSettingsComponent } from './components/performance-settings/performance-settings.component';
 
 export const userSettingsRoutes: Route[] = [
   {
@@ -44,7 +45,7 @@ export const userSettingsRoutes: Route[] = [
     SharedScalesFeatureModule,
     SharedStylesFeatureModule,
   ],
-  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent],
+  declarations: [SettingsManagementComponent, CanvasSettingsComponent, PolarSettingsComponent, SymbolPointsManagementComponent, DefaultMeasurementUnitsComponent, PerformanceSettingsComponent],
   exports: [SettingsManagementComponent, RouterModule],
   providers: [
     {

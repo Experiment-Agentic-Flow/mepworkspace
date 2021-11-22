@@ -286,4 +286,33 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: wbsNodes })
     );
   });
+
+  it('isAuditTrailLoaded$ should return true if audit trail loaded success has been called', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsAuditTrailLoaded) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isAuditTrailLoaded$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('resetIsAuditTrailLoaded should dispatch resetIsAuditTrailLoaded action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.resetIsAuditTrailLoaded();
+    
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.resetIsAuditTrailLoaded(),
+    );
+  });
 });

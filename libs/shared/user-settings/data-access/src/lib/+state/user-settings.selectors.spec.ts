@@ -1,3 +1,4 @@
+import { defaultPerformanceData } from "./user-settings.reducer";
 import { userSettingsQuery } from "./user-settings.selectors";
 
 describe('SharedUserSettingsDataAccess Selectors', () => {
@@ -16,13 +17,14 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
               polarCountEnabled: false,
               angleInterval: 45,
             }
-          }
-        },        
+          },
+          performanceSettings: defaultPerformanceData
+        },
       },
     };
     storeStateNotLoaded = {
       userSettings: {
-        settings: null 
+        settings: null
       },
     };
   });
@@ -51,4 +53,72 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
     const result = userSettingsQuery.getPolarSettings(storeStateNotLoaded);
     expect(result).toBeUndefined();
   });
+
+  it('getPerformanceSettings should return default value', () => {
+    const result = userSettingsQuery.getPerformanceSettings(storeState);
+    expect(result).toEqual(defaultPerformanceData);
+  });
+
+  it('getPerformanceSettings should return default value when no settings available', () => {
+    const currentStoreValue = <any>{
+      userSettings: {
+        settings: {
+          performanceSettings: null
+        }
+      }
+    };
+    const result = userSettingsQuery.getPerformanceSettings(currentStoreValue);
+    expect(result).toEqual(defaultPerformanceData);
+  });
+
+  it('getPerformanceSettings should return default value for Faster perf level', () => {
+    const currentStoreValue = <any>{
+      userSettings: {
+        settings: {
+          performanceSettings: {
+            performanceLevel: 'Faster',
+            useCaching: false,
+            isSkip: false,
+            isKeepCaching: false,
+            cacheDuration: 500
+          }
+        }
+      }
+    };
+    const result = userSettingsQuery.getPerformanceSettings(currentStoreValue);
+    const expected = <any>{
+      performanceLevel: 'Faster',
+      useCaching: true,
+      isSkip: false,
+      isKeepCaching: false,
+      cacheDuration: 750
+    };
+    expect(result).toEqual(expected);
+  });
+
+  it('getPerformanceSettings should return default value for Fastest perf level', () => {
+    const currentStoreValue = <any>{
+      userSettings: {
+        settings: {
+          performanceSettings: {
+            performanceLevel: 'Fastest',
+            useCaching: false,
+            isSkip: false,
+            isKeepCaching: false,
+            cacheDuration: 500
+          }
+        }
+      }
+    };
+    const result = userSettingsQuery.getPerformanceSettings(currentStoreValue);
+    const expected = <any>{
+      performanceLevel: 'Fastest',
+      useCaching: true,
+      isSkip: true,
+      isKeepCaching: true,
+      cacheDuration: 750
+    };
+    expect(result).toEqual(expected);
+  });
+
 });

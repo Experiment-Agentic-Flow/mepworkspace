@@ -122,4 +122,22 @@ describe('KeyboardEventsHandler', () => {
       });
     });
   });
+
+  describe('unbindDocumentEvents', () => {
+    it('should set listening keyboard events to false', () => {
+      service.bindDocumentEvents();
+
+      spyOn(service, 'toggleListeningToKeyboardEvents');
+      service.unbindDocumentEvents();
+
+      expect(service.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(false);
+    });
+
+    it('should set listening keyboard events to false even if the document events were not bound', () => {
+      spyOn(service, 'toggleListeningToKeyboardEvents');
+      service.unbindDocumentEvents();
+
+      expect(service.toggleListeningToKeyboardEvents).toHaveBeenCalledWith(false);
+    });
+  });
 });

@@ -75,16 +75,8 @@ export class EstimatesEffects {
     this.actions$.pipe(
       ofType(EstimateActions.createEstimate),
       switchMap((action) => {
-        const estimateWbsTrees: WorkBreakdownTree[] = action.estimate.workBreakdownTreeList;
-
         return this.estimateDataService.createEstimate(action.estimate).pipe(
           map((data) => {
-            if (estimateWbsTrees) {
-              //retain the reference color for each estimateWbsTree only in estimate state (not on server)
-              data.workBreakdownTreeList.forEach((wbsTree) => {
-                estimateWbsTrees.filter((x) => x.id === wbsTree.id).map((item) => (wbsTree.color = item.color));
-              });
-            }
             return EstimateActions.createEstimateSuccess({ estimate: data });
           }),
           catchError((error) => {

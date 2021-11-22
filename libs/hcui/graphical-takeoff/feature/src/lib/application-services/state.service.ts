@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentLineItemQuantity$: Observable<number>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;

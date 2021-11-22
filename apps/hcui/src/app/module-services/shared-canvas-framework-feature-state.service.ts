@@ -7,6 +7,7 @@ import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +15,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 export class SharedCanvasFrameworkFeatureStateService extends StateService {
   lcFeatures$: Observable<boolean>;
   enableCopyPasteAnnotations$: Observable<boolean>;
+  enableMergeSplitAnnotations$: Observable<boolean>;
   enableDimensionTool$: Observable<boolean>;
   enableHighlighterTool$: Observable<boolean>;
   enableRectangularWorkspaceTool$: Observable<boolean>;
@@ -23,6 +25,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableAutoCountTool$: Observable<boolean>;
   enableFilters$: Observable<boolean>;
   enableStyles$: Observable<boolean>;
+  enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
@@ -32,7 +35,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   constructor(
       private licenseFacade: LicenseFacade,
       private sharedUserSettingsFacade: SharedUserSettingsFacade,
-      private stylesFacade: StylesFacade) {
+      private stylesFacade: StylesFacade,
+      private layersFacade: LayersFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -40,6 +44,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.lcFeatures$ = featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.enableCopyPasteAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_CopyPasteAnnotations || environmentFeatures.copyPasteAnnotations)
+    );
+    this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
@@ -69,12 +76,15 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableStyles$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Styles || environmentFeatures.filters)
     );
+    this.enableLayers$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
+    );
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
 
-    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$,this.stylesFacade.activeStyle$]).pipe(
-      map(([stylesEnabled,style]) => {
+    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+      map(([stylesEnabled, layersEnabled, style, layerId]) => {
         if(stylesEnabled) {
           return  {
             fill: style.fillColor,
@@ -86,7 +96,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             linePattern: style.linePattern,
             styleId: style.id,
             circleStyle: style.pointStyle,
-            radius: style.pointSize
+            radius: style.pointSize,
+            layerId: layersEnabled ? layerId : 'default'
           };
         }
         return  {

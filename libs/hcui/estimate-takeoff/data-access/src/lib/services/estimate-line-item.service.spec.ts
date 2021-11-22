@@ -21,6 +21,8 @@ import CustomStore from 'devextreme/data/custom_store';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { ToastService } from '@hcworkspace/utils-common';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 
 describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
@@ -40,6 +42,7 @@ describe('EstimateLineItemService', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
+        provideMockStore(),
       ],
     });
   });
@@ -286,6 +289,38 @@ describe('EstimateLineItemService', () => {
     expect(result).toBeDefined();
   });
 
+  it('getDataSourceConfiguration should be configured to dispatch an action to flag that the summary grid has loaded', async () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'test item' }])).then((value) =>
+        deferred.resolve(value)
+      );
+
+      return deferred.promise();
+    });
+
+    const requestOptions: RequestOptions = {
+      authorizationToken: 'accessToken',
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '5558-9666',
+      },
+      distinctBy: 'ItemId',
+    };
+
+    const store = TestBed.inject(MockStore);
+    store.dispatch = jasmine.createSpy('dispatch');
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const result = service.getDataSourceConfiguration(null, requestOptions);
+
+    await result.load();
+
+    expect(store.dispatch).toHaveBeenCalledWith(auditTrailLoadedSuccess());
+  });
+
   it('should save the EstimateLineItem', () => {
     const estimateLineItem: EstimateLineItem = {
       id: null,
@@ -391,34 +426,6 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('POST');
   });
 
-  describe('reloadItems', () => {
-    it('should call reload on the auditTrail Datasource if not null', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      service.auditTrailDataSource = <any>{
-        reload() {},
-      };
-
-      const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
-
-      service.reloadItems();
-
-      expect(reloadSpy).toHaveBeenCalled();
-    });
-
-    it('should not call reload on the auditTrail Datasource if falsy', () => {
-      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-      service.auditTrailDataSource = <any>{
-        reload() {},
-      };
-      const reloadSpy = spyOn(service.auditTrailDataSource, 'reload');
-
-      service.auditTrailDataSource = null;
-      service.reloadItems();
-
-      expect(reloadSpy).not.toHaveBeenCalled();
-    });
-  });
-
   it('should update the EstimateLineItem when the scale is changed', () => {
     const mockDrawingId = 'mock-drawing-id';
     const mockScaleMultiplier = 10;
@@ -471,9 +478,7 @@ describe('EstimateLineItemService', () => {
       const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       let emittedResult = null;
-      subject
-        .assemblyItemExists('estimate-id', 'item-description')
-        .subscribe((result) => (emittedResult = result));
+      subject.assemblyItemExists('estimate-id', 'item-description').subscribe((result) => (emittedResult = result));
 
       const expectedUrl =
         config.estimateLineItemURI +

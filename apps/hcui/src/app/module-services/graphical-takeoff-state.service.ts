@@ -9,6 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
   currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+  isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
   currentLineItemQuantity$ = this.annotationsFacade.currentLineItemQuantity$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
