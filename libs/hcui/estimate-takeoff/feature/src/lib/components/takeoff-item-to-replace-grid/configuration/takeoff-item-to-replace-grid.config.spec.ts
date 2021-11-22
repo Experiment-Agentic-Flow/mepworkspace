@@ -1,0 +1,107 @@
+import { TestBed } from '@angular/core/testing';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
+import { of, ReplaySubject } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
+import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
+import { TakeoffItemToReplaceGridConfig } from './takeoff-item-to-replace-grid.config';
+
+describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
+  let currencySymbolSubject: ReplaySubject<string>;
+  let userIdSubject: ReplaySubject<string>;
+  beforeEach(() => {
+    const translocoServiceStub = {
+      translate() {},
+    };
+    currencySymbolSubject = new ReplaySubject(1);
+    userIdSubject = new ReplaySubject(1);
+
+    const stateServiceStub = <any>{
+      currencySymbol$: currencySymbolSubject.asObservable(),
+      userId$: userIdSubject.asObservable(),
+      isFeatureProWbsEnabled$: of(),
+      estimateWbsTrees$: of(<any>[]),
+      isAutomaticFittingsEnabled$: of(),
+    };
+    const columnDefinitionsStub = {
+      catalogNumber: { dataField: 'catalogNumber' },
+      itemDescription: { dataField: 'itemDescription' },
+      size: { dataField: 'sizeString' },
+      workBreakdown: { dataField: 'workBreakdown1' },
+      workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1' }, { dataField: 'wbs-extended-2' }],
+      drawing: { dataField: 'drawingName' },
+      quantity: { dataField: 'quantity' },
+      attachments: { dataField: 'attachments' },
+      price: { dataField: 'unitPrice' },
+      discountMultiplier: { dataField: 'discountMultiplier' },
+      netPrice: { dataField: 'netPrice' },
+      labor: { dataField: 'labor' },
+      pricePerUnit: { dataField: 'priceLaborUnit' },
+      totalPrice: { dataField: 'priceTotal' },
+      totalLabor: { dataField: 'laborTotal' },
+      origin: { dataField: 'origin' },
+      source: { dataField: 'source' },
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        TakeoffItemToReplaceGridConfig,
+        { provide: TakeoffItemToReplaceGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+      ],
+    });
+  });
+
+  it('should provide currency to TakeoffAuditTrail grid for NA Mechanical', () => {
+    currencySymbolSubject.next('$m');
+
+    const config = TestBed.inject(TakeoffItemToReplaceGridConfig);
+    expect(config.options.currencySymbol).toEqual('$m');
+  });
+
+  it('should provide the right columns to TakeoffAuditTrail grid for NA Mechanical', () => {
+    const dataFields = [
+      'catalogNumber',
+      'itemDescription',
+      'sizeString',
+      'workBreakdown1',
+      'drawingName',
+      'quantity',
+      'attachments',
+      'unitPrice',
+      'discountMultiplier',
+      'netPrice',
+      'labor',
+      'priceLaborUnit',
+      'priceTotal',
+      'laborTotal',
+      'origin',
+      'catalog',
+    ];
+    const config = TestBed.inject(TakeoffItemToReplaceGridConfig);
+
+    dataFields.every(field => config.options.columns.map(c => c.dataField).includes(field));
+  });
+
+  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Mechanical', () => {
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translocoService, 'translate');
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      {
+        key: Catalog.BuildingData,
+        translation: translocoService.translate(`source.${Catalog.BuildingData}`),
+      },
+      { key: Catalog.Custom, translation: translocoService.translate(`source.${Catalog.Custom}`) },
+      {
+        key: Catalog.ItemLibrary,
+        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+      },
+    ];
+
+    const config = TestBed.inject(TakeoffItemToReplaceGridConfig);
+    const result = config.getSourceFilterValues();
+
+    expect(result).toEqual(expectedSourceFilterValues);
+  });
+});

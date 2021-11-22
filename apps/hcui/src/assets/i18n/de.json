@@ -901,7 +901,8 @@
     },
     "replaceItem": {
       "title": "Artikel ersetzen",
-      "findAMatchTitle": "[Find A Match]"
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "[Item To Replace]"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"

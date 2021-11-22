@@ -53,7 +53,7 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       formData,
       this.headers
-    );    
+    );
   }
 
   calculateAssemblyPriceLabor(
@@ -86,6 +86,19 @@ export class EstimateLineItemService {
 
     return this.httpClient.put(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records`,
+      formData,
+      this.headers
+    );
+  }
+
+  replaceEstimateLineItem(estimateLineItemId: string, estimateLineItem: EstimateLineItem) {
+    const formData = new FormData();
+
+    formData.append('key', estimateLineItemId);
+    formData.append('values', JSON.stringify(estimateLineItem));
+
+    return this.httpClient.put(
+      `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`,
       formData,
       this.headers
     );
