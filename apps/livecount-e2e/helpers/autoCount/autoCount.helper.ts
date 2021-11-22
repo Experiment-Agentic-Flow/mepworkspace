@@ -42,8 +42,8 @@ export class AutoCountHelper {
         await this.AutoCountPage.ClickItemToSelectInRotationOptionDropdown(rotationOption);
         if (rotationOption === 'Custom Rotations') {
           await this.AutoCountPage.CustomRotationEndDegreesSlide(customRotationEndValue);
-          await browser.sleep(1000)
           await this.AutoCountPage.CustomRotationStartDegreesSlide(customRotationStartValue);
+          await browser.sleep(1000);
           await this.AutoCountPage.IntervalDegreesSlide(intervalSliderValue);
         }
         break;
