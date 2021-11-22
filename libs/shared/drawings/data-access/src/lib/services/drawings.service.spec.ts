@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
 import { HttpHeaders } from '@angular/common/http';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingService', () => {
   beforeEach(() => {

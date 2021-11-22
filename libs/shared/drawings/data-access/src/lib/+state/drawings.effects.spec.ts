@@ -1,5 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -12,7 +13,6 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Page } from '../models/conversion-result';
-import { Scale, SCALE_TYPE } from '../models/scale-model';
 import { UploadRequest } from '../models/upload-request';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { DrawingsService } from '../services/drawings.service';
@@ -107,12 +107,12 @@ describe('DrawingsEffects', () => {
 
     spyResult = {
       IsometricScaleService: {
-        getIsoScale: <Scale>{ name: 'isoScaleName', drawingLength: 0, screenLength: 0, scaleType: SCALE_TYPE.NoScale },
+        getIsoScale: <Scale>{ name: 'isoScaleName', drawingLength: 0, screenLength: 0, scaleType: ScaleType.NoScale },
         getIsoMetricScale: <Scale>{
           name: 'isometricScaleName',
           drawingLength: 0,
           screenLength: 0,
-          scaleType: SCALE_TYPE.NoScale,
+          scaleType: ScaleType.NoScale,
         },
       },
     };
@@ -486,7 +486,7 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingScale$', () => {
     it('it should call the drawings service to update the scale with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2' }, '1') });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2' }, '1') });
 
       const stateServiceStub = TestBed.inject(StateService);
       stateServiceStub.enableNewScales$ = of(false);
@@ -523,7 +523,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2', name: 'new scale' }, '1') });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2', name: 'new scale' }, '1') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
@@ -541,7 +541,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('it should show a toast error when an error occurs. The error should include the scale name', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', { id: '2', name: 'new scale' }, '1') });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2', name: 'new scale' }, '1') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
@@ -557,7 +557,7 @@ describe('DrawingsEffects', () => {
 
   describe('editMultipleDrawingsScale$', () => {
     it('should call the drawings service with drawing ids and scale and return success action', () => {
-      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], <Scale>{ id: '2' }) });
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(
         cold('a|', {})
@@ -570,7 +570,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should call the drawings service with drawing ids and scale and return error action when the service fails', () => {
-      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], { id: '2' }) });
+      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], <Scale>{ id: '2' }) });
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(
         throwError('')
@@ -813,7 +813,7 @@ describe('DrawingsEffects', () => {
   describe('saveCalibratedDrawingScales$', () => {
     it('should call saveScale() when feature flag is false', () => {
       const scalesService: ScalesService = TestBed.inject(ScalesService);
-      const scaleStub: Scale = { id: 'abc123' };
+      const scaleStub: Scale = <Scale>{ id: 'abc123' };
       const saveSpy = spyOn(scalesService, 'saveScale').and.returnValue(cold('a|', {}));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.enableNewScales$ = of(false);
@@ -828,7 +828,7 @@ describe('DrawingsEffects', () => {
 
     it('should call updateDrawingFullScale() when feature flag is true', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
-      const scaleStub: Scale = { id: 'abc123', drawingId: 'drawing-id' };
+      const scaleStub: Scale = <Scale>{ id: 'abc123', drawingId: 'drawing-id' };
       const saveSpy = spyOn(drawingService, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
       const stateService: StateService = TestBed.inject(StateService);
       stateService.enableNewScales$ = of(true);
@@ -843,7 +843,7 @@ describe('DrawingsEffects', () => {
     it('should handle errors by returning a SaveCalibratedDrawingScaleError action and notify the user', () => {
       const scalesService: ScalesService = TestBed.inject(ScalesService);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const scaleStub: Scale = { id: 'abc123' };
+      const scaleStub: Scale = <Scale>{ id: 'abc123' };
       const expected = 'error saving drawing scales';
       scalesService.saveScale = () => throwError(expected);
 

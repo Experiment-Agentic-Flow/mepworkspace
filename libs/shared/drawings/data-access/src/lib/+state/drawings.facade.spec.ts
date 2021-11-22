@@ -1,11 +1,11 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing } from '../models/drawing-model';
-import { Scale } from '../models/scale-model';
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
@@ -275,10 +275,10 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.editDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale');
+      subject.editDrawingScale('drawing-id', <Scale>{ id: 'new-scale' }, 'old-scale');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new EditDrawingScale('drawing-id', { id: 'new-scale' }, 'old-scale')
+        new EditDrawingScale('drawing-id', <Scale>{ id: 'new-scale' }, 'old-scale')
       );
     });
   });
@@ -289,10 +289,10 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.editMultipleDrawingsScale(['d-1', 'd-2'], { id: 'new-scale' });
+      subject.editMultipleDrawingsScale(['d-1', 'd-2'], <Scale>{ id: 'new-scale' });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new EditMultipleDrawingsScale(['d-1', 'd-2'], { id: 'new-scale' })
+        new EditMultipleDrawingsScale(['d-1', 'd-2'], <Scale>{ id: 'new-scale' })
       );
     });
   });
@@ -327,9 +327,9 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.setCalibratedDrawingScale({ id: 'scale-id' });
+      subject.setCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCalibratedDrawingScale({ id: 'scale-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCalibratedDrawingScale(<Scale>{ id: 'scale-id' }));
     });
   });
 
@@ -339,9 +339,9 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.saveCalibratedDrawingScale({ id: 'scale-id' });
+      subject.saveCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({ id: 'scale-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale(<Scale>{ id: 'scale-id' }));
     });
   });
 
