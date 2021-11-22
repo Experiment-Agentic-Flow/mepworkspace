@@ -2,5 +2,6 @@ export enum ScaleType {
   Metric,
   Imperial,
   Custom,
-  Calibrated
+  Calibrated,
+  NoScale
 }
