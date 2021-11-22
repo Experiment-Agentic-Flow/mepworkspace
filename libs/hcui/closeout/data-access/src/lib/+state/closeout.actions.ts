@@ -1,5 +1,6 @@
-import { LaborSection } from './closeout.reducer';
 import { Action, createAction, props } from '@ngrx/store';
+import { LaborSection } from './closeout.reducer';
+
 import {
   AllLaborPayloadModel,
   Breakdown,
@@ -533,6 +534,11 @@ export const createGeneralExpensePayloadModelUsingLineItemFailure = createAction
 export const createGeneralExpensePayloadModelUsingLineItemSuccess = createAction(
   '[Closeout] Create General Expense Using Line Item Success',
   props<{ data: GeneralExpensePayloadModel }>()
+);
+
+export const saveSubPayloadModelUsingLineItem = createAction(
+  '[Closeout] Save Sub Using Line Item',
+  props<{ data: ContractPayloadModel }>()
 );
 
 export const updateSubPayloadModelUsingLineItem = createAction(

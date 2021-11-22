@@ -61,6 +61,9 @@ const getActiveDrawingScale = createSelector(
   getAllScales,
   (drawing, scales) => {
     let result: Scale = null;
+    if(drawing && drawing.scale) { // If drawing has as scale, it is a "new" scale and we can use it straight from the drawing
+      return drawing.scale;
+    }
     if (drawing && scales) {
       result = scales.find(it => it.id === drawing.scaleId);
     }

@@ -2,11 +2,12 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TermsOfServiceComponent } from './containers/terms-of-service/terms-of-service.component';
 import { DxButtonModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TermsOfServiceRoutingModule } from './terms-of-service-routing.module';
 import { SharedTermsOfServiceUiModule } from '@hcworkspace/shared/terms-of-service/ui';
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -17,6 +18,21 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     UtilsCommonModule,
     SharedTermsOfServiceUiModule
   ],
-  declarations: [TermsOfServiceComponent, TermsRendererComponent]
+  declarations: [TermsOfServiceComponent, TermsRendererComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader,
+      },
+      multi: true,
+    },
+  ],
+
 })
-export class SharedTermsOfServiceFeatureModule {}
+export class SharedTermsOfServiceFeatureModule {
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
+  }
+}

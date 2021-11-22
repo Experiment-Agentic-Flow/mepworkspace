@@ -1,5 +1,6 @@
 import { by, element } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
+import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
 
 
@@ -15,6 +16,11 @@ export class ProjectsPage {
   DeleteButton = element(by.id('deleteButton'));
   ProjectNameTextbox = element(by.id('projectName'));
   YesDeleteButton = element(by.id('modalSubmit'));
+  BusySpinner = element(
+    by.css(
+      '[style="height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;"]'
+    )
+  );
   
   public async ClickCreateButtonOnPopup() {    
     await this.EventHandler.Click(this.CreateButtonOnPopup);
@@ -47,5 +53,9 @@ export class ProjectsPage {
   public async EnterDataInProjectNameTextbox(value) {
     await this.EventHandler.Click(this.ProjectNameTextbox);
     await this.EventHandler.SendKeys(value);
+  }
+
+  public async WaitForBusySpinnerInSearchToDisappear(timeout) {
+    await new BrowserWaitHelper().BrowserWaitUntilInvisibilityOf(this.BusySpinner, timeout);
   }
 } // end ProjectsPage
