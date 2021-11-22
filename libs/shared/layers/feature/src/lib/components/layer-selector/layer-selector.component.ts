@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-layer-selector',
@@ -9,10 +10,12 @@ import { Observable } from 'rxjs';
 })
 export class LayerSelectorComponent implements OnInit {
   _selectedLayerId: string;
-  layers$: Observable<LayerNode[]>;
+  allLayers$: Observable<LayerNode[]>;
+  selectedLayerId$ = new BehaviorSubject<string>('');
 
   @Input() set selectedLayer(layerId: string) {
-    this._selectedLayerId = layerId || 'default';
+    this._selectedLayerId = layerId || '';
+    this.selectedLayerId$.next(this._selectedLayerId);
   }
 
   @Output() layerSelectionChanged = new EventEmitter<LayerNode>();
@@ -20,7 +23,9 @@ export class LayerSelectorComponent implements OnInit {
   constructor(private layersFacade: LayersFacade) {}
 
   ngOnInit(): void {
-    this.layers$ = this.layersFacade.layers$;
+    this.allLayers$ = combineLatest([this.layersFacade.allLayers$, this.selectedLayerId$]).pipe(
+      map(([layers, selectedLayerId]) => layers.filter((layer) => !layer.deleted || layer.id === selectedLayerId))
+    );
   }
 
   public onLayerSelectionChanged(layer: LayerNode) {

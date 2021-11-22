@@ -143,9 +143,9 @@ describe('Annotations Selectors', () => {
                 estimateLineItemId: 'takeoff-id',
                 measureType: 'length',
                 annotations: [
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
-                  <Annotation>{ type: 'circle', adder: 1000, counted: true }, 
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', adder: 1000, counted: true },
+                  <Annotation>{ type: 'line', length: 1, counted: true },
                 ],
               },
             },
@@ -162,9 +162,9 @@ describe('Annotations Selectors', () => {
                 estimateLineItemId: 'takeoff-id',
                 measureType: 'length',
                 annotations: [
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
-                  <Annotation>{ type: 'circle', counted: true }, 
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', counted: true },
+                  <Annotation>{ type: 'line', length: 1, counted: true },
                 ],
               },
             },
@@ -615,7 +615,7 @@ describe('Annotations Selectors', () => {
     expect(result).toEqual(storeState.annotations.annotationGroups[0].annotations[0].layerId);
   })
 
-  it('should return the default annotation layer id', () =>{
+  it('should return the empty string if annotation layer id is null', () =>{
     storeState = {
       annotations: {
         ...storeState.annotations,
@@ -629,10 +629,10 @@ describe('Annotations Selectors', () => {
     }
 
     const result = annotationsQuery.getSelectedAnnotationLayerId(storeState);
-    expect(result).toEqual('default');
+    expect(result).toEqual('');
   });
 
-  it('should return the default annotation layer id when no selected annotation', () =>{
+  it('should return the empty string annotation layer id when no selected annotation', () =>{
     storeState = {
       annotations: {
         ...storeState.annotations,
@@ -646,6 +646,6 @@ describe('Annotations Selectors', () => {
     }
 
     const result = annotationsQuery.getSelectedAnnotationLayerId(storeState);
-    expect(result).toEqual('default');
+    expect(result).toEqual('');
   })
 });
