@@ -755,7 +755,8 @@
       "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
       "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
-      "editSelection":"Auswahl bearbeiten"
+      "editSelection":"Auswahl bearbeiten",
+      "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Automatische Zählung",
@@ -901,7 +902,7 @@
       "failedUpdate": "Failed to update the Audit Trail"
     },
     "replaceItem": {
-      "title": "[Replace Item]",
+      "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]"
     },
     "footer": {
