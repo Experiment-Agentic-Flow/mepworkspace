@@ -67,6 +67,9 @@ export class FooterComponent implements OnInit {
       spinnerVisible: true,
     }));
 
+    // Temporary solution for showing the spinner during the conversion step is to 
+    // force the place request to be sent 50ms after the state is changed with spinnerVisible
+    // set to true. Should be changed to a better solution when refactoring.
     setTimeout(
       () =>
         {
