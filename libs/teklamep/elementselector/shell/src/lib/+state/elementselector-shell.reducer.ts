@@ -61,6 +61,7 @@ export interface TrimbleIdState {
  */
 export interface EditComponentState {
   editComponent: any;
+  isComponentLoading: boolean;
 }
 
 /**
@@ -128,6 +129,7 @@ export const initialTrimbleIdState: TrimbleIdState = {
  */
 export const initialEditComponentState: EditComponentState = {
   editComponent: undefined,
+  isComponentLoading: true
 };
 
 /**
@@ -272,6 +274,11 @@ export const getEditComponentState = createFeatureSelector<EditComponentState>('
 export const getEditComponent = createSelector(
   getEditComponentState,
   (state: EditComponentState) => state.editComponent
+);
+
+export const getEditComponentLoadingStatus = createSelector(
+  getEditComponentState,
+  (state: EditComponentState) => state.isComponentLoading
 );
 
 // SELECTED ITEM SECTION
@@ -434,6 +441,7 @@ const editComponentReducer = createReducer(
     ESActions.loadToBeEditedComponentSuccess,
     (state, { editComponent }): EditComponentState => ({
       ...state,
+      isComponentLoading: false,
       editComponent,
     })
   ),
@@ -441,6 +449,7 @@ const editComponentReducer = createReducer(
     ESActions.loadToBeEditedComponentFail,
     (state): EditComponentState => ({
       ...state,
+      isComponentLoading: false,
       editComponent: null,
     })
   )

@@ -1,0 +1,15 @@
+:host ::ng-deep .ng-select.ng-select-single .ng-select-container {
+  background-image: url('/assets/estimation/images/layers.svg');
+  background-size: 18px;
+  background-repeat: no-repeat;
+  background-position: 2px;
+}
+:host ::ng-deep {
+  .ng-placeholder, .ng-value {
+    padding-left: 15px;
+  }
+}
+
+#manage-layers {
+  padding: 2px 7px;
+}

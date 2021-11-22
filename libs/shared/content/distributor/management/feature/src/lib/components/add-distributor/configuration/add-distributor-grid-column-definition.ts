@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/templates/distributor-status-cell-template.component';
+import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 @Injectable()
 export class AddDistributorGridColumnDefinition {
@@ -27,7 +28,10 @@ export class AddDistributorGridColumnDefinition {
     return createColumnOptions({
       dataField: 'distributorAddress',
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorAddress'),
-      calculateDisplayValue: this.getDistributorAddress.bind(this),
+      customCellTemplate: {
+        templateName: 'addressTemplate',
+        component: DistributorAddressCellTemplateComponent,
+      },
     });
   }
 
@@ -47,9 +51,5 @@ export class AddDistributorGridColumnDefinition {
       },
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.status'),
     });
-  }
-
-  getDistributorAddress(value) {
-    return value.address1 + (value.address2 ? ', ' + value.address2 : '');
   }
 }
