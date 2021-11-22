@@ -5,6 +5,7 @@
       class="theme-button-primary action-item"
       (click)="addSearchItemClicked()"
       [disabled]="!(enableAddSearchItemButton$ | async)"
+      *ngIf="options?.addSearchItem.isVisible"
     >
       {{ options?.addSearchItem.text || t('addSearchItem') }}
     </button>

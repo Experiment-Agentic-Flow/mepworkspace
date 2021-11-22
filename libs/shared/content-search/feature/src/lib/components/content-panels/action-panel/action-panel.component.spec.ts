@@ -46,6 +46,34 @@ describe('ActionPanelComponent', () => {
       expect(addSelectedButton).not.toBeNull();
     });
 
+    it('should display the action when configured to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      fixture.componentInstance.options = {
+        addSearchItem: { text: undefined, isVisible: true },
+        createNewItem: { isVisible: false },
+      };
+
+      fixture.detectChanges();
+
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+
+      expect(addSelectedButton).toBeTruthy();
+    });
+
+    it('should NOT display the action when configured not to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      fixture.componentInstance.options = {
+        addSearchItem: { text: undefined, isVisible: false },
+        createNewItem: { isVisible: false },
+      };
+
+      fixture.detectChanges();
+
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+
+      expect(addSelectedButton).toBeFalsy();
+    });
+
     it('should disable the action when no search result is selected', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = EMPTY;
@@ -76,7 +104,7 @@ describe('ActionPanelComponent', () => {
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.options = {
-        addSearchItem: { text: undefined },
+        addSearchItem: { text: undefined, isVisible: true },
         createNewItem: { isVisible: false },
       };
 
@@ -93,7 +121,7 @@ describe('ActionPanelComponent', () => {
 
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.options = {
-        addSearchItem: { text: 'custom-action-text' },
+        addSearchItem: { text: 'custom-action-text', isVisible: true },
         createNewItem: { isVisible: false },
       };
       fixture.detectChanges();
@@ -131,7 +159,7 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
       fixture.componentInstance.options = {
-        addSearchItem: { text: undefined },
+        addSearchItem: { text: undefined, isVisible: true },
         createNewItem: { isVisible: true },
       };
 
@@ -145,7 +173,7 @@ describe('ActionPanelComponent', () => {
     it('should NOT display the action when configured not to be shown', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       fixture.componentInstance.options = {
-        addSearchItem: { text: undefined },
+        addSearchItem: { text: undefined, isVisible: true },
         createNewItem: { isVisible: false },
       };
 
@@ -160,7 +188,7 @@ describe('ActionPanelComponent', () => {
       const fixture = TestBed.createComponent(ActionPanelComponent);
       const subject = fixture.componentInstance;
       fixture.componentInstance.options = {
-        addSearchItem: { text: undefined },
+        addSearchItem: { text: undefined, isVisible: true },
         createNewItem: { isVisible: true },
       };
 
