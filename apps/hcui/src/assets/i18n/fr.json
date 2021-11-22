@@ -750,6 +750,7 @@
       "cardinalRotations": "90° Rotations",
       "customRotations": "Rotations personnalisées",
       "customRotationLabel": "Rotation personnalisée",
+      "customRotationResultsLabel": "[Rotation Results]",
       "customRotationStartLabel": "Début",
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
