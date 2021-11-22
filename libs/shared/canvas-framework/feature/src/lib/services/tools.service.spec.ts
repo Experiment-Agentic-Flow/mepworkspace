@@ -34,6 +34,7 @@ describe('ToolsService', () => {
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
+    enableLayers$: of(),
   };
 
   let toolsProvider: ToolsProvider;
