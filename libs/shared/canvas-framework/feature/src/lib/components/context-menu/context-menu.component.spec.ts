@@ -457,7 +457,7 @@ describe('ContextMenuComponent', () => {
     
               item.callback();
     
-              expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}] });
+              expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}], selectedObject: selectedObject });
             });
           });
 
