@@ -47,9 +47,7 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
               templateName: 'wbsExtendedEditCellTemplate',
               component: WbsExtendedEditCellTemplateComponent,
             },
-            allowEditing: true,
             minWidth: 100,
-            allowFiltering: true,
           });
         });
       });
@@ -81,24 +79,18 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
       templateName: 'sourceTemplate',
       component: SourceCellTemplateComponent,
     },
-    allowSorting: false,
-    allowFiltering: true,
     calculateFilterExpression: this.catalogFilterExpression,
   });
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     width: 300,
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   workBreakdown = createColumnOptions({
@@ -112,16 +104,11 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
       templateName: 'workBreakdownEditTemplate',
       component: WorkBreakdownEditCellTemplateComponent,
     },
-    allowEditing: true,
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   size = createColumnOptions({
     dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   quantity = createColumnOptions({
@@ -132,8 +119,6 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
       templateName: 'quantityTemplate',
       component: QuantityCellTemplateComponent,
     },
-    allowEditing: true,
-    allowFiltering: true,
     editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     validationRules: [
       createCustomRule({
@@ -148,17 +133,14 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
         message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
       }),
     ],
-    allowSorting: false,
   });
 
   price = createColumnOptions({
     alignment: 'right',
     dataField: 'unitPrice',
-    allowFiltering: true,
     caption: this.translocoService.translate('estimateTakeoff.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,
   });
 
   discountMultiplier = createColumnOptions({
@@ -169,8 +151,6 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
       templateName: 'discountMultiplierTemplate',
       component: DiscountMultiplierCellTemplateComponent,
     },
-    allowFiltering: true,
-    allowSorting: false,
   });
 
   netPrice = createColumnOptions({
@@ -179,8 +159,6 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   labor = createColumnOptions({
@@ -190,8 +168,6 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   pricePerUnit = createColumnOptions({
@@ -199,8 +175,6 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
     alignment: 'right',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   totalPrice = createColumnOptions({
@@ -209,8 +183,6 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
     caption: this.translocoService.translate('estimateTakeoff.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   totalLabor = createColumnOptions({
@@ -220,29 +192,21 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    allowSorting: false,
-    allowFiltering: true,
   });
 
   drawing = createColumnOptions({
     dataField: 'drawingName',
     caption: this.translocoService.translate('estimateTakeoff.grid.drawing'),
-    allowSorting: true,
-    allowFiltering: true,
   });
 
   attachments = createColumnOptions({
     dataField: 'attachments',
     caption: this.translocoService.translate('estimateTakeoff.grid.attachments'),
-    allowSorting: true,
-    allowFiltering: false,
   });
 
   origin = createColumnOptions({
     dataField: 'origin',
     caption: this.translocoService.translate('estimateTakeoff.grid.origin'),
-    allowSorting: true,
-    allowFiltering: false
   });
 
   validateAssemblyQuantity(eventArg) {
