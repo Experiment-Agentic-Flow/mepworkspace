@@ -14,10 +14,10 @@ import { hot, cold } from 'jasmine-marbles';
 
 import { SolutionService } from '../solution-service/solution-service.service';
 import * as actions from '../+state/quick-connector-shell.actions';
-import { StateMocks } from './state.mocks';
+import { StateMocks } from '../mocks/state.mocks';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MsdsServiceMock } from '../msds-service/msds.service.mock';
+import { DataProvider } from '../mocks/data.provider.mock';
 
 describe('QCEffects', () => {
   let qcEffects: QCEffects;
@@ -50,6 +50,10 @@ describe('QCEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: 'msdsApiUrl',
+          useValue: ''
+        },
+        {
+          provide: 'discoveryApiUrl',
           useValue: ''
         },
         {
@@ -101,8 +105,8 @@ describe('QCEffects', () => {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
 
-    spyOn((qcEffects as any).msdsService, 'getComponents').and.returnValue(
-      of(MsdsServiceMock.entities)
+    spyOn((qcEffects as any).dataService, 'getComponents').and.returnValue(
+      of(DataProvider.entities)
     );
 
     expect(qcEffects.loadEntities$).toBeObservable(

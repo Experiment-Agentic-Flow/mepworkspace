@@ -3,20 +3,23 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { MsdsServiceMock } from './msds.service.mock';
+import { DataProvider } from '../mocks/data.provider.mock';
 import { MsdsService } from './msds.service';
 import { HttpClient } from '@angular/common/http';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 
 describe('MsdsService', () => {
   let service: MsdsService;
+  let errorHandlerService: ErrorHandlerService;
   let client: HttpClient;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
+        ErrorHandlerService,
         {
           provide: 'msdsApiUrl',
           useValue: 'apiUrl'
@@ -24,6 +27,7 @@ describe('MsdsService', () => {
       ]
     });
     service = TestBed.inject(MsdsService);
+    errorHandlerService = TestBed.inject(ErrorHandlerService);
     client = TestBed.inject(HttpClient);
   });
 
@@ -36,7 +40,7 @@ describe('MsdsService', () => {
   });
 
   it('getComponents', () => {
-    spyOn(client as any, 'get').and.returnValue(of(MsdsServiceMock.entities));
+    spyOn(client as any, 'get').and.returnValue(of(DataProvider.entities));
 
     service.getComponents(['id']).subscribe(result => expect(result.length).toEqual(1));
   });
@@ -45,5 +49,16 @@ describe('MsdsService', () => {
     spyOn(client as any, 'get').and.returnValue(of(null));
 
     service.getComponents(['id']).subscribe(result => expect(result).toEqual(null));
+  });
+
+  it('mapMsdsEntities', () => {
+    let result = service.mapEntities(DataProvider.msdsEntities);
+
+    expect(result).not.toBe(null);
+    expect(result.length).toEqual(1);
+    expect(result[0].catalogArticleProperties['diameter1Description']).toEqual(DataProvider.entities[0].catalogArticleProperties['diameter1Description']);
+    expect(result[0].catalogArticleProperties['diameter2Description']).toEqual(DataProvider.entities[0].catalogArticleProperties['diameter2Description']);
+    expect(result[0].catalogArticleProperties['connectionType1']).toEqual(DataProvider.entities[0].catalogArticleProperties['connectionType1']);
+    expect(result[0].catalogArticleProperties['connectionType2']).toEqual(DataProvider.entities[0].catalogArticleProperties['connectionType2']);
   });
 });

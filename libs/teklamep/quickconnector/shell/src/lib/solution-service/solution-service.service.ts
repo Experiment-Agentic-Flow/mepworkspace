@@ -30,10 +30,13 @@ export class SolutionService {
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
-        'Use-Topaz-V3': UserConfig.UseTopazV3.toString(),
         Authorization: `Bearer ${UserConfig.GetAccessToken}`
       })
     };
+
+    if(UserConfig.UseTopazV3){
+      httpOptions.headers.set('Use-Topaz-V3', UserConfig.UseTopazV3.toString());
+    }
 
     const node = UserConfig.GetDtoNodeJson;
     // use this for testing

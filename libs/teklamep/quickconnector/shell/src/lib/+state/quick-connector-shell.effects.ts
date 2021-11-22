@@ -80,7 +80,6 @@ export class QCEffects {
         sol.uniqueArticleData.map(data => {
           if (data.trimbleId === ent.id) {
             data.descriptionToDisplay = this.getDescription(ent);
-            console.log(data.descriptionToDisplay);
           }
         });
       });
@@ -90,7 +89,7 @@ export class QCEffects {
   )
   );
 
-  private getDescription(ent: Entity): string { // handle Topaz component
+  private getDescription(ent: Entity): string {
     return (
       ent.catalogArticleProperties['articleProviderName'] +
       this.stringWhiteSpace +
