@@ -41,6 +41,8 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isSupplierPricingEnabled$: Observable<boolean>;
+  abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
+  abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
@@ -48,9 +50,6 @@ export abstract class StateService {
   abstract luckinsCheckForPriceUpdate();
   abstract openContactsPanel();
   abstract saveContact(contact);
-  abstract publishItemsForDistributorPricing(
-    applicationId: string,
-    aggregateId: string,
-    pricingItem: PricingItem[]
-  ): Observable<PublishItemsForDistributorPricingResponse>;
+  abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
+
 }
