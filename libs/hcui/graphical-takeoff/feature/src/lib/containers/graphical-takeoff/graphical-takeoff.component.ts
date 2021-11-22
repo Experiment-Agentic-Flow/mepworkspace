@@ -52,7 +52,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnInit() {
     combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
       .pipe(
-        filter(([updateScaleSuccess, isAnnotationGroupUpdated]) => updateScaleSuccess || isAnnotationGroupUpdated),
+        filter(
+          ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
+            (updateScaleSuccess || isAnnotationGroupUpdated) &&
+            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+        ),
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
@@ -223,7 +227,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffAddItemPanelApi = e.api;
 
-    //Remove expression changed error running from local. 
+    //Remove expression changed error running from local.
     //Need to revisit how we can avoid without setTimeout
     //Cause is child event changing parent variable
     setTimeout(() => {
@@ -285,7 +289,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         measureType,
-        estimateLineItemId});
+        estimateLineItemId,
+      });
     }
   }
 
