@@ -379,7 +379,6 @@ describe('TakeoffComponent', () => {
         DrawingRotationComponent,
         BusyStubDirective,
         FakeComponent,
-        UniqueDrawingNameValidatorStubDirective,
         MockComponent(TakeoffTicksheetComponent),
         MockComponent(TicksheetTotalsComponent)
       ],
