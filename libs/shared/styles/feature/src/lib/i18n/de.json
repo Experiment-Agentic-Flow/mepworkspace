@@ -57,7 +57,8 @@
     "create": "Erstellen",
     "cancel": "Abbrechen",
     "save": "Speichern",
-    "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein"
+    "duplicateName": "Bitte geben Sie einen eindeutigen Namen für den Stil ein",
+    "pointPreviewText": "Punktvorschau"
   },
   "styleSelector": {
     "manageStyles": "Verwalten von Stile"

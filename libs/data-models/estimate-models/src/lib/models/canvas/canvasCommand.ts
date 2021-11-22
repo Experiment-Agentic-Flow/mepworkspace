@@ -85,6 +85,8 @@ export enum COMMAND {
   updateObjectStyle = 'updateObjectStyle',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
+  updateObjectLabel = 'updateObjectLabel',
+  updateObjectDetailScale = 'updateObjectDetailScale',
   setActualSize = 'setActualSize',
   fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
@@ -101,6 +103,7 @@ export enum COMMAND {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport = 'svgExport',
+  resetActiveTool = 'resetActiveTool'
 }
 
 export enum KEY_BINDING_ACTION {

@@ -10,7 +10,8 @@
     "defaultStyle": "Standard-Stil",
     "createLayer": "Ebene erstellen",
     "defaultLayer": "Standard",
-    "deleteLayer": "Löschen"
+    "deleteLayer": "Löschen",
+    "editLayer": "Ebene bearbeiten"
   },
   "createLayer": {
     "name": "Name",
@@ -20,6 +21,8 @@
     "defaultStyle": "Standard-Stil",
     "selectStyle": "Stil auswählen",
     "create": "Erstellen",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "save": "Speichern"
   }
+  
 }

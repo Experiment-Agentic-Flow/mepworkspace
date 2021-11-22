@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
@@ -17,11 +18,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       saveUserSettings() { }
     };
   const stylesFacadeStub = {};
+  const layersFacadeStub = {
+    activeLayerId$: of()
+  };
     TestBed.configureTestingModule({
       providers: [SharedCanvasFrameworkFeatureStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: SharedUserSettingsFacade, useFactory: () => sharedSettingsFacadeStub },
-        { provide: StylesFacade, useFactory: () => stylesFacadeStub}
+        { provide: StylesFacade, useFactory: () => stylesFacadeStub},
+        { provide: LayersFacade, useFactory: () => layersFacadeStub}
       ],
     });
   });
@@ -42,6 +47,16 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_CopyPasteAnnotations: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableCopyPasteAnnotations$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableMergeSplitAnnotations$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -133,6 +148,15 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
         expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+  describe('enableLayers$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_Layers: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableLayers$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

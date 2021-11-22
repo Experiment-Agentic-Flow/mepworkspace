@@ -674,6 +674,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
+      "split": "Split",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
@@ -759,6 +760,10 @@
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results"
+    },
+    "autoCountToast": {
+      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel"
     }
   },
   "autoCount": {
@@ -1169,10 +1174,6 @@
     "favoriteLists": "Favourites Lists"
   },
   "eula": {
-    "decline": "Decline",
-    "accept": "Accept",
-    "termsTitle": "Terms of Service",
-    "termsSubtitle": "You must agree to the terms of service to use this product.",
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
     "trialExpiredHeaderMessage": "We would hate to see you go!",

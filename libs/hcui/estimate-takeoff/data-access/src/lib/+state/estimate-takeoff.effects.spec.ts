@@ -31,7 +31,9 @@ describe('EstimateTakeoffEffects', () => {
       updateEstimateItemsOnScaleChange() {
         return EMPTY;
       },
-      reloadItems() {},
+      getDataSourceConfiguration() {
+        return undefined;
+      }
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -257,13 +259,9 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('deleteEstimateLineItem$', () => {
-    it('should call deleteEstimateLineItem() method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
-      const estimateItem: EstimateLineItem = <any>{ id: '1' };
+    it('should call deleteEstimateLineItem() service method and dispatch deleteLineItemSuccess() action when service result is valid', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'deleteEstimateLineItem').and.returnValue(of(true));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = spyOn(toastServiceStub, 'success');
 
       actions$.next(EstimateTakeoffActions.deleteLineItem({ itemId: '12345' }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -293,22 +291,6 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteLineItemSuccess$', () => {
-    it('should call reloadItems() method and dispatch deleteLineItemReloadSuccess()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = spyOn(estimateItemService, 'reloadItems');
-
-      actions$.next(EstimateTakeoffActions.deleteLineItemSuccess());
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.deleteEstimateLineItemSuccess$.subscribe((action) => emits.push(action));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.deleteLineItemReloadSuccess());
-      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 

@@ -72,9 +72,7 @@ export class FavoritesTakeoffComponent implements OnInit {
   private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
     switch (addedItem.data.source) {
       case Catalog.Assemblies:
-        return contentProviders.find(
-          (provider) => provider.providerKey === 'assemblies' || provider.providerKey === 'discovery-assemblies'
-        ).providerKey;
+       return 'assemblies';
       case Catalog.BuildingData:
         return 'building-data';
       case Catalog.ItemLibrary:

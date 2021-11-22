@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CANVAS_CALLBACK, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, skipWhile, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffBottomPanelComponent } from '../../components/takeoff-bottom-panel/takeoff-bottom-panel.component';
@@ -50,6 +50,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    combineLatest([this.graphicalTakeoffFacade.updateScaleSuccess$, this.stateService.isAnnotationGroupUpdated$])
+      .pipe(
+        filter(
+          ([updateScaleSuccess, isAnnotationGroupUpdated]) =>
+            (updateScaleSuccess || isAnnotationGroupUpdated) &&
+            this.activeBottomPanel === TakeoffBottomPanelType.AuditTrail
+        ),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(() => {
+        this.takeoffBottomPanel?.auditTrail.refreshAuditTrail();
+      });
+
     this.stateService.currentAnnotation$
       .pipe(takeWhile(() => this.alive))
       .subscribe((currentAnnotation) => (this.currentAnnotation = currentAnnotation));
@@ -166,9 +179,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (this.activeDrawing.id === drawingId && this.isScaleSet === isScaleSet) {
       return;
     }
-    this.activeDrawing.id = drawingId;
-    this.activeDrawing.name = drawingName;
-    this.activeDrawing.isDigitalDrawing = isDigitalDrawing;
+    
     this.isScaleSet = isScaleSet;
     this.closeBottomPanel();
 
@@ -215,7 +226,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onTakeoffPanelComponentReady(e: TakeoffAddItemComponentReadyEventArgs) {
     this.takeoffAddItemPanelApi = e.api;
 
-    //Remove expression changed error running from local. 
+    //Remove expression changed error running from local.
     //Need to revisit how we can avoid without setTimeout
     //Cause is child event changing parent variable
     setTimeout(() => {
@@ -277,7 +288,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         drawingId: this.activeDrawing.id,
         estimateId: this.selectedEstimateId,
         measureType,
-        estimateLineItemId});
+        estimateLineItemId,
+      });
     }
   }
 

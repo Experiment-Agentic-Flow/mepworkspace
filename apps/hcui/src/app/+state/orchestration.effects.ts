@@ -1,8 +1,9 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import * as LayersActions from '@hcworkspace/shared/layers/data-access';
+import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import {
   tap,
@@ -94,8 +95,8 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  @Effect()
-  navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
+  
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
     switchMap(() => {
       return of(new CollapseTicksheetPanel(false));
@@ -103,10 +104,10 @@ export class OrchestrationEffects {
     tap(() => {
       this.router.navigate(['drawings'], { state: { waitForResolver: true } });
     })
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  navigateToDrawings$ = this.actions$.pipe(
+  
+  navigateToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.createEstimateSuccess),
     switchMapTo(this.licenseFacade.featureDrawingList$),
     tap((featureDrawingList) => {
@@ -116,39 +117,45 @@ export class OrchestrationEffects {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
       }
     })
-  );
+  ), { dispatch: false });
 
-  @Effect({ dispatch: false })
-  navigateToProjectEstimates$ = this.actions$.pipe(
-    filter((action) => action.type === createProjectSuccess.type),
+  
+  navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
+    filter(
+      (action) => action.type === createProjectSuccess.type
+    ),
     tap((action: any) => {
       this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  customSizeAdded$ = this.actions$.pipe(
+  
+  customSizeAdded$ = createEffect(() => this.actions$.pipe(
     ofType(PicklistsActionTypes.CustomSizeAdded),
     map((action: CustomSizeAdded) => {
       return new TakeoffSetCustomSize(action.sizeId);
     })
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  apiError$ = this.actions$.pipe(
-    ofType(CloseoutActionTypes.ApiErrorCloseout, EstimateActions.apiErrorEstimates, TakeoffActionTypes.ApiErrorTakeoff),
+  
+  apiError$ = createEffect(() => this.actions$.pipe(
+    ofType(
+      CloseoutActionTypes.ApiErrorCloseout,
+      EstimateActions.apiErrorEstimates,
+      TakeoffActionTypes.ApiErrorTakeoff
+    ),
     withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
     filter(([action, authed]) => authed === true),
     tap(([errorString, auth]: [any, boolean]) => {
       this.navigateApiError(errorString);
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  priceUpdateApplied$ = this.actions$.pipe(
+  
+  priceUpdateApplied$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({ id: action.payload }))
-  );
+    map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({id: action.payload}))
+  ));
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -156,9 +163,8 @@ export class OrchestrationEffects {
       map(() => ContactsLoadContactsAction())
     )
   );
-
-  @Effect()
-  graphicalQuantityChanged$ = this.actions$.pipe(
+  
+  graphicalQuantityChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
     withLatestFrom(
       this.estimateTakeoffFacade.selectedLineItem$,
@@ -190,10 +196,10 @@ export class OrchestrationEffects {
           })
         );
     })
-  );
+  ));
 
-  @Effect()
-  laborUnitsChanged$ = this.actions$.pipe(
+  
+  laborUnitsChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.changeLaborUnits),
     switchMap((action) => {
       return this.estimateLineItemSummaryService
@@ -240,7 +246,7 @@ export class OrchestrationEffects {
           })
         );
     })
-  );
+  ));
 
   cacheLineItemToCreate$ = createEffect(() =>
     this.actions$.pipe(
@@ -252,21 +258,21 @@ export class OrchestrationEffects {
   );
 
   updateEstimates$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesSuccess),
-      map((action) => {
-        const allEstimates: Estimate[] = cloneDeep(action.estimates);
-        allEstimates.forEach((estimate: Estimate) => {
-          if (estimate.workBreakdownTreeList.length === 0) {
-            return this.updateEstimateWbsTreeList(estimate);
-          } else {
-            return of(estimate);
-          }
-        });
-        return EstimateActions.updateEstimates({ updatedEstimates: allEstimates });
-      })
-    )
-  );
+  this.actions$.pipe(
+    ofType(EstimateActions.loadEstimatesSuccess),
+    map((action) => {
+      const allEstimates: Estimate[] = cloneDeep(action.estimates);
+      allEstimates.forEach((estimate: Estimate) => {
+        if (estimate.workBreakdownTreeList.length === 0) {
+          return this.updateEstimateWbsTreeList(estimate);
+        }
+        else {
+          return of(estimate);
+        }
+      });
+      return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
+    })
+  ));
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
@@ -278,6 +284,14 @@ export class OrchestrationEffects {
       })
     )
   );
+
+  clearDrawings$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(EstimateActions.clearSelectedEstimate),
+    map((action) => {
+      return new DrawingsActions.ClearDrawings();
+    })
+  ));
 
   // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
   populateAndCreateLineItem$ = createEffect(() =>

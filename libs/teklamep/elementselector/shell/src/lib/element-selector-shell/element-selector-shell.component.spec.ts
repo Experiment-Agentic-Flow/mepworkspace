@@ -143,6 +143,7 @@ describe('ElementSelectorShellComponent', () => {
     },
     EditComponent: {
       editComponent: undefined,
+      isComponentLoading: false,
     },
     SelectedItem: {
       manufacturerName: 'test_manufacturerName',

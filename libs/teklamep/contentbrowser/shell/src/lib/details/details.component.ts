@@ -167,10 +167,29 @@ export class DetailsComponent implements OnInit {
   selectEntity(entity: any) {
     this.product = entity;
     if (entity) {
-      this.representationFiles = {
-        trimbimUrl: entity.trimbimUrl ? entity.trimbimUrl : undefined,
-        image: entity.image ? entity.image : undefined,
-      };
+      if (entity.image || entity.trimbimUrl) {
+        this.representationFiles = {
+          trimbimUrl: entity.trimbimUrl ? entity.trimbimUrl : undefined,
+          image: entity.image ? entity.image : undefined,
+        };
+      } else {
+        const stabiContributors = this.dataService.getStabiContributors(this.product);
+        const fileIds = stabiContributors.files.map((item) => item.fileId);
+        if (fileIds.length) {
+          this.dataService
+            .getComponentFiles(fileIds)
+            .pipe(first())
+            .subscribe((file) => {
+              if (file.items && fileIds.includes(file.items[0].identifier)) {
+                this.dataService.setImageAndTrimbim(file, this.product);
+                this.representationFiles = {
+                  trimbimUrl: this.product.trimbimUrl,
+                  image: this.product.image,
+                };
+              }
+            });
+        }
+      }
 
       this.mapEntity(entity.product.type);
     }
