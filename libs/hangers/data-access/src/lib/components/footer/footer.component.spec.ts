@@ -129,10 +129,13 @@ describe('FooterComponent', () => {
       },
     });
 
-    waitForAsync(() => {
-      component.sendPlaceRequest();
-      expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    });
+    component.sendPlaceRequest();
+
+    setTimeout(() => {
+        expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+        },
+      51
+    );
   });
 
   it('should change spinner visibility to false', () => {
@@ -185,11 +188,14 @@ describe('FooterComponent', () => {
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
     const consoleSpy = spyOn(window.console, 'log');
 
-    waitForAsync(() => {
-      component.sendPlaceRequest();
-      expect(consoleSpy).toHaveBeenCalled();
-      expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    });
+    component.sendPlaceRequest();
+
+    setTimeout(() => {
+        expect(consoleSpy).toHaveBeenCalled();
+        expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+        },
+      51
+    );
   });
 
   it('should send cancel command - failed', () => {
