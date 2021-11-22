@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CanvasSettings, linePatternMap, ScaleType} from '@hcworkspace/data-models/estimate-models';
+import {CanvasSettings, linePatternMap, LinePatternType, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
@@ -42,6 +42,7 @@ export class SharedAnnotationStateService extends StateService {
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<any>;
+  enableLayers$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing  = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -104,20 +105,27 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
-    this.selectedOrDefaultStyle$ = this.stylesFacade.activeStyle$.pipe(map(style => {
-      return  {
-        fill: style.fillColor,
-        stroke: style.lineColor,
-        strokeWidth: style.strokeWidth,
-        vertexStroke: style.pointColor,
-        highlighterColor: style.highlighterColor,
-        highlighterWidth: style.highlighterWidth,
-        linePattern: linePatternMap[style.linePattern],
-        styleId: style.id,
-        circleStyle: style.pointStyle,
-        radius: style.pointSize
-      };
-    }));
+    this.enableLayers$ = this.featureFlagData$.pipe(
+        map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
+    );
+
+    this.selectedOrDefaultStyle$ = combineLatest([this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+        map(([layersEnabled, style, layerId]) => {
+              return {
+                fill: style.fillColor,
+                stroke: style.lineColor,
+                strokeWidth: style.strokeWidth,
+                vertexStroke: style.pointColor,
+                highlighterColor: style.highlighterColor,
+                highlighterWidth: style.highlighterWidth,
+                linePattern: style.linePattern,
+                styleId: style.id,
+                circleStyle: style.pointStyle,
+                radius: style.pointSize,
+                layerId: layersEnabled ? layerId : 'default'
+              };
+            }
+        ));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
