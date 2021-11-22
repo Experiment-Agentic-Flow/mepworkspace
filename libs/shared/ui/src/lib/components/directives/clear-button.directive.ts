@@ -19,7 +19,7 @@ import { NgControl } from '@angular/forms';
   exportAs: 'mepClearButton',
 })
 export class ClearButtonDirective implements OnDestroy, AfterViewInit {
-  $mepClearButton: HTMLElement;
+  $clearButton: HTMLElement;
   $hostField: HTMLElement;
   isAlive = true;
   @Input('alwaysShowClearButton') alwaysShowClearButton = false;
@@ -47,19 +47,19 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
 
   ngAfterViewInit(): void {
     this.$hostField = this.elementRef.nativeElement;
-    this.$mepClearButton = this.renderer.createElement('span') as HTMLElement;
+    this.$clearButton = this.renderer.createElement('span') as HTMLElement;
 
-    const mepClearButtonId = this.$hostField.id + 'ClearBtn';
-    this.renderer.setAttribute(this.$mepClearButton, 'id', mepClearButtonId);
-    this.renderer.setAttribute(this.$mepClearButton, 'data-test', mepClearButtonId);
-    this.renderer.setAttribute(this.$mepClearButton, 'class', 'ticons ticons-clear clear-button hide-button');
+    const clearButtonId = this.$hostField.id + 'ClearBtn';
+    this.renderer.setAttribute(this.$clearButton, 'id', clearButtonId);
+    this.renderer.setAttribute(this.$clearButton, 'data-test', clearButtonId);
+    this.renderer.setAttribute(this.$clearButton, 'class', 'ticons ticons-clear clear-button hide-button');
 
     //when X button is pressed: clears the input value and the value of the ngControl
-    this.$mepClearButton.addEventListener('click', () => {
+    this.$clearButton.addEventListener('click', () => {
       this.clearHandler();
     });
 
-    this.$hostField.insertAdjacentElement('afterend', this.$mepClearButton);
+    this.$hostField.insertAdjacentElement('afterend', this.$clearButton);
 
     this.setupButtonPosition();
 
@@ -100,25 +100,25 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
   }
 
   showElement() {
-    if (this.$mepClearButton) {
-      this.renderer.removeClass(this.$mepClearButton, 'hide-button');
+    if (this.$clearButton) {
+      this.renderer.removeClass(this.$clearButton, 'hide-button');
     }
   }
 
   hideElement() {
-    if (this.$mepClearButton) {
-      this.renderer.addClass(this.$mepClearButton, 'hide-button');
+    if (this.$clearButton) {
+      this.renderer.addClass(this.$clearButton, 'hide-button');
     }
   }
 
   setupButtonPosition() {
-    let mepClearButtonPosition = this.$mepClearButton.getBoundingClientRect().height;
-    if (mepClearButtonPosition === 0) {
-      mepClearButtonPosition = 16; // default size of clear Button is 16px
+    let clearButtonPosition = this.$clearButton.getBoundingClientRect().height;
+    if (clearButtonPosition === 0) {
+      clearButtonPosition = 16; // default size of clear Button is 16px
     }
 
     //get the middle of the clear Button
-    mepClearButtonPosition = mepClearButtonPosition / 2;
+    clearButtonPosition = clearButtonPosition / 2;
 
     //get the height of the parent div (it might include label for example)
     const parentHeight = this.$hostField.parentElement.getBoundingClientRect().height;
@@ -127,14 +127,14 @@ export class ClearButtonDirective implements OnDestroy, AfterViewInit {
     const hostFieldHeight = this.$hostField.getBoundingClientRect().height;
 
     //show clear Button in the middle of the input
-    let fromTop = parentHeight - hostFieldHeight + (hostFieldHeight / 2 - mepClearButtonPosition);
+    let fromTop = parentHeight - hostFieldHeight + (hostFieldHeight / 2 - clearButtonPosition);
 
     if (this.$hostField instanceof HTMLTextAreaElement) {
       //show clear Button in the top right corner
-      fromTop = parentHeight - hostFieldHeight + mepClearButtonPosition;
+      fromTop = parentHeight - hostFieldHeight + clearButtonPosition;
     }
 
-    this.renderer.setAttribute(this.$mepClearButton, 'style', `top: ${fromTop}px`);
+    this.renderer.setAttribute(this.$clearButton, 'style', `top: ${fromTop}px`);
   }
 
   ngOnDestroy() {
