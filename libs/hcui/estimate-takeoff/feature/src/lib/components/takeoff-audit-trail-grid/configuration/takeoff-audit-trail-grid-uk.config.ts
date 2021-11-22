@@ -25,7 +25,7 @@ export class TakeoffAuditTrailGridUkConfig {
       this.options.currencySymbol = symbol;
     });
   }
-  
+
   private getGridColumns() {
     return [
       this.columnDefinitions.catalogNumber,
