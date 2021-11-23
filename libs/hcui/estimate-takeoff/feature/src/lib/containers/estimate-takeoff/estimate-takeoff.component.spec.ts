@@ -9,7 +9,7 @@ import {
   ToolbarOptions,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Router } from '@angular/router';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
 
 describe('EstimateTakeoffComponent', () => {
@@ -26,7 +26,8 @@ describe('EstimateTakeoffComponent', () => {
           HttpClientTestingModule,
           TranslocoModule,
         ],
-        declarations: [EstimateTakeoffComponent]
+        declarations: [EstimateTakeoffComponent],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       }).compileComponents();
     })
   );
