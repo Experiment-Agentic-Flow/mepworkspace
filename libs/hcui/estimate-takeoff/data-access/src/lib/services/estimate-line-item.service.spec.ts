@@ -11,6 +11,7 @@ import {
   EstimateLineItem,
   ItemMeasureType,
   EstimateLineItemCreationConfig,
+  Origin,
 } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
@@ -336,6 +337,7 @@ describe('EstimateLineItemService', () => {
       manufacturer: 'test manufacturer',
       material: ' ',
       netPrice: 0,
+      origin: Origin.Manual,
       priceTotal: 0,
       priceLaborUnit: 100,
       priceLaborUnitDisplayValue: '100',
@@ -401,6 +403,7 @@ describe('EstimateLineItemService', () => {
       manufacturer: 'test manufacturer',
       material: ' ',
       netPrice: 0,
+      origin: Origin.Manual,
       priceTotal: 0,
       priceLaborUnit: 100,
       priceLaborUnitDisplayValue: '100',

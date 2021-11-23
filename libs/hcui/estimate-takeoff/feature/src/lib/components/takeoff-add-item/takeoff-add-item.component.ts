@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
 
-import { Catalog, EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -262,6 +262,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     }
 
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
+    this.estimateLineItem.origin = Origin.Manual;
 
     if (this.isFeatureProWbsEnabled) {
       let wbsNodes: WbsNodeExtended[] = [];
