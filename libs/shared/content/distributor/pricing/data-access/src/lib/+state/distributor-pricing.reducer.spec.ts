@@ -7,21 +7,33 @@ describe('Distributor Pricing Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      selectedDistributors: [],
       correlationId: undefined,
     };
   });
 
-  describe('selectDistributors', () => {
-    it('should populate selected distributors in state', () => {
-      const selection = <Distributor[]>[{ distributorId: '1' }];
-
+  describe('publishPricingItems', () => {
+    it('should clear correlation id while publishing pricing items', () => {
       const newState = distributorPricingReducer(
-        initialState,
-        DistributorPricingActions.selectDistributors({ payload: selection })
+        { ...initialState, correlationId: '1' },
+        DistributorPricingActions.publishPricingItems({
+          payload: { applicationId: 'hcui', aggregateId: 'aggregate-id-1', pricingItems: [] },
+        })
       );
 
-      expect(newState.selectedDistributors).toEqual(selection);
+      expect(newState.correlationId).toBeUndefined();
+    });
+  });
+
+  describe('publishPricingItemsSuccess', () => {
+    it('should set correlation id after publishing pricing items success', () => {
+      const newState = distributorPricingReducer(
+        initialState,
+        DistributorPricingActions.publishPricingItemsSuccess({
+          payload: '1',
+        })
+      );
+
+      expect(newState.correlationId).toEqual('1');
     });
   });
 

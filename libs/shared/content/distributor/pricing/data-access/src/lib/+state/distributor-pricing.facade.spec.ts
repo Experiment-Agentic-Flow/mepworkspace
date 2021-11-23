@@ -23,54 +23,25 @@ describe('DistributorPricingFacade', () => {
     store = TestBed.inject(Store) as MockStore<DistributorPricingPartialState>;
   });
 
-  describe('selectedDistributors$', () => {
-    it('should return list of picked distributors for pricing', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
-
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === distributorPricingQuery.getSelectedDistributors) {
-          return of(dummyDistributors);
-        }
-        return EMPTY;
-      });
-
-      const facade = new DistributorPricingFacade(store, actions$);
-      let selectedDistributors = [];
-      facade.selectedDistributors$.subscribe((distributors) => (selectedDistributors = distributors));
-
-      expect(selectedDistributors).toEqual(dummyDistributors);
-    });
-  });
-
-  describe('selectDistributors', () => {
-    it('should dispatch an action to select picked distributors for pricing', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
-        },
-      ];
+  //submitPriceSearchRequest;
+  describe('submitPriceSearchRequest', () => {
+    it('should dispatch an action to submit a price search request', () => {
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
-
       const subject = TestBed.inject(DistributorPricingFacade);
-      subject.selectDistributors(dummyDistributors);
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+      ];
+      subject.submitPriceSearchRequest(dummyDistributors);
 
+      const payload = { zipCode: '12345', distance: 5, industry: 'Electrical' };
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorPricingActions.selectDistributors({ payload: dummyDistributors })
+        DistributorPricingActions.submitPriceSearchRequest({
+          payload: { correlationId: 'test', distributors: dummyDistributors },
+        })
       );
     });
   });

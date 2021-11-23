@@ -88,7 +88,7 @@ describe('PriceSettingsComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('distributorPricing.priceSettings', undefined, 'en')
+      .withArgs('distributorPricing.priceSettingsPage.priceSettings', undefined, 'en')
       .and.returnValue('translated-title');
 
     const fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -106,7 +106,7 @@ describe('PriceSettingsComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('distributorPricing.distributorsGrid.listTitle', undefined, 'en')
+        .withArgs('distributorPricing.priceSettingsPage.listTitle', undefined, 'en')
         .and.returnValue('translated-title');
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -182,13 +182,13 @@ describe('PriceSettingsComponent', () => {
     });
   });
 
-  fdescribe('getPricesButton', () => {
+  describe('getPricesButton', () => {
     it('should have a translated label', () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('distributorPricing.getPrices', undefined, 'en')
+        .withArgs('distributorPricing.priceSettingsPage.getPrices', undefined, 'en')
         .and.returnValue('translated-label');
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -233,8 +233,17 @@ describe('PriceSettingsComponent', () => {
       expect(btnGetPrices.disabled).toBeFalsy();
     });
 
-    fit('should navigate to the pricing results when clicked', () => {
+    it('should navigate to the pricing results when clicked', () => {
+      fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      distributorPricingFacadeStub.selectedDistributors$ = of(<any>[{ id: 1 }, { id: 2 }]);
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
 
+      expect(router.navigate).toHaveBeenCalledWith(['summary/pricing/price-results']);
     });
   });
 

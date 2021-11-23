@@ -1,6 +1,4 @@
 {
-  "priceSettings": "Pricing Settings",
-  "cancel": "Cancel",
   "distributorsGrid": {
     "listTitle": "Pick Distributors",
     "noDataInfographicTitle": "No Distributor Connections",
@@ -8,7 +6,17 @@
     "distributorId": "Distributor ID",
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address"
+  },  
+  "priceSettingsPage": {
+    "priceSettings": "Pricing Settings",
+    "pricingResults": "Pricing Results",
+    "getPrices": "Get Prices",
+    "summary": "Summary",
+    "listTitle": "Pick Distributors",
+    "cancel": "Cancel"
   },
-  "getPrices": "Get Prices",
-  "pricingResults": "Pricing Results"
+  "priceResultsPage": {
+    "priceResults": "Price Results"
+  }
+
 }
