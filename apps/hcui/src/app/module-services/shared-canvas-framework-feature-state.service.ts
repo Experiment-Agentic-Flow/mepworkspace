@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -26,13 +28,15 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableLayers$: Observable<boolean>;
   polarSettings$: Observable<PolarSettings>;
   enablePolarModeTool$: Observable<boolean>;
+  selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
 
   constructor(
       private licenseFacade: LicenseFacade,
       private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    ) {
+      private stylesFacade: StylesFacade,
+      private layersFacade: LayersFacade) {
     super();
     const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
@@ -79,9 +83,33 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
 
-    this.enableLayers$ = featureFlagData$.pipe(
-        map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
-    );
+    this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+      map(([stylesEnabled, layersEnabled, style, layerId]) => {
+        if(stylesEnabled) {
+          return  {
+            fill: style.fillColor,
+            stroke: style.lineColor,
+            strokeWidth: style.strokeWidth,
+            vertexStroke: style.pointColor,
+            highlighterColor: style.highlighterColor,
+            highlighterWidth: style.highlighterWidth,
+            linePattern: style.linePattern,
+            styleId: style.id,
+            circleStyle: style.pointStyle,
+            radius: style.pointSize,
+            layerId: layersEnabled ? layerId : 'default'
+          };
+        }
+        return  {
+          stroke: '#084a91',
+          strokeWidth: 3,
+          vertexStroke: '#084a91',
+          fill: '#084a91',
+          linePattern: LinePatternType.Solid,
+          styleId: 'default'
+        };
+      }
+    ));
 
   }
 }
