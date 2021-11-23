@@ -122,6 +122,7 @@ describe('QCEffects', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
+    
     spyOn((qcEffects as any).dataService, 'getComponents').and.returnValue(
       cold('#', {}, { message: 'Error', stack: {} })
     );
