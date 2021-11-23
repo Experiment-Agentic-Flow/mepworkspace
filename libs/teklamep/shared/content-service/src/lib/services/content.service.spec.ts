@@ -149,42 +149,6 @@ describe('ContentService', () => {
     expect(result).toBe(resultData);
   });
 
-  it('getComponents', async () => {
-    const viewData = {
-      viewId: 'viewId',
-    };
-    const resultData = {
-      data: 'data',
-    };
-
-    const viewBodyFilters: ViewBodyFilter[] = [
-      {
-        property: 'Property',
-        values: ['value'],
-      },
-    ];
-
-    const componentsBodyFilters: ComponentBodyFilter[] = [];
-
-    spyOn(service as any, 'createViewBodyParameters').and.callFake(() => {});
-    spyOn(service as any, 'getViewCreationUrl').and.callFake(() => {});
-    spyOn((service as any).httpClient, 'post').and.returnValue(of(viewData));
-    spyOn(service as any, 'createComponentsBodyParameters').and.callFake(() => {});
-    spyOn(service as any, 'getComponentsUrl').and.callFake(() => {});
-    spyOn(service as any, 'getBatchData').and.returnValue(of(resultData));
-    spyOn(service as any, 'batchGet').and.callFake(() => {});
-
-    const result = await service.getComponents(viewBodyFilters, componentsBodyFilters).toPromise();
-
-    expect((service as any).createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
-    expect((service as any).getViewCreationUrl).toHaveBeenCalledTimes(1);
-    expect((service as any).createComponentsBodyParameters).toHaveBeenCalledWith(componentsBodyFilters);
-    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId);
-    expect((service as any).httpClient.post).toHaveBeenCalledTimes(1);
-    expect((service as any).getBatchData).toHaveBeenCalledTimes(1);
-    expect(result).toBe(resultData);
-  });
-
   it('getProductClassifications', async () => {
     const classifyBy = 'testClassification';
     const resultData = 'someData';
@@ -431,32 +395,32 @@ describe('ContentService', () => {
   it('createComponentsBodyParameters', async () => {
     const componentsBodyFilters: ComponentBodyFilter[] = [
       {
-        property: 'property',
-        attribute: 'attribute',
+        field: 'property',
         value: 'value',
         operand: 'operand',
       },
       {
-        property: 'property2',
-        attribute: 'attribute2',
+        field: 'property2',
         value: 'value2',
         operand: 'operand2',
       },
     ];
 
+    const stabiComponentsBodyFilters: ComponentBodyFilter = { field: 'provider', value: 'stabi', operand: 'eq' };
+
     const jsonString1 = JSON.stringify(componentsBodyFilters[0]);
     const jsonString2 = JSON.stringify(componentsBodyFilters[1]);
+    const jsonString3 = JSON.stringify(stabiComponentsBodyFilters);
 
     const result = (service as any).createComponentsBodyParameters(componentsBodyFilters);
 
     expect(result.includes(jsonString1)).toBeTruthy();
     expect(result.includes(jsonString2)).toBeTruthy();
+    expect(result.includes(jsonString3)).toBeTruthy();
   });
 
   it('createComponentsBodyParametersEmptyFilters', async () => {
-    const componentsBodyFilters: ComponentBodyFilter[] = [
-      { property: 'attributes', attribute: 'Units', value: 'Metric', operand: 'eq' },
-    ];
+    const componentsBodyFilters: ComponentBodyFilter[] = [{ field: 'provider', value: 'stabi', operand: 'eq' }];
 
     const jsonString = JSON.stringify(componentsBodyFilters[0]);
 
