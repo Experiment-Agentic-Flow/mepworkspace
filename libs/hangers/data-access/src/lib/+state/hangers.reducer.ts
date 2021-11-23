@@ -69,11 +69,13 @@ export class HangersOptions {
 
 const reducerHangers = createReducer(
   initialHangersState,
-  on(HangersInitializeActions.InitDistribution, (state) => {
+  on(HangersInitializeActions.InitDistribution, (state, { spinnerLabel, spinnerVisible } ) => {
     return {
       ...state,
       validSelection: false, //disable place button
       warningVisible: false, //disable warning 
+      spinnerLabel: spinnerLabel,
+      spinnerVisible: spinnerVisible,
     };
   }),
   on(HangersInitializeActions.InitDistributionSuccess, (state, { distributionKey }) => {
@@ -105,13 +107,11 @@ const reducerHangers = createReducer(
   }),
   on(
     HangersInitializeActions.InitPlaceDistributionSuccess,
-    (state, { accessToken, sessionId, spinnerLabel, spinnerVisible }) => {
+    (state, { accessToken, sessionId }) => {
       return {
         ...state,
         accessToken,
-        sessionId,
-        spinnerLabel: spinnerLabel,
-        spinnerVisible: spinnerVisible,
+        sessionId
       };
     }
   ),

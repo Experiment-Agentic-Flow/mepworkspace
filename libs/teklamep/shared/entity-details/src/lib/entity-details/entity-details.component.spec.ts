@@ -136,7 +136,7 @@ describe('EntityDetailsComponent', () => {
 
     expect(component.entity.trimbimUrl).toEqual(trimbim);
     expect(component.entity.image).toEqual(image);
-    expect((component as any).setEntityAndSelectTab).toHaveBeenCalledTimes(0);
+    expect((component as any).setEntityAndSelectTab).toHaveBeenCalledTimes(1);
   });
 
   it('view 3D', () => {
@@ -198,7 +198,7 @@ describe('EntityDetailsComponent', () => {
   });
 
   it('getGeometryAsFile', async () => {
-    spyOn(component as any, 'geoViewerBlob').and.returnValue(Promise.resolve({ a: new Blob() }));
+    spyOn(component as any, 'geoViewerBlob').and.callThrough();
 
     const result = await (component as any).getGeometryAsFile('url');
 
@@ -214,6 +214,17 @@ describe('EntityDetailsComponent', () => {
         reject();
       })
     );
+    const element = document.createElement('div');
+    element.appendChild(document.createElement('div'));
+    component.viewerParent = new ElementRef(element);
+    (component as any).unloadWebGlViewer();
+    expect(component.viewer.unload).toHaveBeenCalledTimes(1);
+  });
+
+  it('unloadWebGlViewer - unload throws error', () => {
+    component.viewer = { unload() {} } as any;
+    spyOn(component.viewer, 'unload').and.returnValue(Promise.reject());
+
     const element = document.createElement('div');
     element.appendChild(document.createElement('div'));
     component.viewerParent = new ElementRef(element);

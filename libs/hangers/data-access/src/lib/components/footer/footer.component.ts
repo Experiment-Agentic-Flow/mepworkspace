@@ -3,7 +3,7 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { HangersState } from '../../+state/hangers.reducer';
 import {
@@ -62,31 +62,42 @@ export class FooterComponent implements OnInit {
   }
 
   sendPlaceRequest() {
-    this.store.dispatch(HangersInitializeActions.InitDistribution());
-    
-    const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [
-      this.userPreferences.equalDistances,
-      this.userPreferences.distanceFromFitting,
-      this.userPreferences.tableId,
-    ]);
+    this.store.dispatch(HangersInitializeActions.InitDistribution({
+      spinnerLabel: 'Processing distribution',
+      spinnerVisible: true,
+    }));
 
-    if (requestResponse === null) {
-      console.log('Distribute hangers has failed');
-      return;
-    }
+    // Temporary solution for showing the spinner during the conversion step is to 
+    // force the place request to be sent 50ms after the state is changed with spinnerVisible
+    // set to true. Without this timeout there will be no time for the UI to update before Revit is called
+    // Should be changed to a better solution when refactoring.
+    setTimeout(
+      () =>
+        {
+          const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [
+            this.userPreferences.equalDistances,
+            this.userPreferences.distanceFromFitting,
+            this.userPreferences.tableId,
+          ]);
 
-    this.store.dispatch(
-      HangersInitializeActions.InitPlaceDistributionSuccess({
-        accessToken: requestResponse.result.item1,
-        sessionId: requestResponse.result.item2,
-        spinnerLabel: 'Processing distribution',
-        spinnerVisible: true,
-      })
+          if (requestResponse === null) {
+            console.log('Distribute hangers has failed');
+            return;
+          }
+      
+          this.store.dispatch(
+            HangersInitializeActions.InitPlaceDistributionSuccess({
+              accessToken: requestResponse.result.item1,
+              sessionId: requestResponse.result.item2
+            })
+          );
+
+          this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
+      
+          this.store.dispatch(HangersStatusActions.PollDistributionStatus());
+        },
+      50
     );
-
-    this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
-
-    this.store.dispatch(HangersStatusActions.PollDistributionStatus());
   }
 
   sendCancelRequest() {

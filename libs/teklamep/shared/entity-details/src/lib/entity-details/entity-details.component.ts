@@ -28,13 +28,16 @@ export class EntityDetailsComponent implements OnInit {
   @Input() set trimbimAndImage(value: { trimbimUrl: string; image: string }) {
     this._entity.trimbimUrl = value.trimbimUrl;
     this._entity.image = value.image;
+    this.setEntityAndSelectTab();
   }
   @Input() set propertiesToShow(value: DetailProperty[]) {
     this.properties = [value];
   }
   @Input() set entity(value: any) {
     this._entity = value;
-    this.setEntityAndSelectTab();
+    this.tabs[this.index3D].disabled = true;
+    this.tabs[this.indexImage].disabled = true;
+    this.unloadWebGlViewer();
   }
   get entity() {
     return this._entity;
@@ -131,6 +134,11 @@ export class EntityDetailsComponent implements OnInit {
         this.selectedIndex = this.indexImage;
         this.viewImage();
       }
+    }
+    if (this._entity && this._entity.image && this._entity.image !== this.unknown) {
+      this.tabs[this.indexImage].disabled = false;
+    } else {
+      this.tabs[this.indexImage].disabled = true;
     }
   }
 

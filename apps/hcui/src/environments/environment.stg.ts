@@ -117,9 +117,8 @@ export const environment: IEnvironment = {
   takeoffV2_URI: 'https://stg-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
-  topazAssemblyURI: 'https://stg-topaz.mepdevelopment.net',
-  topazAssemblyCloudURI: '',
-  topazCloudURI: '',
+  topazAssemblyURI: 'https://cloud.stage.api.trimblecloud.com/topaz/assembly/v3',
+  topazDiscoveryURI: 'https://cloud.stage.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://stg-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',

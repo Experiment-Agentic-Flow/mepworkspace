@@ -330,6 +330,7 @@
   },
   "graphicalTakeoff": {
     "contextMenu": {
+      "split": "Split",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
@@ -342,7 +343,11 @@
       "undoInRun": "Undo",
       "deleteAnnotation": "Delete",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "adder": {
+        "enable": "Enable Adders",
+        "disable": "Disable Adders"
+      }
     },
     "upload": "Upload",
     "deleteTakeoff": {
@@ -391,17 +396,23 @@
       "cardinalRotations": "90° Rotations",
       "customRotations": "Custom Rotations",
       "customRotationLabel": "Custom Rotation",
+      "customRotationResultsLabel": "Rotation Results",
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "End",
       "customRotationIntervalLabel": "Interval",
       "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
-      "editSelection":"Edit Selection"
+      "editSelection":"Edit Selection",
+      "graphicalElement":"Graphical element used for this Auto Count:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Auto Count",
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results"
+    },
+    "autoCountToast": {
+      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel"
     }
   },
   "autoCount": {

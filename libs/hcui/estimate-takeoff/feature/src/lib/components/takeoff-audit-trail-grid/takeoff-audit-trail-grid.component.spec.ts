@@ -11,6 +11,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -81,6 +82,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getSourceFilterValues() {},
     };
 
+    const estimateTakeoffFacadeStub = <any>{
+      isAuditTrailLoaded$: EMPTY
+    };
+
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -93,6 +98,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
       ],
     }).compileComponents();
   });
@@ -281,26 +287,42 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should refresh the grid when refreshGrid is called', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.isAlive = true;
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
-      },
+  describe('refresh grid', () => {
+    it('should refresh the grid when refreshGrid is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+      const refreshGridSpy = spyOn(component, 'refreshGrid');
+      component.refreshGrid();
+
+      fixture.detectChanges();
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
-    fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const refreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-    component.refreshGrid();
+    it('should call refreshGrid when isAuditTrailLoaded$ is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAuditTrailLoaded$ = of(false);
 
-    fixture.detectChanges();
-    expect(refreshSpy).toHaveBeenCalledTimes(1);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
   });
+
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);

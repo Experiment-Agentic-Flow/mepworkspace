@@ -50,7 +50,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   materialsList$: Observable<string[]>;
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
-  activeArea$: Observable<ActiveArea>;
   selectCachedCreateCustomItemFormData$ : Observable<CustomItemFormModel>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -78,8 +77,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     });
 
     let id = this.route.snapshot.paramMap.get('listId');
-    this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists}
-    this.itemManagerFacade.setSelectedArea(this.activeArea);
+    this.activeArea = {id: id, isItemList: true, type: AreaType.ItemLists};
 
     this.currentFolderInfo$ = this.itemManagerFacade.currentFolderInfo$.pipe(takeWhile( () => this.alive),
       distinctUntilChanged((previous, current) => {
@@ -91,7 +89,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     );
 
     this.itemListParts$ = this.itemManagerFacade.partList$;
-    this.activeArea$ = this.itemManagerFacade.activeArea$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
     this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
@@ -109,6 +106,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
   ngOnInit() {
     this.isDataLoaded = false;
+    
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
     this.itemManagerFacade.loadItemListParts(this.activeArea.id);
 

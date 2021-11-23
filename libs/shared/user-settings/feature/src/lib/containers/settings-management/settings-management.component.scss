@@ -1,36 +1,40 @@
 @import 'trimbleThemes/hcui/theme';
 
 .label-weight {
-    font-weight: 700;
+  font-weight: 700;
 }
 
 :host ::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs {
-    background-color: $col_trimble_blue_mid;
-    color: $col_trimble_blue_mid;
+  background-color: $col_trimble_blue_mid;
+  color: $col_trimble_blue_mid;
 }
 .settings-header {
-    background-color: $col_trimble_blue_mid;
-    padding: 15px;
-    color: $col_white;
-    font-size: 16px;
+  background-color: $col_trimble_blue_mid;
+  padding: 15px;
+  color: $col_white;
+  font-size: 16px;
 }
-.settings-body{
-    background-color: $col_white;
-    padding: 25px;
+.settings-body {
+  background-color: $col_white;
+  padding: 25px;
 }
 
 :host ::ng-deep .user-settings-container .dx-tab {
-    background-color: $col_trimble_blue_mid;
+  background-color: $col_trimble_blue_mid;
 }
 :host ::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab {
-    color: $col_trimble_blue_mid;
+  color: $col_trimble_blue_mid;
 }
 :host ::ng-deep .user-settings-container .dx-tab.dx-tab-selected {
-   background-color:$col_white;
+  background-color: $col_white;
 }
 :host ::ng-deep .user-settings-container .dx-tabpanel > .dx-tabpanel-tabs .dx-tabs .dx-tab .dx-tab-content {
-    color: $col_white;
+  color: $col_white;
 }
 :host ::ng-deep .user-settings-container .dx-tab.dx-tab-selected .dx-tab-content .label-weight {
-    color: $col_trimble_blue_mid;
+  color: $col_trimble_blue_mid;
+}
+
+#performance-settings {
+  background-color: $col_white;
 }
