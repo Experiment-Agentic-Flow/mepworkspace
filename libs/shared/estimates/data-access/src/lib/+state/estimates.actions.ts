@@ -77,34 +77,3 @@ export const revertEditedEstimateLaborUnits = createAction(
   '[Estimates] Revert Edited Estimate Labor Units',
   props<{ estimate: Estimate }>()
 );
-
-export const estimateActions = union({
-  apiErrorEstimates,
-  loadEstimate,
-  loadEstimateSuccess,
-  loadEstimateFailure,
-  loadEstimates,
-  loadEstimatesSuccess,
-  loadEstimatesFailure,
-  loadEstimateFirstDrawingSuccess,
-  loadThumbNails,
-  loadThumbNailsSuccess,
-  createEstimate,
-  createEstimateSuccess,
-  createEstimateFailure,
-  selectEstimate,
-  deleteEstimate,
-  deleteEstimateSuccess,
-  deleteEstimateFailure,
-  updateEstimates,
-  editEstimate,
-  editEstimateSuccess,
-  editEstimateFailure,
-  selectPhysicalDrawing,
-  clearSelectedEstimate,
-  changeLaborSavingStatus,
-  changeLaborUnits,
-  revertEditedEstimateLaborUnits
-});
-
-export type EstimateActionsUnion = typeof estimateActions;

@@ -18,7 +18,8 @@ describe('Estimates Reducer', () => {
       estimateid: string,
       estimatorName: string,
       laborUnits: LaborUnits,
-      dueDate: Date
+      dueDate: Date,
+      isModelBased: boolean = true
     ): Estimate => ({
       id,
       name: name || `name-${id}`,
@@ -38,6 +39,7 @@ describe('Estimates Reducer', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: DRAFT,
       contentLanguage: 'en',
+      isModelBased: isModelBased
     });
   });
 

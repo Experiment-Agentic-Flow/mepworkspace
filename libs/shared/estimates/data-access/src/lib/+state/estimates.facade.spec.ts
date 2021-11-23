@@ -39,6 +39,7 @@ describe('EstimatesFacade', () => {
           industry: 'Mechanical',
           status: DRAFT,
           contentLanguage: 'en',
+          isModelBased: true
         },
       ],
       loaded: false,

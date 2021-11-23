@@ -83,7 +83,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     };
 
     const estimateTakeoffFacadeStub = <any>{
-      isAuditTrailLoaded$: of(false)
+      isAuditTrailLoaded$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -287,25 +287,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should refresh the grid when refreshGrid is called', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.isAlive = true;
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
-      },
+  describe('refresh grid', () => {
+    it('should refresh the grid when refreshGrid is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+      const refreshGridSpy = spyOn(component, 'refreshGrid');
+      component.refreshGrid();
+
+      fixture.detectChanges();
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
-    fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const refreshGridSpy = spyOn(component, 'refreshGrid');
-    component.refreshGrid();
+    it('should call refreshGrid when isAuditTrailLoaded$ is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAuditTrailLoaded$ = of(false);
 
-    fixture.detectChanges();
-    expect(refreshGridSpy).toHaveBeenCalledTimes(1);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('set grid configuration', () => {

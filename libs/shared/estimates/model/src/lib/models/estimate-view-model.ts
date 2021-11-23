@@ -34,4 +34,5 @@ export class EstimateViewModel implements Estimate {
   status: EstimateStatus;
   contentLanguage: string;
   version?: number;
+  isModelBased: boolean;
 }

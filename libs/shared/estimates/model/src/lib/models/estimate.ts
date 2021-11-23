@@ -26,4 +26,5 @@ export interface Estimate {
   status: EstimateStatus;
   contentLanguage: string;
   version?: number;
+  isModelBased: boolean;
 }
