@@ -10,6 +10,8 @@ import {
   PricingItem,
   PublishItemsForDistributorPricingResponse,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { DistributorPricingFacade } from './distributor-pricing.facade';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorPricingEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -19,11 +21,17 @@ describe('DistributorPricingEffects', () => {
     const distributorPricingServiceStub = MockService(DistributorPricingService, {
       publishItemsForDistributorPricing: () => EMPTY,
     });
+
+    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+      correlationId$: EMPTY,
+    });
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         DistributorPricingEffects,
         { provide: DistributorPricingService, useFactory: () => distributorPricingServiceStub },
+        { provide: DistributorPricingFacade, useValue: distributorPricingFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -94,6 +102,37 @@ describe('DistributorPricingEffects', () => {
       effects.publishPricingItems$.subscribe((result) => emits.push(result));
 
       expect(emits[0]).toEqual(DistributorPricingActions.publishPricingItemsFailure());
+    });
+  });
+
+  describe('submitPriceSearchRequest$', () => {
+    it('should publish items for distributor pricing and return an action on success', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+      ];      
+
+      actions$.next(
+        DistributorPricingActions.submitPriceSearchRequest({
+          payload: { correlationId: 'test', distributors: dummyDistributors },
+        })
+      );
+
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+
+      spyOn(distributorPricingService, 'submitPriceSearchRequest').and.returnValue(of(true));
+
+      const effects = TestBed.inject(DistributorPricingEffects);
+
+      const emits = [];
+      effects.submitPriceSearchRequest$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual(DistributorPricingActions.submitPriceSearchRequest({ payload: { correlationId: 'test', distributors: dummyDistributors } }));
+      expect(distributorPricingService.submitPriceSearchRequest).toHaveBeenCalledWith(      
+         'test',
+          dummyDistributors
+      );
     });
   });
 });

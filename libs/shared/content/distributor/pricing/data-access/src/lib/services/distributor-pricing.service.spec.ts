@@ -7,6 +7,7 @@ import {
   PricingItem,
   PublishItemsForDistributorPricingResponse,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('PricingServerlessService', () => {
   beforeEach(() => {
@@ -65,6 +66,49 @@ describe('PricingServerlessService', () => {
         ],
       });
       expect(result).toEqual({ correlationId: '1' });
+    });
+  });
+
+  fdescribe('submitPriceSearchRequest', () => {
+    it('should send the distributors to the server to make a price search request', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      let result: boolean;
+      subject
+        .submitPriceSearchRequest('1', <any[]>[
+          {
+            id: '1',
+          },
+        ])
+        .subscribe((response) => (result = response));
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/publishDistributors',
+      });
+      mockRequest.flush({
+        correlationId: '1',
+        distributors: [
+          {
+            id: '1',
+          },
+        ],
+      });
+
+      expect(mockRequest.request.body).toEqual({
+        correlationId: '1',
+        distributors: [{
+          id: 1,
+        }],
+      });
+      expect(result).toEqual(true);
     });
   });
 });

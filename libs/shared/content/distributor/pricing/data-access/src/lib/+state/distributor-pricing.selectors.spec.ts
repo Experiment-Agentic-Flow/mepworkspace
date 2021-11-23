@@ -6,31 +6,18 @@ describe('Distributor Pricing Selectors', () => {
   beforeEach(() => {
     storeState = {
       distributorPricing: {
-        selectedDistributors: [],
+        correlationId: undefined,
       },
     };
   });
 
-  it('getSelectedDistributors() should return the picked distributors for pricing', () => {
-    const distributors = <Distributor[]>[
-      {
-        distributorId: '1',
-        name: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
+  it('getCorrelationId() should return the correlationId', () => {
+    const correlationId = '1';
 
-    const result = distributorPricingQuery.getSelectedDistributors({
-      ...storeState,
-      distributorPricing: {
-        ...storeState.distributorPricing,
-        selectedDistributors: [...distributors],
-      },
+    const result = distributorPricingQuery.getCorrelationId({
+      correlationId,
     });
 
-    expect(result).toEqual(distributors);
+    expect(result).toEqual(correlationId);
   });
 });

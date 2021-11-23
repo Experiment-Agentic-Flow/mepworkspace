@@ -49,15 +49,15 @@ export class DistributorPricingComponent implements OnInit {
             path: this.stateService.pricingRoute,
           },
         ];
-      case '/summary/pricing/price-results':
+      case '/summary/pricing/pricing-results':
         return [
           ...this.startingBreadcrumb,
           {
-            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.priceSetting'),
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings'),
             path: this.stateService.pricingRoute,
           },
           {
-            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pricingResults'),
+            name: this.translocoService.translateObject('distributorPricing.priceResultsPage.priceResults'),
             path: this.stateService.priceResultsRoute,
           },
         ];

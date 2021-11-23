@@ -13,9 +13,9 @@
             (click)="onGetPrices()">
           {{ t('getPrices') }}
         </button>
-        <dx-tooltip target="#getPricesDiv" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          <div *dxTemplate="let data of 'content'">
-            <p>{{ (selectedDistributors$ | async).length === 0 ? 'disabled' : '' }}</p>
+        <dx-tooltip *ngIf="selectedDistributors?.length === 0" target="#getPricesDiv" position="bottom" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div  *dxTemplate="let data of 'content'">
+            <p>{{ t('getPricesTooltip')  }}</p>
           </div>
         </dx-tooltip>
       </div>

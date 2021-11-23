@@ -1,13 +1,19 @@
-{
-  "priceSettings": "Einstellungen zur Preisgestaltung",
-  "cancel": "Abbrechen",
+{  
   "distributorsGrid": {
-    "listTitle": "Lieferanten auswählen",
     "noDataInfographicTitle": "Keine Lieferantenbeziehungen",
     "noDataInfographicMessage": "Bitte richten Sie neue Lieferantenbeziehungen in &quot;Meine Lieferanten&quot; um zu beginnen",
     "distributorId": "Lieferant-ID",
     "distributorName": "Name des Lieferanten",
     "distributorAddress": "Adresse des Lieferanten"
   },
-  "getPrices": "Preise erhalten"
+  "priceSettingsPage": {
+    "priceSettings": "Einstellungen zur Preisgestaltung",
+    "getPrices": "Preise erhalten",
+    "listTitle": "Lieferanten auswählen",
+    "cancel": "Abbrechen",
+    "getPricesTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
+  },
+  "priceResultsPage": {
+    "priceResults": "Preisfindungsergebnisse"
+  }
 }

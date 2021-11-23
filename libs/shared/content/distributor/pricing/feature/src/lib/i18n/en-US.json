@@ -9,14 +9,13 @@
   },  
   "priceSettingsPage": {
     "priceSettings": "Pricing Settings",
-    "pricingResults": "Pricing Results",
     "getPrices": "Get Prices",
-    "summary": "Summary",
     "listTitle": "Pick Distributors",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "getPricesTooltip": "To get prices, select distributors first"
   },
   "priceResultsPage": {
-    "priceResults": "Price Results"
+    "priceResults": "Pricing Results"
   }
 
 }

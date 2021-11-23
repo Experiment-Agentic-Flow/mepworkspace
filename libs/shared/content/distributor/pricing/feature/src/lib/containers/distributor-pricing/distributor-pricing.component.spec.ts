@@ -63,7 +63,7 @@ describe('DistributorPricingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  fdescribe('Breadcrumbs', () => {
+  describe('Breadcrumbs', () => {
     it('should not show breadcrumb if page is not a summary pricing page', async () => {
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
@@ -75,7 +75,7 @@ describe('DistributorPricingComponent', () => {
       expect(breadcrumbComponent).toBeNull();
     });
 
-    fit('should show breadcrumb if page is a summary pricing page', async () => {
+    it('should show breadcrumb if page is a summary pricing page', async () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translateObject = () => <any>'Summary';
 
@@ -109,14 +109,14 @@ describe('DistributorPricingComponent', () => {
       ]);
     });
 
-    fit('should show breadcrumb if page is a price results page', async () => {
+    it('should show breadcrumb if page is a price results page', async () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translateObject = () => <any>'Summary';
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
-      await fixture.ngZone.run(() => router.navigate(['summary/pricing/price-results']));
+      await fixture.ngZone.run(() => router.navigate(['summary/pricing/pricing-results']));
       fixture.detectChanges();
 
       const breadcrumbComponent = fixture.debugElement

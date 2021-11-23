@@ -12,6 +12,7 @@ import { Actions, ofType } from '@ngrx/effects';
 export class DistributorPricingFacade {
   isPublishPricingItemsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.publishPricingItemsSuccess));
   isPublishPricingItemsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishPricingItemsFailure));
+  correlationId$ = this.store.select(distributorPricingQuery.getCorrelationId);
 
   constructor(private store: Store<DistributorPricingPartialState>, private actions$: Actions) {}
 
