@@ -154,29 +154,6 @@ export class ContentService implements IContentService {
   }
 
   /**
-   * Get components based on view filters and components filters
-   * @param viewBodyFilters view filters
-   * @param componentsBodyFilters components filters
-   */
-  getComponents(viewBodyFilters: ViewBodyFilter[], componentsBodyFilters: ComponentBodyFilter[]) {
-    const bodyParameters = this.createViewBodyParameters(viewBodyFilters);
-    return this.httpClient.post<any>(this.getViewCreationUrl(), bodyParameters).pipe(
-      concatMap((result) => {
-        ContentService.viewId = result.viewId;
-        const bodyParameters = this.createComponentsBodyParameters(componentsBodyFilters);
-        return this.getBatchData(
-          this.batchGet({
-            url: this.getComponentsUrl(result.viewId),
-            bodyParameters: bodyParameters,
-            pageToken: false,
-            pageNumber: this.firstPage,
-          })
-        );
-      })
-    );
-  }
-
-  /**
    * Get an unique set of classification property based on body filters
    * @param classifyBy Property to get
    * @param bodyFilters additional filters
@@ -369,15 +346,13 @@ export class ContentService implements IContentService {
       return this.stringEmpty;
     }
 
-    if (componentBodyFilers.length === 0) {
-      const getAllComponentsFilter: ComponentBodyFilter = {
-        property: 'attributes',
-        attribute: 'Units',
-        value: 'Metric',
-        operand: 'eq',
-      };
-      componentBodyFilers.push(getAllComponentsFilter);
-    }
+    const stabiComponentsFilter: ComponentBodyFilter = {
+      field: 'provider',
+      value: 'stabi',
+      operand: 'eq',
+    };
+    componentBodyFilers.push(stabiComponentsFilter);
+
     let body = `
     {
       "expressions": [`;
@@ -447,7 +422,6 @@ export class ContentService implements IContentService {
   private batchGetJoinedRequests(requests: Observable<any>[], numberOfConcurrentRequests: number): Observable<any> {
     return this.getJoinedRequests(requests, numberOfConcurrentRequests).pipe(
       concatMap((result: any) => {
-        console.log(result);
         if (!result || !result.moreRequests) {
           return of(result);
         } else {
