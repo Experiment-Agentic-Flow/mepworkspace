@@ -1021,18 +1021,8 @@ describe('CanvasManager', () => {
       expect(Selector.getObjectGroup).toHaveBeenCalled();
     });
     it('should not update text when properties do not have groupId', () => {
-      const properties = { id: 'test1', text: 'text' }
-      spyResults = {
-        Selector: {
-          getGroupByObject: [],
-        },
-      };
-      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
-        { groupId: 'gid', text: 'text data', id: 'test', type: 'stickyNote' },
-      ] as any[]);
-
+      const properties = { id: 'test1', text: 'text', groupId: undefined }
       canvasManager.updateObjectNoteText(properties);
-
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });

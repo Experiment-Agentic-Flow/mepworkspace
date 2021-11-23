@@ -26,6 +26,7 @@ export abstract class StateService {
     abstract featureStyles$: Observable<boolean>;
     abstract activeStyleId$: Observable<string>;
     abstract canvasSettings$: Observable<CanvasSettings>;
+    abstract activeLayerId$: Observable<string>;
 
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
@@ -36,4 +37,5 @@ export abstract class StateService {
     abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
+    abstract setActiveLayer(layerId: string);
 }
