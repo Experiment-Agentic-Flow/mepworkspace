@@ -131,11 +131,8 @@ describe('FooterComponent', () => {
 
     component.sendPlaceRequest();
 
-    setTimeout(() => {
-        expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-        },
-      51
-    );
+    jasmine.clock().tick(51);
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should change spinner visibility to false', () => {
@@ -190,12 +187,9 @@ describe('FooterComponent', () => {
 
     component.sendPlaceRequest();
 
-    setTimeout(() => {
-        expect(consoleSpy).toHaveBeenCalled();
-        expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-        },
-      51
-    );
+    jasmine.clock().tick(51);
+    expect(consoleSpy).toHaveBeenCalled();
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should send cancel command - failed', () => {
