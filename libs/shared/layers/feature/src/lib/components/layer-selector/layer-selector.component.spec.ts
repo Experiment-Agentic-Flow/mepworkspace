@@ -12,7 +12,7 @@ describe('LayerSelectorComponent', () => {
   let fixture: ComponentFixture<LayerSelectorComponent>;
 
   const layersFacadeStub = {
-    allLayers$: of(),
+    layers$: of(),
     activeLayerId$: of(),
     toggleManageLayerSlider: () => {},
   };
@@ -40,7 +40,7 @@ describe('LayerSelectorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('allLayers$ should return all layers from the state', () => {
+  it('layers$ should return all layers from the state', () => {
     const forestId = 'testForest';
     const treeId = 'testtreeId';
     const mockLayerNode: LayerNode = {
@@ -54,18 +54,18 @@ describe('LayerSelectorComponent', () => {
     };
 
     const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.allLayers$ = of([mockLayerNode]);
+    layersFacade.layers$ = of([mockLayerNode]);
 
     const fixture = TestBed.createComponent(LayerSelectorComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.allLayers$.subscribe((allLayers) => {
-      expect(allLayers).toEqual([mockLayerNode]);
+    component.layers$.subscribe((layers) => {
+      expect(layers).toEqual([mockLayerNode]);
     });
   });
 
-  it('allLayers$ should return layers from the state with deleted layer', () => {
+  it('layers$ should return layers from the state with deleted layer', () => {
     const forestId = 'testForest';
     const treeId = 'testtreeId';
     const mockLayerNode: LayerNode = {
@@ -80,7 +80,7 @@ describe('LayerSelectorComponent', () => {
     };
 
     const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.allLayers$ = of([mockLayerNode]);
+    layersFacade.layers$ = of([mockLayerNode]);
 
     const fixture = TestBed.createComponent(LayerSelectorComponent);
     const component = fixture.componentInstance;
@@ -88,8 +88,8 @@ describe('LayerSelectorComponent', () => {
     component.selectedLayer = '1';
     fixture.detectChanges();
 
-    component.allLayers$.subscribe((allLayers) => {
-      expect(allLayers).toEqual([mockLayerNode]);
+    component.layers$.subscribe((layers) => {
+      expect(layers).toEqual([mockLayerNode]);
     });
   });
 

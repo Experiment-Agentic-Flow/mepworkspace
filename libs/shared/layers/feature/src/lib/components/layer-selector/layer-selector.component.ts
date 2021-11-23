@@ -10,7 +10,7 @@ import { map } from 'rxjs/operators';
 })
 export class LayerSelectorComponent implements OnInit {
   _selectedLayerId: string;
-  allLayers$: Observable<LayerNode[]>;
+  layers$: Observable<LayerNode[]>;
   selectedLayerId$ = new BehaviorSubject<string>('');
 
   @Input() set selectedLayer(layerId: string) {
@@ -23,7 +23,7 @@ export class LayerSelectorComponent implements OnInit {
   constructor(private layersFacade: LayersFacade) {}
 
   ngOnInit(): void {
-    this.allLayers$ = combineLatest([this.layersFacade.allLayers$, this.selectedLayerId$]).pipe(
+    this.layers$ = combineLatest([this.layersFacade.layers$, this.selectedLayerId$]).pipe(
       map(([layers, selectedLayerId]) => layers.filter((layer) => !layer.deleted || layer.id === selectedLayerId))
     );
   }

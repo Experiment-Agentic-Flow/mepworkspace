@@ -2,7 +2,7 @@
   id="layer-selector"
   [clearable]="false"
   [searchable]="false"
-  [items]="allLayers$ | async"
+  [items]="layers$ | async"
   [(ngModel)]="_selectedLayerId"
   (change)="onLayerSelectionChanged($event)"
   bindLabel="nodeName"

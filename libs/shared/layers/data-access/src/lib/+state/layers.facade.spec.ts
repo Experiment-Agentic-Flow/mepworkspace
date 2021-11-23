@@ -148,7 +148,7 @@ describe('LayersFacade', () => {
     });
   });
 
-  describe('allLayers$', () => {
+  describe('layers$', () => {
     it('should provide all the layers from state', () => {
       const mockLayers = [
         <LayerNode>{
@@ -166,7 +166,7 @@ describe('LayersFacade', () => {
       const subject = TestBed.inject(LayersFacade);
 
       const emits = [];
-      subject.allLayers$.subscribe((id) => emits.push(id));
+      subject.layers$.subscribe((id) => emits.push(id));
       expect(emits[0]).toEqual(mockLayers);
     });
   });
