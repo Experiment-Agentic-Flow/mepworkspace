@@ -3,9 +3,3 @@
 .audit-trail-grid-container {
   height: 100%;
 }
-
-:host ::ng-deep .audit-trail-grid-container #auditTrailGrid {
-  .dx-toolbar {
-    padding-right: 8px !important;
-  }
-}
