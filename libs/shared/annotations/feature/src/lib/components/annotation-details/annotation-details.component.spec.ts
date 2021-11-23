@@ -4,6 +4,12 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
+import { ScalesService } from '../../services/scales.service';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -18,15 +24,23 @@ describe('AnnotationDetailsComponent', () => {
     annotationType$: of(),
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
-    selectedAnnotationSegmentsCount$: of()
+    selectedAnnotationSegmentsCount$: of(),
+    selectedAnnotationNoteTextChanged() {},
+    selectedAnnotationWorkspaceLabelChanged() {},
+    selectedAnnotationWorkspaceDetailScaleChanged() {}
   }
+
+  const scalesServiceStub: Partial<ScalesService> = {
+    scales$: of([{ id: 'test' }])
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, NgSelectModule, FormsModule, ReactiveFormsModule],
       declarations: [AnnotationDetailsComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ScalesService, useFactory:() => scalesServiceStub},
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
@@ -48,7 +62,8 @@ describe('AnnotationDetailsComponent', () => {
     annotationsFacade.selectedAnnotationGroup$ = of(
       <any>{
         id: '123',
-        user: { id: 'id', name: 'test' }
+        user: { id: 'id', name: 'test' },
+        annotations: []
       })
 
     component.ngOnInit();
@@ -134,7 +149,7 @@ describe('AnnotationDetailsComponent', () => {
     it('should return undefined when drawing is null', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedDrawing$ = of(undefined)
-      
+
       component.ngOnInit();
       fixture.detectChanges();
       stateService.selectedDrawing$.subscribe((data) => {
@@ -143,4 +158,164 @@ describe('AnnotationDetailsComponent', () => {
     });
   });
 
+  it('should include all state scales + calibrated scale', (done) => {
+    component.scales$.subscribe((scales) => {
+      expect(scales).toEqual([
+        { id: 'test' },
+        { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
+      ]);
+      done();
+    });
+  });
+
+  it('selectedAnnotationGroup$ should set detail scale and label value of workspace', () => {
+    const mockDetailScale = { name: '1: 100' };
+    const mockAnnotations = [{ detailScale: mockDetailScale, label: 'workspace 1' }];
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: mockAnnotations,
+    });
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+      expect(component.annotationGroupDetails).toEqual(data);
+      const detailScale: Scale = data.annotations[0].detailScale as any;
+      expect(component.detailScale.value).toEqual(detailScale.name);
+      expect(component.label.value).toBe(data.annotations[0].label);
+    });
+  });
+
+  it('selectedAnnotationGroup$ should set undefined to detail scale and label value if annotations values are undefined', () => {
+    const mockAnnotations = [{ detailScale: undefined, label: undefined }];
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: mockAnnotations,
+    });
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+      expect(component.detailScale.value).toEqual(data.annotations[0].detailScale);
+      expect(component.label.value).toEqual(data.annotations[0].label);
+    });
+  });
+
+  it('selectedAnnotationGroup$ should not set detail scale and label if annotationGroupDetails is null', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of(null);
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+      expect(component.detailScale.value).toEqual(null);
+    });
+  });
+  it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', () => {
+
+    const mockAnnotations = [{ text: 'text data', groupType: AnnotationsConstants.GROUP_TYPE.stickyNote }];
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: mockAnnotations,
+    });
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+      expect(component.text.value).toBe(data.annotations[0].text);
+    });
+  });
+
+  it('should call updateNotetextValue to update note text', () => {
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'onChangeNoteText').and.callThrough();
+    const text = 'note test';
+    component.previouseNoteTextValue = "test";
+    component.updateNotetextValue$ = of(text)
+    component.onChangeNoteText(text);
+    fixture.detectChanges();
+
+    expect(component.onChangeNoteText).toHaveBeenCalled();
+  });
+
+  it('should not call updateNotetextValue when previouseNoteTextValue is same as text ', () => {
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'onChangeNoteText').and.callThrough();
+    const text = 'test';
+    component.previouseNoteTextValue = "test";
+
+    component.onChangeNoteText(text);
+    fixture.detectChanges();
+
+    expect(component.onChangeNoteText).toHaveBeenCalled();
+  });
+
+  it('annotationType$ should return type of the annotation', () => {
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.annotationType$ = of('rectangleWorkspace');
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.annotationType$.subscribe((data) => {
+      expect(component.annotationType).toEqual(data);
+    });
+  });
+
+  it('onWorkspaceLabelChanged should call selectedAnnotationWorkspaceLabelChanged on facade to update workspace name without whitespace', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    const label = '                   workspace test';
+    fixture.detectChanges();
+
+    component.label.setValue(label);
+    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
+    component.onWorkspaceLabelChanged();
+
+    expect(annotationsFacadeSpy).toHaveBeenCalledWith('workspace test');
+  });
+
+  it('onWorkspaceLabelChanged should not call selectedAnnotationWorkspaceLabelChanged on facade if label is invalid', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.label.setValue('');
+    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceLabelChanged');
+    component.onWorkspaceLabelChanged();
+
+    expect(annotationsFacadeSpy).not.toHaveBeenCalled();
+  });
+
+  it('onWorkspaceDetailScaleChanged should call selectedAnnotationWorkspaceDetailScaleChanged on facade to update workspace detail scale', () => {
+    const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    const mockDetailScale = { id: '123', scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } } };
+    fixture.detectChanges();
+
+    const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
+    component.onWorkspaceDetailScaleChanged(mockDetailScale);
+
+    expect(annotationsFacadeSpy).toHaveBeenCalledWith(mockDetailScale);
+  });
 });

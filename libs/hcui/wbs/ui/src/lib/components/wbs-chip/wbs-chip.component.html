@@ -2,7 +2,7 @@
   <div class="tree-name" *transloco="let t; read: 'workBreakdownStructure.treeNames'">
     {{ t(selectedItem.treeName) }}
   </div>
-  <div class="wbs-tag-wrapper">
+  <div class="wbs-tag-wrapper" [style.color]="selectedItem.color">
     <div class="wbs-display-value text-truncate">
       {{ selectedItem.nodeName }}
     </div>

@@ -40,11 +40,19 @@
     "of": "von",
     "totalSegments": "Segmente insgesamt",
     "area": "Bereich",
-    "perimeter": "Umfang"
+    "perimeter": "Umfang",
+    "text": "Text",
+    "nameLabel": "Name",
+    "namePlaceholder": "Name eingeben",
+    "nameRequired": "Name ist erforderlich",
+    "scaleLabel": "Masstab"
   },
   "sidebar": {
     "annotation": "Anmerkung",
     "apply": "Anwenden",
     "close": "Schliessen"
+  },
+  "canvas": {
+    "calibratedScaleName": "[Calibrated]"
   }
 }

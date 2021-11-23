@@ -8,7 +8,7 @@
           [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('performanceLevel').errors?.required}">
         <span class="label-text">{{ t('performanceSettings.default') }}</span>
         <p>
-          {{ t('performanceSettings.defaultDesctiption') }}
+          {{ t('performanceSettings.defaultDescription') }}
         </p>
       </div>
     </div>
@@ -61,7 +61,7 @@
               [ngClass]="{ 'is-invalid': !performanceSettingsForm.pristine && performanceSettingsForm.get('isKeepCaching').errors?.required}">
             <span class="label-text">{{ t('performanceSettings.keepCaching') }}</span>
             <p>
-              {{ t('performanceSettings.keepCachingDescriptiopn') }}
+              {{ t('performanceSettings.keepCachingDescription') }}
             </p>
           </div>
 

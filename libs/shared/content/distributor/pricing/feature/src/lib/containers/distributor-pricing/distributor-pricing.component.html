@@ -2,5 +2,7 @@
   <div class="distributor-pricing-breadcrumbs" *ngIf="(breadcrumbList$ | async).length > 0">
     <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbList$ | async"> </mep-navigation-breadcrumbs>
   </div>
-  <router-outlet></router-outlet>
+  <div class="content">
+    <router-outlet></router-outlet>
+  </div>
 </div>

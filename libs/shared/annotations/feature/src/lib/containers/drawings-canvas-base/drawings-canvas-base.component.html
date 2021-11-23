@@ -154,10 +154,22 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-  <mep-autocount-search-popup 
-    (editSearchArea)="activateAutoCountTool()">
-  </mep-autocount-search-popup>
-  <dx-popup id=autoCountSearchResultPopup
+  <dx-popup id="{{autoCountSearchPatternPopupId}}"
+    [height]="'auto'"
+    [width]="'800px'"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [closeOnOutsideClick]="false"
+    [showCloseButton]="false"
+    [(visible)]="isAutoCountSearchPatternVisible"
+    (onContentReady)="onContentReady($event)">
+    <mep-autocount-search-popup 
+      (editSearchArea)="activateAutoCountTool()"
+      (close)="onCloseAutoCountSearchPattern()">
+    </mep-autocount-search-popup>
+  </dx-popup>
+  <dx-popup id="{{autoCountSearchResultPopupId}}"
     [(visible)]="isAutoCountSearchResultVisible" 
     [width]="'800px'"
     [height]="'500px'" 
