@@ -112,7 +112,10 @@ export class AnnotationsFacade {
   selectedAnnotationStyleChanged(styleId: string){
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
-
+  
+  selectedAnnotationNoteTextChanged(text: string) {
+    this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
+  }
   selectedAnnotationWorkspaceLabelChanged(label: string) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
   }
