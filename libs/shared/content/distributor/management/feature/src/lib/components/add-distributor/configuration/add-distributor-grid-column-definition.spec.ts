@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/templates/distributor-status-cell-template.component';
 import { AddDistributorGridColumnDefinition } from './add-distributor-grid-column-definition';
+import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 describe('AddDistributorGridColumnDefinition', () => {
   beforeEach(() => {
@@ -25,15 +26,13 @@ describe('AddDistributorGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'distributorId',
-        expected: {
-          dataField: 'distributorId',
-        },
-      },
-      {
         propertyName: 'distributorAddress',
         expected: {
           dataField: 'distributorAddress',
+          customCellTemplate: {
+            templateName: 'addressTemplate',
+            component: DistributorAddressCellTemplateComponent,
+          },
         },
       },
       {
@@ -67,14 +66,11 @@ describe('AddDistributorGridColumnDefinition', () => {
         });
       });
     });
-  });
 
-  it('should set full address of the distributor', () => {
-    const definitions = TestBed.inject(AddDistributorGridColumnDefinition);
+    it('should use addressTemplate as the customCellTemplate for distributorAddress column', () => {
+      const definitions = TestBed.inject(AddDistributorGridColumnDefinition);
 
-    expect(definitions.getDistributorAddress({ address1: 'address1', address2: 'address2' })).toEqual(
-      'address1, address2'
-    );
-    expect(definitions.getDistributorAddress({ address1: 'address1' })).toEqual('address1');
+      expect(definitions.distributorAddress.customCellTemplate.templateName).toEqual('addressTemplate');
+    });
   });
 });

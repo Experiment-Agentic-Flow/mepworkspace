@@ -80,6 +80,7 @@ describe('ElementSelectorEffects', () => {
     },
     EditComponent: {
       editComponent: undefined,
+      isComponentLoading: false,
     },
   };
 

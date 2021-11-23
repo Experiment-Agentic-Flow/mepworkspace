@@ -43,6 +43,7 @@ describe('Estimates Reducer', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       contentLanguage: 'en',
+      isModelBased: false
     });
   });
 

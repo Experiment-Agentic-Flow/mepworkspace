@@ -23,7 +23,6 @@ export class AddDistributorGridConfig {
   private getGridColumns() {
     return [
       this.columnDefinitions.name,
-      this.columnDefinitions.distributorId,
       this.columnDefinitions.distributorAddress,
       this.columnDefinitions.distance,
       this.columnDefinitions.status,

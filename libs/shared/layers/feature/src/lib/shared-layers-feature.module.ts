@@ -13,6 +13,7 @@ import { DxPopupModule } from 'devextreme-angular';
 import { NewLayerComponent } from './components/new-layer/new-layer.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { LayerSelectorComponent } from './components/layer-selector/layer-selector.component';
 
 @NgModule({
   imports: [
@@ -27,8 +28,8 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepToolbarModule
   ],
-  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent],
-  exports: [AnnotationLayerComponent],
+  declarations: [AnnotationLayerComponent, ManageAnnotationLayerComponent, NewLayerComponent, LayerSelectorComponent],
+  exports: [AnnotationLayerComponent, LayerSelectorComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

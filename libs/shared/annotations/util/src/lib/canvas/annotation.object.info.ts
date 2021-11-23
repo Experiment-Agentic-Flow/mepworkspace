@@ -60,7 +60,7 @@ export class AnnotationObjectInfo {
       return false;
     }
 
-    if (this.haveMultipageLink(obj)){
+    if (this.haveMultipageLink(group)){
       return false;
     }
 

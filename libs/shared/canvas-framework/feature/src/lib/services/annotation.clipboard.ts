@@ -11,7 +11,7 @@ import {
   CanvasManager,
   ObjectFactory,
   CursorEventsProcessor,
-  ObjectConnection,
+  ObjectConnectionIds,
   WorkspaceUtil,
 } from '@hcworkspace/shared/canvas-framework/util';
 import { fabric } from 'fabric';
@@ -125,7 +125,10 @@ export class AnnotationClipboard {
       });
 
       const objectWithConnections = clonedObjects.filter((item) => item.connectionIds);
-      const connections = objectWithConnections.reduce((acc, item) => [...acc, ...item.connectionIds], []);
+      const connectionIds: ObjectConnectionIds[] = objectWithConnections.reduce(
+        (acc, item) => [...acc, ...item.connectionIds],
+        []
+      );
 
       clonedObjects.forEach((obj: any) => {
         const previousId = obj.id;
@@ -136,13 +139,14 @@ export class AnnotationClipboard {
         obj.set(properties);
 
         //update ids in connections
-        if (connections.length > 0) {
-          connections
-            .filter((connectionId) => connectionId.lineId === previousId)
-            .forEach((connection) => {
-              connection.lineId = currentId;
-            });
-        }
+        connectionIds.forEach((connectionId) => {
+          if (connectionId.lineId === previousId) {
+            connectionId.lineId = currentId;
+          }
+          if (connectionId.mirrorObjId === previousId) {
+            connectionId.mirrorObjId = currentId;
+          }
+        });
 
         this.setAnnotationCoords(obj, coords);
 
@@ -217,6 +221,7 @@ export class AnnotationClipboard {
         groupObject = new fabric.Group(clonedObjs);
         break;
       }
+      case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
         const entireGroup = this.canvasManager.getObjectsByGroupId(firstObject.groupId);
         const filteredObjects = entireGroup.filter(
@@ -240,33 +245,11 @@ export class AnnotationClipboard {
         clonedObjects[0].arrow = clonedObjects[2];
         break;
       }
-      case AnnotationsConstants.GROUP_TYPE.connectedLine: {
-        // TODO: update detail scale
-        // TODO: update connections
-        break;
-      }
-      case AnnotationsConstants.GROUP_TYPE.highlighterLine: {
-        // update connections        
-        this.canvasManager.bindConnectedObjects(clonedObjects);
-        break;
-      }
+      case AnnotationsConstants.GROUP_TYPE.highlighterLine:
+      case AnnotationsConstants.GROUP_TYPE.connectedLine:
       case AnnotationsConstants.GROUP_TYPE.dimensionLine: {
-        const startVertex = clonedObjects[0];
-        const line = clonedObjects[1];
-        const endVertex = clonedObjects[clonedObjects.length - 1];
-
-        startVertex.connectionIds = [];
-        line.connectionIds = [];
-        endVertex.connectionIds = [];
-
-        const connectionStart: ObjectConnection[] = [{ attach: 'start', line: line, mirrorObj: endVertex }];
-        const connectionEnd: ObjectConnection[] = [{ attach: 'end', line: line, mirrorObj: startVertex }];
-
-        this.canvasManager.connectObject(startVertex, connectionStart);
-        this.canvasManager.connectObject(endVertex, connectionEnd);
-        //update detail scale
+        this.canvasManager.bindConnectedObjects(clonedObjects);
         this.workspaceUtil.setObjectsWorkspace(clonedObjects);
-
         break;
       }
       case AnnotationsConstants.GROUP_TYPE.polygonWorkspace:
