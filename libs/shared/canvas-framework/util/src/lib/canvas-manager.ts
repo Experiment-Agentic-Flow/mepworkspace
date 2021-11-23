@@ -951,24 +951,22 @@ export class CanvasManager {
   }
 
   updateObjectNoteText(properties: any) {
-    var objectGroup;
-    var objectsToSave = [];
-    if (properties.groupId) {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
+    let objectGroup;
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
     }
-    for (var obj in objectGroup) {
-      if (objectGroup.hasOwnProperty(obj)) {
-        objectGroup[obj as any].set({
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+    objectGroup.forEach((obj: any) => {
+      if (obj) {
+        obj.set({
           text: properties.text,
         });
-
-       this.utilities.setObjectSpecialStyle(objectGroup[obj as any]);
-
-        objectGroup[obj as any].dirty = true;
-
-        objectsToSave.push(objectGroup[obj as any]);
+        this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+        objectsToSave.push(obj);
       }
-    }
+    })
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });

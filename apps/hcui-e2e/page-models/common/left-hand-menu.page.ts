@@ -13,6 +13,7 @@ export class LeftHandMenuPage {
   EstimatesLink = element(by.id('menuEstimates'));
   LaborLink = element(by.id('menuLabor'));
   MyContentLink = element(by.id('menuMycontent'));
+  ProjectsLink = element(by.id('menuProjects'));
   SummaryLink = element(by.id('menuSummary'));
   TakeoffGraphicalLink = element(by.id('menuGraphicalTakeoff'));
   TakeoffFullScreenLink = element(by.id('menuEstimateTakeoff'));
@@ -35,6 +36,10 @@ export class LeftHandMenuPage {
 
   public async ClickMyContentLink() {
     await this.EventHandler.Click(this.MyContentLink);
+  }
+  
+  public async ClickProjectsLink() {
+    await this.EventHandler.Click(this.ProjectsLink);
   }
 
   public async ClickSummaryLink() {
