@@ -26,7 +26,7 @@ import {
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
-import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, EstimateLineItem, OriginTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
@@ -56,6 +56,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   sourceFilterValues: CatalogTranslated[] = [];
+  originValues: OriginTranslated[] = [];
 
   deletedWbsNodes: WbsNode[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -85,6 +86,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
+      this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
 
@@ -141,6 +143,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         return {
           store: this.sourceFilterValues,
           filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
+        };
+      },
+      valueExpr: 'key',
+      displayExpr: 'translation',
+    };
+
+    this.gridOptions.columns.find((col) => col.dataField === 'origin').lookup = {
+      dataSource: (options) => {
+        return {
+          store: this.originValues,
+          filter: options.data ? ['Origin', '=', options.data.Origin] : null,
         };
       },
       valueExpr: 'key',
