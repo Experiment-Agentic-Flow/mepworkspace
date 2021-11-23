@@ -50,7 +50,6 @@ export class DiscoveryService implements IContentProviderService {
   }
 
   mapEntity(topazEntitiy: any): Entity {
-    console.log(JSON.stringify(topazEntitiy));
     if (topazEntitiy == null || topazEntitiy.contributors.length < 1) {
       // show error
       this.handlerService.showError(errorUtil.noDataError);
