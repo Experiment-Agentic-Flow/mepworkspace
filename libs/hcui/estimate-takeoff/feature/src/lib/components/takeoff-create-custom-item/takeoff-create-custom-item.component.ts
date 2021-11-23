@@ -4,6 +4,7 @@ import {
   Catalog,
   DiscriminatorIndustry,
   EstimateLineItem,
+  Origin,
   WbsNode,
   WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
@@ -309,6 +310,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
       material,
       measureType,
       netPrice: price * discountMultiplier,
+      origin: Origin.Manual,
       priceLaborUnit: priceLaborUnit,
       priceLaborUnitDisplayValue: priceLaborUnitDisplayValue,
       priceTotal,
