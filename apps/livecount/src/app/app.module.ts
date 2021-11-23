@@ -88,6 +88,7 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
 import { LayersStateService as layersStateServiceInterface, SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { layersConfig } from './module-configs/layers.config';
+import { JobsGuard } from './services/guards/jobs.guard';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -135,6 +136,7 @@ import { layersConfig } from './module-configs/layers.config';
   ],
   providers: [
     EstimatesGuard,
+    JobsGuard,
     translocoLoader,
     { provide: Window, useFactory: () => window },
     {
