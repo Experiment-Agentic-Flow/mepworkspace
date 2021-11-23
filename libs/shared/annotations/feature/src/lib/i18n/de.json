@@ -42,6 +42,7 @@
     "area": "Bereich",
     "perimeter": "Umfang",
     "includeInCount": "In die Zählung einbeziehen",
+    "text": "Text",
     "nameLabel": "Name",
     "namePlaceholder": "Name eingeben",
     "nameRequired": "Name ist erforderlich",

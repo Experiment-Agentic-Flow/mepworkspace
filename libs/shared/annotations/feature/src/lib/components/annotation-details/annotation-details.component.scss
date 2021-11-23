@@ -53,6 +53,12 @@
       color: $col_trimble_gray;
     }
   }
+  #updatNoteForm {
+    min-width: 264px;
+    .form-group {
+      margin: 16px;
+    }
+  }
 }
 
 #updateWorkspaceForm {
