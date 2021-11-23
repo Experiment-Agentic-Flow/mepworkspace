@@ -611,6 +611,7 @@ export class ToolsService implements OnDestroy {
         linePattern: obj.linePattern,
         circleStyle: obj.circleStyle,
         radius: obj.radius,
+        layerId: obj.layerId
       }
     }
 

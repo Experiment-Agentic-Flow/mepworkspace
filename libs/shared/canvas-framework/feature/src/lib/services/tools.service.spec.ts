@@ -35,6 +35,7 @@ describe('ToolsService', () => {
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
     enableLayers$: of(),
+    selectedOrDefaultStyle$: of(),
   };
 
   let toolsProvider: ToolsProvider;
@@ -333,7 +334,8 @@ describe('ToolsService', () => {
         strokeWidth: 2,
         linePattern:'linePattern',
         circleStyle: 'circle',
-        radius: 2
+        radius: 2,
+        layerId: 'default'
       });
 
       expect(tool).toEqual({
@@ -342,7 +344,8 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2}
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default'},
+
         },
       });
     });
@@ -358,7 +361,8 @@ describe('ToolsService', () => {
         strokeWidth: 2,
         linePattern:'linePattern',
         circleStyle: 'circle',
-        radius: 2
+        radius: 2,
+        layerId: 'default'
       });
 
       expect(tool).toEqual({
@@ -367,7 +371,7 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2}
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default'}
         },
       });
     });

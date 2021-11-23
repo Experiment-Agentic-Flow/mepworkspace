@@ -53,6 +53,7 @@ describe('CanvasComponent', () => {
     get polarSettings$() {
       return of(polarSettings);
     },
+    selectedOrDefaultStyle$: of(),
   };
 
   let spyResult: any;
@@ -849,4 +850,12 @@ describe('CanvasComponent', () => {
     expect(component.options.snapAngles[8]).toBe(360);
   });
 
+  it('should call canvasManager changeToolProperties when selectedOrDefaultStyle$ emits', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.selectedOrDefaultStyle$ = of(<any>{id:'test'});
+
+    component.ngOnInit();
+    fixture.detectChanges();
+    expect(component.canvasManager.changeToolProperties).toHaveBeenCalled();
+  });
 });
