@@ -72,5 +72,17 @@ describe('DistributorsGridColumnDefinition', () => {
         });
       });
     });
+
+    it('should use addressTemplate as the customCellTemplate for distributorAddress column', () => {
+      const definitions = TestBed.inject(DistributorsGridColumnDefinition);
+
+      expect(definitions.distributorAddress.customCellTemplate.templateName).toEqual('addressTemplate');
+    });
+
+    it('should use statusTemplate as the customCellTemplate for status column', () => {
+      const definitions = TestBed.inject(DistributorsGridColumnDefinition);
+
+      expect(definitions.status.customCellTemplate.templateName).toEqual('statusTemplate');
+    });
   });
 });
