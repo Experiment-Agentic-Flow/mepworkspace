@@ -8,8 +8,8 @@ import * as LayersActions from './layers.actions';
 export class LayersFacade {
   activeForestId$ = this.store.pipe(select(layersQuery.getCurrentForestId));
   activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
-  layers$ = this.store.pipe(select(layersQuery.getActiveLayers));
-  allLayers$ = this.store.pipe(select(layersQuery.getAllLayers));
+  activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
+  layers$ = this.store.pipe(select(layersQuery.getAllLayers));
   isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
   isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
