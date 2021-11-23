@@ -42,6 +42,7 @@
     "area": "Zone",
     "perimeter": "Périmètre",
     "includeInCount": "Inclure dans le nombre",
+    "text": "Texte",
     "nameLabel": "Nom",
     "namePlaceholder": "Entrer un nom",
     "nameRequired": "Le nom est requis",

@@ -33,6 +33,7 @@ describe('Shared annotations feature transloco scope', () => {
       "area",
       "perimeter",
       "includeInCount",
+       "text",
       "nameLabel",
       "namePlaceholder",
       "nameRequired",

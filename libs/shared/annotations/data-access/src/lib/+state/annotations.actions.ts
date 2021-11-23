@@ -180,6 +180,24 @@ export const annotationWorkspaceDetailScaleChanged = createAction(
   '[Annotations] Workspace detail scale Changed',
   (detailScale: Scale) => ({ detailScale })
 );
+export const annotationNoteTextChanged = createAction(
+  '[Annotations] Note text Changed',
+  (text: string) => ({ text })
+);
+
+export const splitAnnotations = createAction(
+  '[Annotations] Split Annotations',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const splitAnnotationsSuccess = createAction(
+  '[Annotations] Split Annotations Success',
+  (payload: AnnotationGroup[]) => ({payload})
+)
+
+export const splitAnnotationsError = createAction(
+  '[Annotations] Split Annotations Error'
+)
 
 const allAnnotationActions = union({
   createAnnotationGroup,
@@ -218,8 +236,12 @@ const allAnnotationActions = union({
   setSelectedAnnotationId,
   clearSelectedAnnotationId,
   includeInCount,
+  annotationNoteTextChanged,
   annotationWorkspaceLabelChanged,
-  annotationWorkspaceDetailScaleChanged
+  annotationWorkspaceDetailScaleChanged,
+  splitAnnotations,
+  splitAnnotationsSuccess,
+  splitAnnotationsError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

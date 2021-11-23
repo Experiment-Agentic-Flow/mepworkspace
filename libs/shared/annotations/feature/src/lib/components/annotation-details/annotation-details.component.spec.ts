@@ -9,6 +9,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { Scale } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
 
 describe('AnnotationDetailsComponent', () => {
   let component: AnnotationDetailsComponent;
@@ -24,6 +25,7 @@ describe('AnnotationDetailsComponent', () => {
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
     selectedAnnotationSegmentsCount$: of(),
+    selectedAnnotationNoteTextChanged() {},
     selectedAnnotationWorkspaceLabelChanged() {},
     selectedAnnotationWorkspaceDetailScaleChanged() {},
     includeInCount() { },
@@ -221,6 +223,50 @@ describe('AnnotationDetailsComponent', () => {
     annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
       expect(component.detailScale.value).toEqual(null);
     });
+  });
+  it('selectedAnnotationGroup$ should set text when grouptype is stickyNote ', () => {
+
+    const mockAnnotations = [{ text: 'text data', groupType: AnnotationsConstants.GROUP_TYPE.stickyNote }];
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    annotationsFacade.selectedAnnotationGroup$ = of(<any>{
+      id: '123',
+      user: { id: 'id', name: 'test' },
+      annotations: mockAnnotations,
+    });
+
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    annotationsFacade.selectedAnnotationGroup$.subscribe((data) => {
+      expect(component.text.value).toBe(data.annotations[0].text);
+    });
+  });
+
+  it('should call updateNotetextValue to update note text', () => {
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'onChangeNoteText').and.callThrough();
+    const text = 'note test';
+    component.previouseNoteTextValue = "test";
+    component.updateNotetextValue$ = of(text)
+    component.onChangeNoteText(text);
+    fixture.detectChanges();
+
+    expect(component.onChangeNoteText).toHaveBeenCalled();
+  });
+
+  it('should not call updateNotetextValue when previouseNoteTextValue is same as text ', () => {
+    const fixture = TestBed.createComponent(AnnotationDetailsComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'onChangeNoteText').and.callThrough();
+    const text = 'test';
+    component.previouseNoteTextValue = "test";
+
+    component.onChangeNoteText(text);
+    fixture.detectChanges();
+
+    expect(component.onChangeNoteText).toHaveBeenCalled();
   });
 
   it('annotationType$ should return type of the annotation', () => {
