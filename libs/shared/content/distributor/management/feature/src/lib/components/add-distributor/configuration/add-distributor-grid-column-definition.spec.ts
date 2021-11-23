@@ -26,12 +26,6 @@ describe('AddDistributorGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'distributorId',
-        expected: {
-          dataField: 'distributorId',
-        },
-      },
-      {
         propertyName: 'distributorAddress',
         expected: {
           dataField: 'distributorAddress',
