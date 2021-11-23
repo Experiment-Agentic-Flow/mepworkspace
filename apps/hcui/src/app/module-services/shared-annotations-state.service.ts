@@ -118,7 +118,7 @@ export class SharedAnnotationStateService extends StateService {
                 vertexStroke: style.pointColor,
                 highlighterColor: style.highlighterColor,
                 highlighterWidth: style.highlighterWidth,
-                linePattern: style.linePattern,
+                linePattern: linePatternMap[style.linePattern],
                 styleId: style.id,
                 circleStyle: style.pointStyle,
                 radius: style.pointSize,
