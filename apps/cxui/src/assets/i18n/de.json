@@ -21,6 +21,7 @@
     }
   },
   "leftNavigation": {
-    "projects": "Projekte"
+    "projects": "Projekte",
+    "myDistributors": "Meine Lieferanten"
   }
 }
