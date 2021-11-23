@@ -3,37 +3,45 @@ import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerMetadata, LayerNode } from '../models/layerNode';
 
 describe('Layers Selectors', () => {
-
   let storeState;
+  const defaultLayerNode: LayerNode = {
+    id: 'default',
+    nodeName: 'Default',
+    metadata: { styleReferenceId: null },
+    treeId: null,
+    forestId: null,
+    deleted: false,
+  };
 
   beforeEach(() => {
     storeState = {
       layers: {
-        customerForestId: "customer_forest",
-        estimateTreeId: "customer_tree",
+        id: 'test-id',
+        customerForestId: 'customer_forest',
+        estimateTreeId: 'customer_tree',
         currentTree: <LayerTreeResponse>{
-          forestId: "f-id",
-          name: "tree-name"
+          forestId: 'f-id',
+          name: 'tree-name',
         },
         layers: <LayerNode[]>[
           <LayerNode>{
-            forestId: "f-id",
-            treeId: "t-id",
-            nodeName: "node-1",
+            forestId: 'f-id',
+            treeId: 't-id',
+            nodeName: 'node-1',
             metadata: <LayerMetadata>{
-              styleReferenceId: "style-ref-id"
+              styleReferenceId: 'style-ref-id',
             },
-            deleted: false
+            deleted: false,
           },
           <LayerNode>{
-            forestId: "f-id-2",
-            treeId: "t-id",
-            nodeName: "node-1",
+            forestId: 'f-id-2',
+            treeId: 't-id',
+            nodeName: 'node-1',
             metadata: <LayerMetadata>{
-              styleReferenceId: "style-ref-id"
+              styleReferenceId: 'style-ref-id',
             },
-            deleted: true
-          }
+            deleted: true,
+          },
         ],
         treeLoaded: true,
         nodesLoaded: true,
@@ -41,8 +49,9 @@ describe('Layers Selectors', () => {
         manageLayersVisible: false,
         isLayerSaveInProgress: false,
         isLayerDeleteInProgress: false,
-        selectedLayerId: null
-      }
+        selectedLayerId: null,
+        activeLayerId: null,
+      },
     };
   });
 
@@ -50,7 +59,6 @@ describe('Layers Selectors', () => {
     it('getCurrentForestId() should return the current customer forest id', () => {
       const result = layersQuery.getCurrentForestId(storeState);
       expect(result).toEqual('customer_forest');
-
     });
 
     it('getCurrentTreeId() should return the current estiamte tree id', () => {
@@ -61,8 +69,8 @@ describe('Layers Selectors', () => {
     it('getCurrentTree() should return the current estiamte tree id', () => {
       const result = layersQuery.getCurrentTree(storeState);
       const expected = <LayerTreeResponse>{
-        forestId: "f-id",
-        name: "tree-name"
+        forestId: 'f-id',
+        name: 'tree-name',
       };
       expect(result).toEqual(expected);
     });
@@ -71,14 +79,14 @@ describe('Layers Selectors', () => {
       const result = layersQuery.getActiveLayers(storeState);
       const expected = <LayerNode[]>[
         <LayerNode>{
-          forestId: "f-id",
-          treeId: "t-id",
-          nodeName: "node-1",
+          forestId: 'f-id',
+          treeId: 't-id',
+          nodeName: 'node-1',
           metadata: <LayerMetadata>{
-            styleReferenceId: "style-ref-id"
+            styleReferenceId: 'style-ref-id',
           },
-          deleted: false
-        }
+          deleted: false,
+        },
       ];
       expect(result).toEqual(expected);
     });
@@ -87,23 +95,23 @@ describe('Layers Selectors', () => {
       const result = layersQuery.getAllLayers(storeState);
       const expected = <LayerNode[]>[
         <LayerNode>{
-          forestId: "f-id",
-          treeId: "t-id",
-          nodeName: "node-1",
+          forestId: 'f-id',
+          treeId: 't-id',
+          nodeName: 'node-1',
           metadata: <LayerMetadata>{
-            styleReferenceId: "style-ref-id"
+            styleReferenceId: 'style-ref-id',
           },
-          deleted: false
+          deleted: false,
         },
         <LayerNode>{
-          forestId: "f-id-2",
-          treeId: "t-id",
-          nodeName: "node-1",
+          forestId: 'f-id-2',
+          treeId: 't-id',
+          nodeName: 'node-1',
           metadata: <LayerMetadata>{
-            styleReferenceId: "style-ref-id"
+            styleReferenceId: 'style-ref-id',
           },
-          deleted: true
-        }
+          deleted: true,
+        },
       ];
       expect(result).toEqual(expected);
     });
@@ -136,8 +144,8 @@ describe('Layers Selectors', () => {
     it('IsDisableDeleteOrEdit should return false', () => {
       const currentStoreState = <any>{
         layers: {
-          selectedLayerId: 'default'
-        }
+          selectedLayerId: 'default',
+        },
       };
       const result = layersQuery.IsDisableDeleteOrEdit(currentStoreState);
       expect(result).toBeTruthy();
@@ -146,11 +154,51 @@ describe('Layers Selectors', () => {
     it('IsDisableDeleteOrEdit should return true', () => {
       const currentStoreState = <any>{
         layers: {
-          selectedLayerId: 'some-layer-id'
-        }
+          selectedLayerId: 'some-layer-id',
+        },
       };
       const result = layersQuery.IsDisableDeleteOrEdit(currentStoreState);
       expect(result).toBeFalsy();
+    });
+
+    it('getActiveLayerId() should return the selected layer id', () => {
+      storeState = {
+        layers: {
+          layers: [storeState.layers],
+          activeLayerId: 'test-id',
+        },
+      };
+      const result = layersQuery.getActiveLayerId(storeState);
+      expect(result).toEqual('test-id');
+    });
+
+    it('getActiveLayer() should return the default layer object', () => {
+      const mockLayer: LayerNode = {
+        id: 'default',
+        nodeName: 'Default',
+        metadata: { styleReferenceId: null },
+        treeId: null,
+        forestId: null,
+        deleted: false,
+      };
+      storeState = {
+        layers: {
+          layers: [mockLayer],
+        },
+      };
+      const result = layersQuery.getActiveLayer(storeState);
+      expect(result).toEqual(defaultLayerNode);
+    });
+
+    it('getActiveLayer() should return null when no layers are present', () => {
+      storeState = {
+        layers: {
+          layers: [],
+          activeLayerId: 'default',
+        },
+      };
+      const result = layersQuery.getActiveLayer(storeState);
+      expect(result).toEqual(null);
     });
   });
 });

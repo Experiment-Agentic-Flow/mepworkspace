@@ -38,7 +38,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },    
+    <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -74,7 +74,7 @@ export const environment: IEnvironment = {
     return 'https://ecom-stg.trimblepaas.com/account';
   },
   get autocountURI() {
-    return "https://dev-portal.mepdevelopment.com/autocount";
+    return 'https://dev-portal.mepdevelopment.com/autocount';
     // return "http://localhost:60088";
   },
   get annotationsURI() {
@@ -240,21 +240,15 @@ export const environment: IEnvironment = {
   get toolsURI() {
     return '';
   },
-
   get topazAssemblyURI() {
-    return 'https://dev-topaz.mepdevelopment.net';
-  },
-  get topazAssemblyCloudURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3';
   },
-
+  get topazDiscoveryURI() {
+    return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
+  },
   get topazURI() {
     return 'https://dev-topaz.mepdevelopment.net/consumer/v3';
   },
-  get topazCloudURI() {
-    return 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3';
-  },
-
   get trimbleEcom() {
     return 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';
   },

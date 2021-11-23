@@ -1,18 +1,20 @@
 import { Injectable } from '@angular/core';
 import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { Observable, of } from 'rxjs';
+import { MenuDefinition } from './menu-definition';
 
 @Injectable({
   providedIn: 'root',
 })
 export class MenuHomeConfig {
   menuOptions$: Observable<MenuOptions>;
-  constructor() {
+  constructor(private menuDefinition: MenuDefinition) {
     this.getMenuItems();
   }
 
   private getMenuItems() {
     const menuTopItems: Menu[] = [];
+    menuTopItems.push(this.menuDefinition.projects());
     const menuButtomItems: Menu[] = [];
 
     const menuOptions: MenuOptions = {

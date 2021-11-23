@@ -178,6 +178,19 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('splitAnnotations', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: "test" };
+
+      subject.splitAnnotations(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitAnnotations(expected));
+    });
+  });
+
   describe('toggleCanvasRefresh', () => {
     it('should dispatch an action to change the canvas refresh behavior', () => {
       const storeStub = TestBed.inject(Store);
@@ -370,5 +383,43 @@ describe('AnnotationsFacade', () => {
       facade.selectedAnnotationStyleChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
     })
+  });
+
+  describe('selectedAnnotationWorkspaceLabelChanged', () => {
+    it('should dispatch a annotationWorkspaceLabelChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const label = 'workspace test';
+
+      facade.selectedAnnotationWorkspaceLabelChanged(label);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationWorkspaceLabelChanged(label));
+    });
+  });
+
+  describe('selectedAnnotationWorkspaceDetailScaleChanged', () => {
+    it('should dispatch a annotationWorkspaceDetailScaleChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const detailScale = { id: '1', name: '1: 100' };
+
+      facade.selectedAnnotationWorkspaceDetailScaleChanged(<any>detailScale);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.annotationWorkspaceDetailScaleChanged(<any>detailScale)
+      );
+    });
+  });
+  
+  describe('selectedAnnotationNoteTextChanged', () => {
+    it('should dispatch a annotationNoteTextChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const text = 'test';
+
+      facade.selectedAnnotationNoteTextChanged(text);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
+    });
   });
 });
