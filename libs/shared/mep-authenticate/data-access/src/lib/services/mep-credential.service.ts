@@ -10,7 +10,7 @@ import { SessionToken } from '../models/session-token.model';
   providedIn: 'root',
 })
 export class MepCredentialService {
-  public tpassUrl: string;
+  public tpaasUrl: string;
   public redirectUrl: string;
   public clientIdQ: string;
   public consumerKey: string;
@@ -21,7 +21,7 @@ export class MepCredentialService {
     @Inject(MepAuthenticateDataAccessConfig) private env: MepAuthenticateDataAccessConfig,
     private http: HttpClient
   ) {
-    this.tpassUrl = env.tpassUrl;
+    this.tpaasUrl = env.tpaasUrl;
     this.redirectUrl = env.redirectUrl;
     this.clientIdQ = env.clientIdQ;
     this.consumerKey = env.consumerKey;

@@ -5,7 +5,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'prod',
   applicationId: 'construction-xchange',
-  tpassUrl: '',
+  tpaasUrl: '',
   redirectUrl: '',
   clientIdQ: '',
   consumerKey: '',
