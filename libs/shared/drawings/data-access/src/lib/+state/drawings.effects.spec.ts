@@ -74,14 +74,13 @@ describe('DrawingsEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const scalesServiceStub = <any>{
-      getScalesForTenant() {},
-      saveScale() {},
+      getScalesForTenant() { },
+      saveScale() { },
     };
 
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
-    stateService.enableNewScales$ = of(false);
     stateService.enableAutoCount$ = of(false);
 
     const drawingsServiceStub = MockService(DrawingsService);
@@ -101,8 +100,8 @@ describe('DrawingsEffects', () => {
     };
 
     isometricScaleServiceStub = <any>{
-      getIsoScale() {},
-      getIsoMetricScale() {},
+      getIsoScale() { },
+      getIsoMetricScale() { },
     };
 
     spyResult = {
@@ -218,7 +217,7 @@ describe('DrawingsEffects', () => {
       drawingsServiceStub.getDrawingsForEstimate = () => throwError('error loading drawings');
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -260,7 +259,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'convertDrawing').and.returnValue(cold('#', {}, 'error!'));
 
       const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
@@ -324,8 +323,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.deleteDrawing$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -345,7 +344,7 @@ describe('DrawingsEffects', () => {
       const emits = [];
       subject.deleteDrawing$.subscribe(
         (result) => emits.push(result),
-        () => {}
+        () => { }
       );
 
       expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
@@ -391,8 +390,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.deleteDrawings$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -441,8 +440,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.editDrawingName$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       getTestScheduler().flush();
@@ -485,18 +484,16 @@ describe('DrawingsEffects', () => {
   });
 
   describe('editDrawingScale$', () => {
+
     it('it should call the drawings service to update the scale with the correct values', () => {
       actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2' }, '1') });
 
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.enableNewScales$ = of(false);
-
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleSuccess() }));
-      expect(updateSpy).toHaveBeenCalledWith('drawing-a', '2');
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', <Scale>{ id: '2' });
     });
 
     it('it should call the drawings service to update the full scale with the correct values with new scales feature', () => {
@@ -511,8 +508,6 @@ describe('DrawingsEffects', () => {
         a: new EditDrawingScale('drawing-a', scaleInfo, '1'),
       });
 
-      const stateServiceStub = TestBed.inject(StateService);
-      stateServiceStub.enableNewScales$ = of(true);
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
@@ -526,7 +521,7 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2', name: 'new scale' }, '1') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
+      spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('#', {}));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
@@ -544,7 +539,7 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2', name: 'new scale' }, '1') });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
+      spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('#', {}));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
@@ -636,8 +631,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -665,8 +660,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
       getTestScheduler().flush();
 
@@ -704,7 +699,7 @@ describe('DrawingsEffects', () => {
 
           done();
         },
-        () => {}
+        () => { }
       );
     });
 
@@ -743,7 +738,7 @@ describe('DrawingsEffects', () => {
 
           done();
         },
-        () => {}
+        () => { }
       );
     });
 
@@ -782,7 +777,7 @@ describe('DrawingsEffects', () => {
 
           done();
         },
-        () => {}
+        () => { }
       );
     });
 
@@ -811,27 +806,11 @@ describe('DrawingsEffects', () => {
   });
 
   describe('saveCalibratedDrawingScales$', () => {
-    it('should call saveScale() when feature flag is false', () => {
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
-      const scaleStub: Scale = <Scale>{ id: 'abc123' };
-      const saveSpy = spyOn(scalesService, 'saveScale').and.returnValue(cold('a|', {}));
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.enableNewScales$ = of(false);
-      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.saveCalibratedDrawingScale$.subscribe();
-      getTestScheduler().flush();
 
-      expect(saveSpy).toHaveBeenCalledWith(scaleStub);
-      expect(subject.saveCalibratedDrawingScale$).toBeObservable(hot('-'));
-    });
-
-    it('should call updateDrawingFullScale() when feature flag is true', () => {
+    it('should call updateDrawingFullScale()', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const scaleStub: Scale = <Scale>{ id: 'abc123', drawingId: 'drawing-id' };
       const saveSpy = spyOn(drawingService, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.enableNewScales$ = of(true);
       actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.saveCalibratedDrawingScale$.subscribe();
@@ -840,12 +819,13 @@ describe('DrawingsEffects', () => {
       expect(saveSpy).toHaveBeenCalledWith('drawing-id', scaleStub);
       expect(subject.saveCalibratedDrawingScale$).toBeObservable(hot('-'));
     });
+
     it('should handle errors by returning a SaveCalibratedDrawingScaleError action and notify the user', () => {
-      const scalesService: ScalesService = TestBed.inject(ScalesService);
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       const scaleStub: Scale = <Scale>{ id: 'abc123' };
       const expected = 'error saving drawing scales';
-      scalesService.saveScale = () => throwError(expected);
+      drawingService.updateDrawingFullScale = () => throwError(expected);
 
       actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
 
@@ -902,8 +882,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.requestUploadDrawingBatch$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       getTestScheduler().flush();
@@ -957,8 +937,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.uploadDrawing$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       getTestScheduler().flush();
@@ -1014,8 +994,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.queryUploadedDrawings$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       getTestScheduler().flush();
@@ -1062,8 +1042,8 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.editDrawingStatus$.subscribe(
-        () => {},
-        () => {}
+        () => { },
+        () => { }
       );
 
       getTestScheduler().flush();
