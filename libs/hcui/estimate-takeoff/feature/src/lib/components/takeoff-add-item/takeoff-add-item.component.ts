@@ -159,7 +159,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
           this.assemblyDescriptionControl.enable();
           this.assemblyDescriptionControl.setValue(lineItem.itemDescription);
         }
-        this.updateLaborAndPriceModel(lineItem);
+        this.updateLaborAndPriceModel();
       });
 
     this.estimateTakeoffFacade.selectedLineItem$
@@ -232,6 +232,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.estimateTakeoffFacade.clearSelectedLineItem();
     this.unsubscribe.next();
   }
 
@@ -344,7 +345,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.itemQuantity?.resetForm();
   }
 
-  private updateLaborAndPriceModel(estimateLineItem: EstimateLineItem) {
+  private updateLaborAndPriceModel() {
     this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.unitPrice,
