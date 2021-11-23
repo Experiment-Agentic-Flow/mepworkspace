@@ -92,4 +92,22 @@ describe('WbsChipComponent', () => {
     expect(wbsValueDiv).toBeDefined();
     expect(wbsValueDiv.nativeElement.innerHTML.trim()).toEqual(wbsNode.nodeName);
   });
+
+  it('should set the chip color using the selectedItem color', () => {
+    const chipColor = 'blue';
+    const wbsNode = <WbsNodeExtended>{
+      id: '1',
+      nodeName: 'Area 1',
+      treeName: 'Area',
+      color: chipColor,
+      isSelected: true,
+    };
+    component.selectedItem = wbsNode;
+    fixture.detectChanges();
+
+    const wbsTagWrapper = fixture.debugElement.query(By.css('.wbs-tag-wrapper'));
+
+    expect(wbsTagWrapper).toBeDefined();
+    expect(wbsTagWrapper.nativeElement.style.color).toEqual(chipColor);
+  });
 });

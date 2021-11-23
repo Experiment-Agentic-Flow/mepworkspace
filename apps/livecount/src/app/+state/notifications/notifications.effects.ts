@@ -82,5 +82,5 @@ export class NotificationEffects {
   // ));
 
 
-  whenDisconnected$ = createEffect(() => createReconnectEffect(this.actions$, 5 * 1000), { dispatch: false });
+  whenDisconnected$ = createReconnectEffect(this.actions$, 5 * 1000);
 }

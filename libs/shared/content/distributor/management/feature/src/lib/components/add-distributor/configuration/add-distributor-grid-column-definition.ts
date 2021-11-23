@@ -17,13 +17,6 @@ export class AddDistributorGridColumnDefinition {
     });
   }
 
-  get distributorId(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'distributorId',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
-    });
-  }
-
   get distributorAddress(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorAddress',

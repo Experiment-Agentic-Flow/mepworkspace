@@ -178,6 +178,19 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('splitAnnotations', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: "test" };
+
+      subject.splitAnnotations(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitAnnotations(expected));
+    });
+  });
+
   describe('toggleCanvasRefresh', () => {
     it('should dispatch an action to change the canvas refresh behavior', () => {
       const storeStub = TestBed.inject(Store);
@@ -395,6 +408,18 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
         annotationsActions.annotationWorkspaceDetailScaleChanged(<any>detailScale)
       );
+    });
+  });
+  
+  describe('selectedAnnotationNoteTextChanged', () => {
+    it('should dispatch a annotationNoteTextChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const text = 'test';
+
+      facade.selectedAnnotationNoteTextChanged(text);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
     });
   });
 });

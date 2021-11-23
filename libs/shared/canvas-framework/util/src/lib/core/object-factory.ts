@@ -54,7 +54,7 @@ export class ObjectFactory {
       hidden: false,
       industry: ActiveCanvas.industry,
       layer: ActiveCanvas.layer,
-      layerId: ActiveCanvas.layerId,
+      layerId: ActiveTool.properties.layerId,
       styleId: ActiveTool.properties.styleId,
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
