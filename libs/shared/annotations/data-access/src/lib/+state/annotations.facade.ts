@@ -6,6 +6,7 @@ import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
+import { Scale } from "@hcworkspace/shared/drawings/data-access";
 
 @Injectable()
 export class AnnotationsFacade {
@@ -24,6 +25,7 @@ export class AnnotationsFacade {
   annotationType$ = this.store.select(annotationsQuery.getAnnotationType);
   annotationLength$ = this.store.select(annotationsQuery.getAnnotationLength);
   annotationCount$ = this.store.select(annotationsQuery.getAnnotationCount);
+  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentsCount);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
 
@@ -78,6 +80,10 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 
+  splitAnnotations(annotationGroups: AnnotationGroup[]) {
+    this.store.dispatch(AnnotationActions.splitAnnotations(annotationGroups))
+  }
+
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
     this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
@@ -104,5 +110,13 @@ export class AnnotationsFacade {
 
   selectedAnnotationStyleChanged(styleId: string){
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
+  }
+
+  selectedAnnotationWorkspaceLabelChanged(label: string) {
+    this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
+  }
+
+  selectedAnnotationWorkspaceDetailScaleChanged(detailScale: Scale) {
+    this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
   }
 }

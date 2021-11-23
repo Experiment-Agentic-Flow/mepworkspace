@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { createEffect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { SummaryPartialState } from './summary.reducer';
 import {
@@ -50,8 +50,8 @@ export class SummaryEffects {
     private summaryFacade: SummaryFacade
   ) {}
 
-  @Effect()
-  loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
+  
+  loadSummary$ = createEffect(() => this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: any) => {
       return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
         take(1),
@@ -64,28 +64,28 @@ export class SummaryEffects {
     onError: (action: LoadSummary, error) => {
       return new SummaryLoadError(error);
     },
-  });
+  }));
 
-  @Effect()
-  saveSummary$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveSummary, {
+  
+  saveSummary$ = createEffect(() => this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveSummary, {
     run: (_action, state: any) => this.saveSummary(state),
     undoAction: (_action, error) => {
       this.toastService.error(this.translocoService.translate('summary.saveSummary'));
       return of(new SummarySaveError(error));
     },
-  });
+  }));
 
-  @Effect()
-  saveSummaryAndRefresh$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveAndRefreshPage, {
+  
+  saveSummaryAndRefresh$ = createEffect(() => this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveAndRefreshPage, {
     run: (_action, state: any) => this.saveSummary(state),
     undoAction: (_action, error) => {
       this.toastService.error(this.translocoService.translate('summary.saveSummary'));
       return of(new SummarySaveError(error));
     },
-  });
+  }));
 
-  @Effect()
-  applyPricingUpdate$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
+  
+  applyPricingUpdate$ = createEffect(() => this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
     run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
       return this.estimatesFacade.selectedEstimate$.pipe(
         take(1),
@@ -100,10 +100,10 @@ export class SummaryEffects {
       this.logsFacade.saveLog(this.translocoService.translate('summary.applyPricingUpdate'), 'error');
       return new ApplyPricingUpdateError(error);
     },
-  });
+  }));
 
-  @Effect()
-  vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
+  
+  vendorQuoteRequest$ = createEffect(() => this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
     run: (action: RequestVendorQuote, state: any) => {
       return combineLatest([this.estimatesFacade.selectedEstimate$, this.stateService.allDrawings$]).pipe(
         take(1),
@@ -136,10 +136,10 @@ export class SummaryEffects {
       this.toastService.error(this.translocoService.translate('summary.unableRequestVendorQuote'));
       return of(new RequestVendorQuoteError(error));
     },
-  });
+  }));
 
-  @Effect()
-  loadSummaryNotifications$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
+  
+  loadSummaryNotifications$ = createEffect(() => this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
     run: (action: LoadSummaryNotification, state: any) => {
       return this.estimatesFacade.selectedEstimate$.pipe(
         take(1),
@@ -152,10 +152,10 @@ export class SummaryEffects {
     onError: (action: LoadSummaryNotification, error) => {
       return new SummaryNotificationError(error);
     },
-  });
+  }));
 
-  @Effect()
-  applyPricingUpdateforEstimateLineItems$ = this.dataPersistence.fetch(
+  
+  applyPricingUpdateforEstimateLineItems$ = createEffect(() => this.dataPersistence.fetch(
     SummaryActionTypes.ApplyPricingUpdateforEstimateLineItems,
     {
       run: (action: ApplyPricingUpdateforEstimateLineItems, state: any) => {
@@ -180,7 +180,7 @@ export class SummaryEffects {
         return new ApplyPricingUpdateforEstimateLineItemsError(error);
       },
     }
-  );
+  ));
 
   saveSummary(state: any) {
     return combineLatest([

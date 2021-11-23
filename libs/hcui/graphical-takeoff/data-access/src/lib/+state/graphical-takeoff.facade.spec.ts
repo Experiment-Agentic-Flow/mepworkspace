@@ -6,7 +6,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffFacade } from './graphical-takeoff.facade';
-import { initialState, reducer } from './graphical-takeoff.reducer';
 
 let actions$: ReplaySubject<any>;
 

@@ -55,6 +55,31 @@ export class AnnotationObjectInfo {
     }
   }
 
+  static supportSplit(obj, group, subGroup) {
+    if (!obj || !obj.groupType || !Array.isArray(group)) {
+      return false;
+    }
+
+    if (this.haveMultipageLink(group)){
+      return false;
+    }
+
+    switch(obj.groupType.toLowerCase()) {
+      case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
+        // Prevent split on first or last points in length run
+        if (group[0].id === obj.id || group[group.length - 1].id === obj.id) {
+          return false;
+        }
+        return !obj.isIsometric;
+      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
+      case AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase():
+        // Prevent split if all points in group are selected
+        return Array.isArray(subGroup) && subGroup.length > 0 && subGroup.length < group.length;
+      default:
+        return false;
+    }
+  }
+
   /**
    * @param {{left:number,top:number}} obj
    */
@@ -79,5 +104,12 @@ export class AnnotationObjectInfo {
       top = obj.group.top;
     }
     return { left, top };
+  }
+
+  static haveMultipageLink(objects) {
+    return Array.isArray(objects) && objects.some(obj => {
+      const linkId = obj?.multiDrawingLink?.linkRevisionId;
+      return linkId && linkId !== 'PENDING';
+    });
   }
 }

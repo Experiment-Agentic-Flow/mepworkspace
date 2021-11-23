@@ -178,6 +178,19 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('splitAnnotations', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: "test" };
+
+      subject.splitAnnotations(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitAnnotations(expected));
+    });
+  });
+
   describe('toggleCanvasRefresh', () => {
     it('should dispatch an action to change the canvas refresh behavior', () => {
       const storeStub = TestBed.inject(Store);
@@ -296,6 +309,25 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('annotationSegmentsCount$', () => {
+    it('should return current annotation segments count', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake((selector) => {
+        if (selector === annotationsQuery.getSelectedAnnotationSegmentsCount) {
+          return of({ countedSegments: 2, totalCount: 2 });
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const emits = [];
+      subject.selectedAnnotationSegmentsCount$.subscribe((result) => emits.push(result));
+      expect(emits[0]).toEqual({ countedSegments: 2, totalCount: 2 });
+    });
+  });
+
+
   describe('annotationDetails$', () => {
     it('should return current annotation', () => {
       const groupDetail = <AnnotationGroup>{
@@ -351,5 +383,31 @@ describe('AnnotationsFacade', () => {
       facade.selectedAnnotationStyleChanged('id-1');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationStyleChanged('id-1'));
     })
+  });
+
+  describe('selectedAnnotationWorkspaceLabelChanged', () => {
+    it('should dispatch a annotationWorkspaceLabelChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const label = 'workspace test';
+
+      facade.selectedAnnotationWorkspaceLabelChanged(label);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationWorkspaceLabelChanged(label));
+    });
+  });
+
+  describe('selectedAnnotationWorkspaceDetailScaleChanged', () => {
+    it('should dispatch a annotationWorkspaceDetailScaleChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const detailScale = { id: '1', name: '1: 100' };
+
+      facade.selectedAnnotationWorkspaceDetailScaleChanged(<any>detailScale);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+        annotationsActions.annotationWorkspaceDetailScaleChanged(<any>detailScale)
+      );
+    });
   });
 });

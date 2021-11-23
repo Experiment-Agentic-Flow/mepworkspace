@@ -315,6 +315,7 @@ describe('TakeoffComponent', () => {
 
   canvasStateServiceStub = {
     enableCopyPasteAnnotations$: of(true),
+    enableMergeSplitAnnotations$: of(true),
     enableDimensionTool$: of(true),
     enableHighlighterTool$: of(true),
     enableRectangularWorkspaceTool$: of(true),
@@ -323,6 +324,8 @@ describe('TakeoffComponent', () => {
     enableLengthTool$: of(true),
     lcFeatures$: of(true),
     enableAutoCountTool$: of(true),
+    enableAddersElevation$: of(true),
+    canvasSettings$: of(),
     polarSettings$: of(polarSettings),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),

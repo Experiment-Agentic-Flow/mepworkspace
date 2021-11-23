@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, isDevMode, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -66,7 +66,7 @@ export class ContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    // The timeout below is to defer the registration of the effects which is a fairly expensive and therefore 
+    // The timeout below is to defer the registration of the effects which is a fairly expensive and therefore
     // blocking synchronous action. By deferring it we can continue unblocked and render the view.
     // Possible optimizations would be to do this concurrently using a web-worker and also allow for scope
     // to be maintained. https://jira.trimble.tools/browse/HON-11344
@@ -83,6 +83,10 @@ export class ContentSearchComponent implements OnInit {
   }
 
   onActionClicked = (e: { actionKey: string; args: any }) => {
+    this.eventPublisherService.publishEvent(e.actionKey, e.args);
+  };
+
+  onItemSelected = (e: { actionKey: string; args: any }) => {
     this.eventPublisherService.publishEvent(e.actionKey, e.args);
   };
 }

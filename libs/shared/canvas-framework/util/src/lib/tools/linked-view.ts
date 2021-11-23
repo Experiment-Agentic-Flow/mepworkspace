@@ -25,7 +25,7 @@ import Utilities from '../core/utilities';
  *
  */
 export default class LinkedViewTool {
-  static bindToolLinkedView(dataSerializer: DataSerializer) {
+  static bindToolLinkedView(dataSerializer: DataSerializer, utilities: Utilities) {
     var isLinkedView = function () {
       return ActiveTool.tool && 'linkedView' === ActiveTool.tool.name && ActiveMode.mode.name !== MODES.pan;
     };
@@ -88,7 +88,7 @@ export default class LinkedViewTool {
             fill: '#009ad9',
           });
           point = ObjectFactory.buildPathGroup(options, objects, pointer);
-          Utilities.setObjectSpecialStyle(point);
+          utilities.setObjectSpecialStyle(point);
           point.scaleToWidth(50);
           point.scaleToHeight(50);
 
