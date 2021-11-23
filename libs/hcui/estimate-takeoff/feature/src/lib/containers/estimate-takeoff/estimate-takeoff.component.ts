@@ -14,10 +14,9 @@ export class EstimateTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
   URL_ROOT = '/estimate-takeoff';
-  isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   activeToolbarItem = ToolbarOptions.AuditTrail;
 
-  constructor(private router: Router, private estimateTakeoffFacade: EstimateTakeoffFacade) {}
+  constructor(private router: Router) {}
 
   ngOnInit() {
     this.activeToolbarItem = <ToolbarOptions>this.router.url.split('/').pop();
