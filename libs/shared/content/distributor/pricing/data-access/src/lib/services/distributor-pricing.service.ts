@@ -13,7 +13,6 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 })
 export class DistributorPricingService {
   private headers = { headers: { 'No-Toast-On-Error': 'true' } };
-  private distributorManagementURI: string;
 
   constructor(
     @Inject(DistributorPricingDataAccessConfig) private env: DistributorPricingDataAccessConfig,
@@ -33,9 +32,10 @@ export class DistributorPricingService {
   }
 
   submitPriceSearchRequest(correlationId: string, distributors: Distributor[]) {
-    const body = {      
+    const body = {    
+      correlationId,  
       ...distributors,
     };
-    return this.httpClient.post<Distributor[]>(this.distributorManagementURI + '/publishDistributors', body, this.headers);
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/publishDistributors', body, this.headers);
   }
 }

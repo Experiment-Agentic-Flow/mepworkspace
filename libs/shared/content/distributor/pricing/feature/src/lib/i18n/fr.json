@@ -1,13 +1,19 @@
 {
-  "priceSettings": "Paramètres de tarification",
-  "cancel": "Annuler",
-  "distributorsGrid": {
-    "listTitle": "Sélectionner les distributeurs",
+  "distributorsGrid": {    
     "noDataInfographicTitle": "Aucune connexion avec le distributeur",
     "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer",
     "distributorId": "ID du distributeur",
     "distributorName": "Nom du distributeur",
     "distributorAddress": "Adresse du distributeur"
   },
-  "getPrices": "Obtenir des prix"
+  "priceSettingsPage": {
+    "priceSettings": "Paramètres de tarification",
+    "getPrices": "Obtenir des prix",
+    "listTitle": "Sélectionner les distributeurs",
+    "cancel": "Annuler",
+    "getPricesTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
+  },
+  "priceResultsPage": {
+    "priceResults": "Résultats de tarification"
+  }  
 }

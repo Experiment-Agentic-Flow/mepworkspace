@@ -4,6 +4,7 @@ import { Store } from '@ngrx/store';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { DistributorPricingFacade } from './distributor-pricing.facade';
 import * as DistributorPricingActions from './distributor-pricing.actions';
+import * as DistributorPricingSelectors from './distributor-pricing.selectors';
 import { initialState, DistributorPricingPartialState } from './distributor-pricing.reducer';
 import { distributorPricingQuery } from './distributor-pricing.selectors';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
@@ -23,7 +24,6 @@ describe('DistributorPricingFacade', () => {
     store = TestBed.inject(Store) as MockStore<DistributorPricingPartialState>;
   });
 
-  //submitPriceSearchRequest;
   describe('submitPriceSearchRequest', () => {
     it('should dispatch an action to submit a price search request', () => {
       const storeMock = TestBed.inject(Store);
@@ -70,5 +70,22 @@ describe('DistributorPricingFacade', () => {
         })
       );
     });
+  });
+
+  it('correlationId$ should return a value', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === distributorPricingQuery.getCorrelationId) {
+        return of('test');
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(DistributorPricingFacade);
+
+    const emits = [];
+    subject.correlationId$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBe('test');
   });
 });

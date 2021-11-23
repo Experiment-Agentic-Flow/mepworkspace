@@ -1,6 +1,4 @@
-{
-  
-  "cancel": "Cancel",
+{  
   "distributorsGrid": {    
     "noDataInfographicTitle": "No Distributor Connections",
     "noDataInfographicMessage": "Please setup new distributor connections in<br>&quot;My Distributors&quot; to get started",
@@ -10,14 +8,12 @@
   },  
   "priceSettingsPage": {
     "priceSettings": "Pricing Settings",
-    "pricingResults": "Pricing Results",
     "getPrices": "Get Prices",
-    "summary": "Summary",
     "listTitle": "Pick Distributors",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "getPricesTooltip": "To get prices, select distributors first"
   },
   "priceResultsPage": {
-    "priceResults": "Price Results"
+    "priceResults": "Pricing Results"
   }
-
 }

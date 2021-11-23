@@ -19,15 +19,12 @@ describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
-  const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-    selectDistributors() {},
-    selectedDistributors$: of([]),
-  });
+  const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {});
 
   const stateServiceStub = MockService(StateService, {
     myDistributors$: of([]),
     startingBreadcrumb$: of([]),
-    loadMyDistributors() {}
+    loadMyDistributors() {},
   });
 
   let router: Router = <any>{
@@ -42,7 +39,7 @@ describe('PriceSettingsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: Router, useFactory: () => router }
+        { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
   });
@@ -119,15 +116,15 @@ describe('PriceSettingsComponent', () => {
       expect(panelTitle.textContent).toContain('translated-title');
     });
 
-    it('grid selection should call the facade to update store with selected distributors for pricing', () => {
+    it('grid selection should update the selected distributors array', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'selectDistributors');
-      const distributorsMock = [{ distributorId: 'id', name: 'example' }];
+      spyOn(component, 'onPickDistributors');
+      const distributorsMock = <any>[{ distributorId: 'id', name: 'example' }];
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
 
-      expect(selectDistributorsSpy).toHaveBeenCalledWith(distributorsMock);
+      expect(component.selectedDistributors).toEqual(distributorsMock);
     });
 
     describe('configuration', () => {
@@ -216,7 +213,7 @@ describe('PriceSettingsComponent', () => {
     it('should be disabled if there are no distributors selected', () => {
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
-      distributorPricingFacadeStub.selectedDistributors$ = of(<any>[]);
+      component.selectedDistributors = <any>[];
       fixture.detectChanges();
 
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
@@ -226,7 +223,7 @@ describe('PriceSettingsComponent', () => {
     it('should be enabled if there are distributors selected', () => {
       const fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
-      distributorPricingFacadeStub.selectedDistributors$ = of(<any>[{ id: 1 }, { id: 2 }]);
+      component.selectedDistributors = <any>[{ id: 1 }, { id: 2 }];
       fixture.detectChanges();
 
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
@@ -236,14 +233,26 @@ describe('PriceSettingsComponent', () => {
     it('should navigate to the pricing results when clicked', () => {
       fixture = TestBed.createComponent(PriceSettingsComponent);
       component = fixture.componentInstance;
-      distributorPricingFacadeStub.selectedDistributors$ = of(<any>[{ id: 1 }, { id: 2 }]);
+      component.selectedDistributors = <any>[{ id: 1 }, { id: 2 }];
       fixture.detectChanges();
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       btnGetPrices.click();
 
-      expect(router.navigate).toHaveBeenCalledWith(['summary/pricing/price-results']);
+      expect(router.navigate).toHaveBeenCalledWith(['summary/pricing/pricing-results']);
+    });
+
+    it('should call the facade to update store with selected distributors for pricing on click', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'submitPriceSearchRequest');
+      component.selectedDistributors = <any>[{ distributorId: 'id', name: 'example' }];
+
+
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
+      btnGetPrices.click();
+
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(<any>[{ distributorId: 'id', name: 'example' }]);
     });
   });
 
@@ -253,7 +262,7 @@ describe('PriceSettingsComponent', () => {
       translocoService.translate = jasmine
         .createSpy('translate')
         .and.returnValue('')
-        .withArgs('distributorPricing.cancel', undefined, 'en')
+        .withArgs('distributorPricing.priceSettingsPage.cancel', undefined, 'en')
         .and.returnValue('translated-label');
 
       const fixture = TestBed.createComponent(PriceSettingsComponent);

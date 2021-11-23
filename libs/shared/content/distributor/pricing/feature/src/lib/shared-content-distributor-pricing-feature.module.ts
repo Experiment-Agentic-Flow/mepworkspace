@@ -7,7 +7,8 @@ import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { PriceResultsComponent } from './components/price-results/price-results.component';
+import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
+import { DxTooltipModule } from 'devextreme-angular';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -19,8 +20,8 @@ export const distributorsPricingFeatureRoutes: Route[] = [
         component: PriceSettingsComponent,
       },
       {
-        path: 'summary/pricing/price-results',
-        component: PriceResultsComponent,
+        path: 'summary/pricing/pricing-results',
+        component: PricingResultsComponent,
       }
     ],
   },
@@ -32,8 +33,9 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     TranslocoModule,
     SharedUserInterfaceMepGridModule,
     SharedUiModule,
+    DxTooltipModule,
   ],
-  declarations: [DistributorPricingComponent, PriceSettingsComponent, PriceResultsComponent],
+  declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
