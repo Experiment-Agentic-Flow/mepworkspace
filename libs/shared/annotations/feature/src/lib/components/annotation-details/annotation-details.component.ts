@@ -7,8 +7,8 @@ import { StateService } from '../../application-services/state.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScalesService } from '../../services/scales.service';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-annotation-details',
