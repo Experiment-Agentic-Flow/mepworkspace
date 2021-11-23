@@ -165,6 +165,32 @@ export class DataProviderMock {
       }]
     }
 
+    static get topazEntitiesNoContributorsMock() {
+      return[
+        {
+        componentId: "ceb5914a-3c63-4e92-a24c-18062aa7a574",
+        contributors: []
+      }]
+    }
+
+    static get topazEntitiesNoStabiContributorsMock() {
+      return[
+        {
+        componentId: "ceb5914a-3c63-4e92-a24c-18062aa7a574",
+        contributors: [
+          {
+            provider: "test",
+            version: "1",
+            data: {
+              templateAttributes: {
+                test: 'test'
+              }
+            }
+          }
+        ]
+      }]
+    }
+
      static get msdsEntities() {
         return [{
            id: '25269580-5548-4003-a541-7685e624d795',

@@ -9,6 +9,7 @@ import { HttpClient } from '@angular/common/http';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { cold, hot } from 'jasmine-marbles';
 
 describe('MsdsService', () => {
   let service: MsdsService;
@@ -39,10 +40,20 @@ describe('MsdsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('getComponents', () => {
-    spyOn(client as any, 'get').and.returnValue(of(DataProviderMock.entities));
+  it('getComponents with no ids', () => {
+    let result = service.getComponents([]);
 
-    service.getComponents(['id']).subscribe(result => expect(result.length).toEqual(1));
+    expect(result).toEqual(null);
+  });
+
+  it('getComponents', () => {
+    spyOn(service as any, 'getComponents').and.returnValue(
+      cold('a', { a: DataProviderMock.entities })
+    );
+
+    expect(service.getComponents(['id'])).toBeObservable(
+      hot('a', { a: DataProviderMock.entities })
+    );
   });
 
   it('getComponents returns no values', () => {

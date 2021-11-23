@@ -28,7 +28,7 @@ export class MsdsService implements IContentProviderService {
     let params = new HttpParams();
 
     if (ids.length < 1){
-      return;
+      return null;
     }
 
     ids.forEach(id => {
@@ -57,10 +57,10 @@ export class MsdsService implements IContentProviderService {
     const entities: Entity[] = [];
     
     msdsEntities.forEach(item => {
-      const entity = new Entity();
-      entity.id = item.id;
-      entity.catalogArticleProperties = item.attributeSets.catalogArticle.data;
-      entities.push(entity);
+        const entity = new Entity();
+        entity.id = item.id;
+        entity.catalogArticleProperties = item.attributeSets.catalogArticle.data;
+        entities.push(entity);
     });
     return entities;
   }

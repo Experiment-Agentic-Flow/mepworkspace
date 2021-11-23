@@ -24,7 +24,7 @@ export class DiscoveryService implements IContentProviderService {
 
   getComponents(ids: string[]) : Observable<Entity[]> {
     if (ids.length < 1){
-      return;
+      return null;
     }
 
     let entities:Entity[] = [];
@@ -50,7 +50,7 @@ export class DiscoveryService implements IContentProviderService {
   }
 
   mapEntity(topazEntitiy: any): Entity {
-    if (topazEntitiy == null || topazEntitiy.contributors.length < 1) {
+    if (topazEntitiy == null || topazEntitiy.contributors == null || topazEntitiy.contributors.length < 1) {
       // show error
       this.handlerService.showError(errorUtil.noDataError);
       return null;

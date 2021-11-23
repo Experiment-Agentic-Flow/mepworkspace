@@ -9,6 +9,8 @@ import { DataProviderMock } from '../mocks/data.provider.mock';
 import { DiscoveryService } from './discovery.service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { of } from 'rxjs';
+import { Entity } from '../util/element-model';
+import { cold, hot } from 'jasmine-marbles';
 
 describe('DiscoveryService', () => {
   let service: DiscoveryService;
@@ -39,16 +41,39 @@ describe('DiscoveryService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('getComponents', () => {
-    spyOn(client as any, 'get').and.returnValue(of(DataProviderMock.entities));
+  it('getComponents with no ids', () => {
+    let result = service.getComponents([]);
 
-    service.getComponents(['id']).subscribe(result => expect(result.length).toEqual(1));
+    expect(result).toEqual(null);
+  });
+
+  it('getComponents', () => {
+    spyOn(service as any, 'getComponents').and.returnValue(
+      cold('a', { a: DataProviderMock.entities })
+    );
+
+    expect(service.getComponents(['id'])).toBeObservable(
+      hot('a', { a: DataProviderMock.entities })
+    );
   });
 
   it('getComponents returns no values', () => {
     spyOn(client as any, 'get').and.returnValue(of(null));
 
     service.getComponents(['id']).subscribe(result => expect(result[0]).toEqual(null));
+  });
+
+  it('mapTopazEntities no contributors', () => {
+    let result = service.mapEntity(DataProviderMock.topazEntitiesNoContributorsMock[0]);
+    
+    expect(result).toEqual(null);
+  });
+
+  it('mapTopazEntities no stabi contributors', () => {
+    let result = service.mapEntity(DataProviderMock.topazEntitiesNoStabiContributorsMock[0]);
+    
+    let emptyEntity = new Entity();
+    expect(result).toEqual(emptyEntity);
   });
 
   it('mapTopazEntities', () => {
