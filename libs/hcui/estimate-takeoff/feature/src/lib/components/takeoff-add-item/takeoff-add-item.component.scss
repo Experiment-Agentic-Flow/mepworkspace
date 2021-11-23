@@ -1,8 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #addTakeoffItemSlider {
-  button {
-    margin: 4px;
+  .panel-footer {
+    button {
+      margin: 4px;
+    }
   }
 
   #sidePanel .title {

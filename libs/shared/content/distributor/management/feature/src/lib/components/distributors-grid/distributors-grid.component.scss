@@ -2,12 +2,9 @@
 
 .distributors-grid-container {
   margin: 0 14px 20px 14px;
+  padding-top: 30px;
   height:100%;
   border-bottom: 1px solid $col_gray_2;
-}
-
-:host ::ng-deep .distributors-grid-container mep-grid .dx-datagrid-header-panel {
-  padding: 0 8px 5px 8px;
 }
 
 :host ::ng-deep .distributors-grid-container mep-grid .dx-sort {
