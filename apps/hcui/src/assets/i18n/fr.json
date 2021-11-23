@@ -918,6 +918,10 @@
       "size": "Dimensions"
     }
   },
+  "origin": {
+    "Manual": "Manuel",
+    "Model3D": "Modèle 3D"
+  },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
     "Assemblies": "Assemblages",
