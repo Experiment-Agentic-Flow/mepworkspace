@@ -410,4 +410,16 @@ describe('AnnotationsFacade', () => {
       );
     });
   });
+  
+  describe('selectedAnnotationNoteTextChanged', () => {
+    it('should dispatch a annotationNoteTextChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const text = 'test';
+
+      facade.selectedAnnotationNoteTextChanged(text);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
+    });
+  });
 });

@@ -166,6 +166,10 @@ export const annotationWorkspaceDetailScaleChanged = createAction(
   '[Annotations] Workspace detail scale Changed',
   (detailScale: Scale) => ({ detailScale })
 );
+export const annotationNoteTextChanged = createAction(
+  '[Annotations] Note text Changed',
+  (text: string) => ({ text })
+);
 
 export const splitAnnotations = createAction(
   '[Annotations] Split Annotations',
@@ -215,6 +219,7 @@ const allAnnotationActions = union({
   setSelectedAnnotation,
   clearSelectedAnnotation,
   annotationStyleChanged,
+  annotationNoteTextChanged,
   annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
   splitAnnotations,
