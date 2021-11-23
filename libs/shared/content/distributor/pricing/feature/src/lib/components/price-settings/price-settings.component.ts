@@ -23,7 +23,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
-  selectedDistributors$: Observable<Distributor[]>;
+  selectedDistributors: Distributor[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -38,8 +38,6 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.gridOptions = this.setupGridOptions();
     this.setupDataSource();
-
-    this.selectedDistributors$ = this.distributorPricingFacade.selectedDistributors$.pipe(takeUntil(this.unsubscribe));
   }
 
   private setupDataSource() {
@@ -72,7 +70,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   }
 
   private onPickDistributors = (event) => {
-    this.distributorPricingFacade.selectDistributors(event.selectedRowsData);
+    this.selectedDistributors = event.selectedRowsData;
   };
 
   onCancelClick() {
@@ -84,6 +82,9 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   }
   
   onGetPrices() {
-    this.router.navigate(['summary/pricing/pricing-results']);
+    //this.distributorPricingFacade.submitPriceSearchRequest(this.selectedDistributors);
+    console.log('routing');
+    this.router.navigate(['summary/pricing/price-results']);
+    console.log('routed');
   }
 }

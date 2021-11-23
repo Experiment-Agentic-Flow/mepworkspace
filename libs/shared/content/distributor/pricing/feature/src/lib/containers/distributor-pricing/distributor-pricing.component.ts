@@ -38,25 +38,27 @@ export class DistributorPricingComponent implements OnInit {
   }
 
   private setupBreadCrumb(url: string): Breadcrumb[] {
+    console.log('url is: ' + url);
+
     switch (url) {
       case '/summary/pricing':
         return [
           ...this.startingBreadcrumb,
           {
-            name: this.translocoService.translateObject('distributorPricing.priceSettings'),
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings'),
             path: this.stateService.pricingRoute,
           },
         ];
-      case '/summary/pricing/pricing-results':
+      case '/summary/pricing/price-results':
         return [
           ...this.startingBreadcrumb,
           {
-            name: this.translocoService.translateObject('distributorPricing.priceSettings'),
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.priceSetting'),
             path: this.stateService.pricingRoute,
           },
           {
-            name: this.translocoService.translateObject('distributorPricing.pricingResults'),
-            path: url,
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pricingResults'),
+            path: this.stateService.priceResultsRoute,
           },
         ];
     }

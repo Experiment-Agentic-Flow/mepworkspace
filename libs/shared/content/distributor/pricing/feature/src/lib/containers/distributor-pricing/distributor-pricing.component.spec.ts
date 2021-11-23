@@ -43,6 +43,7 @@ describe('DistributorPricingComponent', () => {
                   { name: 'Summary', path: '/summary' },
                 ]),
                 pricingRoute: '/summary/pricing',
+                priceResultsRoute: '/summary/pricing/price-results',
               }),
           },
         ],
@@ -62,7 +63,7 @@ describe('DistributorPricingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Breadcrumbs', () => {
+  fdescribe('Breadcrumbs', () => {
     it('should not show breadcrumb if page is not a summary pricing page', async () => {
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
@@ -74,10 +75,10 @@ describe('DistributorPricingComponent', () => {
       expect(breadcrumbComponent).toBeNull();
     });
 
-    it('should show breadcrumb if page is a summary pricing page', async () => {
+    fit('should show breadcrumb if page is a summary pricing page', async () => {
       const translocoService = TestBed.inject(TranslocoService);
       translocoService.translateObject = () => <any>'Summary';
-  
+
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();
 
@@ -94,16 +95,56 @@ describe('DistributorPricingComponent', () => {
           path: '/summary',
         },
         {
-          name: translocoService.translateObject('distributorPricing.priceSettings.summary', {
+          name: translocoService.translateObject('distributorPricing.priceSettingsPage.summary', {
             value: 'Summary',
           }),
           path: '/summary',
         },
         {
-          name: translocoService.translateObject('distributorPricing.priceSettings', {
+          name: translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings', {
             value: 'Price Settings',
           }),
           path: '/summary/pricing',
+        },
+      ]);
+    });
+
+    fit('should show breadcrumb if page is a price results page', async () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translateObject = () => <any>'Summary';
+
+      const fixture = TestBed.createComponent(DistributorPricingComponent);
+      fixture.detectChanges();
+
+      await fixture.ngZone.run(() => router.navigate(['summary/pricing/price-results']));
+      fixture.detectChanges();
+
+      const breadcrumbComponent = fixture.debugElement
+        .query(By.directive(NavigationBreadcrumbsComponent))
+        .injector.get(NavigationBreadcrumbsComponent);
+
+      expect(breadcrumbComponent.breadcrumbList).toEqual([
+        {
+          name: 'estimate-name',
+          path: '/summary',
+        },
+        {
+          name: translocoService.translateObject('distributorPricing.priceSettingsPage.summary', {
+            value: 'Summary',
+          }),
+          path: '/summary',
+        },
+        {
+          name: translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings.', {
+            value: 'Price Settings',
+          }),
+          path: '/summary/pricing',
+        },
+        {
+          name: translocoService.translateObject('distributorPricing.priceSettingsPage.priceResults', {
+            value: 'Price Results',
+          }),
+          path: '/summary/pricing/price-results',
         },
       ]);
     });

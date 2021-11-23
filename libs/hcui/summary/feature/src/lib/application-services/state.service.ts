@@ -51,5 +51,4 @@ export abstract class StateService {
   abstract openContactsPanel();
   abstract saveContact(contact);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
-
 }

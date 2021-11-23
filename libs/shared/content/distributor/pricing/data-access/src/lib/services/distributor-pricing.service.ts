@@ -6,12 +6,14 @@ import {
   PublishItemsForDistributorPricingResponse,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Observable } from 'rxjs';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DistributorPricingService {
   private headers = { headers: { 'No-Toast-On-Error': 'true' } };
+  private distributorManagementURI: string;
 
   constructor(
     @Inject(DistributorPricingDataAccessConfig) private env: DistributorPricingDataAccessConfig,
@@ -28,5 +30,12 @@ export class DistributorPricingService {
       { applicationId, aggregateId, pricingItems },
       this.headers
     );
+  }
+
+  submitPriceSearchRequest(correlationId: string, distributors: Distributor[]) {
+    const body = {      
+      ...distributors,
+    };
+    return this.httpClient.post<Distributor[]>(this.distributorManagementURI + '/publishDistributors', body, this.headers);
   }
 }
