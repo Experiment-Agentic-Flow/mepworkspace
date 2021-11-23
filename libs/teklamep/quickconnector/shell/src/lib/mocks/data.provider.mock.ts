@@ -4,7 +4,7 @@
 
 import { Entity } from '../util/element-model';
 
-export class DataProvider {
+export class DataProviderMock {
      static get entities(): Entity[] {
          return [{
             id: '25269580-5548-4003-a541-7685e624d795',

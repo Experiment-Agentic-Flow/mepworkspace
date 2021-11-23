@@ -3,7 +3,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { DataProvider } from '../mocks/data.provider.mock';
+import { DataProviderMock } from '../mocks/data.provider.mock';
 import { MsdsService } from './msds.service';
 import { HttpClient } from '@angular/common/http';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -40,7 +40,7 @@ describe('MsdsService', () => {
   });
 
   it('getComponents', () => {
-    spyOn(client as any, 'get').and.returnValue(of(DataProvider.entities));
+    spyOn(client as any, 'get').and.returnValue(of(DataProviderMock.entities));
 
     service.getComponents(['id']).subscribe(result => expect(result.length).toEqual(1));
   });
@@ -52,13 +52,13 @@ describe('MsdsService', () => {
   });
 
   it('mapMsdsEntities', () => {
-    let result = service.mapEntities(DataProvider.msdsEntities);
+    let result = service.mapEntities(DataProviderMock.msdsEntities);
 
     expect(result).not.toBe(null);
     expect(result.length).toEqual(1);
-    expect(result[0].catalogArticleProperties['diameter1Description']).toEqual(DataProvider.entities[0].catalogArticleProperties['diameter1Description']);
-    expect(result[0].catalogArticleProperties['diameter2Description']).toEqual(DataProvider.entities[0].catalogArticleProperties['diameter2Description']);
-    expect(result[0].catalogArticleProperties['connectionType1']).toEqual(DataProvider.entities[0].catalogArticleProperties['connectionType1']);
-    expect(result[0].catalogArticleProperties['connectionType2']).toEqual(DataProvider.entities[0].catalogArticleProperties['connectionType2']);
+    expect(result[0].catalogArticleProperties['diameter1Description']).toEqual(DataProviderMock.entities[0].catalogArticleProperties['diameter1Description']);
+    expect(result[0].catalogArticleProperties['diameter2Description']).toEqual(DataProviderMock.entities[0].catalogArticleProperties['diameter2Description']);
+    expect(result[0].catalogArticleProperties['connectionType1']).toEqual(DataProviderMock.entities[0].catalogArticleProperties['connectionType1']);
+    expect(result[0].catalogArticleProperties['connectionType2']).toEqual(DataProviderMock.entities[0].catalogArticleProperties['connectionType2']);
   });
 });

@@ -17,7 +17,7 @@ import * as actions from '../+state/quick-connector-shell.actions';
 import { StateMocks } from '../mocks/state.mocks';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DataProvider } from '../mocks/data.provider.mock';
+import { DataProviderMock } from '../mocks/data.provider.mock';
 
 describe('QCEffects', () => {
   let qcEffects: QCEffects;
@@ -106,7 +106,7 @@ describe('QCEffects', () => {
     });
 
     spyOn((qcEffects as any).dataService, 'getComponents').and.returnValue(
-      of(DataProvider.entities)
+      of(DataProviderMock.entities)
     );
 
     expect(qcEffects.loadEntities$).toBeObservable(
@@ -122,7 +122,7 @@ describe('QCEffects', () => {
     actions$ = hot('-a', {
       a: actions.loadSuccess({ solutions: StateMocks.solutionsWithArticleData })
     });
-    spyOn((qcEffects as any).msdsService, 'getComponents').and.returnValue(
+    spyOn((qcEffects as any).dataService, 'getComponents').and.returnValue(
       cold('#', {}, { message: 'Error', stack: {} })
     );
 
