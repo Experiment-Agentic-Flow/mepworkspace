@@ -72,5 +72,11 @@ describe('AddDistributorGridColumnDefinition', () => {
         });
       });
     });
+
+    it('should use addressTemplate as the customCellTemplate for distributorAddress column', () => {
+      const definitions = TestBed.inject(AddDistributorGridColumnDefinition);
+
+      expect(definitions.distributorAddress.customCellTemplate.templateName).toEqual('addressTemplate');
+    });
   });
 });
