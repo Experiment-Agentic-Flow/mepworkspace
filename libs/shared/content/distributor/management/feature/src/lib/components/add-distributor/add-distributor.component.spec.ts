@@ -2,7 +2,7 @@ import { Directive, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { DialogService } from '@ngneat/dialog';
@@ -84,6 +84,17 @@ describe('AddDistributorComponent', () => {
     expect(component.industryControl.value).toBeFalsy();
   });
 
+  it('should return undefined if the form is undefined', () => {
+    const fixture = TestBed.createComponent(AddDistributorComponent);
+    const component = fixture.componentInstance;
+
+    component.searchCriteriaForm = undefined;
+
+    expect(component.zipCodeControl).toEqual(undefined);
+    expect(component.distanceControl).toEqual(undefined);
+    expect(component.industryControl).toEqual(undefined);
+  });
+
   describe('Grid configuration', () => {
     it('should not allow grid editing', () => {
       const fixture = TestBed.createComponent(AddDistributorComponent);
@@ -103,9 +114,21 @@ describe('AddDistributorComponent', () => {
 
       const fixture = TestBed.createComponent(AddDistributorComponent);
       fixture.detectChanges();
-      
+
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.noDataText).toEqual('no-data-available');
+    });
+
+    it('should add id and class for grid toolbar', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const args = <any>{ toolbarOptions: { elementAttr: {} } };
+      mepGrid.gridOptions.onToolbarPreparing(args);
+
+      expect(args.toolbarOptions.elementAttr.id).toEqual('distributorsGridToolbar');
+      expect(args.toolbarOptions.elementAttr.class).toEqual('mep-toolbar');
     });
   });
 
@@ -147,6 +170,23 @@ describe('AddDistributorComponent', () => {
       mepGrid.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (emit = disabled));
 
       expect(emit).toBeTruthy();
+    });
+
+    it('should show Add Connection tooltip text when available distributor is selected', () => {
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      fixture.detectChanges();
+
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translateObject')
+        .withArgs('distributorManagement.addDistributors.addConnection')
+        .and.returnValue(<any>'Add Connection');
+
+      let emit;
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{ status: DistributorStatus.Available }] });
+      mepGrid.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => (emit = tooltipText));
+
+      expect(emit).toEqual('Add Connection');
     });
 
     it('should show the Request Distributor Connection dialog when the Add Connection button is clicked', () => {
@@ -242,6 +282,30 @@ describe('AddDistributorComponent', () => {
       component.onFormSubmit();
 
       expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, 'Electrical');
+    });
+
+    it('should show the spinner while submit operation is in progress', () => {
+      const searchedDistributorsSubject = new Subject();
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.searchedDistributors$ = <any>searchedDistributorsSubject.asObservable();
+
+      const fixture = TestBed.createComponent(AddDistributorComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.zipCodeControl.setValue('12345');
+      component.distanceControl.setValue({ description: '5 miles', distance: 5 });
+      component.industryControl.setValue('Electrical');
+      fixture.detectChanges();
+
+      let spinnerStates = [];
+      spinnerStates.push(component.showBusy);
+      component.onFormSubmit();
+      spinnerStates.push(component.showBusy);
+      searchedDistributorsSubject.next(null);
+      spinnerStates.push(component.showBusy);
+
+      expect(spinnerStates).toEqual([false, true, false]);
     });
   });
 });
