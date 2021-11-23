@@ -29,7 +29,7 @@ export class MepCredentialService {
     this.logoutUrl = env.logoutUrl;
   }
 
-  public loginAuthViaTpass(code: string, product: string): Observable<SessionToken> {
+  public loginAuthViaTpaas(code: string, product: string): Observable<SessionToken> {
     return this.http
       .post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product, null, {
         headers: new HttpHeaders(),
