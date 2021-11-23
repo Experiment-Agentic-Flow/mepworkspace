@@ -8,13 +8,6 @@ import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/con
 export class DistributorsGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
-  get distributorId(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'distributorId',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
-    });
-  }
-
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
