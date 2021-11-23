@@ -31,8 +31,8 @@ describe('ContentSearchComponent', () => {
   beforeEach(
     waitForAsync(() => {
       const eventPublisherServiceStub = {
-        publishEvent() {},
-        completeEventStreams() {},
+        publishEvent() { },
+        completeEventStreams() { },
       };
 
       const contentSearchServiceStub = MockService(ContentSearchService);
@@ -211,7 +211,7 @@ describe('ContentSearchComponent', () => {
 
     it('should provide the actions panel with the configured action options', () => {
       const configuredOptions = new ContentSearchOptions();
-      configuredOptions.actions.addSearchItem = { text: 'add' };
+      configuredOptions.actions.addSearchItem = { text: 'add', isVisible: true };
 
       const testFixture = TestBed.createComponent(ContentSearchComponent);
       component = testFixture.componentInstance;
@@ -246,6 +246,30 @@ describe('ContentSearchComponent', () => {
         .injector.get(ResultsPanelComponent);
 
       expect(panel.options).toEqual(configuredOptions.searchResults);
+    });
+
+    it('should publish an event with the selected search result item', () => {
+      const eventService = TestBed.inject(EventPublisherService) as EventPublisherService;
+      eventService.publishEvent = jasmine.createSpy('publishEvent');
+      const testFixture = TestBed.createComponent(ContentSearchComponent);
+      component = testFixture.componentInstance;
+      testFixture.detectChanges();
+
+      const panel = testFixture.debugElement
+        .query(By.directive(ResultsPanelComponent))
+        .injector.get(ResultsPanelComponent);
+      const expectedData = { id: '1' };
+      const actionKey = 'selectedItem';
+
+      panel.itemSelected.emit({
+        actionKey: actionKey,
+        args: { providerKey: 'provider-key', data: expectedData },
+      });
+
+      expect(eventService.publishEvent).toHaveBeenCalledWith(actionKey, {
+        providerKey: 'provider-key',
+        data: expectedData,
+      });
     });
   });
 

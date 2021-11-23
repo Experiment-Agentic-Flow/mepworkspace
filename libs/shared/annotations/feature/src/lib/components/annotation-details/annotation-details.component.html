@@ -20,7 +20,16 @@
         <div class="annotation-details" *ngIf="annotationSegmentsCount.totalCount>0"><label>{{ t('totalSegments') }}: </label>
           <span class="annotation-detail-value"> {{annotationSegmentsCount.countedSegments}} {{ t('of') }}
             {{annotationSegmentsCount.totalCount}} </span></div>
-
+            <form id="updatNoteForm" [formGroup]="updateNoteform" *ngIf="annotationType?.includes('Note')">
+              <div class="form-group">
+                <label for="updateNoteTextInput" class="theme-input-label">
+                  {{ t('text') }}
+                </label>
+                <input #updateNoteTextInput id="updateNoteTextInput"  (keyup)="onChangeNoteText($event.target.value)" class="theme-input" name="workspaceLabel"
+                  formControlName="text" [placeholder]="t('text')" />          
+              </div>
+            
+            </form>
              <form id="updateWorkspaceForm" [formGroup]="form" *ngIf="annotationType?.includes('Workspace')">
               <div class="form-group">
                 <label for="updateWorkspaceNameInput" class="theme-input-label">
@@ -32,7 +41,7 @@
                   class="theme-input"
                   name="workspaceLabel"
                   formControlName="label"
-                  (change)="onWorkspaceLabelChanged($event.target.value)"
+                  (change)="onWorkspaceLabelChanged()"
                   [placeholder]="t('namePlaceholder')"
                   [class.invalid]="label.errors"
                 />
