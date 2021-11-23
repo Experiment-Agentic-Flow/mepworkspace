@@ -6,18 +6,6 @@ describe('EstimateTakeoff Actions', () => {
     expect(EstimateTakeoffActions.estimateTakeoffError().type).toBe('[EstimateTakeoff] Error');
   });
 
-  it('should return setActivateTakeoff action', () => {
-    expect(EstimateTakeoffActions.setActivateTakeoff({ activated: true }).type).toBe(
-      '[EstimateTakeoff] Set Activate Takeoff'
-    );
-  });
-
-  it('should return toggleAddTakeoffItemSlider action', () => {
-    expect(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }).type).toBe(
-      '[EstimateTakeoff] Toggle Add to Takeoff Item Slider'
-    );
-  });
-
   it('should return createLineItem action', () => {
     expect(EstimateTakeoffActions.createLineItem({ item: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff] Create Line Item'

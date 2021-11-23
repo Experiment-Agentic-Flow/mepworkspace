@@ -918,6 +918,10 @@
       "size": "Abmessung"
     }
   },
+  "origin": {
+    "Manual": "Handbuch",
+    "Model3D": "3D-Modell"
+  },
   "source": {
     "ItemLibrary": "Elementebibliothek",
     "Assemblies": "Baugruppe",

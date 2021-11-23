@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -551,7 +551,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
 
-      it('should commit takeoff using the current form values and catalog "Custom" when isFeatureProWbsEnabled is false', () => {
+      it('should commit takeoff using the current form values with Manual origin value and catalog "Custom" when isFeatureProWbsEnabled is false', () => {
         const stateService: StateService = TestBed.inject(StateService);
         stateService.isFeatureProWbsEnabled$ = of(false);
         const facade = TestBed.inject(EstimateTakeoffFacade);
@@ -600,6 +600,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
             labor: 1,
             laborTotal: 100,
             netPrice: 2,
+            origin: Origin.Manual,
             priceTotal: 200,
             unitPrice: 2,
             quantity: 100,
