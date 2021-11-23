@@ -37,7 +37,6 @@ describe('DrawingsFacade', () => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id-1');
     stateService.isometricScale$ = of(false);
-    stateService.enableNewScales$ = of(false);
 
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
