@@ -204,6 +204,7 @@ describe('EstimateDataService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
+        isModelBased: false
       };
 
       config.estimateDataURI = 'http://service/estimatedata/estimate';
@@ -243,6 +244,7 @@ describe('EstimateDataService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
+        isModelBased: false
       };
 
       config.estimateDataURI = 'http://service/estimatedata/estimate';

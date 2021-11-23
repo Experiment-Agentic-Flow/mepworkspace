@@ -18,7 +18,8 @@ describe('Estimates Selectors', () => {
       estimateid: string,
       estimatorName: string,
       dueDate: Date,
-      physicalDrawings: PhysicalDrawing[] = []
+      physicalDrawings: PhysicalDrawing[] = [],
+      isModelBased: boolean  = true
     ): Estimate => ({
       id,
       name: name || `name-${id}`,
@@ -38,6 +39,7 @@ describe('Estimates Selectors', () => {
       industry: DiscriminatorIndustry.Mechanical,
       status: DRAFT,
       contentLanguage: 'en',
+      isModelBased: isModelBased
     });
 
     storeState = {

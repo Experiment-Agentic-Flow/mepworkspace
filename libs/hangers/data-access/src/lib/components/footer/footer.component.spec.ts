@@ -131,6 +131,7 @@ describe('FooterComponent', () => {
 
     component.sendPlaceRequest();
 
+    jasmine.clock().tick(51);
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -186,6 +187,7 @@ describe('FooterComponent', () => {
 
     component.sendPlaceRequest();
 
+    jasmine.clock().tick(51);
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });

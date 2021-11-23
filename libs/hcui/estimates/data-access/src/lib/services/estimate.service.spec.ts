@@ -276,6 +276,7 @@ describe('EstimateService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
+        isModelBased: false
       };
 
       const estimates = [estimate];
@@ -317,6 +318,7 @@ describe('EstimateService', () => {
         industry: DiscriminatorIndustry.Mechanical,
         status: DRAFT,
         contentLanguage: 'en',
+        isModelBased: false
       };
 
       const estimates = [estimate];

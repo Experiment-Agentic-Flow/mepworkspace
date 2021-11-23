@@ -750,11 +750,13 @@
       "cardinalRotations": "90° Rotations",
       "customRotations": "Rotations personnalisées",
       "customRotationLabel": "Rotation personnalisée",
+      "customRotationResultsLabel": "Résultats de rotation",
       "customRotationStartLabel": "Début",
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
       "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
-      "editSelection":"Modifier la sélection"
+      "editSelection":"Modifier la sélection",
+      "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Comptage automatique",

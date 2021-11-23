@@ -18,7 +18,8 @@ describe('Hcui Estimates Selectors', () => {
     dueDate: Date,
     isPricingLoaded: boolean = undefined,
     workBreakdownTreeList: WorkBreakdownTree[] = [],
-    physicalDrawings: PhysicalDrawing[] = []
+    physicalDrawings: PhysicalDrawing[] = [],
+    isModelBased: boolean = true
   ): HcuiEstimate => ({
     id,
     name: name || `name-${id}`,
@@ -40,6 +41,7 @@ describe('Hcui Estimates Selectors', () => {
     status: DRAFT,
     contentLanguage: 'en',
     workBreakdownTreeList: workBreakdownTreeList,
+    isModelBased: isModelBased
   });
 
   let storeState;

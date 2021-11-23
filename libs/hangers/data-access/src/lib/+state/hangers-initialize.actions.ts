@@ -7,7 +7,11 @@ import { DistributionPreferences } from '../models/distribution-preferences.mode
 import { Table } from '../models/table.model';
 
 export const InitDistribution = createAction(
-  '[HangersInitialize] InitDistribution'
+  '[HangersInitialize] InitDistribution',
+  props<{
+    spinnerLabel: string;
+    spinnerVisible: boolean
+  }>()
 );
 
 export const InitPreferences = createAction(
@@ -63,8 +67,6 @@ export const InitPlaceDistributionSuccess = createAction(
   props<{
     accessToken: string;
     sessionId: string;
-    spinnerLabel: string;
-    spinnerVisible: boolean
   }>()
 );
 
