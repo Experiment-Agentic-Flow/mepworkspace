@@ -25,13 +25,13 @@ describe('AnnotationDetailsComponent', () => {
     selectedAnnotationGroup$: of(),
     annotationCount$: of(),
     selectedAnnotationSegmentsCount$: of(),
-    selectedAnnotationNoteTextChanged() {},
-    selectedAnnotationWorkspaceLabelChanged() {},
-    selectedAnnotationWorkspaceDetailScaleChanged() {}
+    selectedAnnotationNoteTextChanged() { },
+    selectedAnnotationWorkspaceLabelChanged() { },
+    selectedAnnotationWorkspaceDetailScaleChanged() { }
   }
 
   const scalesServiceStub: Partial<ScalesService> = {
-    scales$: of([{ id: 'test' }])
+    scales$: of([<Scale>{ id: 'test' }])
   };
 
   beforeEach(async () => {
@@ -40,7 +40,7 @@ describe('AnnotationDetailsComponent', () => {
       declarations: [AnnotationDetailsComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ScalesService, useFactory:() => scalesServiceStub},
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
@@ -160,7 +160,7 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should include all state scales + calibrated scale', (done) => {
     component.scales$.subscribe((scales) => {
-      expect(scales).toEqual([
+      expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
         { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
       ]);
@@ -310,7 +310,7 @@ describe('AnnotationDetailsComponent', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
-    const mockDetailScale = { id: '123', scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } } };
+    const mockDetailScale = <Scale>{ id: 'id', drawingUoM: { abbreviation: 'cm' } };
     fixture.detectChanges();
 
     const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');

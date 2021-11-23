@@ -2,6 +2,7 @@ import { ToolsService} from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
   COMMAND,
+  Scale,
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
@@ -817,7 +818,7 @@ describe('AnnotationEffects', () => {
   describe('annotationWorkspaceDetailScaleChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const detailScale = { id: '1', name: '1: 100' };
+      const detailScale = <Scale>{ id: '1', name: '1: 100' };
 
       const mockCommand = <any>{
         command: 'updateObjectDetailScale',
