@@ -9,6 +9,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
+import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -34,6 +35,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedUserInterfaceMepGridModule,
     SharedUiModule,
     DxTooltipModule,
+    SharedContentDistributorSharedUiModule,
   ],
   declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent],
   providers: [

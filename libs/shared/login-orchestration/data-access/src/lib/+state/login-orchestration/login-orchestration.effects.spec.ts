@@ -32,7 +32,7 @@ describe('LoginOrchestrationEffects', () => {
       get redirectUrl() {
         return '';
       },
-      loginAuthViaTpass() {},
+      loginAuthViaTpaas() {},
     };
 
     TestBed.configureTestingModule({
