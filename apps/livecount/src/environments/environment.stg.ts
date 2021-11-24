@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   applicationId: 'livecount-next',
   production: false,
   productId: 'edb2161f-a79e-45c5-b3d3-2d477b2edc12',
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-livecountapp.mepdevelopment.com/login',
   clientIdQ: '&client_id=',

@@ -11,6 +11,5 @@ export abstract class StateService {
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();
   abstract resetCurrentTakeoff();
-  abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract updateSelectedLineItemQuantity(quantity: number);
 }
