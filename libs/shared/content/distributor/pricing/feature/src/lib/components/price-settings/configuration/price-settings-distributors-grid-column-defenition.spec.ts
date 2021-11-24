@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PriceSettingsDistributorsGridColumnDefinition } from './price-settings-distributors-grid-column-defenition';
 
@@ -32,6 +33,10 @@ describe('PriceSettingsDistributorsGridColumnDefinition', () => {
         propertyName: 'distributorAddress',
         expected: {
           dataField: 'distributorAddress',
+          customCellTemplate: {
+            templateName: 'addressTemplate',
+            component: DistributorAddressCellTemplateComponent,
+          },
         },
       },
     ];
@@ -48,6 +53,12 @@ describe('PriceSettingsDistributorsGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+
+    it('should use the addressTemplate as customCellTemplate for distributorAddress column', () => {
+      const definitions = TestBed.inject(PriceSettingsDistributorsGridColumnDefinition);
+
+      expect(definitions.distributorAddress.customCellTemplate.templateName).toEqual('addressTemplate');
     });
   });
 });

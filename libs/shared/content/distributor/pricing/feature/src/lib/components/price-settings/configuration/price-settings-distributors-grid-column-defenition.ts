@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
+import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 @Injectable()
 export class PriceSettingsDistributorsGridColumnDefinition {
@@ -26,6 +27,10 @@ export class PriceSettingsDistributorsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'distributorAddress',
       caption: this.translocoService.translate('distributorPricing.distributorsGrid.distributorAddress'),
+      customCellTemplate: {
+        templateName: 'addressTemplate',
+        component: DistributorAddressCellTemplateComponent,
+      },
     });
   }
 }

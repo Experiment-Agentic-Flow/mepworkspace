@@ -24,7 +24,7 @@ import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framewor
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
-import { ActiveCanvasService, DeletePreventedCallbackData, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -35,6 +35,7 @@ import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSe
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+
 
 describe('DrawingsCanvasBaseComponent', () => {
   let component: DrawingsCanvasBaseComponent;
@@ -310,6 +311,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     spyOn(annotationsFacade, 'saveNonTakeoffAnnotations');
     annotationsFacade.isAnnotationScaleUpdated$ = of();
     spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+    spyOn(annotationsFacade,'splitAnnotations');
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -1639,6 +1641,162 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(annotationSerializer.groupObjects).not.toHaveBeenCalledWith();
         expect(component.canvasAnnotationsUpdated.emit).not.toHaveBeenCalled();
         expect(annotationsFacade.saveNonTakeoffAnnotations).not.toHaveBeenCalledWith();
+      });
+
+      describe('if saveType is SPLIT', () => {
+        let takeoffId: string;
+
+        beforeEach(() => {
+          takeoffId = null;
+        });
+
+        it(`should call splitAnnotations on the facade, passing in a new annotation group array when splitting unlinked annotations`, () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+          const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: [
+                { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } }
+              ],
+              options: { saveType: SaveType.split }
+            }
+          };
+
+          const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
+          component.selectedEstimateId = 'b2';
+          component.activeDrawing = <any>{ id: 'c3' };
+          component.activeCommandId = null;
+          component.annotationGroups = [];
+
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.splitAnnotations).toHaveBeenCalledWith([{
+            id: 'a1',
+            drawingId: 'c3',
+            estimateId: 'b2',
+            measureType: null,
+            estimateLineItemId: null,
+            annotations: mockCanvasObjects,
+          }]);
+          expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+        });
+
+        it(`should use existing annotation group when editing non-takeoff annotations`, () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'foo42', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
+        const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: [
+                { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } }
+              ],
+              options: { saveType: SaveType.split }
+            }
+          };
+           
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
+          component.selectedEstimateId = 'b2';
+          component.activeDrawing = <any>{ id: 'c3' };
+          component.activeCommandId = null;
+          const existingGroup = {
+            id: 'a1',
+            drawingId: 'c8',
+            estimateId: 'b9',
+            measureType: null,
+            estimateLineItemId: null,
+            annotations: [],
+            user: { id: 'asdf1', name: 'pirithous' }
+          }
+          component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
+
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.splitAnnotations).toHaveBeenCalledWith([{ ...existingGroup, annotations: mockCanvasObjects }]);
+          expect(annotationSerializer.groupObjects).toHaveBeenCalledWith(mockCanvasObjects);
+        });
+
+        it(`should call splitAnnotations on the facade passing in an array containing a new annotation group and an updated annotation group when splitting unlinked annotations`, () => {
+          const mockObject = <any>{ groupType: 'shapeName', groupId: 'a1', id: 'test1', takeoffId };
+          const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
+          const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
+          const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
+          
+          const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: [
+                { objects: mockCanvasObjects, options: { runEnded: false, isNew: false } },
+                { objects: mockCanvasObjects2, options: { runEnded: false, isNew: false } }
+              ],
+              options: { saveType: SaveType.split }
+            }
+          };
+
+          const command = { objects: mockCanvasObjects, options: { runEnded: false, isNew: false , saveType: SaveType.split} };
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+          (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
+            annotations: mockCanvasObjects
+          });
+          component.selectedEstimateId = 'b2';
+          component.activeDrawing = <any>{ id: 'c3' };
+          component.activeCommandId = null;
+
+          const existingGroup = {
+            id: 'a1',
+            drawingId: 'c8',
+            estimateId: 'b9',
+            measureType: null,
+            estimateLineItemId: null,
+            annotations: [],
+            user: { id: 'asdf1', name: 'pirithous' }
+          }
+          component.annotationGroups = [existingGroup, { ...existingGroup, id: 'a0' }];
+
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.splitAnnotations).toHaveBeenCalledWith(
+            [
+              { ...existingGroup, annotations: mockCanvasObjects },
+              {
+                id: 'a2',
+                drawingId: 'c3',
+                estimateId: 'b2',
+                measureType: null,
+                estimateLineItemId: null,
+                annotations: mockCanvasObjects,
+              }
+            ]);
+        });
+
+        it(`should NOT call splitAnnotations on the facade, when command objects is empty`, () => {
+          const fakeEvent = {
+            action: 'save',
+            data: {
+              objects: [ { objects: [], options: { runEnded: false, isNew: false } }],
+              options: { saveType: SaveType.split }
+            }
+          };
+          
+          const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
+
+          component.selectedEstimateId = 'b2';
+          component.activeDrawing = <any>{ id: 'c3' };
+          component.activeCommandId = null;
+          component.annotationGroups = [];
+
+          component.onDataChanged(fakeEvent);
+
+          expect(annotationsFacadeStub.splitAnnotations).not.toHaveBeenCalled();
+        });
+
       });
 
       describe('if annotations are unlinked', () => {

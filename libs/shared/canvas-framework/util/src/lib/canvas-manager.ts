@@ -904,7 +904,6 @@ export class CanvasManager {
           strokeWidth:
             objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].strokeWidth : properties.strokeWidth,
           styleId: properties.styleId,
-          // layerId: properties.layerId,
           circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
           radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
         });
@@ -950,6 +949,31 @@ export class CanvasManager {
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
+
+  updateObjectNoteText(properties: any) {
+    let objectGroup;
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+    objectGroup.forEach((obj: any) => {
+      if (obj) {
+        obj.set({
+          text: properties.text,
+        });
+        this.utilities.setObjectSpecialStyle(obj);
+        obj.dirty = true;
+        objectsToSave.push(obj);
+      }
+    })
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
 
   updateObjectTakeoff(properties: any) {
     var object;
