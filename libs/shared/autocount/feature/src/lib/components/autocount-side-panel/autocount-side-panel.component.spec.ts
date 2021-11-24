@@ -4,6 +4,7 @@ import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/m
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxAccordionTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { CropImageService } from '../../application-services/crop-image.service';
@@ -137,13 +138,19 @@ describe('AutocountSidePanelComponent', () => {
     stateService.activeDrawing$ = NEVER;
 
     cropImageService = MockService(CropImageService);
+    spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
 
     spyOn(window, 'clearTimeout').and.callThrough();
     spyOn(window, 'setTimeout').and.callThrough();
 
     await TestBed.configureTestingModule({
-      declarations: [AutoCountSidePanelComponent, SliderPanelTestDoubleComponent],
       imports: [TranslocoTestingModule],
+      declarations: [
+        AutoCountSidePanelComponent,
+        SliderPanelTestDoubleComponent,
+        DxAccordionTestDoubleComponent,
+        DxTemplateTestDoubleDirective,
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -203,6 +210,22 @@ describe('AutocountSidePanelComponent', () => {
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([['test-path']]);
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not generate image paths if are no loaded active searches', () => {
+      autocountFacade.activeDrawingSearches$ = of(null);
+
+      initComponent();
+
+      expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+    });
+
+    it("should not generate image paths if doesn't exist active searches", () => {
+      autocountFacade.activeDrawingSearches$ = of([]);
+
+      initComponent();
+
+      expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
     });
 
     describe('reloadPendingSearches', () => {
@@ -385,6 +408,54 @@ describe('AutocountSidePanelComponent', () => {
         expect(window.clearTimeout).toHaveBeenCalledWith(1);
       });
     });
+
+    describe('generatePatternDataUrl', () => {
+      it(`should not generate image url for undefined search result`, () => {
+        autocountFacade.activeDrawingSearches$ = of([null]);
+        initComponent();
+        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      });
+
+      it(`should not generate image url if the search has no url`, () => {
+        autocountFacade.activeDrawingSearches$ = of([{} as SearchResult]);
+        initComponent();
+        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      });
+
+      it(`should not generate image url if the search has not matches`, () => {
+        autocountFacade.activeDrawingSearches$ = of([{ url: 'test_url' } as SearchResult]);
+        initComponent();
+        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      });
+
+      it(`should not generate image url if the search has empty matches`, () => {
+        autocountFacade.activeDrawingSearches$ = of([{ url: 'test_url', matches: [] } as SearchResult]);
+        initComponent();
+        expect(cropImageService.getDataUrls).not.toHaveBeenCalled();
+      });
+
+      it(`should generate image url for search result`, () => {
+        const searchResult = {
+          searchId: 'searchId:1',
+          url: 'test-Url',
+          width: 10,
+          height: 11,
+          matches: [
+            { centerX: 1, centerY: 2, confidence: 1 },
+            { centerX: 3, centerY: 4, confidence: 2 },
+            { centerX: 5, centerY: 6, confidence: 1 },
+          ],
+        } as SearchResult;
+
+        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        initComponent();
+        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(
+          [{ patternWidth: 10, patternHeight: 11, patternX: 3, patternY: 4 }],
+          searchResult.url,
+          0
+        );
+      });
+    });
   });
 
   describe('onPanelClosed', () => {
@@ -412,10 +483,6 @@ describe('AutocountSidePanelComponent', () => {
   });
 
   describe('onShowSearchResult', () => {
-    beforeEach(() => {
-      spyOn(cropImageService, 'getDataUrls').and.returnValue(Promise.resolve(promisedData));
-    });
-
     it('should emit onShowSearchResult', () => {
       initComponent();
       const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');

@@ -79,7 +79,7 @@ describe('LoginOrchestrationEffects', () => {
       get redirectUrl() {
         return '';
       },
-      loginAuthViaTpass() {},
+      loginAuthViaTpaas() {},
     };
 
     const customerFacadeStub = <any>{

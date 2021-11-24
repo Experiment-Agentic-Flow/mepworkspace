@@ -91,10 +91,10 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
 
     //Wanted to refresh the grid on any changes in layers or styles
-    combineLatest([this.layersFacade.layers$, this.stateService.styles$])
+    combineLatest([this.layersFacade.activeLayers$, this.stateService.styles$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([allLayers, _]) => {
-        this.gridOptions.dataSource = allLayers;
+      .subscribe(([activeLayers, _]) => {
+        this.gridOptions.dataSource = activeLayers;
         this.mepGrid?.dxGrid?.instance.refresh();
       });
   }

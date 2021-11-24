@@ -20,6 +20,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   private url: string;
   private reloadTimeoutId = -1;
+  private patternDataUrls = [];
 
   private readonly unsubscribe = new Subject();
 
@@ -47,7 +48,12 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       this.url = url;
       this.autocountFacade.loadSearchResults(this.url);
     });
+
     this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
+      if (Array.isArray(searches)) {
+        searches.forEach((search) => this.generatePatternDataUrl(search));
+      }
+
       this.reloadPendingSearches(searches);
     });
   }
@@ -58,6 +64,10 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     }
 
     const anyPending = searches.some((search) => {
+      if (!search) {
+        return false;
+      }
+
       if (!search.isAbandoned && !search.isDone) {
         return true;
       }
@@ -112,5 +122,26 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     });
 
     this.showAutoCountSearchResult.emit(searchResult);
+  }
+
+  private generatePatternDataUrl(search: SearchResult): void {
+    if (!search || !search.url || !search.matches || search.matches.length < 1) {
+      return;
+    }
+
+    const match = search.matches.reduce((maxConfidenceMatch, currentMatch) => {
+      return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
+    });
+
+    const area = <PatternSearchArea>{
+      patternWidth: search.width,
+      patternHeight: search.height,
+      patternX: match.centerX,
+      patternY: match.centerY,
+    };
+
+    this.cropImageService.getDataUrls([area], search.url, 0).then((imageUrls) => {
+      this.patternDataUrls[search.searchId] = imageUrls[0];
+    });
   }
 }

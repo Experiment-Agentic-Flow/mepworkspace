@@ -1,4 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
+import {ToastNotificationComponent} from "@hcworkspace/shared/user-interface/mep-toast"
 
 import { AutoCountToastComponent } from './autocount-toast.component';
 
@@ -8,9 +11,9 @@ describe('AutocountToastComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AutoCountToastComponent ]
-    })
-    .compileComponents();
+      imports: [TranslocoTestingModule],
+      declarations: [AutoCountToastComponent, MockComponent(ToastNotificationComponent)],
+    }).compileComponents();
   });
 
   beforeEach(() => {

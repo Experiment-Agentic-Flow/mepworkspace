@@ -83,6 +83,7 @@ export enum COMMAND {
   endRun = 'endRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
+  updateObjectNoteText = 'updateObjectNoteText',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
@@ -103,7 +104,8 @@ export enum COMMAND {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport = 'svgExport',
-  resetActiveTool = 'resetActiveTool'
+  resetActiveTool = 'resetActiveTool',
+  updateObjectCountById = "updateObjectCountById"
 }
 
 export enum KEY_BINDING_ACTION {
