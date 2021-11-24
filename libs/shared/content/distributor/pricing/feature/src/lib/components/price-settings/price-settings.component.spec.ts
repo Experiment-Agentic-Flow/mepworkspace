@@ -1,19 +1,44 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { PriceSettingsComponent } from './price-settings.component';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
+import { Router } from '@angular/router';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('PriceSettingsComponent', () => {
   let component: PriceSettingsComponent;
   let fixture: ComponentFixture<PriceSettingsComponent>;
 
+  const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+    selectDistributors() {},
+  });
+
+  const stateServiceStub = MockService(StateService, {
+    myDistributors$: of([]),
+    startingBreadcrumb$: of([]),
+    loadMyDistributors() {}
+  });
+
+  const router: Router = <any>{
+    navigate() {},
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [PriceSettingsComponent, MockComponent(MEPGridComponent)],
+      declarations: [PriceSettingsComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: Router, useFactory: () => router }
+      ],
     }).compileComponents();
   });
 
@@ -63,10 +88,28 @@ describe('PriceSettingsComponent', () => {
       expect(panelTitle.textContent).toContain('translated-title');
     });
 
+    it('grid selection should call the facade to update store with selected distributors for pricing', () => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      const selectDistributorsSpy = spyOn(distributorPricingFacade, 'selectDistributors');
+      const distributorsMock = [{ distributorId: 'id', name: 'example' }];
+  
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
+  
+      expect(selectDistributorsSpy).toHaveBeenCalledWith(distributorsMock);
+    });
+
     describe('configuration', () => {
       it('should not allow grid editing', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
+      });
+
+      it('should allow multiple selection', () => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
       });
     });
 
@@ -105,6 +148,44 @@ describe('PriceSettingsComponent', () => {
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
       });
+    });
+  });
+
+  describe('cancelButton', () => {
+    it('should have a translated label', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      translocoService.translate = jasmine
+        .createSpy('translate')
+        .and.returnValue('')
+        .withArgs('distributorPricing.cancel', undefined, 'en')
+        .and.returnValue('translated-label');
+
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnCancel = fixture.debugElement.query(By.css('#btnCancel')).nativeElement as HTMLButtonElement;
+
+      expect(btnCancel.textContent).toContain('translated-label');
+    });
+
+    it('click should navigate to consumer route', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.startingBreadcrumb$ = of([
+        { name: 'estimate-name', path: '/summary' },
+        { name: 'Summary', path: '/summary' },
+      ]);
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+
+      const fixture = TestBed.createComponent(PriceSettingsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const btnCancel = fixture.debugElement.query(By.css('#btnCancel')).nativeElement as HTMLButtonElement;
+      btnCancel.click();
+
+      expect(router.navigate).toHaveBeenCalledWith(['/summary']);
     });
   });
 });

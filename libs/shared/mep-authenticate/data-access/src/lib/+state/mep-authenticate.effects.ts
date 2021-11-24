@@ -85,7 +85,7 @@ export class MepAuthenticateEffects {
       if (isValid) {
         return of(new LoginIsValid());
       }
-      return this.mepCredentialService.loginAuthViaTpass(code, productId).pipe(
+      return this.mepCredentialService.loginAuthViaTpaas(code, productId).pipe(
         map((sessionToken) => {
           return new SetToken(sessionToken);
         })

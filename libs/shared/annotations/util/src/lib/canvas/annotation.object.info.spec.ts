@@ -171,11 +171,12 @@ describe('AnnotationObjectInfo', () => {
     it(`should return false if there is a multipage link`, () => {
       const multiSpy = spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
       const clickedObject = { id: 'foo42', groupType: 'connectedLine' };
+      const group = [{ id: 'group1', groupType: 'connectedLine' }];
 
-      const result = AnnotationObjectInfo.supportSplit(clickedObject, [], []);
+      const result = AnnotationObjectInfo.supportSplit(clickedObject, group, []);
 
       expect(result).toBe(false);
-      expect(multiSpy).toHaveBeenCalledWith(clickedObject);
+      expect(multiSpy).toHaveBeenCalledWith(group);
     });
 
     describe('clicked object is in a point group or search results', () => {

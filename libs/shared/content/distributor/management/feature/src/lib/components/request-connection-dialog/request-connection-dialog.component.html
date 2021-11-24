@@ -1,4 +1,6 @@
-<div id="modalContainer" *transloco="let t; read: 'distributorManagement.requestDistributorConnectionDialog'">
+<div id="modalContainer" *transloco="let t; read: 'distributorManagement.requestDistributorConnectionDialog'"
+      [mepSpinner]="showBusy"
+      mepSpinnerSize="medium">
   <form autocomplete="off" id="modalForm" [formGroup]="requestDistributorConnectionForm">
     <div id="modalHeaderContainer">
       <div id="modalHeader">
@@ -28,13 +30,13 @@
         </div>
       </div>
 
-      <div *ngIf="activeAccountControl?.value.key === 'yes'" class="form-group">
-        <label class="theme-input-label theme-input-required-asterisk">{{ t('accountNumber') }}</label>
-        <input class="theme-input" name="accountNumber" formControlName="accountNumber" mepClearButton />
+      <div *ngIf="activeAccountControl?.value?.key === 'yes'" class="form-group">
+        <label id="accountNumberLabel" class="theme-input-label theme-input-required-asterisk">{{ t('accountNumber') }}</label>
+        <input id="accountNumberInput" class="theme-input" name="accountNumber" formControlName="accountNumber" mepClearButton />
       </div>
 
-      <div *ngIf="activeAccountControl?.value.key === 'no'" class="form-group">
-        <div class="general-message">
+      <div *ngIf="activeAccountControl?.value?.key === 'no'" class="form-group">
+        <div id="noActiveAccountMessage" class="general-message">
           {{ t('noActiveAccountMessage') }}
         </div>
       </div>

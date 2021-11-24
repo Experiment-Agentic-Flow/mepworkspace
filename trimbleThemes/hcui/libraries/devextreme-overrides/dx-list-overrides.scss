@@ -1,0 +1,208 @@
+.dx-datagrid .dx-row > td{
+  padding: 0;
+}
+
+.dx-datagrid tr.dx-row.dx-data-row{
+  border-color: $col_gray_1;
+}
+
+// Headers styling
+.dx-datagrid div.dx-datagrid-headers{
+  border: 1px solid $col_gray_1;
+  border-bottom:none;
+}
+
+tr.dx-header-row td {
+  height:40px;
+  background-color: $col_gray_half;
+
+  &.dx-editor-cell{
+    background-color:$col_white;
+  }
+
+  & div.dx-datagrid-text-content{
+    height: 40px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: $col_trimble_gray;
+    text-align:left;
+    background-color: $col_gray_half;
+    border: 1px $col_gray_1;
+
+    // Should be supported by all browsers unless we need OLD IE (like 6ish)
+    display: flex;
+    align-items: center;
+
+    & div {
+      font-size: 12px;
+      font-weight: 600;
+    }
+  }
+}
+
+// Non-header row styling
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+  height:40px;
+  background-color: $col_gray_half;
+  vertical-align: middle;
+  text-align:center;
+  padding: 0 8px;
+
+  &.dx-editor-cell{
+    background-color:$col_white;
+  }
+
+  & div.dx-template-wrapper{
+    //padding: 0 8px;
+    vertical-align:middle;
+    font-size: 12px;
+    color: $col_trimble_gray;
+    background-color: $col_gray_half;
+    border: 1px $col_gray_1;
+    height:40px;
+    line-height: 40px;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-row-inserted td div.dx-template-wrapper{
+    background-color: $col_white;
+}
+
+// Highlight rows on hover
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td {
+  background-color: $col_yellow_pale_darkened;
+
+  & div.dx-template-wrapper{
+    background-color: $col_yellow_pale_darkened;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.editable-cell:not(.dx-focused) {
+  background-color: $col_yellow_pale_2;
+}
+
+.dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
+  background-color: $col_yellow_pale_darkened;
+}
+
+
+
+// Styling for "group" rows, collapsible rows
+tr.dx-row.dx-group-row {
+  height: 40px;
+  color: $col_trimble_gray;
+
+  & > td{
+    background-color: $col_white;
+    padding: 0;
+    height:40px;
+
+    & > div{
+      display:flex;
+      align-items: center;
+      height: 100%;
+      color: $col_trimble_gray;
+
+      // Group summaries on right aligned columns
+      &[style^='text-align: right'] {
+        justify-content: flex-end;
+        padding-right: 5px;
+      }
+    }
+  }
+
+  & > td.dx-command-expand.dx-datagrid-expand{
+    padding:0;
+    color: $col_trimble_gray;
+  }
+}
+
+// Change color/pointer of editable cells
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td.editable-cell{
+  background-color: $col_white;
+  cursor: pointer;
+  &  > div{
+    background-color: $col_white;
+    cursor: pointer;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.editable-cell{
+  background-color: $col_yellow_pale_2;
+  cursor: pointer;
+  &  > div{
+    background-color: $col_yellow_pale_2;
+    cursor: pointer;
+  }
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td div.warning-cell-value {
+  border-left: 2px solid $col_yellow_dark_2;
+  margin-left: -8px;
+}
+
+.dx-datagrid .dx-datagrid-content tr.dx-data-row td div.info-cell-value {
+  border-left: 2px solid $col_green;
+  margin-left: -8px;
+}
+
+// Styling for editor cell colors
+.dx-datagrid-focus-overlay {
+  border: 2px solid $col_yellow_light;
+}
+.dx-datagrid-filter-row .dx-menu-item.dx-state-focused:after {
+  border: 2px solid $col_yellow_light;
+}
+.dx-datagrid-filter-range-overlay .dx-overlay-content .dx-texteditor.dx-state-focused:after {
+  border: 2px solid $col_yellow_light;
+}
+.dx-datagrid-rowsview .dx-row-focused.dx-data-row:not(.dx-edit-row) > td,
+.dx-datagrid-rowsview .dx-row-focused.dx-data-row:not(.dx-edit-row) > tr > td {
+    border-top: 1px solid $col_yellow_light;
+    border-bottom: 1px solid $col_yellow_light;
+}
+
+
+// Styles to hack DevExtreme's dx-list reordering to allow for full row dragging
+dx-list.full-row-reorder .dx-list-reorder-handle-container{
+  position: relative;
+  top:0;
+  left:0;
+  width: 0px;
+  height: 118px;
+}
+
+dx-list.full-row-reorder .dx-list-reorder-handle-container .dx-list-reorder-handle{
+  width: 670px;
+  height: 100%;
+  position: absolute;
+  top:0;
+  left: 0;
+  &::before{
+    display:none;
+  }
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item {
+  height: 118px;
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content{
+  pointer-events: none;
+  z-index: 300;
+}
+
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content img,
+dx-list.full-row-reorder .dx-list-item.dx-item .dx-template-wrapper.dx-list-item-content i{
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+// disabling native dx revert feature across application
+.dx-datagrid-revert-tooltip {
+  display: none;
+}
+.dx-revert-button{
+  display: none;
+}
