@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 
-import { DistributorPricingPartialState, DISTRIBUTOR_PRICING_FEATURE_KEY } from './distributor-pricing.reducer';
+import { DistributorPricingPartialState } from './distributor-pricing.reducer';
 import { distributorPricingQuery } from './distributor-pricing.selectors';
 import * as DistributorPricingActions from './distributor-pricing.actions';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
