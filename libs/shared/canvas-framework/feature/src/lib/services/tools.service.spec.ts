@@ -335,7 +335,8 @@ describe('ToolsService', () => {
         linePattern:'linePattern',
         circleStyle: 'circle',
         radius: 2,
-        layerId: 'default'
+        layerId: 'default',
+        styleId: 'default'
       });
 
       expect(tool).toEqual({
@@ -344,7 +345,7 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default'},
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default'},
 
         },
       });
@@ -362,7 +363,8 @@ describe('ToolsService', () => {
         linePattern:'linePattern',
         circleStyle: 'circle',
         radius: 2,
-        layerId: 'default'
+        layerId: 'default',
+        styleId: 'default'
       });
 
       expect(tool).toEqual({
@@ -371,7 +373,7 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default'}
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default'}
         },
       });
     });
