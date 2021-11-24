@@ -5,7 +5,7 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { MepCustomerComponent, CustomerResolverService } from '@hcworkspace/shared/mep-license/feature';
-import { EstimatesComponent, EstimatesGuard, EstimatesResolverService, UserResolverService } from '@hcworkspace/hcui/estimates/feature';
+import { EstimatesComponent, EstimatesResolverService, UserResolverService } from '@hcworkspace/hcui/estimates/feature';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/feature';
 import { CustomerGuard } from './services/guards/customer.guard';
 import { JobsGuard } from './services/guards/jobs.guard'
@@ -37,7 +37,7 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard, JobsGuard],
     resolve: [DrawingsResolver],
     data: {
-      estimatesGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
     },
   },
   {
@@ -46,7 +46,7 @@ const routes: Routes = [
       import('@hcworkspace/livecount/graphical-takeoff/feature').then((m) => m.LivecountGraphicalTakeoffFeatureModule),
     canActivate: [MepAuthenticateGuard, CustomerGuard, JobsGuard],
     data: {
-      estimatesGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
     },
   },
   {
