@@ -1203,7 +1203,7 @@ describe('CanvasManager', () => {
     });
 
     it('should not set counted when properties do not have groupId', () => {
-      const properties = { id:'test1', counted: true}
+      const properties = { groupId: null, id:'test1', counted: true}
       spyResults = {
         Selector: {
           getGroupByObject: [],
