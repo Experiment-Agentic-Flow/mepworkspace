@@ -30,7 +30,7 @@
               {{ searchResult.name }}
             </div>
             <div id="searchItemActionContainer" class="actionsContainer">
-              <span id="searchItemSpinner" [mepSpinner]="searchResult.isDone" [mepSpinnerSize]="small" ></span>
+              <span id="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small" ></span>
               <div id="searchItemMatches" *ngIf="searchResult.isDone" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
                 {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
               </div>
