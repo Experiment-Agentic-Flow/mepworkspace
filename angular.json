@@ -5072,7 +5072,6 @@
             "main": "apps/livecount/src/main.ts",
             "polyfills": "apps/livecount/src/polyfills.ts",
             "tsConfig": "apps/livecount/tsconfig.app.json",
-            "aot": true,
             "assets": [
               "apps/livecount/src/favicon.ico",
               "apps/livecount/src/assets",
