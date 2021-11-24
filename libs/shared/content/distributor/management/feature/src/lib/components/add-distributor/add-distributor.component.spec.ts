@@ -298,7 +298,7 @@ describe('AddDistributorComponent', () => {
       component.industryControl.setValue('Electrical');
       fixture.detectChanges();
 
-      let spinnerStates = [];
+      const spinnerStates = [];
       spinnerStates.push(component.showBusy);
       component.onFormSubmit();
       spinnerStates.push(component.showBusy);
