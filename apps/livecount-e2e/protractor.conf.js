@@ -96,6 +96,11 @@ exports.config = {
     // './specs/polygonWorkspace/drawPolygonWorkspaceWithCustomStyle.e2e-spec.ts',
     // './specs/rectangularWorkspace/drawRectangularWorkspaceWithCustomStyle.e2e-spec.ts',
     // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteManualCountAnnotation.e2e-spec.ts',
+    // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
     // './specs/stickyNote/drawNote.e2e-spec.ts',
     // './specs/stickyNote/deleteNoteVerifyGreenToaster.e2e-spec.ts'
 
@@ -134,7 +139,7 @@ exports.config = {
     showColors: true,
     defaultTimeoutInterval: 600000,
     print: function () {
-
+      
     }
   },
   onPrepare() {

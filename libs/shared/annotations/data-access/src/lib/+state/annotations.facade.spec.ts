@@ -178,6 +178,19 @@ describe('AnnotationsFacade', () => {
     });
   });
 
+  describe('splitAnnotations', () => {
+    it('should dispatch an action to save a split annotation group', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      const expected = <any>{ id: "test" };
+
+      subject.splitAnnotations(expected);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitAnnotations(expected));
+    });
+  });
+
   describe('toggleCanvasRefresh', () => {
     it('should dispatch an action to change the canvas refresh behavior', () => {
       const storeStub = TestBed.inject(Store);
@@ -396,5 +409,33 @@ describe('AnnotationsFacade', () => {
         annotationsActions.annotationWorkspaceDetailScaleChanged(<any>detailScale)
       );
     });
+  });
+  
+  describe('selectedAnnotationNoteTextChanged', () => {
+    it('should dispatch a annotationNoteTextChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      const text = 'test';
+
+      facade.selectedAnnotationNoteTextChanged(text);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
+    });
+  });
+
+  it('selectedAnnotationLayerId$ should return the layerId of the selected annotation provided by selector from store', () => {
+    const expectedLayerId = 'layerId';
+    const storeStub = TestBed.inject(Store);
+    spyOn(storeStub, 'select').and.callFake((selector) => {
+      if (selector === annotationsQuery.getSelectedAnnotationLayerId) {
+        return of(expectedLayerId);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(AnnotationsFacade);
+    const emits = [];
+    subject.selectedAnnotationLayerId$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedLayerId);
   });
 });

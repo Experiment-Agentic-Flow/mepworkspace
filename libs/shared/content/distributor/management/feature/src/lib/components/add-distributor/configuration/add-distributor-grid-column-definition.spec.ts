@@ -26,12 +26,6 @@ describe('AddDistributorGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'distributorId',
-        expected: {
-          dataField: 'distributorId',
-        },
-      },
-      {
         propertyName: 'distributorAddress',
         expected: {
           dataField: 'distributorAddress',
@@ -71,6 +65,12 @@ describe('AddDistributorGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+
+    it('should use addressTemplate as the customCellTemplate for distributorAddress column', () => {
+      const definitions = TestBed.inject(AddDistributorGridColumnDefinition);
+
+      expect(definitions.distributorAddress.customCellTemplate.templateName).toEqual('addressTemplate');
     });
   });
 });
