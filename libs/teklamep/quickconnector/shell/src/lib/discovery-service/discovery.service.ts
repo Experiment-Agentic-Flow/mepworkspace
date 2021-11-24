@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import {Observable} from 'rxjs/Rx';
+import { Observable } from 'rxjs/Observable';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { IContentProviderService } from '../interfaces/content-provider-interface';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
@@ -8,6 +8,7 @@ import { Entity } from '../util/element-model';
 import { map } from 'rxjs/operators';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import 'rxjs/add/observable/of'
+import 'rxjs/add/observable/forkJoin';
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +28,7 @@ export class DiscoveryService implements IContentProviderService {
       return null;
     }
 
-    let entities:Entity[] = [];
+    const entities:Entity[] = [];
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
@@ -56,10 +57,10 @@ export class DiscoveryService implements IContentProviderService {
       return null;
     }
 
-    let entity = new Entity();
+    const entity = new Entity();
 
     topazEntitiy.contributors.forEach(contributor => {
-      if(contributor.provider == "stabi"){
+      if(contributor.provider === "stabi"){
         entity.id = topazEntitiy.componentId;
         entity.catalogArticleProperties = contributor.data.templateAttributes;
       }

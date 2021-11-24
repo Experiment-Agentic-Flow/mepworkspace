@@ -42,7 +42,7 @@ describe('DiscoveryService', () => {
   });
 
   it('getComponents with no ids', () => {
-    let result = service.getComponents([]);
+    const result = service.getComponents([]);
 
     expect(result).toEqual(null);
   });
@@ -64,20 +64,20 @@ describe('DiscoveryService', () => {
   });
 
   it('mapTopazEntities no contributors', () => {
-    let result = service.mapEntity(DataProviderMock.topazEntitiesNoContributorsMock[0]);
+    const result = service.mapEntity(DataProviderMock.topazEntitiesNoContributorsMock[0]);
     
     expect(result).toEqual(null);
   });
 
   it('mapTopazEntities no stabi contributors', () => {
-    let result = service.mapEntity(DataProviderMock.topazEntitiesNoStabiContributorsMock[0]);
+    const result = service.mapEntity(DataProviderMock.topazEntitiesNoStabiContributorsMock[0]);
     
-    let emptyEntity = new Entity();
+    const emptyEntity = new Entity();
     expect(result).toEqual(emptyEntity);
   });
 
   it('mapTopazEntities', () => {
-    let result = service.mapEntity(DataProviderMock.topazEntitiesMock[0]);
+    const result = service.mapEntity(DataProviderMock.topazEntitiesMock[0]);
 
     expect(result).not.toBe(null);
     expect(result.id).toEqual(DataProviderMock.topazMappedEntity.id);

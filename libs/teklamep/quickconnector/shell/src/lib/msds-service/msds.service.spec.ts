@@ -41,7 +41,7 @@ describe('MsdsService', () => {
   });
 
   it('getComponents with no ids', () => {
-    let result = service.getComponents([]);
+    const result = service.getComponents([]);
 
     expect(result).toEqual(null);
   });
@@ -63,7 +63,7 @@ describe('MsdsService', () => {
   });
 
   it('mapMsdsEntities', () => {
-    let result = service.mapEntities(DataProviderMock.msdsEntities);
+    const result = service.mapEntities(DataProviderMock.msdsEntities);
 
     expect(result).not.toBe(null);
     expect(result.length).toEqual(1);
