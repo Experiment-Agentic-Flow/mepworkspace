@@ -1,0 +1,72 @@
+.pattern-matches-area {
+  border-top: 1px solid #dbdbe0;
+  border-bottom: 1px solid #dbdbe0;
+  box-shadow: inset 0 1px 3px 0 rgb(0 0 0 / 7%);
+  width: calc(100% + 30px);
+  margin-left: -15px;
+  z-index: 10000;
+}
+
+.grid-container {
+  display: grid;
+  grid-gap: 10px;
+  grid-template-columns: repeat(6, 1fr);
+  max-height: 320px;
+  background-color: rgba(219, 219, 224, 0.33);
+  padding: 14px 25px;
+  user-select: none;
+}
+
+.grid-item {
+  width: 160px;
+  height: 160px;
+  left: 24px;
+  top: 24px;
+  background: #ffffff;
+  box-sizing: border-box;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.grid-item.active {
+  border: 1px solid #ffbe00;
+  color: #363545;
+}
+
+.grid-item .pattern-result-confidence {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 10px;
+  font-weight: normal;
+  padding-top: 7px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.grid-item .checkbox {
+  float: left;
+  padding-top: 10px;
+  z-index: 10000;
+}
+
+.grid-item [type='checkbox'] {
+  z-index: 10000;
+}
+
+.grid-item .match-image-container {
+  padding-top: 5px;
+}
+
+.grid-item .match-image {
+  position: absolute;
+  max-width: 124px;
+  max-height: 116px;
+}
+
+::ng-deep #scrollview {
+  height: auto;
+  position: absolute;
+  top: 0;
+  bottom: 300px;
+  padding: 20px;
+}

@@ -14,7 +14,7 @@ describe('AutoCountSearchResultComponent', () => {
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
-    spyOnAllFunctions(autocountFacade);    
+    spyOnAllFunctions(autocountFacade);
 
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -66,7 +66,96 @@ describe('AutoCountSearchResultComponent', () => {
         delta: 1,
         height: 1,
         width: 1,
-        matches: [],
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 1.0,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.84,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+        ],
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
@@ -86,6 +175,11 @@ describe('AutoCountSearchResultComponent', () => {
         emits.push(item);
       });
       expect(emits[0]).toEqual(searchResult);
+      expect(component.searchMatches.name).toEqual(searchResult.name);
+      expect(component.searchMatches.confidence).toEqual(searchResult.confidence);
+      expect(component.searchMatches.matches).toEqual(searchResult.matches);
+      expect(component.searchMatches.ignoreCounted).toBeTruthy();
+      expect(component.remainingSelectionCount).toEqual(searchResult.matches.length);
     });
   });
 
