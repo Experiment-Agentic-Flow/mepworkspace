@@ -19,7 +19,7 @@ import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 import { StateService } from '../../application-services/state.service';
 import { EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import {
   ManageExtendedWbsComponent,
@@ -379,6 +379,24 @@ describe('TakeoffAddItemComponent', () => {
       component.onCommitButtonClicked();
 
       expect(component.estimateLineItem.annotationGroupId).toEqual('1');
+    });
+
+    it('should set Manual origin value on estimate line item on commit', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.selectedLineItem$ = of(<EstimateLineItem>{ id: '1' });
+
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.estimateLineItem = <any>{ id: '1234', estimateId: 'estimateId' };
+      component.itemQuantity = <any>{ quantityForm: { valid: true } };
+
+      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
+
+      component.onCommitButtonClicked();
+
+      expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
     });
 
     it('should call saveLineItem with the wbs node information when isFeatureProWbsEnabled is false and workBreakdown control has value', () => {
