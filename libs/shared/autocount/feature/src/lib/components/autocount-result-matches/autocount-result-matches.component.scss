@@ -63,7 +63,7 @@
   max-height: 116px;
 }
 
-::ng-deep #scrollview {
+:host ::ng-deep #scrollview {
   height: auto;
   position: absolute;
   top: 0;
