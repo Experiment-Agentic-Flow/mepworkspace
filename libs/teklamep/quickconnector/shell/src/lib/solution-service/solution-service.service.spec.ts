@@ -13,7 +13,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { SolutionServiceMocks } from './solution-service.service.mocks';
 import { SolutionService } from './solution-service.service';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 const storeMock = {
   pipe() {
