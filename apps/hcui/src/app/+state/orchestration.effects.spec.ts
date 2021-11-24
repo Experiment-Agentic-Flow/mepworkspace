@@ -13,6 +13,7 @@ import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
@@ -53,9 +54,6 @@ describe('Orchestration effects', () => {
     };
 
     const estimateTakeoffFacadeStub = <any>{
-      get isEstimateTakeoffActivated$() {
-        return EMPTY;
-      },
       get estimateItemToCreate$() {
         return EMPTY;
       },
@@ -301,76 +299,12 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should be starts with /estimate-takeoff to  dispatch setActivateTakeoff true on ROUTER_NAVIGATION action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_NAVIGATION,
-      payload: {
-        routerState: {
-          url: '/estimate-takeoff',
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.activateEstimateTakeoff$).toBeObservable(
-      hot('a', { a: EstimateTakeoffActions.setActivateTakeoff({ activated: true }) })
-    );
-  });
-
-  it('should  not be starts with /estimate-takeoff to dispatch  setActivateTakeoff  false on ROUTER_REQUEST action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    const routerNavigatedAction = {
-      type: ROUTER_REQUEST,
-      payload: {
-        routerState: {
-          url: '/not/estimate-takeoff',
-        },
-      },
-    };
-    actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.deactivateEstimateTakeoff$).toBeObservable(
-      hot('a', { a: EstimateTakeoffActions.setActivateTakeoff({ activated: false }) })
-    );
-  });
-
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
-  });
-
-  describe('hideOpenedSlidersAndTakeoffButton$', () => {
-    using
-      .cases(
-        '/estimate-takeoff/audit-trail',
-        '/estimate-takeoff/custom-item',
-        '/estimate-takeoff/search',
-        '/graphical-takeoff'
-      )
-      .it(
-        'should dispatch clearSelectedLineItem, toggleAddTakeoffItemSlider, toggleManageWbsSlider when navigating to another page',
-        (urlValue) => {
-          const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-          const routerNavigatedAction = {
-            type: ROUTER_NAVIGATED,
-            payload: {
-              routerState: {
-                url: urlValue,
-              },
-            },
-          };
-          actions$ = hot('-a', { a: routerNavigatedAction });
-          expect(subject.hideOpenedSlidersAndTakeoffButton$).toBeObservable(
-            hot('-(abc)', {
-              a: EstimateTakeoffActions.clearSelectedLineItem(),
-              b: EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-              c: WbsActions.toggleManageWbsSlider({ isOpened: false }),
-            })
-          );
-        }
-      );
   });
 
   describe('graphicalQuantityChanged$', () => {
@@ -866,6 +800,16 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
       expect(subject.selectOrCreateEstimate$).toBeObservable(hot('a', { a: LayersActions.initializeEstimateTree() }));
     });
+  });
+
+  it('should dispatch [Drawings] Clear Drawings action on [Estimates] Clear Selected Estimate action', () => {
+    actions$ = hot('a', {
+      a: EstimateActions.clearSelectedEstimate(),
+    });
+
+    const effect = TestBed.inject(OrchestrationEffects);
+
+    expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
   });
 
   it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success when featureProWbs is true', () => {

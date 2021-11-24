@@ -675,6 +675,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
+      "split": "Split",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
@@ -687,7 +688,11 @@
       "undoInRun": "Undo",
       "deleteAnnotation": "Delete",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "adder": {
+        "enable": "Enable Adders",
+        "disable": "Disable Adders"
+      }
     },
     "drawingScale": {
       "noScale": "No Scale",
@@ -745,12 +750,27 @@
       "cardinalRotations": "90° Rotations",
       "customRotations": "Custom Rotations",
       "customRotationLabel": "Custom Rotation",
+      "customRotationResultsLabel": "Rotation Results",
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "End",
       "customRotationIntervalLabel": "Interval",
       "customRotationWarning": "Warning: Searches with more than one rotation could take a few minutes to execute.",
-      "editSelection":"Edit Selection"
+      "editSelection":"Edit Selection",
+      "graphicalElement":"Graphical element used for this Auto Count:"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Auto Count",
+      "primarySearchLabel": "Primary Search:",
+      "closeButton": "Close",
+      "drawResultsButton": "Draw Results"
+    },
+    "autoCountToast": {
+      "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
@@ -897,6 +917,10 @@
       "catalogNumber": "Catalog Number",
       "size": "Size"
     }
+  },
+  "origin": {
+    "Manual": "Manual",
+    "Model3D": "3D Model"
   },
   "source": {
     "ItemLibrary": "Item Library",
@@ -1156,10 +1180,6 @@
     "favoriteLists": "Favorites Lists"
   },
   "eula": {
-    "decline": "Decline",
-    "accept": "Accept",
-    "termsTitle": "Terms of Service",
-    "termsSubtitle": "You must agree to the terms of service to use this product.",
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
     "trialExpiredHeaderMessage": "We would hate to see you go!",

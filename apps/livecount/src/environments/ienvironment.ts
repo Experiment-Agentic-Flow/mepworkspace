@@ -5,7 +5,7 @@ export interface IEnvironment {
   envType: string;
   applicationId: string;
   readonly production: boolean;
-  tpassUrl: string;
+  tpaasUrl: string;
   redirectUrl: string;
   clientIdQ: string;
   consumerKey: string;
@@ -25,6 +25,7 @@ export interface IEnvironment {
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
   readonly annotationsURI: string;
+  readonly autocountURI: string;
   readonly annotationsStylesURI: string;
   readonly symbolPointsURI: string;
   readonly applicationSettingsURI: string;
@@ -61,6 +62,7 @@ interface IEnvironmentFeatures {
   autoCountTool: boolean;
   filters: boolean;
   mergeSplit: boolean;
+  canvasRendering: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -69,7 +71,7 @@ export class IEnvironmentTest implements IEnvironment {
   envType = null;
   applicationId = null;
   production = null;
-  tpassUrl = null;
+  tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
   consumerKey = null;
@@ -90,6 +92,7 @@ export class IEnvironmentTest implements IEnvironment {
   drawingConvertURI = null;
   drawingScalesURI = null;
   notificationsSettings = null;
+  autocountURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   regionLocales = null;

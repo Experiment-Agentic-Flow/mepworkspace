@@ -1,6 +1,7 @@
+import { CanvasSettings } from "@hcworkspace/data-models/estimate-models";
 import { Drawing, Scale } from "@hcworkspace/shared/drawings/data-access";
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { Observable } from "rxjs";
-import { CanvasSettings, FeatureToggleData } from "@hcworkspace/data-models/estimate-models";
 
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
@@ -25,6 +26,7 @@ export abstract class StateService {
     abstract featureStyles$: Observable<boolean>;
     abstract activeStyleId$: Observable<string>;
     abstract canvasSettings$: Observable<CanvasSettings>;
+    abstract activeLayerId$: Observable<string>;
 
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
@@ -35,4 +37,5 @@ export abstract class StateService {
     abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
+    abstract setActiveLayer(layerId: string);
 }

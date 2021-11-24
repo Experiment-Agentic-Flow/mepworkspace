@@ -12,14 +12,15 @@ import { Table } from '../models/table.model';
 describe('ReducerTests', () => {
   it('InitDistribution reducer test', () => {
     // Arrange
-    const expectedValidSelection = false;
-    const action = initActions.InitDistribution();
+    const expectedValidSelection = { spinnerLabel: 'Processing distribution', spinnerVisible: true };
+    const action = initActions.InitDistribution({ spinnerLabel: 'Processing distribution', spinnerVisible: true });
 
     // Act
     const newState = hangersReducer(initialHangersState, action);
 
     // Assert
-    expect(newState.validSelection).toBe(expectedValidSelection);
+    expect(newState.spinnerLabel).toBe(expectedValidSelection.spinnerLabel);
+    expect(newState.spinnerVisible).toBe(expectedValidSelection.spinnerVisible);
   });
   
   it('InitDistributionSuccess reducer test', () => {

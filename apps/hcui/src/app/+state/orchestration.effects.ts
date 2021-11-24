@@ -1,18 +1,27 @@
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import * as LayersActions  from '@hcworkspace/shared/layers/data-access';
+import * as DrawingsActions from '@hcworkspace/shared/drawings/data-access';
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, skipUntil} from 'rxjs/operators';
+import {
+  tap,
+  filter,
+  switchMapTo,
+  map,
+  switchMap,
+  withLatestFrom,
+  mergeMap,
+  catchError,
+  take,
+  skipUntil,
+} from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { combineLatest, of } from 'rxjs';
 
-import {
-  Estimate,
-  EstimateActions
-} from '@hcworkspace/hcui/estimates/data-access';
-import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access'
+import { Estimate, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -34,16 +43,22 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade, TokenRefreshSuccess } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade, RestLicenseService } from '@hcworkspace/shared/mep-license/data-access';
 import { PriceLaborService, PriceLaborPayload } from '@hcworkspace/hcui/shared/feature';
-import { Catalog, EstimateLineItem, LaborUnits, Tier, WbsNode, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  EstimateLineItem,
+  LaborUnits,
+  Tier,
+  WbsNode,
+  WbsTreeFilter,
+  WorkBreakdownTree,
+} from '@hcworkspace/data-models/estimate-models';
 import {
   BuildingDataSearchService,
   UpdateFittingItemLaborViewModel,
 } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import {
- MepAuthenticateActionTypes
-} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateActionTypes } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
 
@@ -66,21 +81,22 @@ export class OrchestrationEffects {
     private layersStateService: SharedLayerStateService
   ) {}
 
-  updateLicenseAccessToken$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
-      withLatestFrom(this.licenseFacade.license$),
-      skipUntil(this.licenseFacade.loaded$.pipe(filter(loaded => !!loaded))),
-      switchMap(([action, _]) => {
-        const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
-        return this.licenseService.updateAccessToken(oldAccessToken);
-      })
-    ),
-    { dispatch: false}
-  )
+  updateLicenseAccessToken$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(MepAuthenticateActionTypes.TokenRefreshSuccess),
+        withLatestFrom(this.licenseFacade.license$),
+        skipUntil(this.licenseFacade.loaded$.pipe(filter((loaded) => !!loaded))),
+        switchMap(([action, _]) => {
+          const oldAccessToken = (action as TokenRefreshSuccess).payload.expiredToken.accessToken;
+          return this.licenseService.updateAccessToken(oldAccessToken);
+        })
+      ),
+    { dispatch: false }
+  );
 
-  @Effect()
-  navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
+  
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
     switchMap(() => {
       return of(new CollapseTicksheetPanel(false));
@@ -88,10 +104,10 @@ export class OrchestrationEffects {
     tap(() => {
       this.router.navigate(['drawings'], { state: { waitForResolver: true } });
     })
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  navigateToDrawings$ = this.actions$.pipe(
+  
+  navigateToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.createEstimateSuccess),
     switchMapTo(this.licenseFacade.featureDrawingList$),
     tap((featureDrawingList) => {
@@ -101,28 +117,28 @@ export class OrchestrationEffects {
         this.router.navigate(['drawings'], { state: { waitForResolver: false } });
       }
     })
-  );
+  ), { dispatch: false });
 
-  @Effect({ dispatch: false })
-  navigateToProjectEstimates$ = this.actions$.pipe(
+  
+  navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
     filter(
       (action) => action.type === createProjectSuccess.type
     ),
     tap((action: any) => {
       this.router.navigate([`./estimates/${action.payload.id}`], { state: { waitForResolver: false } });
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  customSizeAdded$ = this.actions$.pipe(
+  
+  customSizeAdded$ = createEffect(() => this.actions$.pipe(
     ofType(PicklistsActionTypes.CustomSizeAdded),
     map((action: CustomSizeAdded) => {
       return new TakeoffSetCustomSize(action.sizeId);
     })
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  apiError$ = this.actions$.pipe(
+  
+  apiError$ = createEffect(() => this.actions$.pipe(
     ofType(
       CloseoutActionTypes.ApiErrorCloseout,
       EstimateActions.apiErrorEstimates,
@@ -133,37 +149,13 @@ export class OrchestrationEffects {
     tap(([errorString, auth]: [any, boolean]) => {
       this.navigateApiError(errorString);
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  priceUpdateApplied$ = this.actions$.pipe(
+  
+  priceUpdateApplied$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
     map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({id: action.payload}))
-  );
-
-  @Effect()
-  activateEstimateTakeoff$ = this.actions$.pipe(
-    ofType(ROUTER_NAVIGATION),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    filter(({ url }) => {
-      return url.startsWith('/estimate-takeoff');
-    }),
-    map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
-  );
-
-  @Effect()
-  deactivateEstimateTakeoff$ = this.actions$.pipe(
-    ofType(ROUTER_REQUEST),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    filter(({ url }) => {
-      return !url.startsWith('/estimate-takeoff');
-    }),
-    map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: false }))
-  );
+  ));
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(
@@ -171,25 +163,8 @@ export class OrchestrationEffects {
       map(() => ContactsLoadContactsAction())
     )
   );
-
-  @Effect()
-  hideOpenedSlidersAndTakeoffButton$ = this.actions$.pipe(
-    ofType(ROUTER_NAVIGATED),
-    map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url,
-    })),
-    filter(({ url }) => {
-      return url.startsWith('/estimate-takeoff') || url.startsWith('/graphical-takeoff');
-    }),
-    mergeMap(() => [
-      EstimateTakeoffActions.clearSelectedLineItem(),
-      EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: false }),
-      WbsActions.toggleManageWbsSlider({ isOpened: false }),
-    ])
-  );
-
-  @Effect()
-  graphicalQuantityChanged$ = this.actions$.pipe(
+  
+  graphicalQuantityChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
     withLatestFrom(
       this.estimateTakeoffFacade.selectedLineItem$,
@@ -221,12 +196,12 @@ export class OrchestrationEffects {
           })
         );
     })
-  );
+  ));
 
-  @Effect()
-  laborUnitsChanged$ = this.actions$.pipe(
+  
+  laborUnitsChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.changeLaborUnits),
-    switchMap(action => {
+    switchMap((action) => {
       return this.estimateLineItemSummaryService
         .getEstimateLineItemsForPriceUpdate(action.estimate.id, [Catalog.BuildingData])
         .pipe(
@@ -266,15 +241,12 @@ export class OrchestrationEffects {
             if (laborUpdated) {
               return this.estimateLineItemsLaborUpdated();
             } else {
-              return this.revertEditedEstimateLaborUnits(
-                action.estimate,
-                action.oldLaborUnits
-              );
+              return this.revertEditedEstimateLaborUnits(action.estimate, action.oldLaborUnits);
             }
           })
         );
     })
-  );
+  ));
 
   cacheLineItemToCreate$ = createEffect(() =>
     this.actions$.pipe(
@@ -286,29 +258,38 @@ export class OrchestrationEffects {
   );
 
   updateEstimates$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.loadEstimatesSuccess),
-      map((action) => {
-        const allEstimates: Estimate[] = cloneDeep(action.estimates);
-        allEstimates.forEach((estimate: Estimate) => {
-          if (estimate.workBreakdownTreeList.length === 0) {
-            return this.updateEstimateWbsTreeList(estimate);
-          }
-          else {
-            return of(estimate);
-          }
-        });
-        return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
-      })
-    ));
+  this.actions$.pipe(
+    ofType(EstimateActions.loadEstimatesSuccess),
+    map((action) => {
+      const allEstimates: Estimate[] = cloneDeep(action.estimates);
+      allEstimates.forEach((estimate: Estimate) => {
+        if (estimate.workBreakdownTreeList.length === 0) {
+          return this.updateEstimateWbsTreeList(estimate);
+        }
+        else {
+          return of(estimate);
+        }
+      });
+      return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
+    })
+  ));
 
   selectOrCreateEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
+      withLatestFrom(this.layersStateService.featureLayers$),
+      filter(([action, layersFeature]) => layersFeature),
+      map((action) => {
+        return LayersActions.initializeEstimateTree();
+      })
+    )
+  );
+
+  clearDrawings$ = createEffect(() =>
   this.actions$.pipe(
-    ofType(EstimateActions.selectEstimate, EstimateActions.createEstimateSuccess),
-    withLatestFrom(this.layersStateService.featureLayers$),
-    filter(([action, layersFeature]) => layersFeature),
+    ofType(EstimateActions.clearSelectedEstimate),
     map((action) => {
-      return LayersActions.initializeEstimateTree();
+      return new DrawingsActions.ClearDrawings();
     })
   ));
 
@@ -351,9 +332,10 @@ export class OrchestrationEffects {
       tier: Tier.Base,
     };
 
-    return this.wbsFacade.getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter).pipe(
-      take(1)).
-      subscribe((wbsReferenceData) => {
+    return this.wbsFacade
+      .getRegionalWbsReferenceDataByTierAndIndustry(wbsFilter)
+      .pipe(take(1))
+      .subscribe((wbsReferenceData) => {
         const correspondingRefTrees = wbsReferenceData.map((wbsTree) => {
           return <WorkBreakdownTree>{
             id: wbsTree.treeId,
@@ -367,19 +349,16 @@ export class OrchestrationEffects {
   }
 
   private estimateLineItemsLaborUpdated() {
-    return [EstimateActions.changeLaborSavingStatus({change: false})];
+    return [EstimateActions.changeLaborSavingStatus({ change: false })];
   }
 
-  private revertEditedEstimateLaborUnits(
-    estimate: Estimate,
-    oldLaborUnits: LaborUnits
-  ) {
+  private revertEditedEstimateLaborUnits(estimate: Estimate, oldLaborUnits: LaborUnits) {
     estimate.laborUnits = oldLaborUnits;
     this.toastService.error(this.translocoService.translate('estimates.laborUnitsUpdateError'));
 
     return [
-      EstimateActions.revertEditedEstimateLaborUnits({estimate}),
-      EstimateActions.changeLaborSavingStatus({change: false}),
+      EstimateActions.revertEditedEstimateLaborUnits({ estimate }),
+      EstimateActions.changeLaborSavingStatus({ change: false }),
     ];
   }
 

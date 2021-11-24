@@ -1,13 +1,80 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
+import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { PriceSettingsDistributorsGridColumnDefinition } from './configuration/price-settings-distributors-grid-column-defenition';
+import { PriceSettingsDistributorsGridConfig } from './configuration/price-settings-distributors-grid.config';
+import { StateService } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
+import { takeUntil, take } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { Breadcrumb } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-price-settings',
   templateUrl: './price-settings.component.html',
   styleUrls: ['./price-settings.component.scss'],
+  providers: [PriceSettingsDistributorsGridConfig, PriceSettingsDistributorsGridColumnDefinition],
 })
-export class PriceSettingsComponent implements OnInit {
-  constructor(private translocoService: TranslocoService) {}
 
-  ngOnInit(): void {}
+export class PriceSettingsComponent implements OnInit, OnDestroy {
+  private rootRoutes: Breadcrumb[] = [];
+  gridOptions: MEPGridOptions;
+  private unsubscribe = new Subject();
+
+  constructor(
+    private translocoService: TranslocoService,
+    private router: Router,
+    private gridConfig: PriceSettingsDistributorsGridConfig,
+    private stateService: StateService,
+    private distributorPricingFacade: DistributorPricingFacade
+  ) {
+    stateService.startingBreadcrumb$.pipe(take(1)).subscribe((routes) => (this.rootRoutes = routes));
+  }
+
+  ngOnInit(): void {
+    this.gridOptions = this.setupGridOptions();
+    this.setupDataSource();
+  }
+
+  private setupDataSource() {
+    this.stateService.loadMyDistributors();
+    this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
+      this.gridOptions.dataSource = myDistributors;
+    });
+  }
+
+  private setupGridOptions(): MEPGridOptions {
+    const options = this.gridConfig.getGridOptions();
+    options.loadPanel = { enabled: false };
+
+    options.editing.allowUpdating = false;
+    options.scrolling.showScrollbar = 'onHover';
+    options.selection = createSelectionOptions({
+      mode: 'multiple',
+      showCheckBoxesMode: 'always',
+      allowSelectAll: true
+    });
+    options.onSelectionChanged = this.onPickDistributors;
+
+    options.noDataInfoGraphic = {
+      imageSrc: 'assets/estimation/images/sad-faces.svg',
+      title: this.translocoService.translateObject('distributorPricing.distributorsGrid.noDataInfographicTitle'),
+      message: this.translocoService.translateObject('distributorPricing.distributorsGrid.noDataInfographicMessage'),
+      showOnlyOnInitialLoad: false,
+    };
+    return options;
+  }
+
+  private onPickDistributors = (event) => {
+    this.distributorPricingFacade.selectDistributors(event.selectedRowsData);
+  };
+
+  onCancelClick() {
+    this.router.navigate([this.rootRoutes[0].path]);
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
 }

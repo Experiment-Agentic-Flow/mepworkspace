@@ -5,6 +5,9 @@ import { Route, RouterModule } from '@angular/router';
 import { PriceSettingsComponent } from './components/price-settings/price-settings.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -19,7 +22,14 @@ export const distributorsPricingFeatureRoutes: Route[] = [
   },
 ];
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(distributorsPricingFeatureRoutes), TranslocoModule],
+  imports: [
+    CommonModule,
+    RouterModule.forChild(distributorsPricingFeatureRoutes),
+    TranslocoModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUiModule,
+    SharedContentDistributorSharedUiModule,
+  ],
   declarations: [DistributorPricingComponent, PriceSettingsComponent],
   providers: [
     {

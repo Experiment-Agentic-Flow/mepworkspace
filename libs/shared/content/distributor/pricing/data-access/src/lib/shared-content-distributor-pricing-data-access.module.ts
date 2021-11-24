@@ -1,9 +1,20 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { StoreModule } from '@ngrx/store';
+
+import * as fromDistributorPricing from './+state/distributor-pricing.reducer';
 import { DistributorPricingDataAccessConfig } from './config/distributor-pricing-data-access.config';
+import { DistributorPricingFacade } from './+state/distributor-pricing.facade';
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [
+    CommonModule,
+    StoreModule.forFeature(
+      fromDistributorPricing.DISTRIBUTOR_PRICING_FEATURE_KEY,
+      fromDistributorPricing.distributorPricingReducer
+    ),
+  ],
+  providers: [DistributorPricingFacade],
 })
 export class SharedContentDistributorPricingDataAccessModule {
   static forRoot(

@@ -11,6 +11,7 @@ import { ProductLine } from '../..';
 import { EType } from '../enums/eType';
 import { ViewBodyFilter } from '../models/body-filter-property';
 import { ComponentBodyFilter } from '../models/component-filter-property';
+import { FileResponse } from '../models/file-response';
 import { Manufacturer } from '../models/manufacturer';
 import { PropertyConstants } from '../util/property-constants';
 import { PropertyMapping } from '../util/property-mapping';
@@ -112,6 +113,13 @@ export class ContentService implements IContentService {
       values: [productLine],
     };
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
+    if (PropertyMapping.ProductClassNameMap.get(fitting) === 'Pipe') {
+      const fittingTypeFilter: ViewBodyFilter = {
+        property: PropertyConstants.ProductType,
+        values: [PropertyMapping.ProductClassNameMap.get(fitting)],
+      };
+      bodyFilters.push(fittingTypeFilter);
+    }
     if (discipline !== Discipline.Piping) {
       const shapeFilter: ViewBodyFilter = {
         property: '',
@@ -131,23 +139,16 @@ export class ContentService implements IContentService {
     return this.httpClient.post<any>(this.getViewCreationUrl(), bodyParameters).pipe(
       concatMap((result) => {
         ContentService.viewId = result.viewId;
-        return this.getBatchData(this.getComponentsUrl(result.viewId), null);
-      })
-    );
-  }
-
-  /**
-   * Get components based on view filters and components filters
-   * @param viewBodyFilters view filters
-   * @param componentsBodyFilters components filters
-   */
-  getComponents(viewBodyFilters: ViewBodyFilter[], componentsBodyFilters: ComponentBodyFilter[]) {
-    const bodyParameters = this.createViewBodyParameters(viewBodyFilters);
-    return this.httpClient.post<any>(this.getViewCreationUrl(), bodyParameters).pipe(
-      concatMap((result) => {
-        ContentService.viewId = result.viewId;
-        const bodyParameters = this.createComponentsBodyParameters(componentsBodyFilters);
-        return this.getBatchData(this.getComponentsUrl(result.viewId), bodyParameters);
+        return this.httpClient.get<any>(this.getViewSummaryUrl(result.viewId));
+      }),
+      mergeMap((viewSummary) => {
+        const requests: Observable<any>[] = [];
+        const numberOfRequests = Math.ceil(viewSummary.itemCount / 100);
+        for (let i = 1; i <= numberOfRequests; i++) {
+          requests.push(this.httpGet(this.getComponentsUrl(viewSummary.viewId, i)));
+        }
+        const numberOfConcurrentRequests = 10;
+        return this.getBatchData(this.batchGetJoinedRequests(requests, numberOfConcurrentRequests));
       })
     );
   }
@@ -191,7 +192,7 @@ export class ContentService implements IContentService {
         ContentService.viewId = result.viewId;
         const bodyParameters = this.createComponentsBodyParameters(componentBodyFilers);
         return this.httpClient.post(
-          this.getComponentsUrl(result.viewId, numberOfItemsOnPage, pageIndex),
+          this.getComponentsUrl(result.viewId, pageIndex, numberOfItemsOnPage),
           bodyParameters
         );
       })
@@ -202,9 +203,9 @@ export class ContentService implements IContentService {
    * Get the file data from topaz file service
    * @param fileIds Id of the file
    */
-  getFiles(fileIds: string[]): Observable<any> {
+  getFiles(fileIds: string[]): Observable<FileResponse> {
     const filesUrl = this.getFilesUrl(fileIds);
-    return this.httpClient.get(filesUrl);
+    return this.httpClient.get<FileResponse>(filesUrl);
   }
 
   /**
@@ -270,6 +271,14 @@ export class ContentService implements IContentService {
   }
 
   /**
+   * Get the view summary url
+   * @param viewName
+   */
+  private getViewSummaryUrl(viewId: string) {
+    return `${this.viewServiceBaseUrl}ComponentViews/${viewId}`;
+  }
+
+  /**
    * Get the view deletion url
    * @param viewId
    */
@@ -283,7 +292,7 @@ export class ContentService implements IContentService {
    * @param pageSize
    * @param pageNumber
    */
-  private getComponentsUrl(viewId: string, pageSize = 100, pageNumber = this.firstPage) {
+  private getComponentsUrl(viewId: string, pageNumber = this.firstPage, pageSize = 100) {
     return `${this.viewServiceBaseUrl}ComponentViews/${viewId}/Components?pagination.pageSize=${pageSize}&pagination.pageNumber=${pageNumber}`;
   }
 
@@ -337,15 +346,13 @@ export class ContentService implements IContentService {
       return this.stringEmpty;
     }
 
-    if (componentBodyFilers.length === 0) {
-      const getAllComponentsFilter: ComponentBodyFilter = {
-        property: 'attributes',
-        attribute: 'Units',
-        value: 'Metric',
-        operand: 'eq',
-      };
-      componentBodyFilers.push(getAllComponentsFilter);
-    }
+    const stabiComponentsFilter: ComponentBodyFilter = {
+      field: 'provider',
+      value: 'stabi',
+      operand: 'eq',
+    };
+    componentBodyFilers.push(stabiComponentsFilter);
+
     let body = `
     {
       "expressions": [`;
@@ -371,13 +378,8 @@ export class ContentService implements IContentService {
    * @param url :string
    * @returns Observable<any>
    */
-  private getBatchData(url: string, bodyParameters: any): Observable<any> {
-    return this.batchGet({
-      url,
-      bodyParameters: bodyParameters,
-      pageToken: false,
-      pageNumber: this.firstPage,
-    }).pipe(
+  private getBatchData(batchGetFunction: Observable<any>): Observable<any> {
+    return batchGetFunction.pipe(
       map((batch) => {
         return {
           data: batch.data,
@@ -412,6 +414,24 @@ export class ContentService implements IContentService {
   }
 
   /**
+   * Batchs get
+   * @param getter :any
+   * @param params :any
+   * @returns Observable<any>
+   */
+  private batchGetJoinedRequests(requests: Observable<any>[], numberOfConcurrentRequests: number): Observable<any> {
+    return this.getJoinedRequests(requests, numberOfConcurrentRequests).pipe(
+      concatMap((result: any) => {
+        if (!result || !result.moreRequests) {
+          return of(result);
+        } else {
+          return this.batchGetJoinedRequests(requests, numberOfConcurrentRequests).pipe(startWith(result));
+        }
+      })
+    );
+  }
+
+  /**
    * Http post
    * @param url
    * @param bodyParameters
@@ -429,6 +449,16 @@ export class ContentService implements IContentService {
     return this.httpClient.get(url);
   }
 
+  private getJoinedRequests(requests: Observable<any>[], numberOfConcurrentRequests: number): Observable<any> {
+    return forkJoin(requests.splice(0, numberOfConcurrentRequests)).pipe(
+      map((results) => {
+        return {
+          data: results.map((result) => result.items).reduce((accumulator, value) => accumulator.concat(value), []),
+          moreRequests: !requests.length ? false : true,
+        };
+      })
+    );
+  }
   /**
    * Gets one page
    * @param url

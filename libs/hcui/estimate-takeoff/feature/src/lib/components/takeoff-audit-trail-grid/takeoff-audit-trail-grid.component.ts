@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { createExtensionMethods, MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, take, takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
@@ -26,12 +26,13 @@ import {
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
-import { CatalogTranslated, EstimateLineItem, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, EstimateLineItem, OriginTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -55,6 +56,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   sourceFilterValues: CatalogTranslated[] = [];
+  originValues: OriginTranslated[] = [];
 
   deletedWbsNodes: WbsNode[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
@@ -78,11 +80,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
       this.sourceFilterValues = this.gridConfigFactory.getSourceFilterValues(viewType);
+      this.originValues = this.gridConfigFactory.getOriginValues();
       this.createGridOptions();
     });
 
@@ -139,6 +143,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         return {
           store: this.sourceFilterValues,
           filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
+        };
+      },
+      valueExpr: 'key',
+      displayExpr: 'translation',
+    };
+
+    this.gridOptions.columns.find((col) => col.dataField === 'origin').lookup = {
+      dataSource: (options) => {
+        return {
+          store: this.originValues,
+          filter: options.data ? ['Origin', '=', options.data.Origin] : null,
         };
       },
       valueExpr: 'key',
@@ -272,6 +287,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   ngAfterViewInit() {
+    this.estimateTakeoffFacade.isAuditTrailLoaded$
+      .pipe(
+        filter((loaded) => !loaded),
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(() => {
+        this.refreshGrid();
+      });
+
     this.stateService.featureLineItemAttachments$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((featureLineItemAttachments) => {

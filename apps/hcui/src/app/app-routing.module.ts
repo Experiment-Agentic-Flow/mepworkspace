@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { Route, RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import {
   adminpicklistRoutes,
@@ -30,11 +30,12 @@ import {
 } from '@hcworkspace/shared/mep-license/feature';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
 import {
+  EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
   EstimatesResolverService,
-  estimatesRoutes,
   EstimateV1Guard,
+  UserResolverService,
 } from '@hcworkspace/hcui/estimates/feature';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -50,13 +51,44 @@ import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/sh
 import { HcuiMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { AntiFeatureFlagGuard, FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AccessGuard } from './services/guards/access.guard';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
+
+const estimatesRoutes: Route[] = [
+  {
+    path: '',
+    component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+    },
+    data: {
+      antiFeatureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
+    },
+    canActivate: [AntiFeatureFlagGuard],
+  },
+  {
+    path: ':projectId',
+    pathMatch: 'full',
+    component: EstimatesComponent,
+    resolve: {
+      EstimatesResolverService,
+      user: UserResolverService,
+    },
+    data: {
+      featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
+      menuType: HcuiMenuType.Projects,
+      menuItemIds: ['menuEstimates'],
+    },
+    canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
+    canActivateChild: [FeatureFlagGuard],
+  },
+];
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

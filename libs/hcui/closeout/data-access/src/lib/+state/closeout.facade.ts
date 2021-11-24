@@ -26,7 +26,6 @@ import {
 @Injectable({
   providedIn: 'root',
 })
-
 export class CloseoutFacade {
   loadedLabor$ = this.store.pipe(select(closeoutQuery.getLoadedLabor));
   labor$ = this.store.pipe(select(closeoutQuery.getLabor));
@@ -282,6 +281,10 @@ export class CloseoutFacade {
     this.store.dispatch(
       CloseoutActions.createGeneralExpensePayloadModelUsingLineItem({ data: generalExpensePayloadModel, estimateId })
     );
+  }
+
+  saveSubUsingLineItemData(data: ContractPayloadModel) {
+    this.store.dispatch(CloseoutActions.saveSubPayloadModelUsingLineItem({ data }));
   }
 
   updateSubUsingLineItemData(data: SubContractorGroup, estimateId: string) {
