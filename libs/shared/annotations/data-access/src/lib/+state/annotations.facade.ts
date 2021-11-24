@@ -28,6 +28,7 @@ export class AnnotationsFacade {
   selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentsCount);
   selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
+  selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -80,6 +81,10 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 
+  splitAnnotations(annotationGroups: AnnotationGroup[]) {
+    this.store.dispatch(AnnotationActions.splitAnnotations(annotationGroups))
+  }
+
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {
     this.store.dispatch(AnnotationActions.toggleCanvasRefresh(isCanvasRefreshEnabled));
   }
@@ -107,7 +112,10 @@ export class AnnotationsFacade {
   selectedAnnotationStyleChanged(styleId: string){
     this.store.dispatch(AnnotationActions.annotationStyleChanged(styleId));
   }
-
+  
+  selectedAnnotationNoteTextChanged(text: string) {
+    this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
+  }
   selectedAnnotationWorkspaceLabelChanged(label: string) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceLabelChanged(label));
   }
