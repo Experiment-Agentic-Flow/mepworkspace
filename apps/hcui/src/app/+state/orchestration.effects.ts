@@ -21,7 +21,7 @@ import { cloneDeep } from 'lodash';
 import { combineLatest, of } from 'rxjs';
 
 import { Estimate, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
-import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
+import { createProjectSuccess } from '@hcworkspace/shared/projects/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {

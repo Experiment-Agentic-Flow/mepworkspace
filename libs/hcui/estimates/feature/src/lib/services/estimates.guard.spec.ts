@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { readFirst, hot } from '@nrwl/angular/testing';
 import { using } from 'jasmine-test-cases';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { MockService } from 'ng-mocks';
 
 describe('Estimates Guard', () => {

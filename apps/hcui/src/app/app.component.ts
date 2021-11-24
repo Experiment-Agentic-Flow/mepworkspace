@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';

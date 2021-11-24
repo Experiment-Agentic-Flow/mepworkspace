@@ -146,7 +146,6 @@
       "@hcworkspace/hcui/attachments/feature": ["libs/hcui/attachments/feature/src/index.ts"],
       "@twebcomponents/tc-emb-api": ["tc-emb-api/src/index.ts"],
       "@hcworkspace/shared/drawings/ui": ["libs/shared/drawings/ui/src/index.ts"],
-      "@hcworkspace/hcui/projects/data-access": ["libs/hcui/projects/data-access/src/index.ts"],
       "@hcworkspace/hcui/projects/model": ["libs/hcui/projects/model/src/index.ts"],
       "@hcworkspace/teklamep/shared/content-service": ["libs/teklamep/shared/content-service/src/index.ts"],
       "@hcworkspace/hcui/adminpicklist": ["libs/hcui/adminpicklist/src/index.ts"],
@@ -204,7 +203,8 @@
         "libs/shared/content/provider/topaz/discovery/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
-      "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"]
+      "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
+      "@hcworkspace/shared/projects/data-access": ["libs/shared/projects/data-access/src/index.ts"],
     }
   },
   "exclude": ["node_modules", "tmp"]

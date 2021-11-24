@@ -24,7 +24,7 @@ import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-ac
 import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { STYLES_FEATURE_KEY} from '@hcworkspace/shared/styles/data-access';
-import { PROJECTS_FEATURE_KEY } from '@hcworkspace/hcui/projects/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/projects/data-access';
 import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
 export interface AppState {
   router: fromRouter.RouterReducerState;
