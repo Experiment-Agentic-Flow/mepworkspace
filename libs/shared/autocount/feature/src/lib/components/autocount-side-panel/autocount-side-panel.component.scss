@@ -87,5 +87,20 @@
         }
       }
     }
+
+    .dx-accordion-item-body {
+      padding: 0;
+    }
+    .search-pattern-image {
+      background: $col_gray_0;
+
+      img {
+        padding: 5px;
+        max-height: 88px;
+        max-width: 100%;
+        display: block;
+        margin: 0 auto;
+      }
+    }
   }
 }
