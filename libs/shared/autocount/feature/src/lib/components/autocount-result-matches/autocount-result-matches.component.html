@@ -1,0 +1,31 @@
+<div id="matchesList" class="pattern-matches-area">
+  <dx-scroll-view #scrollview>
+    <div class="grid-container">
+      <div
+        *ngFor="let match of searchMatches?.matches; let i = index"
+        class="grid-item"
+        [ngClass]="match.selected ? 'active' : ''"
+        (click)="toggleSelected($event, i)"
+      >
+        <header>
+          <div class="col-md-8">
+            <div class="checkbox" >
+              <label id="pattern-match-modal-select-match-{{ i }}">
+                <input [(ngModel)]="match.selected" type="checkbox" />
+                <span class="check"></span>
+              </label>
+            </div>
+            <div id="pattern-match-modal-match-confidence-{{ i }}" class="pattern-result-confidence">
+              {{ match.confidence.toFixed(3) }}
+            </div>
+          </div>
+        </header>
+        <main>
+          <div class="match-image-container">
+            <img class="match-image" [src]="match.imgDataURL" />
+          </div>
+        </main>
+      </div>
+    </div>
+  </dx-scroll-view>
+</div>

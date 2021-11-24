@@ -761,7 +761,8 @@
       "autoCountLabel": "Comptage automatique",
       "primarySearchLabel": "Recherche primaire:",
       "closeButton": "Fermer",
-      "drawResultsButton": "Dessiner les résultats"
+      "drawResultsButton": "Dessiner les résultats",
+      "uncountedResults": "résultats de recherche non comptés"
     },
     "autoCountToast": {
       "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",

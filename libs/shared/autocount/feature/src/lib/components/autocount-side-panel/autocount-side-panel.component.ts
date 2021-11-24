@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -13,7 +14,7 @@ import { StateService } from '../../application-services/state.service';
 export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   @Input() isOpen: boolean;
 
-  @Output() autoCountPanelCancelled = new EventEmitter();  
+  @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<SearchResult>();
   @Output() newSearchClicked = new EventEmitter();
 
@@ -24,7 +25,11 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
 
   searchResults$: Observable<SearchResult[]>;
 
-  constructor(private autocountFacade: AutocountFacade, private stateService: StateService) {
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private stateService: StateService,
+    private cropImageService: CropImageService
+  ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
   }
 
@@ -89,6 +94,23 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowSearchResult(searchResult: SearchResult) {
-    this.showAutoCountSearchResult.emit(searchResult);    
+    searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
+    searchResult.matches.forEach((match) => (match.selected = true));
+
+    searchResult.matches.forEach((match) => {
+      const patternSearchAreaArray = [
+        {
+          patternHeight: match.height,
+          patternWidth: match.width,
+          patternX: match.centerX,
+          patternY: match.centerY,
+        },
+      ] as PatternSearchArea[];
+      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 50).then((item) => {
+        match.imgDataURL = item[0];
+      });
+    });
+
+    this.showAutoCountSearchResult.emit(searchResult);
   }
 }
