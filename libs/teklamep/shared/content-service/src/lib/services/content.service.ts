@@ -53,8 +53,8 @@ export class ContentService implements IContentService {
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductClass,
-      values: fittings.map((fitting) => PropertyMapping.ProductClassNameMap.get(fitting)),
+      property: PropertyConstants.ProductType,
+      values: [].concat(...fittings.map((fitting) => PropertyMapping.ProductTypeNameMap.get(fitting))),
     };
     let manufacturersList = [];
     return this.getProductClassifications(PropertyConstants.ManufacturerName, [disciplineFilter, fittingsFilter]).pipe(
@@ -105,21 +105,14 @@ export class ContentService implements IContentService {
       values: [discipline],
     };
     const fittingsFilter: ViewBodyFilter = {
-      property: PropertyConstants.ProductClass,
-      values: [PropertyMapping.ProductClassNameMap.get(fitting)],
+      property: PropertyConstants.ProductType,
+      values: PropertyMapping.ProductTypeNameMap.get(fitting),
     };
     const productLineFilter: ViewBodyFilter = {
       property: PropertyConstants.ProductLine,
       values: [productLine],
     };
     let bodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
-    if (PropertyMapping.ProductClassNameMap.get(fitting) === 'Pipe') {
-      const fittingTypeFilter: ViewBodyFilter = {
-        property: PropertyConstants.ProductType,
-        values: [PropertyMapping.ProductClassNameMap.get(fitting)],
-      };
-      bodyFilters.push(fittingTypeFilter);
-    }
     if (discipline !== Discipline.Piping) {
       const shapeFilter: ViewBodyFilter = {
         property: '',
