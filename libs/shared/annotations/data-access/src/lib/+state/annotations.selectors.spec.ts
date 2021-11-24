@@ -76,12 +76,12 @@ describe('Annotations Selectors', () => {
                 estimateLineItemId: 'takeoff-id',
                 measureType: 'length',
                 annotations: [
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
-                  <Annotation>{ type: 'line', length: 10, counted: null }, 
-                  <Annotation>{ type: 'line', length: 100, counted: false }, 
-                  <Annotation>{ type: 'line', length: 1000, counted: true }, 
-                  <Annotation>{ type: 'line', length: 10000, counted: undefined }, 
-                  <Annotation>{ type: 'line', length: 100000 }, 
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'line', length: 10, counted: null },
+                  <Annotation>{ type: 'line', length: 100, counted: false },
+                  <Annotation>{ type: 'line', length: 1000, counted: true },
+                  <Annotation>{ type: 'line', length: 10000, counted: undefined },
+                  <Annotation>{ type: 'line', length: 100000 },
                 ],
               },
             },
@@ -143,9 +143,9 @@ describe('Annotations Selectors', () => {
                 estimateLineItemId: 'takeoff-id',
                 measureType: 'length',
                 annotations: [
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
-                  <Annotation>{ type: 'circle', adder: 1000, counted: true }, 
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', adder: 1000, counted: true },
+                  <Annotation>{ type: 'line', length: 1, counted: true },
                 ],
               },
             },
@@ -162,9 +162,9 @@ describe('Annotations Selectors', () => {
                 estimateLineItemId: 'takeoff-id',
                 measureType: 'length',
                 annotations: [
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
-                  <Annotation>{ type: 'circle', counted: true }, 
-                  <Annotation>{ type: 'line', length: 1, counted: true }, 
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', counted: true },
+                  <Annotation>{ type: 'line', length: 1, counted: true },
                 ],
               },
             },
@@ -319,7 +319,7 @@ describe('Annotations Selectors', () => {
     });
 
   });
-  
+
   describe('getAnnotationLength', () => {
   it('should return selected annotation length', () => {
     storeState = {
@@ -597,6 +597,57 @@ describe('Annotations Selectors', () => {
       expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
     });
   });
+
+  it('should return the selected annotation layer id', () =>{
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: '123',
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'},
+          annotations:[{id:'1', layerId: 'layer-id'}],
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationLayerId(storeState);
+    expect(result).toEqual(storeState.annotations.annotationGroups[0].annotations[0].layerId);
+  })
+
+  it('should return the empty string if annotation layer id is null', () =>{
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: '123',
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'},
+          annotations:[]
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationLayerId(storeState);
+    expect(result).toEqual('');
+  });
+
+  it('should return the empty string annotation layer id when no selected annotation', () =>{
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: null,
+        annotationGroups: <AnnotationGroup[]> [{
+          id: '123',
+          user: {id: 'id', name: 'test'},
+          annotations:[]
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationLayerId(storeState);
+    expect(result).toEqual('');
+  })
 
   describe('getCountedValueByAnnotationId', () => {
     it('should return true if selected annotation counted value is true', () => {
