@@ -55,6 +55,10 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 
 import { SharedTermsOfServiceDataAccessModule,  StateService as TermsStateServiceInterface,} from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
+import { SharedContentDistributorManagementDataAccessModule } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { distributorManagementConfig } from './module-configs/distributor-management.config';
+
 @NgModule({
   declarations: [AppComponent, ProjectsComponent],
   imports: [
@@ -90,6 +94,8 @@ import { TermsStateService } from './module-services/terms-state.service';
     SharedNavigationFeatureModule,
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     GainsightModule.forRoot(gainsightConfig),
+    SharedContentDistributorManagementFeatureModule,
+    SharedContentDistributorManagementDataAccessModule.forRoot(distributorManagementConfig),
   ],
   providers: [
     {

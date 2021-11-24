@@ -5,7 +5,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   applicationId: 'construction-xchange',
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-cxui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
@@ -23,4 +23,5 @@ export const environment: IEnvironment = {
   applicationHome: 'welcome',
   aptrinsicKey: '',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
+  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
 };
