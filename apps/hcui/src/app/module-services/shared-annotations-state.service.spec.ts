@@ -386,10 +386,39 @@ describe('SharedAnnotationStateService', () => {
     expect(emits[0]).toEqual('12');
   });
 
-  it('should return style id based on active layer with styleReferenceId undefined', () => {
+  it('should return style id not based on active layer if styleReferenceId is undefined', () => {
     const mockLayer = { id: 'node-id', metadata: { styleReferenceId: undefined} };
     const layersFacadeStub = TestBed.inject(LayersFacade);
     layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if metadata is undefined', () => {
+    const mockLayer = { id: 'node-id', metadata: undefined };
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if layer is undefined', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(undefined);
     const stylesFacadeStub = TestBed.inject(StylesFacade);
     stylesFacadeStub.activeStyleId$ = of('1');
 

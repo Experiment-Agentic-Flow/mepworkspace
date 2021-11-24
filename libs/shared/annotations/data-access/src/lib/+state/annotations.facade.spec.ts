@@ -422,4 +422,20 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
     });
   });
+
+  it('selectedAnnotationLayerId$ should return the layerId of the selected annotation provided by selector from store', () => {
+    const expectedLayerId = 'layerId';
+    const storeStub = TestBed.inject(Store);
+    spyOn(storeStub, 'select').and.callFake((selector) => {
+      if (selector === annotationsQuery.getSelectedAnnotationLayerId) {
+        return of(expectedLayerId);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(AnnotationsFacade);
+    const emits = [];
+    subject.selectedAnnotationLayerId$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedLayerId);
+  });
 });

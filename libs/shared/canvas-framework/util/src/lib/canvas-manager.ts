@@ -903,7 +903,6 @@ export class CanvasManager {
           strokeWidth:
             objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].strokeWidth : properties.strokeWidth,
           styleId: properties.styleId,
-          layerId: properties.layerId,
           circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
           radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
         });
@@ -973,7 +972,7 @@ export class CanvasManager {
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
-  
+
 
   updateObjectTakeoff(properties: any) {
     var object;
