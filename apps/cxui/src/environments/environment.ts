@@ -22,6 +22,6 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   applicationHome: 'welcome',
   aptrinsicKey: '',
-  termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices' //"http://localhost:50010/termsofservices";
-
+  termsURI:'https://dev-services.trimbleplatform.ninja/termsofservices', //"http://localhost:50010/termsofservices";
+  distributorManagementURI :'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship'
 };

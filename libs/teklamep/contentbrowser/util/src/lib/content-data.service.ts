@@ -27,7 +27,6 @@ export class ContentDataService {
   };
   readonly discipline = 'Discipline';
   readonly manufacturer = 'Manufacturer';
-  readonly stabiContributorName = 'stabi';
   readonly httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
@@ -165,7 +164,6 @@ export class ContentDataService {
           numberOfItemsOnPage
         )
         .toPromise());
-    results.items = results.items.filter((item) => !!this.getStabiContributors(item));
     results.items
       .filter((item) => !item.image || !item.trimbimUrl)
       .forEach((element) => {
@@ -244,7 +242,8 @@ export class ContentDataService {
   }
 
   getStabiContributors(source: any) {
-    return source.contributors.find((contributor) => contributor.provider === this.stabiContributorName);
+    const stabiContributorName = 'stabi';
+    return source.contributors.find((contributor) => contributor.provider === stabiContributorName);
   }
 
   private getAllComponents(filters: FilterProperties): Observable<any> {
@@ -258,9 +257,7 @@ export class ContentDataService {
     }
     return this.contentService.getAllComponents(bodyFilters).pipe(
       map((results) => {
-        results = results.filter((item) =>
-          item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)
-        );
+        results = results.filter((item) => !!this.getStabiContributors(item));
         ContentDataService.components.items = results;
         ContentDataService.components.filters = filters;
         ContentDataService.components.haveloaded = true;
