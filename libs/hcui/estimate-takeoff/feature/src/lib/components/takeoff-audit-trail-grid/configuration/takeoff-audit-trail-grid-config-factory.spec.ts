@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { of } from 'rxjs';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-config-factory';
-import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { CatalogTranslated, OriginTranslated } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
   const catalogNaMechanical: CatalogTranslated[] = [
@@ -34,11 +34,20 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     },
   ];
 
+  const origin: OriginTranslated[] = [
+    {
+      key: 'Manual',
+      translation: 'Manual',
+    },
+    {
+      key: '3D Model',
+      translation: '3D Model'
+    }
+  ];
+
   beforeEach(() => {
-    const stateServiceStub = <any>{
-      currencySymbol$: of('$e')
-    };
     TestBed.configureTestingModule({
+      imports: [ TranslocoTestingModule ],
       providers: [
         TakeoffAuditTrailGridConfigFactory,
         {
@@ -77,6 +86,10 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
             },
           }),
         },
+        { 
+          provide: TRANSLOCO_CONFIG,
+          useValue: { missingHandler: { logMissingKey: false } }
+        }
       ],
     });
   });
@@ -127,6 +140,21 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     const result = gridConfigFactory.getSourceFilterValues(ContentViewType.Swiss);
 
     expect(result).toEqual(catalogSwiss);
+  });
+
+  it('should show the origin value', () => {
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = (text) => {
+      if(text === 'origin.Manual') {
+        return <any>'Manual';
+      }
+      return <any>'3D Model';
+    };
+
+    const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
+    const result = gridConfigFactory.getOriginValues();
+
+    expect(result).toEqual(origin);
   });
 });
 

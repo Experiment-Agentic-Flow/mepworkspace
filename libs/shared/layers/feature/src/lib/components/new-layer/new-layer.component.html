@@ -4,8 +4,8 @@
             <div class="row">
                 <div class="form-group col">
                     <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
-                    <input type="text" class="theme-input" 
-                      placeholder="{{t('enterName')}}"  [uniqueItemName]="createLayerForm.get('name').value" [sourceListFieldName] = "'nodeName'" [sourceListToCompare]="layers$"
+                    <input type="text" class="theme-input"
+                      placeholder="{{t('enterName')}}"  [uniqueItemName]="createLayerForm.get('name').value" [sourceListFieldName] = "'nodeName'" [sourceListToCompare]="activeLayers$"
                       formControlName="name">
                     <label class="theme-input-error-message"
                         *ngIf="this.submitted && this.formControls.name.errors?.required">
@@ -19,14 +19,14 @@
             <div class="row">
                 <div class="form-group col">
                     <label class="theme-input-label">{{t('defaultStyle')}}</label>
-                    <ng-select [items]="styles$ | async" 
-                        [addTag]="true" 
+                    <ng-select [items]="styles$ | async"
+                        [addTag]="true"
                         [selectOnTab]="true"
-                        formControlName="layerDefaultStyle" 
-                        [clearable]="false" 
-                        placeholder="{{t('selectStyle')}}" 
+                        formControlName="layerDefaultStyle"
+                        [clearable]="false"
+                        placeholder="{{t('selectStyle')}}"
                         [searchable]="false"
-                        bindValue="id" 
+                        bindValue="id"
                         bindLabel="name"
                         >
                     </ng-select>

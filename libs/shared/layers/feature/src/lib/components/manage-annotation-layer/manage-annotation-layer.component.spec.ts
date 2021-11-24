@@ -22,7 +22,7 @@ class CdkTrapFocusStubDirective {
 
 const layersFacadeStub = {
   toggleCreateLayerDialog() { },
-  layers$: of([]),
+  activeLayers$: of([]),
   isPopupVisible$: of(),
   isLayerSaveInProgress$: of(),
   deleteLayer() { },
@@ -171,11 +171,11 @@ describe('ManageAnnotationLayerComponent', () => {
     component.onShowing(event);
     fixture.detectChanges();
   });
-  
+
   it('should call mepGrid refresh() on ngOnInit()', () => {
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-    
+
     component.ngOnInit();
     fixture.detectChanges();
 
