@@ -38,20 +38,20 @@ export class DistributorPricingEffects {
     )
   );
 
-  submitPriceSearchRequest$ = createEffect(() =>
+  publishDistributors$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DistributorPricingActions.submitPriceSearchRequest),
+      ofType(DistributorPricingActions.publishDistributors),
       withLatestFrom(this.distributorPriceFacade.correlationId$),
       switchMap(([action, correlationId]) =>
-        this.distributorPricingService.submitPriceSearchRequest(correlationId, action.payload.distributors).pipe(
-          map(result => {
-            if (result){
-              return DistributorPricingActions.submitPriceSearchRequestSuccess();
+        this.distributorPricingService.publishDistributors(correlationId, action.payload).pipe(
+          map((result) => {
+            if (result) {
+              return DistributorPricingActions.publishDistributorsSuccess();
             }
-            return DistributorPricingActions.submitPriceSearchRequestFailure();
+            return DistributorPricingActions.publishDistributorsFailure();
           }),
           catchError(() => {
-            return of(DistributorPricingActions.submitPriceSearchRequestFailure());
+            return of(DistributorPricingActions.publishDistributorsFailure());
           })
         )
       )

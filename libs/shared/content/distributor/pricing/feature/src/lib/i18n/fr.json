@@ -11,7 +11,8 @@
     "getPrices": "Obtenir des prix",
     "listTitle": "Sélectionner les distributeurs",
     "cancel": "Annuler",
-    "getPricesTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
+    "getPricesTooltip": "Obtenir des prix",
+    "getPricesDisableTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
   },
   "priceResultsPage": {
     "priceResults": "Résultats de tarification"

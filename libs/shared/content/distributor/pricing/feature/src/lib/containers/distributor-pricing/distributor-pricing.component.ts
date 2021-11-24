@@ -38,10 +38,8 @@ export class DistributorPricingComponent implements OnInit {
   }
 
   private setupBreadCrumb(url: string): Breadcrumb[] {
-    console.log('url is: ' + url);
-
     switch (url) {
-      case '/summary/pricing':
+      case this.stateService.pricingRoute:
         return [
           ...this.startingBreadcrumb,
           {
@@ -49,7 +47,7 @@ export class DistributorPricingComponent implements OnInit {
             path: this.stateService.pricingRoute,
           },
         ];
-      case '/summary/pricing/pricing-results':
+      case this.stateService.priceResultsRoute:
         return [
           ...this.startingBreadcrumb,
           {

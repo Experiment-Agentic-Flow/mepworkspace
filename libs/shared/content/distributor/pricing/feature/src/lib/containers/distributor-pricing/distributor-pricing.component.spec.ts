@@ -26,6 +26,7 @@ describe('DistributorPricingComponent', () => {
           children: [
             { path: 'summary', component: StubComponent },
             { path: 'summary/pricing', component: StubComponent },
+            { path: 'summary/pricing/pricing-results', component: StubComponent },
           ],
         },
       ];
@@ -43,7 +44,7 @@ describe('DistributorPricingComponent', () => {
                   { name: 'Summary', path: '/summary' },
                 ]),
                 pricingRoute: '/summary/pricing',
-                priceResultsRoute: '/summary/pricing/price-results',
+                priceResultsRoute: '/summary/pricing/pricing-results',
               }),
           },
         ],
@@ -52,8 +53,6 @@ describe('DistributorPricingComponent', () => {
       router = TestBed.inject(Router);
     })
   );
-
-  beforeEach(() => {});
 
   it('should create', () => {
     const fixture = TestBed.createComponent(DistributorPricingComponent);
@@ -144,7 +143,7 @@ describe('DistributorPricingComponent', () => {
           name: translocoService.translateObject('distributorPricing.priceSettingsPage.priceResults', {
             value: 'Price Results',
           }),
-          path: '/summary/pricing/price-results',
+          path: '/summary/pricing/pricing-results',
         },
       ]);
     });

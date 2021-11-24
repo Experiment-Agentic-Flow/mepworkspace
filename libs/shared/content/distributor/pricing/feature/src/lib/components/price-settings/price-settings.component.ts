@@ -4,7 +4,7 @@ import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user
 import { PriceSettingsDistributorsGridColumnDefinition } from './configuration/price-settings-distributors-grid-column-defenition';
 import { PriceSettingsDistributorsGridConfig } from './configuration/price-settings-distributors-grid.config';
 import { StateService } from '../../application-services/state.service';
-import { Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
@@ -19,9 +19,10 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 })
 export class PriceSettingsComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
+  isBusy = false;
+  selectedDistributors: Distributor[] = [];
   private unsubscribe = new Subject();
   private rootRoutes: Breadcrumb[] = [];
-  selectedDistributors: Distributor[] = [];
 
   constructor(
     private translocoService: TranslocoService,
@@ -71,16 +72,29 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
     this.selectedDistributors = event.selectedRowsData;
   };
 
+  onGetPrices() {
+    this.isBusy = true;
+    this.distributorPricingFacade.publishDistributors(this.selectedDistributors);
+
+    this.distributorPricingFacade.isPublishDistributorsSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.isBusy = false;
+        this.router.navigate([this.stateService.priceResultsRoute]);
+      });
+
+    this.distributorPricingFacade.isPublishDistributorsFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.isBusy = false;
+      });
+  }
+
   onCancelClick() {
     this.router.navigate([this.rootRoutes[0].path]);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
-  }
-
-  onGetPrices() {
-    this.distributorPricingFacade.submitPriceSearchRequest(this.selectedDistributors);
-    this.router.navigate(['summary/pricing/pricing-results']);
   }
 }

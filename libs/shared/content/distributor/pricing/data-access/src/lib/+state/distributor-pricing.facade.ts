@@ -12,23 +12,30 @@ import { Actions, ofType } from '@ngrx/effects';
 export class DistributorPricingFacade {
   isPublishPricingItemsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.publishPricingItemsSuccess));
   isPublishPricingItemsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishPricingItemsFailure));
+  isPublishDistributorsSuccess$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsSuccess));
+  isPublishDistributorsFailure$ = this.actions$.pipe(ofType(DistributorPricingActions.publishDistributorsFailure));
   correlationId$ = this.store.select(distributorPricingQuery.getCorrelationId);
+  selectedDistributors$ = this.store.select(distributorPricingQuery.getSelectedDistributors)
 
   constructor(private store: Store<DistributorPricingPartialState>, private actions$: Actions) {}
 
-  submitPriceSearchRequest(distributors: Distributor[]) {
+  publishDistributors(distributors: Distributor[]) {
     this.store.dispatch(
-      DistributorPricingActions.submitPriceSearchRequest({
-        payload: { correlationId: 'test', distributors: distributors },
+      DistributorPricingActions.publishDistributors({
+        payload: distributors,
       })
     );
   }
 
-  publishPricingItems(applicationId: string, aggregateId: string, pricingItems: PricingItem[]){
-    this.store.dispatch(DistributorPricingActions.publishPricingItems({payload: {
-      applicationId,
-      aggregateId,
-      pricingItems
-    }}))
+  publishPricingItems(applicationId: string, aggregateId: string, pricingItems: PricingItem[]) {
+    this.store.dispatch(
+      DistributorPricingActions.publishPricingItems({
+        payload: {
+          applicationId,
+          aggregateId,
+          pricingItems,
+        },
+      })
+    );
   }
 }
