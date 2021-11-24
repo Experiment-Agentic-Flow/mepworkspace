@@ -18,8 +18,8 @@ describe('ResultsPanelComponent', () => {
       resultsComponentMock = {
         config: undefined,
         selectedItems: [],
-        setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
-        setSearchResults: (results: any[]) => {},
+        setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
+        setSearchResults: (results: any[]) => { },
         paginationMode: 'client',
         pageSize: undefined,
         pageChanged: new EventEmitter(),
@@ -40,14 +40,14 @@ describe('ResultsPanelComponent', () => {
       });
 
       const searchFacadeStub = MockService(SearchFacade, {
-        updateSearchTerm() {},
+        updateSearchTerm() { },
         isSearching$: EMPTY,
         pageSize$: EMPTY,
         pageNumber$: EMPTY,
         totalResultsCount$: EMPTY,
         searchResults$: EMPTY,
         selectedSearchResults$: EMPTY,
-        updatePageSize() {},
+        updatePageSize() { },
       });
 
       TestBed.configureTestingModule({
@@ -295,6 +295,32 @@ describe('ResultsPanelComponent', () => {
       fixture.detectChanges();
 
       expect(resultsComponentMock.selectedItems).toEqual(['1']);
+    });
+
+    it('should emit an event with the selected search result item', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { paginationMode: 'client' },
+      });
+
+      const selectedSearchItem = { id: '1' }
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.selectedSearchResults$ = of([selectedSearchItem]);
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      const component = fixture.componentInstance;
+      component.itemSelected.emit = jasmine.createSpy('emit');
+
+      fixture.detectChanges();
+
+      expect(component.itemSelected.emit).toHaveBeenCalledWith({
+        actionKey: 'selectedItem',
+        args: { data: selectedSearchItem },
+      });
     });
 
     it('should not show begin your search image when the search triggered', () => {

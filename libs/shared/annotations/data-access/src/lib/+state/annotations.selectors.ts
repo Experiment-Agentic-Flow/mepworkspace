@@ -87,6 +87,8 @@ const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationG
 
 const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
 
+const getSelectedAnnotationLayerId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.layerId || '');
+
 function getAnnotationTotalLength(annotations: Annotation[]) {
   return annotations
   .filter((x) => {
@@ -103,6 +105,14 @@ function getAnnotationTotalLength(annotations: Annotation[]) {
     return length;
   }, 0);
 }
+
+const getSelectedAnnotationId = createSelector(getAnnotationsState, (state) => state.selectedAnnotationId);
+const getCountedValueByAnnotationId = createSelector(getSelectedAnnotationGroup, getSelectedAnnotationId, (selectedAnnotation, selectedAnnotationId) => {
+  if (selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine || selectedAnnotation?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.pointGroup) {
+    const annotation = selectedAnnotation.annotations.filter((x) => x.id === selectedAnnotationId);
+    return annotation[0]?.hasOwnProperty('counted') && annotation[0].counted !== null ? annotation[0].counted : false;
+  }
+});
 
 export const annotationsQuery = {
   getAnnotationsTemplate,
@@ -122,4 +132,7 @@ export const annotationsQuery = {
   getSelectedAnnotationSegmentsCount,
   getSelectedAnnotationGroup,
   getSelectedAnnotationStyleId,
+  getSelectedAnnotationLayerId,
+  getSelectedAnnotationId,
+  getCountedValueByAnnotationId
 };

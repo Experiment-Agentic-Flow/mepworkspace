@@ -7,13 +7,17 @@
           "distributorId": "100",
           "name": "Test 100",
           "address1": "100 Test Street",
+          "city": "City 100",
+          "stateProvince": "Province100",
+          "country": "USA",
+          "postalCode": "12100",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 1
+              "distance": 1609
             }
           ]
         },
@@ -22,13 +26,17 @@
           "distributorId": "101",
           "name": "Test 101",
           "address1": "101 Test Street",
+          "city": "City 101",
+          "stateProvince": "Province101",
+          "country": "USA",
+          "postalCode": "12101",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 4
+              "distance": 6437
             }
           ]
         },
@@ -37,13 +45,17 @@
           "distributorId": "102",
           "name": "Test 102",
           "address1": "102 Test Street",
+          "city": "City 102",
+          "stateProvince": "Province102",
+          "country": "USA",
+          "postalCode": "12102",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 5
+              "distance": 8047
             }
           ]
         },
@@ -52,13 +64,17 @@
           "distributorId": "103",
           "name": "Test 103",
           "address1": "103 Test Street",
+          "city": "City 103",
+          "stateProvince": "Province103",
+          "country": "USA",
+          "postalCode": "12103",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 8
+              "distance": 12875
             }
           ]
         },
@@ -67,13 +83,17 @@
           "distributorId": "104",
           "name": "Test 104",
           "address1": "104 Test Street",
+          "city": "City 104",
+          "stateProvince": "Province104",
+          "country": "USA",
+          "postalCode": "12104",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 11
+              "distance": 17703
             }
           ]
         },
@@ -82,13 +102,17 @@
           "distributorId": "105",
           "name": "Test 105",
           "address1": "105 Test Street",
+          "city": "City 105",
+          "stateProvince": "Province105",
+          "country": "USA",
+          "postalCode": "12105",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 14
+              "distance": 22531
             }
           ]
         },
@@ -97,13 +121,17 @@
           "distributorId": "106",
           "name": "Test 106",
           "address1": "106 Test Street",
+          "city": "City 106",
+          "stateProvince": "Province106",
+          "country": "USA",
+          "postalCode": "12106",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -112,13 +140,17 @@
           "distributorId": "107",
           "name": "Test 107",
           "address1": "107 Test Street",
+          "city": "City 107",
+          "stateProvince": "Province107",
+          "country": "USA",
+          "postalCode": "12107",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -127,13 +159,17 @@
           "distributorId": "108",
           "name": "Test 108",
           "address1": "108 Test Street",
+          "city": "City 108",
+          "stateProvince": "Province108",
+          "country": "USA",
+          "postalCode": "12108",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 17
+              "distance": 27359
             }
           ]
         },
@@ -142,13 +178,17 @@
           "distributorId": "109",
           "name": "Test 109",
           "address1": "109 Test Street",
+          "city": "City 109",
+          "stateProvince": "Province109",
+          "country": "USA",
+          "postalCode": "12109",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 20
+              "distance": 32187
             }
           ]
         },
@@ -157,13 +197,17 @@
           "distributorId": "110",
           "name": "Test 110",
           "address1": "110 Test Street",
+          "city": "City 110",
+          "stateProvince": "Province110",
+          "country": "USA",
+          "postalCode": "12110",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 22
+              "distance": 35406
             }
           ]
         },
@@ -172,13 +216,17 @@
           "distributorId": "111",
           "name": "Test 111",
           "address1": "111 Test Street",
+          "city": "City 111",
+          "stateProvince": "Province111",
+          "country": "USA",
+          "postalCode": "12111",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 25
+              "distance": 40234
             }
           ]
         },
@@ -186,14 +234,17 @@
           "id": "112",
           "distributorId": "112",
           "name": "Test 112",
-          "address1": "112 Test Street",
+          "city": "City 112",
+          "stateProvince": "Province112",
+          "country": "USA",
+          "postalCode": "12112",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -201,14 +252,18 @@
           "id": "113",
           "distributorId": "113",
           "name": "Test 113",
-          "address1": "113 Test Street",
+          "address1": "",
+          "city": "City 113",
+          "stateProvince": "Province113",
+          "country": "USA",
+          "postalCode": "12113",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 33
+              "distance": 53108
             }
           ]
         },
@@ -217,13 +272,16 @@
           "distributorId": "114",
           "name": "Test 114",
           "address1": "114 Test Street",
+          "city": "City 114",
+          "country": "USA",
+          "postalCode": "12114",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 37
+              "distance": 59546
             }
           ]
         },
@@ -232,13 +290,17 @@
           "distributorId": "115",
           "name": "Test 115",
           "address1": "115 Test Street",
+          "city": "",
+          "stateProvince": "Province115",
+          "country": "USA",
+          "postalCode": "12115",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 50
+              "distance": 80467
             }
           ]
         },
@@ -247,22 +309,26 @@
           "distributorId": "234235",
           "name": "AMP",
           "address1": "206 Tanglewood Rd.",
-          "address2": "Jamestown, NY 14701",
+          "address2": "P.O. BOX 29860",
+          "city": "Jamestown",
+          "stateProvince": "NY",
+          "country": "USA",
+          "postalCode": "14701",
           "industry": "Electrical",
           "statusDate": "2021-11-03 18:29",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 10
+              "distance": 16093
             },
             {
               "zipCode": "23456",
-              "distance": 20
+              "distance": 32187
             },
             {
               "zipCode": "34567",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -271,22 +337,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Mechanical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -295,22 +364,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Electrical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -319,22 +391,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Plumbing",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -343,22 +418,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Mechanical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -367,22 +445,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Plumbing",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -391,22 +472,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Electrical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -415,22 +499,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Mechanical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -439,22 +526,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "H&V",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -463,22 +553,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Plumbing",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -487,22 +580,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Electrical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -511,22 +607,25 @@
           "distributorId": "23798",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "H&V",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -542,15 +641,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 1
+              "distance": 1609
             },
             {
               "zipCode": "23456",
-              "distance": 2
+              "distance": 3218
             },
             {
               "zipCode": "34567",
-              "distance": 3
+              "distance": 4828
             }
           ]
         },
@@ -559,6 +658,10 @@
           "distributorId": "1",
           "name": "One",
           "address1": "111 High Street",
+          "city": "City 111",
+          "stateProvince": "Province111",
+          "country": "USA",
+          "postalCode": "10111",
           "industry": "Plumbing",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -568,6 +671,10 @@
           "distributorId": "2",
           "name": "Two",
           "address1": "222 High Street",
+          "city": "City 222",
+          "stateProvince": "Province222",
+          "country": "USA",
+          "postalCode": "10222",
           "industry": "Electrical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -577,6 +684,10 @@
           "distributorId": "3",
           "name": "Three",
           "address1": "333 High Street",
+          "city": "City 333",
+          "stateProvince": "Province333",
+          "country": "USA",
+          "postalCode": "10333",
           "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -586,6 +697,10 @@
           "distributorId": "4",
           "name": "Four",
           "address1": "444 High Street",
+          "city": "City 444",
+          "stateProvince": "Province444",
+          "country": "USA",
+          "postalCode": "10444",
           "industry": "H&V",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -595,6 +710,10 @@
           "distributorId": "5",
           "name": "Five",
           "address1": "555 High Street",
+          "city": "City 555",
+          "stateProvince": "Province555",
+          "country": "USA",
+          "postalCode": "10555",
           "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -604,6 +723,10 @@
           "distributorId": "6",
           "name": "Six",
           "address1": "666 High Street",
+          "city": "City 666",
+          "stateProvince": "Province666",
+          "country": "USA",
+          "postalCode": "10666",
           "industry": "Electrical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -613,6 +736,10 @@
           "distributorId": "7",
           "name": "Seven",
           "address1": "777 High Street",
+          "city": "City 777",
+          "stateProvince": "Province777",
+          "country": "USA",
+          "postalCode": "10777",
           "industry": "Plumbing",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -622,6 +749,10 @@
           "distributorId": "8",
           "name": "Eight",
           "address1": "888 High Street",
+          "city": "City 888",
+          "stateProvince": "Province888",
+          "country": "USA",
+          "postalCode": "10888",
           "industry": "Plumbing",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -631,6 +762,10 @@
           "distributorId": "9",
           "name": "Nine",
           "address1": "999 High Street",
+          "city": "City 999",
+          "stateProvince": "Province999",
+          "country": "USA",
+          "postalCode": "10999",
           "industry": "H&V",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -640,6 +775,10 @@
           "distributorId": "10",
           "name": "Can't delete one",
           "address1": "999 High Street",
+          "city": "City 999",
+          "stateProvince": "Province999",
+          "country": "USA",
+          "postalCode": "10999",
           "industry": "Electrical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -649,6 +788,10 @@
           "distributorId": "11",
           "name": "Can't delete two",
           "address1": "999 High Street",
+          "city": "City 999",
+          "stateProvince": "Province999",
+          "country": "USA",
+          "postalCode": "10999",
           "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Rejected"
@@ -662,13 +805,17 @@
           "distributorId": "100",
           "name": "Test 100",
           "address1": "100 Test Street",
+          "city": "City 100",
+          "stateProvince": "Province100",
+          "country": "USA",
+          "postalCode": "12100",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 1
+              "distance": 1609
             }
           ]
         },
@@ -677,13 +824,17 @@
           "distributorId": "101",
           "name": "Test 101",
           "address1": "101 Test Street",
+          "city": "City 101",
+          "stateProvince": "Province101",
+          "country": "USA",
+          "postalCode": "12101",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 4
+              "distance": 6437
             }
           ]
         },
@@ -692,13 +843,17 @@
           "distributorId": "102",
           "name": "Test 102",
           "address1": "102 Test Street",
+          "city": "City 102",
+          "stateProvince": "Province102",
+          "country": "USA",
+          "postalCode": "12102",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 5
+              "distance": 8047
             }
           ]
         },
@@ -707,13 +862,17 @@
           "distributorId": "103",
           "name": "Test 103",
           "address1": "103 Test Street",
+          "city": "City 103",
+          "stateProvince": "Province103",
+          "country": "USA",
+          "postalCode": "12103",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 8
+              "distance": 12875
             }
           ]
         },
@@ -722,13 +881,17 @@
           "distributorId": "104",
           "name": "Test 104",
           "address1": "104 Test Street",
+          "city": "City 104",
+          "stateProvince": "Province104",
+          "country": "USA",
+          "postalCode": "12104",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 11
+              "distance": 17703
             }
           ]
         },
@@ -737,13 +900,17 @@
           "distributorId": "105",
           "name": "Test 105",
           "address1": "105 Test Street",
+          "city": "City 105",
+          "stateProvince": "Province105",
+          "country": "USA",
+          "postalCode": "12105",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 14
+              "distance": 22531
             }
           ]
         },
@@ -752,13 +919,17 @@
           "distributorId": "106",
           "name": "Test 106",
           "address1": "106 Test Street",
+          "city": "City 106",
+          "stateProvince": "Province106",
+          "country": "USA",
+          "postalCode": "12106",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -767,13 +938,17 @@
           "distributorId": "107",
           "name": "Test 107",
           "address1": "107 Test Street",
+          "city": "City 107",
+          "stateProvince": "Province107",
+          "country": "USA",
+          "postalCode": "12107",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -782,13 +957,17 @@
           "distributorId": "108",
           "name": "Test 108",
           "address1": "108 Test Street",
+          "city": "City 108",
+          "stateProvince": "Province108",
+          "country": "USA",
+          "postalCode": "12108",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 17
+              "distance": 27359
             }
           ]
         },
@@ -797,13 +976,17 @@
           "distributorId": "109",
           "name": "Test 109",
           "address1": "109 Test Street",
+          "city": "City 109",
+          "stateProvince": "Province109",
+          "country": "USA",
+          "postalCode": "12109",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 20
+              "distance": 32187
             }
           ]
         },
@@ -812,13 +995,17 @@
           "distributorId": "110",
           "name": "Test 110",
           "address1": "110 Test Street",
+          "city": "City 110",
+          "stateProvince": "Province110",
+          "country": "USA",
+          "postalCode": "12110",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 22
+              "distance": 35406
             }
           ]
         },
@@ -827,13 +1014,17 @@
           "distributorId": "111",
           "name": "Test 111",
           "address1": "111 Test Street",
+          "city": "City 111",
+          "stateProvince": "Province111",
+          "country": "USA",
+          "postalCode": "12111",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 25
+              "distance": 40234
             }
           ]
         },
@@ -841,14 +1032,17 @@
           "id": "112",
           "distributorId": "112",
           "name": "Test 112",
-          "address1": "112 Test Street",
+          "city": "City 112",
+          "stateProvince": "Province112",
+          "country": "USA",
+          "postalCode": "12112",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -856,14 +1050,18 @@
           "id": "113",
           "distributorId": "113",
           "name": "Test 113",
-          "address1": "113 Test Street",
+          "address1": "",
+          "city": "City 113",
+          "stateProvince": "Province113",
+          "country": "USA",
+          "postalCode": "12113",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 33
+              "distance": 53108
             }
           ]
         },
@@ -872,13 +1070,16 @@
           "distributorId": "114",
           "name": "Test 114",
           "address1": "114 Test Street",
+          "city": "City 114",
+          "country": "USA",
+          "postalCode": "12114",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 37
+              "distance": 59546
             }
           ]
         },
@@ -887,13 +1088,17 @@
           "distributorId": "115",
           "name": "Test 115",
           "address1": "115 Test Street",
+          "city": "",
+          "stateProvince": "Province115",
+          "country": "USA",
+          "postalCode": "12115",
           "industry": "Electrical",
           "statusDate": "2021-10-18 13:00",
           "status": "Approved",
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 50
+              "distance": 80467
             }
           ]
         },
@@ -902,22 +1107,26 @@
           "distributorId": "111111",
           "name": "AMP",
           "address1": "206 Tanglewood Rd.",
-          "address2": "Jamestown, NY 14701",
+          "address2": "P.O. BOX 29860",
+          "city": "Jamestown",
+          "stateProvince": "NY",
+          "country": "USA",
+          "postalCode": "14701",
           "industry": "Electrical",
           "statusDate": "2021-11-03 18:29",
           "status": "Rejected",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 10
+              "distance": 16093
             },
             {
               "zipCode": "23456",
-              "distance": 20
+              "distance": 32187
             },
             {
               "zipCode": "34567",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -926,22 +1135,25 @@
           "distributorId": "222222",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
-          "address2": "Danville, VA 24540",
+          "city": "Danville",
+          "stateProvince": "VA",
+          "country": "USA",
+          "postalCode": "24540",
           "industry": "Mechanical",
           "statusDate": "2021-11-04 18:29",
           "status": "Submitted to Distributor",
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -957,15 +1169,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 1
+              "distance": 1609
             },
             {
               "zipCode": "23456",
-              "distance": 2
+              "distance": 3218
             },
             {
               "zipCode": "34567",
-              "distance": 3
+              "distance": 4828
             }
           ]
         },
@@ -974,6 +1186,10 @@
           "distributorId": "1",
           "name": "One",
           "address1": "111 High Street",
+          "city": "City 111",
+          "stateProvince": "Province111",
+          "country": "USA",
+          "postalCode": "10111",
           "industry": "Electrical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -983,6 +1199,10 @@
           "distributorId": "2",
           "name": "Two",
           "address1": "222 High Street",
+          "city": "City 222",
+          "stateProvince": "Province222",
+          "country": "USA",
+          "postalCode": "10222",
           "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -992,6 +1212,10 @@
           "distributorId": "3",
           "name": "Three",
           "address1": "333 High Street",
+          "city": "City 333",
+          "stateProvince": "Province333",
+          "country": "USA",
+          "postalCode": "10333",
           "industry": "H&V",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -1001,6 +1225,10 @@
           "distributorId": "4",
           "name": "Four",
           "address1": "444 High Street",
+          "city": "City 444",
+          "stateProvince": "Province444",
+          "country": "USA",
+          "postalCode": "10444",
           "industry": "Electrical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -1010,6 +1238,10 @@
           "distributorId": "5",
           "name": "Five",
           "address1": "555 High Street",
+          "city": "City 555",
+          "stateProvince": "Province555",
+          "country": "USA",
+          "postalCode": "10555",
           "industry": "Plumbing",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -1019,6 +1251,10 @@
           "distributorId": "6",
           "name": "Six",
           "address1": "666 High Street",
+          "city": "City 666",
+          "stateProvince": "Province666",
+          "country": "USA",
+          "postalCode": "10666",
           "industry": "H&V",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -1028,6 +1264,10 @@
           "distributorId": "7",
           "name": "Seven",
           "address1": "777 High Street",
+          "city": "City 777",
+          "stateProvince": "Province777",
+          "country": "USA",
+          "postalCode": "10777",
           "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -1037,6 +1277,10 @@
           "distributorId": "8",
           "name": "Eight",
           "address1": "888 High Street",
+          "city": "City 888",
+          "stateProvince": "Province888",
+          "country": "USA",
+          "postalCode": "10888",
           "industry": "H&V",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -1046,6 +1290,10 @@
           "distributorId": "9",
           "name": "Nine",
           "address1": "999 High Street",
+          "city": "City 999",
+          "stateProvince": "Province999",
+          "country": "USA",
+          "postalCode": "10999",
           "industry": "Electrical",
           "statusDate": "2021-09-22",
           "status": "Approved"
@@ -1055,6 +1303,10 @@
           "distributorId": "10",
           "name": "Can't delete one",
           "address1": "999 High Street",
+          "city": "City 999",
+          "stateProvince": "Province999",
+          "country": "USA",
+          "postalCode": "10999",
           "industry": "H&V",
           "statusDate": "2021-09-22",
           "status": "Rejected"
@@ -1064,6 +1316,10 @@
           "distributorId": "11",
           "name": "Can't delete two",
           "address1": "999 High Street",
+          "city": "City 999",
+          "stateProvince": "Province999",
+          "country": "USA",
+          "postalCode": "10999",
           "industry": "Mechanical",
           "statusDate": "2021-09-22",
           "status": "Approved"
