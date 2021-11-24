@@ -16,7 +16,7 @@ export class JobsGuard implements CanActivate {
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.estimatesFacade.selectedEstimate$.pipe(
       switchMap((job) => {
-        return job === undefined ? this.buildTree(next.data?.estimatesGuard?.redirectTo) : of(true);
+        return job === undefined ? this.buildTree(next.data?.jobsGuard?.redirectTo) : of(true);
       })
     );
   }
