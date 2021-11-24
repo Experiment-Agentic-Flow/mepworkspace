@@ -61,7 +61,7 @@ export class UserConfig {
       ? params.searchParams.get(inputObjectParameter)
       : UserConfig.stringEmpty;
 
-    this.useTopazV3 = params.searchParams.get(useTopazV3) == 'true';
+    this.useTopazV3 = params.searchParams.get(useTopazV3) === 'true';
 
     if (window[this.inputObjectName]) {
       this.accessToken = window[this.inputObjectName][accessTokenWPF]

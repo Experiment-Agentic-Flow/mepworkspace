@@ -14,7 +14,6 @@ import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { SolutionServiceMocks } from './solution-service.service.mocks';
 import { SolutionService } from './solution-service.service';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { UserConfig } from '../user-config/user-config';
 
 const storeMock = {
   pipe() {
@@ -40,7 +39,6 @@ describe('SolutionService', () => {
       providers: [
         SolutionService,
         ErrorHandlerService,
-        UserConfig,
         {
           provide: 'nsApiUrl',
           useValue:
