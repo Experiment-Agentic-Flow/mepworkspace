@@ -10,7 +10,11 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
 import { AddDistributorGridColumnDefinition } from './configuration/add-distributor-grid-column-definition';
 import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
-import { Distributor, DistributorDistance, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import {
+  Distributor,
+  DistributorDistance,
+  DistributorStatus,
+} from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-add-distributor',
@@ -25,13 +29,12 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
   private selectedRows$ = new BehaviorSubject<Distributor[]>([]);
   gridOptions: MEPGridOptions;
   showBusy = false;
-  searchPerformed = false;
   searchCriteriaForm: FormGroup;
   distances: DistributorDistance[] = [
-    { description: '1 mile', distance: 1 },
-    { description: '5 miles', distance: 5 },
-    { description: '10 miles', distance: 10 },
-    { description: '15 miles', distance: 15 },
+    { description: '1 mile', distance: 1609 },
+    { description: '5 miles', distance: 8047 },
+    { description: '10 miles', distance: 16093 },
+    { description: '15 miles', distance: 24140 },
     { description: 'over 20 miles', distance: -1 },
   ];
   industries = ['Electrical', 'Mechanical', 'Plumbing', 'H&V'];
@@ -74,18 +77,9 @@ export class AddDistributorComponent implements OnInit, OnDestroy {
         this.showBusy = false;
         this.gridOptions.dataSource = distributors || [];
       });
-
-    this.distributorManagementFacade.isSubmitConnectionRequestSuccess$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((flag) => {
-        if (flag) {
-          this.searchPerformed = true;
-        }
-      });
   }
 
   onFormSubmit() {
-    this.searchPerformed = true;
     this.showBusy = true;
     this.distributorManagementFacade.searchDistributors(
       this.zipCodeControl.value,
