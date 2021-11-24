@@ -1002,6 +1002,40 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
+  updateObjectCountById(properties: { groupId: string, id: string, counted: boolean }) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    const index = objectGroup.findIndex(x => x.id === properties.id);
+    const type = objectGroup.filter(x => x.id === properties.id)[0].type;
+    
+    objectGroup.forEach((obj: any, i) => {
+      if (objectGroup.hasOwnProperty(i)) {
+        if (type === AnnotationsConstants.TYPE.line) {
+          if (objectGroup[i].type === AnnotationsConstants.TYPE.circle) {
+            objectGroup[i].counted = properties.counted;
+          }
+        } else if (i === index) {
+          objectGroup[i].counted = properties.counted;
+        }
+      }
+      this.utilities.setObjectSpecialStyle(objectGroup[i]);
+
+      objectGroup[i].dirty = true;
+
+      objectsToSave.push(objectGroup[i]);
+    })
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
   updateObjectLabel(properties: any) {
     let objectGroup: any[];
     const objectsToSave = [];
