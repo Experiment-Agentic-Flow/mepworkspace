@@ -8,6 +8,8 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockComponent } from 'ng-mocks';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -27,7 +29,7 @@ describe('AutocountSidePanelComponent', () => {
     spyOn(window, 'setTimeout').and.callThrough();
 
     await TestBed.configureTestingModule({
-      declarations: [AutoCountSidePanelComponent, SliderPanelTestDoubleComponent],
+      declarations: [AutoCountSidePanelComponent, SliderPanelTestDoubleComponent, MockComponent(SpinnerDirective)],
       imports: [TranslocoTestingModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
