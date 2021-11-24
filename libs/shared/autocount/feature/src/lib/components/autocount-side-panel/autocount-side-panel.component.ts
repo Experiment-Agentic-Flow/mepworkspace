@@ -112,7 +112,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       return;
     }
 
-    let match = search.matches.reduce((maxConfidenceMatch, currentMatch) => {
+    const match = search.matches.reduce((maxConfidenceMatch, currentMatch) => {
       return maxConfidenceMatch.confidence > currentMatch.confidence ? maxConfidenceMatch : currentMatch;
     });
 
