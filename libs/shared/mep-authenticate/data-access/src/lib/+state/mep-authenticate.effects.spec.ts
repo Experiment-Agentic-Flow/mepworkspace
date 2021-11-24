@@ -73,7 +73,7 @@ describe('MepAuthenticateEffects', () => {
       logout() {},
       getSession() {},
       isSessionValid() {},
-      loginAuthViaTpass() {},
+      loginAuthViaTpaas() {},
     };
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
@@ -180,7 +180,7 @@ describe('MepAuthenticateEffects', () => {
       mepAuthenticateFacade.validAuthentication$ = of(false);
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(<SessionToken>{}));
+      spyOn(credServiceStub, 'loginAuthViaTpaas').and.returnValue(of(<SessionToken>{}));
 
       actions$ = hot('a', { a: new Login(<any>{}, <any>{}) });
 
