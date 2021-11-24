@@ -1,5 +1,5 @@
 :host ::ng-deep .dx-toolbar {
-  margin-bottom: 0px;
+  margin-bottom: 0;
   .dx-toolbar-items-container {
     height: 48px;
   }
@@ -7,7 +7,7 @@
     padding: 0 8px;
 
     .dx-datagrid-search-panel {
-      margin: 0px;
+      margin: 0;
     }
     
   }
