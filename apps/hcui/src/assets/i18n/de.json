@@ -799,6 +799,7 @@
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
       "material": "Material",
+      "itemIs": "Artikel ist",
       "itemType": "Artikeltyp",
       "manufacturer": "Hersteller",
       "quantityIs": "Menge ist",

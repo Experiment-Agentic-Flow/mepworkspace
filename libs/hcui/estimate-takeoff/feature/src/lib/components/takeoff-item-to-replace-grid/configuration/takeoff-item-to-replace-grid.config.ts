@@ -32,20 +32,12 @@ export class TakeoffItemToReplaceGridConfig {
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.size,
-      this.columnDefinitions.workBreakdown,
-      ...this.columnDefinitions.workBreakdownExtendedColumns,
-      this.columnDefinitions.drawing,
-      this.columnDefinitions.quantity,
-      this.columnDefinitions.attachments,
+      this.columnDefinitions.itemIs,
+      this.columnDefinitions.itemType,
+      this.columnDefinitions.manufacturer,
       this.columnDefinitions.price,
-      this.columnDefinitions.discountMultiplier,
-      this.columnDefinitions.netPrice,
       this.columnDefinitions.labor,
-      this.columnDefinitions.pricePerUnit,
-      this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
-      this.columnDefinitions.origin,
-      this.columnDefinitions.source,
     ];
   }
 
