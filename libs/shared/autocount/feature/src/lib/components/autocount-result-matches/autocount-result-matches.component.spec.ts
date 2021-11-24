@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SearchMatches } from '@hcworkspace/shared/autocount/model';
+import { Match } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxScrollViewTestDoubleComponent } from 'libs/devextreme-test-doubles/src/lib/doubles/dx-scroll-view.test-double';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
@@ -27,107 +27,101 @@ describe('AutocountResultMatchesComponent', () => {
   });
 
   describe('toggleSelected', () => {
-    let searchMatches: SearchMatches;
+    let searchMatches: Match[];
 
     beforeEach(() => {
-      searchMatches = {
-        searchId: '_searchId_',
-        name: '_name_',
-        confidence: 0.8,
-        matches: [
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.8,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.95,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 1.0,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.84,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-        ],
-        ignoreCounted: false,
-      };
+      searchMatches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.95,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 1.0,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.84,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+      ];
 
-      component.searchMatches = searchMatches;
+      component.matches = searchMatches;
     });
 
     it('should toggle selected status onClick', () => {
@@ -143,7 +137,7 @@ describe('AutocountResultMatchesComponent', () => {
 
       expect(event.preventDefault).toHaveBeenCalled();
       expect(component.lastClicked).toEqual(index);
-      expect(component.searchMatches.matches[index].selected).toBeFalsy();
+      expect(component.matches[index].selected).toBeFalsy();
     });
 
     it('should toggle selected status for multiple matches onClick when shift key is pressed', () => {
@@ -161,7 +155,7 @@ describe('AutocountResultMatchesComponent', () => {
       expect(component.lastClicked).toEqual(index);
 
       for (let i = 0; i <= index; i++) {
-        expect(component.searchMatches.matches[i].selected).toBeFalsy();
+        expect(component.matches[i].selected).toBeFalsy();
       }
 
       index = 1;
@@ -171,7 +165,7 @@ describe('AutocountResultMatchesComponent', () => {
       expect(component.lastClicked).toEqual(index);
 
       for (let i = 0; i < index; i++) {
-        expect(component.searchMatches.matches[i].selected).toBeFalsy();
+        expect(component.matches[i].selected).toBeFalsy();
       }
     });
   });

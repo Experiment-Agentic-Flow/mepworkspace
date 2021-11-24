@@ -493,20 +493,6 @@ describe('AutocountSidePanelComponent', () => {
       expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith(searchResult);
     });
 
-    it('should set match.selected for all matches', () => {
-      initComponent();
-      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
-
-      component.onShowSearchResult(searchResult);
-      fixture.detectChanges();
-
-      searchResult.matches.forEach((match) => {
-        expect(match.selected).toBeTruthy();
-      });
-
-      expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith(searchResult);
-    });
-
     it('should call cropImageService.getDataUrls for each match', () => {
       initComponent();
       const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');

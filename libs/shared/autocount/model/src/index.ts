@@ -1,5 +1,4 @@
 export * from './lib/match.model';
-export * from './lib/search-matches.model';
 export * from './lib/search-area.model';
 export * from './lib/search-result.model';
 export * from './lib/search-template.model';
