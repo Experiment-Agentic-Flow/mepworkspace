@@ -887,4 +887,25 @@ describe('AnnotationEffects', () => {
       );
     });
   });
+  
+  describe('includeInCountChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const mockCommand = <any>{
+        command: 'updateObjectCountById',
+        commandArgs: {
+          groupId: 'group1',
+          counted: true,
+          id: 'test-1',
+        },
+        executeImmediately: true
+      }
+      annotationFacade.selectedAnnotationId$ = of('test-1');
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.includeInCount(true) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.includeInCountChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+    });
+  });
 });
