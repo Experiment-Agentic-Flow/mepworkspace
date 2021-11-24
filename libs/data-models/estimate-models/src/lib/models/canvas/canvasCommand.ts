@@ -104,7 +104,8 @@ export enum COMMAND {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport = 'svgExport',
-  resetActiveTool = 'resetActiveTool'
+  resetActiveTool = 'resetActiveTool',
+  updateObjectCountById = "updateObjectCountById"
 }
 
 export enum KEY_BINDING_ACTION {
