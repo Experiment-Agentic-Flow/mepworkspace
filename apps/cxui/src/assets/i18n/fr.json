@@ -21,6 +21,7 @@
     }
   },
   "leftNavigation": {
-    "projects": "Projets"
+    "projects": "Projets",
+    "myDistributors": "Mes distributeurs"
   }
 }

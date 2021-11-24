@@ -749,6 +749,7 @@
       "cardinalRotations": "90° Rotations",
       "customRotations": "Custom Rotations",
       "customRotationLabel": "Custom Rotation",
+      "customRotationResultsLabel": "Rotation Results",
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "End",
       "customRotationIntervalLabel": "Interval",
@@ -916,6 +917,10 @@
       "catalogNumber": "Catalogue Number",
       "size": "Size"
     }
+  },
+  "origin": {
+    "Manual": "Manual",
+    "Model3D": "3D Model"
   },
   "source": {
     "ItemLibrary": "Item Library",

@@ -83,20 +83,7 @@ export class StateMocks {
   static get entitiesWithDiameters(): Entity[] {
     return [{
       id: '25269580-5548-4003-a541-7685e624d795',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Elbow, 90° 28-28',
-            manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-            productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-            sheet: '29b90edb-b701-4e10-be9c-4e05d4880e4e',
-            usage: 'Piping',
-            category: 'BEND',
-            subcategory: 'STANDARD'
-          }
-        },
-        catalogArticle: {
-          data: {
+      catalogArticleProperties: {
             angle: 90.0,
             internalLength1: 0.0,
             internalLength2: 0.0,
@@ -130,28 +117,13 @@ export class StateMocks {
             productSeries: '2M short',
             normId: 0
           }
-        }
-      }
       }];
   }
 
   static get entities(): Entity[] {
     return [{
       id: '25269580-5548-4003-a541-7685e624d795',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Elbow, 90° 28-28',
-            manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-            productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-            sheet: '29b90edb-b701-4e10-be9c-4e05d4880e4e',
-            usage: 'Piping',
-            category: 'BEND',
-            subcategory: 'STANDARD'
-          }
-        },
-        catalogArticle: {
-          data: {
+      catalogArticleProperties: {
             angle: 90.0,
             internalLength1: 0.0,
             internalLength2: 0.0,
@@ -181,28 +153,13 @@ export class StateMocks {
             productSeries: '2M short',
             normId: 0
           }
-        }
-      }
       }];
   }
 
   static get entitiesWithoutDiameters(): Entity[] {
     return [{
       id: '25269580-5548-4003-a541-7685e624d795',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Elbow, 90° 28-28',
-            manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-            productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-            sheet: '29b90edb-b701-4e10-be9c-4e05d4880e4e',
-            usage: 'Piping',
-            category: 'BEND',
-            subcategory: 'STANDARD'
-          }
-        },
-        catalogArticle: {
-          data: {
+      catalogArticleProperties: {
             angle: 90.0,
             internalLength1: 0.0,
             internalLength2: 0.0,
@@ -228,8 +185,6 @@ export class StateMocks {
             productSeries: '2M short',
             normId: 0
           }
-        }
-      }
       }];
   }
 
