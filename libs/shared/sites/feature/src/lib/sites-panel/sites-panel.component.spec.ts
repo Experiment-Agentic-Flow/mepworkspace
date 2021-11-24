@@ -4,7 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { Site } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { SitesPanelComponent } from './sites-panel.component';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 
