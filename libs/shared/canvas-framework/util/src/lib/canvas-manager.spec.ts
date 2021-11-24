@@ -1,5 +1,5 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
-import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
@@ -171,11 +171,12 @@ describe('CanvasManager', () => {
     spyResults = {
       Selector: {
         getGroupByObject: [],
+        getObjectGroup: []
       },
     };
 
     spyOn(Selector, 'getGroupByObject').and.callFake(() => spyResults.Selector.getGroupByObject);
-    spyOn(Selector, 'getObjectGroup');
+    spyOn(Selector, 'getObjectGroup').and.callFake(() => spyResults.Selector.getObjectGroup);
 
     spies = {
       fabric: {
@@ -995,6 +996,227 @@ describe('CanvasManager', () => {
       canvasManager.setAdderValue(89.41);
 
       expect(ActiveCanvas.adderValue).toEqual(89.41);
+    });
+  });
+  describe('updateObjectNoteText', () => {
+    it('should save objects with updated label value', () => {
+      const options = { isNew: false, unCount: false, notify: true, context: null };
+      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean, type: string };
+      groupObj1 = { groupId: 'gid1', id: 'go1', text: 'text', set: jasmine.createSpy('set'), dirty: true, type: 'stickyNote' };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+      const properties = { groupId: 'gid1', text: "text" }
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', text: 'text data', id: 'test', set: jasmine.createSpy('set'), dirty: false, type: 'stickyNote' },
+      ] as any[]);
+
+
+      canvasManager.updateObjectNoteText(properties);
+      utilities.setObjectSpecialStyle(properties);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+    it('should not update text when properties do not have groupId', () => {
+      const properties = { id: 'test1', text: 'text', groupId: undefined }
+      canvasManager.updateObjectNoteText(properties);
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
+    });
+  });
+  describe('updateObjectLabel', () => {
+    const GROUP_ID = 'gid';
+    let groupObj1: { groupId: string; id: string; label: string; set: any; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+      groupObj1 = { groupId: GROUP_ID, id: 'go1', label: '', set: jasmine.createSpy('set'), dirty: false };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+    });
+
+    it('should save objects with updated label value', () => {
+      const properties = { groupId: GROUP_ID, label: 'Workspace updated' };
+      canvasManager.updateObjectLabel(properties);
+
+      groupObj1.label = properties.label;
+      groupObj1.dirty = true;
+      const expectedObjectsToSave = groupObj1;
+
+      expect(groupObj1.set).toHaveBeenCalledWith({ label: 'Workspace updated' });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should not allow to save objects if group id is undefined', () => {
+      const properties = { groupId: undefined, label: 'Workspace updated' };
+      canvasManager.updateObjectLabel(properties);
+
+      expect(groupObj1.set).not.toHaveBeenCalledWith({ label: 'Workspace updated' });
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not set object to save if object is undefined', () => {
+      spyResults.Selector.getObjectGroup = [undefined];
+      const properties = { groupId: GROUP_ID };
+      canvasManager.updateObjectLabel(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateObjectDetailScale', () => {
+    let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
+    let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+
+      groupObj1 = { groupId: 'gid1', id: 'go1', detailScale: {}, set: jasmine.createSpy('set'), dirty: false };
+      groupObj2 = {
+        groupId: 'gid2',
+        id: 'go2',
+        detailScale: { id: '1', drawingUoM: { isMetric: true } },
+        set: jasmine.createSpy('set'),
+        dirty: false,
+      };
+      spyResults.Selector.getObjectGroup = [groupObj2];
+    });
+
+    it('should save objects with updated detail scale', () => {
+      const polygonWorkspace = AnnotationsHelper.generatePolygonWorkspace();
+      const rectangleWorkspace = AnnotationsHelper.generateRectangleWorkspace();
+      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([polygonWorkspace]);
+      (workspaceUtil.updateAnnotationsScale as jasmine.Spy).and.returnValues([rectangleWorkspace]);
+      const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric: true } } };
+      canvasManager.updateObjectDetailScale(properties);
+
+      groupObj2.dirty = true;
+      const expectedObjectsToSave = groupObj2;
+
+      expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric: true } } });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should not allow to save objects if group id is undefined', () => {
+      const properties = { groupId: undefined };
+      canvasManager.updateObjectDetailScale(properties);
+
+      expect(groupObj1.set).not.toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not set detail scale object to save if object is undefined', () => {
+      spyResults.Selector.getObjectGroup = [undefined];
+      const properties = { groupId: 'gid1' };
+      canvasManager.updateObjectDetailScale(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalledWith();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not to have anything to save objects if colliding objects are empty', () => {
+      (workspaceUtil.getCollidingObjects as jasmine.Spy).and.returnValues([]);
+      const properties = { groupId: 'gid2', detailScale: { id: '1', drawingUoM: { isMetric: true } } };
+      canvasManager.updateObjectDetailScale(properties);
+
+      groupObj2.dirty = true;
+      const expectedObjectsToSave = groupObj2;
+
+      expect(groupObj2.set).toHaveBeenCalledWith({ detailScale: { id: '1', drawingUoM: { isMetric: true } } });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.saveObjects).toHaveBeenCalledWith([expectedObjectsToSave], options);
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should callback to calibrate scale with updated calibrated detail scale', () => {
+      const invokeSpy = spyOn(CallbackHandler, 'invokeCalibrateWorkspaceCallback');
+      groupObj2 = {
+        groupId: 'gid2',
+        id: 'go2',
+        detailScale: { id: SCALE_TO_BE_CALIBRATED_ID, drawingUoM: { isMetric: true } },
+        set: jasmine.createSpy('set'),
+        dirty: false,
+      };
+      spyResults.Selector.getObjectGroup = [groupObj2];
+
+      const properties = {
+        groupId: 'gid2',
+        detailScale: { id: SCALE_TO_BE_CALIBRATED_ID, drawingUoM: { isMetric: true } },
+      };
+      canvasManager.updateObjectDetailScale(properties);
+      expect(invokeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateObjectCountById', () => {
+    it('should set counted for Count annotation when object group have groupId', () => {
+      const properties = { groupId: 'gid1', id:'test1', counted: true}
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+        { groupId: 'gid1', counted: false, id: 'test1', type: 'circle' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+       ] as any[]);
+    
+      canvasManager.updateObjectCountById(properties);
+     
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+
+    it('should set counted for all counts that are part of that annotation group when annotation type is line or segment', () => {
+      const properties = { groupId: 'gid1', id:'test1', counted: true}
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'line' },
+        { groupId: 'gid1', counted: false, id: 'test1', type: 'line' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'line' },
+       ] as any[]);
+    
+      canvasManager.updateObjectCountById(properties);
+     
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+
+    it('should not set counted when properties do not have groupId', () => {
+      const properties = { groupId: null, id:'test1', counted: true}
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+       ] as any[]);
+    
+      canvasManager.updateObjectCountById(properties);
+
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
 });

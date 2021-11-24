@@ -42,11 +42,6 @@ export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
-export const fetchLuckinsItemPrice = createAction(
-  '[EstimateTakeoff] Fetch the Price for a Luckins Item',
-  props<{ item: EstimateLineItem }>()
-);
-
 export const graphicalQuantityChanged = createAction(
   '[EstimateTakeoff] Graphical Quantity Changed',
   props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
@@ -55,11 +50,6 @@ export const graphicalQuantityChanged = createAction(
 export const saveLineItem = createAction(
   '[EstimateTakeoff] Save Line Item',
   props<{ estimateItem: EstimateLineItem; node: WbsNode }>()
-);
-
-export const setActivateTakeoff = createAction(
-  '[EstimateTakeoff] Set Activate Takeoff',
-  props<{ activated: boolean }>()
 );
 
 export const setSelectedLineItem = createAction(
@@ -80,11 +70,6 @@ export const updateSelectedLineItemDescription = createAction(
 export const updateSelectedLineItemQuantity = createAction(
   '[EstimateTakeoff] Update Selected Line Item Quantity',
   props<{ quantity: number }>()
-);
-
-export const toggleAddTakeoffItemSlider = createAction(
-  '[EstimateTakeoff] Toggle Add to Takeoff Item Slider',
-  props<{ opened: boolean }>()
 );
 
 export const updateLineItemQuantity = createAction(
@@ -135,13 +120,10 @@ const estimateTakeoffActions = union({
   deleteLineItem,
   deleteLineItemSuccess,
   estimateTakeoffError,
-  fetchLuckinsItemPrice,
   graphicalQuantityChanged,
   saveLineItem,
-  setActivateTakeoff,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
-  toggleAddTakeoffItemSlider,
   updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,

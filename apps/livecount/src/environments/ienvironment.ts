@@ -5,7 +5,7 @@ export interface IEnvironment {
   envType: string;
   applicationId: string;
   readonly production: boolean;
-  tpassUrl: string;
+  tpaasUrl: string;
   redirectUrl: string;
   clientIdQ: string;
   consumerKey: string;
@@ -71,7 +71,7 @@ export class IEnvironmentTest implements IEnvironment {
   envType = null;
   applicationId = null;
   production = null;
-  tpassUrl = null;
+  tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
   consumerKey = null;

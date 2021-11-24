@@ -6,6 +6,7 @@ import { LayersState, LayersPartialState } from './layers.reducer';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerMetadata, LayerNode } from '../models/layerNode';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { layersQuery } from './layers.selectors';
 
 describe('LayersFacade', () => {
   let facade: LayersFacade;
@@ -32,7 +33,8 @@ describe('LayersFacade', () => {
     isLayerSaveInProgress: false,
     manageLayersVisible: false,
     isLayerDeleteInProgress: false,
-    selectedLayerId: null
+    selectedLayerId: null,
+    activeLayerId: null
   };
   let store: MockStore<LayersPartialState>;
 
@@ -134,4 +136,38 @@ describe('LayersFacade', () => {
     });
   });
 
+  describe('setActiveLayer', () => {
+    it('should dispatch the action setActiveLayer', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = LayersActions.setActiveLayer({ layerId: 'test' });
+      const subject = TestBed.inject(LayersFacade);
+      subject.setActiveLayer('test');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('layers$', () => {
+    it('should provide all the layers from state', () => {
+      const mockLayers = [
+        <LayerNode>{
+          forestId: 'f-id',
+          treeId: 't-id',
+          nodeName: 'node-1',
+          metadata: <LayerMetadata>{
+            styleReferenceId: 'style-ref-id',
+          },
+        },
+      ];
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(layersQuery.getAllLayers, mockLayers);
+
+      const subject = TestBed.inject(LayersFacade);
+
+      const emits = [];
+      subject.layers$.subscribe((id) => emits.push(id));
+      expect(emits[0]).toEqual(mockLayers);
+    });
+  });
 });
