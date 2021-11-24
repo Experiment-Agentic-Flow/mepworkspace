@@ -2,7 +2,7 @@
   <dx-scroll-view #scrollview>
     <div class="grid-container">
       <div
-        *ngFor="let match of searchMatches?.matches; let i = index"
+        *ngFor="let match of matches; let i = index"
         class="grid-item"
         [ngClass]="match.selected ? 'active' : ''"
         (click)="toggleSelected($event, i)"

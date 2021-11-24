@@ -104,9 +104,6 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowSearchResult(searchResult: SearchResult) {
-    searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
-    searchResult.matches.forEach((match) => (match.selected = true));
-
     searchResult.matches.forEach((match) => {
       const patternSearchAreaArray = [
         {
@@ -116,7 +113,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
           patternY: match.centerY,
         },
       ] as PatternSearchArea[];
-      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 50).then((item) => {
+      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
         match.imgDataURL = item[0];
       });
     });
