@@ -7,9 +7,8 @@ import {
   PricingItem,
   PublishItemsForDistributorPricingResponse,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
-describe('PricingServerlessService', () => {
+describe('DistributorPricingService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -69,8 +68,8 @@ describe('PricingServerlessService', () => {
     });
   });
 
-  fdescribe('submitPriceSearchRequest', () => {
-    it('should send the distributors to the server to make a price search request', () => {
+  describe('publishDistributors', () => {
+    it('should publish distributors for getting prices on selected items', () => {
       const config = TestBed.inject(DistributorPricingDataAccessConfig);
       config.distributorPricingURI = 'https://distributorPricing';
 
@@ -81,7 +80,7 @@ describe('PricingServerlessService', () => {
       // Act
       let result: boolean;
       subject
-        .submitPriceSearchRequest('1', <any[]>[
+        .publishDistributors('1', <any[]>[
           {
             id: '1',
           },
@@ -93,7 +92,9 @@ describe('PricingServerlessService', () => {
         method: 'POST',
         url: 'https://distributorPricing/publishDistributors',
       });
-      mockRequest.flush({
+      mockRequest.flush({});
+
+      expect(mockRequest.request.body).toEqual({
         correlationId: '1',
         distributors: [
           {
@@ -101,14 +102,7 @@ describe('PricingServerlessService', () => {
           },
         ],
       });
-
-      expect(mockRequest.request.body).toEqual({
-        correlationId: '1',
-        distributors: [{
-          id: 1,
-        }],
-      });
-      expect(result).toEqual(true);
+      expect(result).toEqual(<any>{});
     });
   });
 });

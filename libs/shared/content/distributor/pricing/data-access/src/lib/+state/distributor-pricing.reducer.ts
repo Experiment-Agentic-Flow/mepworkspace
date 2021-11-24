@@ -7,6 +7,7 @@ export const DISTRIBUTOR_PRICING_FEATURE_KEY = 'distributorPricing';
 
 export interface DistributorPricingState {
   correlationId: string;
+  selectedDistributors: Distributor[];
 }
 
 export interface DistributorPricingPartialState {
@@ -15,17 +16,22 @@ export interface DistributorPricingPartialState {
 
 export const initialState: DistributorPricingState = {
   correlationId: undefined,
+  selectedDistributors: [],
 };
 
 const reducer = createReducer(
   initialState,
   on(DistributorPricingActions.publishPricingItems, (state, action) => ({
-    ...initialState,
+    ...state,
     correlationId: undefined,
   })),
   on(DistributorPricingActions.publishPricingItemsSuccess, (state, action) => ({
-    ...initialState,
+    ...state,
     correlationId: action.payload,
+  })),
+  on(DistributorPricingActions.publishDistributors, (state, action) => ({
+    ...state,
+    selectedDistributors: action.payload,
   }))
 );
 

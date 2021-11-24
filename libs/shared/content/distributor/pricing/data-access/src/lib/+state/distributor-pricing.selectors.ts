@@ -5,7 +5,10 @@ const getDistributorPricingState = createFeatureSelector<DistributorPricingState
 
 const getCorrelationId = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.correlationId);
 
+const getSelectedDistributors = createSelector(getDistributorPricingState, (state: DistributorPricingState) => state.selectedDistributors);
+
 export const distributorPricingQuery = {
   getDistributorPricingState,
   getCorrelationId,
+  getSelectedDistributors
 };

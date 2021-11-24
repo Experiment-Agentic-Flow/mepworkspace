@@ -31,10 +31,10 @@ export class DistributorPricingService {
     );
   }
 
-  submitPriceSearchRequest(correlationId: string, distributors: Distributor[]) {
-    const body = {    
-      correlationId,  
-      ...distributors,
+  publishDistributors(correlationId: string, distributors: Distributor[]): Observable<boolean> {
+    const body = {
+      correlationId,
+      distributors,
     };
     return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/publishDistributors', body, this.headers);
   }

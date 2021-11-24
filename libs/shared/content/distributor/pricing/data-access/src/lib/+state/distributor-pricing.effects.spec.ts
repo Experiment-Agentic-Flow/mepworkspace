@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, ReplaySubject, Subject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 
 import * as DistributorPricingActions from './distributor-pricing.actions';
@@ -15,11 +15,11 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 
 describe('DistributorPricingEffects', () => {
   let actions$: ReplaySubject<any>;
-  let effects: DistributorPricingEffects;
 
   beforeEach(() => {
     const distributorPricingServiceStub = MockService(DistributorPricingService, {
       publishItemsForDistributorPricing: () => EMPTY,
+      publishDistributors: () => EMPTY,
     });
 
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
@@ -31,12 +31,10 @@ describe('DistributorPricingEffects', () => {
       providers: [
         DistributorPricingEffects,
         { provide: DistributorPricingService, useFactory: () => distributorPricingServiceStub },
-        { provide: DistributorPricingFacade, useValue: distributorPricingFacadeStub },
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
-
-    effects = TestBed.inject(DistributorPricingEffects);
   });
 
   describe('publishPricingItems$', () => {
@@ -105,34 +103,83 @@ describe('DistributorPricingEffects', () => {
     });
   });
 
-  describe('submitPriceSearchRequest$', () => {
-    it('should publish items for distributor pricing and return an action on success', () => {
+  describe('publishDistributors$', () => {
+    it('should emit a success action on publish distributors success', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
           distributorId: '1',
           distributorName: 'Distributor one',
         },
-      ];      
+      ];
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'publishDistributors')
+        .withArgs('1', dummyDistributors)
+        .and.returnValue(of(true));
+      const effects = TestBed.inject(DistributorPricingEffects);
+      const emits = [];
+      effects.publishDistributors$.subscribe((result) => emits.push(result));
 
       actions$.next(
-        DistributorPricingActions.submitPriceSearchRequest({
-          payload: { correlationId: 'test', distributors: dummyDistributors },
+        DistributorPricingActions.publishDistributors({
+          payload: dummyDistributors,
         })
       );
 
+      expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsSuccess());
+    });
+
+    it('should emit a failue action on publish distributors failure', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+      ];
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-
-      spyOn(distributorPricingService, 'submitPriceSearchRequest').and.returnValue(of(true));
-
-      const effects = TestBed.inject(DistributorPricingEffects);
-
+      spyOn(distributorPricingService, 'publishDistributors')
+        .withArgs('1', dummyDistributors)
+        .and.returnValue(of(false));
       const emits = [];
-      effects.submitPriceSearchRequest$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(DistributorPricingActions.submitPriceSearchRequest({ payload: { correlationId: 'test', distributors: dummyDistributors } }));
-      expect(distributorPricingService.submitPriceSearchRequest).toHaveBeenCalledWith(      
-         'test',
-          dummyDistributors
+      const effects = TestBed.inject(DistributorPricingEffects);
+      effects.publishDistributors$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorPricingActions.publishDistributors({
+          payload: dummyDistributors,
+        })
       );
+
+      expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsFailure());
+    });
+
+    it('should emit a failue action error occured on publish distributors', () => {
+      const dummyDistributors: Distributor[] = <any>[
+        {
+          distributorId: '1',
+          distributorName: 'Distributor one',
+        },
+      ];
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
+      const distributorPricingService = TestBed.inject(DistributorPricingService);
+      spyOn(distributorPricingService, 'publishDistributors')
+        .withArgs('1', dummyDistributors)
+        .and.returnValue(throwError('Error'));
+      const emits = [];
+      const effects = TestBed.inject(DistributorPricingEffects);
+      effects.publishDistributors$.subscribe((result) => emits.push(result));
+
+      actions$.next(
+        DistributorPricingActions.publishDistributors({
+          payload: dummyDistributors,
+        })
+      );
+
+      expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsFailure());
     });
   });
 });

@@ -11,7 +11,8 @@
     "getPrices": "Get Prices",
     "listTitle": "Pick Distributors",
     "cancel": "Cancel",
-    "getPricesTooltip": "To get prices, select distributors first"
+    "getPricesTooltip": "Get Prices",
+    "getPricesDisableTooltip": "To get prices, select distributors first"
   },
   "priceResultsPage": {
     "priceResults": "Pricing Results"

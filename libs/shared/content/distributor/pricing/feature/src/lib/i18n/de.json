@@ -1,4 +1,4 @@
-{  
+{
   "distributorsGrid": {
     "noDataInfographicTitle": "Keine Lieferantenbeziehungen",
     "noDataInfographicMessage": "Bitte richten Sie neue Lieferantenbeziehungen in &quot;Meine Lieferanten&quot; um zu beginnen",
@@ -11,7 +11,8 @@
     "getPrices": "Preise erhalten",
     "listTitle": "Lieferanten auswählen",
     "cancel": "Abbrechen",
-    "getPricesTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
+    "getPricesTooltip": "Preise erhalten",
+    "getPricesDisableTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
   },
   "priceResultsPage": {
     "priceResults": "Preisfindungsergebnisse"

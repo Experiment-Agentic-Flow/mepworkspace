@@ -10,6 +10,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
 import { DxTooltipModule } from 'devextreme-angular';
 import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -21,9 +22,13 @@ export const distributorsPricingFeatureRoutes: Route[] = [
         component: PriceSettingsComponent,
       },
       {
-        path: 'summary/pricing/pricing-results',
+        path: 'pricing-results',
         component: PricingResultsComponent,
-      }
+        data: {
+          menuType: 'Estimates',
+          menuItemIds: ['menuSummary'],
+        },
+      },
     ],
   },
 ];
@@ -36,6 +41,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedUiModule,
     DxTooltipModule,
     SharedContentDistributorSharedUiModule,
+    UtilsCommonModule,
   ],
   declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent],
   providers: [

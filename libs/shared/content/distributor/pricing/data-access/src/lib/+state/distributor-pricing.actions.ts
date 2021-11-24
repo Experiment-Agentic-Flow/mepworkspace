@@ -7,9 +7,9 @@ export enum DistributorPricingActionTypes {
   PublishPricingItems = '[DistributorPricing] Publish Pricing Items',
   PublishPricingItemsSuccess = '[DistributorPricing] Publish Pricing Items Success',
   PublishPricingItemsFailure = '[DistributorPricing] Publish Pricing Items Failure',
-  SubmitPriceSearchRequest = '[DistributorManagement] Submit Price Search Request',
-  SubmitPriceSearchRequestSuccess = '[DistributorManagement] Submit Price Search Request Success',
-  SubmitPriceSearchRequestFailure = '[DistributorManagement] Submit Price Search Request Failure',
+  PublishDistributors = '[DistributorManagement] Publish Distributors',
+  PublishDistributorsSuccess = '[DistributorManagement] Publish Distributors Success',
+  PublishDistributorsFailure = '[DistributorManagement] Publish Distributors Failure',
 }
 
 export const selectDistributors = createAction(
@@ -29,15 +29,11 @@ export const publishPricingItemsSuccess = createAction(
 
 export const publishPricingItemsFailure = createAction(DistributorPricingActionTypes.PublishPricingItemsFailure);
 
-export const submitPriceSearchRequest = createAction(
-  DistributorPricingActionTypes.SubmitPriceSearchRequest,
-  props<{ payload: { correlationId: string, distributors: Distributor[] } }>()
+export const publishDistributors = createAction(
+  DistributorPricingActionTypes.PublishDistributors,
+  props<{ payload: Distributor[] }>()
 );
 
-export const submitPriceSearchRequestSuccess = createAction(
-  DistributorPricingActionTypes.SubmitPriceSearchRequestSuccess
-);
+export const publishDistributorsSuccess = createAction(DistributorPricingActionTypes.PublishDistributorsSuccess);
 
-export const submitPriceSearchRequestFailure = createAction(
-  DistributorPricingActionTypes.SubmitPriceSearchRequestFailure
-);
+export const publishDistributorsFailure = createAction(DistributorPricingActionTypes.PublishDistributorsFailure);
