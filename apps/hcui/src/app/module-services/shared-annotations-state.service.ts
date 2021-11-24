@@ -94,7 +94,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
-        if (layer.metadata?.styleReferenceId) {
+        if (layer?.metadata?.styleReferenceId) {
           styleId = layer.metadata.styleReferenceId;
           return styleId;
         }
