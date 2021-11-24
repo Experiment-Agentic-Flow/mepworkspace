@@ -1,83 +1,90 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { PhysicalDrawingsGuard } from './physical.drawings.guard';
-import {  of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-
+import { MockService } from 'ng-mocks';
 
 describe('Physical Drawings Guard', () => {
-
   const router: Router = <any>{
-    navigate() { }
+    navigate() {},
   };
 
-    beforeEach(() => {
-        TestBed.configureTestingModule({
+  const estimatesFacadeStub = MockService(EstimatesFacade, {
+    selectedEstimate$: EMPTY,
+    selectedEstimatePhysicalDrawings$: EMPTY,
+  });
 
-            providers: [
-              PhysicalDrawingsGuard,
-                { provide: EstimatesFacade, useValue: {} },
-                { provide: Router, useFactory: () => router },
-                { provide: LicenseFacade, useValue: {}}
-            ]
-        });
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        PhysicalDrawingsGuard,
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: Router, useFactory: () => router },
+        { provide: LicenseFacade, useValue: {} },
+      ],
+    });
+  });
+
+  describe('Physical Drawings Guard', () => {
+    [{ version: 1 }, { version: undefined }, { version: null }].forEach((testcase) => {
+      it('should return false, when the selected estimate has physical drawings and version is 1 or undefined', async () => {
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
+        estimatesFacade.selectedEstimate$ = of(<Estimate>{ version: testcase.version });
+
+        const subject = TestBed.inject(PhysicalDrawingsGuard);
+
+        const emissions = [];
+        subject.canActivate().subscribe((v) => emissions.push(v));
+
+        expect(emissions[0]).toEqual(false);
+      });
     });
 
-    describe('Physical Drawings Guard', () => {
-      [{ version: 1 }, { version: undefined }, { version: null }].forEach((testcase) => {
-        it('should return false, when the selected estimate has physical drawings and version is 1 or undefined', async () => {
-          const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-          estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
-          estimatesFacade.selectedEstimate$ = of(<Estimate>{ version: testcase.version });
+    it('should return true, when the selected estimate has no physical drawings', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>[]);
+      estimatesFacade.selectedEstimate$ = of(<Estimate>{});
 
-          const subject = TestBed.inject(PhysicalDrawingsGuard);
+      const subject = TestBed.inject(PhysicalDrawingsGuard);
 
-          const emissions = [];
-          subject.canActivate().subscribe((v) => emissions.push(v));
+      const emissions = [];
+      subject.canActivate().subscribe((v) => emissions.push(v));
 
-          expect(emissions[0]).toEqual(false);
-        });
-      });
+      expect(emissions[0]).toEqual(true);
+    });
 
-      it('should return true, when the selected estimate has no physical drawings', () => {
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>[]);
-        estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+    it('should return true, when the selected estimate has physical drawings but is a v2 estimate', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
+      estimatesFacade.selectedEstimate$ = of(<Estimate>{ version: 2 });
 
-        const subject = TestBed.inject(PhysicalDrawingsGuard);
+      const subject = TestBed.inject(PhysicalDrawingsGuard);
 
-        const emissions = [];
-        subject.canActivate().subscribe(v => emissions.push(v));
+      const emissions = [];
+      subject.canActivate().subscribe((v) => emissions.push(v));
 
-        expect(emissions[0]).toEqual(true)
-      });
+      expect(emissions[0]).toEqual(true);
+    });
 
-      it('should return true, when the selected estimate has physical drawings but is a v2 estimate', () => {
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
-        estimatesFacade.selectedEstimate$ = of(<Estimate>{ version: 2 });
+    it('should navigate to ticksheet, when selected estimate has physical drawings', () => {
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
+      estimatesFacade.selectedEstimate$ = of(<Estimate>{ id: 'Estimate-id-1' });
 
-        const subject = TestBed.inject(PhysicalDrawingsGuard);
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
 
-        const emissions = [];
-        subject.canActivate().subscribe(v => emissions.push(v));
+      const subject = TestBed.inject(PhysicalDrawingsGuard);
+      subject.canActivate().subscribe(
+        () => {},
+        () => {}
+      );
 
-        expect(emissions[0]).toEqual(true)
-      });
-
-      it('should navigate to ticksheet, when selected estimate has physical drawings', async () => {
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
-
-        const router = TestBed.inject(Router);
-        const routerSpy = spyOn(router, 'navigate');
-
-        const subject = TestBed.inject(PhysicalDrawingsGuard);
-        subject.canActivate().subscribe(() => {
-          expect(routerSpy).toHaveBeenCalledWith(['ticksheet']);
-        });
-      });
+      expect(routerSpy).toHaveBeenCalledWith(['ticksheet']);
+    });
   });
 });

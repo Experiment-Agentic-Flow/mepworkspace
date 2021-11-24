@@ -23,4 +23,5 @@ export const environment: IEnvironment = {
   applicationHome: 'welcome',
   aptrinsicKey: '',
   termsURI: 'https://stg-services.trimbleplatform.ninja/termsofservices',
+  distributorManagementURI: 'http://stg-topaz.mepdevelopment.net/distributors',
 };
