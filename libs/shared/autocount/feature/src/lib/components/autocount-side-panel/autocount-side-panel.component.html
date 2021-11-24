@@ -26,19 +26,34 @@
       >
         <div *dxTemplate="let searchResult of 'title'">
           <div id="searchItemContainer">
-            <div id="searchItemNameContainer" class="nameContainer" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+            <div
+              id="searchItemNameContainer"
+              class="nameContainer"
+              (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+            >
               {{ searchResult.name }}
             </div>
             <div id="searchItemActionContainer" class="actionsContainer">
-              <div id="searchItemMatches" *ngIf="searchResult.isDone" (click)="$event.stopPropagation(); onShowSearchResult(searchResult)">
+              <div
+                id="searchItemMatches"
+                *ngIf="searchResult.isDone"
+                (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
+              >
                 {{ searchResult.matches?.length }}/{{ searchResult.matches?.length }}
               </div>
-              <i id="searchItemDelete" class="ticons ticons-trash_outline" [hidden]="!searchResult.isDone" (click)="$event.stopPropagation();"></i>
+              <i
+                id="searchItemDelete"
+                class="ticons ticons-trash_outline"
+                [hidden]="!searchResult.isDone"
+                (click)="$event.stopPropagation()"
+              ></i>
             </div>
           </div>
         </div>
         <div *dxTemplate="let searchResult of 'item'">
-          <!-- search item inside content -->
+          <div *ngIf="searchResult.isDone" class="search-pattern-image">
+            <img src="{{ patternDataUrls[searchResult.searchId] }}" />
+          </div>
         </div>
       </dx-accordion>
     </ng-template>
