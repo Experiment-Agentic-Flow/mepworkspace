@@ -1,8 +1,8 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import {
   createColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MeasureTypeCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -30,6 +30,10 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
   itemIs = createColumnOptions({
     dataField: 'measureType',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemIs'),
+    customCellTemplate: {
+      templateName: 'measureTypeTemplate',
+      component: MeasureTypeCellTemplateComponent,
+    },
   });
 
   itemType = createColumnOptions({
@@ -67,12 +71,6 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
     )})`,
     cellTemplate: 'precisionThreeCell',
   });
-
-  catalogFilterExpression(value) {
-    return value === Catalog.CustomAssembly || value === Catalog.Custom
-      ? [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]]
-      : ['Catalog', '=', value];
-  }
 
   ngOnDestroy(): void {
     this.isAlive = false;
