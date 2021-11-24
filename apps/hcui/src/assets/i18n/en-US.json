@@ -798,6 +798,7 @@
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",
       "material": "Material",
+      "itemIs": "Item Is",
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "quantityIs": "Quantity Is",

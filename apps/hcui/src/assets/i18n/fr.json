@@ -798,6 +798,7 @@
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
+      "itemIs": "L'article est basé sur",
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "quantityIs": "La quantité est",
