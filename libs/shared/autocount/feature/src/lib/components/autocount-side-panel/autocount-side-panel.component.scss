@@ -72,6 +72,11 @@
           transform: translate(0, 0) !important;
         }
 
+        .mep-spinner div {
+          border: 3px solid $col_blue !important; 
+          border-color: $col_blue transparent transparent transparent !important;
+        }
+
         #searchItemMatches {
           font-family: Open Sans;
           font-style: normal;
