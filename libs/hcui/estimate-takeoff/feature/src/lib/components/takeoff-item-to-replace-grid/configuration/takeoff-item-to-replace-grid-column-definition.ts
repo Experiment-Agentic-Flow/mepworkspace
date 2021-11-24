@@ -9,8 +9,7 @@ import { TranslocoService } from '@ngneat/transloco';
 export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
   isAlive = true;
 
-  constructor(private translocoService: TranslocoService) {
-  }
+  constructor(private translocoService: TranslocoService) {}
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
@@ -29,7 +28,7 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
   });
 
   itemIs = createColumnOptions({
-    dataField: 'itemIs',
+    dataField: 'measureType',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemIs'),
   });
 
