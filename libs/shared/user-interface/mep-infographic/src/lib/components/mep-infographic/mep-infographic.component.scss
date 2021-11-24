@@ -4,10 +4,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 30%;
+  height: 40%;
   width: 100%;
   max-height: 220px;
   min-height: 170px;
+
   .infographic-content {
     display: flex;
     flex-direction: column;
@@ -19,8 +20,9 @@
 
     .infographic-img {
       width: 100%;
-      height: 60%;
+      height: 55%;
       text-align: center;
+
       img {
         height: calc(100% - 40px);
         text-align: center;
@@ -32,16 +34,21 @@
       /* border: 2px solid purple; */
       /* padding-top: 7px; */
       width: 100%;
-      height: 40%;
+      height: 45%;
+
       .infographic-title {
         flex-grow: 2;
+        h2 {
+          margin-bottom: 5px;
+        }
       }
       .infographic-message {
         font-weight: 550;
         font-size: 14px;
         line-height: 21px;
         min-width: 192px;
-        max-width: 400px;
+        max-width: 380px;
+        margin: 0px 10px 0px 10px;
       }
     }
   }

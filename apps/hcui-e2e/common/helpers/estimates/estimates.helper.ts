@@ -1,18 +1,18 @@
-import { browser, by, ElementFinder } from 'protractor/built';
+import { browser } from 'protractor/built';
+import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
+import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
-import { CreateEstimatePage, CreateEstimateDataModel } from '../../../page-models/estimates/create-estimate.page';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
+import { CreateEstimateDataModel, CreateEstimatePage } from '../../../page-models/estimates/create-estimate.page';
 import { EstimatesPage } from '../../../page-models/estimates/estimates.page';
+import { ProjectsPage } from '../../../page-models/estimates/projects.page';
+import { EstimateTakeoffPage } from '../../../page-models/estimates/takeoff/estimate-takeoff.page';
 import { Estimate } from '../../data-setup/estimates/estimate';
 import { ResultType } from '../../enums/result-type';
 import { StateHandler } from '../../handlers/state-handler';
 import { NavigationHelper } from '../../helpers/common/navigation.helper';
-import { EstimateValidation } from '../../validation/estimates/estimate.validation';
-import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
-import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
-import { EstimateTakeoffPage } from '../../../page-models/estimates/takeoff/estimate-takeoff.page';
 import { ProjectsHelper } from '../../helpers/estimates/projects.helper';
-import { ProjectsPage } from '../../../page-models/estimates/projects.page';
-import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
+import { EstimateValidation } from '../../validation/estimates/estimate.validation';
 
 export class EstimatesHelper {
   constructor() {
@@ -47,13 +47,13 @@ export class EstimatesHelper {
     isFirst ? await this.CreateFirstEstimate(estimate) : await this.CreateSubsequentEstimate(estimate);
     await browser.sleep(1000);
     await this.ValidateEstimateTest(estimate, resultType, field, value);
-    await browser.sleep(1000);    
+    await browser.sleep(1000);
     await this.ProjectsHelper.DeleteAllProjects();
     await browser.sleep(5000);
   }
 
   public async CreateFirstEstimate(estimate: Estimate, company?: string, language?) {
-    await this.ProjectsHelper.CreateProject("Test Project");
+    await this.ProjectsHelper.CreateProject('Test Project');
     await browser.sleep(8000);
     await this.EstimatesPage.ClickCreateEstimateButton();
     await browser.sleep(1500);
@@ -62,11 +62,14 @@ export class EstimatesHelper {
   }
 
   public async CreateSubsequentEstimate(estimate: Estimate) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
+    await this.LeftHandMenuPage.ClickProjectsLink();
     await browser.sleep(3000);
     await this.ProjectsPage.DoubleClickFirstProject();
+    await browser.sleep(1500);
     await this.EstimatesPage.ClickCreateEstimateButton();
+    await browser.sleep(1500);
     await this.CreateEstimate(estimate);
+    await browser.sleep(1500);
   }
 
   public async CreateEstimate(estimate: Estimate, company?: string, language?) {
@@ -89,12 +92,13 @@ export class EstimatesHelper {
         } else {
           await this.CreateEstimatePage.ClickGermanContentLanguage();
           await browser.sleep(1500);
-        }        
+        }
         break;
       default:
         break;
     }
-    
+    await browser.sleep(1500);
+
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
     await browser.sleep(1500);
 
@@ -117,7 +121,7 @@ export class EstimatesHelper {
     }
     await browser.sleep(1500);
     await this.CreateEstimatePage.ClickCreateButton();
-    await browser.sleep(3000);
+    await browser.sleep(5000);
   }
 
   public async DeleteAllEstimates() {
@@ -135,7 +139,7 @@ export class EstimatesHelper {
     }
   }
 
-  public async DeleteEstimate(estimateName: string) {    
+  public async DeleteEstimate(estimateName: string) {
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     await browser.sleep(500);
     await this.EstimatesPage.EnterValueInFilterEstimatesTextbox(estimateName);
@@ -149,7 +153,7 @@ export class EstimatesHelper {
   }
 
   public async EditEstimate(estimate: Estimate) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
+    await this.LeftHandMenuPage.ClickProjectsLink();
     await browser.sleep(3000);
     await this.ProjectsPage.DoubleClickFirstProject();
     await browser.sleep(3000);
@@ -167,7 +171,7 @@ export class EstimatesHelper {
   }
 
   public async CancelEdit() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
+    await this.LeftHandMenuPage.ClickProjectsLink();
     await browser.sleep(3000);
     await this.ProjectsPage.DoubleClickFirstProject();
     await browser.sleep(3000);
@@ -183,7 +187,7 @@ export class EstimatesHelper {
     await this.EditEstimate(estimate);
     await this.LeftHandMenuPage.ClickEstimatesLink();
     await browser.sleep(500);
-    await this.ValidateEstimateTest(estimate, resultType, field, value);  
+    await this.ValidateEstimateTest(estimate, resultType, field, value);
   }
 
   public async InitializeEstimate() {
@@ -231,11 +235,11 @@ export class EstimatesHelper {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.estimateName);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.estimateId);
     if (estimate.contentLanguage) {
-      await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage); 
+      await this.CreateEstimatePage.selectContentLanguage(estimate.contentLanguage);
     }
-    
+
     // Please let Rich Olson know why this was commented out - I have tests that need it
-   // await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
+    // await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.bidDateTime);
 
     if (estimate.laborUnits) {
       await this.CreateEstimatePage.ClickDropDownArrowForLaborUnits();

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, Input, EventEmitter, Output } from '@angular/core';
 import { Observable, combineLatest, Subject } from 'rxjs';
 import { map, filter, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
@@ -7,6 +7,7 @@ import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { SearchFacade, SearchProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { SearchResultOptions } from './results-panel.options';
+import { ContentSearchEventKeys } from '../../../models/events/content-search-event-keys';
 
 @Component({
   selector: 'mep-content-search-results-panel',
@@ -16,6 +17,8 @@ import { SearchResultOptions } from './results-panel.options';
 })
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   @Input() options: SearchResultOptions = new SearchResultOptions();
+  @Output() itemSelected = new EventEmitter<any>();
+
   isSearching$: Observable<boolean>;
   isComponentBusy = false;
   private componentSubscriptionActive = new Subject();
@@ -69,6 +72,10 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       .pipe(takeUntil(this.componentSubscriptionActive))
       .subscribe((selectedSearchResults) => {
         component.selectedItems = selectedSearchResults.map((result) => result.id);
+        this.itemSelected.emit({
+          actionKey: ContentSearchEventKeys.actions.selectedItem,
+          args: { data: selectedSearchResults[0] },
+        });
       });
 
     this.searchProviderFacade.selectedSearchProvider$

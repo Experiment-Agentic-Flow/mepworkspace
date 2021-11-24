@@ -29,7 +29,12 @@ describe('StylesOverviewGridConfig', () => {
     highlighterWidth: {
       dataField: 'highlighterWidth',
     },
-
+    fillColor:{
+      dataField: 'fillColor'
+    },
+    pointColor:{
+      dataField: 'pointColor'
+    }
   };
 
   beforeEach(() => {
@@ -48,7 +53,7 @@ describe('StylesOverviewGridConfig', () => {
 
   it('should provide the right columns ', () => {
     const dataFields = [
-      'name', 'pointStyle', 'pointSize', 'strokeWidth', 'lineColor', 'linePattern', 'highlighterColor', 'highlighterWidth'
+      'name', 'pointStyle', 'pointSize', 'strokeWidth', 'lineColor', 'linePattern', 'highlighterColor', 'highlighterWidth', 'fillColor', 'pointColor'
     ];
     const config = TestBed.inject(StylesOverviewGridConfig);
 

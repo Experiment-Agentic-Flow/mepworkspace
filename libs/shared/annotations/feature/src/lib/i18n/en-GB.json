@@ -37,11 +37,22 @@
     "unknown": "Unknown",
     "totalLength": "Total Length",
     "totalCount": "Total Count",
-    "of": "of"
+    "of": "of",
+    "totalSegments": "Total Segments",
+    "area": "Area",
+    "perimeter": "Perimeter",
+    "text": "Text",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "nameRequired": "Name is required",
+    "scaleLabel": "Scale"
   },
   "sidebar": {
     "annotation": "Annotation",
     "apply":"Apply",
     "close":"Close"
+  },
+  "canvas": {
+    "calibratedScaleName": "Calibrated"
   }
 }

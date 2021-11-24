@@ -17,7 +17,8 @@ export interface LayersState {
   manageLayersVisible: boolean;
   isLayerSaveInProgress: boolean;
   isLayerDeleteInProgress: boolean;
-  selectedLayerId: string;  
+  selectedLayerId: string;
+  activeLayerId: string;
 }
 
 export interface LayersPartialState {
@@ -33,7 +34,8 @@ export const initialState: LayersState = {
   manageLayersVisible: false,
   isLayerSaveInProgress: false,
   isLayerDeleteInProgress: false,
-  selectedLayerId: null
+  selectedLayerId: null,
+  activeLayerId: 'default'
 };
 
 const defaultLayerNode: LayerNode = {
@@ -134,6 +136,9 @@ const layersReducer = createReducer(
     isLayerDeleteInProgress: true
   })),
   on(LayersActions.deleteLayerSuccess, (state, action) => {
+    if (state.activeLayerId === action.node.id) {
+      state.activeLayerId = 'default'
+    }
     const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
     const layer = state.layers[targetLayerIndex];
     const updatedLayer = {
@@ -155,6 +160,39 @@ const layersReducer = createReducer(
     ...state,
     isLayerDeleteInProgress: false
   })),
+
+  on(LayersActions.editLayerNode, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: true
+  })),
+  on(LayersActions.editLayerNodeSuccess, (state, action) => {
+    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
+    const layer = state.layers[targetLayerIndex];
+    const updatedLayer = {
+      ...layer,
+      ...action.node
+    };
+    const updatedLayers = [...state.layers];
+    updatedLayers[targetLayerIndex] = updatedLayer;
+    return {
+      ...state,
+      layers: updatedLayers,
+      selectedLayerId: null,
+      isLayerSaveInProgress: false,
+      createLayerPopupVisible: false
+    };
+  }),
+  on(LayersActions.editLayerNodeFailure, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: false
+  })),
+  
+  on(LayersActions.setActiveLayer, (state, action) => {
+    return {
+      ...state,
+      activeLayerId: action.layerId
+    };
+  }),
 );
 
 export function reducer(state: LayersState | undefined, action: Action) {

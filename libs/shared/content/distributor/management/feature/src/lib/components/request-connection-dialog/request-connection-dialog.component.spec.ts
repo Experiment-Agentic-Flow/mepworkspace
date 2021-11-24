@@ -8,6 +8,7 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { By } from '@angular/platform-browser';
 
 describe('RequestConnectionDialogComponent', () => {
   let component: RequestConnectionDialogComponent;
@@ -54,7 +55,6 @@ describe('RequestConnectionDialogComponent', () => {
       imports: [TranslocoTestingModule, ReactiveFormsModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -182,6 +182,34 @@ describe('RequestConnectionDialogComponent', () => {
       fixture.detectChanges();
 
       expect(component.isSendRequestConnectionDisabled).toBeFalsy();
+    });
+  });
+
+  describe('progress indicator', () => {
+    it('should show the progress indicator with the submit button', () => {
+      fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      component.showBusy = false;
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(component.showBusy).toBe(true);
+    });
+
+    it('should show failure information when submit connection request fails', () => {
+      distributorManagementFacadeStub.isSubmitConnectionRequestFailed$ = of(<any>{});
+
+      const failureSubject = new Subject<boolean>();
+      fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      component.showBusy = true;
+      fixture.detectChanges();
+
+      failureSubject.next(true);
+
+      expect(component.showBusy).toBeFalsy();
     });
   });
 });

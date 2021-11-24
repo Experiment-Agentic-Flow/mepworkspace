@@ -1,6 +1,8 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { CropImageService } from '../../application-services/crop-image.service';
 
 @Component({
   selector: 'mep-autocount-search-popup',
@@ -12,19 +14,27 @@ export class AutoCountSearchPopupComponent {
   private readonly CUSTOM_ROTATION = 'custom';
   private readonly CARDINAL_ROTATION = '90';
 
-  isDisplayedModal = false;
-  formGroup: FormGroup;
+  searchName = '';
   selectedConfidence = 80;
-  rotationsList: Array<{ value: string; label: string }>;
+  private rotationsList: Array<{ value: string; label: string }>;
   selectedRotation: { value: string; label: string };
-  customRotationResults = '';
+  rotations = [0];
+  customRotationResults = this.rotations.toString();
   customRotationStart = 0;
   customRotationEnd = 90;
   customRotationInterval = 5;
+  private url: string;
+  private area: PatternSearchArea;
+  imgDataURL: string;
 
   @Output() editSearchArea = new EventEmitter();
+  @Output() close = new EventEmitter();
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
+  constructor(
+    private autocountFacade: AutocountFacade,
+    private translocoService: TranslocoService,
+    private cropImageService: CropImageService
+  ) {
     this.rotationsList = [
       {
         value: this.ORIGINAL_ROTATION,
@@ -40,36 +50,51 @@ export class AutoCountSearchPopupComponent {
       },
     ];
     this.selectedRotation = this.rotationsList[0];
-
-    this.formGroup = formBuilder.group({
-      searchName: '',
-      confidence: this.selectedConfidence,
-      rotation: [this.selectedRotation, [Validators.required]],
-    });
+    this.onChangeRotation();
   }
-  
-  display() {
-    this.isDisplayedModal = true;
+
+  init(url: string, area: PatternSearchArea) {
+    this.url = url;
+    this.area = area;
+
+    return this.cropImageService.getDataUrls([area], url, 0).then((item) => {
+      this.imgDataURL = item[0];
+    });
   }
 
   search() {
-    this.reset();
+    this.createPatternSearch();
+    this.onClose();
+  }
+
+  private createPatternSearch() {
+    const confidence = this.selectedConfidence / 100;
+    this.autocountFacade.createPatternSearch({
+      x: this.area.patternX,
+      y: this.area.patternY,
+      width: this.area.patternWidth,
+      height: this.area.patternHeight,
+      confidence,
+      rotations: this.rotations,
+      url: this.url,
+      name: this.searchName,
+    });
   }
 
   cancel() {
-    this.reset();
+    this.onClose();
   }
 
   editSelection() {
     this.editSearchArea.emit();
-    this.reset();
+    this.onClose();
   }
 
   formatConfidence(value: number) {
     return value + '%';
   }
 
-  formatDegrease(value: number) {
+  formatDegrees(value: number) {
     return value + '°';
   }
 
@@ -85,7 +110,38 @@ export class AutoCountSearchPopupComponent {
     return value + '';
   };
 
+  onChangedInterval(): void {
+    let temp: Array<number> = [];
+
+    for (let index = this.customRotationStart; index <= this.customRotationEnd; index += this.customRotationInterval) {
+      temp.push(index);
+    }
+
+    setTimeout(() => {
+      this.rotations = temp;
+      this.customRotationResults = this.rotations.toString();
+    });
+  }
+
+  onChangeRotation(): void {
+    if (this.selectedRotation.value === this.ORIGINAL_ROTATION) {
+      this.rotations = [0];
+    } else if (this.selectedRotation.value === this.CARDINAL_ROTATION) {
+      this.rotations = [0, 90, 180, 270];
+    } else {
+      this.onChangedInterval();
+    }
+
+    this.customRotationResults = this.rotations.toString();
+  }
+
+  private onClose() {
+    this.reset();
+    this.close.emit();
+  }
+
   private reset() {
-    this.isDisplayedModal = false;
+    this.searchName = '';
+    this.imgDataURL = '';
   }
 }

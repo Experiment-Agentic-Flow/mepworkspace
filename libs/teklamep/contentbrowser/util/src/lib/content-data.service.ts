@@ -11,6 +11,7 @@ import {
   ComponentBodyFilter,
   ComponentPropertyPathConstants,
   ContentService,
+  FileResponse,
   PropertyConstants,
   ViewBodyFilter,
 } from '@hcworkspace/teklamep/shared/content-service';
@@ -26,7 +27,6 @@ export class ContentDataService {
   };
   readonly discipline = 'Discipline';
   readonly manufacturer = 'Manufacturer';
-  readonly stabiContributorName = 'stabi';
   readonly httpOptions = {
     headers: new HttpHeaders({
       'Content-Type': 'application/json',
@@ -41,7 +41,7 @@ export class ContentDataService {
    * Get file data based on the ids
    * @param fileIds
    */
-  getComponentFiles(fileIds: string[]): Observable<any> {
+  getComponentFiles(fileIds: string[]): Observable<FileResponse> {
     return this.contentService.getFiles(fileIds);
   }
 
@@ -164,7 +164,6 @@ export class ContentDataService {
           numberOfItemsOnPage
         )
         .toPromise());
-    results.items = results.items.filter((item) => !!this.getStabiContributors(item));
     results.items
       .filter((item) => !item.image || !item.trimbimUrl)
       .forEach((element) => {
@@ -173,22 +172,27 @@ export class ContentDataService {
         if (fileIds.length) {
           this.getComponentFiles(fileIds)
             .pipe(first())
-            .subscribe((file) => {
-              const trimbimExtension = '.trb';
-              const element = results.items.find((item) =>
-                this.getStabiContributors(item).files.find((itemFile) => itemFile.fileId === file.items[0].identifier)
-              );
-              element.image = file.items.find(
-                (item) => !item.item.filePath.endsWith(trimbimExtension)
-              ).item.downloadUrl;
-              element.trimbimUrl = file.items.find((item) =>
-                item.item.filePath.endsWith(trimbimExtension)
-              )?.item.downloadUrl;
-            });
+            .subscribe((file) => this.setImageAndTrimbim(file, element));
         }
       });
 
     return { data: results.items, usedFilters: filters };
+  }
+
+  /**
+   * Set the trimbim and image on the element
+   * @param fileResponse
+   * @param element
+   */
+  setImageAndTrimbim(fileResponse: FileResponse, element: any) {
+    if (!fileResponse || !fileResponse.items) {
+      return;
+    }
+    const trimbimExtension = '.trb';
+    element.image = fileResponse.items.find((item) => !item.item.filePath.endsWith(trimbimExtension))?.item.downloadUrl;
+    element.trimbimUrl = fileResponse.items.find((item) =>
+      item.item.filePath.endsWith(trimbimExtension)
+    )?.item.downloadUrl;
   }
 
   /**
@@ -237,8 +241,9 @@ export class ContentDataService {
     return this.contentService.getJsonProperty(source, propertyPath);
   }
 
-  private getStabiContributors(source: any) {
-    return source.contributors.find((contributor) => contributor.provider === this.stabiContributorName);
+  getStabiContributors(source: any) {
+    const stabiContributorName = 'stabi';
+    return source.contributors.find((contributor) => contributor.provider === stabiContributorName);
   }
 
   private getAllComponents(filters: FilterProperties): Observable<any> {
@@ -252,9 +257,7 @@ export class ContentDataService {
     }
     return this.contentService.getAllComponents(bodyFilters).pipe(
       map((results) => {
-        results = results.filter((item) =>
-          item.contributors.find((contributor) => contributor.provider === this.stabiContributorName)
-        );
+        results = results.filter((item) => !!this.getStabiContributors(item));
         ContentDataService.components.items = results;
         ContentDataService.components.filters = filters;
         ContentDataService.components.haveloaded = true;

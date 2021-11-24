@@ -1,6 +1,6 @@
 import { tap } from 'node_modules/rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 
 import {
   LoadContentData,

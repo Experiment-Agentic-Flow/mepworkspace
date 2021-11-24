@@ -42,4 +42,22 @@
       line-height: 21px;
     }
   }
+  #updatNoteForm {
+    min-width: 264px;
+    .form-group {
+      margin: 16px;
+    }
+  }
+}
+
+#updateWorkspaceForm {
+  min-width: 264px;
+
+  .item-required-mark {
+    color: $col_red;
+  }
+
+  .form-group {
+    margin: 16px;
+  }
 }

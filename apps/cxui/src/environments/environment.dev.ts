@@ -3,8 +3,9 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: false,
+  type: 'dev',
   applicationId: 'construction-xchange',
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_dev&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-cxui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
@@ -19,5 +20,8 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  applicationHome: 'welcome'
+  applicationHome: 'welcome',
+  aptrinsicKey: '',
+  termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
 };
