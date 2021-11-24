@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'stg',
   showToasts: true,
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
