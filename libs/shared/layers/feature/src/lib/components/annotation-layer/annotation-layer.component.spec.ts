@@ -7,12 +7,14 @@ import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { ManageAnnotationLayerComponent } from '../manage-annotation-layer/manage-annotation-layer.component';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerSelectorComponent } from '../layer-selector/layer-selector.component';
 
 describe('AnnotationLayerComponent', () => {
   let component: AnnotationLayerComponent;
   let fixture: ComponentFixture<AnnotationLayerComponent>;
   const stateServiceStub = {
     featureLayers$: of(),
+    selectedAnnotationLayerId$: of()
   };
 
   const layersFacadeStub = {
@@ -23,7 +25,7 @@ describe('AnnotationLayerComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
-      declarations: [AnnotationLayerComponent, MockComponent(ManageAnnotationLayerComponent)],
+      declarations: [AnnotationLayerComponent, MockComponent(ManageAnnotationLayerComponent), MockComponent(LayerSelectorComponent)],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },

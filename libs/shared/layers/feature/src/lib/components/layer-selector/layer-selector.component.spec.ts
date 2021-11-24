@@ -65,31 +65,51 @@ describe('LayerSelectorComponent', () => {
     });
   });
 
-  it('activeLayerId$ should return current active layer id', () => {
-    const mockLayerId = 'node1';
+  it('layers$ should return layers from the state with deleted layer', () => {
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const mockLayerNode: LayerNode = {
+      forestId: forestId,
+      treeId: treeId,
+      nodeName: 'testNodeName',
+      id: '1',
+      metadata: {
+        styleReferenceId: 'style-id',
+      },
+      deleted: true
+    };
+
     const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.activeLayerId$ = of(mockLayerId);
+    layersFacade.layers$ = of([mockLayerNode]);
 
     const fixture = TestBed.createComponent(LayerSelectorComponent);
     const component = fixture.componentInstance;
+    component._selectedLayerId = null;
+    component.selectedLayer = '1';
     fixture.detectChanges();
 
-    layersFacade.activeLayerId$.subscribe((activeLayerId) => {
-      expect(component._selectedLayerId).toBe(activeLayerId);
+    component.layers$.subscribe((layers) => {
+      expect(layers).toEqual([mockLayerNode]);
     });
   });
 
-  it('activeLayerId$ should return default if active layer id is undefined', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    layersFacade.activeLayerId$ = of(undefined);
-
-    const fixture = TestBed.createComponent(LayerSelectorComponent);
-    const component = fixture.componentInstance;
+  it('should set given _selectedLayerId for the input selectedLayer', () => {
+    component._selectedLayerId = null;
+    component.selectedLayer = 'test-layer';
     fixture.detectChanges();
+    expect(component._selectedLayerId).toEqual('test-layer');
+    component.selectedLayerId$.subscribe(selectedLayerId => {
+      expect(selectedLayerId).toBe('test-layer');
+    });
+  });
 
-    layersFacade.activeLayerId$.subscribe((activeLayerId) => {
-      expect(activeLayerId).toBe(undefined);
-      expect(component._selectedLayerId).toBe('default');
+  it('should set empty string _selectedLayerId for the input selectedLayer is empty', () => {
+    component._selectedLayerId = null;
+    component.selectedLayer =  null;
+    fixture.detectChanges();
+    expect(component._selectedLayerId).toEqual('');
+    component.selectedLayerId$.subscribe(selectedLayerId => {
+      expect(selectedLayerId).toBe('');
     });
   });
 
