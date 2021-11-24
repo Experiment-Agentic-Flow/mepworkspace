@@ -16,7 +16,7 @@ export class UniqueArticleData {
   
   export class Entity {
    id: string;
-   attributeSets: Object;
+   catalogArticleProperties: Object;
   }
   
   export const selectedItemCss = 'selected-item';
