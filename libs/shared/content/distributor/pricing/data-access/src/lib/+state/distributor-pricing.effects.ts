@@ -44,11 +44,8 @@ export class DistributorPricingEffects {
       withLatestFrom(this.distributorPriceFacade.correlationId$),
       switchMap(([action, correlationId]) =>
         this.distributorPricingService.publishDistributors(correlationId, action.payload).pipe(
-          map((result) => {
-            if (result) {
-              return DistributorPricingActions.publishDistributorsSuccess();
-            }
-            return DistributorPricingActions.publishDistributorsFailure();
+          map(() => {
+            return DistributorPricingActions.publishDistributorsSuccess();
           }),
           catchError(() => {
             return of(DistributorPricingActions.publishDistributorsFailure());
