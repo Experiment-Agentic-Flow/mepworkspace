@@ -411,9 +411,6 @@
     "shared-drawings-ui": {
       "tags": ["scope:shared", "type:ui"]
     },
-    "hcui-projects-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
     },
@@ -525,6 +522,9 @@
     },
     "shared-content-distributor-shared-ui": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-projects-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }
