@@ -38,7 +38,7 @@ describe('NewLayerComponent', () => {
     toggleCreateLayerDialog() { },
     createLayer() { },
     editLayer() {},
-    layers$: of([])
+    activeLayers$: of([])
   };
 
   beforeEach(async () => {

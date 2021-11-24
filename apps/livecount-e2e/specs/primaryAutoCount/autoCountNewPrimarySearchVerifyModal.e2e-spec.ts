@@ -27,7 +27,7 @@ describe('Verify new primary search modal on Auto Count', () => {
       const xArray = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450];
       const yArray = [CoordinatesResources.YCoord50, CoordinatesResources.YCoord100];
 
-      await _autoCountHelper.NewSearchAutoCountSidePanel('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 5, 'Original Rotation');
+      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 5, 'Original Rotation');
       await browser.sleep(1500);
     });
     
@@ -76,7 +76,7 @@ describe('Verify new primary search modal on Auto Count', () => {
 
       await _autoCountPage.ClickCancelButtonModalAutoCount();
       await _autoCountPage.ClickCloseAutoCountSidePanel();
-      await _autoCountHelper.NewSearchAutoCountSidePanel('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 10, '90° Rotations');
+      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 10, '90° Rotations');
       await browser.sleep(1500);
     });
     
@@ -125,7 +125,7 @@ describe('Verify new primary search modal on Auto Count', () => {
 
       await _autoCountPage.ClickCancelButtonModalAutoCount();
       await _autoCountPage.ClickCloseAutoCountSidePanel();
-      await _autoCountHelper.NewSearchAutoCountSidePanel('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 15, 'Custom Rotations', 1, 2, 1);
+      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 15, 'Custom Rotations', 1, 2, 1);
       await browser.sleep(1500);
     });
     

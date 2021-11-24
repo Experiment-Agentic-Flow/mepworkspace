@@ -114,7 +114,7 @@ export class MenuDefinition {
       id: 'menuMyDistributors',
       text: this.translocoService.translate('leftNavigation.myDistributors'),
       link: '/mydistributors',
-      icon: 'icon-mydistributors.svg',
+      icon: 'icon-my-distributors.svg',
       items: [],
     };
   }

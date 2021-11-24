@@ -12,28 +12,28 @@ import { StateService } from '../../application-services/state.service';
 })
 export class NewLayerComponent implements OnInit {
   createLayerForm: FormGroup;
-  layers$: Observable<LayerNode[]>;
+  activeLayers$: Observable<LayerNode[]>;
   submitted = false;
   styles$ : Observable<Style[]>;
   @Input() layer: LayerNode;
   constructor(
-    public formBuilder: FormBuilder, 
+    public formBuilder: FormBuilder,
     private layersFacade: LayersFacade,
     private stateService: StateService) { }
 
   ngOnInit(): void {
     this.createLayerForm = this.formBuilder.group({
       name: [this.layer?.nodeName ?? '', Validators.required],
-      layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],      
+      layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
-    this.layers$ = this.layersFacade.layers$;
+    this.activeLayers$ = this.layersFacade.activeLayers$;
     this.styles$ = this.stateService.styles$;
   }
-  
+
   get formControls(): { [key: string]: AbstractControl } {
     return this.createLayerForm.controls;
   }
-  
+
   onClose() {
     this.submitted = false;
     this.layersFacade.toggleCreateLayerDialog(false);
@@ -50,6 +50,6 @@ export class NewLayerComponent implements OnInit {
     else{
       this.layersFacade.editLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
     }
-   
+
   }
 }
