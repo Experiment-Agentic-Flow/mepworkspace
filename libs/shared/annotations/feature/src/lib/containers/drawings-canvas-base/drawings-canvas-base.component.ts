@@ -435,8 +435,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
-    //update the style on the tool object of the command
-    command.tool.style = this.activeStyle;
+    if (command.tool) {
+      // set active style again because it could have been changed by add to run previously
+      command.tool.style = this.activeStyle;
+    }
     this.setActiveCommand(command);
   }
 
