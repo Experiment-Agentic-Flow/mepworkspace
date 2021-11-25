@@ -130,32 +130,6 @@ describe('DistributorPricingEffects', () => {
       expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsSuccess());
     });
 
-    it('should emit a failue action on publish distributors failure', () => {
-      const dummyDistributors: Distributor[] = <any>[
-        {
-          distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-      ];
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-      distributorPricingFacade.correlationId$ = new BehaviorSubject('1').asObservable();
-      const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'publishDistributors')
-        .withArgs('1', dummyDistributors)
-        .and.returnValue(of(false));
-      const emits = [];
-      const effects = TestBed.inject(DistributorPricingEffects);
-      effects.publishDistributors$.subscribe((result) => emits.push(result));
-
-      actions$.next(
-        DistributorPricingActions.publishDistributors({
-          payload: dummyDistributors,
-        })
-      );
-
-      expect(emits[0]).toEqual(DistributorPricingActions.publishDistributorsFailure());
-    });
-
     it('should emit a failue action error occured on publish distributors', () => {
       const dummyDistributors: Distributor[] = <any>[
         {
