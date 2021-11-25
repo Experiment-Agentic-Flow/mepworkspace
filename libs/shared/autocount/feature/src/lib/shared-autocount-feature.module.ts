@@ -16,6 +16,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountToastComponent } from './components/autocount-toast/autocount-toast.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -31,6 +32,7 @@ import { AutoCountToastComponent } from './components/autocount-toast/autocount-
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
     TranslocoModule,
+    SharedUiModule,
   ],
   declarations: [
     AutoCountSidePanelComponent,

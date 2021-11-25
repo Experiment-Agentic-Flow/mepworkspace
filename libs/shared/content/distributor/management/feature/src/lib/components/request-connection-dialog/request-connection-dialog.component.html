@@ -32,7 +32,7 @@
 
       <div *ngIf="activeAccountControl?.value?.key === 'yes'" class="form-group">
         <label id="accountNumberLabel" class="theme-input-label theme-input-required-asterisk">{{ t('accountNumber') }}</label>
-        <input id="accountNumberInput" class="theme-input" name="accountNumber" formControlName="accountNumber" clearButton />
+        <input id="accountNumberInput" class="theme-input" name="accountNumber" formControlName="accountNumber" mepClearButton />
       </div>
 
       <div *ngIf="activeAccountControl?.value?.key === 'no'" class="form-group">

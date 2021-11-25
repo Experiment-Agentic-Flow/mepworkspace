@@ -14,8 +14,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
-  // tslint:disable-next-line:directive-selector
-  selector: '[uniqueQuoteName]',
+  selector: '[mepUniqueQuoteName]',
   providers: [
     {
       provide: NG_ASYNC_VALIDATORS,
@@ -25,8 +24,7 @@ import { Contact } from '@hcworkspace/data-models/estimate-models';
   ],
 })
 class UniqueQuoteNameValidatorStubDirective {
-  // tslint:disable-next-line: no-input-rename
-  @Input('uniqueQuoteName') originalName;
+  @Input('mepUniqueQuoteName') originalName;
   validate = (control: AbstractControl) =>
     control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
 }

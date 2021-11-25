@@ -5,8 +5,7 @@ import { catchError, map, take,  } from "rxjs/operators";
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Directive({
-// tslint:disable-next-line: directive-selector
-    selector: '[uniqueDrawingName]',
+    selector: '[mepUniqueDrawingName]',
     providers: [
       {
         provide: NG_ASYNC_VALIDATORS,
@@ -15,14 +14,14 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
       }
     ]
   })
-  
+
   export class UniqueDrawingNameValidatorDirective implements AsyncValidator {
 
     // tslint:disable-next-line: no-input-rename
-    @Input('uniqueDrawingName') originalName: string;
+    @Input('mepUniqueDrawingName') originalName: string;
     constructor(private drawingsFacade: DrawingsFacade) {
     }
-  
+
     validate(control: AbstractControl) {
       if(control.value === this.originalName) return of(null);
 
@@ -34,4 +33,3 @@ import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
       );
     }
   }
-  
