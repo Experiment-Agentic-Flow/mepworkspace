@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { TranslocoService } from '@ngneat/transloco';

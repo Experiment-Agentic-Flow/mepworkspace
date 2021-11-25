@@ -1,5 +1,4 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -10,6 +9,7 @@ import { Menu, MenuOptions } from '@hcworkspace/shared/navigation/model';
 import { MenuDefinition } from './menu-definition';
 import { MenuEstimatesConfig } from './menu-estimates-config';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {

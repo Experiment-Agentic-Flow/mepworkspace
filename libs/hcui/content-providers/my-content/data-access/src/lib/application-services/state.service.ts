@@ -1,4 +1,4 @@
-import { Estimate } from "@hcworkspace/hcui/estimates/data-access";
+import { Estimate } from "@hcworkspace/shared/estimates/model";
 import { Observable } from "rxjs";
 
 export abstract class StateService {

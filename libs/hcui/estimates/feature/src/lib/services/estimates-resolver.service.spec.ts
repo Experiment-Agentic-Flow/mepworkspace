@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
-import { Observable } from 'rxjs';
-import { hot } from 'jasmine-marbles';
-import { Store } from '@ngrx/store';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-
-import { EstimateActions, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-
+import { Store } from '@ngrx/store';
+import { hot } from 'jasmine-marbles';
+import { Observable } from 'rxjs';
 import { EstimatesResolverService } from './estimates-resolver.service';
 
 describe('Estimates Resolver Service', () => {
@@ -14,7 +13,7 @@ describe('Estimates Resolver Service', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
-    const estimatesFacade: EstimatesFacade = <any>{
+    const estimatesFacade: HcuiEstimatesFacade = <any>{
       loadAll() {},
       get loaded$() {
         return;
@@ -25,13 +24,13 @@ describe('Estimates Resolver Service', () => {
     };
 
     const stylesFacadeStub = {
-      resetActiveStyle() {}
+      resetActiveStyle() {},
     };
 
     TestBed.configureTestingModule({
       providers: [
         EstimatesResolverService,
-        { provide: EstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
@@ -46,7 +45,7 @@ describe('Estimates Resolver Service', () => {
   });
 
   it('should load the list of estimates', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const estimatesFacadeSpy = spyOn(estimatesFacade, 'loadAll').and.callFake(() => {});
 
     const estimatesLoaded = EstimateActions.loadEstimatesSuccess({ estimates: [] });
@@ -68,7 +67,7 @@ describe('Estimates Resolver Service', () => {
   });
 
   it('should emit an error if there is an error loading estimates', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const estimatesFacadeSpy = spyOn(estimatesFacade, 'loadAll').and.callFake(() => {});
 
     const estimatesLoadError = EstimateActions.loadEstimatesFailure({ error: Error('error') });

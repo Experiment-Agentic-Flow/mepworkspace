@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { using } from 'jasmine-test-cases';
 import { Observable, of } from 'rxjs';
 import { EstimateV2Guard } from './estimate-v2.guard';
 import { StateService } from '../application-services/state.service';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateV2Guard', () => {
   let guard: EstimateV2Guard;
@@ -19,13 +20,13 @@ describe('EstimateV2Guard', () => {
     const stateServiceStub: StateService = <any>{
       allDrawings$: of([]),
     };
-    const estimateFacadeStub: EstimatesFacade = <any>{};
+    const estimateFacadeStub: HcuiEstimatesFacade = <any>{};
     TestBed.configureTestingModule({
       providers: [
         EstimateV2Guard,
         { provide: Router, useFactory: () => routerStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
     });
     guard = TestBed.inject(EstimateV2Guard);
@@ -55,7 +56,7 @@ describe('EstimateV2Guard', () => {
           estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
         },
       };
-  
+
       const estimate = <Estimate>{
         name: 'estimateName1',
         id: 'estimateId1',
@@ -63,15 +64,15 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: versionValue,
       };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(estimate);
-  
+
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
       const takeoffUrl = new UrlTree();
       const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
       (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
-  
+
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(takeoffUrl);
       expect(spyOnBuildTree).toHaveBeenCalledWith('takeoff');
@@ -85,7 +86,7 @@ describe('EstimateV2Guard', () => {
           estimateV2Guard: { routeOldTicksheet: 'ticksheet', routeOldTakeoff: 'takeoff', routeEstimateTakeoff: 'estimate-takeoff/search', routeGraphicalTakeoff: 'graphical-takeoff' }
         },
       };
-  
+
       const estimate = <Estimate>{
         name: 'estimateName1',
         id: 'estimateId1',
@@ -93,20 +94,20 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: versionValue,
       };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(estimate);
-  
+
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
       const takeoffUrl = new UrlTree();
       const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
       (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
-  
+
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(takeoffUrl);
       expect(spyOnBuildTree).toHaveBeenCalledWith('ticksheet');
     });
-    
+
   });
 
   describe('routing decisions when estimate is version 2 and navigating to /estimate-takeoff', ()=>{
@@ -128,7 +129,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
@@ -159,7 +160,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
@@ -191,7 +192,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
@@ -222,7 +223,7 @@ describe('EstimateV2Guard', () => {
         industry: 'Electrical',
         version: 2,
       };
-      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
       const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
