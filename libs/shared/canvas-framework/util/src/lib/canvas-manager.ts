@@ -733,6 +733,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
 
+    ActiveCanvas.foregroundCanvas.clear();
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
@@ -1012,7 +1013,7 @@ export class CanvasManager {
 
     const index = objectGroup.findIndex(x => x.id === properties.id);
     const type = objectGroup.filter(x => x.id === properties.id)[0].type;
-    
+
     objectGroup.forEach((obj: any, i) => {
       if (objectGroup.hasOwnProperty(i)) {
         if (type === AnnotationsConstants.TYPE.line) {

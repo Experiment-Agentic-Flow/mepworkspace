@@ -6269,30 +6269,6 @@
         }
       }
     },
-    "hcui-adminpicklist": {
-      "root": "libs/hcui/adminpicklist",
-      "sourceRoot": "libs/hcui/adminpicklist/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/adminpicklist/src/test.ts",
-            "tsConfig": "libs/hcui/adminpicklist/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/adminpicklist/karma.conf.js"
-          },
-          "outputs": ["testreports/hcui-adminpicklist"]
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/hcui/adminpicklist/tsconfig.lib.json", "libs/hcui/adminpicklist/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "cxui": {
       "root": "apps/cxui",
       "sourceRoot": "apps/cxui/src",
