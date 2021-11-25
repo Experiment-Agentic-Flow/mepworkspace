@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationObjectStyler, AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationObjectInfo, AnnotationObjectStyler, AnnotationsConstants, StyleConstants } from '@hcworkspace/shared/annotations/util';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import _ from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
@@ -12,6 +12,7 @@ import CallbackHandler from './callback-handler';
 import Connection, { ObjectConnection } from './connection';
 import Decoration from './decoration';
 import Selector from './selector';
+import Calculate from './calculate';
 
 @Injectable({
   providedIn: 'root',
@@ -380,6 +381,154 @@ export default class Utilities {
         return false;
     }
   }
+
+  static recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
+    //calculate and update the length indicator (todo: further refactor into util helpers, so much redundant redundancy)
+    let line1Length, line2Length, line1RawLength, line2RawLength;
+
+    const abs = annotationObjectInfo.getAbsoluteCoords(p);
+
+    if (!p.line1 && p.line2) {
+        ActiveCanvas.canvas.remove(p.line2.lengthText);
+
+        if (!p.isIsometric) {
+            line2RawLength = Calculate.getLineLength(abs.left, abs.top, p.line2.x2, p.line2.y2);
+            if (p.line2.detailScaleMultiplier) {
+                line2Length = (line2RawLength * p.line2.detailScaleMultiplier);
+            } else {
+                line2Length = (line2RawLength * Config.SCALEMULTIPLIER);
+            }
+
+            line2Length = Math.round(line2Length * 1e2) / 1e2;
+        } else {
+
+            line2RawLength = p.line2.rawLength;
+            line2Length = p.line2.length;
+        }
+
+        p.line2.set({
+            'x1': abs.left,
+            'y1': abs.top,
+            'rawLength': (p.line2.counted ? line2RawLength : 0),
+            'length': (p.line2.counted ? line2Length : 0)
+        });
+
+        p.line2.length = p.line2.counted ? line2Length : 0;
+        p.line2.rawLength = (p.line2.counted ? line2RawLength : 0);
+        p.line2.setCoords();
+
+        if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
+            if (p.line2.decorations) {
+                p.line2.updateDecorations(true);
+                p.line2.showDecorations(true);
+            }
+        }
+    } else if (!p.line2 && p.line1) {
+        line1RawLength = Calculate.getLineLength(p.line1.x1, p.line1.y1, abs.left, abs.top);
+        if (!p.isIsometric) {
+
+            if (p.line1.detailScaleMultiplier) {
+                line1Length = (line1RawLength * p.line1.detailScaleMultiplier);
+            } else {
+                line1Length = (line1RawLength * Config.SCALEMULTIPLIER);
+            }
+
+            line1Length = Math.round(line1Length * 1e2) / 1e2;
+
+            p.line1.set({
+                'x2': abs.left,
+                'y2': abs.top,
+                'rawLength': line1RawLength,
+                'length': line1Length
+            });
+
+            p.line1.length = line1Length;
+            p.line1.rawLength = line1RawLength;
+
+        } else {
+            p.line1.set({
+                'x2': abs.left,
+                'y2': abs.top
+            });
+
+            line1RawLength = p.line1.rawLength;
+            line1Length = p.line1.length;
+        }
+
+        p.line1.set({
+            'x2': abs.left,
+            'y2': abs.top,
+            'rawLength': p.line1.counted ? line1RawLength : 0,
+            'length': (p.line1.counted ? line1Length : 0)
+        });
+
+        p.line1.length = p.line1.counted ? line1Length : 0;
+        p.line1.rawLength = p.line1.counted ? line1RawLength : 0;
+        p.line1.setCoords();
+
+        if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
+            if (p.line1.decorations) {
+                p.line1.updateDecorations(true);
+                p.line1.showDecorations(true);
+            }
+        }
+    } else if (p.line1 && p.line2) {
+        if (!p.isIsometric) {
+            line1RawLength = Calculate.getLineLength(p.line1.x1, p.line1.y1, abs.left, abs.top);
+            if (p.line1.detailScaleMultiplier) {
+                line1Length = (line1RawLength * p.line1.detailScaleMultiplier);
+            } else {
+                line1Length = (line1RawLength * Config.SCALEMULTIPLIER);
+            }
+
+            line1Length = Math.round(line1Length * 1e2) / 1e2;
+
+            line2RawLength = Calculate.getLineLength(abs.left, abs.top, p.line2.x2, p.line2.y2);
+            if (p.line2.detailScaleMultiplier) {
+                line2Length = (line2RawLength * p.line2.detailScaleMultiplier);
+            } else {
+                line2Length = (line2RawLength * Config.SCALEMULTIPLIER);
+            }
+
+            line2Length = Math.round(line2Length * 1e2) / 1e2;
+        } else {
+            line1RawLength = p.line1.rawLength;
+            line1Length = p.line1.length;
+            line2RawLength = p.line2.rawLength;
+            line2Length = p.line2.length;
+
+        }
+        p.line1.set({
+            'x2': abs.left,
+            'y2': abs.top,
+            'rawLength': p.line1.counted ? line1RawLength : 0,
+            'length': (p.line1.counted ? line1Length : 0)
+        });
+
+        p.line2.set({
+            'x1': abs.left,
+            'y1': abs.top,
+            'rawLength': p.line2.counted ? line2RawLength : 0,
+            'length': (p.line2.counted ? line2Length : 0)
+        });
+
+        p.line1.length = p.line1.counted ? line1Length : 0;
+        p.line1.rawLength = p.line1.counted ? line1RawLength : 0;
+        p.line1.setCoords();
+        if (p.line1.decorations) {
+            p.line1.updateDecorations(true);
+            p.line1.showDecorations(true);
+        }
+
+        p.line2.length = p.line2.counted ? line2Length : 0;
+        p.line2.rawLength = p.line2.counted ? line2RawLength : 0;
+        p.line2.setCoords();
+        if (p.line2.decorations) {
+            p.line2.updateDecorations(true);
+            p.line2.showDecorations(true);
+        }
+    }
+}
 
   static getObjectGroupCounts(group: any) {
     var count = 0;
