@@ -34,6 +34,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
   @ViewChild(AutoCountSearchResultComponent) autoCountSearchResultComponent: AutoCountSearchResultComponent;
   alive = true;
+  activeStyle: any;
   drawings$: Observable<any>;
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
@@ -316,6 +317,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
     });
+
+    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) =>{
+      this.activeStyle = style;
+    })
   }
 
   streamActiveScale() {
@@ -430,6 +435,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onToolSelected(command: CanvasCommand) {
+    //update the style on the tool object of the command
+    command.tool.style = this.activeStyle;
     this.setActiveCommand(command);
   }
 
