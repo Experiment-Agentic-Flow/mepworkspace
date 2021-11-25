@@ -312,6 +312,7 @@ describe('TakeoffComponent', () => {
     polarSettings$: of(polarSettings),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
+    enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
   };
 

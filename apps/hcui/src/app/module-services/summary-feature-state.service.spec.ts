@@ -4,7 +4,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -78,8 +78,8 @@ describe('SummaryFeatureStateService', () => {
       viewType$: EMPTY,
     };
 
-    const distributorPricingServiceStub = MockService(DistributorPricingService, {
-      publishItemsForDistributorPricing: () => EMPTY,
+    const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
+      publishPricingItems: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -94,7 +94,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
-        { provide: DistributorPricingService, useFactory: () => distributorPricingServiceStub },
+        { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
       ],
     });
   });
@@ -482,16 +482,12 @@ describe('SummaryFeatureStateService', () => {
 
   it('should publish items for getting distributor pricing', () => {
     const pricingItems = [<PricingItem>{ itemId: '1' }, <PricingItem>{ itemId: '2' }];
-    const distributorPricingService = TestBed.inject(DistributorPricingService);
-    spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
+    const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+    spyOn(distributorPricingFacade, 'publishPricingItems');
 
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.publishItemsForDistributorPricing('hcui', 'estimate-id-1', pricingItems);
 
-    expect(distributorPricingService.publishItemsForDistributorPricing).toHaveBeenCalledWith(
-      'hcui',
-      'estimate-id-1',
-      pricingItems
-    );
+    expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('hcui', 'estimate-id-1', pricingItems);
   });
 });
