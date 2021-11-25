@@ -34,8 +34,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
-  isFeatureProWbsEnabled: boolean;
-  showBusy = false;
 
   constructor(
     private stateService: StateService,
@@ -100,7 +98,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onReplaceItemClicked() {
-    this.showBusy = true;
+    this.isSpinnerVisible = true;
   }
 
   private closePanel() {

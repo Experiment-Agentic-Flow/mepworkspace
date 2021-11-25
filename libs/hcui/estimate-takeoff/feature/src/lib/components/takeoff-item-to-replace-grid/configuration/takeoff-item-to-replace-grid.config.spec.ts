@@ -7,17 +7,15 @@ import { TakeoffItemToReplaceGridConfig } from './takeoff-item-to-replace-grid.c
 
 describe('TakeoffItemToReplaceGridConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
-  let userIdSubject: ReplaySubject<string>;
+
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {},
     };
     currencySymbolSubject = new ReplaySubject(1);
-    userIdSubject = new ReplaySubject(1);
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
-      userId$: userIdSubject.asObservable(),
       isAutomaticFittingsEnabled$: of(),
     };
     const columnDefinitionsStub = {

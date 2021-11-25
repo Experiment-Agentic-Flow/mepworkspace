@@ -7,16 +7,14 @@ import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-repl
  * Wrapper class to inject the underlying grid view configuration
  **/
 
- @Injectable()
+@Injectable()
 export class TakeoffItemToReplaceGridConfig {
   options: MEPGridOptions;
 
-  constructor(
-    private columnDefinitions: TakeoffItemToReplaceGridColumnDefinition,
-    private stateService: StateService  ) {
+  constructor(private columnDefinitions: TakeoffItemToReplaceGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-      editing: {allowUpdating: false},
+      editing: { allowUpdating: false },
     });
     this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;

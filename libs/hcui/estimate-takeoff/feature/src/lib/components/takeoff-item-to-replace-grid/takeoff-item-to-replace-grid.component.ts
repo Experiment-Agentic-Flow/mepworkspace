@@ -25,7 +25,6 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
 
   constructor(private gridConfig: TakeoffItemToReplaceGridConfig) {
     this.gridOptions = this.gridConfig.options;
-
   }
 
   ngOnInit(): void {
