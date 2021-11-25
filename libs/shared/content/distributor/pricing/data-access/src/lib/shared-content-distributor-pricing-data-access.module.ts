@@ -5,6 +5,8 @@ import { StoreModule } from '@ngrx/store';
 import * as fromDistributorPricing from './+state/distributor-pricing.reducer';
 import { DistributorPricingDataAccessConfig } from './config/distributor-pricing-data-access.config';
 import { DistributorPricingFacade } from './+state/distributor-pricing.facade';
+import { EffectsModule } from '@ngrx/effects';
+import { DistributorPricingEffects } from './+state/distributor-pricing.effects';
 
 @NgModule({
   imports: [
@@ -13,6 +15,7 @@ import { DistributorPricingFacade } from './+state/distributor-pricing.facade';
       fromDistributorPricing.DISTRIBUTOR_PRICING_FEATURE_KEY,
       fromDistributorPricing.distributorPricingReducer
     ),
+    EffectsModule.forFeature([DistributorPricingEffects]),
   ],
   providers: [DistributorPricingFacade],
 })

@@ -16,12 +16,9 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import {
-  PricingItem,
-  PublishItemsForDistributorPricingResponse,
-} from '@hcworkspace/shared/content/distributor/pricing/model';
-import { DistributorPricingService } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -57,6 +54,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   userId$: Observable<string>;
   userName$: Observable<string>;
   isSupplierPricingEnabled$: Observable<boolean>;
+  isPublishItemsForDistributorPricingSuccess$: Observable<any>;
+  isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
   constructor(
     hcuiEstimatesFacade: HcuiEstimatesFacade,
@@ -68,7 +67,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     private hideSystemsService: HideSystemsService,
     private drawingFacade: DrawingsFacade,
     contentViewTypeService: ContentViewTypeService,
-    private distributorPricingService: DistributorPricingService
+    private distributorPricingFacade: DistributorPricingFacade
   ) {
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
@@ -114,6 +113,8 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.contentViewType$ = contentViewTypeService.viewType$;
 
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
+    this.isPublishItemsForDistributorPricingSuccess$ = this.distributorPricingFacade.isPublishPricingItemsSuccess$;
+    this.isPublishItemsForDistributorPricingFailure$ = this.distributorPricingFacade.isPublishPricingItemsFailure$;
   }
 
   luckinsCheckForPriceUpdate() {
@@ -140,11 +141,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.contactsFacade.saveContact(contact);
   }
 
-  publishItemsForDistributorPricing(
-    applicationId: string,
-    aggregateId: string,
-    pricingItems: PricingItem[]
-  ): Observable<PublishItemsForDistributorPricingResponse> {
-    return this.distributorPricingService.publishItemsForDistributorPricing(applicationId, aggregateId, pricingItems);
+  publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItems: PricingItem[]) {
+    this.distributorPricingFacade.publishPricingItems(applicationId, aggregateId, pricingItems);
   }
 }
