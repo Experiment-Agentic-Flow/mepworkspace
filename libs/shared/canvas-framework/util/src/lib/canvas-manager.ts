@@ -699,6 +699,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
 
+    ActiveCanvas.foregroundCanvas.clear();
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
