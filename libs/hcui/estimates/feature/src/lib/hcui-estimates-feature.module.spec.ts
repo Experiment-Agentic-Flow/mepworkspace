@@ -1,4 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { HcuiEstimatesFeatureModule } from './hcui-estimates-feature.module';
 
 describe('HcuiEstimatesFeatureModule', () => {
@@ -10,5 +11,11 @@ describe('HcuiEstimatesFeatureModule', () => {
 
   it('should create', () => {
     expect(HcuiEstimatesFeatureModule).toBeDefined();
+  });
+
+  it('should provide a transloco scope provider that loads the feature translations', () => {
+    const translocoScopes = TestBed.inject<any>(TRANSLOCO_SCOPE);
+    expect(translocoScopes[0].scope).toEqual("estimates");
+    expect(translocoScopes[0].loader).toBeDefined();
   });
 });

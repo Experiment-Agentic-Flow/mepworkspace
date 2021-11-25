@@ -12,7 +12,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { AntiFeatureFlagGuard, FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule} from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxButtonModule,
@@ -33,6 +33,7 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
+import { featureScopeLoader, featureScopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -65,6 +66,17 @@ import { UserResolverService } from './services/user-resolver.service';
   ],
   declarations: [EstimatesComponent, ManageEstimateComponent, EstimateGridComponent],
   exports: [EstimatesComponent],
-  providers: [EstimatesResolverService, UserResolverService, EstimatesProjectGuard],
+  providers: [
+    EstimatesResolverService,
+    UserResolverService,
+    EstimatesProjectGuard,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: featureScopeName,
+        loader: featureScopeLoader
+      },
+      multi: true
+    }],
 })
 export class HcuiEstimatesFeatureModule {}
