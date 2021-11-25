@@ -202,7 +202,6 @@
       >
       </mep-annotation-filters-panel>
     </ng-template>
-
   </mep-slider-panel>
 
   <mep-drawing-view-toolbar
@@ -219,7 +218,6 @@
   <mep-canvas
     id="canvas"
     [activeDrawing]="activeDrawing$ | async"
-    [isListExpanded]="false"
     [userSettings]="getDefaultUserSettings(this.userId)"
     [canvasCommand]="activeCommand"
     [runValid]="true"
@@ -233,9 +231,7 @@
     [isInAdderMode]="isInAdderMode"
     [adderValue]="adderCanvasValue"
   >
-
   </mep-canvas>
-
 </div>
 
 <mep-annotation-properties
