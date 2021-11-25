@@ -750,11 +750,13 @@
       "cardinalRotations": "90° Rotationen",
       "customRotations": "Benutzerdefinierte Rotationen",
       "customRotationLabel": "Benutzerdefinierte Rotation",
+      "customRotationResultsLabel": "Rotationsergebnisse",
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
       "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
-      "editSelection":"Auswahl bearbeiten"
+      "editSelection":"Auswahl bearbeiten",
+      "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
     },
     "autoCountSearchResult": {
       "autoCountLabel": "Automatische Zählung",
@@ -916,6 +918,10 @@
       "catalogNumber": "Katalognummer",
       "size": "Abmessung"
     }
+  },
+  "origin": {
+    "Manual": "Handbuch",
+    "Model3D": "3D-Modell"
   },
   "source": {
     "ItemLibrary": "Elementebibliothek",

@@ -40,11 +40,20 @@
     "of": "sur",
     "totalSegments": "Total de segments",
     "area": "Zone",
-    "perimeter": "Périmètre"
+    "perimeter": "Périmètre",
+    "includeInCount": "Inclure dans le nombre",
+    "text": "Texte",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Entrer un nom",
+    "nameRequired": "Le nom est requis",
+    "scaleLabel": "Échelle"
   },
   "sidebar": {
     "annotation": "Annotation",
     "apply": "Appliquer",
     "close": "Fermer"
+  },
+  "canvas": {
+    "calibratedScaleName": "[Calibrated]"
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentItem, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { ContentItem, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
@@ -58,6 +58,7 @@ export class TakeoffContentService {
       catalogNumber: contentItem.catalogNumber,
       material: contentItem.materialName,
       measureType: contentItem.measureType,
+      origin: Origin.Manual,
       priceLaborUnit: contentItem.priceLaborUnit || 1,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`

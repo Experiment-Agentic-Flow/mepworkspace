@@ -47,6 +47,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
     private translocoService: TranslocoService,
     private toastService: ToastService
   ) {
+    this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -155,7 +156,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
       )
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers.map((provider) => provider.contentSearchConfig);
-        this.contentSearchOptions.actions.addSearchItem.isVisible = false;
       });
   }
 

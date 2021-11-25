@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -49,8 +49,8 @@ describe('TakeoffReplaceItemComponent', () => {
       selectedDrawing$: of(<Drawing>{}),
     });
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
-      getDataSourceConfiguration() {},
-      addAssemblyItem() {},
+      getDataSourceConfiguration() { },
+      addAssemblyItem() { },
     };
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -58,13 +58,13 @@ describe('TakeoffReplaceItemComponent', () => {
         MockComponent(TakeoffToolbarComponent),
         MockComponent(ContentSearchComponent),
         MockComponent(CustomItemGridComponent),],
-        providers: [
-          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-          { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+      ],
+    });
   });
-});
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
@@ -185,17 +185,32 @@ describe('TakeoffReplaceItemComponent', () => {
     });
   });
 
-  it('should set selectedCustomItems with event data', () => {
+  it('should set selectedCustomItems with event data and enable the replace button', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
+
+    const takeoffToolbarComponent = fixture.debugElement
+      .query(By.directive(TakeoffToolbarComponent))
+      .injector.get(TakeoffToolbarComponent);
+    takeoffToolbarComponent.addCustomItemClicked.emit(ToolbarOptions.CustomItem);
+    fixture.detectChanges()
+
     const selectedCustomItems: any = [{ id: 1 }, { id: 2 }];
-    component.onCustomItemSelectionChanged(selectedCustomItems);
+    const customItemGridComponent = fixture.debugElement
+      .query(By.directive(CustomItemGridComponent))
+      .injector.get(CustomItemGridComponent);
+
+    customItemGridComponent.selectionChanged.emit(selectedCustomItems);
+    fixture.detectChanges()
+
+    const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
     expect(component.selectedCustomItems).toEqual(selectedCustomItems);
+    expect(replaceItem.disabled).toEqual(false);
   });
 
-  it('should reset selectedCustomItems while onTakeoffToolbarItemClick called', () => {
+  it('should reset selectedCustomItems and disable the replace button when onTakeoffToolbarItemClick is called', () => {
     const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -203,7 +218,10 @@ describe('TakeoffReplaceItemComponent', () => {
     const toolbarItem: any = { id: 1 };
     component.onTakeoffToolbarItemClick(toolbarItem);
 
+    const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
     expect(component.selectedCustomItems).toEqual([]);
+    expect(replaceItem.disabled).toEqual(true);
   });
 
   it('constructor should set itemsDataSource', () => {
@@ -218,5 +236,57 @@ describe('TakeoffReplaceItemComponent', () => {
     fixture.detectChanges();
 
     expect(component.itemsDataSource).toEqual(dataSource);
+  });
+
+  it('should set addSearchItem.isVisible on false in constructor', () => {
+    const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.contentSearchOptions.actions.addSearchItem.isVisible).toEqual(false);
+  });
+
+  describe('onContentSearchReady', () => {
+    it('should enable replace item button when a search result item is selected', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const selectedItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            selectedItem$: selectedItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+
+      fixture.componentInstance.onContentSearchReady(searchOptions);
+      selectedItemSubject.next({ data: { id: 'id1' } });
+      fixture.detectChanges();
+
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+      expect(replaceItem.disabled).toEqual(false);
+    });
+
+    it('should disable replace item button when a search result item is not defined', () => {
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const selectedItemSubject = new Subject();
+      const searchOptions = <any>{
+        api: {
+          events: {
+            selectedItem$: selectedItemSubject.asObservable(),
+          },
+        },
+      };
+      fixture.detectChanges();
+
+      fixture.componentInstance.onContentSearchReady(searchOptions);
+      selectedItemSubject.next({ data: undefined });
+      fixture.detectChanges();
+
+      const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
+
+      expect(replaceItem.disabled).toEqual(true);
+    });
   });
 });

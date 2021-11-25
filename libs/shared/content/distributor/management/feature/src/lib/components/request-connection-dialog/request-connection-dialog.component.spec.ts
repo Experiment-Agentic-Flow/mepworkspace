@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, of, Subject } from 'rxjs';
-import { MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -8,6 +8,8 @@ import { ToastService } from '@hcworkspace/utils-common';
 import { using } from 'jasmine-test-cases';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { By } from '@angular/platform-browser';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 
 describe('RequestConnectionDialogComponent', () => {
   let component: RequestConnectionDialogComponent;
@@ -18,43 +20,22 @@ describe('RequestConnectionDialogComponent', () => {
     data: { distributor: <any>{ distributorId: '1', distributorName: 'Test distributor' } },
   };
 
-  const mockedActiveAccountOptions = [
-    { key: 'yes', value: 'Yes' },
-    { key: 'no', value: 'No' },
-  ];
-
-  const translocoServiceStub: TranslocoService = <any>{
-    translateObject() {
-      return mockedActiveAccountOptions;
-    },
-    getActiveLang() {
-      return '';
-    },
-    config: {
-      availableLangs: ['en-en'],
-      defaultLang: 'en-en',
-      reRenderOnLangChange: false,
-    },
-    langChanges$: of(),
-  };
-
   const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
     isSubmitConnectionRequestSuccess$: EMPTY,
     isSubmitConnectionRequestFailed$: EMPTY,
   });
 
-  beforeEach(async () => {
-    const toastServiceStub = MockService(ToastService, {
-      success: () => {},
-      error: () => {},
-    });
+  const toastServiceStub = MockService(ToastService, {
+    success: () => {},
+    error: () => {},
+  });
 
+  beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [RequestConnectionDialogComponent],
+      declarations: [RequestConnectionDialogComponent, MockDirective(SpinnerDirective)],
       imports: [TranslocoTestingModule, ReactiveFormsModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: DialogRef, useFactory: () => dialogRefStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -182,6 +163,72 @@ describe('RequestConnectionDialogComponent', () => {
       fixture.detectChanges();
 
       expect(component.isSendRequestConnectionDisabled).toBeFalsy();
+    });
+  });
+
+  describe('active account control', () => {
+    it('should show the account number specific label and input when active account option is set to yes', () => {
+      component.activeAccountControl.setValue({ key: 'yes', value: 'Yes' });
+
+      fixture.detectChanges();
+
+      const accountNumberLabel = fixture.debugElement.query(By.css('#accountNumberLabel'));
+      expect(accountNumberLabel).toBeDefined();
+      expect(accountNumberLabel.nativeElement.innerText).toEqual(
+        'en.distributorManagement.requestDistributorConnectionDialog.accountNumber'
+      );
+
+      const accountNumberInput = fixture.debugElement.query(By.css('#accountNumberInput'));
+      expect(accountNumberInput).toBeDefined();
+      expect(accountNumberInput.nativeElement.innerText).toEqual('');
+
+      const noActiveAccountMessage = fixture.debugElement.query(By.css('#noActiveAccountMessage'));
+      expect(noActiveAccountMessage).toBeNull();
+    });
+
+    it('should show a general message when active account option is set to no', () => {
+      component.activeAccountControl.setValue({ key: 'no', value: 'No' });
+
+      fixture.detectChanges();
+
+      const accountNumberLabel = fixture.debugElement.query(By.css('#accountNumberLabel'));
+      expect(accountNumberLabel).toBeNull();
+
+      const accountNumberInput = fixture.debugElement.query(By.css('#accountNumberInput'));
+      expect(accountNumberInput).toBeNull();
+
+      const noActiveAccountMessage = fixture.debugElement.query(By.css('#noActiveAccountMessage'));
+      expect(noActiveAccountMessage.nativeElement.innerText).toEqual(
+        'en.distributorManagement.requestDistributorConnectionDialog.noActiveAccountMessage'
+      );
+    });
+  });
+
+  describe('progress indicator', () => {
+    it('should show the progress indicator with the submit button', () => {
+      fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      component.showBusy = false;
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
+      commitButton.nativeElement.click(new Event('click'));
+
+      expect(component.showBusy).toBe(true);
+    });
+
+    it('should show failure information when submit connection request fails', () => {
+      distributorManagementFacadeStub.isSubmitConnectionRequestFailed$ = of(<any>{});
+
+      const failureSubject = new Subject<boolean>();
+      fixture = TestBed.createComponent(RequestConnectionDialogComponent);
+      component = fixture.componentInstance;
+      component.showBusy = true;
+      fixture.detectChanges();
+
+      failureSubject.next(true);
+
+      expect(component.showBusy).toBeFalsy();
     });
   });
 });

@@ -1,6 +1,7 @@
 import { ItemMeasureType } from '../content/item-measure-type.enum';
 import { WbsMetadata } from '../wbs/wbs-metadata';
 import { Catalog } from '../catalog';
+import { Origin } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItem {
   attachments?: number;
@@ -23,6 +24,7 @@ export interface EstimateLineItem {
   material: string;
   measureType?: ItemMeasureType;
   netPrice: number;
+  origin: Origin;
   priceLaborUnit: number;
   priceLaborUnitDisplayValue: string;
   priceTotal: number;
