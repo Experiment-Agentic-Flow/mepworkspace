@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Match } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DxScrollViewTestDoubleComponent } from 'libs/devextreme-test-doubles/src/lib/doubles/dx-scroll-view.test-double';
+import { DxScrollViewTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
 
 describe('AutocountResultMatchesComponent', () => {
