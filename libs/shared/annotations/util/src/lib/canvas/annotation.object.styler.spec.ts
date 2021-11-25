@@ -121,6 +121,26 @@ describe('AnnotationObjectStyler', () => {
 
       expect(unlinkedTakeoff.set).toHaveBeenCalledWith('shadow', 'unlinked-shadow');
     });
+
+    it('if a circle is uncounted, stroke and fill should be almost transparent', () => {
+      const obj = {
+        counted: false,
+        type: 'circle',
+        groupType: 'pointGroup',
+        stroke: '#A0F1CD',
+        fill: '#FFFF33',
+        set: jasmine.createSpy('set'),
+      };
+      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith({
+        stroke: 'rgba(160,241,205,0.01)',
+        fill: 'rgba(255,255,51,0.1)',
+        strokeDashArray: null,
+      });
+    });
   });
 
   describe('convertHexToRGBA', () => {
