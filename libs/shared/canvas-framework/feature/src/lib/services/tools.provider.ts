@@ -279,7 +279,6 @@ export class ToolsProvider {
         name: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         isAddition: false,
         groupId: '',
-        style:{}
       },
       svgIcon: this.assetPath('pointGroup.svg'),
       enabled: true,
@@ -301,7 +300,6 @@ export class ToolsProvider {
         isAddition: false,
         groupId: '',
         hoverCursor: 'default',
-        style:{}
       },
       svgIcon: this.assetPath('length.svg'),
       enabled: true,
@@ -328,7 +326,7 @@ export class ToolsProvider {
     return {
       id: 'canvasToolPolar',
       type: TOOL_TYPE.toggle,
-      command:  COMMAND.togglePolar,
+      command: COMMAND.togglePolar,
       category: TOOL_CATEGORY.modes,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
