@@ -6,7 +6,7 @@
       <strong>{{ (searchResult$ | async).startDate + 'Z' | date: dateTimeFormat }}</strong>
     </h5>
   </div>
-  <div id="#autoCountSearchResults">
+  <div id="autoCountSearchResults">
     <mep-autocount-result-matches [matches]="filteredMatches"></mep-autocount-result-matches>
   </div>
   <div class="uncounted-results">
