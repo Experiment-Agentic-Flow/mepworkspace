@@ -143,6 +143,27 @@ describe('AnnotationObjectStyler', () => {
       );
     });
 
+    it('should retain stroke and fill if takeoff, counted and linked properties are true', () => {
+      const obj = {
+        stroke: '#A0F1CD',
+        fill: '#FFFF33',
+        counted: true,
+        takeoffId: 'testTakeOffId',
+        groupType: 'pointGroup',
+        set: jasmine.createSpy('set'),
+      };
+      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#A0F1CD',
+          fill: '#FFFF33',
+        })
+      );
+    });
+
     describe('set fill depending on type and groupType', () => {
       [
         {
