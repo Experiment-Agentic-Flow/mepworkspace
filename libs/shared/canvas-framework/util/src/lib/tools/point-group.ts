@@ -5,6 +5,7 @@ import ActiveTool from '../+state/active-tool';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -22,7 +23,9 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(private dataSerializer: DataSerializer, private utilities: Utilities) {
+  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, 
+    private decoration: Decoration,
+    ) {
     super();
   }
 
@@ -87,13 +90,23 @@ export default class PointGroupTool extends AnnotationTool {
       this.options.width = 25;
       this.options.height = 25;
 
-      const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y);
+      let point ;
+      point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y);
 
       this.utilities.setObjectSpecialStyle(point);
       this.canvas.add(point);
 
       // Temporarily lock created points so that they cannot be selected/moved during the run.
       point.selectable = false;
+
+      
+      if (ActiveTool.properties.pointText) {
+        point.pointText = ActiveTool.properties.pointText;
+        const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": "top-right" });
+        this.decoration.attach(point, pointText, true);
+        point.updateDecorations(false);
+        point.showDecorations(true);
+      }
 
       this.objectsToSave.push(point);
 
@@ -204,6 +217,7 @@ export default class PointGroupTool extends AnnotationTool {
       counted: true,
       decorationText: null,
       takeoffId: null,
+      pointText: null,
     };
   }
 

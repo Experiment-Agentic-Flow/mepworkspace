@@ -197,11 +197,18 @@ export default class ConnectedLineTool extends AnnotationTool {
     // Call after adding circle so decorations get attached to the correct canvas
     if (ActiveCanvas.adderMode) {
       circle.adder = ActiveCanvas.adderValue;
-
       //This line will be needed when uncounted is implemented
       //circle.counted = false;
       const adderText = Decoration.drawAdderText(circle.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
       this.decoration.attach(circle, adderText, true);
+      circle.updateDecorations(false);
+      circle.showDecorations(true);
+    }
+
+    if (ActiveTool.properties.pointText) {
+      circle.pointText = ActiveTool.properties.pointText;
+      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.adderMode ? "bottom-right" : "top-right" });
+      this.decoration.attach(circle, pointText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
     }

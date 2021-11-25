@@ -4,6 +4,7 @@ import ActiveMode from '../+state/active-mode';
 import ActiveTool from '../+state/active-tool';
 import Constants, { MODES } from '../config/constants';
 import Calculate from '../core/calculate';
+import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import WorkspaceUtil from '../core/utilities.workspace';
