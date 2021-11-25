@@ -9,7 +9,6 @@ import * as DirectLaborResources from '../../../../../common/resources/estimates
 import * as CustomItemListsResources from '../../../../../common/resources/estimates/estimate-setup/item-lists/custom-item-lists.resources.json';
 import * as ItemsResources from '../../../../../common/resources/estimates/estimate-setup/items/item-lists.resources.json';
 import * as BranchWiringResources from '../../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
-import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
 import { LeftHandMenuPage } from '../../../../../page-models/common/left-hand-menu.page';
 import { BreakdownFactoringPage } from '../../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
 import { DirectLaborPage } from '../../../../../page-models/estimates/closeout/labor/direct-labor.page';
@@ -79,7 +78,7 @@ export class BreakdownFactoringHelper {
     );
 
     await browser.sleep(1500);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Projects);
+    await this.LeftHandMenuPage.ClickProjectsLink();
     await browser.sleep(1500);
     await this.EstimatesHelper.CreateFirstEstimate(estimate);
     await browser.sleep(3000);
@@ -134,12 +133,14 @@ export class BreakdownFactoringHelper {
     await this.InitialDrawingBreakdown(region, industry, estimate, system);
     await browser.sleep(1500);
     await this.BreakdownFactoringPage.SelectWBSBreakdownFromBreakdownDropdown();
+    await browser.sleep(1500);
   }
 
   public async SwitchWBSToDrawing(region, industry, estimate, system) {
     await this.InitialWBSBreakdown(region, industry, estimate, system);
     await browser.sleep(1500);
     await this.BreakdownFactoringPage.SelectDrawingFromBreakdownDropdown();
+    await browser.sleep(1500);
   }
 
   public async UpdateDrawingBreakdown(region, industry, estimate, system) {
@@ -148,6 +149,7 @@ export class BreakdownFactoringHelper {
     await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(
       DrawingBreakdownResources.UpdatedDrawingFactor
     );
+    await browser.sleep(1500);
   }
 
   public async UpdateDrawingAndGlobalBreakdown(region, industry, estimate, system) {
@@ -176,7 +178,7 @@ export class BreakdownFactoringHelper {
     await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(
       SystemBreakdownResources.UpdatedSystemFactor
     );
-    await browser.sleep(1000);
+    await browser.sleep(1500);
   }
 
   public async UpdateSystemAndGlobalBreakdown(region, industry, estimate, system) {
@@ -221,7 +223,7 @@ export class BreakdownFactoringHelper {
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
     await browser.sleep(1500);
     await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearch2ToDisappear(60000);
-    await browser.sleep(1500);
+    await browser.sleep(3500);
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
     await browser.sleep(1500);
     await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
@@ -241,7 +243,7 @@ export class BreakdownFactoringHelper {
     await this.BreakdownFactoringPage.ClickAddABreakdownButton();
     await browser.sleep(1500);
     await this.BreakdownFactoringPage.SelectDrawingFromBreakdownDropdown();
-    await browser.sleep(1500);
+    await browser.sleep(2500);
   }
 
   public async UpdateGlobalFactorValue(value) {

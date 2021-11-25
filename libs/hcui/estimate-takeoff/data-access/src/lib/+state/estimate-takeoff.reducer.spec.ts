@@ -6,35 +6,6 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimatesTakeoffReducer, EstimateTakeoffState, initialState } from './estimate-takeoff.reducer';
 
 describe('EstimateTakeoff Reducer', () => {
-  beforeEach(() => {});
-
-  it('should set activated on true in state if setActivateTakeoff action is executed with activated = true', () => {
-    const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-    expect(result).toBeDefined();
-    expect(result.activated).toBe(true);
-  });
-
-  using
-    .cases([true, false])
-    .it(
-      "should open or hide the add takeoff slider based on toggleAddTakeoffItemSlider action's payload",
-      (payload: boolean) => {
-        const action = EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: payload });
-        const result: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
-
-        expect(result).toBeDefined();
-        expect(result.isAddTakeoffSliderOpened).toBe(payload);
-      }
-    );
-
-  it('should set activated on true in state if setActivateTakeoff action is executed with activated = true and no previous state is defined', () => {
-    const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-    expect(result).toBeDefined();
-    expect(result.activated).toBe(true);
-  });
-
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
     const item = <EstimateLineItem>{
       id: 'test',
@@ -106,18 +77,6 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem).toBeUndefined();
     });
 
-    it('should flag the add takeoff slider as closed', () => {
-      const action = EstimateTakeoffActions.createLineItemSuccess(<any>{});
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        isAddTakeoffSliderOpened: true,
-      };
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(updatedState.isAddTakeoffSliderOpened).toBeFalsy();
-    });
-
     it('should set the isEstimateItemCreated on true', () => {
       const item = <EstimateLineItem>{
         id: 'test123',
@@ -175,6 +134,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result).toBeDefined();
       expect(result.isEstimateItemDeleted).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
+      expect(result.isAuditTrailLoaded).toBe(false);
     });
   });
 
@@ -186,6 +146,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result).toBeDefined();
       expect(result.isEstimateItemDeleted).toBe(true);
       expect(result.isEstimateItemError).toBe(false);
+      expect(result.isAuditTrailLoaded).toBe(false);
     });
   });
 
@@ -201,18 +162,6 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(updatedState.selectedEstimateLineItem.quantity).toBeUndefined();
       expect(updatedState.isEstimateItemError).toBe(true);
-    });
-
-    it('should NOT flag the add takeoff slider as closed', () => {
-      const action = EstimateTakeoffActions.estimateTakeoffError();
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        isAddTakeoffSliderOpened: true,
-      };
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(updatedState.isAddTakeoffSliderOpened).toBeTruthy();
     });
 
     it('should set  setLineItemDescriptionUniqueError and isEstimateItemError to true when setLineItemDescriptionAlreadyExists is invoked with true', () => {
@@ -595,7 +544,7 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.selectedEstimateLineItem.itemId).toBeUndefined();
     });
   });
-  
+
   describe('cacheLineItemToCreate', () => {
     it('should set lineItemToCreate when cacheLineItemToCreate is invoked', () => {
       const estimateItem: EstimateLineItem = <any>{
@@ -611,6 +560,24 @@ describe('EstimateTakeoff Reducer', () => {
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.lineItemToCreate).toBe(estimateItem);
+    });
+  });
+
+  describe('AuditTrailLoaded', () => {
+    it('resetIsAuditTrailLoaded should reset the audit trail loaded flag when called', () => {
+      const payload = { isAuditTrailLoaded: true };
+      const action = EstimateTakeoffActions.resetIsAuditTrailLoaded();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result.isAuditTrailLoaded).toBe(false);
+    });
+
+    it('auditTrailLoadedSuccess should set the audit trail loaded flag when called', () => {
+      const payload = { isAuditTrailLoaded: true };
+      const action = EstimateTakeoffActions.auditTrailLoadedSuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result.isAuditTrailLoaded).toBe(true);
     });
   });
 });

@@ -11,7 +11,7 @@
       displayExpr="nodeName"
       placeholder="{{ t('selectPlaceholder') }}"
       [dataSource]="dataSource"
-      [(opened)]="isDropDownOpened"
+      [opened]="isDropDownOpened$ | async"
       (onOpened)="onDropDownBoxOpened($event)"
       [(value)]="selectedNodesKeys"
       (onValueChanged)="onValueChanged($event)"
