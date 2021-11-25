@@ -456,6 +456,11 @@ describe('CanvasManager', () => {
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
+
+    it('should clear the foreground canvas', () => {
+      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
+      expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
+    })
   });
 
   describe('changeToolProperties', () => {
