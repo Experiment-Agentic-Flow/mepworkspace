@@ -73,4 +73,16 @@
   .panel-bottom-spacing {
     margin-bottom: 16px;
   }
+
+  .automatic-fittings-label {
+    color: $col_gray_8;
+  }
+}
+
+:host ::ng-deep #automaticFittingsToggle .dx-field-value {
+  margin-bottom: 15px;
+}
+
+:host ::ng-deep #itemQuantity .quantity-form {
+  margin-bottom: 0;
 }
