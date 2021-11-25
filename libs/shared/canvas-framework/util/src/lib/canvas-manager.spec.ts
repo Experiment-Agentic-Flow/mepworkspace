@@ -861,6 +861,13 @@ describe('CanvasManager', () => {
 
       expect(keyboardEventsHandler.unbindDocumentEvents).toHaveBeenCalled();
     });
+
+    it('should cancel run', () => {
+      const spyCancelRun = spyOn (canvasManager, 'cancelRun');
+      canvasManager.teardown();
+
+      expect(spyCancelRun).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('cleanupCalibration()', () => {
