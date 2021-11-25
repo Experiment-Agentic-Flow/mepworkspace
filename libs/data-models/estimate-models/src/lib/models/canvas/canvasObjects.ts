@@ -62,6 +62,7 @@ export interface CanvasObject {
   baseStrokeDashArray?: null;
   styleId?: string;
   layerId?: string;
+  pointText?: string;
   layer?: string;
   industry?: string;
   lineEnding?: string;
@@ -114,7 +115,8 @@ export interface StyleProperties {
   baseFill: string,
   baseStrokeDashArray?: Array<number>,
   strokeWidth: number,
-  radius: number
+  radius: number,
+  pointText?: string
 }
 
 export interface TakeoffProperties {
@@ -127,7 +129,8 @@ export interface TakeoffProperties {
   adder: number,
   elevation: number,
   length: number,
-  isIsometric: boolean
+  isIsometric: boolean,
+  pointText?: string,
 }
 
 export interface TextProperties {
