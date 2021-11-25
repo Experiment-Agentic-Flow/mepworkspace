@@ -1,5 +1,5 @@
 
-import { EstimateLineItem } from './../../../../../../../data-models/estimate-models/src/lib/models/estimate-takeoff/estimate-line-item';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';

@@ -1,9 +1,8 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   Catalog,
   ContentProvider,
   EstimateLineItem,
-  WbsNodeExtended,
 } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -12,8 +11,6 @@ import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
 import { switchMap, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -42,11 +39,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
 
   constructor(
     private stateService: StateService,
-    private estimateItemService: EstimateLineItemService,
-    private cd: ChangeDetectorRef,
-    private translocoService: TranslocoService,
-    private toastService: ToastService
-  ) {
+    private estimateItemService: EstimateLineItemService  ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -108,27 +101,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
 
   onReplaceItemClicked() {
     this.showBusy = true;
-
-    this.estimateItemService.duplicateEstimateLineItem(this.replaceItem).subscribe(
-      () => {
-        this.toastService.success(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.successDuplicate', {
-            itemDescription: this.replaceItem.itemDescription,
-          })
-        );
-        this.closePanel();
-        this.replicationSuccess.emit();
-      },
-      () => {
-        this.showBusy = false;
-        this.toastService.error(
-          this.translocoService.translate('estimateTakeoff.duplicateItem.failureDuplicate', {
-            itemDescription: this.replaceItem.itemDescription,
-          })
-        );
-        this.cd.markForCheck();
-      }
-    );
   }
 
   private closePanel() {
