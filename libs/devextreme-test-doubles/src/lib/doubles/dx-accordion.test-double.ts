@@ -8,7 +8,9 @@ import { Component, Input } from '@angular/core';
 export class DxAccordionTestDoubleComponent {
   @Input() dataSource;
   @Input() selectedItems: any[];
+  @Input() selectedItem: any;
   @Input() collapsible: boolean;
+  @Input() multiple: boolean;
 
   instance = {};
 }

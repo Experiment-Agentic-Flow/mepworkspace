@@ -8,7 +8,7 @@ import {
   PublishItemsForDistributorPricingResponse,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
 
-describe('PricingServerlessService', () => {
+describe('DistributorPricingService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -65,6 +65,44 @@ describe('PricingServerlessService', () => {
         ],
       });
       expect(result).toEqual({ correlationId: '1' });
+    });
+  });
+
+  describe('publishDistributors', () => {
+    it('should publish distributors for getting prices on selected items', () => {
+      const config = TestBed.inject(DistributorPricingDataAccessConfig);
+      config.distributorPricingURI = 'https://distributorPricing';
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject = TestBed.inject(DistributorPricingService);
+
+      // Act
+      let result: boolean;
+      subject
+        .publishDistributors('1', <any[]>[
+          {
+            id: '1',
+          },
+        ])
+        .subscribe((response) => (result = response));
+
+      // Assert
+      const mockRequest = httpTestingController.expectOne({
+        method: 'POST',
+        url: 'https://distributorPricing/publishDistributors',
+      });
+      mockRequest.flush({});
+
+      expect(mockRequest.request.body).toEqual({
+        correlationId: '1',
+        distributors: [
+          {
+            id: '1',
+          },
+        ],
+      });
+      expect(result).toEqual(<any>{});
     });
   });
 });

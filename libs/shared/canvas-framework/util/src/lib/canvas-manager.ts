@@ -733,6 +733,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
 
+    ActiveCanvas.foregroundCanvas.clear();
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
@@ -903,7 +904,6 @@ export class CanvasManager {
           strokeWidth:
             objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].strokeWidth : properties.strokeWidth,
           styleId: properties.styleId,
-          layerId: properties.layerId,
           circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
           radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
         });
@@ -973,7 +973,7 @@ export class CanvasManager {
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
-  
+
 
   updateObjectTakeoff(properties: any) {
     var object;
@@ -999,6 +999,40 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
+  updateObjectCountById(properties: { groupId: string, id: string, counted: boolean }) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    const index = objectGroup.findIndex(x => x.id === properties.id);
+    const type = objectGroup.filter(x => x.id === properties.id)[0].type;
+
+    objectGroup.forEach((obj: any, i) => {
+      if (objectGroup.hasOwnProperty(i)) {
+        if (type === AnnotationsConstants.TYPE.line) {
+          if (objectGroup[i].type === AnnotationsConstants.TYPE.circle) {
+            objectGroup[i].counted = properties.counted;
+          }
+        } else if (i === index) {
+          objectGroup[i].counted = properties.counted;
+        }
+      }
+      this.utilities.setObjectSpecialStyle(objectGroup[i]);
+
+      objectGroup[i].dirty = true;
+
+      objectsToSave.push(objectGroup[i]);
+    })
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }

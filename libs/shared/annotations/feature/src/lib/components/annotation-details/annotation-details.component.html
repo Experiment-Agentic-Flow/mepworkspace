@@ -6,7 +6,16 @@
 
 
         <div id="annotation-content">
-            <div class="annotation-type" *ngIf="!!annotationType"><span>{{ t(annotationType) }}</span></div>
+            <div class="row">
+                <div class="annotation-type" [ngClass]="annotationCount ? 'col-4' : 'col'" *ngIf="!!annotationType">
+                    <span>{{ t(annotationType) }}</span>
+                </div>
+                <div class="annotation-details col" *ngIf="annotationCount">
+                    <input type="checkbox" class="include-in-checkbox" [(ngModel)]="includeInCount"
+                        (change)="onIncludeInCountChange($event)">
+                    <span class="include-in-count-text">{{ t('includeInCount') }}</span>
+                </div>
+            </div>
             <div class="annotation-details"><label>{{ t('user') }}: </label> <span class="annotation-detail-value"> {{annotationGroupDetails?.user?.name || t('unknown') }} </span></div>
             <div class="annotation-details" *ngIf="!!(annotationLength$ | async)"><label>{{ t('totalLength') }}: </label> <span class="annotation-detail-value">  {{annotationLength$ | async }} {{ annotationLengthUom}} </span></div>
             <div class="annotation-details" *ngIf="annotationCount"><label>{{ t('totalCount') }}: </label> <span class="annotation-detail-value">  {{annotationCount.counted}} {{ t('of') }} {{annotationCount.totalCount}} </span></div>
