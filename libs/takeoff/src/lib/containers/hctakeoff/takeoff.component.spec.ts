@@ -1,7 +1,7 @@
 import { MockComponent, MockService } from 'ng-mocks';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { SharedCanvasFrameworkFeatureModule, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, NotificationPanelComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -58,7 +58,7 @@ import {
   DrawingRotationComponent,
   FileUploadComponent,
 } from '@hcworkspace/shared/drawings/feature';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
 import { StateService as SharedCanvasFrameworkFeatureStateService } from '@hcworkspace/shared/canvas-framework/feature'
@@ -380,6 +380,8 @@ describe('TakeoffComponent', () => {
         DrawingRotationComponent,
         BusyStubDirective,
         FakeComponent,
+        MockComponent(CanvasComponent),
+        MockComponent(NotificationPanelComponent),
         MockComponent(TakeoffTicksheetComponent),
         MockComponent(TicksheetTotalsComponent)
       ],
@@ -399,7 +401,6 @@ describe('TakeoffComponent', () => {
         DxTreeViewModule,
         NgSelectModule,
         HttpClientTestingModule,
-        SharedCanvasFrameworkFeatureModule,
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],

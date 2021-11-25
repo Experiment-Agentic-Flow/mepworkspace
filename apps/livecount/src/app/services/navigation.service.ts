@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -13,7 +13,7 @@ export class NavigationService {
   hideSystems$: Observable<boolean>;
 
   constructor(
-    private estimateFacade: EstimatesFacade,
+    private estimateFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
     private drawingsFacade: DrawingsFacade
   ) {

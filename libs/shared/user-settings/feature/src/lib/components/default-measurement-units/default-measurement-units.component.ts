@@ -1,9 +1,8 @@
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { Component, OnInit } from '@angular/core';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
-import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { MeasurementUnits } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
