@@ -70,6 +70,7 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
+  readonly logRocketKey: string;
 }
 
 interface IEnvironmentFeatures {
@@ -168,4 +169,5 @@ export class IEnvironmentTest implements IEnvironment {
   topazURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
+  logRocketKey = null;
 }
