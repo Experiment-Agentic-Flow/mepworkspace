@@ -191,7 +191,7 @@ describe('PriceSettingsComponent', () => {
       fixture.detectChanges();
 
       const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
-      expect(btnGetPrices.disabled).toBeTruthy();
+      expect(btnGetPrices.classList).toContain('btn-disabled');
     });
 
     it('should be enabled if there are distributors selected', () => {
@@ -200,8 +200,8 @@ describe('PriceSettingsComponent', () => {
       component.selectedDistributors = <any>[{ id: 1 }, { id: 2 }];
       fixture.detectChanges();
 
-      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
-      expect(btnGetPrices.disabled).toBeFalsy();
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;    
+      expect(btnGetPrices.classList).not.toContain('btn-disabled');
     });
 
     it('should publish distributor when get prices button clicked', () => {

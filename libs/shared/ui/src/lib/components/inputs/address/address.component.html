@@ -8,7 +8,7 @@
         name="addressLine1"
         formControlName="addressLine1"
         [placeholder]="t('addressLine1Placeholder')"
-        clearButton
+        mepClearButton
       />
     </div>
 
@@ -19,13 +19,13 @@
         name="addressLine2"
         formControlName="addressLine2"
         [placeholder]="t('addressLine2Placeholder')"
-        clearButton
+        mepClearButton
       />
     </div>
 
     <div class="form-group" [formGroup]="form">
       <label class="theme-input-label">{{ t('city') }}</label>
-      <input class="theme-input input-with-clear" name="city" formControlName="city" [placeholder]="t('cityPlaceholder')" clearButton />
+      <input class="theme-input input-with-clear" name="city" formControlName="city" [placeholder]="t('cityPlaceholder')" mepClearButton />
     </div>
 
     <div class="form-group" [formGroup]="form">
@@ -35,7 +35,7 @@
         name="stateProvince"
         formControlName="stateProvince"
         [placeholder]="t('stateProvincePlaceholder')"
-        clearButton
+        mepClearButton
       />
     </div>
 
@@ -46,7 +46,7 @@
         name="postalCode"
         formControlName="postalCode"
         [placeholder]="t('postalCodePlaceholder')"
-        clearButton
+        mepClearButton
       />
     </div>
 

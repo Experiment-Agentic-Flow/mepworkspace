@@ -14,7 +14,7 @@
         type="search"
         title="{{ description.value }}"
         [class.invalid]="(description.errors && isFormSubmitted) || (isLineItemDescriptionUniqueError && !isFormSubmitted)"
-        clearButton
+        mepClearButton
         (change)="handleItemDescriptionChanged($event)"
       />
     </div>
@@ -37,7 +37,7 @@
         formControlName="catalogNumber"
         [placeholder]="t('catalogNumberPlaceholder')"
         type="search"
-        clearButton
+        mepClearButton
       />
     </div>
   </div>
