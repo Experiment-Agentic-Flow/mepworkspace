@@ -1,6 +1,4 @@
 {
-  "priceSettings": "Pricing Settings",
-  "cancel": "Cancel",
   "distributorsGrid": {
     "listTitle": "Pick Distributors",
     "noDataInfographicTitle": "No Distributor Connections",
@@ -8,5 +6,17 @@
     "distributorId": "Distributor ID",
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address"
+  },  
+  "priceSettingsPage": {
+    "priceSettings": "Pricing Settings",
+    "getPrices": "Get Prices",
+    "listTitle": "Pick Distributors",
+    "cancel": "Cancel",
+    "getPricesTooltip": "Get Prices",
+    "getPricesDisableTooltip": "To get prices, select distributors first"
+  },
+  "priceResultsPage": {
+    "priceResults": "Pricing Results"
   }
+
 }
