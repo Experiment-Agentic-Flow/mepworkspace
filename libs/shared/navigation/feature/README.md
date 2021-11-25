@@ -45,6 +45,14 @@ The navigation state service class is where you should set the menu options like
 
 Implementation example: [Implementation of shared navigation in cxui app](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/pull-requests/5883/overview)
 
+#### User Settings Menu
+
+The top navigation menu also includes the user settings menu dropdown. The menu items are customizable per each app.
+
+![](images-documentation/user-settings-menu.png)
+
+In order to populate this section, you will need to call navigationFacade.setUserSettings, preferably on app initialization. This method accepts an array of UserSetting {id, link (to navigate on click), description, isVisible}
+
 # shared-navigation-feature
 
 This library was generated with [Nx](https://nx.dev).
