@@ -67,7 +67,7 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
   },
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
@@ -123,4 +123,5 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja',
   wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata',
+  logRocketKey: 'nrtgow/truest',
 };

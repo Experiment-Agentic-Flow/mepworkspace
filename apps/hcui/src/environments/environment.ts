@@ -68,7 +68,7 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
   },
 
   get ampURI() {
@@ -257,4 +257,5 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "http://localhost:50291/wbsreferencedata";
   },
+  logRocketKey: 'nrtgow/truest',
 };
