@@ -1,7 +1,7 @@
 import { MockComponent, MockService } from 'ng-mocks';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { SharedCanvasFrameworkFeatureModule, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, NotificationPanelComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -379,6 +379,8 @@ describe('TakeoffComponent', () => {
         DrawingRotationComponent,
         BusyStubDirective,
         FakeComponent,
+        MockComponent(CanvasComponent),
+        MockComponent(NotificationPanelComponent),
         MockComponent(TakeoffTicksheetComponent),
         MockComponent(TicksheetTotalsComponent)
       ],
@@ -398,7 +400,6 @@ describe('TakeoffComponent', () => {
         DxTreeViewModule,
         NgSelectModule,
         HttpClientTestingModule,
-        SharedCanvasFrameworkFeatureModule,
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],
