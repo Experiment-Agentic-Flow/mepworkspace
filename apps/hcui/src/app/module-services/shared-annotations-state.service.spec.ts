@@ -71,6 +71,7 @@ describe('SharedAnnotationStateService', () => {
 
   const stylesFacadeStub = {
     activeStyleId$: of(),
+    activeStyle$: of(),
     setActiveStyle(){}
   }
 
