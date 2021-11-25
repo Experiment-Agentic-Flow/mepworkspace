@@ -1,5 +1,5 @@
 import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AttachmentsStateService } from './attachments-state.service';
 import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';

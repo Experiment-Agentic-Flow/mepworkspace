@@ -58,7 +58,7 @@ import {
   DrawingRotationComponent,
   FileUploadComponent,
 } from '@hcworkspace/shared/drawings/feature';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
 import { StateService as SharedCanvasFrameworkFeatureStateService } from '@hcworkspace/shared/canvas-framework/feature'

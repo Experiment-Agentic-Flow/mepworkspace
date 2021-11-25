@@ -1,9 +1,9 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { ContractPayloadModel, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-subquotelist',
@@ -26,7 +26,7 @@ export class SubquotelistComponent implements OnInit {
   estimateId: string;
   alive = true;
 
-  constructor(private closeoutFacade: CloseoutFacade, private estimatesFacade: EstimatesFacade) {}
+  constructor(private closeoutFacade: CloseoutFacade, private estimatesFacade: HcuiEstimatesFacade) {}
 
   ngOnInit() {
     // if (this.subContractors) {

@@ -1,10 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { of, EMPTY, Observable } from 'rxjs';
-import { EstimatesFacade, Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { of} from 'rxjs';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { LuckinsDataAccessStateService } from './luckins-data-access-state.service';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { IpAddressFacade } from '@hcworkspace/ipaddress';
-import { sub } from 'date-fns';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
 describe('LuckinsDataAccessStateService', () => {
@@ -98,7 +96,7 @@ describe('LuckinsDataAccessStateService', () => {
         expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);
       });
 
-      it(`should generate a customerIdentifier for the Swiss French catalog when the estimate is null and the 
+      it(`should generate a customerIdentifier for the Swiss French catalog when the estimate is null and the
         selected favorite language is French Swiss and language specific identifiers are available`, () => {
         const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
         appSettingsFacadeStub.companySettings$ = of(<any>{
@@ -123,7 +121,7 @@ describe('LuckinsDataAccessStateService', () => {
         expect(customerIdentifier).toEqual([`CustomerIdentifier fr-luckins-identifier`]);
       });
 
-      it(`should generate a customerIdentifier for the Swiss German catalog when the estimate is null and the 
+      it(`should generate a customerIdentifier for the Swiss German catalog when the estimate is null and the
       selected favorite language is German Swiss and language specific identifiers are available`, () => {
       const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
       appSettingsFacadeStub.companySettings$ = of(<any>{
@@ -148,7 +146,7 @@ describe('LuckinsDataAccessStateService', () => {
       expect(customerIdentifier).toEqual([`CustomerIdentifier de-luckins-identifier`]);
     });
 
-    it(`should generate a customerIdentifier for the Swiss German catalog when the estimate is null and the 
+    it(`should generate a customerIdentifier for the Swiss German catalog when the estimate is null and the
       selected favorite is null and language specific identifiers are available`, () => {
       const appSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
       appSettingsFacadeStub.companySettings$ = of(<any>{

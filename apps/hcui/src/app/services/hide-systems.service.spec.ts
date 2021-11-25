@@ -1,10 +1,10 @@
-import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 import { using } from 'jasmine-test-cases';
 import { TestBed } from '@angular/core/testing';
 
 import { HideSystemsService } from './hide-systems.service';
 import { EMPTY, of } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 
 describe('HideSystemsService', () => {
   let service: HideSystemsService;

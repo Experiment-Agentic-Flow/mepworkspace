@@ -1,6 +1,6 @@
 import { Observable } from "rxjs";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
