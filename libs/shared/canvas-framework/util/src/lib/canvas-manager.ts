@@ -562,7 +562,7 @@ export class CanvasManager {
       }
     }
 
-    CallbackHandler.invoke(Constants.CALLBACK.annotationsLoadedCallback);
+    CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
