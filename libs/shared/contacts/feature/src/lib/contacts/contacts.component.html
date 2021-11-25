@@ -1,4 +1,4 @@
-<div class="container-fluid p-0" *transloco="let t; read: 'contacts'">
+<div class="contacts-view-container" *transloco="let t; read: 'contacts'">
 
     <div class="row no-gutters p-2" id="contactsActionBar">
       <div class="col text-right">
@@ -8,16 +8,49 @@
       </div>
     </div>
 
-    <div class="row">
-      <dx-data-grid
+    <div fxFlexFill id="contactscomponent">
+      <div class="contacts-container mep-grid mep-grid-list">
+        <mep-grid id="gridContacts" [gridOptions]="gridOptions"></mep-grid>
+      </div>
+    
+    <!-- <div class="row"> -->
+    <!-- </div> -->
+
+      <ng-template #showNoItems>
+        <mep-toolbar
+        id="contactsActionToolBar"
+        [toolbarItems]="toolbarItems"
+        [toolbarHeight]="50"
+        (actionItemClicked)="onActionItemClicked($event)"
+        >
+        </mep-toolbar>
+        <div *ngIf="!hasContacts" id="noItemsCardContainer">
+          <div id="noItemsCard">
+            <div id="noItemsMessage">
+              {{ t('grid.noDataText') }}
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <div fxFlex="1px" fxLayoutAlign="end center">
+      </div>
+      
+
+
+
+      <!-- <dx-data-grid
         #gridContainerContacts
         id="gridContacts"
+        
         noDataText="{{ t('noContact') }}"
         [dataSource]="contacts$ | async"
+        
         [showColumnLines]="false"
         [showRowLines]="true"
         [showBorders]="true"
         [hoverStateEnabled]="true"
+        
         (onRowClick)="openContactPanelForEdit($event)"
       >
         <dxi-column id="sorter" [visible]="false" [calculateCellValue]="calculateName" sortOrder="asc"> </dxi-column>
@@ -34,7 +67,7 @@
         </dxi-column>
         <dxi-column dataField="company" caption="{{ t('company') }}" [allowSorting]="false" cssClass="header-column">
         </dxi-column>
-      </dx-data-grid>
+      </dx-data-grid> -->
       <div>
         <mep-contacts-panel
           #contactsPanel
