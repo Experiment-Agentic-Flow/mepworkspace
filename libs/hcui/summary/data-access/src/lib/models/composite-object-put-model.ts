@@ -1,4 +1,4 @@
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { TakeoffSummary } from './takeoff-summary.model';
 
