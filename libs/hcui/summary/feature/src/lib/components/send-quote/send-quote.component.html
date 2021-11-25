@@ -11,7 +11,7 @@
       <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
         [placeholder]="t('quoteName')"
         (focusin)="startEditSubject()" (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()"
-        type="text" #sendQuoteTitleEdit="ngModel" [uniqueQuoteName]="sendQuoteTitleEdit" />
+        type="text" #sendQuoteTitleEdit="ngModel" [mepUniqueQuoteName]="sendQuoteTitleEdit" />
       <div class="t-input-error-message" *ngIf="(sendQuoteTitleEdit.invalid)">
         <div *ngIf="sendQuoteTitleEdit.errors.required && (!sendQuoteTitleEdit.pristine || submitQuoteForm.submitted)">
           {{t('quoteNameRequired')}}
