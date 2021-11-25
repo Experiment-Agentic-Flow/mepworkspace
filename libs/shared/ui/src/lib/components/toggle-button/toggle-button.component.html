@@ -1,0 +1,15 @@
+<div class="col-12 col-md-12">
+  <div class="automatic-fittings-container">
+    <label class="automatic-fittings-label" for="toggle">
+      {{ labelValue }}
+    </label>
+    <div class="dx-field-value">
+      <dx-switch
+        id="toggle"
+        [disabled]="isDisabled"
+        [value]="toggleValue"
+        (onValueChanged)="switchValueChanged($event)"
+      ></dx-switch>
+    </div>
+  </div>
+</div>

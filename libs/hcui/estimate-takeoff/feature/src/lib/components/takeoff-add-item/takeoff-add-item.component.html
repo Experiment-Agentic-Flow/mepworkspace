@@ -103,9 +103,10 @@
           </ng-template>
         </div>
 
-        <div class="quantity-form-container">
+        <div>
           <mep-item-quantity
             #itemQuantity
+            id="itemQuantity"
             [forceReadonly]="isQuantityReadonly"
             [value]="estimateLineItem?.quantity"
             [measureType]="estimateLineItem?.measureType"
@@ -118,6 +119,14 @@
             (measureTypeChanged)="onMeasureTypeChanged($event)"
           ></mep-item-quantity>
         </div>
+        <mep-toggle-button 
+          id="automaticFittingsToggle" 
+          *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async)"
+          [isDisabled]="estimateLineItem?.measureType === 'count'" 
+          [toggleValue]="isAutomaticFittings$ | async"
+          [labelValue]="t('automaticFittingsHeader')"
+          (toggleClicked)="setIsAutomaticFittings($event)"
+        ></mep-toggle-button>
         <mep-work-breakdown-selection
           *ngIf="!(isFeatureProWbsEnabled$ | async)"
           #workBreakdownSelection

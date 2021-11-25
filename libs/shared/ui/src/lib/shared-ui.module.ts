@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { DxListModule, DxSelectBoxModule, DxPopupModule } from 'devextreme-angular';
+import { DxListModule, DxSelectBoxModule, DxPopupModule, DxSwitchModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { NavigationBreadcrumbsComponent } from './components/navigation/breadcrumbs/navigation-breadcrumbs.component';
@@ -17,6 +17,7 @@ import { DialogModule } from '@ngneat/dialog';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';
 import { ChipComponent } from './components/inputs/chip/chip.component';
+import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 
 @NgModule({
   imports: [
@@ -29,7 +30,8 @@ import { ChipComponent } from './components/inputs/chip/chip.component';
     NgSelectModule,
     NgOptionHighlightModule,
     DxPopupModule,
-    DialogModule.forRoot()
+    DialogModule.forRoot(),
+    DxSwitchModule
   ],
   exports: [
     NavigationBreadcrumbsComponent,
@@ -41,7 +43,8 @@ import { ChipComponent } from './components/inputs/chip/chip.component';
     CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-    ChipComponent
+    ChipComponent,
+    ToggleButtonComponent
   ],
   declarations: [
     NavigationBreadcrumbsComponent,
@@ -54,7 +57,8 @@ import { ChipComponent } from './components/inputs/chip/chip.component';
     CustomDialogComponent,
     UniqueItemNameDirective,
     EmailInputComponent,
-    ChipComponent
+    ChipComponent,
+    ToggleButtonComponent
   ],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
 })
