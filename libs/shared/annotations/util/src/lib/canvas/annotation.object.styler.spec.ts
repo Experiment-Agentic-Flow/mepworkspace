@@ -135,11 +135,58 @@ describe('AnnotationObjectStyler', () => {
 
       annotationObjectStyler.setSpecialStyle(obj);
 
-      expect(obj.set).toHaveBeenCalledWith({
-        stroke: 'rgba(160,241,205,0.01)',
-        fill: 'rgba(255,255,51,0.1)',
-        strokeDashArray: null,
-      });
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: 'rgba(160,241,205,0.01)',
+          fill: 'rgba(255,255,51,0.1)',
+        })
+      );
+    });
+
+    describe('set fill depending on type and groupType', () => {
+      [
+        {
+          type: 'circle',
+          groupType: 'circle',
+        },
+        {
+          type: 'rectangleWorkspace',
+          groupType: 'rectangleWorkspace',
+        },
+        {
+          type: 'polygonWorkspace',
+          groupType: 'polygonWorkspace',
+        },
+        {
+          type: 'rect',
+          groupType: 'rectangle',
+        },
+        {
+          type: 'polygon',
+          groupType: 'connectedPolygon',
+        },
+        {
+          type: 'rect',
+          groupType: 'searchBox',
+        },
+      ].forEach((testCase) =>
+        it(`should set fill when type = '${testCase.type}' and groupType='${testCase.groupType}'`, () => {
+          const obj = {
+            type: testCase.type,
+            groupType: testCase.groupType,
+            fill: '#FFFF33',
+            set: jasmine.createSpy('set'),
+          };
+
+          annotationObjectStyler.setSpecialStyle(obj);
+
+          expect(obj.set).toHaveBeenCalledWith(
+            jasmine.objectContaining({
+              fill: 'rgba(255,255,51,0.1)',
+            })
+          );
+        })
+      );
     });
   });
 
