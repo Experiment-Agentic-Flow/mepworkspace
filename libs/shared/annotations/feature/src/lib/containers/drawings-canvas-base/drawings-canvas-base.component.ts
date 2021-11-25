@@ -384,6 +384,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.adderElevationMode === 'Adder') {
       this.setDefaultAddersValue();
     }
+    this.cancelRun();
   };
 
   private resetAnnotations(drawingId: string) {
@@ -464,6 +465,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
     this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
     this.isScaleSet = true;
+    this.cancelRun();
   };
 
   updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
@@ -1049,5 +1051,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setDefaultAddersValue(): void {
     this.adderOrElevationValue = this.canvasSettingsAdderValue;
     this.adderCanvasValue = this.canvasSettingsAdderValue;
+  }
+
+  private cancelRun(): void {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null);
+    this.setActiveCommand(command);
   }
 }

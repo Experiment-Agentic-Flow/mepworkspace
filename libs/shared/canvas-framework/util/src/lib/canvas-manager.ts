@@ -348,6 +348,8 @@ export class CanvasManager {
   }
 
   teardown() {
+    this.cancelRun(false);
+
     ActiveCanvas.canvas?.dispose();
     ActiveCanvas.foregroundCanvas?.dispose();
 
