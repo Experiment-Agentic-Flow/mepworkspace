@@ -7,8 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 
 @Directive({
-  // tslint:disable-next-line: directive-selector
-  selector: '[uniqueQuoteName]',
+  selector: '[mepUniqueQuoteName]',
   providers: [
     {
       provide: NG_ASYNC_VALIDATORS,
@@ -20,7 +19,7 @@ import { of } from 'rxjs';
 @Injectable()
 export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDestroy {
   // tslint:disable-next-line: no-input-rename
-  @Input('uniqueQuoteName') subjectParam: any;
+  @Input('mepUniqueQuoteName') subjectParam: any;
 
   alive = true;
   alreadyExists: string = null;

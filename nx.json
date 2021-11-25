@@ -417,9 +417,6 @@
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
     },
-    "hcui-adminpicklist": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "teklamep-shared-content-service": {
       "tags": []
     },

@@ -84,12 +84,6 @@ export class AppComponent implements OnInit, OnDestroy {
             isVisible: environment.features.settings,
           },
           {
-            id: 'picklistMenuLink',
-            link: '/adminpicklist',
-            description: this.translocoService.translate('settingsMenu.picklistManagement'),
-            isVisible: isTrimbleAdmin,
-          },
-          {
             id: 'companySettingsMenuLink',
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
