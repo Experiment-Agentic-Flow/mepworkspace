@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../templates/distributor-status-cell-template.component';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
+import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 describe('DistributorsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -17,12 +18,6 @@ describe('DistributorsGridColumnDefinition', () => {
   describe('configure distributors grid columns', () => {
     const cases = [
       {
-        propertyName: 'distributorId',
-        expected: {
-          dataField: 'distributorId',
-        },
-      },
-      {
         propertyName: 'name',
         expected: {
           dataField: 'name',
@@ -34,6 +29,10 @@ describe('DistributorsGridColumnDefinition', () => {
         propertyName: 'distributorAddress',
         expected: {
           dataField: 'distributorAddress',
+          customCellTemplate: {
+            templateName: 'addressTemplate',
+            component: DistributorAddressCellTemplateComponent,
+          },
         },
       },
       {
@@ -68,13 +67,16 @@ describe('DistributorsGridColumnDefinition', () => {
       });
     });
 
-    it('should set full address of the distributor', () => {
+    it('should use addressTemplate as the customCellTemplate for distributorAddress column', () => {
       const definitions = TestBed.inject(DistributorsGridColumnDefinition);
 
-      expect(definitions.getDistributorAddress({ address1: 'address1', address2: 'address2' })).toEqual(
-        'address1, address2'
-      );
-      expect(definitions.getDistributorAddress({ address1: 'address1' })).toEqual('address1');
+      expect(definitions.distributorAddress.customCellTemplate.templateName).toEqual('addressTemplate');
+    });
+
+    it('should use statusTemplate as the customCellTemplate for status column', () => {
+      const definitions = TestBed.inject(DistributorsGridColumnDefinition);
+
+      expect(definitions.status.customCellTemplate.templateName).toEqual('statusTemplate');
     });
   });
 });

@@ -35,9 +35,76 @@
       display: flex;
       height: 48px;
       min-height: 48px;
-      padding-right:5px;
+      padding-right: 5px;
       background-color: $col_white;
       border-left: 1px solid $col_gray_2;
+    }
+
+    #searchItemContainer {
+      display: flex;
+      flex-flow: row nowrap;
+
+      .nameContainer {
+        justify-content: flex-start;
+        align-items: center;
+        display: flex;
+        flex-grow: 1;
+        font-family: Open Sans;
+        font-style: normal;
+        font-weight: 600;
+        font-size: 14px;
+        line-height: 21px;
+        color: $col_gray_8;
+      }
+      .actionsContainer {
+        justify-content: flex-end;
+        display: flex;
+        align-items: center;
+
+        .mep-busy-background {
+          visibility: hidden;
+        }
+
+        #searchItemSpinner > .mep-spinner {
+          position: relative;
+          left: 0 !important;
+          top: 0 !important;
+          transform: translate(0, 0) !important;
+        }
+
+        #searchItemSpinner .mep-spinner div {
+          border-width: 3px;           
+        }
+
+        #searchItemMatches {
+          font-family: Open Sans;
+          font-style: normal;
+          font-weight: 600;
+          font-size: 12px;
+          line-height: 21px;
+          color: $col_trimble_blue_mid;
+          margin-left: 4px;
+        }
+
+        #searchItemDelete {
+          margin-left: 10px;
+        }
+      }
+    }
+
+    .dx-accordion-item-body {
+      padding: 0;
+    }
+    .search-pattern-image {
+      background: $col_gray_0;
+
+      img {
+        padding: 5px;
+        max-height: 88px;
+        max-width: 100%;
+        display: block;
+        margin: 0 auto;
+      }
     }
   }
 }

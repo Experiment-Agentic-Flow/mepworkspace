@@ -5,15 +5,22 @@ import { StateService } from '@hcworkspace/shared/content/distributor/pricing/fe
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
+import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentPricingStateService extends StateService {
+  myDistributors$: Observable<Distributor[]>;
   startingBreadcrumb$: Observable<Breadcrumb[]>;
   pricingRoute = '/summary/pricing';
 
-  constructor(navigationFacade: NavigationFacade, translocoService: TranslocoService) {
+  constructor(
+    private distributorManagementFacade: DistributorManagementFacade,
+    navigationFacade: NavigationFacade,
+    translocoService: TranslocoService
+  ) {
     super();
-
+    this.myDistributors$ = distributorManagementFacade.myDistributors$;
     const menuText$ = translocoService.selectTranslateObject('menu');
     this.startingBreadcrumb$ = navigationFacade.title$.pipe(
       withLatestFrom(menuText$),
@@ -28,5 +35,9 @@ export class SharedContentPricingStateService extends StateService {
         },
       ])
     );
+  }
+
+  loadMyDistributors() {
+    this.distributorManagementFacade.loadMyDistributors();
   }
 }

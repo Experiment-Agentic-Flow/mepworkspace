@@ -6,7 +6,7 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly type: string;
   readonly showToasts: boolean;
-  readonly tpassUrl: string;
+  readonly tpaasUrl: string;
   readonly redirectUrl: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
@@ -66,9 +66,8 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
-  readonly topazAssemblyCloudURI: string;
+  readonly topazDiscoveryURI: string;
   readonly topazURI: string;
-  readonly topazCloudURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
 }
@@ -105,7 +104,7 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   type = null;
   showToasts = null;
-  tpassUrl = null;
+  tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
   consumerKey = null;
@@ -165,9 +164,8 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   toolsURI = null;
   topazAssemblyURI = null;
-  topazAssemblyCloudURI = null;
+  topazDiscoveryURI = null;
   topazURI = null;
-  topazCloudURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
 }

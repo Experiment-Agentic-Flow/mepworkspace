@@ -20,56 +20,6 @@ describe('EstimateTakeoffFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('isAddTakeoffItemSliderOpened$', () => {
-    it('should return the toggle status of the add takeoff slider', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake((selector) => {
-        if (selector === estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened) {
-          return of(true);
-        }
-
-        return EMPTY;
-      });
-
-      const subject = TestBed.inject(EstimateTakeoffFacade);
-
-      const emits = [];
-      subject.isAddTakeoffItemSliderOpened$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(true);
-    });
-  });
-
-  describe('toggleAddTakeoffItemSlider', () => {
-    it('should dispatch an action to toggle the Add Takeoff Item Slider', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.inject(EstimateTakeoffFacade);
-
-      subject.toggleAddTakeoffItemSlider(true);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: true })
-      );
-    });
-  });
-
-  it('activated$ should return true if estimateTakeoff has been activated', () => {
-    const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'select').and.callFake((selector) => {
-      if (selector === EstimateTakeoffSelectors.getEstimateTakeoffActivated) {
-        return of(true);
-      }
-      return EMPTY;
-    });
-
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const emits = [];
-    subject.isEstimateTakeoffActivated$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toBeTruthy();
-  });
-
   it('setSelectedLineItem() should dispatch a setSelectedLineItem() action to set a new estimateLineItem in state so that it can be displayed in the slider', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -133,7 +83,6 @@ describe('EstimateTakeoffFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const estimateItem: EstimateLineItem = <any>{};
     subject.updateLineItemQuantity('123456', 194.34);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
@@ -335,6 +284,35 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.buildLineItem({ estimateLineItem: estimateLineItem, wbsNodes: wbsNodes })
+    );
+  });
+
+  it('isAuditTrailLoaded$ should return true if audit trail loaded success has been called', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsAuditTrailLoaded) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isAuditTrailLoaded$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('resetIsAuditTrailLoaded should dispatch resetIsAuditTrailLoaded action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.resetIsAuditTrailLoaded();
+    
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.resetIsAuditTrailLoaded(),
     );
   });
 });

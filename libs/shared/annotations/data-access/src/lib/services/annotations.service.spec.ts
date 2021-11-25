@@ -155,4 +155,22 @@ describe('AnnotationsService', () => {
     });
   });
 
+  describe('saveAnnotationGroups', () => {
+    it('should call the annotations service with the annotationGroups to add or modify', () => {
+      const config: AnnotationsConfig = TestBed.inject(AnnotationsConfig);
+      const uri = 'http://annotations.service/annotationservice';
+      config.annotationsURI = uri;
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
+      const expected = <any>[{id:"test"}, {id:"test1"}];
+
+      subject.saveAnnotationGroups(expected).subscribe();
+
+      const req = httpTestingController.expectOne(uri + '/annotations/annotationgroups');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual(expected);
+    });
+  });
+
 });

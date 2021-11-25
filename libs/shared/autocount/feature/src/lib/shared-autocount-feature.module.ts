@@ -4,12 +4,19 @@ import { AutoCountSidePanelComponent } from './components/autocount-side-panel/a
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule, DxRangeSliderModule, DxSliderModule, DxTooltipModule } from 'devextreme-angular';
+import {
+  DxAccordionModule,
+  DxPopupModule,
+  DxRangeSliderModule,
+  DxSliderModule,
+  DxTooltipModule,
+} from 'devextreme-angular';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountToastComponent } from './components/autocount-toast/autocount-toast.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -21,11 +28,23 @@ import { AutoCountToastComponent } from './components/autocount-toast/autocount-
     DxSliderModule,
     DxRangeSliderModule,
     DxTooltipModule,
+    DxAccordionModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
     TranslocoModule,
+    SharedUiModule,
   ],
-  declarations: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent],
-  exports: [AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent],
+  declarations: [
+    AutoCountSidePanelComponent,
+    AutoCountSearchPopupComponent,
+    AutoCountSearchResultComponent,
+    AutoCountToastComponent,
+  ],
+  exports: [
+    AutoCountSidePanelComponent,
+    AutoCountSearchPopupComponent,
+    AutoCountSearchResultComponent,
+    AutoCountToastComponent,
+  ],
 })
 export class SharedAutocountFeatureModule {}

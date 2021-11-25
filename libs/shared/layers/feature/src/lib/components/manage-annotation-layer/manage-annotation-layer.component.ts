@@ -73,16 +73,15 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     this.toolbarItems = [
       {
         location: 'after',
-        template: 'editAction',
-        disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
-        tooltipText: this.translocoService.translate('stylesFeature.style.edit'),
-       
-      },
-      {
-        location: 'after',
         template: 'deleteAction',
         disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
         tooltipText: this.translocoService.translate('layersFeature.manageLayer.deleteLayer'),
+      },
+      {
+        location: 'after',
+        template: 'editAction',
+        disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
+        tooltipText: this.translocoService.translate('stylesFeature.style.edit')
       },
       {
         location: 'after',
@@ -92,10 +91,10 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
     ] as MEPToolbarItem[];
 
     //Wanted to refresh the grid on any changes in layers or styles
-    combineLatest([this.layersFacade.layers$, this.stateService.styles$])
+    combineLatest([this.layersFacade.activeLayers$, this.stateService.styles$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([allLayers, _]) => {
-        this.gridOptions.dataSource = allLayers;
+      .subscribe(([activeLayers, _]) => {
+        this.gridOptions.dataSource = activeLayers;
         this.mepGrid?.dxGrid?.instance.refresh();
       });
   }
