@@ -39,4 +39,36 @@ describe('ToggleButtonComponent', () => {
 
     expect(component.toggleClicked.emit).toHaveBeenCalledWith(false);
   });
+
+  [
+    { isDisabled: true, text: 'disabled' },
+    { isDisabled: false, text: 'enabled' },
+  ].forEach((testcase) => {
+    it(`dx-switch should be ${testcase.text} if isDisabled is ${testcase.isDisabled}`, () => {
+      const fixture = TestBed.createComponent(ToggleButtonComponent);
+      const component = fixture.componentInstance;
+      component.isDisabled = testcase.isDisabled;
+      fixture.detectChanges();
+
+      const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
+
+      expect(toggle.disabled).toEqual(testcase.isDisabled);
+    });
+  });
+
+  [
+    { toggleValue: true, text: 'ON' },
+    { toggleValue: false, text: 'OFF' },
+  ].forEach((testcase) => {
+    it(`dx-switch should be ${testcase.text} if toggleValue is ${testcase.toggleValue}`, () => {
+      const fixture = TestBed.createComponent(ToggleButtonComponent);
+      const component = fixture.componentInstance;
+      component.toggleValue = testcase.toggleValue;
+      fixture.detectChanges();
+
+      const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
+
+      expect(toggle.value).toEqual(testcase.toggleValue);
+    });
+  });
 });

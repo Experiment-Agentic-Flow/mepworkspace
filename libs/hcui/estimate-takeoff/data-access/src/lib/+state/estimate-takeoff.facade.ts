@@ -18,7 +18,7 @@ export class EstimateTakeoffFacade {
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
-  isAutomaticFittings$ = this.store.select(estimateTakeoffQuery.getIsAutomaticFittings);
+  isAutoFittingsToggled$ = this.store.select(estimateTakeoffQuery.getIsAutoFittingsToggled);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -90,7 +90,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.resetIsAuditTrailLoaded());
   }
 
-  setIsAutomaticFittings(isAutomaticFittings: boolean) {
-    this.store.dispatch(EstimateTakeoffActions.setIsAutomaticFittings({ isAutomaticFittings }));
+  setIsAutoFittingsToggled(isAutoFittingsToggled: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
   }
 }
