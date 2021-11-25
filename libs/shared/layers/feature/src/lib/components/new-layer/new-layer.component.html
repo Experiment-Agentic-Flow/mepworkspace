@@ -5,7 +5,7 @@
                 <div class="form-group col">
                     <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
                     <input type="text" class="theme-input"
-                      placeholder="{{t('enterName')}}"  [uniqueItemName]="createLayerForm.get('name').value" [sourceListFieldName] = "'nodeName'" [sourceListToCompare]="activeLayers$"
+                      placeholder="{{t('enterName')}}"  [mepUniqueItemName]="createLayerForm.get('name').value" [sourceListFieldName] = "'nodeName'" [sourceListToCompare]="activeLayers$"
                       formControlName="name">
                     <label class="theme-input-error-message"
                         *ngIf="this.submitted && this.formControls.name.errors?.required">
