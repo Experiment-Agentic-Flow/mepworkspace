@@ -57,7 +57,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   private formReady$ = new BehaviorSubject(false);
   isFeatureProWbsEnabled: boolean;
   isAutomaticFittingsEnabled$: Observable<boolean>;
-  isAutomaticFittings$: Observable<boolean>;
+  isAutoFittingsToggled$: Observable<boolean>;
 
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
@@ -212,7 +212,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     });
 
     this.isAutomaticFittingsEnabled$ = this.stateService.isAutomaticFittingsEnabled$;
-    this.isAutomaticFittings$ = this.estimateTakeoffFacade.isAutomaticFittings$;
+    this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -341,8 +341,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  setIsAutomaticFittings(event) {
-    this.estimateTakeoffFacade.setIsAutomaticFittings(event);
+  setIsAutoFittingsToggled(event) {
+    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
   }
 
   private resetForm() {

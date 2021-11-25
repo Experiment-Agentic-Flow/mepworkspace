@@ -6,6 +6,7 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
 export interface EstimateTakeoffState {
   isAuditTrailLoaded: boolean;
+  isAutoFittingsToggled: boolean;
   selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
@@ -14,7 +15,6 @@ export interface EstimateTakeoffState {
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
   lineItemToCreate: EstimateLineItem; // it's used when an item it's submitted from sliders
-  isAutomaticFittings: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -32,7 +32,7 @@ export const initialState: EstimateTakeoffState = {
   isLineItemDescriptionUniqueError: false,
   lineItemToCreate: undefined,
   isAuditTrailLoaded: false,
-  isAutomaticFittings: true
+  isAutoFittingsToggled: true
 };
 
 export function estimatesTakeoffReducer(
@@ -280,10 +280,10 @@ export function estimatesTakeoffReducer(
       }
       break;
     }
-    case EstimateTakeoffActions.setIsAutomaticFittings.type: {
+    case EstimateTakeoffActions.setIsAutoFittingsToggled.type: {
       state = {
         ...state,
-        isAutomaticFittings: action.isAutomaticFittings,
+        isAutoFittingsToggled: action.isAutoFittingsToggled,
       };
       break;
     }
