@@ -19,5 +19,9 @@
       "help": "Hilfe",
       "profile": "Profil"
     }
+  },
+  "leftNavigation": {
+    "projects": "Projekte",
+    "myDistributors": "Meine Lieferanten"
   }
 }

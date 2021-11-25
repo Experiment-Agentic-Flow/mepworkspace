@@ -4,6 +4,7 @@ import { EMPTY, of } from 'rxjs';
 import { MenuConfigFactory } from './menu-config-factory';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuOptions } from '@hcworkspace/shared/navigation/model';
+import { MenuProjectsConfig } from './menu-projects-config';
 
 describe('MenuConfigFactory', () => {
   const menuConfigStub = <any>{
@@ -13,7 +14,11 @@ describe('MenuConfigFactory', () => {
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [MenuConfigFactory, { provide: MenuHomeConfig, useFactory: () => menuConfigStub }],
+      providers: [
+        MenuConfigFactory,
+        { provide: MenuHomeConfig, useFactory: () => menuConfigStub },
+        { provide: MenuProjectsConfig, useFactory: () => menuConfigStub },
+      ],
     });
   });
 
@@ -21,7 +26,7 @@ describe('MenuConfigFactory', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should get the Home menu config when menu type is Home', () => {
+  it('should get the Projects menu config when menu type is Home', () => {
     const menuOptions: MenuOptions = {
       menuTop: [],
       menuBottom: [],
@@ -34,7 +39,7 @@ describe('MenuConfigFactory', () => {
     const subject = TestBed.inject(MenuConfigFactory);
 
     const emit = [];
-    subject.getMenuOptions(CxuiMenuType.Home).subscribe((result) => emit.push(result));
+    subject.getMenuOptions(CxuiMenuType.Projects).subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(menuOptions);
   });

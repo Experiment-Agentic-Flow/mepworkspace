@@ -46,6 +46,34 @@ describe('ActionPanelComponent', () => {
       expect(addSelectedButton).not.toBeNull();
     });
 
+    it('should display the action when configured to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      fixture.componentInstance.options = {
+        addSearchItem: { text: undefined, isVisible: true },
+        createNewItem: { isVisible: false },
+      };
+
+      fixture.detectChanges();
+
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+
+      expect(addSelectedButton).toBeTruthy();
+    });
+
+    it('should NOT display the action when configured not to be shown', () => {
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      fixture.componentInstance.options = {
+        addSearchItem: { text: undefined, isVisible: false },
+        createNewItem: { isVisible: false },
+      };
+
+      fixture.detectChanges();
+
+      const addSelectedButton = fixture.debugElement.query(By.css('#add-search-item'));
+
+      expect(addSelectedButton).toBeFalsy();
+    });
+
     it('should disable the action when no search result is selected', () => {
       const searchFacade = TestBed.inject(SearchFacade);
       searchFacade.selectedSearchResults$ = EMPTY;

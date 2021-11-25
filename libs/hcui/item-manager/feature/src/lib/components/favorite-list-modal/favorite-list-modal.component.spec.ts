@@ -10,16 +10,16 @@ describe('FavoriteListModalComponent', () => {
   let component: FavoriteListModalComponent;
   let fixture: ComponentFixture<FavoriteListModalComponent>;
 
-  @Directive({  selector: '[uniqueItemName]' })
+  @Directive({  selector: '[mepUniqueItemName]' })
   class UniqueItemNameStubDirective {
-    @Input('uniqueItemName') originalName;
+    @Input('mepUniqueItemName') originalName;
     @Input('sourceListToCompare') sourceList$;
 
     validate(){
       return true;
     }
   }
-  
+
   const modalParameters = {
     action: 'create',
     type: "",
@@ -33,7 +33,7 @@ describe('FavoriteListModalComponent', () => {
       label: "",
       value: "",
       industries: []
-    },     
+    },
     cancel: "",
     submit: "",
     submitButtonIsEnabled: () => true,
@@ -52,7 +52,7 @@ describe('FavoriteListModalComponent', () => {
         FormsModule,
         NgSelectModule
       ],
-      declarations: [ 
+      declarations: [
         FavoriteListModalComponent,
         UniqueItemNameStubDirective
        ]
@@ -75,7 +75,7 @@ describe('FavoriteListModalComponent', () => {
     it('should show the language selector if language value is truthy', () => {
       expect(component).toBeTruthy();
     });
-  
+
   })
 
   describe('Create button', () =>{
@@ -87,7 +87,7 @@ describe('FavoriteListModalComponent', () => {
         }
       }
       const primaryCallbackSpy = spyOn(component.formData, 'primaryCallback');
-      
+
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
       buttonElement.triggerEventHandler('click', null);
 
@@ -99,10 +99,10 @@ describe('FavoriteListModalComponent', () => {
     it('should set to disabled when the name value is empty', () => {
       component.formData.submitButtonIsEnabled = () => false;
       const buttonElement = fixture.debugElement.query(By.css('#modalSubmit'));
-      
+
       fixture.detectChanges();
 
-      expect(buttonElement.nativeNode.disabled).toBe(true); 
+      expect(buttonElement.nativeNode.disabled).toBe(true);
     });
 
     it('should not set to disabled when the name value is not empty', () => {
@@ -118,7 +118,7 @@ describe('FavoriteListModalComponent', () => {
   describe('cancel button', () =>{
     it('should call the secondary callback method from the formData object when cancel is clicked', fakeAsync(() => {
       const secondaryCallbackSpy = spyOn(component.formData, 'secondaryCallback');
-      
+
       const buttonElement = fixture.debugElement.query(By.css('#modalCancel'));
       buttonElement.triggerEventHandler('click', null);
 
@@ -131,7 +131,7 @@ describe('FavoriteListModalComponent', () => {
   describe('cancel icon', () =>{
     it('should call the secondary callback method from the formData object when cancel icon is clicked', fakeAsync(() => {
       const secondaryCallbackSpy = spyOn(component.formData, 'secondaryCallback');
-      
+
       const buttonElement = fixture.debugElement.query(By.css('#closePanelBtn'));
       buttonElement.triggerEventHandler('click', null);
 

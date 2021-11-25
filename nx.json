@@ -417,9 +417,6 @@
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
     },
-    "hcui-adminpicklist": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "teklamep-shared-content-service": {
       "tags": []
     },
@@ -508,16 +505,22 @@
     "shared-content-distributor-pricing-model": {
       "tags": ["scope:shared", "type:model"]
     },
-    "shared-content-providers-topaz-discovery-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
-    },
     "shared-feature-flags-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
     "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
     },
+    "shared-content-provider-topaz-assemblies-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-content-provider-topaz-discovery-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
     "shared-user-interface-mep-toast": {
+      "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-content-distributor-shared-ui": {
       "tags": ["scope:shared", "type:ui"]
     }
   }

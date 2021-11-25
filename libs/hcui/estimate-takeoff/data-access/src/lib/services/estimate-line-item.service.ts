@@ -5,6 +5,7 @@ import {
   ContentItem,
   EstimateLineItemCreationConfig,
   Catalog,
+  Origin,
 } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -243,6 +244,7 @@ export class EstimateLineItemService {
       catalogNumber: contentItem.catalogNumber,
       material: contentItem.materialName,
       measureType: contentItem.measureType,
+      origin: Origin.Manual,
       priceLaborUnit: contentItem.priceLaborUnit,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`
