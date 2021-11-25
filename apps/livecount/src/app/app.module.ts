@@ -43,7 +43,7 @@ import { CurentUserComponent } from './curent-user/curent-user.component';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/mep-license/data-access';
-import { EstimatesGuard, HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
@@ -88,6 +88,7 @@ import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-ac
 import { LayersStateService as layersStateServiceInterface, SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { layersConfig } from './module-configs/layers.config';
+import { JobsGuard } from './services/guards/jobs.guard';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -134,7 +135,7 @@ import { layersConfig } from './module-configs/layers.config';
     SharedLayersDataAccessModule.forRoot(layersConfig),
   ],
   providers: [
-    EstimatesGuard,
+    JobsGuard,
     translocoLoader,
     { provide: Window, useFactory: () => window },
     {

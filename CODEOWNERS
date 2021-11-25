@@ -48,7 +48,6 @@ libs/content-data/                                                @@EstimationGr
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
 libs/hcui/	                                                      @@EstimationGroup
-libs/hcui/adminpicklist/                                          @@EstimationGroup
 libs/hcui/closeout/	                                              @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup

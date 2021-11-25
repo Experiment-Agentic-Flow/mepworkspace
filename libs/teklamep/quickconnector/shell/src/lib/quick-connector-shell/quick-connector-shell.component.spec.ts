@@ -61,6 +61,10 @@ describe('QuickConnectorShellComponent', () => {
           useValue: ''
         },
         {
+          provide: 'discoveryApiUrl',
+          useValue: ''
+        },
+        {
           provide: 'nsApiUrl',
           useValue: ''
         },

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { concatMap, map, take } from 'rxjs/operators';
+import { concatMap, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
@@ -11,7 +11,7 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -28,13 +28,14 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  private isAlive = true;
+  private unsubscribe$ = new Subject();
   private estimateId: string;
   private applicationId = 'hcui';
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
   selectedItems = [];
   isSupplierPricingEnabled$: Observable<boolean>;
+  isBusy = false;
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
@@ -49,7 +50,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     this.summaryFacade.loadSummaryNotifications();
 
     combineLatest([this.stateService.contentViewType$, this.stateService.selectedEstimateId$])
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([contentViewType, selectedEstimateId]) => {
         let catalogs = [];
 
@@ -66,7 +67,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       });
     this.isSupplierPricingEnabled$ = this.stateService.isSupplierPricingEnabled$;
     this.stateService.selectedEstimateId$
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((estimateId) => (this.estimateId = estimateId));
   }
 
@@ -166,27 +167,31 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   }
 
   onGetPricesClicked() {
-    this.stateService
-      .publishItemsForDistributorPricing(
-        this.applicationId,
-        this.estimateId,
-        this.selectedItems.map((item) => ({
-          itemId: item.itemId,
-          itemDescription: item.itemDescription,
-          quantity: item.quantity,
-          size: item.sizeString,
-          priceLaborUnit: item.priceLaborUnitDisplayValue,
-        }))
-      )
-      .subscribe(
-        (response) => {
-          console.log('Correlation Id: ' + response.correlationId);
-        },
-        (_) => {
-          this.toastService.error('Error occured on getting distributor prices for selected items');
-        }
-      );
-    this.router.navigate(['/summary/pricing']);
+    this.isBusy = true;
+    this.stateService.publishItemsForDistributorPricing(
+      this.applicationId,
+      this.estimateId,
+      this.selectedItems.map((item) => ({
+        itemId: item.itemId,
+        itemDescription: item.itemDescription,
+        quantity: item.quantity,
+        size: item.sizeString,
+        priceLaborUnit: item.priceLaborUnitDisplayValue,
+      }))
+    );
+
+    this.stateService.isPublishItemsForDistributorPricingSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.isBusy = false;
+        this.router.navigate(['/summary/pricing']);
+      });
+
+    this.stateService.isPublishItemsForDistributorPricingFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.isBusy = false;
+      });
   }
 
   onCanDeactivateChanged(event) {
@@ -194,6 +199,6 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 }

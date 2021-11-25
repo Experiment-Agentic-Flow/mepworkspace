@@ -456,6 +456,11 @@ describe('CanvasManager', () => {
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
+
+    it('should clear the foreground canvas', () => {
+      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
+      expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
+    })
   });
 
   describe('changeToolProperties', () => {
@@ -1160,6 +1165,63 @@ describe('CanvasManager', () => {
       };
       canvasManager.updateObjectDetailScale(properties);
       expect(invokeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateObjectCountById', () => {
+    it('should set counted for Count annotation when object group have groupId', () => {
+      const properties = { groupId: 'gid1', id:'test1', counted: true}
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+        { groupId: 'gid1', counted: false, id: 'test1', type: 'circle' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+       ] as any[]);
+    
+      canvasManager.updateObjectCountById(properties);
+     
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+
+    it('should set counted for all counts that are part of that annotation group when annotation type is line or segment', () => {
+      const properties = { groupId: 'gid1', id:'test1', counted: true}
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'line' },
+        { groupId: 'gid1', counted: false, id: 'test1', type: 'line' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'line' },
+       ] as any[]);
+    
+      canvasManager.updateObjectCountById(properties);
+     
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+
+    it('should not set counted when properties do not have groupId', () => {
+      const properties = { groupId: null, id:'test1', counted: true}
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+       ] as any[]);
+    
+      canvasManager.updateObjectCountById(properties);
+
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
 });

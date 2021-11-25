@@ -2,35 +2,49 @@ import { distributorPricingQuery } from './distributor-pricing.selectors';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('Distributor Pricing Selectors', () => {
-  let storeState: any = null;
+  let storeState = null;
   beforeEach(() => {
     storeState = {
       distributorPricing: {
+        correlationId: undefined,
         selectedDistributors: [],
       },
     };
   });
 
-  it('getSelectedDistributors() should return the picked distributors for pricing', () => {
-    const distributors = <Distributor[]>[
-      {
-        distributorId: '1',
-        name: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
+  describe('getCorrelationId', () => {
+    it('should return the correlationId', () => {
+      const result = distributorPricingQuery.getCorrelationId({
+        ...storeState,
+        distributorPricing: {
+          ...storeState.distributorPricing,
+          correlationId: '1',
+        },
+      });
 
-    const result = distributorPricingQuery.getSelectedDistributors({
-      ...storeState,
-      distributorPricing: {
-        ...storeState.distributorPricing,
-        selectedDistributors: [...distributors],
-      },
+      expect(result).toEqual('1');
     });
+  });
 
-    expect(result).toEqual(distributors);
+  describe('getSelectedDistributors', () => {
+    it('should return the selected distributors', () => {
+      const result = distributorPricingQuery.getSelectedDistributors({
+        ...storeState,
+        distributorPricing: {
+          ...storeState.distributorPricing,
+          selectedDistributors: <Distributor[]>[
+            {
+              distributorId: '1',
+            },
+          ],
+        },
+      });
+
+      expect(result).toEqual(<Distributor[]>[
+        {
+          distributorId: '1',
+        },
+      ]);
+    });
   });
 });

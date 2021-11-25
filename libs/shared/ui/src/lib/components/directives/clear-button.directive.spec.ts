@@ -11,7 +11,7 @@ import { Component } from '@angular/core';
       name="material"
       formControlName="testInput"
       type="text"
-      clearButton
+      mepClearButton
       (clearButtonClicked)="onClearButtonClicked()"
       [alwaysShowClearButton]="alwaysShowClearButton"
     />
@@ -25,7 +25,7 @@ class TestClearButtonComponent {
 
 @Component({
   template: `<div [formGroup]="testGroup">
-    <textarea id="textAreaId" type="text" formControlName="testName" clearButton></textarea>
+    <textarea id="textAreaId" type="text" formControlName="testName" mepClearButton></textarea>
   </div>`,
 })
 class TestClearButtonOnTextAreaComponent {
