@@ -10,7 +10,7 @@ import { ExportEstimateEffects } from './estimate-export.effects';
 import { ToastService } from '@hcworkspace/utils-common';
 import * as EstimateExportActions from './estimate-export.actions';
 import { EstimateExportService } from '../services/estimate-export.service';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../aplication-services/state.service';

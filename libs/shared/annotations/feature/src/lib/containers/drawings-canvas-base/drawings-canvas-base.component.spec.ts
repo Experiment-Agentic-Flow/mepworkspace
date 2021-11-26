@@ -20,7 +20,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -83,24 +83,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     public resetPreviousScale() { };
   }
   let annotationSerializer: AnnotationSerializer;
-
-  @Component({ selector: 'mep-canvas', template: '' })
-  class MockMepCanvasComponent {
-    @Input() activeDrawing: any;
-    @Input() isListExpanded: any;
-    @Input() userSettings: any;
-    @Input() canvasCommand: any;
-    @Input() runValid: any;
-    @Input() activeAnnotations: any;
-    @Input() rotationChange: any;
-    @Input() notifyOnDelete: any;
-    @Input() isCanvasRefreshEnabled: any;
-    @Input() isInAdderMode: boolean;
-    @Input() adderValue: number;
-    @Output() notificationEvent: EventEmitter<any> = new EventEmitter<any>();
-    @Output() dataChangedEvent: EventEmitter<any> = new EventEmitter<any>();
-    @Output() toggleCanvasRefresh: EventEmitter<any> = new EventEmitter<any>();
-  }
 
   @Component({ selector: 'mep-calbrate-drawing-pane', template: '' })
   class MockMepCalibrateDrawingPaneComponent {
@@ -316,7 +298,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
-        MockMepCanvasComponent,
+        MockComponent(CanvasComponent),
         MockDrawingTabComponent,
         MockCanvasToolbarComponent,
         MockAnnotationPropertiesComponent,
@@ -873,10 +855,55 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
     });
 
-    it('onToolSelected calls setActiveCommand', () => {
-      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-      component.onToolSelected(<any>{ id: 'test-command', tool: { } });
-      expect(setActiveCommandSpy).toHaveBeenCalled();
+    describe('onToolSelected', () => {
+      beforeEach(() => {
+        spyOn(component, 'setActiveCommand');
+      });
+
+      const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', , 'polar'];
+      simpleCommandNames.forEach((simpleCommandName) =>
+        it(`should set given ${simpleCommandName} command as active`, () => {
+          component.onToolSelected(toolsProvider[simpleCommandName]);
+
+          expect(component.setActiveCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName]);
+        })
+      );
+
+      const toolCommandNames: (keyof ToolsProvider)[] = [
+        'autoCountSearchTool',
+        'circle',
+        'connectedLine',
+        'dimensionLine',
+        'dimensionLine',
+        'highlighter',
+        'highlighterLine',
+        'pan',
+        'pointGroup',
+        'polygon',
+        'polygonWorkspace',
+        'rectangle',
+        'rectangleWorkspace',
+        'select',
+        'stickyNote',
+        'zoomIn',
+        'zoomOut',
+      ];
+      toolCommandNames.forEach((toolCommandName) => {
+        it(`should set active style if command is ${toolCommandName}`, () => {
+          component.activeStyle = {
+            styleId: 'test-style-id',
+            fill: 'pink',
+          };
+
+          component.onToolSelected(toolsProvider[toolCommandName]);
+
+          const command = (component.setActiveCommand as jasmine.Spy).calls.mostRecent().args[0];
+          expect(command.tool.style).toEqual({
+            styleId: 'test-style-id',
+            fill: 'pink',
+          });
+        });
+      });
     });
 
     it('setActiveCommand should set the activeCommand', () => {

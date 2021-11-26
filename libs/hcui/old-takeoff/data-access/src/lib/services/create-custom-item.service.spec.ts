@@ -5,7 +5,6 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 import { of } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/my-content/data-access';
 
@@ -15,7 +14,6 @@ describe('CreateCustomItemService', () => {
     const picklistFacadeStub = {};
     const luckinsSearchServiceStub = {};
     const topazSearchServiceStub = {};
-    const estimatesFacadeStub = {};
     const itemLibrarySearchServiceStub = {};
     TestBed.configureTestingModule({
       providers: [
@@ -24,7 +22,6 @@ describe('CreateCustomItemService', () => {
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub }
       ]
     });

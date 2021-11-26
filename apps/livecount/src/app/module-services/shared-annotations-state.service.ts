@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { linePatternMap, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -13,6 +12,8 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -55,7 +56,7 @@ export class SharedAnnotationStateService extends StateService {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
     private sharedDrawingsStateService: SharedDrawingsStateService,

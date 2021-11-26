@@ -1,0 +1,165 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Action } from '@ngrx/store';
+import { of } from 'rxjs';
+import { catchError, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { EstimateDataService } from './../services/estimate-data.service';
+import * as EstimateActions from './estimates.actions';
+import { EstimatesFacade } from './estimates.facade';
+
+@Injectable()
+export class EstimatesEffects {
+  loadEstimates$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.loadEstimates),
+      switchMap(() => {
+        return this.estimateDataService.getEstimates().pipe(
+          map((estimatesList) => {
+            return EstimateActions.loadEstimatesSuccess({ estimates: estimatesList });
+          }),
+          catchError((error) => {
+            console.error('Estimates Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimates');
+            return of(EstimateActions.loadEstimatesFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  loadEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.loadEstimate),
+      switchMap((action) => {
+        return this.estimateDataService.getEstimate(action.id).pipe(
+          map((data) => {
+            return EstimateActions.loadEstimateSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Estimate Load Error', error);
+            this.apiErrorRaise(error, 'loadEstimate');
+            return of(EstimateActions.loadEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  createEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.createEstimate),
+      switchMap((action) => {
+        return this.estimateDataService.createEstimate(action.estimate).pipe(
+          map((data) => {
+            return EstimateActions.createEstimateSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+
+            return of(EstimateActions.createEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  editEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.editEstimate),
+      withLatestFrom(this.estimatesFacade.allEstimates$),
+      switchMap(([action, estimates]) => {
+        return this.estimateDataService.updateEstimate(action.estimate).pipe(
+          mergeMap((data) => {
+            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: data })];
+            const estimate = estimates.find((estimate) => estimate.id === action.estimate.id);
+            if (
+              action.estimate.region === 'US' &&
+              action.estimate.industry === DiscriminatorIndustry.Mechanical &&
+              action.estimate.version === 2 &&
+              action.estimate.laborUnits !== estimate.laborUnits
+            ) {
+              emits.push(
+                EstimateActions.changeLaborUnits({ estimate: action.estimate, oldLaborUnits: estimate.laborUnits })
+              );
+            } else {
+              emits.push(EstimateActions.changeLaborSavingStatus({ change: false }));
+            }
+            return emits;
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('estimates.saveEstimateError'));
+            console.error('Error', error);
+
+            return of(EstimateActions.editEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  revertEditedEstimateLaborUnits$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.revertEditedEstimateLaborUnits),
+      switchMap((action) => {
+        return this.estimateDataService.updateEstimate(action.estimate).pipe(
+          map((data) => {
+            return EstimateActions.editEstimateSuccess({ estimate: data });
+          }),
+          catchError((error) => {
+            console.error('Error', error);
+            this.apiErrorRaise(error, 'revertEditedEstimateLaborUnits');
+            return of(EstimateActions.editEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  deleteEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateActions.deleteEstimate),
+      switchMap((action) => {
+        return this.estimateDataService.deleteEstimate(action.id).pipe(
+          mapTo(EstimateActions.deleteEstimateSuccess({ id: action.id })),
+          catchError((error) => {
+            console.error('Error', error);
+            this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
+
+            return of(EstimateActions.deleteEstimateFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  constructor(
+    protected estimateDataService: EstimateDataService,
+    protected estimatesFacade: EstimatesFacade,
+    protected toastService: ToastService,
+    protected translocoService: TranslocoService,
+    protected actions$: Actions
+  ) {}
+
+  errorMessage = { customText: '', error: '' };
+
+  protected apiErrorRaise(error: any, action: string) {
+    if (error instanceof HttpErrorResponse) {
+      //Backend returns unsuccessful response codes such as 404, 500 etc.
+      console.error('Backend returned status code: ', error.status);
+      console.error('Response body:', error.message);
+      this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
+      this.errorMessage.error = JSON.stringify(error.message);
+    } else {
+      //A client-side or network error occurred.
+      console.error('A client-side or network error occurred: ', error.message);
+      this.errorMessage.customText = 'A client-side or network error occurred in action: ' + action + '.';
+      this.errorMessage.error = JSON.stringify(error.message);
+    }
+    this.estimatesFacade.raiseApiError(this.errorMessage);
+  }
+}

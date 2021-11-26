@@ -1,28 +1,23 @@
+import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Component, Input, OnInit, Output, EventEmitter, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { Currency } from '@hcworkspace/utils-common';
 import {
   ContentLanguage,
   Discriminator,
   DiscriminatorIndustry,
   MeasurementUnits,
   Region,
-  WorkBreakdownTree,
+  WorkBreakdownTree
 } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { DRAFT, EstimateStatus, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
-import { map, take, takeWhile } from 'rxjs/operators';
-import {
-  draft,
-  EstimatesFacade,
-  EstimateViewModel,
-  estimateStatus,
-  LaborUnits,
-  MeasurementSystem,
-} from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { map, take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -33,7 +28,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
   @Input() isNewEstimate: boolean;
   @Input() projectId: string;
-  @Input() estimateViewModel: EstimateViewModel;
+  @Input() estimateViewModel: HcuiEstimateViewModel;
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
@@ -66,7 +61,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
-    private estimateFacade: EstimatesFacade
+    private estimateFacade: HcuiEstimatesFacade
   ) {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -171,7 +166,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   setDefaultValues() {
     this.estimateStateService.defaultMeasurementUnits$.pipe(take(1)).subscribe(defaultMeasurementUnits => this.defaultMeasurementUnits = defaultMeasurementUnits);
-    
+
     if (this.isUkLicense || this.isCHLicense) {
       this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.MetricScale);
       this.currentLaborUnit = this.isUkLicense ? LaborUnits.UKLabour : LaborUnits.CHLabour;
@@ -183,14 +178,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       }
       this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     }
-    
+
     this.currentStatus = this.statuses.filter(
-      (status) => status.type.localeCompare(draft, undefined, { sensitivity: 'accent' }) === 0
+      (status) => status.type.localeCompare(DRAFT, undefined, { sensitivity: 'accent' }) === 0
     )[0];
 
     this.setControlValue('measurementUnits', this.currentMeasuringUnit);
     this.setControlValue('contentLanguageSelector', null);
-    
+
   }
 
   onShowing() {
@@ -237,7 +232,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.laborUnits = this.currentLaborUnit;
     this.estimateViewModel.mcaaLaborChosen = this.currentLaborUnit === LaborUnits.MCAALabor;
     this.estimateViewModel.currency = this.getCurrencyBasedOnLabor(this.currentLaborUnit);
-    this.estimateViewModel.status = this.currentStatus.type as estimateStatus;
+    this.estimateViewModel.status = this.currentStatus.type as EstimateStatus;
     this.estimateViewModel.measurementSystem = MeasurementSystem[this.getControlValue('measurementUnits')];
     this.estimateViewModel.dueDate = this.getControlValue('submitDate');
     this.estimateViewModel.version = this.isNewEstimate ? 2 : this.estimateViewModel.version;
