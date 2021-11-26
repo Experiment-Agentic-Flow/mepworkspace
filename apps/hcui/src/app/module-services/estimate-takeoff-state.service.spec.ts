@@ -361,18 +361,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(service.alive).toEqual(false);
   });
 
-  it('should return isFeatureProWbsEnabled$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
   it('estimateWbsTrees$ should return the estimate workBreakdown tree list from EstimatesFacade', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{

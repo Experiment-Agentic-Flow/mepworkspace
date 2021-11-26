@@ -18,7 +18,7 @@ import {
   skipUntil,
 } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
-import { combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 
 import { Estimate, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
 import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
@@ -311,9 +311,7 @@ export class OrchestrationEffects {
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItemSuccess),
-      withLatestFrom(this.licenseFacade.featureProWBS$),
-      filter(([_, featureProWBS]) => featureProWBS === true),
-      map(([action]) => {
+      map((action) => {
         return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
       })
     )

@@ -23,7 +23,6 @@ export abstract class StateService {
   abstract defaultMeasurementUnits$: Observable<MeasurementUnits>;
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;
-  abstract isFeatureProWbsEnabled$: Observable<boolean>;
   abstract resetLastUserWbsNode();
   abstract setProjectId(projectId: string);
   abstract resetUsedWorkBreakdowns();
