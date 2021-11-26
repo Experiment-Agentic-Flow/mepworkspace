@@ -1,73 +1,109 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { DistributorPricingFacade } from './distributor-pricing.facade';
 import * as DistributorPricingActions from './distributor-pricing.actions';
 import { initialState, DistributorPricingPartialState } from './distributor-pricing.reducer';
 import { distributorPricingQuery } from './distributor-pricing.selectors';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 describe('DistributorPricingFacade', () => {
   let store: MockStore<DistributorPricingPartialState>;
+  let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [DistributorPricingFacade, provideMockStore({ initialState })],
+      providers: [DistributorPricingFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(Store) as MockStore<DistributorPricingPartialState>;
   });
 
-  describe('selectedDistributors$', () => {
-    it('should return list of picked distributors for pricing', () => {
-      const dummyDistributors: Distributor[] = <any>[
+  describe('publishDistributors', () => {
+    it('should dispatch an action while publishing distributros', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorPricingFacade);
+      const dummyDistributors = <Distributor[]>[
         {
           distributorId: '1',
-          distributorName: 'Distributor one',
-        },
-        {
-          distributorId: '2',
-          distributorName: 'Distributor two',
         },
       ];
+      subject.publishDistributors(dummyDistributors);
 
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === distributorPricingQuery.getSelectedDistributors) {
-          return of(dummyDistributors);
-        }
-        return EMPTY;
-      });
-
-      const facade = new DistributorPricingFacade(store);
-      let selectedDistributors = [];
-      facade.selectedDistributors$.subscribe((distributors) => (selectedDistributors = distributors));
-
-      expect(selectedDistributors).toEqual(dummyDistributors);
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorPricingActions.publishDistributors({
+          payload: dummyDistributors,
+        })
+      );
     });
   });
 
-  describe('selectDistributors', () => {
-    it('should dispatch an action to select picked distributors for pricing', () => {
-      const dummyDistributors: Distributor[] = <any>[
+  describe('publishPricingItems', () => {
+    it('should dispatch an action to publish item for distributor pricing', () => {
+      const pricingItems = <PricingItem[]>[
         {
-          distributorId: '1',
-          distributorName: 'Distributor one',
+          itemId: '1',
+          itemDescription: 'Description 1',
         },
         {
-          distributorId: '2',
-          distributorName: 'Distributor two',
+          itemId: '2',
+          itemDescription: 'Description 2',
         },
       ];
       const storeMock = TestBed.inject(Store);
       storeMock.dispatch = jasmine.createSpy('dispatch');
 
       const subject = TestBed.inject(DistributorPricingFacade);
-      subject.selectDistributors(dummyDistributors);
+      subject.publishPricingItems('hcui', 'aggregate-id-1', pricingItems);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        DistributorPricingActions.selectDistributors({ payload: dummyDistributors })
+        DistributorPricingActions.publishPricingItems({
+          payload: { applicationId: 'hcui', aggregateId: 'aggregate-id-1', pricingItems },
+        })
       );
+    });
+  });
+
+  describe('correlationId$', () => {
+    it('should return a correlation id', () => {
+      const storeMock = TestBed.inject(Store);
+      spyOn(storeMock, 'select').and.callFake((selector) => {
+        if (selector === distributorPricingQuery.getCorrelationId) {
+          return of('test');
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+
+      const emits = [];
+      subject.correlationId$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual('test');
+    });
+  });
+
+  describe('selectedDistributors$', () => {
+    it('should return a selected distributors', () => {
+      const storeMock = TestBed.inject(Store);
+      spyOn(storeMock, 'select').and.callFake((selector) => {
+        if (selector === distributorPricingQuery.getSelectedDistributors) {
+          return of([{ distributorId: '1' }]);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+
+      const emits = [];
+      subject.selectedDistributors$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual([{ distributorId: '1' }]);
     });
   });
 });

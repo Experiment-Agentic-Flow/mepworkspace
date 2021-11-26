@@ -9,7 +9,10 @@ export abstract class StateService {
   // Path to pricing (e.g. "/summary/pricing")
   abstract pricingRoute: string;
 
+  // Path to pricing (e.g. "/summary/pricing/price-result")
+  abstract priceResultsRoute: string;
+
   abstract myDistributors$: Observable<Distributor[]>;
-  
+
   abstract loadMyDistributors();
 }

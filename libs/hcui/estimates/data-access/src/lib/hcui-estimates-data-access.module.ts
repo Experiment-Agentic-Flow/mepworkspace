@@ -1,25 +1,22 @@
-import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
-import { StoreModule } from '@ngrx/store';
+import { NgModule } from '@angular/core';
+import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimates/data-access';
+import { SharedEstimatesModelModule } from '@hcworkspace/shared/estimates/model';
 import { EffectsModule } from '@ngrx/effects';
-
-import { EstimatesEffects } from './+state/estimates.effects';
-import { estimatesReducer, ESTIMATE_FEATURE_KEY, initialState } from './+state/estimates.reducer';
-import { EstimatesConfig } from './config/estimatesConfig';
+import { StoreModule } from '@ngrx/store';
+import { HcuiEstimatesEffects } from './+state/estimates.effects';
+import { HcuiEstimatesFacade } from './+state/estimates.facade';
+import { ESTIMATES_FEATURE_KEY, hcuiInitialState, reducer } from './+state/estimates.reducer';
 
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(ESTIMATE_FEATURE_KEY, estimatesReducer, { initialState: initialState }),
-    EffectsModule.forFeature([EstimatesEffects]),
+    SharedEstimatesModelModule,
+    SharedEstimatesDataAccessModule,
+    StoreModule.forFeature(ESTIMATES_FEATURE_KEY, reducer, { initialState: hcuiInitialState }),
+    EffectsModule.forFeature([HcuiEstimatesEffects]),
   ],
+  providers: [HcuiEstimatesFacade],
+  exports: [SharedEstimatesModelModule, SharedEstimatesDataAccessModule],
 })
-export class HcuiEstimatesDataAccessModule {
-  static forRoot(config: EstimatesConfig): ModuleWithProviders<HcuiEstimatesDataAccessModule> {
-    return {
-      ngModule: HcuiEstimatesDataAccessModule,
-      providers: [{ provide: EstimatesConfig, useValue: config }],
-    };
-  }
-}
+export class HcuiEstimatesDataAccessModule {}

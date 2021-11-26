@@ -27,7 +27,7 @@
         <div id="drawingEditor" class="drawing-name-editing" *ngIf="isEditing">
           <input type="text" name="nameEdit" [class.error]="!nameEdit.pristine && nameEdit.invalid"
             data-test="drawing-name-input" data-save="false" #nameEdit="ngModel" [(ngModel)]="drawing.name" mepAutoFocus
-            required pattern=".*\S+.*" [uniqueDrawingName]="originalDrawingName">
+            required pattern=".*\S+.*" [mepUniqueDrawingName]="originalDrawingName">
 
           <div *ngIf="nameEdit.errors?.required" class="text-danger" data-test="name-required-error">Name is required.
           </div>

@@ -9,22 +9,22 @@ describe('Distributor pricing transloco scope', () => {
   describe('Language translations', () => {
     it('should load translations for US', async () => {
       const result = await scopeLoader['en-US']();
-      expect(result.priceSettings).toEqual('Pricing Settings');
+      expect(result.priceSettingsPage.priceSettings).toEqual('Pricing Settings');
     });
 
     it('should load translations for UK', async () => {
       const result = await scopeLoader['en-GB']();
-      expect(result.priceSettings).toEqual('Pricing Settings');
+      expect(result.priceSettingsPage.priceSettings).toEqual('Pricing Settings');
     });
 
     it('should load translations for Swiss German', async () => {
       const result = await scopeLoader['de']();
-      expect(result.priceSettings).toEqual('Einstellungen zur Preisgestaltung');
+      expect(result.priceSettingsPage.priceSettings).toEqual('Einstellungen zur Preisgestaltung');
     });
 
     it('should load translations for Swiss French', async () => {
       const result = await scopeLoader['fr']();
-      expect(result.priceSettings).toEqual('Paramètres de tarification');
+      expect(result.priceSettingsPage.priceSettings).toEqual('Paramètres de tarification');
     });
   });
 

@@ -1,13 +1,13 @@
-import { takeWhile } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import {
+  CloseoutFacade,
   ContractPayloadModel,
   NewContractPayloadModel,
   SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-subaddgroup',
@@ -47,7 +47,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   ngOnInit() {
