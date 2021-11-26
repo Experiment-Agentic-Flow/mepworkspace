@@ -2761,7 +2761,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
-        startDate: '08.11.2021',
+        startDate: '11/02/2021 07:20',
         confidence: 0.8,
         delta: 1,
         height: 1,
