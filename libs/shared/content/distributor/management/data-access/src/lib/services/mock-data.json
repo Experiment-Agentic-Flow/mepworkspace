@@ -17,7 +17,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 1
+              "distance": 1609
             }
           ]
         },
@@ -36,7 +36,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 4
+              "distance": 6437
             }
           ]
         },
@@ -55,7 +55,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 5
+              "distance": 8047
             }
           ]
         },
@@ -74,7 +74,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 8
+              "distance": 12875
             }
           ]
         },
@@ -93,7 +93,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 11
+              "distance": 17703
             }
           ]
         },
@@ -112,7 +112,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 14
+              "distance": 22531
             }
           ]
         },
@@ -131,7 +131,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -150,7 +150,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -169,7 +169,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 17
+              "distance": 27359
             }
           ]
         },
@@ -188,7 +188,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 20
+              "distance": 32187
             }
           ]
         },
@@ -207,7 +207,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 22
+              "distance": 35406
             }
           ]
         },
@@ -226,7 +226,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 25
+              "distance": 40234
             }
           ]
         },
@@ -244,7 +244,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -263,7 +263,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 33
+              "distance": 53108
             }
           ]
         },
@@ -281,7 +281,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 37
+              "distance": 59546
             }
           ]
         },
@@ -300,7 +300,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 50
+              "distance": 80467
             }
           ]
         },
@@ -320,15 +320,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 10
+              "distance": 16093
             },
             {
               "zipCode": "23456",
-              "distance": 20
+              "distance": 32187
             },
             {
               "zipCode": "34567",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -347,15 +347,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -374,15 +374,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -401,15 +401,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -428,15 +428,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -455,15 +455,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -482,15 +482,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -509,15 +509,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -536,15 +536,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -563,15 +563,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -590,15 +590,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -617,15 +617,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -641,15 +641,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 1
+              "distance": 1609
             },
             {
               "zipCode": "23456",
-              "distance": 2
+              "distance": 3218
             },
             {
               "zipCode": "34567",
-              "distance": 3
+              "distance": 4828
             }
           ]
         },
@@ -815,7 +815,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 1
+              "distance": 1609
             }
           ]
         },
@@ -834,7 +834,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 4
+              "distance": 6437
             }
           ]
         },
@@ -853,7 +853,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 5
+              "distance": 8047
             }
           ]
         },
@@ -872,7 +872,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 8
+              "distance": 12875
             }
           ]
         },
@@ -891,7 +891,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 11
+              "distance": 17703
             }
           ]
         },
@@ -910,7 +910,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 14
+              "distance": 22531
             }
           ]
         },
@@ -929,7 +929,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -948,7 +948,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 16
+              "distance": 25750
             }
           ]
         },
@@ -967,7 +967,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 17
+              "distance": 27359
             }
           ]
         },
@@ -986,7 +986,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 20
+              "distance": 32187
             }
           ]
         },
@@ -1005,7 +1005,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 22
+              "distance": 35406
             }
           ]
         },
@@ -1024,7 +1024,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 25
+              "distance": 40234
             }
           ]
         },
@@ -1042,7 +1042,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -1061,7 +1061,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 33
+              "distance": 53108
             }
           ]
         },
@@ -1079,7 +1079,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 37
+              "distance": 59546
             }
           ]
         },
@@ -1098,7 +1098,7 @@
           "zipCodeDistances": [
             {
               "zipCode": "99999",
-              "distance": 50
+              "distance": 80467
             }
           ]
         },
@@ -1118,15 +1118,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 10
+              "distance": 16093
             },
             {
               "zipCode": "23456",
-              "distance": 20
+              "distance": 32187
             },
             {
               "zipCode": "34567",
-              "distance": 30
+              "distance": 48280
             }
           ]
         },
@@ -1145,15 +1145,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 300
+              "distance": 482803
             },
             {
               "zipCode": "23456",
-              "distance": 200
+              "distance": 321869
             },
             {
               "zipCode": "34567",
-              "distance": 100
+              "distance": 160934
             }
           ]
         },
@@ -1169,15 +1169,15 @@
           "zipCodeDistances": [
             {
               "zipCode": "12345",
-              "distance": 1
+              "distance": 1609
             },
             {
               "zipCode": "23456",
-              "distance": 2
+              "distance": 3218
             },
             {
               "zipCode": "34567",
-              "distance": 3
+              "distance": 4828
             }
           ]
         },

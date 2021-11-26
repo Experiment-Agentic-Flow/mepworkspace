@@ -6,9 +6,10 @@ import { PriceSettingsDistributorsGridConfig } from './configuration/price-setti
 import { StateService } from '../../application-services/state.service';
 import { Subject } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
-import { Router } from '@angular/router';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
+import { Router } from '@angular/router';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-price-settings',
@@ -16,11 +17,12 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
   styleUrls: ['./price-settings.component.scss'],
   providers: [PriceSettingsDistributorsGridConfig, PriceSettingsDistributorsGridColumnDefinition],
 })
-
 export class PriceSettingsComponent implements OnInit, OnDestroy {
-  private rootRoutes: Breadcrumb[] = [];
   gridOptions: MEPGridOptions;
+  isBusy = false;
+  selectedDistributors: Distributor[] = [];
   private unsubscribe = new Subject();
+  private rootRoutes: Breadcrumb[] = [];
 
   constructor(
     private translocoService: TranslocoService,
@@ -53,7 +55,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
     options.selection = createSelectionOptions({
       mode: 'multiple',
       showCheckBoxesMode: 'always',
-      allowSelectAll: true
+      allowSelectAll: true,
     });
     options.onSelectionChanged = this.onPickDistributors;
 
@@ -66,9 +68,27 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
     return options;
   }
 
-  private onPickDistributors = (event) => {
-    this.distributorPricingFacade.selectDistributors(event.selectedRowsData);
+  onPickDistributors = (event) => {
+    this.selectedDistributors = event.selectedRowsData;
   };
+
+  onGetPrices() {
+    this.isBusy = true;
+    this.distributorPricingFacade.publishDistributors(this.selectedDistributors);
+
+    this.distributorPricingFacade.isPublishDistributorsSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.isBusy = false;
+        this.router.navigate([this.stateService.priceResultsRoute]);
+      });
+
+    this.distributorPricingFacade.isPublishDistributorsFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.isBusy = false;
+      });
+  }
 
   onCancelClick() {
     this.router.navigate([this.rootRoutes[0].path]);

@@ -1,11 +1,11 @@
-import { Observable, zip } from 'rxjs';
+import { Observable } from 'rxjs';
 import { filter, startWith, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
-import { NavigationEnd, NavigationStart, Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { NavigationEnd, Router } from '@angular/router';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/gainsight';

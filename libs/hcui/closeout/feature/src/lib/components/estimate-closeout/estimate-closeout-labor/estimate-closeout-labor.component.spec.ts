@@ -14,7 +14,7 @@ import {
   LaborRateType,
   SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '', selector: 'mep-labor' })
 class LaborMockComponent {
@@ -72,7 +72,7 @@ const dummyEstimate = <any>{
   version: 1,
 }
 
-let estimatesFacadeStub: EstimatesFacade;
+let estimatesFacadeStub: HcuiEstimatesFacade;
 estimatesFacadeStub = <any>{
   selectedEstimate$:of(dummyEstimate)
 }
@@ -88,7 +88,7 @@ describe('EstimateCloseoutLaborComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     }).compileComponents();
   });
