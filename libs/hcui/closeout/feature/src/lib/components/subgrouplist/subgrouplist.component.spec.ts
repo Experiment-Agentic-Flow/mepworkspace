@@ -11,7 +11,7 @@ import { of, Observable } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input } from '@angular/core';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 class SubContractorGroupMock implements SubContractorGroup{
   id: string;
@@ -83,7 +83,7 @@ describe('SubgrouplistComponent', () => {
     version: 1,
   };
 
-  let estimateFacadeStub: EstimatesFacade;
+  let estimateFacadeStub: HcuiEstimatesFacade;
   estimateFacadeStub = <any>{
     selectedEstimate$: of(dummyEstimate),
   };
@@ -95,7 +95,7 @@ describe('SubgrouplistComponent', () => {
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
         { provide: AptrinsicService, useFactory: () => aptrinsicStub},
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
       declarations: [ SubgrouplistComponent,
       SubquotelistMockComponent,
@@ -123,7 +123,7 @@ describe('SubgrouplistComponent', () => {
     { estimateVersion: 2, expectedResponse: true },
   ].forEach((testCase) => {
     it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
+      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
       const testEstimate = <any>{
         version: testCase.estimateVersion,
       };

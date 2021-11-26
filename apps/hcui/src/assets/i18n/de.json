@@ -762,7 +762,8 @@
       "autoCountLabel": "Automatische Zählung",
       "primarySearchLabel": "Primärsuche:",
       "closeButton": "Schliessen",
-      "drawResultsButton": "Ergebnisse zeichnen"
+      "drawResultsButton": "Ergebnisse zeichnen",
+      "uncountedResults": "ungezählte Suchergebnisse"
     },
     "autoCountToast": {
       "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
@@ -917,6 +918,10 @@
       "catalogNumber": "Katalognummer",
       "size": "Abmessung"
     }
+  },
+  "origin": {
+    "Manual": "Handbuch",
+    "Model3D": "3D-Modell"
   },
   "source": {
     "ItemLibrary": "Elementebibliothek",

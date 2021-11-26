@@ -2,7 +2,7 @@
 import {NG_ASYNC_VALIDATORS} from '@angular/forms';
 
 @Directive({
-  selector: '[uniqueItemName]',
+  selector: '[mepUniqueItemName]',
   providers: [
     {
       provide: NG_ASYNC_VALIDATORS,
@@ -13,6 +13,6 @@ import {NG_ASYNC_VALIDATORS} from '@angular/forms';
 })
 
 export class UniqueItemNameStubDirective {
-  @Input('uniqueItemName') originalName;
+  @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;
 }

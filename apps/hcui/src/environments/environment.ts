@@ -7,7 +7,7 @@ export const environment: IEnvironment = {
   production: false,
   type: 'dev',
   showToasts: true,
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
   clientIdQ: '&client_id=',

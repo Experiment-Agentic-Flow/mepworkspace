@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { CanvasSettings, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { CanvasSettings, linePatternMap, LinePatternType,Scale, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
@@ -40,6 +41,8 @@ export class SharedAnnotationStateService extends StateService {
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
+  selectedOrDefaultStyle$: Observable<any>;
+  enableLayers$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -93,7 +96,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
-        if (layer.metadata?.styleReferenceId) {
+        if (layer?.metadata?.styleReferenceId) {
           styleId = layer.metadata.styleReferenceId;
           return styleId;
         }
@@ -102,6 +105,27 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
+    this.enableLayers$ = this.featureFlagData$.pipe(
+        map((data) => data.TruEst_LC_Layers || environmentFeatures.layers)
+    );
+
+    this.selectedOrDefaultStyle$ = combineLatest([this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+        map(([layersEnabled, style, layerId]) => {
+              return {
+                fill: style.fillColor,
+                stroke: style.lineColor,
+                strokeWidth: style.strokeWidth,
+                vertexStroke: style.pointColor,
+                highlighterColor: style.highlighterColor,
+                highlighterWidth: style.highlighterWidth,
+                linePattern: linePatternMap[style.linePattern],
+                styleId: style.id,
+                circleStyle: style.pointStyle,
+                radius: style.pointSize,
+                layerId: layersEnabled ? layerId : 'default'
+              };
+            }
+        ));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

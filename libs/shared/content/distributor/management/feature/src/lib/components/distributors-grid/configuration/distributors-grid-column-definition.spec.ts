@@ -18,12 +18,6 @@ describe('DistributorsGridColumnDefinition', () => {
   describe('configure distributors grid columns', () => {
     const cases = [
       {
-        propertyName: 'distributorId',
-        expected: {
-          dataField: 'distributorId',
-        },
-      },
-      {
         propertyName: 'name',
         expected: {
           dataField: 'name',

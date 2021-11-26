@@ -16,7 +16,7 @@ import {
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/operators';
 import { combineLatest, Observable, of, EMPTY, merge } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
@@ -34,7 +34,7 @@ import {
   Discriminator,
   Scale
 } from '@hcworkspace/data-models/estimate-models';
-import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
+import { LaborUnits } from '@hcworkspace/shared/estimates/model';
 import {
   StateService,
   TakeoffFacade,
@@ -186,7 +186,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   isContentSearchFeatureEnabled = false;
   trimbleRedColor = '#A51D25';
   contentSearchOptions = new ContentSearchOptions();
-  
+
   constructor(
     private estimatesFacade: EstimatesFacade,
     public contentDataService: ContentDataService,

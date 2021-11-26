@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ScalesService } from './scales.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
 describe('ScalesService', () => {
   const scalesFacadeStub: ScalesFacade = <any>{

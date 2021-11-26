@@ -318,23 +318,23 @@ export class ToolsProvider {
       name: this.translocoService.translate('takeoff.footer.autoCount'),
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
-      active: false,      
+      active: false,
     };
   }
 
   get polar(): CanvasCommand {
     return {
-      id: 'canvasToolPolar',    
+      id: 'canvasToolPolar',
       type: TOOL_TYPE.toggle,
-      command:  COMMAND.togglePolar,
+      command: COMMAND.togglePolar,
       category: TOOL_CATEGORY.modes,
       executeImmediately: true,
       name: this.translocoService.translate('takeoff.footer.activatePolarMode'),
-      onName: this.translocoService.translate('takeoff.footer.deactivatePolarMode'),             
+      onName: this.translocoService.translate('takeoff.footer.deactivatePolarMode'),
       svgIcon: this.assetPath('polar.svg'),
       enabled: true,
-      active: false,   
-      state: false,      
+      active: false,
+      state: false,
     };
   }
 
@@ -354,7 +354,7 @@ export class ToolsProvider {
       },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
-      active: false,      
+      active: false,
     };
   }
 

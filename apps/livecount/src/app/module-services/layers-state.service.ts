@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { LayersStateService } from '@hcworkspace/shared/layers/data-access';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
@@ -15,7 +15,7 @@ export class LayersStateApiService extends LayersStateService {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;

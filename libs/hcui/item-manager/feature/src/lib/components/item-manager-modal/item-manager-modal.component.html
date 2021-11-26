@@ -21,7 +21,7 @@
           placeholder="{{ data.placeholder }}"
           value="{{ data.input }}"
           [(ngModel)]="data.input"
-          [uniqueItemName]="data.input"
+          [mepUniqueItemName]="data.input"
           [sourceListToCompare]="data?.list$"
         />
         <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">{{data.duplicateNameErrorMessage}}</div>

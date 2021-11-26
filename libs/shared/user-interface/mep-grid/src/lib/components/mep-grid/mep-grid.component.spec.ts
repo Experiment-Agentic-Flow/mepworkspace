@@ -4,7 +4,6 @@ import { MEPGridComponent } from './mep-grid.component';
 import {
   DevextremeTestDoublesModule,
   DxDataGridTestDoubleComponent,
-  DxoLoadPanelTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective, ngMocks } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
@@ -25,10 +24,8 @@ import { rowSelectorColumn } from './options/column-options';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import DataSource from 'devextreme/data/data_source';
 import Store from 'devextreme/data/abstract_store';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { createGridOptions } from '../../..';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MEPColumnPickerComponent } from '../column-picker/column-picker.component';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {

@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import {
-  EstimateTakeoffFacade,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Observable } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 
@@ -22,13 +20,13 @@ export class GraphicalTakeoffStateService extends StateService {
   resetCurrentTakeoff = () => this.annotationsFacade.resetCurrentTakeoff();
   updateSelectedLineItemQuantity = (quantity: number) =>
     this.estimateTakeoffFacade.updateSelectedLineItemQuantity(quantity);
-  toggleAddTakeoffItemSlider = (value: boolean) => this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(value);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private estimateTakeoffFacade: EstimateTakeoffFacade) {
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {
     super();
 
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
