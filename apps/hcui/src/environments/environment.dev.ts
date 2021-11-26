@@ -67,8 +67,9 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
   },
+  logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
