@@ -152,7 +152,7 @@ describe('AutocountSidePanelComponent', () => {
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
-        MockComponent(SpinnerDirective)
+        MockComponent(SpinnerDirective),
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -517,6 +517,14 @@ describe('AutocountSidePanelComponent', () => {
       });
 
       expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith(searchResult);
+    });
+  });
+
+  describe('deleteSearchResult()', () => {
+    it('should call autocountFacade.deletePatternSearch', () => {
+      initComponent();
+      component.deleteSearchResult('searchId');
+      expect(autocountFacade.deletePatternSearch).toHaveBeenCalledWith('searchId');
     });
   });
 });
