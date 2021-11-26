@@ -138,4 +138,8 @@ export class AnnotationsFacade {
   selectedAnnotationWorkspaceDetailScaleChanged(detailScale: Scale) {
     this.store.dispatch(AnnotationActions.annotationWorkspaceDetailScaleChanged(detailScale));
   }
+
+  selectedAnnotationLayerChanged(layerId: string){
+    this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
+  }
 }
