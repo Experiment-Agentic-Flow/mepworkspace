@@ -4,8 +4,9 @@ import { StateService } from '../application-services/state.service';
 import { ScalesService } from './scales.service';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
 describe('ScalesService', () => {
   const drawingsFacadeStub: DrawingsFacade = <any>{
@@ -101,7 +102,7 @@ describe('ScalesService', () => {
     ];
 
     const newScalesMock$ = of(newScalesMock);
-    
+
     beforeEach(() => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.allScales$ = oldScalesMock$;
@@ -117,7 +118,7 @@ describe('ScalesService', () => {
 
     it('should return the new scales when the new scales feature flag is enabled', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.enableNewScales$ = of(true); 
+      stateService.enableNewScales$ = of(true);
       const subject = TestBed.inject(ScalesService);
       const emits = [];
       subject.allNewScales$ = newScalesMock$;

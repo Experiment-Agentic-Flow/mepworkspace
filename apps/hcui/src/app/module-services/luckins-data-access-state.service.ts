@@ -1,9 +1,9 @@
 import { StateService } from '@hcworkspace/shared/content-providers/luckins/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { combineLatest, Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { withLatestFrom, take, map } from 'rxjs/operators';
+import { take, map } from 'rxjs/operators';
 import { CHSettings, EUSettings } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 
@@ -17,7 +17,7 @@ export class LuckinsDataAccessStateService extends StateService {
     private itemManagerFacade: ItemManagerFacade) {
     super();
 
-    this.customerIdentifier$ = 
+    this.customerIdentifier$ =
     combineLatest([this.appSettingsFacade.companySettings$,this.estimateFacade.selectedEstimate$,this.itemManagerFacade.selectedFavorite$])
     .pipe(
       take(1),
@@ -34,14 +34,14 @@ export class LuckinsDataAccessStateService extends StateService {
             contentLanguage = selectedEstimate.contentLanguage === 'fr-CH' ? 'FRCH' : 'DECH';
           }
           else if (selectedFavorite){
-           
+
             contentLanguage = selectedFavorite.language === 'fr-CH' ? 'FRCH' : 'DECH';
           }
           else{
             //Default to German if both selectedEstimate and selectedFavourite are null
             contentLanguage = 'DECH';
           }
-          
+
           if (settings && contentLanguage && !!settings[contentLanguage].luckinsIdentifier) {
             customerIdentifier = settings[contentLanguage].luckinsIdentifier;
           }

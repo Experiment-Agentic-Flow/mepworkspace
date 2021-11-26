@@ -4,7 +4,6 @@ import { SharedAnnotationStateService } from './shared-annotations-state.service
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -12,6 +11,8 @@ import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { hot } from 'jasmine-marbles';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 describe('SharedAnnotationStateService', () => {
@@ -92,7 +93,7 @@ describe('SharedAnnotationStateService', () => {
         SharedAnnotationStateService,
         { provide: DrawingsFacade, useFactory:() => drawingFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: SharedDrawingsStateService, useValue: {} },
@@ -267,7 +268,7 @@ describe('SharedAnnotationStateService', () => {
     it('should return only Imperial Scales when US Scale system is selected', () => {
       const scalesFacadeStub = TestBed.inject(ScalesFacade);
       scalesFacadeStub.scales$ = mockScales;
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.UsScale);
 
       const subject = TestBed.inject(SharedAnnotationStateService);
@@ -287,7 +288,7 @@ describe('SharedAnnotationStateService', () => {
       const scalesFacadeStub = TestBed.inject(ScalesFacade);
       scalesFacadeStub.scales$ = mockScales;
 
-      const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
+      const estimatesFacadeStub = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacadeStub.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
 
       const subject = TestBed.inject(SharedAnnotationStateService);

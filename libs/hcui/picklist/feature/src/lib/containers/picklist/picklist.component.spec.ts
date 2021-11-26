@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PicklistComponent, } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
@@ -113,7 +113,7 @@ describe('PicklistComponent', () => {
           }
         },
         {
-          provide: EstimatesFacade,
+          provide: HcuiEstimatesFacade,
           useValue: {
             selectedEstimate$: of({
               industry: DiscriminatorIndustry.Mechanical
@@ -465,7 +465,7 @@ describe('PicklistComponent', () => {
       expect(component.isValid('System 1', '2')).toBeFalsy();
     });
   });
-  
+
   describe('ngOnDestroy', () => {
     it('should disable modifying system while destroy component', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
