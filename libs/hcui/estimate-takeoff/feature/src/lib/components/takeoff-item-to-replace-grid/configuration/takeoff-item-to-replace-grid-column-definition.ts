@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import {
   createColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -6,8 +6,7 @@ import { MeasureTypeCellTemplateComponent } from '@hcworkspace/hcui/estimate-tak
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
-export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
-  isAlive = true;
+export class TakeoffItemToReplaceGridColumnDefinition {
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -71,8 +70,4 @@ export class TakeoffItemToReplaceGridColumnDefinition implements OnDestroy {
     )})`,
     cellTemplate: 'precisionThreeCell',
   });
-
-  ngOnDestroy(): void {
-    this.isAlive = false;
-  }
 }

@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemToReplaceGridComponent } from './takeoff-item-to-replace-grid.component';
@@ -17,23 +16,8 @@ describe('TakeoffItemToReplaceGridComponent', () => {
      return {
        editing: {
          mode: undefined,
+         allowUpdating: true,
        },
-       scrolling: {
-         showScrollbar: undefined,
-       },
-       selection: {
-         showRowSelector: undefined,
-       },
-       filterRow: undefined,
-       paging: {
-         pageSize: undefined,
-       },
-       onContentReady: undefined,
-       onEditorPreparing: undefined,
-       onToolbarPreparing: undefined,
-       onOptionChanged: undefined,
-       onSelectionChanged: undefined,
-       onRowRemoved: undefined,
        columns: [
          {
            dataField: 'catalogNumber',
@@ -42,14 +26,11 @@ describe('TakeoffItemToReplaceGridComponent', () => {
            dataField: 'itemDescription',
          },
        ],
-       stateStoring: { storageKey: '' },
-       toolbarOptions: {},
      };
    };
 
    const gridConfigStub = {
      options: getMockGridOptions(),
-     getSourceFilterValues() {},
    };
 
   beforeEach(() => {
@@ -67,11 +48,15 @@ describe('TakeoffItemToReplaceGridComponent', () => {
         MockDirective(MEPTemplateDirective),
       ],
       providers: [
+        // TakeoffItemToReplaceGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffItemToReplaceGridConfig, useFactory: () => gridConfigStub },
       ],
-    }).compileComponents();
+    })
+      .overrideComponent(TakeoffItemToReplaceGridComponent, {
+        set: { providers: [{ provide: TakeoffItemToReplaceGridConfig, useValue: gridConfigStub }] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(TakeoffItemToReplaceGridComponent);
     component = fixture.componentInstance;
@@ -102,21 +87,9 @@ describe('TakeoffItemToReplaceGridComponent', () => {
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
-      expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onScroll');
-      expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('standard');
-      expect(mepGrid.gridOptions.scrolling.mode).toEqual('standard');
-      expect(mepGrid.gridOptions.paging.pageSize).toEqual(0);
-      expect(mepGrid.gridOptions.onContentReady).toBeUndefined();
+      expect(mepGrid.gridOptions).toBeDefined();
+      expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
       expect(mepGrid.gridOptions.editing.mode).toBeUndefined;
-      expect(mepGrid.gridOptions.onOptionChanged).toBeUndefined();
-      expect(mepGrid.gridOptions.onToolbarPreparing).toBeUndefined();
-      expect(mepGrid.gridOptions.onRowRemoved).toBeUndefined();
-      expect(mepGrid.gridOptions.onSelectionChanged).toBeUndefined();
-      expect(mepGrid.gridOptions.onEditorPreparing).toBeUndefined();
-      expect(mepGrid.gridOptions.filterRow).toBeUndefined();
-      expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
-      expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(false);
-      expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(false);
     });
   });
 });

@@ -35,15 +35,11 @@
       <div class="item-to-replace-grid">
           <mep-takeoff-item-to-replace-grid
             [itemToReplace]="replaceItem"
-            (searchClicked)="onTakeoffToolbarItemClick($event)"
-            (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"
-            (addCustomItemClicked)="onTakeoffToolbarItemClick($event)"
           >
           </mep-takeoff-item-to-replace-grid>
         </div>
       <h2>{{ t('findAMatchTitle') }}</h2>
       <div class="audittrail-item-replace-panel">
-
         <div class="audittrail-item-replace-toolbar">
           <mep-takeoff-toolbar
             [showAuditTrail]="false"
@@ -55,7 +51,6 @@
           >
           </mep-takeoff-toolbar>
         </div>
-
         <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
           <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
           <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="replaceItemSearch"></ng-container>

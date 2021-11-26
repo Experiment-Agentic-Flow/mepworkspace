@@ -16,11 +16,8 @@ import ArrayStore from 'devextreme/data/array_store';
 })
 export class TakeoffItemToReplaceGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
-
   dataSource: DataSource;
-  // replaceSelectedRowClicked;
   @Input() itemToReplace: EstimateLineItem;
-
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(private gridConfig: TakeoffItemToReplaceGridConfig) {
