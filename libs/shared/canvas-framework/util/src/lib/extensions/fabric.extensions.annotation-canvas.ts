@@ -1,17 +1,67 @@
+import { Injectable, OnDestroy } from '@angular/core';
 import { fabric } from 'fabric';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
-export const renderSettings = {
-  useCaching: false,
-  skipCache: false,
-  keepCaching: false,
-  cacheMs: 500,
-};
+@Injectable({
+  providedIn: 'root',
+})
+export class FabricExtensionsAnnotationCanvas implements OnDestroy {
+  private renderSettings = {
+    useCaching: false,
+    skipCache: false,
+    keepCaching: false,
+    cacheMs: 500,
+  };
 
-export class FabricExtensionsAnnotationCanvas {
-  static initialize(force = false) {
+  private readonly unsubscribe = new Subject();
+
+  constructor(stateService: StateService) {
+    stateService.performanceSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((performanceSettings) => {
+      switch (performanceSettings.performanceLevel) {
+        case 'Faster': {
+          this.renderSettings.useCaching = true;
+          this.renderSettings.skipCache = false;
+          this.renderSettings.keepCaching = false;
+          this.renderSettings.cacheMs = 750;
+          break;
+        }
+        case 'Fastest': {
+          this.renderSettings.useCaching = true;
+          this.renderSettings.skipCache = true;
+          this.renderSettings.keepCaching = true;
+          this.renderSettings.cacheMs = 750;
+          break;
+        }
+        case 'Custom': {
+          this.renderSettings.useCaching = true;
+          this.renderSettings.skipCache = performanceSettings.isSkip;
+          this.renderSettings.keepCaching = performanceSettings.isKeepCaching;
+          this.renderSettings.cacheMs = performanceSettings.cacheDuration;
+          break;
+        }
+        default: {
+          this.renderSettings.useCaching = false;
+          this.renderSettings.skipCache = false;
+          this.renderSettings.keepCaching = false;
+          this.renderSettings.cacheMs = 500;
+          break;
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+
+  initialize(force = false) {
     if (!force && fabric.AnnotationCanvas) {
       return;
     }
+
+    const renderSettings = this.renderSettings;
 
     const extension: Partial<fabric.AnnotationCanvas> = {
       searchPossibleTarget(possibleTarget: fabric.Object, pointer: { x: number; y: number }): boolean {
