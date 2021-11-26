@@ -6,7 +6,6 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./toggle-button.component.scss'],
 })
 export class ToggleButtonComponent implements OnInit {
-  @Input() isVisible = false;
   @Input() isDisabled = false;
   @Input() toggleValue: boolean;
   @Input() labelValue: string;
