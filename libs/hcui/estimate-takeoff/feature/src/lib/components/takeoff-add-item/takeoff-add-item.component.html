@@ -121,11 +121,11 @@
         </div>
         <mep-toggle-button 
           id="automaticFittingsToggle" 
-          *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async)"
+          *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async) && estimateLineItem?.measureType !== 'count'"
           [isDisabled]="estimateLineItem?.measureType === 'count'" 
           [toggleValue]="isAutoFittingsToggled$ | async"
           [labelValue]="t('automaticFittingsHeader')"
-          (toggleClicked)="setIsAutomaticFittings($event)"
+          (toggleClicked)="setIsAutoFittingsToggled($event)"
         ></mep-toggle-button>
         <mep-work-breakdown-selection
           *ngIf="!(isFeatureProWbsEnabled$ | async)"

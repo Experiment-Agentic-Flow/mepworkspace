@@ -29,6 +29,7 @@ import {
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { ToggleButtonComponent } from 'libs/shared/ui/src/lib/components/toggle-button/toggle-button.component';
 
 @Component({
   selector: 'mep-item-quantity',
@@ -103,6 +104,7 @@ describe('TakeoffAddItemComponent', () => {
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
           MockComponent(ManageExtendedWbsComponent),
           MockComponent(WbsExtendedSelectionComponent),
+          MockComponent(ToggleButtonComponent)
         ],
         providers: [
           { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
@@ -1297,5 +1299,68 @@ describe('TakeoffAddItemComponent', () => {
     component.setIsAutoFittingsToggled(true);
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
+  });
+
+  describe('automaticFittingsToggle', () => {      
+    [
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: true, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled$: true, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: true, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Count },
+    ].forEach((testData) => {
+      it(`should be invisible if showAutomaticFittings is ${testData.showAutomaticFittings}, isAutomaticFittingsEnabled$ is ${testData.isAutomaticFittingsEnabled$} and estimateLineItem.measureType is ${testData.measureType}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.showAutomaticFittings = testData.showAutomaticFittings;
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(testData.isAutomaticFittingsEnabled$));
+        component.estimateLineItem = <any>{
+          measureType : testData.measureType
+        };
+        fixture.detectChanges();
+        const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
+
+        expect(automaticFittingsToggle).toEqual(null);
+      });
+    });
+
+    it(`should be visible if showAutomaticFittings is true, isAutomaticFittingsEnabled$ is true and estimateLineItem.measureType is length`, () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+      component.showAutomaticFittings = true;
+      component.estimateLineItem = <any>{
+        measureType : ItemMeasureType.Length
+      };
+      fixture.detectChanges();
+      debugger
+      const automaticFittingsToggle = fixture.debugElement
+        .query(By.directive(ToggleButtonComponent))
+        .injector.get(ToggleButtonComponent);
+
+      expect(automaticFittingsToggle).not.toEqual(null);
+    });
+
+    it('should be enabled if estimateLineItem.measureType is length', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+      component.showAutomaticFittings = true;
+        component.estimateLineItem = <any>{
+        measureType : ItemMeasureType.Length
+      };   
+      debugger  
+      fixture.detectChanges();   
+      const automaticFittingsToggle = fixture.debugElement
+      .query(By.directive(ToggleButtonComponent))
+      .injector.get(ToggleButtonComponent);
+
+      expect(automaticFittingsToggle.isDisabled).toEqual(false);
+    });
   });
 });
