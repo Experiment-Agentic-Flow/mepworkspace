@@ -341,7 +341,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  setIsAutoFittingsToggled(event) {
+  setIsAutoFittingsToggled(event: boolean) {
     this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
   }
 
