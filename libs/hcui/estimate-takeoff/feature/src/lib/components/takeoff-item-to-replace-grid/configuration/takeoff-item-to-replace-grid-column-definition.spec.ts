@@ -1,22 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
-  DiscountMultiplierCellTemplateComponent,
   MeasureTypeCellTemplateComponent,
-  PriceLaborUnitCellTemplateComponent,
-  QuantityCellTemplateComponent,
-  SourceCellTemplateComponent,
-  WorkBreakdownCellTemplateComponent,
-  WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import {
-  WbsAuditTrailExtendedCellTemplateComponent,
-  WbsExtendedEditCellTemplateComponent,
-} from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
 
 describe('TakeoffItemToReplaceGridColumnDefinition', () => {
@@ -26,18 +12,11 @@ describe('TakeoffItemToReplaceGridColumnDefinition', () => {
         return <any>'caption';
       },
     };
-    const stateServiceStub = MockService(StateService, {
-      isFeatureProWbsEnabled$: of(),
-      estimateWbsTrees$: of(),
-      isAutomaticFittingsEnabled$: of(),
-      featureLineItemAttachments$: of(),
-    });
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffItemToReplaceGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
@@ -138,13 +117,5 @@ describe('TakeoffItemToReplaceGridColumnDefinition', () => {
         });
       });
     });
-  });
-
-  it('ngOnDestroy set isAlive false', () => {
-    const definitions = TestBed.inject(TakeoffItemToReplaceGridColumnDefinition);
-    expect(definitions.isAlive).toBeTruthy();
-    definitions.ngOnDestroy();
-
-    expect(definitions.isAlive).toBeFalsy();
   });
 });

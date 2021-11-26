@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
@@ -9,9 +8,6 @@ describe('TakeoffItemToReplaceGridConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
 
   beforeEach(() => {
-    const translocoServiceStub = {
-      translate() {},
-    };
     currencySymbolSubject = new ReplaySubject(1);
 
     const stateServiceStub = <any>{
@@ -34,13 +30,12 @@ describe('TakeoffItemToReplaceGridConfig', () => {
       providers: [
         TakeoffItemToReplaceGridConfig,
         { provide: TakeoffItemToReplaceGridColumnDefinition, useFactory: () => columnDefinitionsStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
       ],
     });
   });
 
-  it('should provide currency to TakeoffItemToReplaceGridConfig grid for NA Mechanical', () => {
+  it('should provide currency to TakeoffItemToReplaceGridConfig grid', () => {
     currencySymbolSubject.next('$m');
 
     const config = TestBed.inject(TakeoffItemToReplaceGridConfig);
