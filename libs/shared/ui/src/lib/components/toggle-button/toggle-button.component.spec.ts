@@ -57,18 +57,18 @@ describe('ToggleButtonComponent', () => {
   });
 
   [
-    { toggleValue: true, text: 'ON' },
-    { toggleValue: false, text: 'OFF' },
+    { value: true, text: 'ON' },
+    { value: false, text: 'OFF' },
   ].forEach((testcase) => {
-    it(`dx-switch should be ${testcase.text} if toggleValue is ${testcase.toggleValue}`, () => {
+    it(`dx-switch should be ${testcase.text} if value is ${testcase.value}`, () => {
       const fixture = TestBed.createComponent(ToggleButtonComponent);
       const component = fixture.componentInstance;
-      component.toggleValue = testcase.toggleValue;
+      component.value = testcase.value;
       fixture.detectChanges();
 
       const toggle = fixture.debugElement.query(By.directive(DxSwitchComponent)).injector.get(DxSwitchComponent);
 
-      expect(toggle.value).toEqual(testcase.toggleValue);
+      expect(toggle.value).toEqual(testcase.value);
     });
   });
 });
