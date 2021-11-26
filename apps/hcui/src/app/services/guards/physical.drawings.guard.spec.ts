@@ -1,9 +1,10 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { PhysicalDrawingsGuard } from './physical.drawings.guard';
 import { EMPTY, of } from 'rxjs';
 import { Router } from '@angular/router';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { MockService } from 'ng-mocks';
 
 describe('Physical Drawings Guard', () => {

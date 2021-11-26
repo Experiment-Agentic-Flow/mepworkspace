@@ -1,13 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Route, RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import {
-  adminpicklistRoutes,
-  AllpicklistsResolveService,
-  ManufacturersResolveService,
-  SystemsResolver,
-  TheronGuard,
-} from '@hcworkspace/hcui/adminpicklist';
 import { AttachmentsComponent } from '@hcworkspace/hcui/attachments/feature';
 import {
   closeoutRoutes,
@@ -359,17 +352,6 @@ const appRoutes: Routes = [
     children: [...estimateCloseoutRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: HcuiMenuType.Estimates },
-  },
-  {
-    path: 'adminpicklist',
-    children: adminpicklistRoutes,
-    canActivate: [MepAuthenticateGuard, TheronGuard, AccessGuard],
-    resolve: {
-      systems: SystemsResolver,
-      manufacturers: ManufacturersResolveService,
-      allpicklists: AllpicklistsResolveService,
-    },
-    data: { context: 'SEED' },
   },
   {
     path: 'licenseExpired',

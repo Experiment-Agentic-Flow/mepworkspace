@@ -6,8 +6,6 @@ export default class ActiveCanvas {
   static canvas: AnnotationCanvas;
   static foregroundCanvas: AnnotationCanvas;
 
-  static viewport: any;
-
   static locked = false;
 
   static processEvent = {

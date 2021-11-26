@@ -411,14 +411,8 @@
     "shared-drawings-ui": {
       "tags": ["scope:shared", "type:ui"]
     },
-    "hcui-projects-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
-    },
     "hcui-projects-model": {
       "tags": ["scope:hcui", "type:model"]
-    },
-    "hcui-adminpicklist": {
-      "tags": ["scope:hcui", "type:feature"]
     },
     "teklamep-shared-content-service": {
       "tags": []
@@ -514,6 +508,18 @@
     "shared-feature-flags-model": {
       "tags": ["scope:shared", "type:model"]
     },
+    "shared-estimates-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-estimates-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-estimates-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "hcui-estimates-model": {
+      "tags": ["scope:hcui", "type:model"]
+    },
     "shared-content-provider-topaz-assemblies-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
@@ -525,6 +531,9 @@
     },
     "shared-content-distributor-shared-ui": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-projects-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }

@@ -1,17 +1,17 @@
-import { Store, StoreModule } from 'node_modules/@ngrx/store';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { waitForAsync, TestBed } from '@angular/core/testing';
-import { EstimatesComponent } from './estimates.component';
-import { RouterTestingModule } from '@angular/router/testing';
-import { ActivatedRoute, Router } from '@angular/router';
-import { EMPTY, of } from 'rxjs';
 import { Component, Input } from '@angular/core';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { hot, getTestScheduler } from 'jasmine-marbles';
+import { ActivatedRoute, Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { Store, StoreModule } from 'node_modules/@ngrx/store';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { EstimatesComponent } from './estimates.component';
 
 class MockRouter {
   public navigate() {}
@@ -19,7 +19,7 @@ class MockRouter {
 
 @Component({ selector: 'mep-estimate-grid', template: 'content' })
 class ViewEstimatesStubComponent {
-  @Input() allEstimatesCopy: Estimate[];
+  @Input() allEstimatesCopy: HcuiEstimate[];
 }
 
 describe('EstimatesComponent', () => {
@@ -60,7 +60,7 @@ describe('EstimatesComponent', () => {
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           Store,
-          { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+          { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
           { provide: StateService, useFactory: () => stateServiceStub },
           { provide: ActivatedRoute, useValue: activatedRouteMock },
           { provide: Router, useClass: MockRouter },
@@ -77,7 +77,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should display the estimates list view when user is authenticated', () => {
-    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' }]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
@@ -98,7 +98,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should NOT display the estimates list view when user is not authenticated', () => {
-    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
     const stateServiceStub = TestBed.inject(StateService);
     spyOnProperty(stateServiceStub, 'featureProjects$').and.returnValue(of(false));

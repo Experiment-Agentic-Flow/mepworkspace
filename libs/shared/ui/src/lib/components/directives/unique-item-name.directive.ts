@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { catchError, map, take } from 'rxjs/operators';
 
 @Directive({
-  selector: '[uniqueItemName]',
+  selector: '[mepUniqueItemName]',
   providers: [
     {
       provide: NG_ASYNC_VALIDATORS,
@@ -15,7 +15,7 @@ import { catchError, map, take } from 'rxjs/operators';
 
 })
 export class UniqueItemNameDirective implements AsyncValidator {
-  @Input('uniqueItemName') originalItemName: string;
+  @Input('mepUniqueItemName') originalItemName: string;
   @Input('sourceListToCompare') sourceList$: Observable<any>;
   @Input('sourceListFieldName') sourceField: string = 'name';
 

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { PatternSearchArea, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -10,6 +10,8 @@ import { BehaviorSubject, NEVER, of } from 'rxjs';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { MockComponent } from 'ng-mocks';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
@@ -18,8 +20,116 @@ describe('AutocountSidePanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let stateService: StateService;
   let cropImageService: CropImageService;
-
   const promisedData = ['__test__'];
+
+  const searchResult: SearchResult = {
+    searchId: '_searchId_',
+    userId: '_userId_',
+    url: '_url_',
+    name: '_name_',
+    workspaceName: '_workspaceName_',
+    isAbandoned: false,
+    isDone: true,
+    isRepeatable: true,
+    startDate: '08.11.2021',
+    confidence: 0.8,
+    delta: 1,
+    height: 1,
+    width: 1,
+    matches: [
+      {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.8,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: false,
+        imgDataURL: '',
+      },
+      {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.95,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: false,
+        imgDataURL: '',
+      },
+      {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 1.0,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: false,
+        imgDataURL: '',
+      },
+      {
+        innerX: 20,
+        innerY: 20,
+        levelName: '',
+        className: '',
+        centerX: 10,
+        centerY: 10,
+        parentCenterX: 10,
+        parentCenterY: 10,
+        hasSubMatch: false,
+        minX: 10,
+        minY: 10,
+        maxX: 10,
+        maxY: 10,
+        confidence: 0.84,
+        orientation: 10,
+        height: 10,
+        width: 10,
+        counted: true,
+        selected: false,
+        imgDataURL: '',
+      },
+    ],
+    rotations: [],
+    styleId: '_styleId_',
+    subSearches: [],
+  };
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
@@ -42,6 +152,7 @@ describe('AutocountSidePanelComponent', () => {
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
+        MockComponent(SpinnerDirective)
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -377,30 +488,33 @@ describe('AutocountSidePanelComponent', () => {
   describe('onShowSearchResult', () => {
     it('should emit onShowSearchResult', () => {
       initComponent();
-      const searchResult: SearchResult = {
-        searchId: '_searchId_',
-        userId: '_userId_',
-        url: '_url_',
-        name: '_name_',
-        workspaceName: '_workspaceName_',
-        isAbandoned: false,
-        isDone: true,
-        isRepeatable: true,
-        startDate: '08.11.2021',
-        confidence: 0.8,
-        delta: 1,
-        height: 1,
-        width: 1,
-        matches: [],
-        rotations: [],
-        styleId: '_styleId_',
-        subSearches: [],
-      };
       const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
 
       component.onShowSearchResult(searchResult);
-
       fixture.detectChanges();
+
+      expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith(searchResult);
+    });
+
+    it('should call cropImageService.getDataUrls for each match', () => {
+      initComponent();
+      const showAutoCountSearchResultSpy = spyOn(component.showAutoCountSearchResult, 'emit');
+
+      component.onShowSearchResult(searchResult);
+      fixture.detectChanges();
+
+      searchResult.matches.forEach((match) => {
+        const patternSearchArea: PatternSearchArea[] = [
+          {
+            patternHeight: match.height,
+            patternWidth: match.width,
+            patternX: match.centerX,
+            patternY: match.centerY,
+          },
+        ];
+
+        expect(cropImageService.getDataUrls).toHaveBeenCalledWith(patternSearchArea, searchResult.url, 100);
+      });
 
       expect(showAutoCountSearchResultSpy).toHaveBeenCalledWith(searchResult);
     });
