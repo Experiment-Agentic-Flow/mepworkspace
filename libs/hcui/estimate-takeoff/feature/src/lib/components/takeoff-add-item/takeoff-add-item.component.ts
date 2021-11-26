@@ -51,10 +51,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   wbsNodes$: Observable<WbsNode[]>;
   selectedWbsNode$: Observable<WbsNode>;
   isFormInvalid$;
-  isFeatureProWbsEnabled$: Observable<boolean>;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
-  isFeatureProWbsEnabled: boolean;
 
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
@@ -197,16 +195,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       })
     );
 
-    this.isFeatureProWbsEnabled$ = this.stateService.isFeatureProWbsEnabled$;
-
-    this.stateService.isFeatureProWbsEnabled$.pipe(takeUntil(this.unsubscribe)).subscribe((isFeatureProWbsEnabled) => {
-      this.isFeatureProWbsEnabled = isFeatureProWbsEnabled;
-      if (isFeatureProWbsEnabled) {
-        this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
-      } else {
-        this.addTakeoffForm.addControl('workBreakdown', new FormControl(null));
-      }
-    });
+    this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -265,22 +254,12 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.estimateLineItem.annotationGroupId = this.annotationGroupId;
     this.estimateLineItem.origin = Origin.Manual;
 
-    if (this.isFeatureProWbsEnabled) {
-      let wbsNodes: WbsNodeExtended[] = [];
-      if (this.addTakeoffForm.value.workBreakdowns != null) {
-        wbsNodes = Object.values(this.addTakeoffForm.value.workBreakdowns);
-      }
-
-      this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
-    } else {
-      const selectedNode = this.addTakeoffForm.value?.workBreakdown ?? {
-        id: null,
-        treeId: null,
-        nodeName: null,
-        forestId: null,
-      };
-      this.estimateTakeoffFacade.saveLineItem(this.estimateLineItem, selectedNode);
+    let wbsNodes: WbsNodeExtended[] = [];
+    if (this.addTakeoffForm.value.workBreakdowns != null) {
+      wbsNodes = Object.values(this.addTakeoffForm.value.workBreakdowns);
     }
+
+    this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
 
     this.takeoffCommitted.emit();
     this.isFormSubmitted = false;

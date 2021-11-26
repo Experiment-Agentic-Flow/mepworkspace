@@ -30,7 +30,6 @@ export class EstimatesStateService extends StateService {
   selectedProjectId$ = of(null);
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
-  isFeatureProWbsEnabled$ = of(false);
 
   constructor(
     licenseFacade: LicenseFacade,
