@@ -3,7 +3,7 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { SummaryDataAccessConfig } from "../config/summary.config";
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { MantaEmailRequestModel } from "../models/send-quote.model";
