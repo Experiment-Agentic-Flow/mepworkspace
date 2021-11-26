@@ -1,8 +1,8 @@
 import { catchError, flatMap, map } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
-import { Injectable, Inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel } from '../models/search-view.model';

@@ -3,6 +3,7 @@ import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorStatusCellTemplateComponent } from '../../distributors-grid/templates/distributor-status-cell-template.component';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { DistributorDistanceCellTemplateComponent } from '../templates/distributor-distance-cell-template.component';
 
 @Injectable()
 export class AddDistributorGridColumnDefinition {
@@ -14,13 +15,6 @@ export class AddDistributorGridColumnDefinition {
       caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
       sortIndex: 0,
       sortOrder: 'asc',
-    });
-  }
-
-  get distributorId(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: 'distributorId',
-      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
     });
   }
 
@@ -38,6 +32,10 @@ export class AddDistributorGridColumnDefinition {
   get distance(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distance',
+      customCellTemplate: {
+        templateName: 'distanceTemplate',
+        component: DistributorDistanceCellTemplateComponent,
+      },
       caption: this.translocoService.translate('distributorManagement.addDistributors.distance'),
     });
   }

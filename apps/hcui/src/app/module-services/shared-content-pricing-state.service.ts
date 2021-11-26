@@ -13,6 +13,7 @@ export class SharedContentPricingStateService extends StateService {
   myDistributors$: Observable<Distributor[]>;
   startingBreadcrumb$: Observable<Breadcrumb[]>;
   pricingRoute = '/summary/pricing';
+  priceResultsRoute = '/summary/pricing/pricing-results'
 
   constructor(
     private distributorManagementFacade: DistributorManagementFacade,

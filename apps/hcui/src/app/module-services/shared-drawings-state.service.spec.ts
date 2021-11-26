@@ -8,7 +8,7 @@ import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedDrawingsStateService', () => {

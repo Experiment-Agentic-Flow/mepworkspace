@@ -5,7 +5,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'prod',
   applicationId: 'construction-xchange',
-  tpassUrl: '',
+  tpaasUrl: '',
   redirectUrl: '',
   clientIdQ: '',
   consumerKey: '',
@@ -22,4 +22,5 @@ export const environment: IEnvironment = {
   applicationHome: 'welcome',
   aptrinsicKey: '',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
 };

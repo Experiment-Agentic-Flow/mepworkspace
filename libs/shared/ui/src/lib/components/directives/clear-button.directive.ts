@@ -15,8 +15,8 @@ import {
 import { NgControl } from '@angular/forms';
 
 @Directive({
-  selector: '[clearButton]',
-  exportAs: 'clearButton',
+  selector: '[mepClearButton]',
+  exportAs: 'mepClearButton',
 })
 export class ClearButtonDirective implements OnDestroy, AfterViewInit {
   $clearButton: HTMLElement;

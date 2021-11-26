@@ -4,7 +4,7 @@ import { Contact, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-m
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Customer } from '@hcworkspace/shared/mep-license/data-access';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import {
   PricingItem,
@@ -41,6 +41,8 @@ export abstract class StateService {
   abstract allDrawings$: Observable<Drawing[]>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
   abstract isSupplierPricingEnabled$: Observable<boolean>;
+  abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
+  abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
   abstract applyPriceUpdateForLuckinsItems();
   abstract closeContactsPanel();
@@ -48,9 +50,5 @@ export abstract class StateService {
   abstract luckinsCheckForPriceUpdate();
   abstract openContactsPanel();
   abstract saveContact(contact);
-  abstract publishItemsForDistributorPricing(
-    applicationId: string,
-    aggregateId: string,
-    pricingItem: PricingItem[]
-  ): Observable<PublishItemsForDistributorPricingResponse>;
+  abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);
 }

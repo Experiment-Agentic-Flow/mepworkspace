@@ -26,6 +26,7 @@ export abstract class StateService {
     abstract activeStyleId$: Observable<string>;
     abstract canvasSettings$: Observable<CanvasSettings>;
     abstract activeLayerId$: Observable<string>;
+    abstract selectedOrDefaultStyle$: Observable<any>;
 
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);

@@ -385,6 +385,37 @@ describe('AnnotationsFacade', () => {
     })
   });
 
+  describe('setSelectedAnnotationId', () => {
+    it('should dispatch a setSelectedAnnotationId action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.setSelectedAnnotationId('123');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotationId('123'));
+    })
+  });
+
+  describe('clearSelectedAnnotationId', () => {
+    it('clearSelectedAnnotationId should dispatch a clearSelectedAnnotationId action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.clearSelectedAnnotationId();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotationId());
+    })
+  });
+
+  describe('includeInCount', () => {
+    it('includeInCount should dispatch a includeInCount action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+      facade.includeInCount(true);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInCount(true));
+    })
+  });
+  
   describe('selectedAnnotationWorkspaceLabelChanged', () => {
     it('should dispatch a annotationWorkspaceLabelChanged action', () => {
       const storeStub = TestBed.inject(Store);
@@ -421,5 +452,21 @@ describe('AnnotationsFacade', () => {
       facade.selectedAnnotationNoteTextChanged(text);
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
     });
+  });
+
+  it('selectedAnnotationLayerId$ should return the layerId of the selected annotation provided by selector from store', () => {
+    const expectedLayerId = 'layerId';
+    const storeStub = TestBed.inject(Store);
+    spyOn(storeStub, 'select').and.callFake((selector) => {
+      if (selector === annotationsQuery.getSelectedAnnotationLayerId) {
+        return of(expectedLayerId);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(AnnotationsFacade);
+    const emits = [];
+    subject.selectedAnnotationLayerId$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedLayerId);
   });
 });

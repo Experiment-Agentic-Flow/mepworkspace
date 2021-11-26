@@ -9,24 +9,24 @@
                     <i class="ticons ticons-content_close"></i>
                 </button>
             </div>
-        
+
         </div>
         <div id="modalBody">
             <div>
                 <label id="favouriteNameLabel" class="modal-label" for="favouriteNameInput">
                     {{ formData.name.label }}
                 </label>
-                <input 
-                    #itemName="ngModel" 
-                    id="favouriteNameInput" 
-                    maxlength="100" 
-                    type="text" 
+                <input
+                    #itemName="ngModel"
+                    id="favouriteNameInput"
+                    maxlength="100"
+                    type="text"
                     class="t-input"
-                    name="favouriteNameInput" 
-                    placeholder="{{ formData.name.placeholder }}" 
+                    name="favouriteNameInput"
+                    placeholder="{{ formData.name.placeholder }}"
                     value="{{ formData.name.value }}"
-                    [(ngModel)]="formData.name.value" 
-                    [uniqueItemName]="formData.name.value"
+                    [(ngModel)]="formData.name.value"
+                    [mepUniqueItemName]="formData.name.value"
                     [sourceListToCompare]="formData?.list$" />
                 <div *ngIf="itemName.errors?.duplicateName" class="text-danger" data-test="name-unique-error">
                     {{formData.duplicateNameErrorMessage}}
@@ -38,18 +38,18 @@
                     {{ formData.industry.label }}
                 </label>
 
-                <ng-select 
+                <ng-select
                     [items]="industryList"
                     bindLabel="localisedIndustry"
                     [(ngModel)]="formData.industry.value"
-                    name="favouriteIndustrySelect" 
+                    name="favouriteIndustrySelect"
                     [clearable]="false"
                     [disabled]="formData.action === 'edit'"
                     id="favouriteIndustrySelect">
                 </ng-select>
             </div>
 
-            <div *ngIf="showLanguageSelection" 
+            <div *ngIf="showLanguageSelection"
                 id="languageContainer" [class.duplicate-error]="itemName.errors?.duplicateName">
                 <label id="favouriteLanguageLabel" class="modal-label" for="favouriteContentLanguageSelect">
                     {{ formData.language.label }}
@@ -59,7 +59,7 @@
                     [items]="contentLanguages"
                     bindLabel="localisedLanguage"
                     [(ngModel)]="formData.language.value"
-                    name="favouriteContentLanguageSelect" 
+                    name="favouriteContentLanguageSelect"
                     [clearable]="false"
                     [disabled]="formData.action === 'edit'"
                     id="favouriteContentLanguageSelect">
@@ -78,6 +78,6 @@
                 </button>
             </div>
         </div>
-       
+
     </form>
 </div>

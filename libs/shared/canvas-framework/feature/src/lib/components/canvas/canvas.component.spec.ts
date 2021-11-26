@@ -152,7 +152,6 @@ describe('CanvasComponent', () => {
     };
 
     component.activeAnnotations = {};
-    component.currentViewport = {};
     component.masterContainerElement = {};
 
     canvasResizedSpy = spyOn(component, 'canvasResized');
@@ -487,7 +486,7 @@ describe('CanvasComponent', () => {
 
     expect(component.currentViewport.height).toEqual(42);
     expect(component.currentViewport.width).toEqual(4242);
-    expect(component.canvasManager.setViewport).toHaveBeenCalled();
+    expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 4242, height: 42 });
   });
 
   it('should emit data callbacks from the canvas with a dataChangedEvent', () => {
@@ -543,14 +542,17 @@ describe('CanvasComponent', () => {
   });
 
   it('should set the viewport on drawingLoadedCallback', () => {
+    component.currentViewport = { width: 235, height: 576 };
+
     const callback: CanvasCallback = {
       type: CANVAS_CALLBACK_TYPE.notify,
       name: CANVAS_CALLBACK.drawingLoadedCallback,
       data: '',
     };
     component.callbackDelegate(callback);
+
     expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(component.canvasManager.setViewport).toHaveBeenCalled();
+    expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 235, height: 576 });
   });
 
   it('should log to console if callback is not handled', () => {
