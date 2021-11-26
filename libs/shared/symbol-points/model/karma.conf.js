@@ -11,10 +11,11 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-symbol-points-model',
-      outputFile: 'shared-symbol-points-model.xml'
+      outputFile: 'shared-symbol-points-model.xml',
     },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-symbol-points-model/coverage'),
+    },
   });
 };
