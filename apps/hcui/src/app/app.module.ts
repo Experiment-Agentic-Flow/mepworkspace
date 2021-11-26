@@ -161,7 +161,7 @@ import { StateService as GraphicalTakeoffDataAccessStateServiceInterface } from 
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
-import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/shared/projects/data-access';
 import { StateService as ProjectsFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -201,7 +201,7 @@ import {
   HcuiAttachmentsFeatureModule,
 } from '@hcworkspace/hcui/attachments/feature';
 import { attachmentsConfig } from './module-configs/attachments.config';
-import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
+import { SharedProjectsDataAccessModule } from '@hcworkspace/shared/projects/data-access';
 import { distributorManagementConfig } from './module-configs/distributor-management.config';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
@@ -353,7 +353,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
-    HcuiProjectsDataAccessModule.forRoot(projectsConfig),
+    SharedProjectsDataAccessModule.forRoot(projectsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     ContentDataModule.forRoot(contentDataConfig),
