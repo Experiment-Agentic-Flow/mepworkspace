@@ -16,7 +16,7 @@ describe('SharedLayerStateService', () => {
 
   const annotationsFacadeStub = <any>{
     selectedAnnotationLayerId$: of(),
-    selectedAnnotationStyleChanged() { }
+    selectedAnnotationLayerChanged() { }
   }
 
   beforeEach(() => {
