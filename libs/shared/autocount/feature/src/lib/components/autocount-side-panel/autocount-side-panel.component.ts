@@ -104,6 +104,20 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowSearchResult(searchResult: SearchResult) {
+    searchResult.matches.forEach((match) => {
+      const patternSearchAreaArray = [
+        {
+          patternHeight: match.height,
+          patternWidth: match.width,
+          patternX: match.centerX,
+          patternY: match.centerY,
+        },
+      ] as PatternSearchArea[];
+      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
+        match.imgDataURL = item[0];
+      });
+    });
+
     this.showAutoCountSearchResult.emit(searchResult);
   }
 
