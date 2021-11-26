@@ -13,7 +13,6 @@ import { using } from 'jasmine-test-cases';
 
 import { ApplicationSettingsFacade, ApplicationSettingsConfigService, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -25,6 +24,8 @@ import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
 
 import { AppComponent } from './app.component';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 
 @Component({ selector: 'mep-layout', template: '' })

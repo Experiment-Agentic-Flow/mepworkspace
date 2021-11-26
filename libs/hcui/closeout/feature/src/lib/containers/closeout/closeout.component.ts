@@ -3,7 +3,6 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { diff } from 'deep-object-diff';
@@ -17,6 +16,8 @@ import {
   LaborPayloadModel,
   LaborRateType,
 } from '@hcworkspace/hcui/closeout/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-closeout',
@@ -80,7 +81,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
     private aptrinsic: AptrinsicService,
     private closeoutStateService: CloseoutStateService

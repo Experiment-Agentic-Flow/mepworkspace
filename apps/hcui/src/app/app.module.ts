@@ -14,7 +14,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { HcuiAdminpicklistModule } from '@hcworkspace/hcui/adminpicklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawings-data-access-config';
@@ -86,7 +85,7 @@ import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
@@ -217,6 +216,7 @@ import { NAVIGATION_STATE_SERVICE, SharedNavigationFeatureModule } from '@hcwork
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 
 import { NavigationStateService } from './module-services/navigation-state.service';
+import { EstimatesConfig } from '@hcworkspace/shared/estimates/data-access';
 import { SharedContentDistributorPricingDataAccessModule } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { distributorPricingDataAccessConfig } from './module-configs/distributor-pricing-data-access.config';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
@@ -315,6 +315,14 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
+    {
+      provide: EstimatesConfig,
+      useValue: estimatesConfig as EstimatesConfig ,
+    },
+    {
+      provide: HcuiEstimatesConfig,
+      useValue: estimatesConfig,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -333,7 +341,6 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
-    HcuiAdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
@@ -344,7 +351,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
-    HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
+    HcuiEstimatesDataAccessModule,
     HcuiPicklistFeatureModule,
     SharedProjectsDataAccessModule.forRoot(projectsConfig),
     UiCommonModule,

@@ -7,7 +7,7 @@ import {
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
-import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
@@ -35,7 +35,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     const keys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
-      ESTIMATE_FEATURE_KEY,
+      ESTIMATES_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       DRAWINGS_FEATURE_KEY,
       ANNOTATIONS_FEATURE_KEY,

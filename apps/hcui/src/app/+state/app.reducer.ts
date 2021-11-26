@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { MCAA_FEATURE_KEY } from '@hcworkspace/hcui/mcaa/data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
-import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
 import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
@@ -53,7 +53,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       MEP_AUTHENTICATE_FEATURE_KEY,
       MCAA_FEATURE_KEY,
       APPLICATION_SETTINGS_FEATURE_KEY,
-      ESTIMATE_FEATURE_KEY,
+      ESTIMATES_FEATURE_KEY,
       DRAWINGS_FEATURE_KEY,
       TAKEOFF_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,

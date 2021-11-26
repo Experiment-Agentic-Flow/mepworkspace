@@ -27,6 +27,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationCount: {counted:number, totalCount:number};
   previouseText:boolean = false;
   annotationSegmentsCount: {countedSegments:number, totalCount:number};
+  includeInCount: boolean;
   scales$: Observable<Scale[]>;
   form: FormGroup;
   unsubscribe = new Subject();
@@ -96,6 +97,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.updateNotetextValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
       this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
     });
+
+    this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(annotationId => {
+      if (annotationId) {
+        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(counted => {
+          this.includeInCount = this.annotationCount?.counted === 0 ? false  : counted;
+        });
+      }
+    });
   }
 
   onWorkspaceLabelChanged() {
@@ -114,6 +123,11 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
   }
+  
+  onIncludeInCountChange(e) {
+    this.annotationsFacade.includeInCount(e.target.checked);
+  }
+  
   onChangeNoteText(event: string) {
     if (event && this.previouseNoteTextValue != event) {
     this.updateNotetextValue.next(event);

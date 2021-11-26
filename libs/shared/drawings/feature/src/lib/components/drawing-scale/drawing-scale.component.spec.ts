@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -136,33 +136,33 @@ describe('DrawingScaleComponent', () => {
   })
 
   it('should call loadAllScales when the activeDrawing property is set', ()=>{
-       
-    const loadAllScalesSpy = spyOn(drawingFacade, 'loadAllScales');      
+
+    const loadAllScalesSpy = spyOn(drawingFacade, 'loadAllScales');
 
     component.activeDrawing = {id: "test"}
-   
-    expect(loadAllScalesSpy).toHaveBeenCalled();      
+
+    expect(loadAllScalesSpy).toHaveBeenCalled();
   })
 
   describe('onUomChanged()', () => {
     it('should set knownLength.uom and call calibrationValuesChanged()', () => {
       component.calibrationStarted = true;
-      const changedSpy = spyOn(component, 'calibrationValuesChanged');      
+      const changedSpy = spyOn(component, 'calibrationValuesChanged');
 
       component.onUomChanged({ selectedItem: { name: 'NEWUOM'}});
 
       expect(component.knownLength.uom.name).toBe('NEWUOM');
-      expect(changedSpy).toHaveBeenCalled();      
+      expect(changedSpy).toHaveBeenCalled();
     });
 
     it('should set knownLength.uom and call calibrateScale()', () => {
       component.calibrationStarted = false;
-      const calibrateSpy = spyOn(component, 'calibrateScale');      
+      const calibrateSpy = spyOn(component, 'calibrateScale');
 
       component.onUomChanged({ selectedItem: { name: 'NEWUOM'}});
 
       expect(component.knownLength.uom.name).toBe('NEWUOM');
-      expect(calibrateSpy).toHaveBeenCalled();      
+      expect(calibrateSpy).toHaveBeenCalled();
     });
   });
 
@@ -209,9 +209,9 @@ describe('DrawingScaleComponent', () => {
       component.calculatedScale = calculatedScale;
       component.activeDrawing = newActiveDrawing;
       const cancelSpy = spyOn(component, 'cancelCalibrate');
-  
+
       component.setCalibratedScale();
-  
+
       expect(drawingFacade.saveCalibratedDrawingScale).toHaveBeenCalled();
       expect(drawingFacade.editDrawingScale).toHaveBeenCalled();
       expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
@@ -225,9 +225,9 @@ describe('DrawingScaleComponent', () => {
       component.calculatedScale = { ...calculatedScale, drawingUoM: metricDrawingUoM };
       component.activeDrawing = newActiveDrawing;
       const cancelSpy = spyOn(component, 'cancelCalibrate');
-  
+
       component.setCalibratedScale();
-  
+
       expect(drawingFacade.saveCalibratedDrawingScale).toHaveBeenCalled();
       expect(drawingFacade.editDrawingScale).toHaveBeenCalled();
       expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
@@ -278,10 +278,10 @@ describe('DrawingScaleComponent', () => {
       component.knownLengthId = undefined;
       const estimateFacadeStub = TestBed.inject(EstimatesFacade);
       estimateFacadeStub.isSelectedEstimateImperial$ = of(true);
-  
+
       component.streamSelectedEstimateMeasurementSystem();
       fixture.detectChanges();
-  
+
       expect(component.knownLengthId).toEqual('57868145abcf3357ba547073');
     });
 
@@ -289,10 +289,10 @@ describe('DrawingScaleComponent', () => {
       component.knownLengthId = undefined;
       const estimateFacadeStub = TestBed.inject(EstimatesFacade);
       estimateFacadeStub.isSelectedEstimateImperial$ = of(false);
-  
+
       component.streamSelectedEstimateMeasurementSystem();
       fixture.detectChanges();
-  
+
       expect(component.knownLengthId).toEqual('5786afa0abcf3357ba547074');
     });
 
@@ -300,10 +300,10 @@ describe('DrawingScaleComponent', () => {
       component.knownLengthId = undefined;
       const estimateFacadeStub = TestBed.inject(EstimatesFacade);
       estimateFacadeStub.isSelectedEstimateImperial$ = of();
-  
+
       component.streamSelectedEstimateMeasurementSystem();
       fixture.detectChanges();
-  
+
       expect(component.knownLengthId).toBeUndefined();
     });
   });

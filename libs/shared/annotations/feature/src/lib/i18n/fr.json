@@ -41,6 +41,7 @@
     "totalSegments": "Total de segments",
     "area": "Zone",
     "perimeter": "Périmètre",
+    "includeInCount": "Inclure dans le nombre",
     "text": "Texte",
     "nameLabel": "Nom",
     "namePlaceholder": "Entrer un nom",

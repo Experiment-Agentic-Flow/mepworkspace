@@ -762,7 +762,8 @@
       "autoCountLabel": "Auto Count",
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
-      "drawResultsButton": "Draw Results"
+      "drawResultsButton": "Draw Results",
+      "uncountedResults": "uncounted search results"
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",

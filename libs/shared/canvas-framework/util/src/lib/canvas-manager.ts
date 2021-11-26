@@ -256,9 +256,6 @@ export class CanvasManager {
 
     ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('foregroundCanvas', foregroundCanvasOptions);
 
-    if (options.viewport) {
-      ActiveCanvas.viewport = options.viewport;
-    }
     //moving all these to config
     ActiveCanvas.drawingId = options.drawingId;
     ActiveCanvas.drawingName = options.drawingName;
@@ -405,23 +402,6 @@ export class CanvasManager {
     });
   }
 
-  setInitialDimensions() {
-    let backgroundAsAny = ActiveCanvas.canvas.backgroundImage as any;
-    if (backgroundAsAny) {
-      ActiveCanvas.canvas.setDimensions({
-        width: backgroundAsAny.width as number,
-        height: backgroundAsAny.height as number,
-      });
-      ActiveCanvas.canvas.calcOffset();
-      ActiveCanvas.canvas.requestRenderAll();
-      CallbackHandler.invoke({
-        name: Constants.CALLBACK.drawingLoadedCallback,
-        type: 'notify',
-        data: { notifyConnectedClient: true },
-      });
-    }
-  }
-
   extractBackground() {
     let canvasData = ActiveCanvas.canvas.toSVG({
       viewBox: {
@@ -441,14 +421,10 @@ export class CanvasManager {
     ActiveCanvas.canvas.clear();
   }
 
-  setViewport(viewport: any, isListExpanded: boolean, centerDrawing: boolean) {
+  setViewport(viewport: { width: number; height: number }) {
     this.forEachCanvas((canvas) => {
       canvas.setDimensions({ width: viewport.width, height: viewport.height });
     });
-
-    // for X value, might need to calculate an offset to account for the old takeoff list (approx 448px wide)
-    const offsetX = isListExpanded ? 448 : 0;
-    this.fitToViewport(centerDrawing, offsetX);
   }
 
   fitToViewport(centerDrawing = true, absoluteOffsetX = 0) {
@@ -584,15 +560,9 @@ export class CanvasManager {
         this.disableAllTakeoff(false);
         this.disableByGroupType('linkedView', false);
       }
-
-      //   drawTestShape();
     }
 
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.annotationsLoadedCallback,
-      type: 'notify',
-      data: { notifyConnectedClient: true },
-    });
+    CallbackHandler.invokeNotify(Constants.CALLBACK.annotationsLoadedCallback);
   }
 
   loadAnnotationsWithoutRefresh(annotations, defaultSelectedId) {
@@ -679,11 +649,7 @@ export class CanvasManager {
     });
     ActiveCanvas.canvas.requestRenderAll();
     ActiveCanvas.processEvent.select = true;
-    CallbackHandler.invoke({
-      name: Constants.CALLBACK.unloadAnnotationsCallback,
-      type: 'notify',
-      data: { notifyConnectedClient: false },
-    });
+    CallbackHandler.invokeNotify(Constants.CALLBACK.unloadAnnotationsCallback);
   }
 
   changeTool(command: CanvasCommand) {
@@ -733,6 +699,7 @@ export class CanvasManager {
       ActiveCanvas.canvas.fire(Constants.EVENTS.startRun, { tool: tool });
     }
 
+    ActiveCanvas.foregroundCanvas.clear();
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
   }
 
@@ -965,14 +932,13 @@ export class CanvasManager {
         obj.dirty = true;
         objectsToSave.push(obj);
       }
-    })
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
-
 
   updateObjectTakeoff(properties: any) {
     var object;
@@ -998,6 +964,40 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
+  updateObjectCountById(properties: { groupId: string; id: string; counted: boolean }) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    const index = objectGroup.findIndex((x) => x.id === properties.id);
+    const type = objectGroup.filter((x) => x.id === properties.id)[0].type;
+
+    objectGroup.forEach((obj: any, i) => {
+      if (objectGroup.hasOwnProperty(i)) {
+        if (type === AnnotationsConstants.TYPE.line) {
+          if (objectGroup[i].type === AnnotationsConstants.TYPE.circle) {
+            objectGroup[i].counted = properties.counted;
+          }
+        } else if (i === index) {
+          objectGroup[i].counted = properties.counted;
+        }
+      }
+      this.utilities.setObjectSpecialStyle(objectGroup[i]);
+
+      objectGroup[i].dirty = true;
+
+      objectsToSave.push(objectGroup[i]);
+    });
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -1043,7 +1043,7 @@ export class CanvasManager {
           obj.set({
             detailScale: properties.detailScale,
           });
-        };
+        }
 
         obj.dirty = true;
 
@@ -1547,26 +1547,23 @@ export class CanvasManager {
   }
 
   setBackgroundImage(imageUrl: string, rotation: number = 0) {
-    var center = ActiveCanvas.canvas.getCenter();
+    const center = ActiveCanvas.canvas.getCenter();
 
-    ActiveCanvas.canvas.setBackgroundImage(imageUrl, this.setInitialDimensions.bind(ActiveCanvas.viewport), {
-      top: center.top,
-      left: center.left,
-      stroke: 'red',
-      originX: 'center',
-      originY: 'center',
-      angle: rotation,
-    });
-    ActiveCanvas.canvas.calcOffset();
-  }
-
-  drawTestShape(testShapes: any) {
-    ActiveCanvas.canvas.loadFromJSON(testShapes, ActiveCanvas.canvas.renderAll.bind(ActiveCanvas.canvas));
-    CallbackHandler.invoke({
-      name: 'annotationsLoadedCallback',
-      type: 'notify',
-      data: { notifyConnectedClient: false },
-    });
+    ActiveCanvas.canvas.setBackgroundImage(
+      imageUrl,
+      () => {
+        CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
+        this.fitToViewport();
+      },
+      {
+        top: center.top,
+        left: center.left,
+        stroke: 'red',
+        originX: 'center',
+        originY: 'center',
+        angle: rotation,
+      }
+    );
   }
 
   drawPaths(paths: any) {
