@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { MenuDefinition } from './menu-definition';
 import { MenuProjectsConfig } from './menu-projects-config';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { using } from 'jasmine-test-cases';
 
 describe('MenuProjectsConfig', () => {

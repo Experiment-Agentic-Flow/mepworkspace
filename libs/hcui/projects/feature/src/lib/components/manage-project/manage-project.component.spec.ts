@@ -6,7 +6,7 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ManageProjectComponent } from './manage-project.component';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockDirective, MockComponent } from 'ng-mocks';

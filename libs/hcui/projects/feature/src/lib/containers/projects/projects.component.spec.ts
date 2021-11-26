@@ -8,7 +8,7 @@ import { ManageProjectComponent } from '../../components/manage-project/manage-p
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ProjectsFacade, ProjectsStateService } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade, ProjectsStateService } from '@hcworkspace/shared/projects/data-access';
 import { StateService } from '../../application-services/state.service';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';

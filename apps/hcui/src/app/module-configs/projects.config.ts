@@ -1,4 +1,4 @@
-import { ProjectsConfig } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsConfig } from '@hcworkspace/shared/projects/data-access';
 import { environment } from '../../environments/environment';
 
 export const projectsConfig: ProjectsConfig = {
