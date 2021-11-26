@@ -199,6 +199,11 @@ export const splitAnnotationsError = createAction(
   '[Annotations] Split Annotations Error'
 )
 
+export const annotationLayerChanged = createAction(
+  '[Annotations] Layers Changed',
+  (selectedLayerId: string) => ({ selectedLayerId })
+);
+
 const allAnnotationActions = union({
   createAnnotationGroup,
   updateCurrentAnnotationGroup,
@@ -241,7 +246,8 @@ const allAnnotationActions = union({
   annotationWorkspaceDetailScaleChanged,
   splitAnnotations,
   splitAnnotationsSuccess,
-  splitAnnotationsError
+  splitAnnotationsError,
+  annotationLayerChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
