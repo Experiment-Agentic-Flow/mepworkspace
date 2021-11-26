@@ -409,6 +409,7 @@
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
+      "selectAllResults": "Select All Results",
       "uncountedResults": "uncounted search results"
     },
     "autoCountToast": {

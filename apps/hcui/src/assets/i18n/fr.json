@@ -763,6 +763,7 @@
       "primarySearchLabel": "Recherche primaire:",
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats",
+      "selectAllResults": "Sélectionner tous les résultats",
       "uncountedResults": "résultats de recherche non comptés"
     },
     "autoCountToast": {
