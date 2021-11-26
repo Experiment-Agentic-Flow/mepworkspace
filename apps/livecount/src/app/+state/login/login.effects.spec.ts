@@ -25,7 +25,7 @@ import {
   RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
-import { EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { RequestSymbolPoints } from '@hcworkspace/shared/symbol-points/data-access';

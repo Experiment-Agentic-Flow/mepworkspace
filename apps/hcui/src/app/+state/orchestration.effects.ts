@@ -18,10 +18,10 @@ import {
   skipUntil,
 } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
-import { combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 
-import { Estimate, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
-import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { createProjectSuccess } from '@hcworkspace/hcui/projects/data-access'
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
@@ -61,6 +61,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateActionTypes } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { SharedLayerStateService } from '../module-services/shared-layer-state.service';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -95,7 +97,7 @@ export class OrchestrationEffects {
     { dispatch: false }
   );
 
-  
+
   navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
     switchMap(() => {
@@ -106,7 +108,7 @@ export class OrchestrationEffects {
     })
   ));
 
-  
+
   navigateToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.createEstimateSuccess),
     switchMapTo(this.licenseFacade.featureDrawingList$),
@@ -119,7 +121,7 @@ export class OrchestrationEffects {
     })
   ), { dispatch: false });
 
-  
+
   navigateToProjectEstimates$ = createEffect(() => this.actions$.pipe(
     filter(
       (action) => action.type === createProjectSuccess.type
@@ -129,7 +131,7 @@ export class OrchestrationEffects {
     })
   ), { dispatch: false });
 
-  
+
   customSizeAdded$ = createEffect(() => this.actions$.pipe(
     ofType(PicklistsActionTypes.CustomSizeAdded),
     map((action: CustomSizeAdded) => {
@@ -137,7 +139,7 @@ export class OrchestrationEffects {
     })
   ));
 
-  
+
   apiError$ = createEffect(() => this.actions$.pipe(
     ofType(
       CloseoutActionTypes.ApiErrorCloseout,
@@ -151,7 +153,7 @@ export class OrchestrationEffects {
     })
   ), { dispatch: false });
 
-  
+
   priceUpdateApplied$ = createEffect(() => this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
     map((action: ApplyPricingUpdateSuccess) => EstimateActions.loadEstimate({id: action.payload}))
@@ -163,7 +165,7 @@ export class OrchestrationEffects {
       map(() => ContactsLoadContactsAction())
     )
   );
-  
+
   graphicalQuantityChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateTakeoffActions.updateSelectedLineItemQuantity),
     withLatestFrom(
@@ -198,7 +200,7 @@ export class OrchestrationEffects {
     })
   ));
 
-  
+
   laborUnitsChanged$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.changeLaborUnits),
     switchMap((action) => {
@@ -258,21 +260,21 @@ export class OrchestrationEffects {
   );
 
   updateEstimates$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(EstimateActions.loadEstimatesSuccess),
-    map((action) => {
-      const allEstimates: Estimate[] = cloneDeep(action.estimates);
-      allEstimates.forEach((estimate: Estimate) => {
-        if (estimate.workBreakdownTreeList.length === 0) {
-          return this.updateEstimateWbsTreeList(estimate);
-        }
-        else {
-          return of(estimate);
-        }
-      });
-      return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
-    })
-  ));
+    this.actions$.pipe(
+      ofType(EstimateActions.loadEstimatesSuccess),
+      map((action) => {
+        const allEstimates: HcuiEstimate[] = cloneDeep(action.estimates);
+        allEstimates.forEach((estimate: HcuiEstimate) => {
+          if (estimate.workBreakdownTreeList.length === 0) {
+            return this.updateEstimateWbsTreeList(estimate);
+          }
+          else {
+            return of(estimate);
+          }
+        });
+        return EstimateActions.updateEstimates({updatedEstimates: allEstimates});
+      })
+    ));
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
@@ -325,7 +327,7 @@ export class OrchestrationEffects {
   }
 
   //after all estimates are loaded: set the workBreakdownTreeList in state
-  private updateEstimateWbsTreeList(estimate: Estimate) {
+  private updateEstimateWbsTreeList(estimate: HcuiEstimate) {
     const wbsFilter: WbsTreeFilter = {
       industry: estimate.industry,
       region: estimate.region,
