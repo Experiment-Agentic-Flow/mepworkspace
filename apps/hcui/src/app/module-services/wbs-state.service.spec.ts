@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { WbsStateApiService } from './wbs-state.service';
 import { EMPTY, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -44,7 +44,7 @@ describe('WbsStateService', () => {
           useFactory: () => appSettingsFacadeStub,
         },
         {
-          provide: EstimatesFacade,
+          provide: HcuiEstimatesFacade,
           useFactory: () => estimatesFacadeStub,
         },
         {
@@ -79,8 +79,8 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(<any>{});
   });
 
-  it('should return selectedEstimateIndustry$ from EstimatesFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should return selectedEstimateIndustry$ from HcuiEstimatesFacade', () => {
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const industry = DiscriminatorIndustry.Electrical;
     estimatesFacade.selectedEstimateIndustry$ = of(industry);
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
@@ -91,8 +91,8 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(industry);
   });
 
-  it('should return selectedEstimateRegion$ from EstimatesFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should return selectedEstimateRegion$ from HcuiEstimatesFacade', () => {
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const region = 'UK';
     estimatesFacade.selectedEstimateRegion$ = of(region);
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
@@ -125,8 +125,8 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(false);
   });
 
-  it('should return wbsTreeList$ from EstimatesFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should return wbsTreeList$ from HcuiEstimatesFacade', () => {
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.wbsTreeList$ = of(<any>{});
 
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);

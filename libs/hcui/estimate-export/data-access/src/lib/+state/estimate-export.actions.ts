@@ -1,4 +1,4 @@
-import { Estimate } from "@hcworkspace/hcui/estimates/data-access";
+import { Estimate } from "@hcworkspace/shared/estimates/model";
 import { createAction, props } from "@ngrx/store";
 import { Bom } from "../models/bom.model";
 

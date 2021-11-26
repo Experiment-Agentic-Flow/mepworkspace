@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/projects/feature';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -13,20 +13,20 @@ export class ProjectsFeatureStateService extends StateService {
   hasEstimatesWithoutAProject$: Observable<boolean>;
   userId$: Observable<string>;
 
-  constructor(private licenseFacade: LicenseFacade, private estimateFacade: EstimatesFacade) {
+  constructor(private licenseFacade: LicenseFacade, private hcuiEstimatesFacade: HcuiEstimatesFacade) {
     super();
 
-    this.estimatesForProjectStatus$ = this.estimateFacade.estimatesForProjectStatus$;
-    this.hasEstimatesWithoutAProject$ = this.estimateFacade.hasEstimatesWithoutAProject$;
+    this.estimatesForProjectStatus$ = this.hcuiEstimatesFacade.estimatesForProjectStatus$;
+    this.hasEstimatesWithoutAProject$ = this.hcuiEstimatesFacade.hasEstimatesWithoutAProject$;
     this.license$ = this.licenseFacade.license$;
     this.userId$ = this.licenseFacade.license$.pipe(map((license) => license?.uuid));
   }
 
   deleteAllEstimatesForProject(projectId: string) {
-    this.estimateFacade.deleteAllEstimatesForProject(projectId);
+    this.hcuiEstimatesFacade.deleteAllEstimatesForProject(projectId);
   }
 
   clearSelectedEstimate() {
-    this.estimateFacade.clearSelectedEstimate();
+    this.hcuiEstimatesFacade.clearSelectedEstimate();
   }
 }

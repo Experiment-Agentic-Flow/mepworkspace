@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { EstimatesFacade, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -16,7 +17,6 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-
 import { StateService } from '../../application-services/state.service';
 import { NO_PROJECT } from '../../models/estimate-constants';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
@@ -35,11 +35,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   estimates: DataSource;
   toolbarItems = [];
   user: string;
-  estimateViewModel: EstimateViewModel;
+  estimateViewModel: HcuiEstimateViewModel;
   isNewEstimate: boolean;
   projectId: string;
   isProjectsFeatureEnabled = false;
-  private selectedRows = new BehaviorSubject<EstimateViewModel[]>([]);
+  private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
 
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
@@ -48,7 +48,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   constructor(
     private gridConfig: EstimateGridConfig,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
     private route: ActivatedRoute,
     private stateService: StateService,
@@ -65,7 +65,11 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.estimatesFacade.allEstimates$
       .pipe(
-        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$, this.stateService.featureProjects$),
+        withLatestFrom(
+          this.estimatesFacade.loaded$,
+          this.stateService.selectedProjectId$,
+          this.stateService.featureProjects$
+        ),
         filter(([, , selectedProjectId, featureProjects]) => selectedProjectId !== undefined || !featureProjects),
         takeUntil(this.unsubscribe$)
       )
@@ -74,10 +78,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         if (loaded) {
           if (this.isProjectsFeatureEnabled && this.projectId) {
             if (this.projectId === NO_PROJECT) {
-              allEstimates = allEstimates.filter((e) => !e.projectId);
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               this.hideCreateEstimateButton$.next(true);
             } else {
-              allEstimates = allEstimates.filter((e) => e.projectId === this.projectId);
+              allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
             }
           }
@@ -134,8 +138,8 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
         },
-      }
-    ]
+      },
+    ];
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
@@ -149,7 +153,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   createEstimate() {
     this.isNewEstimate = true;
-    this.estimateViewModel = new EstimateViewModel(this.user);
+    this.estimateViewModel = new HcuiEstimateViewModel(this.user);
     this.isCreateEstimatePopUpVisible = true;
   }
 
@@ -174,7 +178,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     searchPanel.location = 'before';
   }
 
-  deleteSelectedEstimate(estimate: EstimateViewModel) {
+  deleteSelectedEstimate(estimate: HcuiEstimateViewModel) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {

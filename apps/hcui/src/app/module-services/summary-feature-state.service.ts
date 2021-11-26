@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 
 import { Customer, CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { StateService as SummaryStateServiceDataAccess } from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
@@ -18,6 +18,7 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService implements SummaryStateServiceDataAccess {
@@ -56,7 +57,7 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
   constructor(
-    estimatesFacade: EstimatesFacade,
+    hcuiEstimatesFacade: HcuiEstimatesFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
     licenseFacade: LicenseFacade,
     customerFacade: CustomerFacade,
@@ -70,22 +71,22 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     super();
     this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
     this.userId$ = mepAuthenticateFacade.userId$;
-    this.currency$ = estimatesFacade.currency$;
+    this.currency$ = hcuiEstimatesFacade.currency$;
     this.currencySymbol$ = this.currency$.pipe(
       filter((currency) => !!currency),
       map((currency) => {
         return getCurrencySymbol(currency.toString(), 'narrow');
       })
     );
-    this.estimateWbsTrees$ = estimatesFacade.wbsTreeList$;
+    this.estimateWbsTrees$ = hcuiEstimatesFacade.wbsTreeList$;
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.isSupplierPricingEnabled$ = licenseFacade.featureTruEstCXSupplierPricing$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
-    this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = estimatesFacade.selectedEstimate$;
-    this.estimatePhysicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
+    this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
+    this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;
+    this.estimatePhysicalDrawings$ = hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
     this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;
@@ -93,11 +94,11 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
     this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
     this.allDrawings$ = this.drawingFacade.allDrawings$;
-    this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
+    this.datePriceUpdateAvailable$ = hcuiEstimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.datePriceUpdateAvailable)
     );
-    this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimate$.pipe(
+    this.isPriceUpdateAvailable$ = hcuiEstimatesFacade.selectedEstimate$.pipe(
       take(1),
       map((e) => e.priceUpdateAvailable as boolean)
     );

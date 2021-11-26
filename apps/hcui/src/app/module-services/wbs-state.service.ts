@@ -3,7 +3,7 @@ import { WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { Observable } from 'rxjs';
 import { CompanySettings, DiscriminatorIndustry, Region, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 
@@ -19,15 +19,15 @@ export class WbsStateApiService extends WbsStateService {
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private estimatesFacade: EstimatesFacade,
+    private hcuiEstimatesFacade: HcuiEstimatesFacade,
     private licenseFacade: LicenseFacade
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.companySettings$ = this.appSettingsFacade.companySettings$;
-    this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
-    this.estimateRegion$ = this.estimatesFacade.selectedEstimateRegion$;
+    this.estimateIndustry$ = this.hcuiEstimatesFacade.selectedEstimateIndustry$;
+    this.estimateRegion$ = this.hcuiEstimatesFacade.selectedEstimateRegion$;
     this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;
-    this.estimateWbsTreeList$ = this.estimatesFacade.wbsTreeList$;
+    this.estimateWbsTreeList$ = this.hcuiEstimatesFacade.wbsTreeList$;
   }
 }
