@@ -19,9 +19,6 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
   const licenseFacadeStub = <any>{
-    get featureProWBS$() {
-      return of(false);
-    },
     get featureProFixedWBS$() {
       return of(false);
     },

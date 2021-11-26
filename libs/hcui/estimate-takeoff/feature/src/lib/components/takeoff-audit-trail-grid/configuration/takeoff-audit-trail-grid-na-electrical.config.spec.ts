@@ -19,7 +19,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
-      isFeatureProWbsEnabled$: of(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(true),
     };
@@ -27,7 +26,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       catalogNumber: { dataField: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription' },
       size: { dataField: 'sizeString' },
-      workBreakdown: { dataField: 'workBreakdown1' },
       workBreakdownExtendedColumns: [{ dataField: 'wbs-extended-1' }, { dataField: 'wbs-extended-2' }],
       drawing: { dataField: 'drawingName' },
       quantity: { dataField: 'quantity' },

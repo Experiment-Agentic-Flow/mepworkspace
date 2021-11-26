@@ -77,7 +77,6 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       featureDrawingList$: of(false),
-      featureProWBS$: of(false),
     };
 
     const priceLaborServiceStub = <any>{
