@@ -62,7 +62,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() rotationChange: any;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
-  @Input() isListExpanded: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
   @Input() isInAdderMode: boolean;
   @Input() adderValue: number;
@@ -77,7 +76,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   currentRotation = 0;
   resizeId = null;
   options = null;
-  currentViewport = null;
+  currentViewport: { width: number; height: number };
   masterContainerElement;
   polarSettings: PolarSettings;
 
@@ -88,11 +87,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngOnInit() {
     this.isCanvasRefreshEnabled = true;
 
-    // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
-    const viewport = { height: 1000, width: 1680 };
-
     this.options = {
-      viewport: viewport,
       canvasId: 'annotationCanvas',
       drawingId: this.appSettings ? this.appSettings.drawingId : '',
       drawingName: this.appSettings ? this.appSettings.drawingName : '',
@@ -171,7 +166,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   canvasResized() {
     this.currentViewport = this.calculateCanvasSize();
-    this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true);
+    this.canvasManager.setViewport(this.currentViewport);
   }
 
   calculateCanvasSize() {
@@ -350,7 +345,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.canvasManager.loadDrawing(activeDrawingClone);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
-            this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
+            this.canvasManager.setViewport(this.currentViewport);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:

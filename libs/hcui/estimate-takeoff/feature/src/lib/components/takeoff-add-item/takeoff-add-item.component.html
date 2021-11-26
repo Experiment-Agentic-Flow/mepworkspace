@@ -123,7 +123,7 @@
           id="automaticFittingsToggle" 
           *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async) && estimateLineItem?.measureType !== 'count'"
           [isDisabled]="estimateLineItem?.measureType === 'count'" 
-          [toggleValue]="isAutoFittingsToggled$ | async"
+          [value]="isAutoFittingsToggled$ | async"
           [labelValue]="t('automaticFittingsHeader')"
           (toggleClicked)="setIsAutoFittingsToggled($event)"
         ></mep-toggle-button>

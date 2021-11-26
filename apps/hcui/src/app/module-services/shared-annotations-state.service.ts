@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import {CanvasSettings, linePatternMap, LinePatternType, ScaleType} from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { CanvasSettings, linePatternMap, LinePatternType, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';

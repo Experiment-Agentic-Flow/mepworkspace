@@ -4,7 +4,7 @@ import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-a
 import { StateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Observable } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService, TakeoffSummary } from '@hcworkspace/hcui/summary/data-access';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateExportStateService extends StateService {

@@ -3,11 +3,11 @@
     <label class="automatic-fittings-label" for="toggle">
       {{ labelValue }}
     </label>
-    <div class="dx-field-value">
+    <div>
       <dx-switch
         id="toggle"
         [disabled]="isDisabled"
-        [value]="toggleValue"
+        [value]="value"
         (onValueChanged)="switchValueChanged($event)"
       ></dx-switch>
     </div>

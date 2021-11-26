@@ -7,7 +7,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 })
 export class ToggleButtonComponent implements OnInit {
   @Input() isDisabled = false;
-  @Input() toggleValue: boolean;
+  @Input() value: boolean;
   @Input() labelValue: string;
   @Output() toggleClicked = new EventEmitter<boolean>();
 
