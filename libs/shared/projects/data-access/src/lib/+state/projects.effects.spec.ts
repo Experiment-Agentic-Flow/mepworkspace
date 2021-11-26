@@ -4,7 +4,7 @@ import {  of, ReplaySubject, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as ProjectsActions from './projects.actions';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ProjectsConfig } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsConfig } from '@hcworkspace/shared/projects/data-access';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsService } from '../services/projects.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -54,7 +54,7 @@ describe('ProjectsEffects', () => {
 
     it('should fetch all projects for the user and the users roles, filter the results to match user\'s company and map the user Roles into teh projects list and dispatch loadProjectsSuccess', () => {
       const service = TestBed.inject(ProjectsService);
-     
+
       const expectedResult = [
         { id: "proj1",name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "ADMIN" },
         { id: "proj3", name: "Project 3", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "USER" }
@@ -76,7 +76,7 @@ describe('ProjectsEffects', () => {
 
     it('should ignore projects with no license info', () => {
       const service = TestBed.inject(ProjectsService);
-     
+
       const expectedResult = [
         { id: "proj1",name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "ADMIN" },
         { id: "proj3", name: "Project 3", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "USER" }
@@ -98,7 +98,7 @@ describe('ProjectsEffects', () => {
 
     it('should set the currentUserRole to undefined if role is not found for the project', () => {
       const service = TestBed.inject(ProjectsService);
-     
+
       const expectedResult = [
         { id: "proj1",name: "Project 1", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: "ADMIN" },
         { id: "proj3", name: "Project 3", license: { accounts: [ { accountId: 'abc42' } ] }, currentUserRole: undefined }
@@ -142,7 +142,7 @@ describe('ProjectsEffects', () => {
       const projectsData = [{name: "Project 1" }];
       service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(of([mockProject1, mockProject2, mockProject3]));
       service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(throwError("error"));
-      
+
       let result;
       effects.loadProjects$.subscribe(action => result = action);
 
@@ -160,7 +160,7 @@ describe('ProjectsEffects', () => {
       const projectsData = [{name: "Project 1" }];
       service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError("error"));
       service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(throwError("error"));
-      
+
       let result;
       effects.loadProjects$.subscribe(action => result = action);
 
@@ -284,7 +284,7 @@ describe('ProjectsEffects', () => {
       service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
       let result;
       effects.createProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[]
       };
@@ -304,7 +304,7 @@ describe('ProjectsEffects', () => {
       service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of("user created"));
       let result;
       effects.createProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[ { email: 'lumbergh@innitech.com', role: 'ADMIN' }, { email: 'erlich@piedpiper.com', role: 'ADMIN' }]
       };
@@ -331,10 +331,10 @@ describe('ProjectsEffects', () => {
       spyOn(translocoService, 'translate')
         .withArgs('projects.failedToInvitePeopleToProject')
         .and.returnValue('Failed to invite people to project: ');
-      
+
       let result;
       effects.createProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[ { email: 'lumbergh@innitech.com', role: 'ADMIN' }]
       };
@@ -355,7 +355,7 @@ describe('ProjectsEffects', () => {
       service.createProject = jasmine.createSpy('createProject').and.returnValue(throwError("error"));
       let result;
       effects.createProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[ { email: 'lumbergh@innitech.com', role: 'ADMIN' }]
       };
@@ -376,7 +376,7 @@ describe('ProjectsEffects', () => {
       service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[],
         usersToRemove: <any>[]
@@ -396,7 +396,7 @@ describe('ProjectsEffects', () => {
       service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[],
         usersToRemove: <any>[],
@@ -419,7 +419,7 @@ describe('ProjectsEffects', () => {
       service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of({ id: 'asdf' }));
       let result;
       effects.editProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[ { email: 'lumbergh@innitech.com', role: 'ADMIN' }, { email: 'erlich@piedpiper.com', role: 'ADMIN' }],
         usersToRemove: <any>[]
@@ -447,10 +447,10 @@ describe('ProjectsEffects', () => {
       spyOn(translocoService, 'translate')
         .withArgs('projects.failedToInvitePeopleToProject')
         .and.returnValue('Failed to invite people to project: ');
-      
+
       let result;
       effects.editProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[ { email: 'lumbergh@innitech.com', role: 'ADMIN' }, { email: 'erlich@piedpiper.com', role: 'ADMIN' }],
         usersToRemove: <any>[]
@@ -484,10 +484,10 @@ describe('ProjectsEffects', () => {
         .withArgs('projects.failedToRemovePeopleFromProject')
         .and.returnValue('Failed to remove people from project: ')
       ;
-      
+
       let result;
       effects.editProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[ { email: 'lumbergh@innitech.com', role: 'ADMIN' }, { email: 'erlich@piedpiper.com', role: 'ADMIN' }],
         usersToRemove: <any>[ { email: 'snape@hogwarts.com', id: 'qwerty' }]
@@ -516,7 +516,7 @@ describe('ProjectsEffects', () => {
 
       let result;
       effects.editProject$.subscribe(action => result = action);
-      const saveConfig: SaveProjectConfig = { 
+      const saveConfig: SaveProjectConfig = {
         project: <any>{ name: 'Project 1' },
         usersToAdd: <any>[ { email: 'lumbergh@innitech.com', role: 'ADMIN' }],
         usersToRemove: <any>[ { email: 'snape@hogwarts.com', id: 'qwerty' }]
@@ -549,7 +549,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch deleteProjectError action when error is thrown from service ', () => {
-      const service = TestBed.inject(ProjectsService);      
+      const service = TestBed.inject(ProjectsService);
       service.deleteProject = jasmine.createSpy('deleteProject').and.returnValue(throwError("error"));
       let result;
       effects.deleteProject$.subscribe(action => result = action);
