@@ -320,8 +320,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) =>{
       this.activeStyle = style;
-      console.log('active style changed: ' + style);
-      
     })
   }
 
@@ -798,9 +796,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
-    console.log(annotationGroup);
-    
+    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);   
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 

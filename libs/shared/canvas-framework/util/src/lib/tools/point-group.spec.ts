@@ -8,6 +8,7 @@ import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Constants from '../config/constants';
 import CallbackHandler from '../core/callback-handler';
 import DataSerializer from '../core/data-serializer';
+import Decoration from '../core/decoration';
 import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
@@ -19,6 +20,7 @@ describe('PointGroupTool', () => {
   let dataSerializer: DataSerializer;
   let utilities: Utilities;
   let pointGroupTool: PointGroupTool;
+  let decoration: Decoration;
 
   let spyResults: any;
 
@@ -29,7 +31,10 @@ describe('PointGroupTool', () => {
     dataSerializer = MockService(DataSerializer);
     spyOnAllFunctions(dataSerializer);
 
-    pointGroupTool = new PointGroupTool(dataSerializer, utilities);
+    decoration = MockService(Decoration);
+    spyOnAllFunctions(decoration);
+
+    pointGroupTool = new PointGroupTool(dataSerializer, utilities, decoration);
 
     FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -46,7 +51,7 @@ describe('PointGroupTool', () => {
 
     (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.returnValue({ x: 2, y: 3 });
 
-    CallbackHandler.invoke = () => {};
+    CallbackHandler.invoke = () => { };
     spyOnAllFunctions(CallbackHandler);
 
     (dataSerializer.serializeAllObjects as jasmine.Spy).and.callFake(() => [{ id: 'serialized_object_Id' }]);
@@ -139,6 +144,7 @@ describe('PointGroupTool', () => {
           takeoffItem: null,
           width: 25,
           height: 25,
+          pointText: null,
         });
 
         const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
@@ -157,6 +163,7 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
+          pointText: null,
         });
 
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
@@ -177,6 +184,7 @@ describe('PointGroupTool', () => {
           decorationText: null,
           width: 25,
           height: 25,
+          pointText: null,
         });
 
         const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
@@ -194,6 +202,7 @@ describe('PointGroupTool', () => {
           top: 3,
           type: 'circle',
           width: 25,
+          pointText: null,
         });
 
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
@@ -225,6 +234,7 @@ describe('PointGroupTool', () => {
           decorationText: null,
           width: 25,
           height: 25,
+          pointText: null,
         });
 
         const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
@@ -245,6 +255,7 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
+          pointText: null,
         });
         expect(secondPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
@@ -259,6 +270,7 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
+          pointText: null,
         });
         expect(thirdPoint).toEqual({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
@@ -273,6 +285,7 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
+          pointText: null,
         });
 
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledTimes(1);
@@ -306,6 +319,7 @@ describe('PointGroupTool', () => {
           decorationText: null,
           width: 25,
           height: 25,
+          pointText: null,
         });
 
         const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
@@ -323,6 +337,7 @@ describe('PointGroupTool', () => {
           top: 3,
           type: 'circle',
           width: 25,
+          pointText: null,
         });
       });
 
@@ -353,6 +368,7 @@ describe('PointGroupTool', () => {
           jobName: undefined,
           width: 25,
           height: 25,
+          pointText: null,
         });
 
         const points = ActiveRun.run;
@@ -383,8 +399,53 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
+          pointText: null,
         });
       });
+
+      it('should build circles and add pointText', () => {
+        const pointText = 'sample text';
+        ActiveTool.properties.pointText = pointText;
+
+        pointGroupTool.onMouseUp({ e: event });
+
+        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle.pointText).toEqual(pointText);
+
+        const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
+
+        expect(decorationAttachArgs[0]).toEqual(addedCircle);
+        expect(decoration.attach).toHaveBeenCalledWith(
+          addedCircle,
+          jasmine.objectContaining({
+            specialType: 'textDecoration',
+            text: pointText,
+          }),
+          true
+        );
+        expect(decorationAttachArgs[2]).toEqual(true);
+
+        expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+      });
+
+      it('should build circles and not add pointText', () => {
+        const pointText = null;
+        ActiveTool.properties.pointText = pointText;
+
+        pointGroupTool.onMouseUp({ e: event });
+
+        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+
+        expect(addedCircle.pointText).toEqual(pointText);
+
+        const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
+
+        expect(decorationAttachArgs[0]).toEqual(addedCircle);
+        expect(decoration.attach).not.toHaveBeenCalled();
+        expect(addedCircle.showDecorations).not.toHaveBeenCalled();
+      });
+
     });
   });
 

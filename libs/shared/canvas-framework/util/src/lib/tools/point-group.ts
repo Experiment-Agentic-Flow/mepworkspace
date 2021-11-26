@@ -1,4 +1,5 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { fabric } from 'fabric';
 import _ from 'lodash';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
@@ -23,9 +24,11 @@ export default class PointGroupTool extends AnnotationTool {
   private additionStarted = false;
   private additionStarts: number = 0;
 
-  constructor(private dataSerializer: DataSerializer, private utilities: Utilities, 
+  constructor(
+    private dataSerializer: DataSerializer, 
+    private utilities: Utilities, 
     private decoration: Decoration,
-    ) {
+  ) {
     super();
   }
 
@@ -90,8 +93,7 @@ export default class PointGroupTool extends AnnotationTool {
       this.options.width = 25;
       this.options.height = 25;
 
-      let point ;
-      point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y);
+      const point = ObjectFactory.buildCircle(this.options, pCoords.x, pCoords.y) as any;
 
       this.utilities.setObjectSpecialStyle(point);
       this.canvas.add(point);
@@ -217,7 +219,7 @@ export default class PointGroupTool extends AnnotationTool {
       counted: true,
       decorationText: null,
       takeoffId: null,
-      pointText: null,
+//      pointText: null,
     };
   }
 
