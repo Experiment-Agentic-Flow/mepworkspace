@@ -96,7 +96,7 @@ export const setIsLineItemDescriptionUniqueError = createAction(
 
 export const replaceLineItem = createAction(
   '[EstimateTakeoff] Replace Line Item',
-  props<{ itemId: string; estimateLineItem: EstimateLineItem }>()
+  props<{ itemToReplaceId: string; selectedLineItem: EstimateLineItem }>()
 );
 
 export const replaceLineItemSuccess = createAction('[EstimateTakeoff] Replace Line Item Success');
