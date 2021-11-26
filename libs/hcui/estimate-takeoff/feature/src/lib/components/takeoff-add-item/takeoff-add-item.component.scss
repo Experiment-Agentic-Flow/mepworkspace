@@ -75,8 +75,14 @@
   }
 }
 
-:host ::ng-deep #automaticFittingsToggle #toggle {
-  margin-bottom: 15px;
+:host ::ng-deep #automaticFittingsToggle {
+  .automatic-fittings-container {
+    padding-left: 15px;
+  }
+
+  #toggle {
+    margin-bottom: 15px;
+  }
 }
 
 :host ::ng-deep #itemQuantity .quantity-form {
