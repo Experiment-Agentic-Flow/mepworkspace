@@ -14,10 +14,10 @@ import { ProjectsConfig } from './config/projectsConfig';
     }),
     EffectsModule.forFeature([ProjectsEffects])],
 })
-export class HcuiProjectsDataAccessModule {
-  static forRoot(config: ProjectsConfig): ModuleWithProviders<HcuiProjectsDataAccessModule> {
+export class SharedProjectsDataAccessModule {
+  static forRoot(config: ProjectsConfig): ModuleWithProviders<SharedProjectsDataAccessModule> {
     return {
-      ngModule: HcuiProjectsDataAccessModule,
+      ngModule: SharedProjectsDataAccessModule,
       providers: [{ provide: ProjectsConfig, useValue: config }]
     };
   }

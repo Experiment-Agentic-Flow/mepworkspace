@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
-import { ProjectsFacade , loadProjectsSuccess, loadProjectsFailure} from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade , loadProjectsSuccess, loadProjectsFailure} from '@hcworkspace/shared/projects/data-access';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
