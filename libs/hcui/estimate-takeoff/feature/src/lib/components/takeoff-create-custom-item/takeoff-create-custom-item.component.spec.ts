@@ -465,19 +465,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       expect(commitButton.disabled).toBeFalsy();
     });
 
-    it('should not save takeoff when the form is invalid', () => {
-      const facade = TestBed.inject(EstimateTakeoffFacade);
-      facade.saveLineItem = jasmine.createSpy('saveLineItem');
-
-      // Button click
-      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-      commitButton.nativeElement.click(new Event('click'));
-      // Direct call
-      component.onSubmit();
-
-      expect(facade.saveLineItem).not.toHaveBeenCalled();
-    });
-
     describe('Form Valid', () => {
       const setupFixture = () => {
         fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
