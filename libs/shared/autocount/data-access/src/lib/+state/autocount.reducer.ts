@@ -1,12 +1,18 @@
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { Action, createReducer, on } from '@ngrx/store';
-import { loadSearches, loadSearchesSuccess } from './autocount.actions';
+import {
+  deletePatternSearch,
+  deletePatternSearchFailure,
+  loadSearches,
+  loadSearchesSuccess,
+} from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
 
 export interface AutocountState {
   activeDrawingUrl: string;
   activeDrawingSearches: SearchResult[];
+  deletedSearchIds: Array<string>;
 }
 
 export interface AutocountPartialState {
@@ -16,6 +22,7 @@ export interface AutocountPartialState {
 export const initialState: AutocountState = {
   activeDrawingUrl: null,
   activeDrawingSearches: null,
+  deletedSearchIds: [],
 };
 
 const reducer = createReducer(
@@ -32,11 +39,36 @@ const reducer = createReducer(
   }),
   on(loadSearchesSuccess, (state, action) => {
     if (action.drawingUrl === state.activeDrawingUrl) {
+      const toDeleteIds = action.searchResults
+        .map((s) => s.searchId)
+        .filter((id) => state.deletedSearchIds.includes(id));
+
       state = {
         ...state,
-        activeDrawingSearches: action.searchResults,
+        activeDrawingSearches: action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId)),
+        deletedSearchIds: [...toDeleteIds],
       };
     }
+    return state;
+  }),
+  on(deletePatternSearch, (state, action) => {
+    const deletedSearchIdsSet = new Set(state.deletedSearchIds);
+    deletedSearchIdsSet.add(action.searchId);
+
+    state = {
+      ...state,
+      activeDrawingSearches: state.activeDrawingSearches.filter((s) => s.searchId !== action.searchId),
+      deletedSearchIds: [...deletedSearchIdsSet],
+    };
+
+    return state;
+  }),
+  on(deletePatternSearchFailure, (state, action) => {
+    const deletedSearchIdsSet = new Set(state.deletedSearchIds);
+    deletedSearchIdsSet.delete(action.searchId);
+
+    state = { ...state, deletedSearchIds: [...deletedSearchIdsSet] };
+
     return state;
   })
 );

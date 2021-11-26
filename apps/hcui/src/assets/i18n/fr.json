@@ -771,7 +771,9 @@
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
+    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
+    "deleteSearchFailed": "Erreur lors de la suppression"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
