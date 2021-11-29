@@ -6,11 +6,6 @@
   height: 100%;
 }
 
-:host ::ng-deep #projectsActionToolBar .dx-toolbar,
-:host ::ng-deep #projectsListsGrid #mepGrid .dx-datagrid-header-panel .dx-toolbar {
-  padding-right: 14px;
-}
-
 .hidden {
   display: none;
 }
