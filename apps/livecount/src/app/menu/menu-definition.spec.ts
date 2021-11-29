@@ -56,7 +56,7 @@ describe('Service: MenuDefinition', () => {
     expect(data.id).toEqual('menuGraphicalTakeoff');
   });
 
-  it(`should provide the contacts menu item`, () => {
+  it(`should provide the settings menu item`, () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = <T>() => {
       return <any>'caption';
