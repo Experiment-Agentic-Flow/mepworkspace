@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '../models/drawing-model';
 
 import { UploadRequestResponse } from '../models/upload-request-response';
