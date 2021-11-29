@@ -10,6 +10,7 @@ export class PricingResultsGridDistributorColumnDefinition {
     return createColumnOptions({
       dataField: distributor.distributorId,
       caption: distributor.name,
+      cssClass: 'distributorColumn',
     });
   }
 }
