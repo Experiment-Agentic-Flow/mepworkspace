@@ -7,5 +7,5 @@ const getActionsWithFeatureFlag = createSelector(getOrchestrationState, (state) 
 
 export const orchestrationQuery = {
   getOrchestrationState,
-  getActionsWithFeatureFlag
+  getActionsWithFeatureFlag,
 };

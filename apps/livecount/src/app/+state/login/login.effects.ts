@@ -14,7 +14,6 @@ import {
   CustomerFacade,
   CustomerSelected,
   LicenseActionTypes,
-  LicenseFacade,
   NewCustomerSelection,
   RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
@@ -35,7 +34,7 @@ export class LoginEffects {
     private mepCredentialService: MepCredentialService,
     private drawingFacade: DrawingsFacade,
     private customerFacade: CustomerFacade,
-    private toastService: ToastService,
+    private toastService: ToastService
   ) { }
 
 
