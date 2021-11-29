@@ -39,6 +39,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isNewEstimate: boolean;
   projectId: string;
   isProjectsFeatureEnabled = false;
+  isCreateJobsFeatureEnabled = false;
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
 
@@ -60,6 +61,10 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     this.stateService.featureProjects$.pipe(takeUntil(this.unsubscribe$)).subscribe((flagSet) => {
       this.isProjectsFeatureEnabled = flagSet;
+    });
+
+    this.stateService.featureCreateJobs$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
+      this.isCreateJobsFeatureEnabled = flag;
     });
 
     this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
@@ -89,6 +94,9 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
             }
+          }
+          if (this.isCreateJobsFeatureEnabled) {
+            this.hideCreateEstimateButton$.next(false);
           }
 
           this.hasEstimates = allEstimates.length !== 0 ? true : false;
