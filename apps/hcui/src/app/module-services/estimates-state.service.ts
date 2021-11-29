@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import {
@@ -46,6 +46,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   isFeatureProWbsEnabled$: Observable<boolean>;
+  featureCreateJobs$: Observable<boolean> = of(false);
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
