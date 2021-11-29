@@ -1,5 +1,7 @@
 ﻿{
-    "createEstimate": "Create Estimate 123",
+  "cancel": "Cancel",
+  "estimates":{
+    "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
     "duplicate": "Duplicate",
     "duplicateEstimate": "Duplicate estimate",
@@ -88,4 +90,11 @@
     "deleteEstimateError": "Failed to delete estimate",
     "save": "Save",
     "create": "Create"
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Submitted",
+    "won": "Won"
+  }
 }

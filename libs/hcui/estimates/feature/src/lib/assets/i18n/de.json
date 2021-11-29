@@ -1,4 +1,5 @@
 ﻿{
+  "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
     "duplicate": "Duplizieren",
@@ -88,4 +89,5 @@
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden",
     "save": "Speichern",
     "create": "Erstellen"
+  }
 }
