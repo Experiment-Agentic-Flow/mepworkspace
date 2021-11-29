@@ -62,6 +62,8 @@ describe('PointGroupTool', () => {
           type: 'circle',
           left,
           top,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
         },
         options
       )
@@ -104,6 +106,9 @@ describe('PointGroupTool', () => {
 
   describe('onMouseUp', () => {
     let event: MouseEvent;
+    beforeEach(() => {
+      ActiveTool.properties.pointText = null;
+    });
 
     describe('if secondary button (right click) was pressed', () => {
       beforeEach(() => {
@@ -134,7 +139,7 @@ describe('PointGroupTool', () => {
 
         const options = getBuildCircleOptions();
 
-        expect(options).toEqual({
+        expect(options).toEqual(jasmine.objectContaining({
           groupId: 'newTestGuid',
           counted: true,
           takeoffId: 'test_takeoffId',
@@ -144,12 +149,11 @@ describe('PointGroupTool', () => {
           takeoffItem: null,
           width: 25,
           height: 25,
-          pointText: null,
-        });
+        }));
 
         const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
 
-        expect(addedPoint).toEqual({
+        expect(addedPoint).toEqual(jasmine.objectContaining({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
           type: 'circle',
           left: 2,
@@ -163,8 +167,7 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
-          pointText: null,
-        });
+        }));
 
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalled();
@@ -175,7 +178,7 @@ describe('PointGroupTool', () => {
 
         const options = getBuildCircleOptions();
 
-        expect(options).toEqual({
+        expect(options).toEqual(jasmine.objectContaining({
           groupId: 'newTestGuid',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
@@ -184,12 +187,11 @@ describe('PointGroupTool', () => {
           decorationText: null,
           width: 25,
           height: 25,
-          pointText: null,
-        });
+        }));
 
         const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
 
-        expect(addedPoint).toEqual({
+        expect(addedPoint).toEqual(jasmine.objectContaining({
           counted: true,
           decorationText: null,
           groupId: 'newTestGuid',
@@ -202,8 +204,7 @@ describe('PointGroupTool', () => {
           top: 3,
           type: 'circle',
           width: 25,
-          pointText: null,
-        });
+        }));
 
         expect(PolarUtils.getPointerOrPolarCoords).not.toHaveBeenCalled();
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalled();
@@ -225,7 +226,7 @@ describe('PointGroupTool', () => {
 
         const options = getBuildCircleOptions();
 
-        expect(options).toEqual({
+        expect(options).toEqual(jasmine.objectContaining({
           groupId: 'newTestGuid',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
@@ -235,14 +236,14 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           pointText: null,
-        });
+        }));
 
         const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
         const firstPoint = addedObjects[0];
         const secondPoint = addedObjects[1];
         const thirdPoint = addedObjects[2];
 
-        expect(firstPoint).toEqual({
+        expect(firstPoint).toEqual(jasmine.objectContaining({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
           takeoffId: null,
           type: 'circle',
@@ -255,9 +256,8 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
-          pointText: null,
-        });
-        expect(secondPoint).toEqual({
+        }));
+        expect(secondPoint).toEqual(jasmine.objectContaining({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
           takeoffId: null,
           type: 'circle',
@@ -270,9 +270,8 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
-          pointText: null,
-        });
-        expect(thirdPoint).toEqual({
+        }));
+        expect(thirdPoint).toEqual(jasmine.objectContaining({
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
           takeoffId: null,
           type: 'circle',
@@ -285,8 +284,7 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           selectable: false,
-          pointText: null,
-        });
+        }));
 
         expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledTimes(1);
         expect(PolarUtils.getPointerOrPolarCoords).toHaveBeenCalledTimes(2);
@@ -310,7 +308,7 @@ describe('PointGroupTool', () => {
 
         const options = getBuildCircleOptions();
 
-        expect(options).toEqual({
+        expect(options).toEqual(jasmine.objectContaining({
           groupId: 'defined-groupId',
           counted: true,
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
@@ -320,11 +318,11 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           pointText: null,
-        });
+        }));
 
         const addedPoint = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0])[0];
 
-        expect(addedPoint).toEqual({
+        expect(addedPoint).toEqual(jasmine.objectContaining({
           counted: true,
           decorationText: null,
           groupId: 'defined-groupId',
@@ -337,8 +335,7 @@ describe('PointGroupTool', () => {
           top: 3,
           type: 'circle',
           width: 25,
-          pointText: null,
-        });
+        }));
       });
 
       it('should build addition circles', () => {
@@ -348,7 +345,7 @@ describe('PointGroupTool', () => {
 
         const options = getBuildCircleOptions();
 
-        expect(options).toEqual({
+        expect(options).toEqual(jasmine.objectContaining({
           groupId: 'newTestGuid',
           groupType: AnnotationsConstants.GROUP_TYPE.pointGroup,
           ordinal: 2,
@@ -369,13 +366,13 @@ describe('PointGroupTool', () => {
           width: 25,
           height: 25,
           pointText: null,
-        });
+        }));
 
         const points = ActiveRun.run;
 
         expect(points.length).toEqual(2);
         expect(points[0]).toBe(spyResults.Selector.getObjectGroup[0]);
-        expect(points[1]).toEqual({
+        expect(points[1]).toEqual(jasmine.objectContaining({
           type: 'circle',
           left: 12,
           top: 13,
@@ -400,7 +397,7 @@ describe('PointGroupTool', () => {
           height: 25,
           selectable: false,
           pointText: null,
-        });
+        }));
       });
 
       it('should build circles and add pointText', () => {
@@ -409,10 +406,10 @@ describe('PointGroupTool', () => {
 
         pointGroupTool.onMouseUp({ e: event });
 
-        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+        const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.pointText).toEqual(pointText);
-
+                
         const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
 
         expect(decorationAttachArgs[0]).toEqual(addedCircle);
@@ -435,13 +432,10 @@ describe('PointGroupTool', () => {
 
         pointGroupTool.onMouseUp({ e: event });
 
-        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+        const addedCircle = (ActiveCanvas.canvas.add as jasmine.Spy).calls.first().args[0];
 
         expect(addedCircle.pointText).toEqual(pointText);
 
-        const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
-
-        expect(decorationAttachArgs[0]).toEqual(addedCircle);
         expect(decoration.attach).not.toHaveBeenCalled();
         expect(addedCircle.showDecorations).not.toHaveBeenCalled();
       });
