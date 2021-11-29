@@ -6,7 +6,7 @@ import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StatusType } from '../models/status-type';
 
 @Injectable({
