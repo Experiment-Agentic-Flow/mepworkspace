@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
@@ -12,7 +12,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { AntiFeatureFlagGuard, FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule} from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxButtonModule,
@@ -69,14 +69,23 @@ import { featureScopeLoader, featureScopeName } from './transloco.scope';
   providers: [
     EstimatesResolverService,
     UserResolverService,
-    EstimatesProjectGuard,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useValue: {
-        scope: featureScopeName,
-        loader: featureScopeLoader
-      },
-      multi: true
-    }],
+    EstimatesProjectGuard
+  ],
 })
-export class HcuiEstimatesFeatureModule {}
+export class HcuiEstimatesFeatureModule {
+  public static overrideTranslations(translations: any): ModuleWithProviders<HcuiEstimatesFeatureModule> {
+    return {
+      ngModule: HcuiEstimatesFeatureModule,
+      providers: [
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: featureScopeName,
+            loader: featureScopeLoader(translations),
+          },
+          multi: true,
+        },
+      ],
+    };
+  }
+}
