@@ -3,15 +3,28 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { storeStub } from 'apps/livecount/stubs/angularStubs';
 import { TestBed } from '@angular/core/testing';
-
+import { MockService } from 'ng-mocks';
 import { AppComponent } from './app.component';
 import { NavHeaderComponent } from './nav-header/nav-header.component';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 
 const notificationsFacadeStub: NotificationsFacade = <any>{
   notificationsStatus$: of(),
 };
+const navigationFacadeStub = {
+  menuType$: EMPTY,
+  isMenuTypeLoaded$: EMPTY,
+};
+
+const estimationsFacadeStub = <EstimatesFacade>{
+  selectedEstimate$: of(<Estimate>{})
+}
 
 describe('AppComponent', () => {
   beforeEach(async () => {
@@ -21,6 +34,8 @@ describe('AppComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: NotificationsFacade, useFactory: () => notificationsFacadeStub },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
       ],
     }).compileComponents();
   });
@@ -36,4 +51,45 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.title).toEqual('livecount');
   });
+ 
+
+  it('it should set title as estimate name if the menu type is Jobs', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
+
+    navigationFacade.isMenuTypeLoaded$ = of(true);
+    navigationFacade.menuType$ = of(LiveCountMenuType.Jobs);
+
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimate$ = of(<Estimate>{ name: 'test-job' });
+
+    fixture.detectChanges();
+
+    expect(navigationFacadeSpy).toHaveBeenCalledWith('test-job');
+  });
+
+  using
+    .cases(
+      [true, LiveCountMenuType.Jobs,],
+      [true, LiveCountMenuType.Home]
+    )
+    .it('it should set title to undefined if the menu type is not set  the estimate is not selected',
+      (isMenuTypeLoaded, menuType) => {
+        const fixture = TestBed.createComponent(AppComponent);
+
+        const navigationFacade = TestBed.inject(NavigationFacade);
+        const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
+
+        navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded);
+        navigationFacade.menuType$ = of(menuType);
+
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+
+        fixture.detectChanges();
+
+        expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
+      });
 });

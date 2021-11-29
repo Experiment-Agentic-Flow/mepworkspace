@@ -1,0 +1,56 @@
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { Menu } from '@hcworkspace/shared/navigation/model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class MenuDefinition {
+  constructor(private translocoService: TranslocoService) { }
+
+  jobs(): Menu {
+    return {
+      id: 'menuJobs',
+      text: this.translocoService.translate('leftNavigation.jobs'),
+      link: '/jobs',
+      icon: 'icon-estimates.svg',
+      items: [],
+    };
+  }
+
+  drawings(): Menu {
+    return {
+      id: 'menuDrawings',
+      text: this.translocoService.translate('leftNavigation.drawings'),
+      link: '/drawings',
+      icon: 'icon-drawings.svg',
+      items: [],
+    };
+  }
+
+  graphicalTakeoff(): Menu {
+    return {
+      id: 'menuGraphicalTakeoff',
+      text: this.translocoService.translate('leftNavigation.takeoff'),
+      link: '/graphical-takeoff',
+      icon: 'icon-takeoff.svg',
+      items: [],
+    };
+  }
+
+  settings(): Menu {
+    return {
+      id: 'menuSettings',
+      text: this.translocoService.translate('leftNavigation.settings'),
+      link: '/settings',
+      icon: 'icon-settings.svg',
+      items: [],
+    };
+  }
+
+  separator(): Menu {
+    return <any>{
+      isSeparator: true,
+    };
+  }
+}
