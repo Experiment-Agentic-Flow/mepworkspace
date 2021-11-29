@@ -46,7 +46,7 @@ export class AppComponent implements OnInit,OnDestroy {
         takeUntil(this.unsubscribe$),
         filter(([menuType, selectedEstimate, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
-      .subscribe(([menuType, selectedEstimate, ]) => {
+      .subscribe(([menuType, selectedEstimate]) => {
         if (selectedEstimate && menuType === LiveCountMenuType.Jobs) {
           this.navigationFacade.setTitle(selectedEstimate.name);
         } else {

@@ -70,26 +70,25 @@ describe('AppComponent', () => {
     expect(navigationFacadeSpy).toHaveBeenCalledWith('test-job');
   });
 
-  using
-    .cases(
-      [true, LiveCountMenuType.Jobs,],
-      [true, LiveCountMenuType.Home]
-    )
-    .it('it should set title to undefined if the menu type is not set  the estimate is not selected',
-      (isMenuTypeLoaded, menuType) => {
-        const fixture = TestBed.createComponent(AppComponent);
+  [
+    { isMenuTypeLoaded: true, menuType: LiveCountMenuType.Jobs, },
+    { isMenuTypeLoaded: true, menuType: LiveCountMenuType.Home },
+  ].forEach(({ isMenuTypeLoaded, menuType }) => {
+    it(`it should set title to undefined if the menu type is not set  the estimate is not selected`, () => {
+      const fixture = TestBed.createComponent(AppComponent);
 
-        const navigationFacade = TestBed.inject(NavigationFacade);
-        const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
+      const navigationFacade = TestBed.inject(NavigationFacade);
+      const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
 
-        navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded);
-        navigationFacade.menuType$ = of(menuType);
+      navigationFacade.isMenuTypeLoaded$ = of(isMenuTypeLoaded);
+      navigationFacade.menuType$ = of(menuType);
 
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimate$ = of(<Estimate>{});
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      estimatesFacade.selectedEstimate$ = of(<Estimate>{});
 
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
-      });
+      expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
+    });
+  });
 });
