@@ -5,7 +5,7 @@ describe('Orchestration Selectors', () => {
     const expectedState = {
       actionsWithFeatureFlag: [
         {
-          flag: 'TruEst_MCAA_Labor',
+          flag: 'TruEst_LC_Styles',
           action: <any>{},
           isExecuted: false,
         },
@@ -24,7 +24,7 @@ describe('Orchestration Selectors', () => {
     const expectedState = {
       actionsWithFeatureFlag: [
         {
-          flag: 'TruEst_MCAA_Labor',
+          flag: 'TruEst_LC_Styles',
           action: <any>{},
           isExecuted: false,
         },
