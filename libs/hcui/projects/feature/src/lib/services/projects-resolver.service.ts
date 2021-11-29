@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { mapTo, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
-import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/shared/projects/data-access';
 
 @Injectable({
   providedIn: 'root',
