@@ -532,6 +532,9 @@
     "shared-content-distributor-shared-ui": {
       "tags": ["scope:shared", "type:ui"]
     },
+    "shared-projects-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
     "shared-canvas-framework-model": {
       "tags": ["scope:shared", "type:model"]
     },
