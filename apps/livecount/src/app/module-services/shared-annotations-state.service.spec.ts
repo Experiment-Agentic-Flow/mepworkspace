@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {StylesFacade} from '@hcworkspace/shared/styles/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -42,23 +42,23 @@ describe('SharedAnnotationStateService', () => {
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
     conversionResults$: of(),
-    loadAll() {},
-    loadAllScales() {},
-    convertDrawing() {},
-    selectDrawing() {},
-    clearSelectedDrawing() {},
-    deleteDrawing() {},
-    editDrawingName() {},
-    editDrawingOrder() {},
-    editDrawingRotation() {},
-    editDrawingScale() {},
-    selectDrawingScale() {},
-    setCalibratedDrawingScale() {},
-    saveCalibratedDrawingScale() {},
-    uploadDrawingBatch() {},
-    queryDrawings() {},
-    setSelectedDrawingIds() {},
-    clearSelectedDrawingIds() {},
+    loadAll() { },
+    loadAllScales() { },
+    convertDrawing() { },
+    selectDrawing() { },
+    clearSelectedDrawing() { },
+    deleteDrawing() { },
+    editDrawingName() { },
+    editDrawingOrder() { },
+    editDrawingRotation() { },
+    editDrawingScale() { },
+    selectDrawingScale() { },
+    setCalibratedDrawingScale() { },
+    saveCalibratedDrawingScale() { },
+    uploadDrawingBatch() { },
+    queryDrawings() { },
+    setSelectedDrawingIds() { },
+    clearSelectedDrawingIds() { },
   }
 
   const scalesFacadeStub = {
@@ -91,7 +91,7 @@ describe('SharedAnnotationStateService', () => {
       ],
       providers: [
         SharedAnnotationStateService,
-        { provide: DrawingsFacade, useFactory:() => drawingFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: MepAuthenticateFacade, useValue: {} },
@@ -208,16 +208,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('enableNewScales$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>

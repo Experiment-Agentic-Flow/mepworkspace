@@ -1,12 +1,11 @@
 import { Injectable } from "@angular/core";
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
-import { Scale } from "@hcworkspace/shared/drawings/data-access";
 
 @Injectable()
 export class AnnotationsFacade {
