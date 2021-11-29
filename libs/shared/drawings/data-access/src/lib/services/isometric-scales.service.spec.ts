@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { Scale, SCALE_TYPE } from '../models/scale-model';
+//import { Scale, SCALE_TYPE } from '../models/scale-model';
 import { IsometricScalesService } from './isometric-scales.service';
 
 describe('IsometricScalesService', () => {
@@ -46,7 +47,7 @@ describe('IsometricScalesService', () => {
           isMetric: false,
         },
         order: 1,
-        scaleType: SCALE_TYPE.NoScale,
+        scaleType: ScaleType.NoScale,
       });
     });
   });
@@ -73,7 +74,7 @@ describe('IsometricScalesService', () => {
           isMetric: true,
         },
         order: 1,
-        scaleType: SCALE_TYPE.NoScale,
+        scaleType: ScaleType.NoScale,
       });
     });
   });
