@@ -286,13 +286,6 @@
     "hcui-content-providers-my-content-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
-    "constructionxchange": {
-      "tags": []
-    },
-    "constructionxchange-e2e": {
-      "tags": [],
-      "implicitDependencies": ["constructionxchange"]
-    },
     "hcui-estimate-export-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
