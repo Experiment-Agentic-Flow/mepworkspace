@@ -967,12 +967,6 @@
       "totalLaborHours": "Total Labor Hours"
     }
   },
-  "status": {
-    "draft": "Draft",
-    "lost": "Lost",
-    "pending": "Submitted",
-    "won": "Won"
-  },
   "region": {
     "UK": "United Kingdom",
     "US": "United States",

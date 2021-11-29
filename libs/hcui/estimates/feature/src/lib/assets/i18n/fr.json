@@ -1,4 +1,5 @@
 ﻿{
+  "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
     "duplicate": "Dupliquer",
@@ -88,4 +89,6 @@
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",
     "save": "Enregistrer",
     "create": "Créer"
+  }
+
 }
