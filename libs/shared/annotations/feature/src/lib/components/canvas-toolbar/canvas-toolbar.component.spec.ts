@@ -130,7 +130,7 @@ describe('CanvasToolbarComponent', () => {
 
   it('should set _selectedScale and previous scale when the input selectedScale is changed', () => {
     component._selectedScaleId = 'test-scale-1';
-    component.availableScales = [{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
+    component.availableScales = <any[]>[{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
     component.selectedScale = { id: 'test-scale-2' };
 
     fixture.detectChanges();
