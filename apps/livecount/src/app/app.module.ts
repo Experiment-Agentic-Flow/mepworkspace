@@ -7,7 +7,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG, TranslocoService} from '@ngneat/transloco';
+import { TranslocoConfig, TranslocoModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { translocoLoader, defaultsTranslocoConfig } from './module-configs/transloco.config';
@@ -23,7 +23,11 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
 
-import { SharedFeatureFlagsDataAccessModule, MepFeatureApi, MepFeatureAuthApi} from '@hcworkspace/shared/feature-flags/data-access';
+import {
+  SharedFeatureFlagsDataAccessModule,
+  MepFeatureApi,
+  MepFeatureAuthApi,
+} from '@hcworkspace/shared/feature-flags/data-access';
 import { LoggerModule } from '@hcworkspace/logger';
 import { HttpInterceptService } from './services/httpintercept.service';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -47,7 +51,11 @@ import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature'
 import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/drawings/data-access';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/data-access';
-import { DrawingsNavigationService, SharedDrawingsFeatureModule, StateService as SharedDrawingsDataAccessStateServiceInterface } from '@hcworkspace/shared/drawings/feature';
+import {
+  DrawingsNavigationService,
+  SharedDrawingsFeatureModule,
+  StateService as SharedDrawingsDataAccessStateServiceInterface,
+} from '@hcworkspace/shared/drawings/feature';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
@@ -85,11 +93,15 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/scales/feature';
 import { SharedStylesDataAccessModule } from '@hcworkspace/shared/styles/data-access';
-import { LayersStateService as layersStateServiceInterface, SharedLayersDataAccessModule } from '@hcworkspace/shared/layers/data-access';
+import {
+  LayersStateService as layersStateServiceInterface,
+  SharedLayersDataAccessModule,
+} from '@hcworkspace/shared/layers/data-access';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { layersConfig } from './module-configs/layers.config';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
+import { estimatesOverrideTranslation } from './override-translations/estimates/override-translation';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -108,7 +120,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
     }),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
-    HcuiEstimatesFeatureModule,
+    HcuiEstimatesFeatureModule.overrideTranslations(estimatesOverrideTranslation),
     SharedDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
@@ -155,25 +167,28 @@ import { JobsGuard } from './services/guards/jobs.guard';
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: SharedCanvasFrameworkFeatureStateServiceInterface, useExisting: SharedCanvasFrameworkFeatureStateService },
+    {
+      provide: SharedCanvasFrameworkFeatureStateServiceInterface,
+      useExisting: SharedCanvasFrameworkFeatureStateService,
+    },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: SharedUserSettingsStateServiceInterface, useExisting: SharedUserSettingsStateService },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
-    { provide: layersStateServiceInterface, useExisting: LayersStateApiService  },
+    { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     {
       provide: EstimatesConfig,
-      useValue: estimatesConfig
+      useValue: estimatesConfig,
     },
     {
       provide: HcuiEstimatesConfig,
-      useValue: estimatesConfig as HcuiEstimatesConfig
+      useValue: estimatesConfig as HcuiEstimatesConfig,
     },
     NotificationsFacade,
   ],
   bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}
