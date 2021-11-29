@@ -31,7 +31,8 @@ import {
   UniqueTakeoffs,
   Region,
   DiscriminatorIndustry,
-  Discriminator
+  Discriminator,
+  Scale
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/shared/estimates/model';
 import {
@@ -52,7 +53,7 @@ import {
   CreateJobItemModel,
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
-import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',

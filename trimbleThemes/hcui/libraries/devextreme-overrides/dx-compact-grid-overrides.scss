@@ -25,6 +25,7 @@
 
     &.dx-gridbase-container {
       div.dx-datagrid-headers {
+        border-top: none;
         .dx-datagrid-table .dx-row {
           > td {
             border-width: $tb_compact_header_border_width;
@@ -198,5 +199,11 @@
       border-left-style: $tb_compact_column_border_style;
       border-right-style: $tb_compact_column_border_style;
     }
+  }
+
+  .dx-datagrid-header-panel {
+    margin-top: -1px;
+    margin-bottom: -1px;
+    border: 1px solid $col_gray_2;
   }
 }

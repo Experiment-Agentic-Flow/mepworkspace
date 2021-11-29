@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./settings-management.component.scss']
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
-  showuserSettings:boolean;
+  showuserSettings: boolean;
   alive = true;
   tabs = [];
   canvasSettings$: Observable<CanvasSettings>;
@@ -21,7 +21,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   canvasSettingsData: CanvasSettings;
   polarSettingsData: PolarSettings;
   performanceSettingsData: PerformanceSettings;
-  enableNewScalesFeature$: Observable<boolean>;
   enableStylesFeature$: Observable<boolean>;
   enablePerformanceFeature$: Observable<boolean>;
 
@@ -34,11 +33,9 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   ) {
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
-    this.enableNewScalesFeature$ = this.stateService.enableNewScalesFeature$;
     this.enableStylesFeature$ = this.stateService.enableStylesFeature$;
     this.enablePerformanceFeature$ = this.stateService.enablePerformanceFeature$;
     this.performanceSettings$ = this.sharedUserSettingsFacade.performanceSettings$;
-
   }
 
   ngOnInit() {
@@ -49,7 +46,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.polarSettingsData = polarSettings;
     });
     this.performanceSettings$.pipe(takeWhile(() => this.alive)).subscribe(performanceSettings => {
-      this.performanceSettingsData = performanceSettings;      
+      this.performanceSettingsData = performanceSettings;
     });
     combineLatest([this.stateService.enableAddersElevationFeature$,
     this.stateService.enablePolarModeSettingsfeature$,
@@ -67,14 +64,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.enableNewScalesFeature$.pipe(takeWhile(() => this.alive)).subscribe(enableScalesFeature => {
-      if (enableScalesFeature) {
-        this.tabs.push({
-          name: 'scales',
-          disabled: false,
-          template: 'scalesList'
-        });
-      }
+
+    this.tabs.push({
+      name: 'scales',
+      disabled: false,
+      template: 'scalesList'
     });
 
     this.enableStylesFeature$.pipe(takeWhile(() => this.alive)).subscribe(enableStylesFeature => {
@@ -99,7 +93,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
     this.setTabIndex();
   }
- 
+
   setTabIndex() {
     if (history.state.tabName && this.tabs.length > 0) {
       const tabIndex = this.tabs.findIndex(x => x.template === history.state.tabName);
@@ -121,7 +115,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
     this.performanceSettingsData = event.value?.performanceSettings
     this.saveSettings();
   }
-  
+
   saveSettings() {
     const objectToSave = {
       canvasSettings: {
