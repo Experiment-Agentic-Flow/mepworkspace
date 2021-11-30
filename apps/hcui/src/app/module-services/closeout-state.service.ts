@@ -5,7 +5,8 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
@@ -21,7 +22,7 @@ export class CloseoutStateApiService extends CloseoutStateService {
 
   constructor(
     private estimateExportFacade: EstimateExportFacade,
-    private estimateFacade: EstimatesFacade,
+    private estimateFacade: HcuiEstimatesFacade,
     private hideSystemsService: HideSystemsService,
     private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade

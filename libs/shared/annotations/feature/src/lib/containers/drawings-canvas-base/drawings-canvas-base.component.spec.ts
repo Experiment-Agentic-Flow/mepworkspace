@@ -11,16 +11,17 @@ import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import {
   CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
   CanvasCommand,
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
+  Scale
 } from '@hcworkspace/data-models/estimate-models';
-import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
@@ -83,24 +84,6 @@ describe('DrawingsCanvasBaseComponent', () => {
     public resetPreviousScale() { };
   }
   let annotationSerializer: AnnotationSerializer;
-
-  @Component({ selector: 'mep-canvas', template: '' })
-  class MockMepCanvasComponent {
-    @Input() activeDrawing: any;
-    @Input() isListExpanded: any;
-    @Input() userSettings: any;
-    @Input() canvasCommand: any;
-    @Input() runValid: any;
-    @Input() activeAnnotations: any;
-    @Input() rotationChange: any;
-    @Input() notifyOnDelete: any;
-    @Input() isCanvasRefreshEnabled: any;
-    @Input() isInAdderMode: boolean;
-    @Input() adderValue: number;
-    @Output() notificationEvent: EventEmitter<any> = new EventEmitter<any>();
-    @Output() dataChangedEvent: EventEmitter<any> = new EventEmitter<any>();
-    @Output() toggleCanvasRefresh: EventEmitter<any> = new EventEmitter<any>();
-  }
 
   @Component({ selector: 'mep-calbrate-drawing-pane', template: '' })
   class MockMepCalibrateDrawingPaneComponent {
@@ -316,7 +299,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         DrawingsCanvasBaseComponent,
-        MockMepCanvasComponent,
+        MockComponent(CanvasComponent),
         MockDrawingTabComponent,
         MockCanvasToolbarComponent,
         MockAnnotationPropertiesComponent,
@@ -873,10 +856,55 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
     });
 
-    it('onToolSelected calls setActiveCommand', () => {
-      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-      component.onToolSelected(<any>{ id: 'test-command', tool: { } });
-      expect(setActiveCommandSpy).toHaveBeenCalled();
+    describe('onToolSelected', () => {
+      beforeEach(() => {
+        spyOn(component, 'setActiveCommand');
+      });
+
+      const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', , 'polar'];
+      simpleCommandNames.forEach((simpleCommandName) =>
+        it(`should set given ${simpleCommandName} command as active`, () => {
+          component.onToolSelected(toolsProvider[simpleCommandName]);
+
+          expect(component.setActiveCommand).toHaveBeenCalledWith(toolsProvider[simpleCommandName]);
+        })
+      );
+
+      const toolCommandNames: (keyof ToolsProvider)[] = [
+        'autoCountSearchTool',
+        'circle',
+        'connectedLine',
+        'dimensionLine',
+        'dimensionLine',
+        'highlighter',
+        'highlighterLine',
+        'pan',
+        'pointGroup',
+        'polygon',
+        'polygonWorkspace',
+        'rectangle',
+        'rectangleWorkspace',
+        'select',
+        'stickyNote',
+        'zoomIn',
+        'zoomOut',
+      ];
+      toolCommandNames.forEach((toolCommandName) => {
+        it(`should set active style if command is ${toolCommandName}`, () => {
+          component.activeStyle = {
+            styleId: 'test-style-id',
+            fill: 'pink',
+          };
+
+          component.onToolSelected(toolsProvider[toolCommandName]);
+
+          const command = (component.setActiveCommand as jasmine.Spy).calls.mostRecent().args[0];
+          expect(command.tool.style).toEqual({
+            styleId: 'test-style-id',
+            fill: 'pink',
+          });
+        });
+      });
     });
 
     it('setActiveCommand should set the activeCommand', () => {
@@ -902,7 +930,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.activeDrawingScale$ = of({ id: '123' });
+      stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
       component.activeScale = { id: '456' };
       const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
 
@@ -942,7 +970,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      component.setScaleOnCanvas({ id: '123' });
+      component.setScaleOnCanvas(<Scale>{ id: '123' });
 
       expect(component.activeScale).toEqual({ id: '123' });
     });
@@ -951,6 +979,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeDrawing = <any>{ id: 'drawing1' };
       component.onScaleChanged(<any>{ id: 'test-scale' });
       expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+    });
+
+    it('should call cancel run command on onScaleChanged', () => {
+      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+      const toolsService = TestBed.inject(ToolsService);      
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+      component.activeDrawing = <any>{ id: 'drawing1' };
+      component.onScaleChanged(<any>{ id: 'test-scale' });
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.cancelRun, null);
+      expect(setActiveCommandSpy).toHaveBeenCalled();
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
@@ -2280,6 +2320,18 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.adderCanvasValue).toEqual(22);
       expect(component.adderOrElevationValue).toEqual(22);
+    });
+
+    it('should call cancel run command', () => {
+      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+      const toolsService = TestBed.inject(ToolsService);
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+      const selectedDrawing = {};
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.cancelRun, null);
+      expect(setActiveCommandSpy).toHaveBeenCalled();
     });
 
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being

@@ -4,7 +4,7 @@ import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-a
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { EstimateLineItemSummaryService, SummaryService } from '@hcworkspace/hcui/summary/data-access';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateExportStateService', () => {
   const closeoutFacadeStub = <any>{

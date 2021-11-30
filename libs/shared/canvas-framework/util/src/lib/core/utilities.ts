@@ -268,12 +268,11 @@ export default class Utilities {
       ActiveCanvas.canvas.isDrawingMode = false;
     }
     this.enableAll();
-    let callbackArgs = {
+    CallbackHandler.invoke({
       name: Constants.CALLBACK.toolChangedCallBack,
       type: 'notify',
       data: { tool: ActiveTool.tool, activeToolId: null },
-    };
-    CallbackHandler.invoke(callbackArgs);
+    });
   }
 
   static enableAll() {
