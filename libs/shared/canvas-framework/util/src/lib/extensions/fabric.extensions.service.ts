@@ -29,7 +29,6 @@ export class FabricExtensionsService {
     FabricExtensionsRectangleWorkspace.initialize();
     FabricExtensionsPolygonWorkspace.initialize();
     FabricExtensionsStickyNote.initialize();
-    FabricExtensionsSplitPoint.initialize();
   }
 }
 
