@@ -3,7 +3,7 @@ import { translation as gbTranslation } from './en-GB';
 import { translation as deTranslation } from './de';
 import { translation as frTranslation } from './fr';
 
-export const estimatesOverrideTranslation = {
+export const estimateTranslations = {
   'en-US': {
     ...usTranslation,
   },
