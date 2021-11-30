@@ -7,5 +7,6 @@ export * from './lib/models/user-setting';
 export * from './lib/models/application-menu-types/hcui-menu-type';
 export * from './lib/models/application-menu-types/cxui-menu-type';
 export * from './lib/models/application-menu-types/menu-type';
+export * from './lib/models/application-menu-types/livecount-menu-type';
 
 export * from './lib/models/menu-options';
