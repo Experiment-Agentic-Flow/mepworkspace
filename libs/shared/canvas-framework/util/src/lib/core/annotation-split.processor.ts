@@ -139,7 +139,7 @@ export class AnnotationSplitProcessor {
     return start.lerp(end, lerpRatio);
   }
 
-  cloneDistinct(obj) {
+  private cloneDistinct(obj) {
     let result;
     obj.clone(cloned => {
         result = cloned;
@@ -148,7 +148,7 @@ export class AnnotationSplitProcessor {
     return result;
   }
 
-  setNewGroupProperties(obj, newGroupId) {
+  private setNewGroupProperties(obj, newGroupId) {
     obj.groupId = newGroupId;
     delete obj.takeoffId;
     this.utilities.setObjectSpecialStyle(obj);
