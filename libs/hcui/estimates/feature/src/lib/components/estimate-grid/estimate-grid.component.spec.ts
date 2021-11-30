@@ -94,7 +94,7 @@ describe('EstimateGridComponent', () => {
       featureProjects$: of(false),
       selectedProjectId$: of(''),
       isFeatureProWbsEnabled$: of(),
-      applicationId$: of('mep'),
+      applicationId$: of(ApplicationType.Mep),
       featureCreateJobs$: of(),
       resetLastUserWbsNode: () => {},
       resetUsedWorkBreakdowns:() => {}
@@ -677,19 +677,6 @@ describe('EstimateGridComponent', () => {
       testFixture.detectChanges();
 
       expect(component.hasEstimates).toBeFalsy();
-    });
-  });
-
-  it('applicationId$ should return type of the application', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.applicationId$ = of(ApplicationType.Mep);
-
-    const fixture = TestBed.createComponent(ManageEstimateComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    stateService.applicationId$.subscribe((data) => {
-      expect(component.applicationId).toEqual(data);
     });
   });
 });
