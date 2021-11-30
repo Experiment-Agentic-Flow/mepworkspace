@@ -967,12 +967,6 @@
       "totalLaborHours": "Arbeitsstunden insgesamt"
     }
   },
-  "status": {
-    "draft": "In Bearbeitung",
-    "lost": "Verloren",
-    "pending": "Anstehend",
-    "won": "Gewonnen"
-  },
   "region": {
     "UK": "Vereinigtes Königreich",
     "US": "Vereinigte Staaten",

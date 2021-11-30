@@ -967,12 +967,6 @@
       "totalLaborHours": "Total des heures de main d'œuvre"
     }
   },
-  "status": {
-    "draft": "En traitement",
-    "lost": "Perdu",
-    "pending": "En attente",
-    "won": "Gagné"
-  },
   "region": {
     "UK": "Royaume-Uni",
     "US": "Etats-Unis",
