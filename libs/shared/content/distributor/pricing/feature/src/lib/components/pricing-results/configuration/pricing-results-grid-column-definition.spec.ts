@@ -28,15 +28,18 @@ describe('PricingResultsGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'priceUnit',
+        propertyName: 'priceLaborUnit',
         expected: {
-          dataField: 'priceUnit',
+          dataField: 'priceLaborUnit',
+          alignment: 'right',
         },
       },
       {
         propertyName: 'quantity',
         expected: {
           dataField: 'quantity',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
         },
       },
       {

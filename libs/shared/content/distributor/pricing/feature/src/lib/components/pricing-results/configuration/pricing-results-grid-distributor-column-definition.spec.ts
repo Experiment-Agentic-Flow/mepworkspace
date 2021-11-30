@@ -19,4 +19,10 @@ describe('PricingResultsGridDistributorColumnDefinition', () => {
     const distributorColumn = columnDefenition.distributor({ distributorId: '1', name: 'distributor1' } as any);
     expect(distributorColumn.dataField).toEqual('1');
   });
+
+  it('should add distributorColumn class when created', () => {
+    const columnDefenition = TestBed.inject(PricingResultsGridDistributorColumnDefinition);
+    const distributorColumn = columnDefenition.distributor({ distributorId: '1', name: 'distributor1' } as any);
+    expect(distributorColumn.cssClass).toContain('distributorColumn');
+  });
 });
