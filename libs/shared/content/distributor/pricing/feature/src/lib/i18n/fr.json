@@ -9,7 +9,7 @@
   "priceSettingsPage": {
     "priceSettings": "Paramètres de tarification",
     "getPrices": "Obtenir des prix",
-    "listTitle": "Sélectionner les distributeurs",
+    "pickDistributors": "Sélectionner les distributeurs",
     "cancel": "Annuler",
     "getPricesTooltip": "Obtenir des prix",
     "getPricesDisableTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
