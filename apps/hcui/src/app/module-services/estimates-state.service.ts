@@ -22,12 +22,14 @@ import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { pluck, switchMap, takeWhile } from 'rxjs/operators';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { environment } from '../../environments/environment';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
   allDrawings$: Observable<Drawing[]>;
+  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureProjects$: Observable<boolean>;
@@ -103,6 +105,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
+    this.applicationId$ = of(environment.applicationId);
   }
 
   resetLastUserWbsNode() {

@@ -84,4 +84,15 @@ describe('EstimatesStateService', () => {
     );
   });
 
+  describe('featureCreateJobs$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { LC_CreateJobs: value } });
+        const subject = TestBed.inject(EstimatesStateService);
+        expect(subject.featureCreateJobs$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
 });
