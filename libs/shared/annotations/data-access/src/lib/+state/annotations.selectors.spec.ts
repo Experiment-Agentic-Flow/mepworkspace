@@ -432,23 +432,6 @@ describe('Annotations Selectors', () => {
     expect(result).toEqual(storeState.annotations.annotationGroups[0].annotations[0].styleId);
   })
 
-  it('should return the default annotation style id', () =>{
-    storeState = {
-      annotations: {
-        ...storeState.annotations,
-        selectedAnnotationGroupId: '123',
-        annotationGroups: <AnnotationGroup[]> [{
-          id: '123',
-          user: {id: 'id', name: 'test'},
-          annotations:[]
-        }]
-      }
-    }
-
-    const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
-    expect(result).toEqual('default');
-  });
-
   it('should return the default annotation style id when no selected annotation', () =>{
     storeState = {
       annotations: {
