@@ -4,7 +4,6 @@ import { FabricExtensionsAmorphousVertex } from './fabric.extensions.amorphous-v
 import { FabricExtensionsAnnotationCanvas } from './fabric.extensions.annotation-canvas';
 import { FabricExtensionsCircleStyled } from './fabric.extensions.circle-styled';
 import { FabricExtensionsObject } from './fabric.extensions.object';
-import { FabricExtensionsSplitPoint } from './fabric.extensions.point';
 import { FabricExtensionsPolyVertex } from './fabric.extensions.poly-vertex';
 import { FabricExtensionsPolygonWorkspace } from './fabric.extensions.polygon-workspace';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
