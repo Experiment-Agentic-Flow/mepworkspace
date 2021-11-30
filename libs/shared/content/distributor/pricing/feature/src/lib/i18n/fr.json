@@ -1,5 +1,5 @@
 {
-  "distributorsGrid": {    
+  "distributorsGrid": {
     "noDataInfographicTitle": "Aucune connexion avec le distributeur",
     "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer",
     "distributorId": "ID du distributeur",
@@ -16,5 +16,12 @@
   },
   "priceResultsPage": {
     "priceResults": "Résultats de tarification"
-  }  
+  },
+  "priceResultsGrid": {
+    "itemDescription": "Description de l'élément",
+    "size": "Taille",
+    "priceUnit": "Prix à l'unit",
+    "quantity": "Quantité",
+    "acceptedPrice": "Prix accepté"
+  }
 }
