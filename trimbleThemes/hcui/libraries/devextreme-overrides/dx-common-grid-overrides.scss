@@ -51,4 +51,10 @@
       border: 0;
     }
   }
+
+  .dx-datagrid-header-panel {
+    margin-top: -1px;
+    margin-bottom: -1px;
+    border: 1px solid $col_gray_2;
+  }
 }

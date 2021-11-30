@@ -6,6 +6,7 @@ import {
   PublishItemsForDistributorPricingResponse,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { Observable } from 'rxjs';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Injectable({
   providedIn: 'root',
@@ -28,5 +29,13 @@ export class DistributorPricingService {
       { applicationId, aggregateId, pricingItems },
       this.headers
     );
+  }
+
+  publishDistributors(correlationId: string, distributors: Distributor[]): Observable<boolean> {
+    const body = {
+      correlationId,
+      distributors,
+    };
+    return this.httpClient.post<boolean>(this.env.distributorPricingURI + '/publishDistributors', body, this.headers);
   }
 }
