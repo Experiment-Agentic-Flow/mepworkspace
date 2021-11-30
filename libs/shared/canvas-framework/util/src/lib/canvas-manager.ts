@@ -177,7 +177,7 @@ export class CanvasManager {
 
 
       if (object.type === 'circle' && object.pointText) {
-        var pointText = Decoration.drawText(object.pointText, <any>{ "position": (object.adder && object.adder > 0) ? "bottom-right" : "top-right" });
+        const pointText = Decoration.drawText(object.pointText, <any>{ "position": (object.adder && object.adder > 0) ? "bottom-right" : "top-right" });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
         object.showDecorations(true);

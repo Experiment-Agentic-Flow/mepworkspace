@@ -144,7 +144,7 @@ describe('CanvasManager', () => {
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
-    CallbackHandler.invoke = () => {};
+    CallbackHandler.invoke = () => { };
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -914,7 +914,7 @@ describe('CanvasManager', () => {
     });
 
     it('should cancel run', () => {
-      const spyCancelRun = spyOn (canvasManager, 'cancelRun');
+      const spyCancelRun = spyOn(canvasManager, 'cancelRun');
       canvasManager.teardown();
 
       expect(spyCancelRun).toHaveBeenCalledWith(false);
@@ -1296,4 +1296,65 @@ describe('CanvasManager', () => {
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
   });
+
+  describe('bindObjectDecorations', () => {
+    beforeEach(() => {
+      spyOn(Decoration, 'drawText').and.callFake((text: string, options) =>
+        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+      );
+    });
+
+    it('should not call drawText as pointText is null', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: null,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        }
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).not.toHaveBeenCalled();
+      expect(Decoration.drawText).not.toHaveBeenCalled();
+    });
+
+    it('should draw pointText on top-right when no adder exists', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        }
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ "position": "top-right" });
+    });
+
+    it('should draw pointText on bottom-right when adder exists', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          adder: 5,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        }
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ "position": "bottom-right" });
+    });
+  });
+
 });

@@ -1,5 +1,4 @@
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { fabric } from 'fabric';
 import _ from 'lodash';
 import ActiveRun from '../+state/active-run';
 import ActiveTool from '../+state/active-tool';
