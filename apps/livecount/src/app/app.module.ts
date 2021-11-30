@@ -90,6 +90,10 @@ import { LayersStateApiService } from './module-services/layers-state.service';
 import { layersConfig } from './module-configs/layers.config';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
+import { OrchestrationEffects } from './+state/orchestration.effects';
+import { OrchestrationFacade } from './+state/orchestration.facade';
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -106,7 +110,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
     SharedDrawingsFeatureModule,
@@ -134,6 +138,8 @@ import { JobsGuard } from './services/guards/jobs.guard';
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUiModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedLoginOrchestrationDataAccessModule,
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
   ],
   providers: [
     JobsGuard,
@@ -173,6 +179,7 @@ import { JobsGuard } from './services/guards/jobs.guard';
       useValue: estimatesConfig as HcuiEstimatesConfig
     },
     NotificationsFacade,
+    OrchestrationFacade,
   ],
   bootstrap: [AppComponent],
 })
