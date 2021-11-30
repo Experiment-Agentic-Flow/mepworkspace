@@ -101,6 +101,10 @@ import { LayersStateApiService } from './module-services/layers-state.service';
 import { layersConfig } from './module-configs/layers.config';
 import { HcuiEstimatesConfig, HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { JobsGuard } from './services/guards/jobs.guard';
+import { OrchestrationEffects } from './+state/orchestration.effects';
+import { OrchestrationFacade } from './+state/orchestration.facade';
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { estimatesOverrideTranslation } from './override-translations/estimates/override-translation';
 
 @NgModule({
@@ -118,7 +122,7 @@ import { estimatesOverrideTranslation } from './override-translations/estimates/
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule.overrideTranslations(estimatesOverrideTranslation),
     SharedDrawingsFeatureModule,
@@ -146,6 +150,8 @@ import { estimatesOverrideTranslation } from './override-translations/estimates/
     SharedSymbolPointsDataAccessModule.forRoot(symbolPointsConfig),
     SharedUiModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedLoginOrchestrationDataAccessModule,
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
   ],
   providers: [
     JobsGuard,
@@ -188,6 +194,7 @@ import { estimatesOverrideTranslation } from './override-translations/estimates/
       useValue: estimatesConfig as HcuiEstimatesConfig,
     },
     NotificationsFacade,
+    OrchestrationFacade,
   ],
   bootstrap: [AppComponent],
 })
