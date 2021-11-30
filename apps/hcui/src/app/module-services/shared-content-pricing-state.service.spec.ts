@@ -2,10 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
@@ -33,9 +34,16 @@ describe('SharedContentPricingStateService', () => {
           provide: DistributorManagementFacade,
           useFactory: () =>
             MockService(DistributorManagementFacade, {
-              loadMyDistributors() {}
-            })
-        }
+              loadMyDistributors() {},
+            }),
+        },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () =>
+            MockService(MepAuthenticateFacade, {
+              sessionToken$: EMPTY,
+            }),
+        },
       ],
     });
   });
@@ -64,5 +72,16 @@ describe('SharedContentPricingStateService', () => {
     subject.loadMyDistributors();
 
     expect(loadMyDistributorsSpy).toHaveBeenCalled();
+  });
+
+  it('should set "sessionToken$" to value of "sessionToken$" observable from the mep authenticate facade', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.sessionToken$ = of(<any>{ accessToken: 'Access Token' });
+
+    const emits = [];
+    const subject = TestBed.inject(MepAuthenticateFacade);
+    subject.sessionToken$.subscribe((e) => emits.push(e));
+
+    expect(emits[0]).toEqual({ accessToken: 'Access Token' });
   });
 });
