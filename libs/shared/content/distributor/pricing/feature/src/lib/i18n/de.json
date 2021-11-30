@@ -16,5 +16,12 @@
   },
   "priceResultsPage": {
     "priceResults": "Preisfindungsergebnisse"
+  },
+  "priceResultsGrid": {
+    "itemDescription": "Artikelbeschreibung",
+    "size": "Abmessung",
+    "priceUnit": "Preiseinheit",
+    "quantity": "Menge",
+    "acceptedPrice": "Akzeptierter Preis"
   }
 }

@@ -6,7 +6,7 @@
     "distributorId": "Distributor ID",
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address"
-  },  
+  },
   "priceSettingsPage": {
     "priceSettings": "Pricing Settings",
     "getPrices": "Get Prices",
@@ -17,6 +17,12 @@
   },
   "priceResultsPage": {
     "priceResults": "Pricing Results"
+  },
+  "priceResultsGrid": {
+    "itemDescription": "Item Description",
+    "size": "Size",
+    "priceUnit": "Price Unit",
+    "quantity": "Quantity",
+    "acceptedPrice": "Accepted Price"
   }
-
 }

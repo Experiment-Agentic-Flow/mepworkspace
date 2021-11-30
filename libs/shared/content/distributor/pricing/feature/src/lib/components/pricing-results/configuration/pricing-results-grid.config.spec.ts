@@ -1,0 +1,82 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { PricingResultsGridConfig } from './pricing-results-grid.config';
+import { PricingResultsGridColumnDefinition } from './pricing-results-grid-column-definition';
+import { PricingResultsGridDistributorColumnDefinition } from './pricing-results-grid-distributor-column-definition';
+
+describe('PricingResultsGridConfig', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        PricingResultsGridConfig,
+        PricingResultsGridColumnDefinition,
+        PricingResultsGridDistributorColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
+  });
+
+  it('should add base columns by default', () => {
+    const dataFields = ['itemDescription', 'size', 'priceUnit', 'quantity', 'acceptedPrice'];
+    const config = TestBed.inject(PricingResultsGridConfig);
+
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should add distributor columns into columns of configuration option between quantity and accepted price', () => {
+    const dataFields = ['itemDescription', 'size', 'priceUnit', 'quantity', '1', '2', 'acceptedPrice'];
+    const config = TestBed.inject(PricingResultsGridConfig);
+
+    config.getGridOptions([
+      { distributorId: '1', name: 'distributor1' },
+      { distributorId: '2', name: 'distributor2' },
+    ] as any);
+
+    expect(config.options.columns.length).toEqual(dataFields.length);
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should start adding distributor column as fifth column', () => {
+    const config = TestBed.inject(PricingResultsGridConfig);
+
+    config.getGridOptions([{ distributorId: '1', name: 'distributor1' }] as any);
+
+    expect(config.options.columns[4].caption).toEqual('distributor1');
+    expect(config.options.columns[4].dataField).toEqual('1');
+  });
+
+  it('should add distributor column in alphabatical order', () => {
+    const dataFields = ['itemDescription', 'size', 'priceUnit', 'quantity', '4', '1', '3', '2', 'acceptedPrice'];
+    const config = TestBed.inject(PricingResultsGridConfig);
+
+    config.getGridOptions([
+      { distributorId: '1', name: 'distributor2' },
+      { distributorId: '2', name: 'distributor4' },
+      { distributorId: '3', name: 'distributor3' },
+      { distributorId: '4', name: 'distributor1' },
+    ] as any);
+
+    dataFields.forEach((dataField, index) => {
+      expect(config.options.columns[index].dataField).toEqual(dataField);
+    });
+  });
+
+  it('should add accepted price as last column', () => {
+    const config = TestBed.inject(PricingResultsGridConfig);
+
+    config.getGridOptions([
+      { distributorId: '2', name: 'distributor2' },
+      { distributorId: '4', name: 'distributor4' },
+      { distributorId: '3', name: 'distributor3' },
+      { distributorId: '1', name: 'distributor1' },
+    ] as any);
+
+    expect(config.options.columns[config.options.columns.length - 1].dataField).toEqual('acceptedPrice');
+  });
+});
