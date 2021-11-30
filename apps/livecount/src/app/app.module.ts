@@ -98,6 +98,10 @@ import {
 import { SharedNavigationDataAccessModule } from '@hcworkspace/shared/navigation/data-access';
 import { navigationConfig } from './module-configs/navigation.config';
 import { NavigationStateService } from './module-services/navigation-state.service';
+import { OrchestrationEffects } from './+state/orchestration.effects';
+import { OrchestrationFacade } from './+state/orchestration.facade';
+import * as fromOrchestration from './+state/orchestration.reducer';
+import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -114,7 +118,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects]),
+    EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
     HcuiEstimatesFeatureModule,
     SharedDrawingsFeatureModule,
@@ -144,6 +148,8 @@ import { NavigationStateService } from './module-services/navigation-state.servi
     SharedNavigationDataAccessModule.forRoot(navigationConfig),
     SharedNavigationFeatureModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
+    SharedLoginOrchestrationDataAccessModule,
+    StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
   ],
   providers: [
     JobsGuard,
@@ -187,6 +193,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
       useValue: estimatesConfig as HcuiEstimatesConfig
     },
     NotificationsFacade,
+    OrchestrationFacade,
   ],
   bootstrap: [AppComponent],
 })
