@@ -48,15 +48,15 @@ export class AnnotationSplitProcessor {
     }
   }
 
-  private splitPointGroup(objectsToSplit, group) {
+  splitPointGroup(objectsToSplit, group) {
     const newGroupId = ObjectUtils.generateGuid();
     const newGroup = [];
 
     group.forEach(obj => {
-        if (!objectsToSplit.includes(obj)) {
-            this.setNewGroupProperties(obj, newGroupId);
-            newGroup.push(obj);
-        }
+      if (!objectsToSplit.includes(obj)) {
+          this.setNewGroupProperties(obj, newGroupId);
+          newGroup.push(obj);
+      }
     });
 
     //Only save if there is both an original group that was split and a new group that denotes what anootations were split
@@ -65,12 +65,16 @@ export class AnnotationSplitProcessor {
     }
   }
 
-  private splitConnectedLineAtACirclePoint(circleToSplitFrom,selectedAnnotationGroup ){
-
+  splitConnectedLineAtACirclePoint(circleToSplitFrom,selectedAnnotationGroup ){
     //Split into 2 annotation groups
-    const newGroupId = ObjectUtils.generateGuid();
-    
     const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
+
+    //Dont split if this is the first point in the line
+    if (indexOfCircleToSplitFrom < 1){
+      return;
+    }
+
+    const newGroupId = ObjectUtils.generateGuid();
     const newGroup = selectedAnnotationGroup.splice(0,indexOfCircleToSplitFrom)
 
     newGroup.forEach(obj => {
@@ -101,7 +105,7 @@ export class AnnotationSplitProcessor {
 
   }
 
-  private addCircleToLine(line, newCircle): any{
+  addCircleToLine(line, newCircle){
     const newCircleLocation = this.findLocationOnLineCloseToCircle(line, newCircle);
        
     newCircle.set({
@@ -117,12 +121,12 @@ export class AnnotationSplitProcessor {
     Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
   }
 
-  private connectLineToCircle(line, circle, attachPoint) {
+  connectLineToCircle(line, circle, attachPoint) {
     const connection1: ObjectConnection = { attach: attachPoint, line: line };
     this.connection.connect(circle, [connection1]);    
   }
 
-  private findLocationOnLineCloseToCircle(line, circle) {
+  findLocationOnLineCloseToCircle(line, circle) {
     const desiredDistance = (circle.radius + circle.strokeWidth / 2) * 2;
     // TODO: uncounted lines may not have rawLength
     const lerpForDesired = desiredDistance / line.rawLength;
@@ -130,16 +134,12 @@ export class AnnotationSplitProcessor {
     // if the line is too short to fit a circle in the desired location, then it goes in the middle
     let lerpRatio = Math.min(lerpForDesired, .5);
 
-    if (circle.line1 === line) {
-        lerpRatio = 1 - lerpRatio;
-    }
-
     const start = new fabric.Point(line.x2, line.y2);
     const end = new fabric.Point(line.x1, line.y1);
     return start.lerp(end, lerpRatio);
   }
 
-  private cloneDistinct(obj) {
+  cloneDistinct(obj) {
     let result;
     obj.clone(cloned => {
         result = cloned;
@@ -148,7 +148,7 @@ export class AnnotationSplitProcessor {
     return result;
   }
 
-  private setNewGroupProperties(obj, newGroupId) {
+  setNewGroupProperties(obj, newGroupId) {
     obj.groupId = newGroupId;
     delete obj.takeoffId;
     this.utilities.setObjectSpecialStyle(obj);
