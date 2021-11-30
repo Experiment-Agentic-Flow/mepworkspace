@@ -883,6 +883,18 @@ describe('ConnectedLineTool', () => {
       expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
     });
 
+    it('should not call saveObjects args is null', () => {
+      connectedLineTool.endRun(null);
+
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+    });
+
+    it('should not call saveObjects args with notify', () => {
+      connectedLineTool.endRun({ notify : true });
+
+      expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
+    });
+
     it('should save a valid run', () => {
       connectedLineTool.onMouseUp({ e: new MouseEvent('upTest') });
       connectedLineTool.onMouseMove({ e: new MouseEvent('upTest') });
