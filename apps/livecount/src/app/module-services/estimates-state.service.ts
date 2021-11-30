@@ -15,6 +15,7 @@ import { map, pluck } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
+  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureProjects$: Observable<boolean>;
@@ -47,6 +48,7 @@ export class EstimatesStateService extends StateService {
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.featureProjects$ = licenseFacade.featureProjects$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.userName$ = mepAuthenticateFacade.userName$;
     this.companySettings$ = appSettingsFacade.companySettings$;
@@ -55,6 +57,7 @@ export class EstimatesStateService extends StateService {
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
     this.featureCreateJobs$ = licenseFacade.featureFlagData$.pipe(map((data) => data.LC_CreateJobs || environmentFeatures.createJobs));
+    this.applicationId$ = of(environment.applicationId);
   }
 
   resetLastUserWbsNode() {}

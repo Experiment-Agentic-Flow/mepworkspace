@@ -25,6 +25,8 @@
       [mepSpinner]="isSpinnerVisible$ | async"
       mepSpinnerSize="medium"
     >
+    <ng-container *ngTemplateOutlet="applicationId === 'mep' ? hcuiForm : liveCountForm"></ng-container>
+    <ng-template #hcuiForm>
       <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
         <input type="hidden" name="id" formControlName="id" />
         <div class="form-group">
@@ -173,6 +175,33 @@
           </ng-template>
         </div>
       </form>
+    </ng-template>
+    <ng-template #liveCountForm>
+      <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <input type="hidden" name="id" formControlName="id" />
+        <div class="form-group">
+          <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.estimateNameLabel') }}</label>
+          <input #estimateName id="estimateName" class="theme-input input-with-clear"
+            [class.invalid]="showWarningForInvalidEstimateName" name="estimateName" formControlName="estimateName"
+            [placeholder]="t('estimates.estimateNamePlaceholder')" mepClearButton />
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
+            {{ t('estimates.nameRequired') }}
+          </label>
+        </div>
+    
+        <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
+          <label class="theme-input-label  t-input-required-asterisk">{{ t('estimates.measurementUnits') }}</label>
+          <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
+            <input [id]="choice" type="radio" [value]="choice" [class.invalid]="showWarningForInvalidMeasurementUnits"
+              formControlName="measurementUnits" [checked]="currentMeasuringUnit == choice" />
+            <label class="theme-radio-label" [for]="choice">{{ t('estimates.measurementUnitTypes.' + choice) }}</label>
+          </div>
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
+            {{ t('estimates.unitsRequired') }}
+          </label>
+        </div>
+      </form>
+    </ng-template>
     </div>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
