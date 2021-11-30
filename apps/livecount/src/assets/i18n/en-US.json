@@ -477,5 +477,25 @@
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
       }
     }
+  },
+  "leftNavigation": {
+    "jobs": "Jobs",
+    "drawings": "Drawings",
+    "takeoff": "Takeoff",
+    "settings": "Settings"
+  },
+  "settingsMenu": {  
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
+    }
   }
 }
