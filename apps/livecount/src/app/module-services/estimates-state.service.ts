@@ -10,6 +10,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { pluck } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
@@ -31,7 +32,7 @@ export class EstimatesStateService extends StateService {
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   isFeatureProWbsEnabled$ = of(false);
-
+  manageApplicationId$: Observable<string>;
   constructor(
     licenseFacade: LicenseFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
@@ -52,6 +53,7 @@ export class EstimatesStateService extends StateService {
     this.defaultMeasurementUnits$ = appSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
+    this.manageApplicationId$  = of(environment.applicationId);
   }
 
   resetLastUserWbsNode() {}

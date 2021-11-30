@@ -95,6 +95,17 @@ export class EstimateGridColumnDefinition {
     sortOrder: 'desc',
   });
 
+  lastUpdatedDate = createColumnOptions({
+    dataField: 'modifiedDate',
+    caption: 'last Updated date',
+    cssClass: 'read-only-cell',
+    dataType: 'date',
+    format: this.getDateFormatter(true),
+    allowSorting: false,
+    allowFiltering: false,
+    sortOrder: 'desc',
+  });
+
   createdBy = createColumnOptions({
     dataField: 'estimatorName',
     caption: this.translocoService.translate('estimates.grid.createdBy'),
