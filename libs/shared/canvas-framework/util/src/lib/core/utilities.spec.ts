@@ -87,8 +87,7 @@ describe('Utilities', () => {
         {groupType: 'test', type: "testline", length: 1000, counted: null},
         {groupType: 'test', type: "testline", length: 10000},
       ]);
-      
-      console.log(groupCount);
+
       expect(groupCount.countedLength).toEqual(1);
     });
 
@@ -101,7 +100,6 @@ describe('Utilities', () => {
         {groupType: 'connectedLine', type: "circle", length: 1, counted: true}      
       ]);
       
-      console.log(groupCount);
       expect(groupCount.countedLength).toEqual(100);
     });
   });
