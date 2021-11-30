@@ -105,7 +105,7 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
-import { estimatesOverrideTranslation } from './override-translations/estimates/override-translation';
+import { estimateTranslations } from './override-translations/estimates/estimate-translations';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -124,7 +124,7 @@ import { estimatesOverrideTranslation } from './override-translations/estimates/
     }),
     EffectsModule.forRoot([DataPersistence, LoginEffects, SignalREffects, NotificationEffects, OrchestrationEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepLccAuthenticateDataAccessConfig),
-    HcuiEstimatesFeatureModule.overrideTranslations(estimatesOverrideTranslation),
+    HcuiEstimatesFeatureModule.overrideTranslations(estimateTranslations),
     SharedDrawingsFeatureModule,
     FeatureToggleModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
