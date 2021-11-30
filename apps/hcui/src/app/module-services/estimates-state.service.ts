@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import {
@@ -23,6 +23,7 @@ import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-acces
 import { pluck, switchMap, takeWhile } from 'rxjs/operators';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { combineLatest } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -46,7 +47,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   isFeatureProWbsEnabled$: Observable<boolean>;
-
+  manageApplicationId$: Observable<string>;
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
@@ -102,6 +103,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
+    this.manageApplicationId$  = of(environment.applicationId);
   }
 
   resetLastUserWbsNode() {
