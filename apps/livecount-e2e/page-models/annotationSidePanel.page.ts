@@ -15,7 +15,7 @@ export class AnnotationSidePanelPage {
   annotationPropertiesDetailsAnnotation = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="annotation-details"]'));
   annotationPropertiesDetailsUser = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="user"]'));
   closeAnnotationSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
-  
+  annotationSidePanelQuantiyByIndex = element.all(by.css('[class="annotation-detail-value"]'));
   
   public async GetTextAnnotationSidePanelHeader() {
     return await this.EventHandler.GetElementText(this.annotationSidePanelHeader);
@@ -43,6 +43,10 @@ export class AnnotationSidePanelPage {
 
   public async ClickCloseAnnotationSidePanel() {
     return await this.EventHandler.Click(this.closeAnnotationSidePanel);
+  };
+
+  public async GetTextAnnotationSidePanelQuantiyByIndex(index) {
+    return await this.EventHandler.GetElementText(this.annotationSidePanelQuantiyByIndex.get(index));
   };
   
 } // end AnnotationSidePanelPage
