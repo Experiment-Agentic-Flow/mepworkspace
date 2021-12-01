@@ -29,7 +29,6 @@ export class EstimateGridConfig {
         this.columnDefinitions.lastUpdatedDate,
       ];
     }
-
     return [
       this.columnDefinitions.name,
       this.columnDefinitions.estimateId,
