@@ -97,6 +97,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_ReplaceItem: boolean;
   TruEst_LC_CanvasRendering: boolean;
+  LC_CreateJobs: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -149,5 +150,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_ReplaceItem: false,
-  TruEst_LC_CanvasRendering: false
+  TruEst_LC_CanvasRendering: false,
+  LC_CreateJobs: false
 };

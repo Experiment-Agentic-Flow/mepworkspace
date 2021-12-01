@@ -1,4 +1,4 @@
-import { ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
@@ -29,6 +29,7 @@ describe('ManageEstimateComponent', () => {
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
     isFeatureProWbsEnabled$: of(),
+    applicationId$: of(),
     resetLastUserWbsNode() {},
     resetUsedWorkBreakdowns() {}
   };
@@ -102,6 +103,7 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep)
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new HcuiEstimateViewModel('testUser');
@@ -267,11 +269,11 @@ describe('ManageEstimateComponent', () => {
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
-  
+
           const expectedResult = 'MetricScale';
-  
+
           component.setDefaultValues();
-  
+
           expect(component.currentMeasuringUnit).toEqual(expectedResult);
         });
       });
@@ -537,9 +539,9 @@ describe('ManageEstimateComponent', () => {
       it('should set form fileds based on estimateViewModel fields', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
-          .withArgs('status')
+          .withArgs('mepEstimates.status')
           .and.returnValue(<any>{ won: 'Won' })
-          .withArgs('estimates.contentLanguageTypes')
+          .withArgs('mepEstimates.estimates.contentLanguageTypes')
           .and.returnValue(<any>{ DECH: 'German (Switzerland)' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
@@ -579,9 +581,9 @@ describe('ManageEstimateComponent', () => {
           stateServiceStub.isCHLicense$ = of(true);
           const translateService = TestBed.inject(TranslocoService);
           const translateObjectSpy = spyOn(translateService, 'translateObject')
-            .withArgs('status')
+            .withArgs('mepEstimates.status')
             .and.returnValue(<any>{ won: 'Won' })
-            .withArgs('estimates.contentLanguageTypes')
+            .withArgs('mepEstimates.estimates.contentLanguageTypes')
             .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' });
           const translateSpy = spyOn(translateService, 'translate').and.returnValue(
             <any>testData.expectedContentLanguage.name
@@ -612,13 +614,13 @@ describe('ManageEstimateComponent', () => {
           stateServiceStub.isCHLicense$ = of(false);
           const translateService = TestBed.inject(TranslocoService);
           const translateSpy = spyOn(translateService, 'translateObject')
-            .withArgs('status')
+            .withArgs('mepEstimates.status')
             .and.returnValue(<any>{ won: 'Won' })
-            .withArgs('estimates.contentLanguageTypes')
+            .withArgs('mepEstimates.estimates.contentLanguageTypes')
             .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' })
-            .withArgs('en.estimates.contentLanguageTypes.FRCH')
+            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.FRCH')
             .and.returnValue(<any>'Français (Suisse)')
-            .withArgs('en.estimates.contentLanguageTypes.DECH')
+            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.DECH')
             .and.returnValue(<any>'German (Switzerland)');
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
@@ -1801,7 +1803,7 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.MCAALabor;
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('estimates.mcaaLaborTranslationKey')
+        .withArgs('mepEstimates.estimates.mcaaLaborTranslationKey')
         .and.returnValue(expectedTranslation);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -1817,7 +1819,7 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.TrimbleLabor;
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('estimates.trimbleLaborTranslationKey')
+        .withArgs('mepEstimates.estimates.trimbleLaborTranslationKey')
         .and.returnValue(expectedTranslation);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -1826,6 +1828,19 @@ describe('ManageEstimateComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledTimes(1);
       expect(result).toEqual(expectedTranslation);
+    });
+  });
+
+  it('applicationId$ should return type of the application', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.applicationId$ = of(ApplicationType.Mep);
+
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    stateService.applicationId$.subscribe((data) => {
+      expect(component.applicationId).toEqual(data);
     });
   });
 });
