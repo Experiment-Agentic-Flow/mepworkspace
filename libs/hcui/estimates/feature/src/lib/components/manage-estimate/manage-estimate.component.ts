@@ -32,6 +32,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
+  applicationId: string;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
 
@@ -117,7 +118,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.buildForm();
-
+    this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe(applicationId => {
+      this.applicationId = applicationId;
+    });
     this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(([key, value]) => ({
       type: key,
       name: value,

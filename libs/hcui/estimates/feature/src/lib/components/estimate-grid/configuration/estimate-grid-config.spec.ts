@@ -11,7 +11,7 @@ describe('Service: EstimateGridConfig', () => {
       translate() {},
     };
     const stateServiceStub = <any>{
-      manageApplicationId$: of('')   
+      applicationId$: of('')   
     };
     
     TestBed.configureTestingModule({
@@ -35,10 +35,10 @@ describe('Service: EstimateGridConfig', () => {
   });
   it('should provide the right columns to Estimate grid  whene applicationType is Livecount', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.manageApplicationId$ = of(ApplicationType.Livecount);
+    stateService.applicationId$ = of(ApplicationType.LiveCount);
     const dataFields = ['name',  'createdDate', 'lastUpdatedDate'];
     const config = TestBed.inject(EstimateGridConfig);
-    config.applicationType = ApplicationType.Livecount
+    config.applicationType = ApplicationType.LiveCount
     config.options.columns =  <any>['name',  'createdDate', 'lastUpdatedDate'];
     expect(config.options.columns.length).toEqual(dataFields.length);
   });
