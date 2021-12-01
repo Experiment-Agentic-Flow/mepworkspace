@@ -1,5 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { ApplicationType } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
@@ -28,6 +29,7 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
 })
 export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  applicationId: string;
   isAlive = true;
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -39,6 +41,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   isNewEstimate: boolean;
   projectId: string;
   isProjectsFeatureEnabled = false;
+  isCreateJobsFeatureEnabled = false;
   private selectedRows = new BehaviorSubject<HcuiEstimateViewModel[]>([]);
   hideCreateEstimateButton$ = new BehaviorSubject(false);
 
@@ -62,12 +65,19 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       this.isProjectsFeatureEnabled = flagSet;
     });
 
+    this.stateService.featureCreateJobs$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
+      this.isCreateJobsFeatureEnabled = flag;
+    });
+
     this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
       this.isFeatureProWbsEnabled = result;
     });
   }
 
   ngOnInit(): void {
+    this.stateService.applicationId$.pipe(takeUntil(this.unsubscribe$)).subscribe(applicationId => {
+      this.applicationId = applicationId;
+    });
     this.estimatesFacade.allEstimates$
       .pipe(
         withLatestFrom(
@@ -81,13 +91,20 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
       .subscribe(([allEstimates, loaded, projectId]) => {
         this.projectId = projectId;
         if (loaded) {
-          if (this.isProjectsFeatureEnabled && this.projectId) {
+          if (this.applicationId === ApplicationType.Mep && this.isProjectsFeatureEnabled && this.projectId) {
             if (this.projectId === NO_PROJECT) {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => !e.projectId);
               this.hideCreateEstimateButton$.next(true);
             } else {
               allEstimates = allEstimates.filter((e: HcuiEstimate) => e.projectId === this.projectId);
               this.hideCreateEstimateButton$.next(false);
+            }
+          }
+          if (this.applicationId === ApplicationType.LiveCount) {
+            if (this.isCreateJobsFeatureEnabled) {
+              this.hideCreateEstimateButton$.next(false);
+            } else {
+              this.hideCreateEstimateButton$.next(true);
             }
           }
 

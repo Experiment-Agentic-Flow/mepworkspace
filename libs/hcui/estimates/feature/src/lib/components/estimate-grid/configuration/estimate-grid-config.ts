@@ -12,7 +12,7 @@ export class EstimateGridConfig {
   options: MEPGridOptions;
   applicationType : string;
   constructor(private columnDefinitions: EstimateGridColumnDefinition, private stateService: StateService) {
-    this.stateService.manageApplicationId$.pipe(take(1)).subscribe(applicationType=>{
+    this.stateService.applicationId$.pipe(take(1)).subscribe(applicationType=>{
       this.applicationType = applicationType;
     })
     this.options = createGridOptions({
@@ -22,7 +22,7 @@ export class EstimateGridConfig {
   }
 
   private getGridColumns() {
-    if(this.applicationType == ApplicationType.Livecount){
+    if(this.applicationType === ApplicationType.LiveCount){
       return [
         this.columnDefinitions.name,
         this.columnDefinitions.createdDate,
