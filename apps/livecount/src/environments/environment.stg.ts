@@ -62,6 +62,7 @@ export const environment: IEnvironment = {
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
+    insertPoint: false,
     createJobs: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
