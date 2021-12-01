@@ -1,0 +1,101 @@
+@import '../../../styles.scss';
+
+.dx-field-value {
+  display: flex;
+  float: left;
+}
+
+:host ::ng-deep .dx-switch.dx-state-hover .dx-switch-handle:before {
+  background-color: $col_white;
+}
+
+:host ::ng-deep .dx-switch.dx-state-hover .dx-switch-handle {
+  margin-top: 0;
+}
+
+:host ::ng-deep .dx-switch-handle:before {
+  background-color: $col_white;
+  border-radius: 100%;
+  width: 16px;
+  height: 16px;
+}
+
+:host ::ng-deep .dx-switch-handle {
+  background-color: $col_white;
+  border-radius: 100%;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+:host ::ng-deep .dx-switch.dx-state-focused .dx-switch-handle:before {
+  background-color: $col_white;
+  margin-top: 0;
+}
+
+:host ::ng-deep .dx-switch.dx-state-focused .dx-switch-handle {
+  margin-top: 0;
+}
+
+:host ::ng-deep .dx-switch-on-value {
+  .dx-switch-handle:before {
+    background-color: $col_white;
+  }
+  .dx-switch-container {
+    background-color: $col_blue_light;
+  }
+}
+
+:host ::ng-deep .dx-switch-container {
+  width: 40px;
+  height: 20px;
+  border-radius: 12px;
+  background-color: $col_gray_5;
+  border: 0;
+
+  .dx-switch-off {
+    visibility: hidden;
+  }
+
+  .dx-switch-on {
+    visibility: hidden;
+  }
+
+  .dx-switch.dx-state-disabled {
+    background-color: $col_gray_3;
+  }
+}
+
+:host ::ng-deep .dx-switch.dx-state-hover .dx-switch-container {
+  border: 2px solid $col_blue_light;
+  background-color: $col_gray_5;
+  margin: 0;
+  padding: 0;
+}
+
+:host ::ng-deep .dx-switch-on-value.dx-state-hover .dx-switch-container {
+  background-color: $col_blue_light;
+}
+
+:host ::ng-deep .dx-switch.dx-state-focused .dx-switch-container {
+  border: 2px solid $col_blue_light;
+  margin: 0;
+  padding: 0;
+  box-shadow: 0 0 0 2px #dcedf9;
+}
+
+.dx-field-value:not(.dx-widget) > .dx-switch {
+  margin: 0;
+}
+
+.toggle-container {
+  padding-left: 15px;
+
+  #toggle {
+    margin-bottom: 15px;
+  }
+}
+
+.toggle-label {
+  color: $col_gray_8;
+}
