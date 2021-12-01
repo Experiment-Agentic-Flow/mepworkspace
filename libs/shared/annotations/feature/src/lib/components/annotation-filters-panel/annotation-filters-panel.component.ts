@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationUser } from '@hcworkspace/shared/annotations/model';
+import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationUser, UNKNOWN_LAYER } from '@hcworkspace/shared/annotations/model';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { take } from 'rxjs/operators';
+import { take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -15,12 +16,18 @@ export class AnnotationFiltersPanelComponent implements OnInit {
 
   @Input() filterState: AnnotationFilterState;
   @Input() users: AnnotationUser[] = [];
+  @Input() layers: LayerNode[] = [];
   annotationTypes: { name: any; key: string; }[];
   isUnlinkedEnabled: boolean;
+  isLayersEnabled: boolean;
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.enableUnlinkedFeature$.pipe(take(1)).subscribe(enableUnlinkedFeature => {
+    this.stateService.enableUnlinkedFeature$.pipe(
+      take(1),
+      withLatestFrom(this.stateService.featureLayers$)
+    ).subscribe(([enableUnlinkedFeature, enableLayersFeature]) => {
         this.isUnlinkedEnabled = enableUnlinkedFeature;
+        this.isLayersEnabled = enableLayersFeature;
     });
   }
 
