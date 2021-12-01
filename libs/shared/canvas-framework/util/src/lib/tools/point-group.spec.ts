@@ -578,6 +578,7 @@ describe('PointGroupTool', () => {
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(1);
 
       const addedObjects = (ActiveCanvas.canvas.add as jasmine.Spy).calls.all().map((call) => call.args[0]);
       expect(ActiveRun.run).toEqual([addedObjects[0]]);

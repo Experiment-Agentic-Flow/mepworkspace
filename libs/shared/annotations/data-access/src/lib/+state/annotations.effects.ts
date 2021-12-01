@@ -352,4 +352,18 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
+
+  annotationLayerChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationLayerChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotationGroup]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        layerId: action.selectedLayerId
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
 }

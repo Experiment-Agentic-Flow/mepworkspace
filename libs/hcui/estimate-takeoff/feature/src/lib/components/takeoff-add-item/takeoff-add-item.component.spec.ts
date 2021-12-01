@@ -62,10 +62,16 @@ describe('TakeoffAddItemComponent', () => {
         get isFeatureProWbsEnabled$() {
           return of(false);
         },
+        get isAutomaticFittingsEnabled$() {
+          return of(false);
+        },
       });
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
         selectedLineItem$: EMPTY,
+        get isAutoFittingsToggled$() {
+          return of(false);
+        },
       });
       const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
         assemblyItemExists() {
@@ -1250,5 +1256,46 @@ describe('TakeoffAddItemComponent', () => {
 
       expect(component.itemQuantity.resetForm).toHaveBeenCalled();
     });
+  });
+
+  it('should set isAutomaticFittingsEnabled$ with isAutomaticFittingsEnabled$ from StateService', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isAutomaticFittingsEnabled$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set isAutoFittingsToggled$ with isAutoFittingsToggled$ from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isAutoFittingsToggled$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });  
+
+  it('setIsAutoFittingsToggled() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const setIsAutomaticFittingsSpy = spyOn(estimateTakeoffFacade, 'setIsAutoFittingsToggled');
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.setIsAutoFittingsToggled(true);
+
+    expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
 });
