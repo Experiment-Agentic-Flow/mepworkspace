@@ -84,7 +84,8 @@
       "createdBy": "Erstellt von",
       "mechanical": "Gebäudetechnik",
       "electrical": "Elektro",
-      "search": "Suchen"
+      "search": "Suchen",
+      "lastUpdatedDate": "Last Updated"
     },
     "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
     "deleteEstimateError": "Offerte konnte nicht gelöscht werden",

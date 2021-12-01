@@ -97,7 +97,7 @@ export class EstimateGridColumnDefinition {
 
   lastUpdatedDate = createColumnOptions({
     dataField: 'modifiedDate',
-    caption: this.translocoService.translate('lastUpdatedDate'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.lastUpdatedDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.getDateFormatter(true),
