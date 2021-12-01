@@ -33,7 +33,7 @@ export class EstimateGridColumnDefinition {
   }
   name = createColumnOptions({
     dataField: 'name',
-    caption: this.translocoService.translate('estimates.grid.name'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.name'),
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowSearch: true,
@@ -43,7 +43,7 @@ export class EstimateGridColumnDefinition {
 
   estimateId = createColumnOptions({
     dataField: 'estimateid',
-    caption: this.translocoService.translate('estimates.grid.estimateId'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.estimateId'),
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowSearch: true,
@@ -53,19 +53,19 @@ export class EstimateGridColumnDefinition {
 
   status = createColumnOptions({
     dataField: 'status',
-    caption: this.translocoService.translate('estimates.grid.status'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.status'),
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,
     calculateCellValue: (rowData) =>
-      rowData.status ? this.translocoService.translate(`status.${rowData.status.toLowerCase()}`) : '',
+      rowData.status ? this.translocoService.translate(`mepEstimates.status.${rowData.status.toLowerCase()}`) : '',
      width: 200,
   });
 
   submitByDate = createColumnOptions({
     dataField: 'dueDate',
-    caption: this.translocoService.translate('estimates.grid.submitByDate'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.submitByDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.getDateFormatter(false),
@@ -75,18 +75,18 @@ export class EstimateGridColumnDefinition {
 
   industry = createColumnOptions({
     dataField: 'industry',
-    caption: this.translocoService.translate('estimates.grid.industry'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.industry'),
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowSearch: true,
     allowFiltering: false,
     calculateCellValue: (rowData) =>
-      rowData.industry ? this.translocoService.translate(`estimates.grid.${rowData.industry.toLowerCase()}`) : '',
+      rowData.industry ? this.translocoService.translate(`mepEstimates.estimates.grid.${rowData.industry.toLowerCase()}`) : '',
   });
 
   createdDate = createColumnOptions({
     dataField: 'createdDate',
-    caption: this.translocoService.translate('estimates.grid.createdDate'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.createdDate'),
     cssClass: 'read-only-cell',
     dataType: 'date',
     format: this.getDateFormatter(true),
@@ -97,7 +97,7 @@ export class EstimateGridColumnDefinition {
 
   createdBy = createColumnOptions({
     dataField: 'estimatorName',
-    caption: this.translocoService.translate('estimates.grid.createdBy'),
+    caption: this.translocoService.translate('mepEstimates.estimates.grid.createdBy'),
     cssClass: 'read-only-cell',
     allowSorting: false,
     allowSearch: true,

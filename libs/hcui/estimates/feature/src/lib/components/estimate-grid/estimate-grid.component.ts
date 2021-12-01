@@ -160,7 +160,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         hideItem$: this.hideCreateEstimateButton$,
         disableItem$: of(false),
         id: 'createEstimate',
-        text: this.translocoService.translate('estimates.createEstimate'),
+        text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
         itemClicked: (action: MEPToolbarItem) => {
           this.createEstimate();
         },
@@ -169,7 +169,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
     this.gridOptions.searchPanel = {
       visible: true,
       width: 240,
-      placeholder: this.translocoService.translate('estimates.grid.search'),
+      placeholder: this.translocoService.translate('mepEstimates.estimates.grid.search'),
     };
 
     this.gridOptions.onRowDblClick = this.onRowDblClick;
@@ -241,7 +241,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         id: 'createEstimate',
         disableItem$: of(false),
-        text: this.translocoService.translate('estimates.createEstimate'),
+        text: this.translocoService.translate('mepEstimates.estimates.createEstimate'),
       }),
     ] as MEPToolbarItem[];
   }
