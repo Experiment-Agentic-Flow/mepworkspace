@@ -1,4 +1,4 @@
-import { ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
@@ -29,6 +29,7 @@ describe('ManageEstimateComponent', () => {
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
     isFeatureProWbsEnabled$: of(),
+    applicationId$: of(),
     resetLastUserWbsNode() {},
     resetUsedWorkBreakdowns() {}
   };
@@ -102,6 +103,7 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep)
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.estimateViewModel = new HcuiEstimateViewModel('testUser');
@@ -1826,6 +1828,19 @@ describe('ManageEstimateComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledTimes(1);
       expect(result).toEqual(expectedTranslation);
+    });
+  });
+
+  it('applicationId$ should return type of the application', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.applicationId$ = of(ApplicationType.Mep);
+
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    stateService.applicationId$.subscribe((data) => {
+      expect(component.applicationId).toEqual(data);
     });
   });
 });
