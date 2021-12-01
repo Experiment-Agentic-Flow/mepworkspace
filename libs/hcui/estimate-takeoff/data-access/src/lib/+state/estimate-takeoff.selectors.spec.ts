@@ -75,4 +75,12 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toBe(true);
   });
+
+  it("getIsAutoFittingsToggled() should return the current 'isAutoFittingsToggled' status", () => {
+    const storeState = { estimateTakeoff: { isAutoFittingsToggled: true } };
+
+    const result = estimateTakeoffQuery.getIsAutoFittingsToggled(storeState);
+
+    expect(result).toBe(true);
+  });
 });
