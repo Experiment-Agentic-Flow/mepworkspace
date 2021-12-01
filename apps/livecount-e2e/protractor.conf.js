@@ -102,7 +102,8 @@ exports.config = {
     // './specs/primaryAutoCount/createPrimaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
     // './specs/primaryAutoCount/createPrimaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
     // './specs/stickyNote/drawNote.e2e-spec.ts',
-    // './specs/stickyNote/deleteNoteVerifyGreenToaster.e2e-spec.ts'
+    // './specs/stickyNote/deleteNoteVerifyGreenToaster.e2e-spec.ts',
+    // './specs/manualCount/splitUnlinkedManualCount.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
