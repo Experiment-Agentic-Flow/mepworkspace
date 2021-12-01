@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
@@ -28,5 +28,9 @@ export class AnnotationLayerComponent implements OnInit {
 
   onManageLayerClosed() {
     this.layersFacade.toggleManageLayerSlider(false);
+  }
+
+  onSelectedAnnotationLayerChanged(layer: LayerNode) {
+    this.stateService.selectedAnnotationLayerChanged(layer.id);
   }
 }

@@ -13,6 +13,7 @@ export class SharedLayerStateService extends StateService {
   featureLayers$: Observable<boolean>;
   styles$: Observable<Style[]>;
   selectedAnnotationLayerId$: Observable<string>;
+  selectedAnnotationLayerChanged = (layerId: string) => this.annotationsFacade.selectedAnnotationLayerChanged(layerId);
 
   constructor(
     private licenseFacade: LicenseFacade,
