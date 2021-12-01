@@ -121,11 +121,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe(applicationId => {
       this.applicationId = applicationId;
     });
-    this.statuses = Object.entries(this.translocoService.translateObject('status')).map(([key, value]) => ({
+    this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(([key, value]) => ({
       type: key,
       name: value,
     }));
-    this.contentLanguages = Object.entries(this.translocoService.translateObject('estimates.contentLanguageTypes')).map(
+    this.contentLanguages = Object.entries(this.translocoService.translateObject('mepEstimates.estimates.contentLanguageTypes')).map(
       ([key, value]) => ({
         type: key,
         name: value,
@@ -278,7 +278,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
       ];
       this.currentContentLanguageName = this.translocoService.translate(
-        `estimates.contentLanguageTypes.${currentContentLanguageType}`
+        `mepEstimates.estimates.contentLanguageTypes.${currentContentLanguageType}`
       );
       this.setControlValue('contentLanguageSelector', {
         type: currentContentLanguageType,
@@ -369,9 +369,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   getTranslatedLabor(laborItem: LaborUnits) {
     switch (laborItem) {
       case LaborUnits.MCAALabor:
-        return this.translocoService.translate('estimates.mcaaLaborTranslationKey');
+        return this.translocoService.translate('mepEstimates.estimates.mcaaLaborTranslationKey');
       case LaborUnits.TrimbleLabor:
-        return this.translocoService.translate('estimates.trimbleLaborTranslationKey');
+        return this.translocoService.translate('mepEstimates.estimates.trimbleLaborTranslationKey');
     }
   }
 }

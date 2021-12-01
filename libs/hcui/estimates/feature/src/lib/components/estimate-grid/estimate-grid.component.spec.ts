@@ -647,7 +647,7 @@ describe('EstimateGridComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimates.createEstimate');
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.createEstimate');
     });
 
     it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
