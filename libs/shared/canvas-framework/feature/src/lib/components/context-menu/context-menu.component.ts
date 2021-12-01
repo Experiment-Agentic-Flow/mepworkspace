@@ -24,6 +24,7 @@ export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
   @Input() isInAdderMode: boolean;
+  @Input() isInElevationMode: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
@@ -191,6 +192,16 @@ export class ContextMenuComponent implements OnDestroy {
           });
         }
       }
+      else if(this.canvasSettings.verticalLength === "Elevation") {
+        if (this.contextProcessor.canToggleElevation(contextInfo)) {
+          this.items.push({
+            id: 'toggleElevationMenuItem',
+            text: this.getElevationMenuItemText(),
+            cssStyle: '',
+            callback: () => this.canvasManager.toggleElevationMode(!this.isInElevationMode),
+          });
+        }
+      }
     }
 
     if (this.contextProcessor.canUndoInRun(contextInfo)) {
@@ -218,6 +229,14 @@ export class ContextMenuComponent implements OnDestroy {
     }
     return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.disable');
   }
+
+  private getElevationMenuItemText() {
+    if(!this.isInElevationMode) {
+      return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.enable');
+    }
+    return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.disable');
+  }
+
 
   private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
     if (!this.contextProcessor.canChangeZOrder(contextInfo)) {

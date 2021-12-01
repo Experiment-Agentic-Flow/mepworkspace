@@ -602,6 +602,10 @@
       "adder": {
         "enable": "Enable Adders",
         "disable": "Disable Adders"
+      },
+      "elevation": {
+        "enable": "Enable Elevation",
+        "disable": "Disable Elevation"
       }
     },
     "drawingScale": {
