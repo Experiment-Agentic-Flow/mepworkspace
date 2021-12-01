@@ -160,103 +160,6 @@ export default class Utilities {
     }
   }
 
-  /**
-   * Selects a group of objects by id, setting them active, displaying shadows and decorations
-   * @param {groupId} id.
-   */
-  selectObjectsByGroup(groupId: string) {
-    if (!groupId) {
-      return;
-    }
-
-    const group = Selector.getObjectGroup(groupId.toLowerCase());
-    ActiveCanvas.activeSelectionGroupId = groupId;
-
-    group.forEach((obj) => {
-      obj.set('active', true);
-
-      this.updateSelectedObjectDecorations(obj);
-
-      obj.set('shadow', this.annotationObjectStyler.createSelectShadow());
-    });
-    return group;
-  }
-
-  private updateSelectedObjectDecorations(obj) {
-    if (obj.type === 'line' && obj.isIsometric && obj.decorations && obj.decorations.length > 0) {
-      obj.showDecorations(false);
-      obj.decorations = null;
-    }
-
-    if ([AnnotationsConstants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
-      return;
-    }
-
-    let showDecorations = false;
-    if (obj.type === 'line') {
-      const isDimensionLine = obj.groupType === 'dimensionLine';
-      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
-        if (!obj.decorations) {
-          const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
-          const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
-          this.decoration.attach(obj, lengthTextObj, isDimensionLine);
-        }
-
-        showDecorations = true;
-      }
-    } else if (obj.type === 'circle') {
-      if (obj.decorations && obj.decorations.length > 0) {
-        const containsAdderOrElevation = obj.adder || obj.elevation;
-        if (containsAdderOrElevation) {
-          showDecorations = true;
-        }
-      }
-    }
-
-    if (showDecorations) {
-      obj.updateDecorations();
-      obj.visibleDecorations = true;
-      obj.showDecorations(true);
-    }
-  }
-
-  /**
-   * Clears selected objects by groupId
-   * @param {groupId} id.
-   */
-  deselectObjectsByGroup(groupId: string) {
-    if (groupId) {
-      var group = Selector.getObjectGroup(groupId.toLowerCase());
-      ActiveCanvas.activeSelectionGroupId = '';
-      for (var item in group) {
-        if (group.hasOwnProperty(item)) {
-          if (group[item].decorations) {
-            group[item].showDecorations(false);
-          }
-          if ((group[item].counted && group[item].takeoffId) || !Utilities.isObjectTakeoffType(group[item])) {
-            group[item].set('shadow', null);
-          } else if (Config.renderShadows) {
-            group[item].set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
-          } else {
-            group[item].set('shadow', null);
-          }
-        }
-      }
-      return group;
-    }
-  }
-
-  selectObjectsByTakeoff(takeoffId: string) {
-    var group = Selector.getObjectsByTakeoffId(takeoffId);
-
-    for (var item in group) {
-      if (group.hasOwnProperty(item)) {
-        this.selectObjectsByGroup(group[0].groupId);
-      }
-    }
-    return group;
-  }
-
   static resetActiveTool() {
     ActiveTool.setDefaultTool();
     CallbackHandler.invokeToggleForegroundCanvasCallback(false);
@@ -283,12 +186,6 @@ export default class Utilities {
         this.setObjectSelectionBehavior(objects[obj]);
       }
     }
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-
-  clearSelection() {
-    ActiveCanvas.canvas.discardActiveObject();
-    this.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     ActiveCanvas.canvas.requestRenderAll();
   }
 
@@ -361,10 +258,6 @@ export default class Utilities {
     );
   }
 
-  setObjectSpecialStyle(obj) {
-    this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
-  }
-
   static isObjectTakeoffType(object: any) {
     switch (object.groupType) {
       case 'connectedLine':
@@ -382,9 +275,6 @@ export default class Utilities {
   }
 
   static recalculateLineFromPoint(p, annotationObjectInfo: AnnotationObjectInfo) {
-    //calculate and update the length indicator (todo: further refactor into util helpers, so much redundant redundancy)
-    let line1Length, line2Length, line1RawLength, line2RawLength;
-
     const connection1 = p.connections.find((c) => c.attach === 'end');
     const connection2 = p.connections.find((c) => c.attach === 'start');
     const line1 = connection1?.line;
@@ -422,42 +312,42 @@ export default class Utilities {
         'y2': abs.top,
         'rawLength': lengths.rawLength,
         'length': lengths.length
-    });
-      
-    line1.setCoords();
+      });
+        
+      line1.setCoords();
 
-    if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
-      if (line1.decorations) {
-          line1.updateDecorations(true);
-          line1.showDecorations(true);
+      if (p.groupType !== 'calibrationLine' && p.groupType !== 'arrow') { //things we don't need the line length displayed
+        if (line1.decorations) {
+            line1.updateDecorations(true);
+            line1.showDecorations(true);
+        }
       }
-    }
-  } 
-}
-
-private static getLineLengths(line, x, y, isIsometric, absoluteCoords){
-  let lineRawLength = Calculate.getLineLength(x, y, absoluteCoords.left, absoluteCoords.top);
-  let lineLength = 0;
-
-  if (!line.counted){
-    return {rawLength: 0, length: 0};
+    } 
   }
 
-  if (!isIsometric) {
-    if (line.detailScaleMultiplier) {
-        lineLength = (lineRawLength * line.detailScaleMultiplier);
+  private static getLineLengths(line, x, y, isIsometric, absoluteCoords){
+    let lineRawLength = Calculate.getLineLength(x, y, absoluteCoords.left, absoluteCoords.top);
+    let lineLength = 0;
+
+    if (!line.counted){
+      return {rawLength: 0, length: 0};
+    }
+
+    if (!isIsometric) {
+      if (line.detailScaleMultiplier) {
+          lineLength = (lineRawLength * line.detailScaleMultiplier);
+      } else {
+          lineLength = (lineRawLength * Config.SCALEMULTIPLIER);
+      }
+
+      lineLength = Math.round(lineLength * 1e2) / 1e2;
     } else {
-        lineLength = (lineRawLength * Config.SCALEMULTIPLIER);
+        lineRawLength = line.rawLength;
+        lineLength = line.length;
     }
 
-    lineLength = Math.round(lineLength * 1e2) / 1e2;
-  } else {
-      lineRawLength = line.rawLength;
-      lineLength = line.length;
+    return {rawLength: lineRawLength, length: lineLength};
   }
-
-  return {rawLength: lineRawLength, length: lineLength};
-}
 
   static getObjectGroupCounts(group: any) {
     var count = 0;
@@ -587,7 +477,6 @@ private static getLineLengths(line, x, y, isIsometric, absoluteCoords){
       return false;
     }
   }
-
   //TODO refactor these to use decorations class moved to global for now
   static clearCanvasTextObjects() {
     ActiveCanvas.canvas.remove(ActiveCanvas.line1Text);
@@ -613,20 +502,7 @@ private static getLineLengths(line, x, y, isIsometric, absoluteCoords){
       }
     }
   }
-
-  connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
-    // move inc line from object to next vertex in connectedObjects
-
-    for (var obj in connectedObjects) {
-      if (connectedObjects.hasOwnProperty(obj)) {
-        if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].ordinal === ordinal) {
-          this.connection.connect(connectedObjects[obj], connections);
-          connectedObjects[obj].updateConnections();
-        }
-      }
-    }
-  }
-
+  
   /**
    * @return {Promise<string[]>}
    * quick fixes may have butchered this function
@@ -689,4 +565,125 @@ private static getLineLengths(line, x, y, isIsometric, absoluteCoords){
       }
     }
   }
+
+  clearSelection() {
+    ActiveCanvas.canvas.discardActiveObject();
+    this.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
+    ActiveCanvas.canvas.requestRenderAll();
+  }
+
+  /**
+   * Selects a group of objects by id, setting them active, displaying shadows and decorations
+   * @param {groupId} id.
+   */
+   selectObjectsByGroup(groupId: string) {
+    if (!groupId) {
+      return;
+    }
+
+    const group = Selector.getObjectGroup(groupId.toLowerCase());
+    ActiveCanvas.activeSelectionGroupId = groupId;
+
+    group.forEach((obj) => {
+      obj.set('active', true);
+
+      this.updateSelectedObjectDecorations(obj);
+
+      obj.set('shadow', this.annotationObjectStyler.createSelectShadow());
+    });
+    return group;
+  }
+
+  private updateSelectedObjectDecorations(obj) {
+    if (obj.type === 'line' && obj.isIsometric && obj.decorations && obj.decorations.length > 0) {
+      obj.showDecorations(false);
+      obj.decorations = null;
+    }
+
+    if ([AnnotationsConstants.GROUP_TYPE.highlighterLine, 'arrow'].includes(obj.groupType)) {
+      return;
+    }
+
+    let showDecorations = false;
+    if (obj.type === 'line') {
+      const isDimensionLine = obj.groupType === 'dimensionLine';
+      if ((isDimensionLine || Config.showSegmentLength) && obj.counted && obj.length > 0) {
+        if (!obj.decorations) {
+          const lengthText = !obj.isIsometric ? obj.length + Config.DRAWINGSCALE.drawingUoM.abbreviation : obj.isoText;
+          const lengthTextObj = Decoration.drawLengthText(lengthText, { groupType: obj.groupType });
+          this.decoration.attach(obj, lengthTextObj, isDimensionLine);
+        }
+
+        showDecorations = true;
+      }
+    } else if (obj.type === 'circle') {
+      if (obj.decorations && obj.decorations.length > 0) {
+        const containsAdderOrElevation = obj.adder || obj.elevation;
+        if (containsAdderOrElevation) {
+          showDecorations = true;
+        }
+      }
+    }
+
+    if (showDecorations) {
+      obj.updateDecorations();
+      obj.visibleDecorations = true;
+      obj.showDecorations(true);
+    }
+  }
+
+  /**
+   * Clears selected objects by groupId
+   * @param {groupId} id.
+   */
+  deselectObjectsByGroup(groupId: string) {
+    if (groupId) {
+      var group = Selector.getObjectGroup(groupId.toLowerCase());
+      ActiveCanvas.activeSelectionGroupId = '';
+      for (var item in group) {
+        if (group.hasOwnProperty(item)) {
+          if (group[item].decorations) {
+            group[item].showDecorations(false);
+          }
+          if ((group[item].counted && group[item].takeoffId) || !Utilities.isObjectTakeoffType(group[item])) {
+            group[item].set('shadow', null);
+          } else if (Config.renderShadows) {
+            group[item].set('shadow', this.annotationObjectStyler.createUnlinkedShadow());
+          } else {
+            group[item].set('shadow', null);
+          }
+        }
+      }
+      return group;
+    }
+  }
+
+  selectObjectsByTakeoff(takeoffId: string) {
+    var group = Selector.getObjectsByTakeoffId(takeoffId);
+
+    for (var item in group) {
+      if (group.hasOwnProperty(item)) {
+        this.selectObjectsByGroup(group[0].groupId);
+      }
+    }
+    return group;
+  }
+
+  connectLineByOrdinal(connections: ObjectConnection[], ordinal: number, connectedObjects: any) {
+    // move inc line from object to next vertex in connectedObjects
+
+    for (var obj in connectedObjects) {
+      if (connectedObjects.hasOwnProperty(obj)) {
+        if (connectedObjects[obj].type === 'circle' && connectedObjects[obj].ordinal === ordinal) {
+          this.connection.connect(connectedObjects[obj], connections);
+          connectedObjects[obj].updateConnections();
+        }
+      }
+    }
+  }
+
+  setObjectSpecialStyle(obj) {
+    this.annotationObjectStyler.setSpecialStyle(obj, { renderShadows: Config.renderShadows });
+  }
+
 }

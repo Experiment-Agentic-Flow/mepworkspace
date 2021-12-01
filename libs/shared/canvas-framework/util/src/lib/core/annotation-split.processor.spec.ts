@@ -55,91 +55,90 @@ describe('AnnotationSplitProcessor', () => {
     it('should not save the objects if event is null', () => {
       annotationSplitProcessor.splitAnnotationGroup(null)
 
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
     });
 
-    it('should not save the objects if objects to split is null', () => {
-      annotationSplitProcessor.splitAnnotationGroup({})
-
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
-    });
-
-    it('should not save the objects if objects to split is empty', () => {
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
-      annotationSplitProcessor.splitAnnotationGroup({objects: []})
-
-      expect(ActiveCanvas.canvas.getPointer).not.toHaveBeenCalled();
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
-    });
-
-    it('should not save the objects if the pointer location is null', () => {
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => null);
-     
-      annotationSplitProcessor.splitAnnotationGroup({objects: [{id:"1234"}]});
-
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
-    });
-
-    it('should not save the objects if no annotations were denoted as part of the split null check ', () => {
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => { return {x:123}});
-
+    it('should not save the objects if selectedObject is null ', () => {
       const event = {
-        objects: [{id:"1234"}],
-        group: null 
+        selectedObject: null
       }
      
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
     });
 
-    it('should not save the objects if no annotations were denoted as part of the split', () => {
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => { return {x:123}});
+    it('should not save the objects if objects to split is null', () => {
+      const event = {
+        selectedObject: {id: "123"},
+        objects: null
+      }
+      annotationSplitProcessor.splitAnnotationGroup(event);
 
+      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+    });
+
+    it('should not save the objects if the annotation group is null ', () => {
       const event = {
         objects: [{id:"1234"}],
+        selectedObject: {id: "123"},
+        group: null,
+      }
+     
+      annotationSplitProcessor.splitAnnotationGroup(event);
+
+      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+    });
+
+    it('should not save the objects if the annotation group is empty', () => {
+      const event = {
+        objects: [{id:"1234"}],
+        selectedObject: {id: "123"},
         group: [] 
       }
      
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
     });
 
+    it('should not save the objects if objects to split is empty', () => {
+      const event = {
+        selectedObject: {id: "123"},
+        objects: [],
+        group: [{id:"1234"}],
+      }
+      annotationSplitProcessor.splitAnnotationGroup(event);
+
+      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
+    });
 
     it('should not save the objects if no NEW annotations were denoted as part of the split', () => {
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => { return {x:123}});
-
       const annotation = {groupId:"1234"}
       const event = {
         objects: [annotation],
+        selectedObject: {id: "123"},
         group: [annotation] 
       }
      
       annotationSplitProcessor.splitAnnotationGroup(event);
 
-      expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
       expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();
     });
 
     describe('splitPointGroup', () => {
       it('should save the objects if NEW annotations were denoted as part of the split and is a group of points', () => {
-        (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => { return {x:123}});
         spyOn(ObjectUtils, 'generateGuid').and.returnValue("NEW_GUID");      
   
         const annotation = {id:"456", groupId:"1234", takeoffId: "123"}
         const event = {
           objects: [annotation],
-          group: [{id:"1234", groupId:"1234", takeoffId: "123"},annotation] 
+          group: [{id:"1234", groupId:"1234", takeoffId: "123"},annotation] ,
+          selectedObject: {}
         }
        
         annotationSplitProcessor.splitAnnotationGroup(event);
   
-        expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
         expect(dataSerializer.saveObjectsAsTransaction).toHaveBeenCalledWith(
           [annotation,{id:"1234", groupId:"NEW_GUID"}],
           { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
@@ -147,24 +146,21 @@ describe('AnnotationSplitProcessor', () => {
     });
 
     describe('split Connected Line At A Point', () => {
-      it('should call splitConnectedLineAtACirclePoint if groupType is connectedLine and selected split location is a point', () => {
-        (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => { return {x:123}});
-        spyOn(ObjectUtils, 'generateGuid').and.returnValue("NEW_GUID");      
-
+      it('should call splitConnectedLineAtACirclePoint if groupType is connectedLine, selectedObject is not null and selected split location is a point', () => {
         spyOn(annotationSplitProcessor,"splitConnectedLineAtACirclePoint").and.returnValue();
   
         const annotationCircle1 = {groupId:"1234", type: "circle"}
         const annotationLine = {groupId:"1234", type: "line"}
-        const annotationCircle2 = {groupId:"1234", type: "circle"}
+        const annotationCircle2 = {groupId:"1234", type: "circle",groupType: "connectedLine"}
 
         const event = {
           objects: [annotationCircle2],
-          group: [{groupType: "connectedLine", annotations: [annotationCircle1,annotationLine, annotationCircle2] }]
+          group: [{annotations: [annotationCircle1,annotationLine, annotationCircle2] }],
+          selectedObject: annotationCircle2
         }
        
         annotationSplitProcessor.splitAnnotationGroup(event);
   
-        expect(ActiveCanvas.canvas.getPointer).toHaveBeenCalledWith(event);
         expect(annotationSplitProcessor.splitConnectedLineAtACirclePoint).toHaveBeenCalledWith(annotationCircle2,event.group);
       });
     });
@@ -172,7 +168,6 @@ describe('AnnotationSplitProcessor', () => {
   describe('splitConnectedLineAtACirclePoint', () => {
     it('should save two groups of annotations split at the point selected ', () => {
       let uniqueId = 0;
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => { return {x:123}});
       spyOn(ObjectUtils, 'generateGuid').and.callFake(() => {
         uniqueId++;
         return "NEW_GUID_" + uniqueId;
@@ -209,26 +204,6 @@ describe('AnnotationSplitProcessor', () => {
         annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle2,selectedGroup);
 
         expect(dataSerializer.saveObjectsAsTransaction).toHaveBeenCalledWith(expectedGroup, { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
-    });
-
-    it('should not save two groups of annotations if the point to split from is the first point in the line', () => {
-      (ActiveCanvas.canvas.getPointer as jasmine.Spy).and.callFake(() => { return {x:123}});
-      spyOn(ObjectUtils, 'generateGuid').and.returnValue("NEW_GROUP_ID");      
-
-      spyOn(utilities,"setObjectSpecialStyle").and.returnValue();
-      spyOn(annotationSplitProcessor,"addCircleToLine").and.returnValue();
-  
-      const annotationCircle1 = {groupId:"1234", type: "circle", id: "1"}
-      const annotationLine = {groupId:"1234", type: "line", id: "2"}
-      const annotationCircle2 = {groupId:"1234", type: "circle", id: "3"}
-      const annotationLine2 = {groupId:"1234", type: "line", id: "4"}
-      const annotationCircle3 = {groupId:"1234", type: "circle", id: "5"}
-
-      const selectedGroup = [annotationCircle1,annotationLine, annotationCircle2,annotationLine2,annotationCircle3] 
-        
-      annotationSplitProcessor.splitConnectedLineAtACirclePoint(annotationCircle1,selectedGroup);
-
-      expect(dataSerializer.saveObjectsAsTransaction).not.toHaveBeenCalled();         
     });
   });
 

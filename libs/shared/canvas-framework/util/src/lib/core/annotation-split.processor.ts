@@ -5,6 +5,10 @@ import Utilities from "./utilities";
 import { Injectable } from "@angular/core";
 import Connection, { ObjectConnection, ObjectConnectionIds } from "./connection";
 
+enum AttachPoint{
+  start = 'start',
+  end = 'end'
+}
 @Injectable({
     providedIn: 'root',
 })
@@ -22,14 +26,9 @@ export class AnnotationSplitProcessor {
       return;
     }
 
-    const objectsToSplit = event.objects;
-    if (!objectsToSplit || objectsToSplit.length < 1){
+    const selectedObject = event.selectedObject;
+    if (!selectedObject){
       return;
-    }
-
-    const location = ActiveCanvas.canvas.getPointer(event);
-    if (!location) {
-        return;
     }
 
     const selectedAnnotationGroup = event.group;
@@ -37,14 +36,21 @@ export class AnnotationSplitProcessor {
       return;
     }
 
-    if (selectedAnnotationGroup[0].groupType === 'connectedLine') {
-      if (objectsToSplit.type === 'line') {
+    if (selectedObject.groupType === 'connectedLine') {
+      if (selectedObject.type === 'line') {
         //to be implemented when splitting from middle of a line
-    } else {
-        this.splitConnectedLineAtACirclePoint(objectsToSplit[0], selectedAnnotationGroup);
-    }
-    } else {
-        this.splitPointGroup(objectsToSplit, selectedAnnotationGroup);
+      } 
+      else {
+        this.splitConnectedLineAtACirclePoint(selectedObject, selectedAnnotationGroup);
+      }
+    } 
+    else {
+      const objectsToSplit = event.objects;
+      if (!objectsToSplit || objectsToSplit.length < 1){
+        return;
+      }
+
+      this.splitPointGroup(objectsToSplit, selectedAnnotationGroup);
     }
   }
 
@@ -68,11 +74,6 @@ export class AnnotationSplitProcessor {
   splitConnectedLineAtACirclePoint(circleToSplitFrom,selectedAnnotationGroup ){
     //Split into 2 annotation groups
     const indexOfCircleToSplitFrom = selectedAnnotationGroup.indexOf(circleToSplitFrom);
-
-    //Dont split if this is the first point in the line
-    if (indexOfCircleToSplitFrom < 1){
-      return;
-    }
 
     const newGroupId = ObjectUtils.generateGuid();
     const newGroup = selectedAnnotationGroup.splice(0,indexOfCircleToSplitFrom)
@@ -116,7 +117,7 @@ export class AnnotationSplitProcessor {
     });
 
     this.connectLineToCircle(line,newCircle, AttachPoint.end);
-    line.canvas && line.canvas.add(newCircle);
+    line.canvas.add(newCircle);
     newCircle.setCoords();
     Utilities.recalculateLineFromPoint(newCircle, this.annotationObjectInfo);
   }
@@ -132,7 +133,7 @@ export class AnnotationSplitProcessor {
     const lerpForDesired = desiredDistance / line.rawLength;
 
     // if the line is too short to fit a circle in the desired location, then it goes in the middle
-    let lerpRatio = Math.min(lerpForDesired, .5);
+    const lerpRatio = Math.min(lerpForDesired, .5);
 
     const start = new fabric.Point(line.x2, line.y2);
     const end = new fabric.Point(line.x1, line.y1);
@@ -155,7 +156,3 @@ export class AnnotationSplitProcessor {
   }
 }
 
-enum AttachPoint{
-  start = 'start',
-  end = 'end'
-}
