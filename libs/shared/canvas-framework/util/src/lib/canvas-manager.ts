@@ -404,6 +404,14 @@ export class CanvasManager {
     });
   }
 
+  toggleElevationMode(state: boolean) {
+    ActiveCanvas.adderMode = state;
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.toggleElevationModeCallback,
+      type: 'notify',
+      data: state,
+    });
+  }
   extractBackground() {
     let canvasData = ActiveCanvas.canvas.toSVG({
       viewBox: {

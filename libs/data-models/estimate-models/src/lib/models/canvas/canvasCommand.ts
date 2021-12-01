@@ -158,6 +158,7 @@ export enum CANVAS_CALLBACK {
   foregroundCanvasCallback = 'foregroundCanvasCallback',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
   toggleAdderModeCallback = 'toggleAdderModeCallback',
+  toggleElevationModeCallback = 'toggleElevationModeCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack'
 }
 
