@@ -648,45 +648,43 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   private setElevationToElement(elevation, elevationPoint) {
-    if (elevation !== 0) {
-      const increseElevation = elevation >= elevationPoint.elevation;
+    const increseElevation = elevation >= elevationPoint.elevation;
 
-      const bindInfo = {
-        left: elevationPoint.left,
-        top: elevationPoint.top,
-        radius: elevationPoint.radius,
-        solidStroke: true,
-        bindObj: {},
-      };
+    const bindInfo = {
+      left: elevationPoint.left,
+      top: elevationPoint.top,
+      radius: elevationPoint.radius,
+      solidStroke: true,
+      bindObj: {},
+    };
 
-      this.elevationChanged = false;
+    this.elevationChanged = false;
 
-      elevationPoint.elevation = elevation;
+    elevationPoint.elevation = elevation;
 
-      if (elevationPoint.ordinal > 1) {
-        const indicatorStyle = increseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-        const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-        this.decoration.attach(elevationPoint, crossPoint.line1, true);
-        this.decoration.attach(elevationPoint, crossPoint.line2, true);
-      }
-
-      const elevationText = Decoration.drawElevationText(
-        elevationPoint.elevation,
-        Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        null
-      );
-      this.decoration.attach(elevationPoint, elevationText, true);
-
-      elevationPoint.showDecorations(false);
-
-      if (elevationPoint.decorations) {
-        elevationPoint.visibleDecorations = true; // force to display the elevation and cross point
-        elevationPoint.updateDecorations(false);
-        elevationPoint.showDecorations(true, true);
-      }
-
-      this.canvas.requestRenderAll();
+    if (elevationPoint.ordinal > 1) {
+      const indicatorStyle = increseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+      const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+      this.decoration.attach(elevationPoint, crossPoint.line1, true);
+      this.decoration.attach(elevationPoint, crossPoint.line2, true);
     }
+
+    const elevationText = Decoration.drawElevationText(
+      elevationPoint.elevation,
+      Config.DRAWINGSCALE.drawingUoM.abbreviation,
+      null
+    );
+    this.decoration.attach(elevationPoint, elevationText, true);
+
+    elevationPoint.showDecorations(false);
+
+    if (elevationPoint.decorations) {
+      elevationPoint.visibleDecorations = true; // force to display the elevation and cross point
+      elevationPoint.updateDecorations(false);
+      elevationPoint.showDecorations(true, true);
+    }
+
+    this.canvas.requestRenderAll();
   }
 
   private setContinuedRunValues(runInfo: any) {
