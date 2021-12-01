@@ -5,7 +5,7 @@
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [(visible)]="isPopUpVisible"
-    title="{{ isNewEstimate ? t('estimates.createEstimate') : t('estimates.editEstimate') }}"
+    title="{{ isNewEstimate ? t('mepEstimates.estimates.createEstimate') : t('mepEstimates.estimates.editEstimate') }}"
     [tabIndex]="-1"
     id="estimatePopup"
     [showCloseButton]="false"
@@ -28,7 +28,7 @@
       <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
         <input type="hidden" name="id" formControlName="id" />
         <div class="form-group">
-          <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.estimateNameLabel') }}</label>
+          <label class="theme-input-label t-input-required-asterisk">{{ t('mepEstimates.estimates.estimateNameLabel') }}</label>
           <input
             #estimateName
             id="estimateName"
@@ -36,28 +36,28 @@
             [class.invalid]="showWarningForInvalidEstimateName"
             name="estimateName"
             formControlName="estimateName"
-            [placeholder]="t('estimates.estimateNamePlaceholder')"
+            [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
             mepClearButton
           />
           <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
-            {{ t('estimates.nameRequired') }}
+            {{ t('mepEstimates.estimates.nameRequired') }}
           </label>
         </div>
 
         <div class="form-group">
-          <label class="theme-input-label">{{ t('estimates.estimateID') }}</label>
+          <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateID') }}</label>
           <input
             id="estimateId"
             class="theme-input input-with-clear"
             name="estimateId"
             formControlName="estimateId"
-            [placeholder]="t('estimates.estimateIdPlaceholder')"
+            [placeholder]="t('mepEstimates.estimates.estimateIdPlaceholder')"
             mepClearButton
           />
         </div>
 
         <div class="form-group">
-          <label class="theme-input-label">{{ t('estimates.estimateStatus') }} </label>
+          <label class="theme-input-label">{{ t('mepEstimates.estimates.estimateStatus') }} </label>
           <ng-select
             id="estimateStatus"
             class="estimate-status-select"
@@ -73,15 +73,15 @@
         </div>
 
         <div class="form-group">
-          <label class="theme-input-label">{{ t('estimates.submitDate') }}</label>
+          <label class="theme-input-label">{{ t('mepEstimates.estimates.submitDate') }}</label>
           <dx-date-box
             id="submitDate"
             name="submitDate"
             formControlName="submitDate"
             type="date"
-            placeholder="{{ t('estimates.submitDatePlaceholder') }}"
+            placeholder="{{ t('mepEstimates.estimates.submitDatePlaceholder') }}"
             [useMaskBehavior]="true"
-            displayFormat="{{ t('estimates.submitDateDisplayFormat') }}"
+            displayFormat="{{ t('mepEstimates.estimates.submitDateDisplayFormat') }}"
             pickerType="calendar"
             applyValueMode="useButtons"
             cancelButtonText="{{ t('cancel') }}"
@@ -91,7 +91,7 @@
         </div>
 
         <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-          <label class="theme-input-label">{{ t('estimates.laborUnits') }} </label>
+          <label class="theme-input-label">{{ t('mepEstimates.estimates.laborUnits') }} </label>
           <ng-select
             id="laborUnits"
             class="estimate-laborUnits-select"
@@ -116,17 +116,17 @@
           </ng-select>
           <div>
             <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
-              {{ t('estimates.mcaaNotSetOrExpiredPart1') }}
+              {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
               <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
-                t('estimates.mcaaNotSetOrExpiredPart2')
+                t('mepEstimates.estimates.mcaaNotSetOrExpiredPart2')
               }}</a>
-              {{ t('estimates.mcaaNotSetOrExpiredPart3') }}
+              {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart3') }}
             </label>
           </div>
         </div>
 
         <div class="form-group" *ngIf="!(isUkLicense || isCHLicense)">
-          <label class="theme-input-label  t-input-required-asterisk">{{ t('estimates.measurementUnits') }}</label>
+          <label class="theme-input-label  t-input-required-asterisk">{{ t('mepEstimates.estimates.measurementUnits') }}</label>
           <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
             <input
               [id]="choice"
@@ -136,10 +136,10 @@
               formControlName="measurementUnits"
               [checked]="currentMeasuringUnit == choice"
             />
-            <label class="theme-radio-label" [for]="choice">{{ t('estimates.measurementUnitTypes.' + choice) }}</label>
+            <label class="theme-radio-label" [for]="choice">{{ t('mepEstimates.estimates.measurementUnitTypes.' + choice) }}</label>
           </div>
           <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
-            {{ t('estimates.unitsRequired') }}
+            {{ t('mepEstimates.estimates.unitsRequired') }}
           </label>
         </div>
 
@@ -147,12 +147,12 @@
           <ng-container *ngIf="isNewEstimate; then newEstimate; else editEstimate"> </ng-container>
 
           <ng-template #newEstimate>
-            <label class="theme-input-label t-input-required-asterisk">{{ t('estimates.contentLanguage') }} </label>
+            <label class="theme-input-label t-input-required-asterisk">{{ t('mepEstimates.estimates.contentLanguage') }} </label>
             <ng-select
               id="estimateContentLanguage"
               [items]="contentLanguages"
               formControlName="contentLanguageSelector"
-              placeholder="{{ t('estimates.contentLanguagePlaceholder') }}"
+              placeholder="{{ t('mepEstimates.estimates.contentLanguagePlaceholder') }}"
               bindLabel="name"
               [multiple]="false"
               [clearable]="false"
@@ -161,12 +161,12 @@
             >
             </ng-select>
             <label class="theme-input-error-message" *ngIf="showWarningForInvalidContentLanguage">
-              {{ t('estimates.contentLanguageRequired') }}
+              {{ t('mepEstimates.estimates.contentLanguageRequired') }}
             </label>
           </ng-template>
 
           <ng-template #editEstimate>
-            <label class="theme-input-label">{{ t('estimates.contentLanguage') }} </label>
+            <label class="theme-input-label">{{ t('mepEstimates.estimates.contentLanguage') }} </label>
             <div>
               <label class="content-language-label">{{ currentContentLanguageName }}</label>
             </div>
@@ -177,13 +177,13 @@
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelNewEstimate" (click)="closePopUp()">
-        {{ t('cancel') }}
+        {{ t('mepEstimates.cancel') }}
       </button>
     </dxi-toolbar-item>
 
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-primary" id="btnCreateNewEstimate" form="formEstimate" type="submit">
-        {{ isNewEstimate ? t('create') : t('save') }}
+        {{ isNewEstimate ? t('mepEstimates.estimates.create') : t('mepEstimates.estimates.save') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>
