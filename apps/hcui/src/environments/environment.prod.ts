@@ -59,7 +59,8 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
+    insertPoint: false
   },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
