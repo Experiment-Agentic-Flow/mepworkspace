@@ -432,6 +432,23 @@ describe('Annotations Selectors', () => {
     expect(result).toEqual(storeState.annotations.annotationGroups[0].annotations[0].styleId);
   })
 
+  it('should return undefined if annotation id is null', () => {
+    storeState = {
+      annotations: {
+        ...storeState.annotations,
+        selectedAnnotationGroupId: null,
+        annotationGroups: <AnnotationGroup[]>[{
+          id: '123',
+          user: {id: 'id', name: 'test'},
+          annotations: []
+        }]
+      }
+    }
+
+    const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
+    expect(result).toEqual(undefined);
+  });
+
   describe('getAnnotationCount', () => {
     it('should return selected annotation count', () => {
       storeState = {
