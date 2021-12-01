@@ -15,7 +15,8 @@ describe('SharedLayerStateService', () => {
   }
 
   const annotationsFacadeStub = <any>{
-    selectedAnnotationLayerId$: of()
+    selectedAnnotationLayerId$: of(),
+    selectedAnnotationLayerChanged() { }
   }
 
   beforeEach(() => {
@@ -51,6 +52,18 @@ describe('SharedLayerStateService', () => {
 
     const subject = TestBed.inject(SharedLayerStateService);
     subject.selectedAnnotationLayerId$.subscribe((layerId) => expect(layerId).toEqual('layer-id'));
+  });
+
+  it('should call selectedAnnotationLayerChanged on the annotationsFacade', () => {
+    const annotationsFacadeStub = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
+    annotationsFacadeStub.selectedAnnotationLayerChanged = () => { };
+
+    const facadeSpy = spyOn(annotationsFacadeStub, 'selectedAnnotationLayerChanged');
+    const subject = TestBed.inject(SharedLayerStateService);
+
+    subject.selectedAnnotationLayerChanged(<any>{});
+
+    expect(facadeSpy).toHaveBeenCalled();
   });
 
 });
