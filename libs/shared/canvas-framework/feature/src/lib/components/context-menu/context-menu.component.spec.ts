@@ -191,7 +191,7 @@ describe('ContextMenuComponent', () => {
           expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.enable');
 
           item.callback();
-          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+          expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalledWith(true);
         });
 
         it('should not show adders item if canToggleAdders is false', () => {
@@ -202,7 +202,7 @@ describe('ContextMenuComponent', () => {
           const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
           expect(item).not.toBeDefined();
 
-          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
+          expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
         });
 
         it('should not show adders item if canToggleAdders is true and isAddersAndElevationsEnabled is false', () => {
@@ -214,7 +214,7 @@ describe('ContextMenuComponent', () => {
           const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
           expect(item).not.toBeDefined();
 
-          expect(canvasManager.toggleAdderMode).not.toHaveBeenCalled();
+          expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
         });
 
         it('should show disable adders item if canToggleAdders is true and isInAdderMode is true', () => {
@@ -228,7 +228,7 @@ describe('ContextMenuComponent', () => {
           expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.disable');
 
           item.callback();
-          expect(canvasManager.toggleAdderMode).toHaveBeenCalledWith(false);
+          expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalledWith(false);
         });
 
         it('should show cancel item if run can be canceled', () => {

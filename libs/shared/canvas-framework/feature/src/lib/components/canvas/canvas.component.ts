@@ -63,7 +63,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
-  @Input() isInAdderMode: boolean;
+  @Input() isInAddersAndElevationsMode: boolean;
+  @Input() addersAndElevationsPaneOpen: boolean;
   @Input() adderValue: number;
 
   @Input() canvasCommand: CanvasCommand;
@@ -232,8 +233,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.canvasManager.setRunValid(changedProp.currentValue);
         }
 
-        if(propName === 'isInAdderMode') {
-          this.canvasManager.toggleAdderMode(changedProp.currentValue);
+        if(propName === 'isInAddersAndElevationsMode') {
+          this.canvasManager.setAddersAndElevationModeOnCanvas(changedProp.currentValue);
         }
 
         if(propName === 'adderValue') {

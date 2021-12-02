@@ -43,7 +43,7 @@ export default class ActiveCanvas {
 
   static calibratingScale = false;
   static adderValue = 0;
-  static adderMode = false;
+  static addersAndElevationsMode = false;
 
   static groupMode = true;
   static nextLinkedView: any = null;

@@ -75,7 +75,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountPanelOpen = false;
   isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
-  isInAdderMode = false;
+  isInAddersAndElevationsMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
   showAdderElevationPane = false;
@@ -137,13 +137,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
     if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
-      this.toggleAdderElevationPane(!this.showAdderElevationPane);
-      if (this.adderElevationMode === 'Adder') {
-        this.toggleAdderMode(!this.isInAdderMode);
-      }
-      if (this.adderElevationMode === 'Elevation') {
-        this.toggleAdderMode(false);
-      }
+     this.handleAddersAndElevations();
+    }
+  }
+
+  private handleAddersAndElevations(){
+    this.toggleAdderElevationPane(!this.showAdderElevationPane);
+    if (this.adderElevationMode === 'Adder') {
+      this.toggleAddersOrElevationsMode(!this.isInAddersAndElevationsMode);
+    }
+    if (this.adderElevationMode === 'Elevation') {
+      this.toggleAddersOrElevationsMode(false);
     }
   }
 
@@ -311,7 +315,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       if (this.activeTool !== 'connectedLine') {
         this.toggleAdderElevationPane(false);
-        this.toggleAdderMode(false);
+        this.toggleAddersOrElevationsMode(false);
       }
 
       this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
@@ -662,9 +666,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAutoCountSearchPatternVisible = true;
         this.isAutoCountToasterShown = !this.isAutoCountToasterShown;
         break;
-      case CANVAS_CALLBACK.toggleAdderModeCallback:
-        this.toggleAdderElevationPane(event.data);
-        this.toggleAdderMode(event.data);
+      case CANVAS_CALLBACK.toggleAdderAndElevationModeCallback:
+        this.handleAddersAndElevations();
         break;
     }
   }
@@ -907,8 +910,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  toggleAdderMode(state: boolean): void {
-    this.isInAdderMode = state;
+  toggleAddersOrElevationsMode(state: boolean): void {
+    this.isInAddersAndElevationsMode = state;
   }
 
   toggleAdderElevationPane(state: boolean): void {
