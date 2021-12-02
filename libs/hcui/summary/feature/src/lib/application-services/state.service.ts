@@ -30,7 +30,6 @@ export abstract class StateService {
   abstract isLuckinsPriceUpdateSuccess$: Observable<boolean>;
   abstract isLuckinsPriceUpdateUndefined$: Observable<boolean>;
   abstract isPriceUpdateAvailable$: Observable<boolean>;
-  abstract isFeatureProWbsEnabled$: Observable<boolean>;
   abstract isUKLicense$: Observable<boolean>;
   abstract luckinsDatePriceUpdateAvailable$: Observable<Date>;
   abstract selectedCustomer$: Observable<Customer>;
