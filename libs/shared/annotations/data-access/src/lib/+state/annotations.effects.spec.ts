@@ -764,7 +764,7 @@ describe('AnnotationEffects', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = <any>{ id: 'style1', lineColor: 'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0 };
+      const mockStyle = <any>{ id: 'style1', lineColor: 'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0, transparency: 1 };
       const mockCommand = <any>{
         command: 'updateObjectStyle',
         commandArgs: {
@@ -777,6 +777,7 @@ describe('AnnotationEffects', () => {
           strokeWidth: 1,
           vertexStroke: 'lineColor',
           styleId: 'style1',
+          transparency: 1
         },
         executeImmediately: true
       }

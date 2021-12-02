@@ -602,6 +602,7 @@ describe('ConnectedLineTool', () => {
           baseStroke: 'baseStroke',
           baseVertexStroke: 'baseVertexStroke',
           strokeWidth: 'strokeWidth',
+          opacity: 1,
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -627,6 +628,7 @@ describe('ConnectedLineTool', () => {
           detailScaleMultiplier: undefined,
           workspaceId: '',
           elevation: 0,
+          opacity: mockRunInfo.opacity,
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -912,6 +914,7 @@ describe('ConnectedLineTool', () => {
         baseStroke: 'baseStroke',
         baseVertexStroke: 'baseVertexStroke',
         strokeWidth: 'strokeWidth',
+        opacity: 1,
       };
       ActiveTool.tool.runInfo = mockRunInfo;
       ActiveTool.tool.continuedRun = true;
@@ -969,6 +972,7 @@ describe('ConnectedLineTool', () => {
             takeoffId: undefined,
             takeoffItem: undefined,
             vertexStroke: undefined,
+            opacity: undefined,
           },
         },
       });

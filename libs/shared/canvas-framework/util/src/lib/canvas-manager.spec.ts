@@ -144,7 +144,7 @@ describe('CanvasManager', () => {
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
-    CallbackHandler.invoke = () => {};
+    CallbackHandler.invoke = () => { };
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -914,7 +914,7 @@ describe('CanvasManager', () => {
     });
 
     it('should cancel run', () => {
-      const spyCancelRun = spyOn (canvasManager, 'cancelRun');
+      const spyCancelRun = spyOn(canvasManager, 'cancelRun');
       canvasManager.teardown();
 
       expect(spyCancelRun).toHaveBeenCalledWith(false);
@@ -1337,6 +1337,60 @@ describe('CanvasManager', () => {
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateObjectStyle', () => {
+
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+    });
+
+    it('should update styles with default transparency', () => {
+      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string, opacity: number };
+      groupObj1 = {
+        groupId: 'gid1',
+        id: 'go1',
+        text: 'text',
+        set: jasmine.createSpy('set'),
+        dirty: true,
+        type: 'circle',
+        opacity: 0,
+      };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+      const properties = { groupId: 'gid1', text: 'text', transparency: null };
+      
+      canvasManager.updateObjectStyle(properties);
+      const callArgs = (groupObj1.set as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
+      expect(callArgs.opacity).toEqual(1);
+    });
+
+    it('should update styles with given transparency', () => {
+      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string, opacity: number };
+      groupObj1 = {
+        groupId: 'gid1',
+        id: 'go1',
+        text: 'text',
+        set: jasmine.createSpy('set'),
+        dirty: true,
+        type: 'circle',
+        opacity: 0,
+      };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+      const properties = { groupId: 'gid1', text: 'text', transparency: 50 };
+      
+      canvasManager.updateObjectStyle(properties);     
+
+      const callArgs = (groupObj1.set as jasmine.Spy).calls.mostRecent().args[0];
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
+      expect(callArgs.opacity).toEqual(0.5);
     });
   });
 });
