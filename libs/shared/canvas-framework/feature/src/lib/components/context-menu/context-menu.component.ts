@@ -22,8 +22,7 @@ import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
 })
 export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
-  @Input() target: string;
-  @Input() isInAddersAndElevationsMode: boolean;
+  @Input() target: string;  
   @Input() addersAndElevationsPaneOpen: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
@@ -231,7 +230,7 @@ export class ContextMenuComponent implements OnDestroy {
   }
 
   private getAdderMenuItemText() {
-    if(!this.isInAddersAndElevationsMode) {
+    if(!this.addersAndElevationsPaneOpen) {
       return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.enable');
     }
     return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.disable');
