@@ -32,6 +32,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   @Output() close: EventEmitter<boolean> = new EventEmitter();
   @ViewChild('estimateName') estimateNameInput: ElementRef;
 
+  applicationId: string;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
 
@@ -56,7 +57,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isMCAAValid: boolean;
   isAlive: boolean;
   defaultMeasurementUnits: MeasurementUnits;
-  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -109,20 +109,18 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .subscribe((result) => {
         this.isMCAAValid = result;
       });
-
-    this.estimateStateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
-      this.isFeatureProWbsEnabled = result;
-    });
   }
 
   ngOnInit(): void {
     this.buildForm();
-
-    this.statuses = Object.entries(this.translocoService.translateObject('status')).map(([key, value]) => ({
+    this.estimateStateService.applicationId$.pipe(takeWhile(() => this.isAlive)).subscribe(applicationId => {
+      this.applicationId = applicationId;
+    });
+    this.statuses = Object.entries(this.translocoService.translateObject('mepEstimates.status')).map(([key, value]) => ({
       type: key,
       name: value,
     }));
-    this.contentLanguages = Object.entries(this.translocoService.translateObject('estimates.contentLanguageTypes')).map(
+    this.contentLanguages = Object.entries(this.translocoService.translateObject('mepEstimates.estimates.contentLanguageTypes')).map(
       ([key, value]) => ({
         type: key,
         name: value,
@@ -275,7 +273,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         Object.values(ContentLanguage).indexOf(this.estimateViewModel.contentLanguage as ContentLanguage)
       ];
       this.currentContentLanguageName = this.translocoService.translate(
-        `estimates.contentLanguageTypes.${currentContentLanguageType}`
+        `mepEstimates.estimates.contentLanguageTypes.${currentContentLanguageType}`
       );
       this.setControlValue('contentLanguageSelector', {
         type: currentContentLanguageType,
@@ -312,11 +310,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.mapFormFieldsToViewModel();
     if (this.isNewEstimate) {
       this.estimateFacade.createEstimate(this.estimateViewModel);
-      if (this.isFeatureProWbsEnabled) {
-        this.estimateStateService.resetUsedWorkBreakdowns();
-      } else {
-        this.estimateStateService.resetLastUserWbsNode();
-      }
+      this.estimateStateService.resetUsedWorkBreakdowns();
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }
@@ -366,9 +360,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   getTranslatedLabor(laborItem: LaborUnits) {
     switch (laborItem) {
       case LaborUnits.MCAALabor:
-        return this.translocoService.translate('estimates.mcaaLaborTranslationKey');
+        return this.translocoService.translate('mepEstimates.estimates.mcaaLaborTranslationKey');
       case LaborUnits.TrimbleLabor:
-        return this.translocoService.translate('estimates.trimbleLaborTranslationKey');
+        return this.translocoService.translate('mepEstimates.estimates.trimbleLaborTranslationKey');
     }
   }
 }

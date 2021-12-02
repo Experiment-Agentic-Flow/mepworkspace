@@ -117,7 +117,7 @@ export class DrawingsEffects {
     )
   );
 
-  
+
   convertDrawing$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
       return this.drawingService
@@ -140,7 +140,7 @@ export class DrawingsEffects {
     },
   }));
 
-  
+
   deleteDrawing$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
     concatMap((action) =>
@@ -156,7 +156,7 @@ export class DrawingsEffects {
     })
   ));
 
-  
+
   deleteDrawings$ = createEffect(() => this.actions$.pipe(
     ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
     concatMap((action) =>
@@ -168,7 +168,7 @@ export class DrawingsEffects {
     })
   ));
 
-  
+
   editDrawingName$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingName>(DrawingsActionTypes.EditDrawingName),
     concatMap((action) => {
@@ -182,8 +182,8 @@ export class DrawingsEffects {
     })
   ));
 
-  
-  getDrawingsWithAnnotations$ = createEffect(() =>  this.actions$.pipe(
+
+  getDrawingsWithAnnotations$ = createEffect(() => this.actions$.pipe(
     ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),
     concatMap(action => {
       return this.drawingService.getDrawingsWithAnnotations(action.payload).pipe(
@@ -199,7 +199,7 @@ export class DrawingsEffects {
     })
   ));
 
-  
+
   editDrawingStatus$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingStatus>(DrawingsActionTypes.EditDrawingStatus),
     concatMap((action) => {
@@ -213,7 +213,7 @@ export class DrawingsEffects {
     })
   ));
 
-  
+
   editDrawingOrder$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingOrder>(DrawingsActionTypes.EditDrawingOrder),
     concatMap((action) => {
@@ -227,47 +227,36 @@ export class DrawingsEffects {
     })
   ));
 
-  
+
   editDrawingScale$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingScale>(DrawingsActionTypes.EditDrawingScale),
-    withLatestFrom(this.stateService.enableNewScales$),
-    concatMap(([action, enableNewDrwingList]) => {
-      if (enableNewDrwingList) {
-        return this.drawingService.updateDrawingFullScale(action.drawingId, action.newScale).pipe(
-          mapTo(new EditDrawingScaleSuccess()),
-          catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
-            return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
-          })
-        );
-      } else {
-        return this.drawingService.updateDrawingScale(action.drawingId, action.newScale.id).pipe(
-          mapTo(new EditDrawingScaleSuccess()),
-          catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
-            return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
-          })
-        );
-      }
+    concatMap((action) => {
+      return this.drawingService.updateDrawingFullScale(action.drawingId, action.newScale).pipe(
+        mapTo(new EditDrawingScaleSuccess()),
+        catchError((err) => {
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
+          return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
+        })
+      );
     })
   ));
 
-  
+
   editMultipleDrawingsScale$ = createEffect(() => this.actions$.pipe(
-      ofType<EditMultipleDrawingsScale>(DrawingsActionTypes.EditMultipleDrawingsScale),
-      concatMap((action) => {
-        return this.drawingService.updateMultipleDrawingsFullScale(action.drawingIds, action.newScale).pipe(
-          map(() => new EditMultipleDrawingsScaleSuccess()),
-          catchError((_) => of(new EditMultipleDrawingsScaleError()))
-        );
-      })
+    ofType<EditMultipleDrawingsScale>(DrawingsActionTypes.EditMultipleDrawingsScale),
+    concatMap((action) => {
+      return this.drawingService.updateMultipleDrawingsFullScale(action.drawingIds, action.newScale).pipe(
+        map(() => new EditMultipleDrawingsScaleSuccess()),
+        catchError((_) => of(new EditMultipleDrawingsScaleError()))
+      );
+    })
   ));
 
-  
+
   editDrawingRotation$ = createEffect(() => this.actions$.pipe(
     ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
     concatMap((action) => {
-      return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(        
+      return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(
         mapTo(new EditDrawingRotationSuccess()),
         catchError((err) => {
           this.toastService.error(this.translocoService.translate('drawings.editDrawingRotation') + action.newRotation);
@@ -277,7 +266,7 @@ export class DrawingsEffects {
     })
   ));
 
-  
+
   loadDrawingScales$ = createEffect(() => this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
     run: (action: LoadDrawingScales, state: any) => {
       const isMetric: boolean = state.estimates.estimateList
@@ -307,27 +296,19 @@ export class DrawingsEffects {
     },
   }));
 
-  
+
   saveCalibratedDrawingScale$ = createEffect(() => this.actions$.pipe(
     ofType<SaveCalibratedDrawingScale>(DrawingsActionTypes.SaveCalibratedDrawingScale),
-    withLatestFrom(this.stateService.enableNewScales$),
-    concatMap(([action, enableNewDrawingList]) => {
-      if (enableNewDrawingList) {
-        return this.drawingService.updateDrawingFullScale(action.calibratedScale.drawingId, action.calibratedScale).pipe(
-          map((data) => new CalibratedScaleSaved(action.calibratedScale)),
-          catchError((error) => of(new SaveCalibratedDrawingScaleError(error)))
-        );
-      } else {
-        return this.scalesService.saveScale(action.calibratedScale).pipe(
-          map((data) => new CalibratedScaleSaved(data)),
-          catchError((error) => of(new SaveCalibratedDrawingScaleError(error)))
-        );
-      }
+    concatMap((action) => {
+      return this.drawingService.updateDrawingFullScale(action.calibratedScale.drawingId, action.calibratedScale).pipe(
+        map((data) => new CalibratedScaleSaved(action.calibratedScale)),
+        catchError((error) => of(new SaveCalibratedDrawingScaleError(error)))
+      );
     })
   ));
 
   // Conversion Serverless
-  
+
   requestUploadDrawingBatch$ = createEffect(() => this.actions$.pipe(
     ofType<RequestUploadDrawingBatch>(DrawingsActionTypes.RequestUploadDrawingBatch),
     concatMap((action) => this.drawingService.requestUploadDrawings(action.requests)
@@ -339,7 +320,7 @@ export class DrawingsEffects {
         })))
   ));
 
-  
+
   uploadDrawing$ = createEffect(() => this.actions$.pipe(
     ofType<UploadDrawing>(DrawingsActionTypes.UploadDrawing),
     concatMap((action) => this.drawingService.uploadDrawings(action.response, action.files)
@@ -351,7 +332,7 @@ export class DrawingsEffects {
   ));
 
 
-  
+
   queryUploadedDrawings$ = createEffect(() => this.actions$.pipe(
     ofType<QueryUploadedDrawings>(DrawingsActionTypes.QueryUploadedDrawings),
     concatMap((action) => {
