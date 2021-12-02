@@ -800,7 +800,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
+    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);   
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
