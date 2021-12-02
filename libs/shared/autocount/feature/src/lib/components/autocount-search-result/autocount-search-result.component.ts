@@ -12,7 +12,7 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
-  @Output() reviewOnDrawing = new EventEmitter();
+  @Output() reviewOnDrawing: EventEmitter<any> = new EventEmitter<any>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -20,6 +20,7 @@ export class AutoCountSearchResultComponent {
   ignoreCounted = false;
   allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
+  private searchId: string;
 
   constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
@@ -31,6 +32,7 @@ export class AutoCountSearchResultComponent {
   }
 
   init(searchId: string) {
+    this.searchId = searchId;
     this.searchResult$ = this.searchResults$.pipe(map((items) => items.find((item) => item.searchId === searchId)));
 
     this.searchResult$.pipe(take(1)).subscribe((searchResult) => {
@@ -61,7 +63,7 @@ export class AutoCountSearchResultComponent {
     return date && !isNaN(new Date(date).getDate());
   }
 
-  onReviewOnDrawing() {    
-    this.reviewOnDrawing.emit();
+  onReviewOnDrawing() {
+    this.reviewOnDrawing.emit({ results: this.filteredMatches, options: {}, searchId: this.searchId });
   }
 }
