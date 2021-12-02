@@ -9,7 +9,7 @@ import {
   WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -59,13 +59,17 @@ describe('TakeoffAddItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
-        get isFeatureProWbsEnabled$() {
+        
+        get isAutomaticFittingsEnabled$() {
           return of(false);
         },
       });
       const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
         availableLineItemSizes$: EMPTY,
         selectedLineItem$: EMPTY,
+        get isAutoFittingsToggled$() {
+          return of(false);
+        },
       });
       const estimateLineItemServiceStub = MockService(EstimateLineItemService, {
         assemblyItemExists() {
@@ -97,6 +101,7 @@ describe('TakeoffAddItemComponent', () => {
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
           MockComponent(ManageExtendedWbsComponent),
           MockComponent(WbsExtendedSelectionComponent),
+          MockComponent(ToggleButtonComponent)
         ],
         providers: [
           { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
@@ -283,20 +288,6 @@ describe('TakeoffAddItemComponent', () => {
   });
 
   describe('WBS', () => {
-    it('should show the manage wbs panel when the manage wbs slider state is open', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isManageWbsSliderOpened$ = of(true);
-
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      fixture.detectChanges();
-
-      const manageWbs = fixture.debugElement
-        .query(By.directive(ManageWorkBreakdownsComponent))
-        .injector.get(ManageWorkBreakdownsComponent);
-
-      expect(manageWbs.isSliderOpened).toBeTruthy();
-    });
-
     it('should hide the manage wbs panel when the manage wbs slider state is closed', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isManageWbsSliderOpened$ = of(false);
@@ -311,28 +302,13 @@ describe('TakeoffAddItemComponent', () => {
       expect(manageWbs).toBeNull();
     });
 
-    it('should add workBreakdowns control on addTakeoffForm when isFeatureProWbsEnabled is true', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(true));
-
+    it('should add workBreakdowns control on addTakeoffForm', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
       component.isOpen = true;
       fixture.detectChanges();
 
       expect(component.addTakeoffForm.controls.workBreakdowns).toBeDefined();
-    });
-
-    it('should add workBreakdown control on addTakeoffForm when isFeatureProWbsEnabled is false', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(false));
-
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      expect(component.addTakeoffForm.controls.workBreakdown).toBeDefined();
     });
   });
 
@@ -399,41 +375,7 @@ describe('TakeoffAddItemComponent', () => {
       expect(component.estimateLineItem.origin).toEqual(Origin.Manual);
     });
 
-    it('should call saveLineItem with the wbs node information when isFeatureProWbsEnabled is false and workBreakdown control has value', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(false));
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const spyOnSaveLineItem = spyOn(estimateTakeoffFacade, 'saveLineItem');
-
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.estimateLineItem = <any>{};
-      component.annotationGroupId = '1';
-      component.itemQuantity = <any>{ quantityForm: { valid: true } };
-      const wbsNode = {
-        id: '12',
-        treeId: 'tr12',
-        nodeName: 'test',
-        forestId: 'forest_test',
-      };
-      component.addTakeoffForm = new FormBuilder().group({
-        ...component.estimateLineItem,
-        workBreakdown: wbsNode,
-      });
-      spyOnProperty(component.addTakeoffForm, 'invalid').and.returnValue(false);
-
-      component.onCommitButtonClicked();
-
-      expect(spyOnSaveLineItem).toHaveBeenCalledWith(component.estimateLineItem, wbsNode);
-    });
-
-    it('should call buildLineItem with the wbs node list when isFeatureProWbsEnabled is true and workBreakdowns group has values', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(true));
-
+    it('should call buildLineItem with the wbs node list when workBreakdowns group has values', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const spyOnBuildLineItem = spyOn(estimateTakeoffFacade, 'buildLineItem');
 
@@ -475,10 +417,7 @@ describe('TakeoffAddItemComponent', () => {
       expect(spyOnBuildLineItem).toHaveBeenCalledWith(component.estimateLineItem, expectedWbsNodeList);
     });
 
-    it('should call buildLineItem with an empty wbs node list when isFeatureProWbsEnabled is true and workBreakdowns group has no values', () => {
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'isFeatureProWbsEnabled$').and.returnValue(of(true));
-
+    it('should call buildLineItem with an empty wbs node list when workBreakdowns group has no values', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const spyOnBuildLineItem = spyOn(estimateTakeoffFacade, 'buildLineItem');
 
@@ -1249,6 +1188,108 @@ describe('TakeoffAddItemComponent', () => {
       componentReadyEventArgs.api.clearItemQuantity();
 
       expect(component.itemQuantity.resetForm).toHaveBeenCalled();
+    });
+  });
+
+  it('should set isAutomaticFittingsEnabled$ with isAutomaticFittingsEnabled$ from StateService', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isAutomaticFittingsEnabled$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('should set isAutoFittingsToggled$ with isAutoFittingsToggled$ from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emits = [];
+    component.isAutoFittingsToggled$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });  
+
+  it('setIsAutoFittingsToggled() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const setIsAutomaticFittingsSpy = spyOn(estimateTakeoffFacade, 'setIsAutoFittingsToggled');
+
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.setIsAutoFittingsToggled(true);
+
+    expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
+  });
+
+  describe('automaticFittingsToggle', () => {      
+    [
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: true, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Length },
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled$: true, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: true, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: true, measureType: ItemMeasureType.Count },
+      { showAutomaticFittings: false, isAutomaticFittingsEnabled$: false, measureType: ItemMeasureType.Count },
+    ].forEach((testData) => {
+      it(`should be invisible if showAutomaticFittings is ${testData.showAutomaticFittings}, isAutomaticFittingsEnabled$ is ${testData.isAutomaticFittingsEnabled$} and estimateLineItem.measureType is ${testData.measureType}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+        const component = fixture.componentInstance;
+        component.showAutomaticFittings = testData.showAutomaticFittings;
+        const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+        spyOnProperty(estimateTakeoffFacade, 'isAutoFittingsToggled$').and.returnValue(of(testData.isAutomaticFittingsEnabled$));
+        component.estimateLineItem = <any>{
+          measureType : testData.measureType
+        };
+        fixture.detectChanges();
+        const automaticFittingsToggle = fixture.debugElement.query(By.directive(ToggleButtonComponent));
+
+        expect(automaticFittingsToggle).toEqual(null);
+      });
+    });
+
+    it(`should be visible if showAutomaticFittings is true, isAutomaticFittingsEnabled$ is true and estimateLineItem.measureType is length`, () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+      component.showAutomaticFittings = true;
+      component.estimateLineItem = <any>{
+        measureType : ItemMeasureType.Length
+      };
+      fixture.detectChanges();
+      const automaticFittingsToggle = fixture.debugElement
+        .query(By.directive(ToggleButtonComponent))
+        .injector.get(ToggleButtonComponent);
+
+      expect(automaticFittingsToggle).not.toEqual(null);
+    });
+
+    it('should be enabled if estimateLineItem.measureType is length', () => {
+      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
+      const component = fixture.componentInstance;
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'isAutomaticFittingsEnabled$').and.returnValue(of(true));
+      component.showAutomaticFittings = true;
+        component.estimateLineItem = <any>{
+        measureType : ItemMeasureType.Length
+      };   
+      fixture.detectChanges();   
+      const automaticFittingsToggle = fixture.debugElement
+      .query(By.directive(ToggleButtonComponent))
+      .injector.get(ToggleButtonComponent);
+
+      expect(automaticFittingsToggle.isDisabled).toEqual(false);
     });
   });
 });

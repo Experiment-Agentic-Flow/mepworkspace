@@ -10,7 +10,18 @@
     <mep-autocount-result-matches [matches]="filteredMatches"></mep-autocount-result-matches>
   </div>
   <div class="uncounted-results">
-    <h4>{{ remainingSelectionCount }} {{t('uncountedResults')}}</h4>
+    <h4>{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+  </div>
+  <div>
+    <div class="theme-checkbox-input">
+      <input
+        id="autoCountSelectAllResultsInput"
+        type="checkbox"
+        [(ngModel)]="allResultsSelected"
+        (change)="selectAll($event.target.checked)"
+      />
+      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+    </div>
   </div>
   <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">

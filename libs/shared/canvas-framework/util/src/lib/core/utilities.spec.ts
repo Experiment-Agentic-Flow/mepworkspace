@@ -87,8 +87,7 @@ describe('Utilities', () => {
         {groupType: 'test', type: "testline", length: 1000, counted: null},
         {groupType: 'test', type: "testline", length: 10000},
       ]);
-      
-      console.log(groupCount);
+
       expect(groupCount.countedLength).toEqual(1);
     });
 
@@ -101,7 +100,6 @@ describe('Utilities', () => {
         {groupType: 'connectedLine', type: "circle", length: 1, counted: true}      
       ]);
       
-      console.log(groupCount);
       expect(groupCount.countedLength).toEqual(100);
     });
   });
@@ -367,4 +365,227 @@ describe('Utilities', () => {
       });
     });
   });
+
+  describe('recalculateLineFromPoint', () => {
+    it('should set the rawLength and length to 0 if the line is uncounted', () => {
+      const connectedLine = {
+        x1: -235.5214188913812,
+        x2: 235.5214188913812,
+        y1: 3.0507955814945795,
+        y2: -3.0507955814945795,
+        detailScaleMultiplier: null,
+        rawLength: 0,
+        counted: false,
+        groupType: "connectedLine",
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+      }
+      const testPoint = {
+        connections: [
+          {
+            attach: 'end', 
+            line:  connectedLine
+          }
+        ]
+      }
+      const annotationObject = {
+        getAbsoluteCoords(){
+          return {left: -287.43058414414793, top: 54.596636965471426 }
+        }
+      }
+
+      Utilities.recalculateLineFromPoint(testPoint,<any>annotationObject);
+
+      expect(connectedLine).toEqual(jasmine.objectContaining({
+        x2: -287.43058414414793,
+        y2: 54.596636965471426,
+        rawLength: 0,
+        length:  0
+      }));
+    });
+
+    it('should set the lineLength to the lineLegth * the detailScaleMultiplier if detailScaleMultiplier is set', () => {
+      spyOn(Calculate,'getLineLength').and.returnValue(25.11111111111111);
+      const connectedLine = {
+        x1: 15,
+        x2: 30,
+        y1: 45,
+        y2: 60,
+        detailScaleMultiplier: 50,
+        rawLength: 0,
+        counted: true,
+        groupType: "connectedLine",
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+      }
+      const testPoint = {
+        connections: [
+          {
+            attach: 'end', 
+            line:  connectedLine
+          }
+        ]
+      }
+      const annotationObject = {
+        getAbsoluteCoords(){
+          return {left: -287.43058414414793, top: 54.596636965471426 }
+        }
+      }
+
+      Utilities.recalculateLineFromPoint(testPoint,<any>annotationObject);
+
+      expect(connectedLine).toEqual(jasmine.objectContaining({       
+        rawLength: 25.11111111111111,
+        length:  1255.56
+      }));
+
+      
+    });
+
+    it('should not change lengths if isIsometric', () => {
+      const connectedLine = {
+        x1: 15,
+        x2: 30,
+        y1: 45,
+        y2: 60,
+        detailScaleMultiplier: 50,
+        rawLength: 52.12456,
+        length: 78.125648,
+        counted: true,
+        groupType: "connectedLine",
+        set: function (propertySet) {
+          Object.assign(this, propertySet);
+        },
+        setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+      }
+      const testPoint = {
+        connections: [
+          {
+            attach: 'end', 
+            line:  connectedLine
+          }
+        ],
+        isIsometric: true
+      }
+      const annotationObject = {
+        getAbsoluteCoords(){
+          return {left: -287.43058414414793, top: 54.596636965471426 }
+        }
+      }
+
+      Utilities.recalculateLineFromPoint(testPoint,<any>annotationObject);
+
+      expect(connectedLine).toEqual(jasmine.objectContaining({       
+        rawLength: 52.12456,
+        length:  78.125648
+      }));
+
+      
+    });
+    describe('point is at end of line', () => {
+      it('should set properties on the line connected to the point', () => {
+        const connectedLine = {
+          x1: -235.5214188913812,
+          x2: 235.5214188913812,
+          y1: 3.0507955814945795,
+          y2: -3.0507955814945795,
+          detailScaleMultiplier: null,
+          rawLength: 0,
+          counted: true,
+          groupType: "connectedLine",
+          decorations: true,
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          updateDecorations(update){},
+          showDecorations(show){}
+        }
+        spyOn(connectedLine,'updateDecorations');
+        spyOn(connectedLine,'showDecorations');
+        const testPoint = {
+          connections: [
+            {
+              attach: 'end', 
+              line:  connectedLine
+            }
+          ]
+        }
+        const annotationObject = {
+          getAbsoluteCoords(){
+            return {left: -287.43058414414793, top: 54.596636965471426 }
+          }
+        }
+
+        Utilities.recalculateLineFromPoint(testPoint,<any>annotationObject);
+
+        expect(connectedLine).toEqual(jasmine.objectContaining({
+          x2: -287.43058414414793,
+          y2: 54.596636965471426,
+          rawLength: 73.1542,
+          length:  73.15
+        }));
+
+        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
+        expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
+      });
+    });
+
+    describe('point is at start of line', () => {
+      it('should set properties on the line connected to the point', () => {
+        const connectedLine = {
+          x1: 235.5214188913812,
+          x2: -235.5214188913812,
+          y1: -3.0507955814945795,
+          y2: 3.0507955814945795,
+          detailScaleMultiplier: null,
+          rawLength: 0,
+          counted: true,
+          groupType: "connectedLine",
+          decorations: true,
+          set: function (propertySet) {
+            Object.assign(this, propertySet);
+          },
+          setCoords: jasmine.createSpy('fabric.Object.setCoords'),
+          updateDecorations(update){},
+          showDecorations(show){}
+        }
+        spyOn(connectedLine,'updateDecorations');
+        spyOn(connectedLine,'showDecorations');
+        const testPoint = {
+          connections: [
+            {
+              attach: 'start', 
+              line:  connectedLine
+            }
+          ]
+        }
+        const annotationObject = {
+          getAbsoluteCoords(){
+            return {left: -287.43058414414793, top: 54.596636965471426 }
+          }
+        }
+
+        Utilities.recalculateLineFromPoint(testPoint,<any>annotationObject);
+
+        expect(connectedLine).toEqual(jasmine.objectContaining({
+          x1: -287.43058414414793,
+          y1: 54.596636965471426,
+          rawLength: 73.1542,
+          length:  73.15
+        }));
+
+        expect(connectedLine.updateDecorations).toHaveBeenCalledWith(true);
+        expect(connectedLine.showDecorations).toHaveBeenCalledWith(true);
+      });
+    });
+
+
+
+  });
+
 });
