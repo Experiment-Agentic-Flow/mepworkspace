@@ -1,6 +1,7 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import { CanvasPanZoomHelper } from '../../helpers/canvas/canvasPanZoom.helper';
 import { CanvasToolbarHelper } from '../../helpers/canvas/canvasToolbar.helper';
 import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
@@ -13,7 +14,8 @@ import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordi
 
 describe('Draw Dimension with Custom Style and verify style properties of annotation', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
-  const _annotationHelper = new AnnotationHelper()
+  const _annotationHelper = new AnnotationHelper();
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _canvasPanZoomHelper = new CanvasPanZoomHelper();
   const _canvasToolbarHelper = new CanvasToolbarHelper();
   const _layersSidePanelHelper = new LayersSidePanelHelper()
@@ -24,7 +26,7 @@ describe('Draw Dimension with Custom Style and verify style properties of annota
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const StyleName = 'Custom Style';
-  const LayerName = 'Custom Style';
+  const LayerName = 'Dimension Layer';
   const PointStyle = 'Circle Outline';
   const LinePattern = 'Solid';
   const PointSize = '5';
@@ -50,14 +52,13 @@ describe('Draw Dimension with Custom Style and verify style properties of annota
   afterAll(async () => {
     await new UserSettingsHelper().NavigateToUserSettingsClickTab('Styles')
     await _userSettingsStyleHelper.ClickStyleRowDeleteStyleRow(0)
-    await browser.sleep(3000);
     await new EstimatesHelper().DeleteAllEstimates();
   });
 
   describe('Draw Dimension using Custom Style then verify style and annotation properties', () => {
     const styleId = _stateHandler.GetStyleValue('id', 1);
     const layerId = _stateHandler.GetLayerValue('id', 1);
-    const layername = _stateHandler.GetLayerValue('nodeName', 1)
+    const layerName = _stateHandler.GetLayerValue('nodeName', 1)
 
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord400];
@@ -68,7 +69,7 @@ describe('Draw Dimension with Custom Style and verify style properties of annota
       await _canvasToolbarHelper.SelectLayerByName(LayerName);
       await _annotationDrawHelper.DrawAnyBasicAnnotation('dimension', 'click', xArray, yArray, false,);
       await _annotationHelper.moveMouseToXYCoordLeftClick(200, 200)
-      await _annotationHelper.moveMouseToXYCoordLeftClick(CoordinatesResources.XCoord100, CoordinatesResources.YCoord100)
+      await _annotationHelper.moveMouseToXYCoordLeftClick(100, 100);
       await browser.sleep(500);
     });
 
@@ -98,8 +99,8 @@ describe('Draw Dimension with Custom Style and verify style properties of annota
     });
 
     it('should verify Annotation Properties side panel Layer and Style', async () => {
-      expect(await _stateHandler.GetAnnotationPropertyValue('styleId', 0, 0)).toBe(styleId);
-      expect(await _stateHandler.GetAnnotationPropertyValue('layerId', 0, 0)).toBe(layerId);
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe(StyleName);
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(layerName);
     });
   });
 });
