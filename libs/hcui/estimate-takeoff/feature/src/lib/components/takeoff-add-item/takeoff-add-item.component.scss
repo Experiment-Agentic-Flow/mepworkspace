@@ -1,8 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #addTakeoffItemSlider {
-  button {
-    margin: 4px;
+  .panel-footer {
+    button {
+      margin: 4px;
+    }
   }
 
   #sidePanel .title {
@@ -68,20 +70,6 @@
 
   .panel-bottom-spacing {
     margin-bottom: 16px;
-  }
-
-  .automatic-fittings-label {
-    color: $col_gray_8;
-  }
-}
-
-:host ::ng-deep #automaticFittingsToggle {
-  .automatic-fittings-container {
-    padding-left: 15px;
-  }
-
-  #toggle {
-    margin-bottom: 15px;
   }
 }
 

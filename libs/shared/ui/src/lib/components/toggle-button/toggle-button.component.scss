@@ -87,3 +87,15 @@
 .dx-field-value:not(.dx-widget) > .dx-switch {
   margin: 0;
 }
+
+.toggle-container {
+  padding-left: 15px;
+
+  #toggle {
+    margin-bottom: 15px;
+  }
+}
+
+.toggle-label {
+  color: $col_gray_8;
+}

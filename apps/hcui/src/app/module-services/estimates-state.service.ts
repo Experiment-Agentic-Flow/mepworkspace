@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import {
@@ -21,13 +21,15 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { pluck, switchMap, takeWhile } from 'rxjs/operators';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { environment } from '../../environments/environment';
 import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
   allDrawings$: Observable<Drawing[]>;
+  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureProjects$: Observable<boolean>;
@@ -46,6 +48,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
   isFeatureProWbsEnabled$: Observable<boolean>;
+  featureCreateJobs$: Observable<boolean> = of(false);
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
@@ -102,6 +105,7 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.defaultMeasurementUnits$ = applicationSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
+    this.applicationId$ = of(environment.applicationId);
   }
 
   resetLastUserWbsNode() {
