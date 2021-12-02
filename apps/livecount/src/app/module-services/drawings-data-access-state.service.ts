@@ -21,9 +21,7 @@ export class DrawingsDataAccessStateService extends StateService {
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales)
-    );
+   
     this.enableAutoCount$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );

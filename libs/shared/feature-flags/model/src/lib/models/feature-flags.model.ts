@@ -18,7 +18,6 @@ export interface IFeatureToggle {
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_LC_DrawingList: boolean;
-  TruEst_LC_Scales: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
@@ -44,6 +43,7 @@ export interface IFeatureToggle {
   TruEst_AutomaticFittings: boolean;
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_ReplaceItem: boolean;
+  TruEst_LC_InsertPoint: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -69,7 +69,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_IsometricScale: boolean;
   TruEst_LC_CopyPasteAnnotations: boolean;
   TruEst_LC_DrawingList: boolean;
-  TruEst_LC_Scales: boolean;
   TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_ProFixedWBS: boolean;
   TruEst_LC_AddersElevation: boolean;
@@ -97,6 +96,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_MergeSplitAnnotations: boolean;
   TruEst_ReplaceItem: boolean;
   TruEst_LC_CanvasRendering: boolean;
+  TruEst_LC_InsertPoint: boolean;
+  LC_CreateJobs: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -122,7 +123,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_IsometricScale: false,
   TruEst_LC_CopyPasteAnnotations: false,
   TruEst_LC_DrawingList: false,
-  TruEst_LC_Scales: false,
   TruEst_DuplicateRowAuditTrail: false,
   TruEst_ProFixedWBS: false,
   TruEst_LC_AddersElevation: false,
@@ -149,5 +149,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_AutomaticFittings: false,
   TruEst_LC_MergeSplitAnnotations: false,
   TruEst_ReplaceItem: false,
-  TruEst_LC_CanvasRendering: false
+  TruEst_LC_CanvasRendering: false,
+  TruEst_LC_InsertPoint: false,
+  LC_CreateJobs: false
 };

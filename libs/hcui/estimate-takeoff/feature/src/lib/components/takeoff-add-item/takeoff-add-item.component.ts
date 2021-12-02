@@ -28,6 +28,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = true;
+  @Input() showAutomaticFittings = false;
 
   @Output() componentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() isOpenChange = new EventEmitter<boolean>();
@@ -53,6 +54,8 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
+  isAutomaticFittingsEnabled$: Observable<boolean>;
+  isAutoFittingsToggled$: Observable<boolean>;
 
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
@@ -196,6 +199,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     );
 
     this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
+    
+    this.isAutomaticFittingsEnabled$ = this.stateService.isAutomaticFittingsEnabled$;
+    this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -312,6 +318,10 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       return { required: true };
     }
     return null;
+  }
+
+  setIsAutoFittingsToggled(event: boolean) {
+    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
   }
 
   private resetForm() {

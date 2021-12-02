@@ -580,4 +580,14 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result.isAuditTrailLoaded).toBe(true);
     });
   });
+
+  describe('setIsAutoFittingsToggled', () => {
+    it('should set isAutoFittingsToggled when setIsAutoFittingsToggled is invoked', () => {
+      const action = EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled: true });
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result).toBeDefined();
+      expect(result.isAutoFittingsToggled).toEqual(true);
+    });
+  });
 });

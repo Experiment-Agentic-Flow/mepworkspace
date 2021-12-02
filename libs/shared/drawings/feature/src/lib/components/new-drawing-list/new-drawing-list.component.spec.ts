@@ -16,7 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import * as dialog from 'devextreme/ui/dialog';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 const originalDialog = dialog.custom;
@@ -44,8 +44,8 @@ describe('NewDrawingListComponent', () => {
     editDrawingScale: () => { },
     editDrawingStatus: () => { },
     deleteDrawings: (deletdrawingIds: string[]) => { },
-    getDrawingsWithAnnotations(estimateId: string) {},
-    editMultipleDrawingsScale:()=>{},
+    getDrawingsWithAnnotations(estimateId: string) { },
+    editMultipleDrawingsScale: () => { },
     selectDrawing: () => { }
   };
 
@@ -140,11 +140,11 @@ describe('NewDrawingListComponent', () => {
           menuType: 'hasAnnotations'
         }
       ],
-      selectionValueChanged: (e) => {},
-      menuItemClick: (e) => {}
+      selectionValueChanged: (e) => { },
+      menuItemClick: (e) => { }
     },
     hoverStateEnabled: true,
-    onSelectionChanged: (e) => {}
+    onSelectionChanged: (e) => { }
   };
 
   beforeEach(waitForAsync(() => {
@@ -162,7 +162,7 @@ describe('NewDrawingListComponent', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: Router, useFactory: () => router },
         { provide: ConfirmationDialog, useValue: confirmationDialogStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     })
       .compileComponents();
@@ -174,7 +174,7 @@ describe('NewDrawingListComponent', () => {
     component.mepGrid = <any>{
       dxGrid: {
         instance: {
-             deselectAll() { }, selectAll() { }, option() {},  columnOption() {}
+          deselectAll() { }, selectAll() { }, option() { }, columnOption() { }
         },
       },
     };
@@ -188,14 +188,14 @@ describe('NewDrawingListComponent', () => {
 
   describe('constructor', () => {
     it('should configure the grid options', () => {
-      component.gridOptions = <any> mockGridOptions;
+      component.gridOptions = <any>mockGridOptions;
 
       fixture.detectChanges();
       expect(component.gridOptions).toEqual(jasmine.objectContaining(mockGridOptions));
 
     });
 
-    it('gridOptions.selection.selectionValueChanged() method should call its handler',() => {
+    it('gridOptions.selection.selectionValueChanged() method should call its handler', () => {
       spyOn(component, 'onHeaderCheckboxSelectionValueChanged');
       fixture.detectChanges();
 
@@ -212,7 +212,7 @@ describe('NewDrawingListComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const mockEventData = <any>{itemData: { menuType: 'All' }};
+      const mockEventData = <any>{ itemData: { menuType: 'All' } };
       mepGrid.gridOptions.selection.menuItemClick(mockEventData);
       expect(component.onMenuItemClick).toHaveBeenCalledWith(mockEventData);
 
@@ -224,19 +224,19 @@ describe('NewDrawingListComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       expect(mepGrid).toBeTruthy();
 
-      const mockEventData = <any>{ selectedRowKeys: [], component:{ totalCount(){}} };
+      const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() { } } };
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
     });
   });
-  describe('onMenuItemClick', () =>{
+  describe('onMenuItemClick', () => {
     it('menu type \'all\' should call grid\'s selectAll method', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
 
-      const mockEventData = <any>{itemData: { menuType: 'all' }};
+      const mockEventData = <any>{ itemData: { menuType: 'all' } };
 
 
 
@@ -255,7 +255,7 @@ describe('NewDrawingListComponent', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const mockEventData = <any>{itemData: { menuType: 'hasAnnotations' }};
+      const mockEventData = <any>{ itemData: { menuType: 'hasAnnotations' } };
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -276,12 +276,12 @@ describe('NewDrawingListComponent', () => {
     }));
   });
 
-  describe('onHeaderCheckboxSelectionValueChanged', () =>{
+  describe('onHeaderCheckboxSelectionValueChanged', () => {
     it('should call grid\'s selectAll when checkbox is checked', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const mockEventData = <any>{value: true};
+      const mockEventData = <any>{ value: true };
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -298,7 +298,7 @@ describe('NewDrawingListComponent', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const mockEventData = <any>{value: false};
+      const mockEventData = <any>{ value: false };
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
           deselectAll: jasmine.createSpy('deselectAll'),
@@ -348,9 +348,9 @@ describe('NewDrawingListComponent', () => {
 
     it('should provide an observable that contains a list of drawings and currently converting drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true }]);
+      drawingsFacade.allDrawings$ = <any>of([{ id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true }]);
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -366,8 +366,8 @@ describe('NewDrawingListComponent', () => {
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId: scaleId, hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
       expect(component.selectedEstimateId).toEqual('estimate-id');
@@ -377,12 +377,12 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = <any>(
         of([
-          { id: 'drawing-id-1', scaleId : 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-3', scaleId : 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
+          { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-3', scaleId: 'Not Set', hasAnnotations: false, isConverting: false, isDigitalDrawing: false }
         ])
       );
       drawingsFacade.convertingDrawings$ = <any>(
-        of([{ id: 'drawing-id-2', scaleId : 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
+        of([{ id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
       const fixture = TestBed.createComponent(NewDrawingListComponent);
@@ -393,8 +393,8 @@ describe('NewDrawingListComponent', () => {
       fixture.detectChanges();
       expect(emissions).toEqual([
         [
-          { id: 'drawing-id-1', scaleId : 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
-          { id: 'drawing-id-2', scaleId : 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
+          { id: 'drawing-id-1', scaleId: 'Not Set', hasAnnotations: true, isConverting: false, isDigitalDrawing: true },
+          { id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }
         ]
       ]);
     });
@@ -493,10 +493,10 @@ describe('NewDrawingListComponent', () => {
 
   it('should call the drawing facade on scale change', () => {
     const scalesService = TestBed.inject(ScalesService) as ScalesService;
-    scalesService.scales$ = of([{ id: "drawing name", scaleId: "test123" }]);
+    scalesService.scales$ = of(<Scale[]>[{ id: "drawing name" }]);
     const fixture = TestBed.createComponent(NewDrawingListComponent);
     const component = fixture.componentInstance;
-    component.scalesData = <any>[{ scaleId: "test123", id: "drawing name" }]
+    component.scalesData = <any>[{ id: "drawing name" }]
 
     const rowUpdateArgs = <any>{
       newData: { scaleId: "testId" },
@@ -552,10 +552,10 @@ describe('NewDrawingListComponent', () => {
 
   it('should assign previous scale value if current scale is null', () => {
     const scalesService = TestBed.inject(ScalesService) as ScalesService;
-    scalesService.scales$ = of([{ id: "testId", scaleId: "test123" }]);
+    scalesService.scales$ = of(<Scale[]>[{ id: "testId" }]);
     const fixture = TestBed.createComponent(NewDrawingListComponent);
     const component = fixture.componentInstance;
-    component.scalesData = <any>[{ scaleId: "test123", id: "testId" }]
+    component.scalesData = <any>[{ name: "test123", id: "testId" }]
 
     const rowUpdateArgs = <any>{
       newData: { scaleId: "testId" },
@@ -600,19 +600,19 @@ describe('NewDrawingListComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
 
-    expect(component.oldScales).toEqual([{ id: 'oldscale1', name: 'oldScale' }]);
+    expect(component.oldScales).toEqual(<Scale[]>[{ id: 'oldscale1', name: 'oldScale' }]);
     expect(component.mepGrid.dxGrid.instance.option).toHaveBeenCalled();
   });
 
   it('should find old scale data is already existing in oldscales array', () => {
     const scaleService = TestBed.inject(ScalesService);
-    scaleService.scales$ = of([{ id: 'oldscale1', name: 'oldScales' }]);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[{ id: 'oldscale1', name: 'oldScale' }]);
     drawingsFacade.convertingDrawings$ = of([]);
     drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: null, scaleId: 'oldscale1', isDigitalDrawing: true }]);
     spyOn(component.mepGrid.dxGrid.instance, 'option');
-    component.oldScales = [{id: 'oldscale1', name: 'oldScale'}];
+    component.oldScales = [<Scale>{ id: 'oldscale1', name: 'oldScale' }];
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -621,7 +621,7 @@ describe('NewDrawingListComponent', () => {
 
   it('should not push the old scale data into the scales list when drawing does not have ScaleId', () => {
     const scaleService = TestBed.inject(ScalesService);
-    scaleService.scales$ = of([{ id: 'oldscale1', name: 'oldScales' }]);
+    scaleService.scales$ = of(<Scale[]>[{ id: 'oldscale1', name: 'oldScales' }]);
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allScales$ = of(<any>[]);
     drawingsFacade.convertingDrawings$ = of([]);
@@ -748,7 +748,7 @@ describe('NewDrawingListComponent', () => {
         parentType: 'dataRow',
         dataField: 'name',
         editorOptions: { searchEnabled: true },
-        row: { data: <any>{ id:'test123', name: 'test', isConverting: true} }
+        row: { data: <any>{ id: 'test123', name: 'test', isConverting: true } }
       };
 
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
@@ -900,27 +900,27 @@ describe('NewDrawingListComponent', () => {
     });
   });
 
-  describe('setScaleOnSelectedDrawings', () =>{
-    it('does nothing when the parameters are invalid', () =>{
+  describe('setScaleOnSelectedDrawings', () => {
+    it('does nothing when the parameters are invalid', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade,'editMultipleDrawingsScale');
-      component.setScaleOnSelectedDrawings({ itemData: {scale: null} }, []);
+      spyOn(drawingsFacade, 'editMultipleDrawingsScale');
+      component.setScaleOnSelectedDrawings({ itemData: { scale: null } }, []);
       expect(drawingsFacade.editMultipleDrawingsScale).not.toHaveBeenCalled();
     });
 
     it('toggles the dialog when selected drawings contain annotations', () => {
-      spyOn(component,'toggleDialog');
+      spyOn(component, 'toggleDialog');
       component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
-      component.setScaleOnSelectedDrawings({itemData: { scale: {}}}, ['drawing-id-1']);
+      component.setScaleOnSelectedDrawings({ itemData: { scale: {} } }, ['drawing-id-1']);
       fixture.detectChanges();
       expect(component.toggleDialog).toHaveBeenCalledWith(true)
     });
 
     it('calls editMultipleDrawingsScale on the drawingsFacade', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade,'editMultipleDrawingsScale');
+      spyOn(drawingsFacade, 'editMultipleDrawingsScale');
       component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false }];
-      component.setScaleOnSelectedDrawings({itemData: { scale: <any>{id:'scale-id'}}}, ['drawing-id-1']);
+      component.setScaleOnSelectedDrawings({ itemData: { scale: <any>{ id: 'scale-id' } } }, ['drawing-id-1']);
       fixture.detectChanges();
       expect(drawingsFacade.editMultipleDrawingsScale).toHaveBeenCalled();
     });
@@ -928,12 +928,12 @@ describe('NewDrawingListComponent', () => {
 
   describe('toggleDialog', () => {
     [true, false].forEach((value) =>
-        it(`toggleDialog should set isDialogVisible to ${value}`, () => {
-          component.isDialogVisible = undefined;
-          component.toggleDialog(value);
-          fixture.detectChanges();
-          expect(component.isDialogVisible).toBe(value);
-        })
+      it(`toggleDialog should set isDialogVisible to ${value}`, () => {
+        component.isDialogVisible = undefined;
+        component.toggleDialog(value);
+        fixture.detectChanges();
+        expect(component.isDialogVisible).toBe(value);
+      })
     );
   });
 
@@ -965,7 +965,7 @@ describe('NewDrawingListComponent', () => {
       expect(component.uploadUrl).toBe(`${drawingsConvertURI}/convert`);
     });
 
-    it('onUploaded should have the uploaded file and call convertDrawing to convert the file',() => {
+    it('onUploaded should have the uploaded file and call convertDrawing to convert the file', () => {
       const estimateId = 'estimate-1';
       const userId = 'user-1';
       const file = { name: 'filename.pdf' };
@@ -1077,75 +1077,75 @@ describe('NewDrawingListComponent', () => {
     it('should be configured as visible to show the configured buttons', () => {
       const fixture = TestBed.createComponent(NewDrawingListComponent);
       fixture.detectChanges();
-      
+
       expect(fixture.componentInstance.gridOptions.toolbarOptions.visible).toBeTruthy();
     });
-  
+
     describe('Upload button', () => {
       it('should always show the button', () => {
         const fixture = TestBed.createComponent(NewDrawingListComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         const uploadButton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'new-drawing-list-upload-button'
         );
-        
+
         expect(uploadButton).toBeDefined();
       });
     });
-  
+
     describe('Delete button', () => {
       it('should disable the button when no drawings are selected', () => {
         const fixture = TestBed.createComponent(NewDrawingListComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         const deletebutton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'new-drawing-list-delete-button'
         );
-        
+
         let expected: boolean;
         deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
         component.disableDeleteDrawing$.next(true);
-        
+
         expect(expected).toEqual(true);
       });
-  
+
       it('should enable the button when drawings are selected', () => {
         const fixture = TestBed.createComponent(NewDrawingListComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         const deletebutton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'new-drawing-list-delete-button'
         );
-        
+
         let expected: boolean;
         deletebutton.disableItem$.subscribe((disabled) => (expected = disabled));
         component.disableDeleteDrawing$.next(true);
-        
+
         expect(expected).toEqual(true);
       });
     });
-  
+
     describe('Scale button', () => {
       it('should disable the button when no drawings are selected', () => {
         const fixture = TestBed.createComponent(NewDrawingListComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        
+
         const setScalebutton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'setScaleOnDrawingsMenuButton'
         );
-        
+
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
         component.disableScaleMenu$.next(true);
-        
+
         expect(expected).toEqual(true);
       });
-  
+
       it('should enable the button when drawings are selected', () => {
         const fixture = TestBed.createComponent(NewDrawingListComponent);
         const component = fixture.componentInstance;
@@ -1153,11 +1153,11 @@ describe('NewDrawingListComponent', () => {
         const setScalebutton = component.gridOptions.toolbarOptions.items.find(
           (i) => i.id === 'setScaleOnDrawingsMenuButton'
         );
-        
+
         let expected: boolean;
         setScalebutton.disableItem$.subscribe((disabled) => (expected = disabled));
         component.disableScaleMenu$.next(true);
-        
+
         expect(expected).toEqual(true);
       });
     });
