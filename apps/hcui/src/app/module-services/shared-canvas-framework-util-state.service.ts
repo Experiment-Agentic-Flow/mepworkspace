@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
-import { PerformanceSettings } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/shared/canvas-framework/util';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedCanvasFrameworkUtilStateService extends StateService {
-  performanceSettings$: Observable<PerformanceSettings>;
+  renderSettings$: Observable<CanvasRenderSettings>;
 
-  constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade) {
+  constructor(sharedUserSettingsFacade: SharedUserSettingsFacade) {
     super();
-    this.performanceSettings$ = this.sharedUserSettingsFacade.performanceSettings$;
+    this.renderSettings$ = sharedUserSettingsFacade.renderSettings$;
   }
 }

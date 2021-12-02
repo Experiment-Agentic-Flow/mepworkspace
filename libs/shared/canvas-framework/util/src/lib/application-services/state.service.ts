@@ -1,6 +1,6 @@
-import { PerformanceSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract performanceSettings$: Observable<PerformanceSettings>;
+  abstract renderSettings$: Observable<CanvasRenderSettings>;
 }

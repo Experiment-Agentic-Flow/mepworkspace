@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
 import { fabric } from 'fabric';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -8,7 +9,7 @@ import { StateService } from '../application-services/state.service';
   providedIn: 'root',
 })
 export class FabricExtensionsAnnotationCanvas implements OnDestroy {
-  private renderSettings = {
+  private renderSettings: CanvasRenderSettings = {
     useCaching: false,
     skipCache: false,
     keepCaching: false,
@@ -18,37 +19,8 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
   private readonly unsubscribe = new Subject();
 
   constructor(stateService: StateService) {
-    stateService.performanceSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((performanceSettings) => {
-      switch (performanceSettings.performanceLevel) {
-        case 'Faster': {
-          this.renderSettings.useCaching = true;
-          this.renderSettings.skipCache = false;
-          this.renderSettings.keepCaching = false;
-          this.renderSettings.cacheMs = 750;
-          break;
-        }
-        case 'Fastest': {
-          this.renderSettings.useCaching = true;
-          this.renderSettings.skipCache = true;
-          this.renderSettings.keepCaching = true;
-          this.renderSettings.cacheMs = 750;
-          break;
-        }
-        case 'Custom': {
-          this.renderSettings.useCaching = true;
-          this.renderSettings.skipCache = performanceSettings.isSkip;
-          this.renderSettings.keepCaching = performanceSettings.isKeepCaching;
-          this.renderSettings.cacheMs = performanceSettings.cacheDuration;
-          break;
-        }
-        default: {
-          this.renderSettings.useCaching = false;
-          this.renderSettings.skipCache = false;
-          this.renderSettings.keepCaching = false;
-          this.renderSettings.cacheMs = 500;
-          break;
-        }
-      }
+    stateService.renderSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((renderSettings) => {
+      this.renderSettings = renderSettings;
     });
   }
 
