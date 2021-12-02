@@ -12,6 +12,7 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
+  @Output() reviewOnDrawing = new EventEmitter();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -48,5 +49,9 @@ export class AutoCountSearchResultComponent {
 
   isValidDate(date: string): boolean {
     return date && !isNaN(new Date(date).getDate());
+  }
+
+  onReviewOnDrawing() {    
+    this.reviewOnDrawing.emit();
   }
 }

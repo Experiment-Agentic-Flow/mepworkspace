@@ -9,9 +9,13 @@
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches [matches]="filteredMatches"></mep-autocount-result-matches>
   </div>
-  <div class="uncounted-results">
-    <h4>{{ remainingSelectionCount }} {{t('uncountedResults')}}</h4>
+  <div id="autoCountSearchResultUncountedResults">
+    <h4 class="uncounted-results">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+    <button id="autoCountSearchResultReviewOnDrawing" class="theme-button-outline" (click)="onReviewOnDrawing()">
+      {{ t('reviewOnDrawingButton') }}
+    </button>
   </div>
+
   <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
       {{ t('closeButton') }}

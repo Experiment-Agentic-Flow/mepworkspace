@@ -176,7 +176,7 @@
     [showTitle]="false" 
     [closeOnOutsideClick]="false" 
     (onContentReady)="onContentReady($event)">
-    <mep-autocount-search-result (close)="onCloseAutoCountSearchResult()">       
+    <mep-autocount-search-result (close)="onCloseAutoCountSearchResult()" (reviewOnDrawing)="onReviewOnDrawing()">       
     </mep-autocount-search-result>
   </dx-popup>
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
@@ -251,5 +251,7 @@
 <mep-autocount-toast-component 
   [isShown]="isAutoCountToasterShown"
   (autoCountToastCancelled)="onAutoCountToastCancelled()"
+  [content]="autoCountToastContent"  
+  [cancelButton] = "autoCountToastCancelButton"
 >
 </mep-autocount-toast-component>

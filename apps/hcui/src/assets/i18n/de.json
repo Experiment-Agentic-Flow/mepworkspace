@@ -763,11 +763,14 @@
       "primarySearchLabel": "Primärsuche:",
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen",
-      "uncountedResults": "ungezählte Suchergebnisse"
+      "uncountedResults": "ungezählte Suchergebnisse",
+      "reviewOnDrawingButton":"Überprüfung auf Zeichnung"
     },
     "autoCountToast": {
       "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
-      "cancelButton": "Abbrechen"
+      "cancelButton": "Abbrechen",
+      "toastContentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
+      "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
     }
   },
   "autoCount": {
