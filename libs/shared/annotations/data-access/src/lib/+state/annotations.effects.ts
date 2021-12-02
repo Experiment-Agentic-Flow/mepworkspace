@@ -286,7 +286,8 @@ export class AnnotationsEffects {
         pointSize: radius,
         highlighterColor,
         highlighterWidth,
-        transparency
+        transparency,
+        pointText,
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
@@ -302,7 +303,8 @@ export class AnnotationsEffects {
         styleId: action.selectedStyleId,
         circleStyle,
         radius,
-        transparency
+        transparency,
+        pointText,
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;

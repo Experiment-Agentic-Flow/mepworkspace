@@ -99,6 +99,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             radius: style.pointSize,
             layerId: layersEnabled ? layerId : 'default',
             transparency: style.transparency,
+            pointText: style.pointText
           };
         }
         return  {

@@ -103,6 +103,7 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
+
     this.selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([style, layerId]) => {
         return {
@@ -118,6 +119,7 @@ export class SharedAnnotationStateService extends StateService {
           radius: style.pointSize,
           layerId: layerId,
           transparency: style.transparency,
+          pointText: style.pointText
         };
       }));
   }

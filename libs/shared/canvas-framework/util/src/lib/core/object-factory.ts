@@ -59,6 +59,7 @@ export class ObjectFactory {
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
       circleStyle: ActiveTool.properties.circleStyle,
+      pointText: null,
     };
     return Object.assign(ObjectFactory.getActiveProperties(), defaults);
   }

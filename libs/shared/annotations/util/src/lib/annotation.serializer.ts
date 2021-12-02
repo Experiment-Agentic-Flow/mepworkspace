@@ -71,6 +71,7 @@ export class AnnotationSerializer {
       linkedView: obj.linkedView,
       searchId: obj.searchId,
       opacity: obj.opacity,
+      pointText: obj.pointText,
     };
   }
 
