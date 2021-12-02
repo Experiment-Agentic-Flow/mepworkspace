@@ -70,6 +70,7 @@ export class AnnotationSerializer {
       multiDrawingLink: obj.multiDrawingLink,
       linkedView: obj.linkedView,
       searchId: obj.searchId,
+      opacity: obj.opacity,
     };
   }
 
