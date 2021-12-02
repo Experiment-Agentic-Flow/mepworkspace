@@ -48,7 +48,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isCreateEstimatePopUpVisible: boolean;
   hasEstimates: boolean;
-  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private gridConfig: EstimateGridConfig,
@@ -67,10 +66,6 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
     this.stateService.featureCreateJobs$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
       this.isCreateJobsFeatureEnabled = flag;
-    });
-
-    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((result) => {
-      this.isFeatureProWbsEnabled = result;
     });
   }
 
@@ -124,11 +119,7 @@ export class EstimateGridComponent implements OnInit, OnDestroy {
 
   onRowDblClick = (e) => {
     this.estimatesFacade.selectEstimate(e.data.id);
-    if (this.isFeatureProWbsEnabled) {
-      this.stateService.resetUsedWorkBreakdowns();
-    } else {
-      this.stateService.resetLastUserWbsNode();
-    }
+    this.stateService.resetUsedWorkBreakdowns();
   };
 
   private configureGridOptions() {

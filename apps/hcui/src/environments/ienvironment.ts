@@ -17,6 +17,7 @@ export interface IEnvironment {
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
+  readonly logRocketKey: string;
 
   readonly ampURI: string;
   readonly autocountURI: string;
@@ -168,4 +169,5 @@ export class IEnvironmentTest implements IEnvironment {
   topazURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
+  logRocketKey = null;
 }

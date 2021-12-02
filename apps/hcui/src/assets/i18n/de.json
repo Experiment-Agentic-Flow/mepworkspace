@@ -587,6 +587,7 @@
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
       "split": "Teilen",
+      "merge": "Zusammenführen",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "bringToFront": "Nach vorne bringen",
@@ -674,6 +675,7 @@
       "primarySearchLabel": "Primärsuche:",
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen",
+      "selectAllResults": "Alle Ergebnisse auswählen",
       "uncountedResults": "ungezählte Suchergebnisse"
     },
     "autoCountToast": {
@@ -682,7 +684,9 @@
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
+    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
+    "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
+    "deleteSearchFailed": "Fehler beim Löschen"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",

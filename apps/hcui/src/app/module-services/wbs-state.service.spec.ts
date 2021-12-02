@@ -23,9 +23,6 @@ describe('WbsStateService', () => {
   };
 
   const licenseFacadeStub = <any>{
-    get featureProWBS$() {
-      return of(false);
-    },
     get featureProFixedWBS$() {
       return of(false);
     },
@@ -101,17 +98,6 @@ describe('WbsStateService', () => {
     subject.estimateRegion$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(region);
-  });
-
-  it('should return featureProWBS$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
-    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
-
-    const emit = [];
-    subject.featureProWBS$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should return featureProFixedWBS$ from LicenseFacade', () => {
