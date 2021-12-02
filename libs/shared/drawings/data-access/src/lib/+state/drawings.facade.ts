@@ -25,7 +25,7 @@ import {
   EditMultipleDrawingsScale,
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 import { UploadRequest } from '../models/upload-request';
 import { StatusType } from '../models/status-type';
