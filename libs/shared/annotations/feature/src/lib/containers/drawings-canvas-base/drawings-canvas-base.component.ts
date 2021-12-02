@@ -666,7 +666,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAutoCountSearchPatternVisible = true;
         this.isAutoCountToasterShown = !this.isAutoCountToasterShown;
         break;
-      case CANVAS_CALLBACK.toggleAdderAndElevationModeCallback:
+      case CANVAS_CALLBACK.toggleAddersAndElevationsModeCallback:
         this.handleAddersAndElevations();
         break;
     }

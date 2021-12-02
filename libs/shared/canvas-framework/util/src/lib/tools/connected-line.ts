@@ -355,10 +355,8 @@ export default class ConnectedLineTool extends AnnotationTool {
           this.canvas.requestRenderAll();
         }
       }
-
-      if (ActiveCanvas.addersAndElevationsMode) {
-        ActiveCanvas.addersAndElevationsMode = false;
-      }
+      
+      ActiveCanvas.addersAndElevationsMode = false;
 
       //count the final group of objects for saving
       const groupCount = Utilities.getObjectGroupCounts(this.objectsToSave);
@@ -494,10 +492,8 @@ export default class ConnectedLineTool extends AnnotationTool {
     });
 
     this.removeLineInProgress();
-
-    if (ActiveCanvas.addersAndElevationsMode) {
-      ActiveCanvas.addersAndElevationsMode = false;
-    }
+   
+    ActiveCanvas.addersAndElevationsMode = false;
 
     this.canvas.requestRenderAll();
 
