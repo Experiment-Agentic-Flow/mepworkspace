@@ -6,7 +6,7 @@ import { CloseoutStateService } from '../../../application-services/closeout-sta
 import { EstimateCloseoutGeneralExpensesComponent } from './estimate-closeout-general-expenses.component';
 import * as _ from 'lodash';
 import { Component, Input } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '', selector: 'mep-getab' })
 class GetabMockComponent {
@@ -87,7 +87,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     version: 1,
   }
 
-  let estimatesFacadeStub: EstimatesFacade;
+  let estimatesFacadeStub: HcuiEstimatesFacade;
   estimatesFacadeStub = <any>{
     selectedEstimate$:of(dummyEstimate)
   }
@@ -99,7 +99,7 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     }).compileComponents();
   });

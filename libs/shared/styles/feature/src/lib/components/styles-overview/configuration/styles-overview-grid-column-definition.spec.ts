@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StylesOverviewGridColumnDefinition } from './styles-overview-grid-column-definition';
 
 describe('StylesOverviewGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [StylesOverviewGridColumnDefinition],
+      providers: [
+        StylesOverviewGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 
@@ -36,4 +40,22 @@ describe('StylesOverviewGridColumnDefinition', () => {
     });
   });
 
+  describe('calculateCellValue', () => {
+    [
+      { linePattern: LinePatternType.Solid, translation: 'Solid' },
+      { linePattern: LinePatternType.Dashed, translation: 'Dashed' },
+      { linePattern: LinePatternType.Dotted, translation: 'Dotted' },
+      { linePattern: LinePatternType.DashDot, translation: 'Dash Dot' },
+    ].forEach(({ linePattern, translation }) => {
+      it(`should set the linePattern name based on the rowsdata ${translation} enum value`, () => {
+        const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = <T>() => {
+          return <any>`${translation}`;
+        };
+
+        expect(definitions['linePattern'].calculateCellValue({ linePattern: linePattern })).toEqual(`${translation}`);
+      });
+    });
+  });
 });

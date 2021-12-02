@@ -4,7 +4,7 @@ import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { SubquotelistComponent } from './subquotelist.component';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 class SubContractorMock implements SubContractor{
   id: string;     name: string;
@@ -46,7 +46,7 @@ describe('SubquotelistComponent', () => {
     version: 1,
   };
 
-  let estimateFacadeStub: EstimatesFacade;
+  let estimateFacadeStub: HcuiEstimatesFacade;
   estimateFacadeStub = <any>{
     selectedEstimate$: of(dummyEstimate),
   };
@@ -56,7 +56,7 @@ describe('SubquotelistComponent', () => {
       declarations: [ SubquotelistComponent, SubquoteMockComponent ],
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub }
       ]
     })
     .compileComponents();
@@ -77,7 +77,7 @@ describe('SubquotelistComponent', () => {
     { estimateVersion: 2, expectedResponse: true },
   ].forEach((testCase) => {
     it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
+      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
       const testEstimate = <any>{
         version: testCase.estimateVersion,
       };
@@ -92,7 +92,7 @@ describe('SubquotelistComponent', () => {
   });
 
   it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     estimateFacade.selectedEstimate$ = of(undefined);
 
     const fixture = TestBed.createComponent(SubquotelistComponent);

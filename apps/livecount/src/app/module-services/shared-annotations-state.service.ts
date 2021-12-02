@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, Scale, ScaleType} from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
-import { Drawing, DrawingsDataAccessConfig, DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing, DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
@@ -13,6 +12,8 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -32,15 +33,15 @@ export class SharedAnnotationStateService extends StateService {
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI = this.config.drawingsConvertURI;
   featureFlagData$: Observable<FeatureToggleData>;
-  enableNewScales$: Observable<boolean>;
   enableAddersElevation$: Observable<boolean>;
-  enableUnlinkedFeature$ : Observable<boolean>;
+  enableUnlinkedFeature$: Observable<boolean>;
   featureAnnotationProperties$: Observable<boolean>;
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
   activeStyleId$: Observable<string>;
   canvasSettings$: Observable<any>;
   activeLayerId$: Observable<string>;
+  selectedOrDefaultStyle$: Observable<any>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -54,7 +55,7 @@ export class SharedAnnotationStateService extends StateService {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private config: DrawingsDataAccessConfig,
     private sharedDrawingsStateService: SharedDrawingsStateService,
@@ -71,7 +72,7 @@ export class SharedAnnotationStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
-      map(([scales, measurementSystem]) =>{
+      map(([scales, measurementSystem]) => {
         return measurementSystem === MeasurementSystem.UsScale
           ? scales.filter(scale => scale.scaleType !== ScaleType.Metric)
           : scales.filter(scale => scale.scaleType !== ScaleType.Imperial)
@@ -84,17 +85,16 @@ export class SharedAnnotationStateService extends StateService {
     this.userId$ = this.mepAuthenticationFacade.userId$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     const environmentFeatures = environment.features;
-    this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
-    this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
+    this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.enableUnlinkedFeature$ = this.licenseFacade.featureFlagData$.pipe(map((data => (data.TruEst_LC_ManualCountAnnotation || environmentFeatures.manualCountTool)
       || (data.TruEst_LC_LengthAnnotation || environmentFeatures.lengthTool))));
-    this.featureAnnotationProperties$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties));
-    this.featureLayers$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
-    this.featureStyles$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
+    this.featureAnnotationProperties$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AnnotationProperties || environmentFeatures.annotationProperties));
+    this.featureLayers$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Layers || environmentFeatures.layers));
+    this.featureStyles$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Styles || environmentFeatures.styles));
     this.activeStyleId$ = this.stylesFacade.activeStyleId$;
     this.activeStyleId$ = combineLatest([this.layersFacade.activeLayer$, this.stylesFacade.activeStyleId$]).pipe(
       map(([layer, styleId]) => {
-        if (layer.metadata?.styleReferenceId) {
+        if (layer?.metadata?.styleReferenceId) {
           styleId = layer.metadata.styleReferenceId;
           return styleId;
         }
@@ -103,6 +103,21 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
+    this.selectedOrDefaultStyle$ = this.stylesFacade.activeStyle$.pipe(map(style => {
+      return  {
+        fill: style.fillColor,
+        stroke: style.lineColor,
+        strokeWidth: style.strokeWidth,
+        vertexStroke: style.pointColor,
+        highlighterColor: style.highlighterColor,
+        highlighterWidth: style.highlighterWidth,
+        linePattern: linePatternMap[style.linePattern],
+        styleId: style.id,
+        circleStyle: style.pointStyle,
+        radius: style.pointSize,
+        pointText: style.pointText
+      };
+    }));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

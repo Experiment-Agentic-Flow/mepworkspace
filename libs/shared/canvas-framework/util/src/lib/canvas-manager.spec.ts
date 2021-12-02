@@ -144,7 +144,7 @@ describe('CanvasManager', () => {
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
-    CallbackHandler.invoke = () => {};
+    CallbackHandler.invoke = () => { };
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -171,7 +171,7 @@ describe('CanvasManager', () => {
     spyResults = {
       Selector: {
         getGroupByObject: [],
-        getObjectGroup: []
+        getObjectGroup: [],
       },
     };
 
@@ -456,6 +456,11 @@ describe('CanvasManager', () => {
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
       expect(Utilities.resetCursorForActiveMode).toHaveBeenCalled();
     });
+
+    it('should clear the foreground canvas', () => {
+      canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
+      expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
+    })
   });
 
   describe('changeToolProperties', () => {
@@ -633,7 +638,7 @@ describe('CanvasManager', () => {
         height: 500,
       };
 
-      canvasManager.setViewport(viewport, false, false);
+      canvasManager.setViewport(viewport);
 
       [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
         expect(canvas.setDimensions).toHaveBeenCalledWith({
@@ -641,7 +646,6 @@ describe('CanvasManager', () => {
           height: viewport.height,
         });
       });
-      expect(canvasManager.fitToViewport).toHaveBeenCalledWith(false, 0);
     });
   });
 
@@ -725,6 +729,58 @@ describe('CanvasManager', () => {
 
       const expectedPosition: PositionSettings = { scale: 1, x: 0, y: 0 };
       expect(canvasManager.setPosition).toHaveBeenCalledWith(expectedPosition);
+    });
+  });
+
+  describe('setBackgroundImage', () => {
+    beforeEach(() => {
+      spyOn(canvasManager, 'fitToViewport');
+    });
+
+    it('should set image given by url as centered canvas background', () => {
+      spyOn(ActiveCanvas.canvas, 'getCenter').and.returnValue({ top: 75, left: 150 });
+      spyOn(ActiveCanvas.canvas, 'setBackgroundImage');
+
+      canvasManager.setBackgroundImage('image-url', 90);
+
+      expect(ActiveCanvas.canvas.setBackgroundImage).toHaveBeenCalledWith('image-url', jasmine.anything(), {
+        top: 75,
+        left: 150,
+        stroke: 'red',
+        originX: 'center',
+        originY: 'center',
+        angle: 90,
+      });
+    });
+
+    it('should notify drawing loaded after background is set', (done) => {
+      spyOn(ActiveCanvas.canvas, 'setBackgroundImage').and.callFake((_image, callback, _options) => {
+        expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
+
+        callback();
+
+        expect(CallbackHandler.invokeNotify).toHaveBeenCalledWith(Constants.CALLBACK.drawingLoadedCallback);
+        done();
+
+        return ActiveCanvas.canvas;
+      });
+
+      canvasManager.setBackgroundImage('image-url');
+    });
+
+    it('should fit to viewport after background is set', (done) => {
+      spyOn(ActiveCanvas.canvas, 'setBackgroundImage').and.callFake((_image, callback, _options) => {
+        expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+
+        callback();
+
+        expect(canvasManager.fitToViewport).toHaveBeenCalledWith();
+        done();
+
+        return ActiveCanvas.canvas;
+      });
+
+      canvasManager.setBackgroundImage('image-url');
     });
   });
 
@@ -855,6 +911,13 @@ describe('CanvasManager', () => {
       canvasManager.teardown();
 
       expect(keyboardEventsHandler.unbindDocumentEvents).toHaveBeenCalled();
+    });
+
+    it('should cancel run', () => {
+      const spyCancelRun = spyOn(canvasManager, 'cancelRun');
+      canvasManager.teardown();
+
+      expect(spyCancelRun).toHaveBeenCalledWith(false);
     });
   });
 
@@ -998,22 +1061,36 @@ describe('CanvasManager', () => {
       expect(ActiveCanvas.adderValue).toEqual(89.41);
     });
   });
+
   describe('updateObjectNoteText', () => {
     it('should save objects with updated label value', () => {
       const options = { isNew: false, unCount: false, notify: true, context: null };
-      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean, type: string };
-      groupObj1 = { groupId: 'gid1', id: 'go1', text: 'text', set: jasmine.createSpy('set'), dirty: true, type: 'stickyNote' };
+      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
+      groupObj1 = {
+        groupId: 'gid1',
+        id: 'go1',
+        text: 'text',
+        set: jasmine.createSpy('set'),
+        dirty: true,
+        type: 'stickyNote',
+      };
       spyResults.Selector.getObjectGroup = [groupObj1];
-      const properties = { groupId: 'gid1', text: "text" }
+      const properties = { groupId: 'gid1', text: 'text' };
       spyResults = {
         Selector: {
           getGroupByObject: [],
         },
       };
       (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
-        { groupId: 'gid', text: 'text data', id: 'test', set: jasmine.createSpy('set'), dirty: false, type: 'stickyNote' },
+        {
+          groupId: 'gid',
+          text: 'text data',
+          id: 'test',
+          set: jasmine.createSpy('set'),
+          dirty: false,
+          type: 'stickyNote',
+        },
       ] as any[]);
-
 
       canvasManager.updateObjectNoteText(properties);
       utilities.setObjectSpecialStyle(properties);
@@ -1021,7 +1098,7 @@ describe('CanvasManager', () => {
       expect(Selector.getObjectGroup).toHaveBeenCalled();
     });
     it('should not update text when properties do not have groupId', () => {
-      const properties = { id: 'test1', text: 'text', groupId: undefined }
+      const properties = { id: 'test1', text: 'text', groupId: undefined };
       canvasManager.updateObjectNoteText(properties);
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
     });
@@ -1160,6 +1237,166 @@ describe('CanvasManager', () => {
       };
       canvasManager.updateObjectDetailScale(properties);
       expect(invokeSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateObjectCountById', () => {
+    it('should set counted for Count annotation when object group have groupId', () => {
+      const properties = { groupId: 'gid1', id: 'test1', counted: true };
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+        { groupId: 'gid1', counted: false, id: 'test1', type: 'circle' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+      ] as any[]);
+
+      canvasManager.updateObjectCountById(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+
+    it('should set counted for all counts that are part of that annotation group when annotation type is line or segment', () => {
+      const properties = { groupId: 'gid1', id: 'test1', counted: true };
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'line' },
+        { groupId: 'gid1', counted: false, id: 'test1', type: 'line' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'line' },
+      ] as any[]);
+
+      canvasManager.updateObjectCountById(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+    });
+
+    it('should not set counted when properties do not have groupId', () => {
+      const properties = { groupId: null, id: 'test1', counted: true };
+      spyResults = {
+        Selector: {
+          getGroupByObject: [],
+        },
+      };
+      (Selector.getObjectGroup as jasmine.Spy).and.returnValue([
+        { groupId: 'gid', counted: false, id: 'test', type: 'circle' },
+        { groupId: 'gid2', counted: true, id: 'test2', type: 'circle' },
+      ] as any[]);
+
+      canvasManager.updateObjectCountById(properties);
+
+      expect(Selector.getObjectGroup).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('bindObjectDecorations', () => {
+    beforeEach(() => {
+      spyOn(Decoration, 'drawText').and.callFake((text: string, options) =>
+        Object.assign({ specialType: 'textDecoration', text: text, set: jasmine.createSpy('decoration.set') }, options)
+      );
+    });
+
+    it('should not call drawText as pointText is null', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: null,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        }
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).not.toHaveBeenCalled();
+      expect(Decoration.drawText).not.toHaveBeenCalled();
+    });
+
+    it('should draw pointText on top-right when no adder exists', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        }
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ "position": "top-right" });
+    });
+
+    it('should draw pointText on bottom-right when adder exists', () => {
+      const annotationObject = <any>{
+        objects: {
+          type: 'circle',
+          id: 6,
+          pointText: 'sample text',
+          adder: 5,
+          showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
+          updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
+        }
+      };
+
+      canvasManager.bindObjectDecorations(annotationObject);
+
+      expect(decoration.attach).toHaveBeenCalled();
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ "position": "bottom-right" });
+    });
+  });
+
+  describe('updateObjectLayer', () => {
+    const GROUP_ID = 'gid';
+    let groupObj1: { groupId: string; layerId: string; set: any; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+      groupObj1 = { groupId: GROUP_ID, layerId: 'layer-id1', set: jasmine.createSpy('set'), dirty: false };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+    });
+
+    it('should save objects with selected layerId ', () => {
+      const properties = { groupId: GROUP_ID, layerId: 'layer-id1' };
+      canvasManager.updateObjectLayer(properties);
+
+      groupObj1.layerId = properties.layerId;
+      groupObj1.dirty = true;
+      const expectedObjectsToSave = groupObj1;
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should not allow to save objects if group id is undefined', () => {
+      const properties = { groupId: undefined, layerId: 'layer-id1' };
+      canvasManager.updateObjectLayer(properties);
+
+      expect(groupObj1.set).not.toHaveBeenCalledWith({ layerId: 'layer-id' });
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not set object to save if object is undefined', () => {
+      spyResults.Selector.getObjectGroup = [undefined];
+      const properties = { groupId: GROUP_ID, layerId: null };
+      canvasManager.updateObjectLayer(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 });

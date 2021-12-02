@@ -5,7 +5,7 @@ import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
-import {CanvasSettings, LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
@@ -89,7 +89,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             styleId: style.id,
             circleStyle: style.pointStyle,
             radius: style.pointSize,
-            layerId: layersEnabled ? layerId : 'default'
+            layerId: layersEnabled ? layerId : 'default',
+            pointText: style.pointText
           };
         }
         return  {

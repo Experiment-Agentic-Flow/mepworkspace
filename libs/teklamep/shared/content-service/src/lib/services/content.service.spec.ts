@@ -56,18 +56,8 @@ describe('ContentService', () => {
 
   using
     .cases(
-      ['Piping', [], 'bend', []],
-      [
-        'Piping',
-        [],
-        'flowpath',
-        [
-          {
-            property: PropertyConstants.ProductType,
-            values: ['Pipe'],
-          },
-        ],
-      ],
+      ['Piping', [], 'bend'],
+      ['Piping', [], 'flowpath'],
       [
         'Ventilation',
         [
@@ -77,10 +67,9 @@ describe('ContentService', () => {
           },
         ],
         'bend',
-        [],
       ]
     )
-    .it('getCollectionList', (discipline, shapeFilter, fitting, productTypeFilter) => {
+    .it('getCollectionList', (discipline, shapeFilter, fitting) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
@@ -88,15 +77,15 @@ describe('ContentService', () => {
         values: [discipline],
       };
       const fittingsFilter: ViewBodyFilter = {
-        property: PropertyConstants.ProductClass,
-        values: [PropertyMapping.ProductClassNameMap.get(fitting)],
+        property: PropertyConstants.ProductType,
+        values: PropertyMapping.ProductTypeNameMap.get(fitting),
       };
       const productLineFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductLine,
         values: [productLine],
       };
       let expectedBodyFilters = [disciplineFilter, fittingsFilter, productLineFilter];
-      expectedBodyFilters = [...expectedBodyFilters, ...productTypeFilter, ...shapeFilter];
+      expectedBodyFilters = [...expectedBodyFilters, ...shapeFilter];
 
       spyOn(service, 'getAllComponents').and.returnValue(EMPTY);
 
@@ -105,6 +94,42 @@ describe('ContentService', () => {
       expect(service.getAllComponents).toHaveBeenCalledTimes(1);
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
     });
+
+  it('getCollectionList - Flexible Bend', async () => {
+    const productLine = 'productLine';
+
+    const flexiblePipe = {
+      id: 'someId',
+      product: {
+        name: 'Flexible Pipe',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
+
+    const result = await service.getCollectionList('bend', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([]);
+  });
+
+  it('getCollectionList - Not Flexible Bend', async () => {
+    const productLine = 'productLine';
+
+    const flexiblePipe = {
+      id: 'someId',
+      product: {
+        name: 'Tee',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
+
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([flexiblePipe]);
+  });
 
   it('getAllComponents', async () => {
     const viewData = {

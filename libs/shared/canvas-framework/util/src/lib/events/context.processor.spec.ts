@@ -351,7 +351,7 @@ describe('ContextProcessor', () => {
       expect(result).toBe(false);
     });
 
-    it('should return true if not active run and selected object supports split', () => {
+    it('should return true if not active run and selected object supports merge', () => {
       const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
       const mock = {
         activeRun: false,
@@ -364,6 +364,35 @@ describe('ContextProcessor', () => {
 
       expect(result).toBe(true);
       expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject, mock.group, mock.objects);
+    });
+  });
+
+  describe('canMerge()', () => {
+    it('should return false if active run is in progress', () => {
+      const mock = { activeRun: true, selectedObject: { id: 'a1' } };
+      const result = contextProcessor.canMerge(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const mock = { activeRun: false, selectedObject: undefined };
+      const result = contextProcessor.canMerge(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and selected object supports merge', () => {
+      const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      const mock = {
+        activeRun: false,
+        selectedObject: { id: 'a1' }, 
+        objects: [{ id: 'a1' }],
+        group: [{ id: 'a1' },{ id: 'b2' }]
+      };
+
+      const result = contextProcessor.canMerge(mock as ContextInfo);
+
+      expect(result).toBe(true);
+      expect(supportSpy).toHaveBeenCalledWith(mock.group);
     });
   });
 

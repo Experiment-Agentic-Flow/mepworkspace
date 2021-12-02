@@ -7,17 +7,21 @@ import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentPricingStateService extends StateService {
   myDistributors$: Observable<Distributor[]>;
   startingBreadcrumb$: Observable<Breadcrumb[]>;
   pricingRoute = '/summary/pricing';
+  priceResultsRoute = '/summary/pricing/pricing-results';
+  sessionToken$: Observable<SessionToken>;
 
   constructor(
     private distributorManagementFacade: DistributorManagementFacade,
     navigationFacade: NavigationFacade,
-    translocoService: TranslocoService
+    translocoService: TranslocoService,
+    mepAuthenticateFacade: MepAuthenticateFacade
   ) {
     super();
     this.myDistributors$ = distributorManagementFacade.myDistributors$;
@@ -35,6 +39,7 @@ export class SharedContentPricingStateService extends StateService {
         },
       ])
     );
+    this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
   }
 
   loadMyDistributors() {

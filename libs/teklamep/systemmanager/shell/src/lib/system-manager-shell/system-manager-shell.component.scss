@@ -10,7 +10,7 @@
   background: $col_gray_light;
   padding: 16px;
   grid-template-columns: 168px 1fr 1.52fr 256px;
-  grid-template-rows: 1fr 24px 32px;
+  grid-template-rows: calc(100% - 72px) 24px 32px;
   grid-column-gap: 16px;
   grid-row-gap: 8px;
   grid-template-areas:

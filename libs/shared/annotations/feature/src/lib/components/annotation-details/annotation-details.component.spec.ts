@@ -27,11 +27,14 @@ describe('AnnotationDetailsComponent', () => {
     selectedAnnotationSegmentsCount$: of(),
     selectedAnnotationNoteTextChanged() {},
     selectedAnnotationWorkspaceLabelChanged() {},
-    selectedAnnotationWorkspaceDetailScaleChanged() {}
+    selectedAnnotationWorkspaceDetailScaleChanged() {},
+    includeInCount() { },
+    selectedAnnotationId$: of(),
+    countedValueByAnnotationId$: of()
   }
 
   const scalesServiceStub: Partial<ScalesService> = {
-    scales$: of([{ id: 'test' }])
+    scales$: of([<Scale>{ id: 'test' }])
   };
 
   beforeEach(async () => {
@@ -40,7 +43,7 @@ describe('AnnotationDetailsComponent', () => {
       declarations: [AnnotationDetailsComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ScalesService, useFactory:() => scalesServiceStub},
+        { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     })
@@ -160,7 +163,7 @@ describe('AnnotationDetailsComponent', () => {
 
   it('should include all state scales + calibrated scale', (done) => {
     component.scales$.subscribe((scales) => {
-      expect(scales).toEqual([
+      expect(scales).toEqual(<Scale[]>[
         { id: 'test' },
         { id: SCALE_TO_BE_CALIBRATED_ID, name: 'en.sharedAnnotations.canvas.calibratedScaleName' },
       ]);
@@ -310,12 +313,75 @@ describe('AnnotationDetailsComponent', () => {
     const annotationsFacade: AnnotationsFacade = TestBed.inject(AnnotationsFacade);
     const fixture = TestBed.createComponent(AnnotationDetailsComponent);
     const component = fixture.componentInstance;
-    const mockDetailScale = { id: '123', scale: { id: 'id', drawingUoM: { abbreviation: 'cm' } } };
+    const mockDetailScale = <Scale>{ id: 'id', drawingUoM: { abbreviation: 'cm' } };
     fixture.detectChanges();
 
     const annotationsFacadeSpy = spyOn(annotationsFacade, 'selectedAnnotationWorkspaceDetailScaleChanged');
     component.onWorkspaceDetailScaleChanged(mockDetailScale);
 
     expect(annotationsFacadeSpy).toHaveBeenCalledWith(mockDetailScale);
+  });
+
+  describe('countedValueByAnnotationId$', () => {
+    it('should get includeInCount', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.selectedAnnotationId$ = of(
+        <any>{
+          selectedAnnotationId: '123',
+          user: { id: 'id', name: 'test' }
+        })
+      annotationsFacade.countedValueByAnnotationId$ = of(true);
+      component.annotationCount = { counted: 1, totalCount: 2 };
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      annotationsFacade.selectedAnnotationId$.subscribe(() => {
+        annotationsFacade.countedValueByAnnotationId$.subscribe((counted) => {
+          expect(component.includeInCount).toEqual(counted);
+        });
+      });
+    });
+
+    it('should get includeInCount as false when all annotations are uncounted', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.selectedAnnotationId$ = of(
+        <any>{
+          selectedAnnotationId: '123',
+          user: { id: 'id', name: 'test' }
+        })
+      annotationsFacade.countedValueByAnnotationId$ = of(false)
+      component.annotationCount = { counted: 0, totalCount: 2 };
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      annotationsFacade.selectedAnnotationId$.subscribe(() => {
+        annotationsFacade.countedValueByAnnotationId$.subscribe((counted) => {
+          expect(component.includeInCount).toBeFalsy();
+        });
+      });
+    });
+
+    it('should get includeInCount as null when selectedAnnotationId is null', () => {
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.selectedAnnotationId$ = of(null);
+      annotationsFacade.countedValueByAnnotationId$ = of(true)
+
+      component.ngOnInit();
+      fixture.detectChanges();
+      annotationsFacade.selectedAnnotationId$.subscribe((id) => {
+        expect(id).toBeNull();
+      });
+    });
+  });
+
+  it('should call onIncludeInCountChange', () => {
+    const event = { target: { 'checked': true } }
+    const annotationsFacade = TestBed.inject(AnnotationsFacade);
+    const expectedSpy = spyOn(annotationsFacade, 'includeInCount');
+
+    component.onIncludeInCountChange(event);
+    fixture.detectChanges();
+
+    expect(expectedSpy).toHaveBeenCalled();
   });
 });

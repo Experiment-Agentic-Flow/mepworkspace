@@ -1,7 +1,7 @@
 import { MockComponent, MockService } from 'ng-mocks';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { SharedCanvasFrameworkFeatureModule, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { CanvasComponent, NotificationPanelComponent, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -58,7 +58,7 @@ import {
   DrawingRotationComponent,
   FileUploadComponent,
 } from '@hcworkspace/shared/drawings/feature';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 import { Canvas } from 'fabric/fabric-impl';
 import { StateService as SharedCanvasFrameworkFeatureStateService } from '@hcworkspace/shared/canvas-framework/feature'
@@ -66,23 +66,6 @@ import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ template: '' })
 class FakeComponent {}
-
-@Directive({
-  // tslint:disable-next-line:directive-selector
-  selector: '[uniqueDrawingName]',
-  providers: [
-    {
-      provide: NG_ASYNC_VALIDATORS,
-      useExisting: forwardRef(() => UniqueDrawingNameValidatorStubDirective),
-      multi: true
-    }
-  ]
-})
-class UniqueDrawingNameValidatorStubDirective {
-  // tslint:disable-next-line: no-input-rename
-  @Input('uniqueDrawingName') originalName;
-  validate = (control: AbstractControl) => (control.value === 'NON-UNIQUE-NAME' ? of({ uniqueName: true }) : of(null));
-}
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -329,6 +312,7 @@ describe('TakeoffComponent', () => {
     polarSettings$: of(polarSettings),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
+    enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
   };
 
@@ -396,7 +380,8 @@ describe('TakeoffComponent', () => {
         DrawingRotationComponent,
         BusyStubDirective,
         FakeComponent,
-        UniqueDrawingNameValidatorStubDirective,
+        MockComponent(CanvasComponent),
+        MockComponent(NotificationPanelComponent),
         MockComponent(TakeoffTicksheetComponent),
         MockComponent(TicksheetTotalsComponent)
       ],
@@ -416,7 +401,6 @@ describe('TakeoffComponent', () => {
         DxTreeViewModule,
         NgSelectModule,
         HttpClientTestingModule,
-        SharedCanvasFrameworkFeatureModule,
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],

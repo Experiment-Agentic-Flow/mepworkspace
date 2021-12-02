@@ -34,6 +34,7 @@ describe('ToolsService', () => {
     polarSettings$: of(),
     enablePolarModeTool$: of(true),
     enableStyles$: of(),
+    enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
   };
 
@@ -328,6 +329,15 @@ describe('ToolsService', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
         groupId: 'gid',
+        fill: 'fill',
+        stroke:'stroke',
+        strokeWidth: 2,
+        linePattern:'linePattern',
+        circleStyle: 'circle',
+        radius: 2,
+        pointText: 'point-text',
+        layerId: 'default',
+        styleId: 'default'
       });
 
       expect(tool).toEqual({
@@ -336,6 +346,8 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text'},
+
         },
       });
     });
@@ -346,6 +358,15 @@ describe('ToolsService', () => {
       const tool = TestBed.inject(ToolsService).getAdditionTool({
         groupType: CANVAS_OBJECT_GROUP_TYPE.pointGroup,
         groupId: 'gid',
+        fill: 'fill',
+        stroke:'stroke',
+        strokeWidth: 2,
+        linePattern:'linePattern',
+        circleStyle: 'circle',
+        radius: 2,
+        pointText: 'point-text',
+        layerId: 'default',
+        styleId: 'default'
       });
 
       expect(tool).toEqual({
@@ -354,6 +375,7 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text'}
         },
       });
     });
