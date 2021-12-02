@@ -95,6 +95,42 @@ describe('ContentService', () => {
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
     });
 
+  it('getCollectionList - Flexible Bend', async () => {
+    const productLine = 'productLine';
+
+    const flexiblePipe = {
+      id: 'someId',
+      product: {
+        name: 'Flexible Pipe',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
+
+    const result = await service.getCollectionList('bend', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([]);
+  });
+
+  it('getCollectionList - Not Flexible Bend', async () => {
+    const productLine = 'productLine';
+
+    const flexiblePipe = {
+      id: 'someId',
+      product: {
+        name: 'Tee',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
+
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([flexiblePipe]);
+  });
+
   it('getAllComponents', async () => {
     const viewData = {
       viewId: 'viewId',
