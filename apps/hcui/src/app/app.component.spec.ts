@@ -15,7 +15,7 @@ import { ApplicationSettingsFacade, ApplicationSettingsConfigService, Applicatio
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
@@ -95,6 +95,13 @@ describe('AppComponent', () => {
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: LoggerConfigService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket(): void {},
+            }),
+        },
       ],
     }).compileComponents();
   });
@@ -248,11 +255,18 @@ describe('AppComponent', () => {
 
       const fixture = TestBed.createComponent(AppComponent);
       const subject = fixture.componentInstance;
-      fixture.detectChanges();
+      subject.ngOnInit();
 
       expect(aptrinsicSpyOn).toHaveBeenCalled();
-      expect(subject.userName).toEqual('Test-Name');
-      expect(subject.userEmail).toEqual('Test-Email');
+    });
+
+    it('should call initLogRocket', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+      const logRocketService = TestBed.inject(LogRocketService);
+      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+      app.ngOnInit();
+      expect(initLogRocketSpy).toHaveBeenCalled();
     });
   });
 });
