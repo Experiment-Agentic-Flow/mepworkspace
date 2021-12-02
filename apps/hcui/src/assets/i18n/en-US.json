@@ -587,6 +587,7 @@
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
       "split": "Split",
+      "merge": "Merge",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
@@ -674,6 +675,7 @@
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
+      "selectAllResults": "Select All Results",
       "uncountedResults": "uncounted search results"
     },
     "autoCountToast": {
@@ -682,7 +684,9 @@
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete"
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
+    "deleteSearchSuccess": "Auto Count was successfully deleted",
+    "deleteSearchFailed": "Failed to delete"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Takeoff",
