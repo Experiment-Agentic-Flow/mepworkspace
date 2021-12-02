@@ -16,7 +16,9 @@ import {
   CanvasObject,
   CANVAS_CALLBACK,
   COMMAND,
-  CanvasCommandRequest
+  CanvasCommandRequest,
+  Scale,
+  ScaleType
 } from '@hcworkspace/data-models/estimate-models';
 import {
   SettingsService,
@@ -25,7 +27,7 @@ import {
 } from '@hcworkspace/hcui/old-takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { DrawingsFacade, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { InstructionsService } from '../../services/instructions.service';
 
 @Component({
@@ -177,9 +179,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       ) {
         this.setScale(activeScale);
       } else if (activeScale === undefined || activeScale === null) {
-        const defaultScale = {
+        const defaultScale = <Scale>{
           id: 'defaultscale',
-          identifier: {},
+          identifier: <any>{},
           name: this.translocoService.translate('takeoff.drawingScale.noScale'),
           scaleType: 'NoScale',
           screenLength: 1,

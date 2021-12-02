@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
@@ -93,6 +93,8 @@ describe('EstimateGridComponent', () => {
     const stateServiceStub = <any>{
       featureProjects$: of(false),
       selectedProjectId$: of(''),
+      applicationId$: of(ApplicationType.Mep),
+      featureCreateJobs$: of(),
       resetLastUserWbsNode: () => {},
       resetUsedWorkBreakdowns:() => {}
     };
@@ -129,6 +131,7 @@ describe('EstimateGridComponent', () => {
   it('should create', () => {
     const fixture = TestBed.createComponent(EstimateGridComponent);
     const component = fixture.componentInstance;
+    //component.appName = 'mep';
     expect(component).toBeTruthy();
   });
 
@@ -485,6 +488,37 @@ describe('EstimateGridComponent', () => {
       expect(component.hasEstimates).toBeTruthy();
     });
 
+    it('should set hideCreateEstimateButton$ to false if application type is liveCount and featureCreateJobs is true', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureCreateJobs$ = of(true);
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+
+      const component = testFixture.componentInstance;
+      component.applicationId = ApplicationType.LiveCount;
+      component.isCreateJobsFeatureEnabled = true;
+      testFixture.detectChanges();
+
+      expect(component.hideCreateEstimateButton$.value).toEqual(false);
+    });
+
+    it('should set hideCreateEstimateButton$ to true if featureCreateJobs is false', () => {
+      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+      spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.featureCreateJobs$ = of(false);
+      stateService.applicationId$ = of(ApplicationType.LiveCount);
+      const testFixture = TestBed.createComponent(EstimateGridComponent);
+
+      const component = testFixture.componentInstance;
+      component.isCreateJobsFeatureEnabled = false;
+      testFixture.detectChanges();
+
+      expect(component.hideCreateEstimateButton$.value).toEqual(true);
+    });
+
     it('should filter out allEstimates if projects feature is enabled and projectId is set and selectedProjectId does not match', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimates[0].projectId = 'test0';
@@ -589,7 +623,7 @@ describe('EstimateGridComponent', () => {
 
       component.setToolbarItems();
 
-      expect(translateSpy).toHaveBeenCalledWith('estimates.createEstimate');
+      expect(translateSpy).toHaveBeenCalledWith('mepEstimates.estimates.createEstimate');
     });
 
     it('should set hasEstimates to true if allEstimates has a length greater than 0', () => {
