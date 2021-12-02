@@ -285,7 +285,8 @@ export class AnnotationsEffects {
         pointColor: baseVertexStroke,
         pointSize: radius,
         highlighterColor,
-        highlighterWidth
+        highlighterWidth,
+        pointText
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
@@ -300,7 +301,8 @@ export class AnnotationsEffects {
         baseStroke,
         styleId: action.selectedStyleId,
         circleStyle,
-        radius
+        radius,
+        pointText
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;
@@ -331,6 +333,35 @@ export class AnnotationsEffects {
         detailScale: action.detailScale
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectDetailScale, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  includeInCountChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.includeInCount),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$, this.annotationsFacade.selectedAnnotationId$),
+    concatMap(([action, selectedAnnotationGroup, selectedAnnotationId]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        id: selectedAnnotationId,
+        counted: action.counted
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationLayerChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationLayerChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotationGroup]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        layerId: action.selectedLayerId
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })

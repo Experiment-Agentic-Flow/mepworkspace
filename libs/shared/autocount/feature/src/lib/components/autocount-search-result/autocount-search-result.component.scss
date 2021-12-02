@@ -12,11 +12,14 @@
 
 #autoCountSearchResultName,
 #autoCountSearchResultTitle {
-  margin: 0; 
+  margin: 0;
 }
 
 #autoCountSearchResultDate {
-  margin-top: 0; 
-  color: $col_trimble_gray
+  margin-top: 0;
+  color: $col_trimble_gray;
 }
 
+.uncounted-results {
+  margin-top: 10px;
+}

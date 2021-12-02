@@ -7,17 +7,68 @@ describe('Distributor Pricing Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      selectedDistributors: []
+      correlationId: undefined,
+      selectedDistributors: [],
     };
   });
 
-  describe('selectDistributors', () => {
-    it('should populate selected distributors in state', () => {
-      const selection =  <Distributor[]>[{ distributorId: '1' }];
+  describe('publishPricingItems', () => {
+    it('should clear correlation id while publishing pricing items', () => {
+      const newState = distributorPricingReducer(
+        { ...initialState, correlationId: '1' },
+        DistributorPricingActions.publishPricingItems({
+          payload: { applicationId: 'hcui', aggregateId: 'aggregate-id-1', pricingItems: [] },
+        })
+      );
 
-      const newState = distributorPricingReducer(initialState, DistributorPricingActions.selectDistributors({ payload: selection }));
+      expect(newState.correlationId).toBeUndefined();
+    });
+  });
 
-      expect(newState.selectedDistributors).toEqual(selection);
+  describe('publishPricingItemsSuccess', () => {
+    it('should set correlation id after publishing pricing items success', () => {
+      const newState = distributorPricingReducer(
+        initialState,
+        DistributorPricingActions.publishPricingItemsSuccess({
+          payload: '1',
+        })
+      );
+
+      expect(newState.correlationId).toEqual('1');
+    });
+  });
+
+  describe('publishPricingItems', () => {
+    it('should clear correlation id while publishing pricing items', () => {
+      const newState = distributorPricingReducer(
+        { ...initialState, correlationId: '1' },
+        DistributorPricingActions.publishPricingItems({
+          payload: { applicationId: 'hcui', aggregateId: 'aggregate-id-1', pricingItems: [] },
+        })
+      );
+
+      expect(newState.correlationId).toBeUndefined();
+    });
+  });
+
+  describe('publishDistributors', () => {
+    it('should set selected distributors while publishing distributors', () => {
+      const newState = distributorPricingReducer(
+        initialState,
+        DistributorPricingActions.publishDistributors({
+          payload: <Distributor[]>[
+            {
+              distributorId: '1',
+            },
+          ],
+        })
+      );
+
+      expect(newState.selectedDistributors).toEqual(<Distributor[]>[
+        {
+          distributorId: '1',
+        },
+      ]);
     });
   });
 });

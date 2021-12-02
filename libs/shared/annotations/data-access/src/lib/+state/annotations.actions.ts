@@ -1,7 +1,6 @@
 import { createAction, union } from '@ngrx/store';
 import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
   '[Annotations] Create AnnotationGroup',
@@ -145,7 +144,7 @@ export const updateAnnotationScaleFailure = createAction(
 
 export const setSelectedAnnotation = createAction(
   '[Annotations] Set Selected Annotation',
-  (annotationId: string) => ({ annotationId })
+  (annotationGroupId: string) => ({ annotationGroupId })
 );
 
 export const clearSelectedAnnotation = createAction(
@@ -157,6 +156,20 @@ export const annotationStyleChanged = createAction(
     (selectedStyleId: string) => ({ selectedStyleId })
 );
 
+export const setSelectedAnnotationId = createAction(
+  '[Annotations] Set Selected Annotation Id',
+  (annotationId: string) => ({ annotationId })
+);
+
+export const clearSelectedAnnotationId = createAction(
+  '[Annotations] Clear Selected Annotation Id'
+);
+
+export const includeInCount = createAction(
+  '[Annotations] Include In Count',
+  (counted: boolean) => ({ counted })
+  );
+  
 export const annotationWorkspaceLabelChanged = createAction(
   '[Annotations] Workspace label Changed',
   (label: string) => ({ label })
@@ -184,6 +197,11 @@ export const splitAnnotationsSuccess = createAction(
 export const splitAnnotationsError = createAction(
   '[Annotations] Split Annotations Error'
 )
+
+export const annotationLayerChanged = createAction(
+  '[Annotations] Layers Changed',
+  (selectedLayerId: string) => ({ selectedLayerId })
+);
 
 const allAnnotationActions = union({
   createAnnotationGroup,
@@ -219,12 +237,16 @@ const allAnnotationActions = union({
   setSelectedAnnotation,
   clearSelectedAnnotation,
   annotationStyleChanged,
+  setSelectedAnnotationId,
+  clearSelectedAnnotationId,
+  includeInCount,
   annotationNoteTextChanged,
   annotationWorkspaceLabelChanged,
   annotationWorkspaceDetailScaleChanged,
   splitAnnotations,
   splitAnnotationsSuccess,
-  splitAnnotationsError
+  splitAnnotationsError,
+  annotationLayerChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

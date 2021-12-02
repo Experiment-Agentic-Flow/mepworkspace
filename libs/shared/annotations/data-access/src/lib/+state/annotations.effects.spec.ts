@@ -2,6 +2,7 @@ import { ToolsService} from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCommand,
   COMMAND,
+  Scale,
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
@@ -817,7 +818,7 @@ describe('AnnotationEffects', () => {
   describe('annotationWorkspaceDetailScaleChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
-      const detailScale = { id: '1', name: '1: 100' };
+      const detailScale = <Scale>{ id: '1', name: '1: 100' };
 
       const mockCommand = <any>{
         command: 'updateObjectDetailScale',
@@ -885,6 +886,46 @@ describe('AnnotationEffects', () => {
           a: AnnotationsActions.setActiveCanvasCommand(mockCommand),
         })
       );
+    });
+  });
+  
+  describe('includeInCountChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const mockCommand = <any>{
+        command: 'updateObjectCountById',
+        commandArgs: {
+          groupId: 'group1',
+          counted: true,
+          id: 'test-1',
+        },
+        executeImmediately: true
+      }
+      annotationFacade.selectedAnnotationId$ = of('test-1');
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.includeInCount(true) });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.includeInCountChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
+    });
+  });
+
+  describe('annotationLayerChanged$', () => {
+    it('should dispatch setActiveCanvasCommand action', () => {
+      const annotationFacade = TestBed.inject(AnnotationsFacade);
+      const mockCommand = <any>{
+        command: 'updateObjectLayer',
+        commandArgs: {
+          groupId: 'group1',
+          layerId: true,
+        },
+        executeImmediately: true
+      }
+      annotationFacade.selectedAnnotationGroup$ = of(<any>{ id: 'group-id' })
+      mockToolsService.buildSimpleCommand.and.returnValue(mockCommand);
+      actions$ = hot('a', { a: AnnotationsActions.annotationLayerChanged('id') });
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      expect(annotationsEffects.annotationLayerChanged$).toBeObservable(hot('a', { a: AnnotationsActions.setActiveCanvasCommand(mockCommand) }));
     });
   });
 });

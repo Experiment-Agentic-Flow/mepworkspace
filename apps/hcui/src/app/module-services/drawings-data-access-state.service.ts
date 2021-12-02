@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -12,7 +12,6 @@ import { environment } from '../../environments/environment';
 export class DrawingsDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   isometricScale$: Observable<boolean>;
-  enableNewScales$: Observable<boolean>;
   enableAutoCount$: Observable<boolean>;
 
   constructor(private estimatesFacade: EstimatesFacade, private licenseFacade: LicenseFacade) {
@@ -21,9 +20,7 @@ export class DrawingsDataAccessStateService extends StateService {
 
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
-    this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales)
-    );
+    
     this.enableAutoCount$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AutoCount || environmentFeatures.autoCountTool)
     );

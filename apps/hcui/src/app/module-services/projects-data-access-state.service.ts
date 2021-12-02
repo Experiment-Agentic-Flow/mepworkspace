@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ProjectsStateService } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsStateService } from '@hcworkspace/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';

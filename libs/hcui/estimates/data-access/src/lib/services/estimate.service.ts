@@ -2,25 +2,23 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { map } from 'rxjs/operators';
-import { Estimate } from '../models/index';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesConfig } from '../config/estimatesConfig';
+import { HcuiEstimatesConfig } from '../config/estimates.config';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateService {
-  constructor(
-    @Inject(EstimatesConfig) private env: EstimatesConfig,
-    private httpClient: HttpClient
-  ) {}
+  constructor(@Inject(HcuiEstimatesConfig) private env: HcuiEstimatesConfig, private httpClient: HttpClient) {}
 
-  getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/list');
+  getEstimates(): Observable<HcuiEstimate[]> {
+    return this.httpClient.get<HcuiEstimate[]>(this.env.estimateURI + '/list');
   }
 
-  getEstimate(estimateId): Observable<Estimate> {
-    return this.httpClient.get<Estimate>(`${this.env.estimateURI}/${estimateId}`);
+  getEstimate(estimateId): Observable<HcuiEstimate> {
+    return this.httpClient.get<HcuiEstimate>(`${this.env.estimateURI}/${estimateId}`);
   }
 
   getFirstDrawingForEstimate(estimateId: string) {
@@ -28,23 +26,25 @@ export class EstimateService {
       .get<[{ estimateId: string; thumbnailPath: string; rotation: number }]>(
         `${this.env.drawingsURI}/drawing/list/${estimateId}/1`
       )
-      .pipe(map(drawings => (drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null, rotation: null })));
+      .pipe(
+        map((drawings) => (drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null, rotation: null }))
+      );
   }
 
   getThumbNails(payload: string[]): Observable<DrawingView[]> {
     return this.httpClient.post<DrawingView[]>(this.env.drawingsURI + '/drawing/list', payload);
   }
 
-  createEstimate(estimate: Estimate): Observable<Estimate> {
-        return this.httpClient.post<Estimate>(this.env.estimateURI, estimate);
+  createEstimate(estimate: Estimate): Observable<HcuiEstimate> {
+    return this.httpClient.post<HcuiEstimate>(this.env.estimateURI, estimate);
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
     return this.httpClient.delete<boolean>(this.env.estimateURI + '/' + estimateId);
   }
 
-  saveEstimates(estimates: Estimate[]): Observable<Estimate[]> {
-    return this.httpClient.put<Estimate[]>(this.env.estimateURI, estimates);
+  saveEstimates(estimates: Estimate[]): Observable<HcuiEstimate[]> {
+    return this.httpClient.put<HcuiEstimate[]>(this.env.estimateURI, estimates);
   }
 
   getUOMList() {
@@ -64,9 +64,11 @@ export class UOMLookups {
   Name: string;
 }
 
-const uomListOfValues: UOMLookups[] = [{
-  'Name': 'US customary units (feet, inches)'
-}, {
-
-  'Name': 'Metric (centimeters, meters)'
-}];
+const uomListOfValues: UOMLookups[] = [
+  {
+    Name: 'US customary units (feet, inches)',
+  },
+  {
+    Name: 'Metric (centimeters, meters)',
+  },
+];

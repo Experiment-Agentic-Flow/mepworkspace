@@ -3,7 +3,7 @@
 
   <div class="logout-container" *ngIf="!(isAuthenticated$ | async)">
     <div class="logout-message" *transloco="let t; read: 'estimates'">
-      {{ t('loggingOut') }}
+      {{ t('mepEstimates.estimates.loggingOut') }}
       <img id="logoutSpinner" src="assets/images/yellowSpinner.gif" />
     </div>
   </div>

@@ -624,4 +624,20 @@ describe('Annotations Reducer', () => {
       expect(result.selectedAnnotationGroupId).toBeNull();
     });
   });
+
+  describe('setSelectedAnnotationId', () => {
+    it('should set setSelectedAnnotationId', () => {
+      const action = annotationsActions.setSelectedAnnotationId('id-123');
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.selectedAnnotationId).toEqual('id-123');
+    });
+  });
+
+  describe('clearSelectedAnnotationId', () => {
+    it('should clear clearSelectedAnnotationId', () => {
+      const action = annotationsActions.clearSelectedAnnotationId();
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+      expect(result.selectedAnnotationId).toBeNull();
+    });
+  });
 });
