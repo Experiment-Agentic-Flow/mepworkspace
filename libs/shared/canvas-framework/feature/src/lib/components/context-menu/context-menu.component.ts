@@ -23,7 +23,8 @@ import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
 export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
-  @Input() isInAdderMode: boolean;
+  @Input() isInAddersAndElevationsMode: boolean;
+  @Input() addersAndElevationsPaneOpen: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
@@ -191,16 +192,22 @@ export class ContextMenuComponent implements OnDestroy {
     }
 
     //adders and elevation
-    if (this.isAddersAndElevationsEnabled) {
+    if (this.isAddersAndElevationsEnabled && this.contextProcessor.canToggleAddersAndElevations(contextInfo)) {
       if(this.canvasSettings.verticalLength === "Adder") {
-        if (this.contextProcessor.canToggleAdders(contextInfo)) {
-          this.items.push({
-            id: 'toggleAddersMenuItem',
-            text: this.getAdderMenuItemText(),
-            cssStyle: '',
-            callback: () => this.canvasManager.toggleAdderMode(!this.isInAdderMode),
-          });
-        }
+        this.items.push({
+          id: 'toggleAddersMenuItem',
+          text: this.getAdderMenuItemText(),
+          cssStyle: '',
+          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+        });
+      }
+      else if(this.canvasSettings.verticalLength === "Elevation") {
+        this.items.push({
+          id: 'toggleElevationMenuItem',
+          text: this.getElevationMenuItemText(),
+          cssStyle: '',
+          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+        });
       }
     }
 
@@ -224,11 +231,19 @@ export class ContextMenuComponent implements OnDestroy {
   }
 
   private getAdderMenuItemText() {
-    if(!this.isInAdderMode) {
+    if(!this.isInAddersAndElevationsMode) {
       return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.enable');
     }
     return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.disable');
   }
+
+  private getElevationMenuItemText() {
+    if(!this.addersAndElevationsPaneOpen) {
+      return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.enable');
+    }
+    return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.disable');
+  }
+
 
   private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
     if (!this.contextProcessor.canChangeZOrder(contextInfo)) {

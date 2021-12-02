@@ -198,7 +198,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     this.canvas.add(this.lineInProgress);
 
     // Call after adding circle so decorations get attached to the correct canvas
-    if (ActiveCanvas.adderMode) {
+    if (ActiveCanvas.addersAndElevationsMode) {
       circle.adder = ActiveCanvas.adderValue;
       //This line will be needed when uncounted is implemented
       //circle.counted = false;
@@ -210,7 +210,7 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     if (ActiveTool.properties.pointText) {
       circle.pointText = ActiveTool.properties.pointText;
-      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.adderMode ? "bottom-right" : "top-right" });
+      const pointText = Decoration.drawText(ActiveTool.properties.pointText, <any>{ "position": ActiveCanvas.addersAndElevationsMode ? "bottom-right" : "top-right" });
       this.decoration.attach(circle, pointText, true);
       circle.updateDecorations(false);
       circle.showDecorations(true);
@@ -356,8 +356,8 @@ export default class ConnectedLineTool extends AnnotationTool {
         }
       }
 
-      if (ActiveCanvas.adderMode) {
-        ActiveCanvas.adderMode = false;
+      if (ActiveCanvas.addersAndElevationsMode) {
+        ActiveCanvas.addersAndElevationsMode = false;
       }
 
       //count the final group of objects for saving
@@ -495,8 +495,8 @@ export default class ConnectedLineTool extends AnnotationTool {
 
     this.removeLineInProgress();
 
-    if (ActiveCanvas.adderMode) {
-      ActiveCanvas.adderMode = false;
+    if (ActiveCanvas.addersAndElevationsMode) {
+      ActiveCanvas.addersAndElevationsMode = false;
     }
 
     this.canvas.requestRenderAll();

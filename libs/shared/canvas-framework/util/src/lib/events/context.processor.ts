@@ -73,7 +73,7 @@ export class ContextProcessor {
     }
   }
 
-  canToggleAdders(contextInfo: ContextInfo) {
+  canToggleAddersAndElevations(contextInfo: ContextInfo) {
     if(!contextInfo.activeRun) {
       return false;
     }

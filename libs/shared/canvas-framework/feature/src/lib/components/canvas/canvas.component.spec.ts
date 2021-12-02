@@ -285,7 +285,7 @@ describe('CanvasComponent', () => {
         isInAdderMode: new SimpleChange(null, true, true),
       });
       fixture.detectChanges();
-      expect(component.canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+      expect(component.canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalledWith(true);
     });
   });
 
