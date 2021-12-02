@@ -93,14 +93,14 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(itemToReplaceId: string, selectedLineItem: EstimateLineItem) {
-    const formData = new FormData();
-
-    formData.append('key', itemToReplaceId);
-    formData.append('values', JSON.stringify(selectedLineItem));
+    const request = {
+      itemToReplaceId: itemToReplaceId,
+      substituteItem: selectedLineItem
+    };
 
     return this.httpClient.put(
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem/records/replace`,
-      formData,
+      request,
       this.headers
     );
   }
