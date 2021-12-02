@@ -69,6 +69,7 @@ export const environment: IEnvironment = {
     canvasRendering: false,
     insertPoint: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   autocountURI: 'https://stg-portal.mepdevelopment.com/autocount',
