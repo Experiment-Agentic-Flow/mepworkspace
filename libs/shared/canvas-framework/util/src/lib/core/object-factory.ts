@@ -38,7 +38,7 @@ export class ObjectFactory {
       strokeWidth: ActiveTool.properties.strokeWidth,
       highlighterWidth: ActiveTool.properties.highlighterWidth,
       radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
-      opacity: ActiveTool.properties.opacity || 1,
+      opacity: ActiveTool.properties.opacity ? ((100 - ActiveTool.properties.opacity) / 100) : 1,
       selectable: false,
       locked: false,
       apprentice: false,
