@@ -12,6 +12,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Router, Routes } from '@angular/router';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { DxTooltipModule } from 'devextreme-angular';
+import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 class StubComponent {}
 
@@ -86,7 +87,6 @@ describe('PriceSettingsComponent', () => {
 
   describe('distributorsGrid', () => {
     it('grid selection should update the selected distributors array', () => {
-      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       spyOn(component, 'onPickDistributors');
       const distributorsMock = <any>[{ distributorId: 'id', name: 'example' }];
 
@@ -94,6 +94,23 @@ describe('PriceSettingsComponent', () => {
       mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
 
       expect(component.selectedDistributors).toEqual(distributorsMock);
+    });
+
+    it('should filter approved distributor connections', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.myDistributors$ = of(<any>[
+        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
+        { distributorId: '2', name: 'example2', status: DistributorStatus.Rejected },
+        { distributorId: '3', name: 'example3', status: DistributorStatus.Submitted },
+        { distributorId: '4', name: 'example4', status: DistributorStatus.Available },
+      ]);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toEqual([
+        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved }
+      ]);
     });
 
     describe('configuration', () => {
@@ -182,7 +199,7 @@ describe('PriceSettingsComponent', () => {
       component.selectedDistributors = <any>[{ id: 1 }, { id: 2 }];
       fixture.detectChanges();
 
-      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;    
+      const btnGetPrices = fixture.debugElement.query(By.css('#btnGetPrices')).nativeElement as HTMLButtonElement;
       expect(btnGetPrices.classList).not.toContain('btn-disabled');
     });
 
