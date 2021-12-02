@@ -20,7 +20,7 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
 
   constructor(stateService: StateService) {
     stateService.renderSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((renderSettings) => {
-      this.renderSettings = renderSettings;
+      Object.assign(this.renderSettings, renderSettings);
     });
   }
 
