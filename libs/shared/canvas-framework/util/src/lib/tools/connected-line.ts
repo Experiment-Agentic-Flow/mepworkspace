@@ -173,6 +173,9 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.connection.connect(circle, connections);
     }
 
+    // Note: in the current implementation, we set elevation value on the annotation by pressing commit, not by
+    // clicking on the canvas, so it seems this code to check for elevation change and set value will never run
+    // Entered as https://jira.trimble.tools/browse/HON-13471
     if (this.elevationChanged) {
       // always set elevation for first element,
       // otherwise only set if elevation is different from previous
@@ -278,6 +281,14 @@ export default class ConnectedLineTool extends AnnotationTool {
     if (this.lineInProgress) {
       this.lineInProgress.elevation = args.elevation;
     }
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.getCurrentRunCallBack,
+      type: 'notify',
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+    });
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
@@ -648,7 +659,7 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   private setElevationToElement(elevation, elevationPoint) {
-    const increseElevation = elevation >= elevationPoint.elevation;
+    const increaseElevation = elevation >= elevationPoint.elevation;
 
     const bindInfo = {
       left: elevationPoint.left,
@@ -663,7 +674,7 @@ export default class ConnectedLineTool extends AnnotationTool {
     elevationPoint.elevation = elevation;
 
     if (elevationPoint.ordinal > 1) {
-      const indicatorStyle = increseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+      const indicatorStyle = increaseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
       const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
       this.decoration.attach(elevationPoint, crossPoint.line1, true);
       this.decoration.attach(elevationPoint, crossPoint.line2, true);
