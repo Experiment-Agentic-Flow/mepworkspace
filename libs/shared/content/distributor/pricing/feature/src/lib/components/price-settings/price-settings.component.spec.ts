@@ -72,7 +72,7 @@ describe('PriceSettingsComponent', () => {
     translocoService.translate = jasmine
       .createSpy('translate')
       .and.returnValue('')
-      .withArgs('distributorPricing.priceSettingsPage.priceSettings', undefined, 'en')
+      .withArgs('distributorPricing.priceSettingsPage.pickDistributors', undefined, 'en')
       .and.returnValue('translated-title');
 
     const fixture = TestBed.createComponent(PriceSettingsComponent);
@@ -85,24 +85,6 @@ describe('PriceSettingsComponent', () => {
   });
 
   describe('distributorsGrid', () => {
-    it('should have a translated title', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      translocoService.translate = jasmine
-        .createSpy('translate')
-        .and.returnValue('')
-        .withArgs('distributorPricing.priceSettingsPage.listTitle', undefined, 'en')
-        .and.returnValue('translated-title');
-
-      const fixture = TestBed.createComponent(PriceSettingsComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const panelTitle = fixture.debugElement.query(By.css('#distributorGridTitle'))
-        .nativeElement as HTMLHeadingElement;
-
-      expect(panelTitle.textContent).toContain('translated-title');
-    });
-
     it('grid selection should update the selected distributors array', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       spyOn(component, 'onPickDistributors');

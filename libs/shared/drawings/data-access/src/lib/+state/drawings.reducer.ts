@@ -1,5 +1,5 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '../models/drawing-model';
 import { ConversionResult, Page } from '../models/conversion-result';
 import { UploadRequestResponse } from '../models/upload-request-response';

@@ -341,7 +341,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
     DxMenuModule,
     AngularSvgIconModule,
     NxModule.forRoot(),
-    HcuiEstimatesFeatureModule,
+    HcuiEstimatesFeatureModule.overrideTranslations({}),
     TakeoffModule,
     HcuiOldTakeoffDataAccessModule.forRoot(takeoffConfig),
     SharedDrawingsDataAccessModule.forRoot(drawingsConfig),
