@@ -12,6 +12,9 @@ export class ActiveCanvasService {
   private polarModeSubject = new BehaviorSubject<boolean>(false);
   polarMode$ = this.polarModeSubject.asObservable();
 
+  private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
+  reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
+  
   setAnnotationMode(mode: MODES) {
     this.annotationMode.next(mode);
   }
@@ -23,4 +26,9 @@ export class ActiveCanvasService {
   setPolarMode(state: boolean) {
     this.polarModeSubject.next(state);
   }
+
+  setReviewOnDrawingInProgress(state: boolean) {
+    this.reviewOnDrawingInProgressSubject.next(state);
+  }
+
 }

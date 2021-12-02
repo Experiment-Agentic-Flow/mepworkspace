@@ -106,7 +106,9 @@ export enum COMMAND {
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
   updateObjectCountById = "updateObjectCountById",
-  updateObjectLayer = "updateObjectLayer"
+  updateObjectLayer = "updateObjectLayer",
+  drawReviewResults = "drawReviewResults",
+  removeReviewAnnotations = "removeReviewAnnotations"
 }
 
 export enum KEY_BINDING_ACTION {

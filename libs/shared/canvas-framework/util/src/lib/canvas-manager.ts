@@ -52,6 +52,8 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -75,6 +77,8 @@ export class CanvasManager {
 
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
   }
+
+  private unsubscribe = new Subject();
 
   bindConnectedObjects(objs: any[] = null) {
     const objects = objs ? objs : ActiveCanvas.canvas.getObjects();
@@ -349,6 +353,7 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
+    this.unsubscribe.next();
   }
 
   setActiveRevisionId(revisionId: string) {
@@ -1260,7 +1265,15 @@ export class CanvasManager {
   }
 
   showAnnotations() {
-    if (!ActiveRun.reviewOnDrawingInProgress) {
+    let isReviewOnDrawingInProgress: boolean;
+    
+    this.activeCanvasService.reviewOnDrawingInProgress$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((isReviewOnDrawingInProgress) => {
+      isReviewOnDrawingInProgress = isReviewOnDrawingInProgress;
+    });
+    
+    if (!isReviewOnDrawingInProgress) {
       var objects = ActiveCanvas.canvas.getObjects() as any;
       for (var obj in objects) {
         if (objects.hasOwnProperty(obj)) {
@@ -1464,8 +1477,8 @@ export class CanvasManager {
     this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
-  removeReviewAnnotations(reviewGroupId: string) {
-    ActiveRun.reviewOnDrawingInProgress = false;
+  removeReviewAnnotations(reviewGroupId: string) {    
+    this.activeCanvasService.setReviewOnDrawingInProgress(false);
     DataSerializer.deleteTemporaryObjects(reviewGroupId);
     ActiveCanvas.canvas.requestRenderAll();
   }
@@ -1674,8 +1687,12 @@ export class CanvasManager {
     }
   }
 
-  drawReviewResults(results: any, shape: any, options: any, searchId: string) {
-    ActiveRun.reviewOnDrawingInProgress = true;
+  drawReviewResults(e: any) {    
+    this.activeCanvasService.setReviewOnDrawingInProgress(true);
+    const results = e.results;    
+    const options = e.options;
+    const searchId = e.searchId;
+    
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
     options.groupType = 'searchResults';

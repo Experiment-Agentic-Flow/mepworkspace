@@ -674,6 +674,7 @@
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
+      "uncountedResults": "uncounted search results",
       "reviewOnDrawingButton":"Review on Drawing",
       "selectAllResults": "Select All Results"   
     },
