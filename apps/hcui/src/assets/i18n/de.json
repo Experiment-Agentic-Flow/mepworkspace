@@ -674,6 +674,7 @@
       "primarySearchLabel": "Primärsuche:",
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen",
+      "selectAllResults": "Alle Ergebnisse auswählen",
       "uncountedResults": "ungezählte Suchergebnisse"
     },
     "autoCountToast": {
@@ -682,7 +683,9 @@
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
+    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
+    "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
+    "deleteSearchFailed": "Fehler beim Löschen"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -773,7 +776,8 @@
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
       "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
       "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
+      "automaticFittingsHeader": "Automatisch generierte Formteile"
     },
     "auditTrailAttachments": {
       "title": "Anhänge"

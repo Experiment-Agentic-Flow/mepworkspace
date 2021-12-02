@@ -8,6 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
+import { hot } from '@nrwl/angular/testing';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 
 describe('EstimatesStateService', () => {
@@ -70,6 +71,17 @@ describe('EstimatesStateService', () => {
     stateService.setProjectId('test');
 
     expect(stateService).toBeTruthy();
+  });
+
+  describe('featureCreateJobs$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { LC_CreateJobs: value } });
+        const subject = TestBed.inject(EstimatesStateService);
+        expect(subject.featureCreateJobs$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 
 });
