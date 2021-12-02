@@ -222,7 +222,8 @@
       "@hcworkspace/hcui/old-takeoff/model": ["libs/hcui/old-takeoff/model/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
       "@hcworkspace/shared/drawings/model": ["libs/shared/drawings/model/src/index.ts"],
-      "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"]
+      "@hcworkspace/shared/mep-license/model": ["libs/shared/mep-license/model/src/index.ts"],
+      "@hcworkspace/shared/projects/feature": ["libs/shared/projects/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
