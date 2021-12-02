@@ -85,7 +85,7 @@ const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationG
   return { countedSegments: 0, totalCount: 0 };
 });
 
-const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
+const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId);
 
 const getSelectedAnnotationLayerId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.layerId || '');
 
