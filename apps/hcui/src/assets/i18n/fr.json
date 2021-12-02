@@ -587,6 +587,7 @@
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
       "split": "Fractionner",
+      "merge": "Fusionner",
       "commit": "Valider",
       "cancel": "Annuler",
       "bringToFront": "Mettre au premier plan",

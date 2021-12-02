@@ -138,6 +138,12 @@ export class ContextProcessor {
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportSplit(selectedObject, group, objects));
   }
 
+  canMerge(contextInfo: ContextInfo) {
+    const { selectedObject, objects, group } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportMerge(group));
+  }
+
   canDelete(contextInfo: ContextInfo) {
     if (!contextInfo) {
       return false;
