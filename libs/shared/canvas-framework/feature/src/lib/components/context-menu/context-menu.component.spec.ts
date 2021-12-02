@@ -461,6 +461,38 @@ describe('ContextMenuComponent', () => {
             });
           });
 
+          describe('Merge Annotations', () => {
+            it('should show the "Merge" item if the selected object supports merge', () => {
+              (contextProcessor.canMerge as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              const item = component.items.find((x) => x.id === 'mergeMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.merge');
+            });
+    
+            it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
+              (contextProcessor.canMerge as any).and.returnValue(false);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
+            });
+  
+            it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.enableMergeSplitAnnotations$ = of(false);
+              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const component = fixture.componentInstance;
+              (contextProcessor.canMerge as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
+            });
+          });
+
           describe('Delete', () => {
             it('should not show the "Delete" item if the activeRun is in progress', () => {
               (contextProcessor.canDelete as any).and.returnValue(false);

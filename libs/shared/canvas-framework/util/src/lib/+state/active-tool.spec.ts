@@ -200,6 +200,29 @@ describe('ActiveTool', () => {
       ActiveTool.properties.opacity = 0;
       ActiveTool.changeProperties({});
       expect(ActiveTool.properties.opacity).toBe(0);
+
+    it('should set pointText if given', () => {
+      ActiveTool.properties.pointText = 'given text';
+      ActiveTool.changeProperties({ pointText: 'given text' });
+      expect(ActiveTool.properties.pointText).toBe('given text');
+    });
+
+    it('should NOT set pointText if NOT given', () => {
+      ActiveTool.properties.pointText = null;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.pointText).toBeNull();
+    });
+
+    it('should set linePattern if given', () => {
+      ActiveTool.properties.pointText = null;
+      ActiveTool.changeProperties({ linePattern: { name: 'Some', strokeDashArray: null } });
+      expect(ActiveTool.properties.linePattern).toEqual({ name: 'Some', strokeDashArray: null });
+    });
+
+    it('should NOT set linePattern if NOT given', () => {
+      ActiveTool.properties.linePattern = null;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.linePattern).toBeNull();
     });
   });
 
