@@ -7,5 +7,5 @@ export abstract class MepAuthenticateDataAccessConfig {
   logoutUrl: string;
   authenticationURI: string;
   authorizationURI: string;
-  logRocketKey: string;
+  logRocketKey?: string;
 }
