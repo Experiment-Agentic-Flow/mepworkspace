@@ -28,9 +28,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get currencySymbol$() {
       return of('US');
     },
-    get isFeatureProWbsEnabled$() {
-      return of(false);
-    },
     get estimateWbsTrees$() {
       return of(<any>[]);
     },
