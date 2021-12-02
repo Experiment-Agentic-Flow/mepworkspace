@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { linePatternMap, Scale, ScaleType} from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -103,20 +103,23 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
-    this.selectedOrDefaultStyle$ = this.stylesFacade.activeStyle$.pipe(map(style => {
-      return  {
-        fill: style.fillColor,
-        stroke: style.lineColor,
-        strokeWidth: style.strokeWidth,
-        vertexStroke: style.pointColor,
-        highlighterColor: style.highlighterColor,
-        highlighterWidth: style.highlighterWidth,
-        linePattern: linePatternMap[style.linePattern],
-        styleId: style.id,
-        circleStyle: style.pointStyle,
-        radius: style.pointSize
-      };
-    }));
+    this.selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+      map(([style, layerId]) => {
+        return {
+          fill: style.fillColor,
+          stroke: style.lineColor,
+          strokeWidth: style.strokeWidth,
+          vertexStroke: style.pointColor,
+          highlighterColor: style.highlighterColor,
+          highlighterWidth: style.highlighterWidth,
+          linePattern: style.linePattern,
+          styleId: style.id,
+          circleStyle: style.pointStyle,
+          radius: style.pointSize,
+          layerId: layerId,
+          transparency: style.transparency,
+        };
+      }));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

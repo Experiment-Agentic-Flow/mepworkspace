@@ -189,6 +189,18 @@ describe('ActiveTool', () => {
       ActiveTool.changeProperties({});
       expect(ActiveTool.properties.layerId).toBe('default');
     });
+
+    it('should set opacity if transparency given', () => {
+      ActiveTool.properties.opacity = 0;
+      ActiveTool.changeProperties({ transparency: 10 });
+      expect(ActiveTool.properties.opacity).toBe(10);
+    });
+
+    it('should NOT set opacity if transparency NOT given', () => {
+      ActiveTool.properties.opacity = 0;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.opacity).toBe(0);
+    });
   });
 
   describe('setTool()', () => {
