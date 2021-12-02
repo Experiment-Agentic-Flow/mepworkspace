@@ -7,7 +7,6 @@ export interface IFeatureToggle {
   TruEst_MCAA_Labor: boolean;
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
-  TruEst_Dev_ProWBS: boolean;
   TruEst_Assemblies: boolean;
   TruEst_LMP: boolean;
   TruEst_ContractManagement: boolean;
@@ -58,7 +57,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Takeoff_FullPricing: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
-  TruEst_Dev_ProWBS: boolean;
   TruEst_ServerlessConversion: boolean;
   TruEst_Assemblies: boolean;
   TruEst_LMP: boolean;
@@ -113,7 +111,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Takeoff_FullPricing: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
-  TruEst_Dev_ProWBS: false,
   TruEst_ServerlessConversion: false,
   TruEst_Assemblies: false,
   TruEst_LMP: false,

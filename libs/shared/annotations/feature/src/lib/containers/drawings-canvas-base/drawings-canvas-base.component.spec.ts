@@ -1538,67 +1538,51 @@ describe('DrawingsCanvasBaseComponent', () => {
       it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
         const adderModeSpy = spyOn(component,'toggleAdderMode');
         const showPaneSpy = spyOn(component,'toggleAdderElevationPane');
-        const setElevationSpy = spyOn(component,'setElevation');
         component.activeTool = activeTool;
         component.isAddersAndElevationsEnabled = addersEnabled;
 
-        window.dispatchEvent(new KeyboardEvent('keyup', {'code': keyCode,cancelable: true }));
+        window.dispatchEvent(new KeyboardEvent('keyup', {'code': keyCode, cancelable: true }));
 
         expect(adderModeSpy).not.toHaveBeenCalled();
         expect(showPaneSpy).not.toHaveBeenCalled();
-        expect(setElevationSpy).not.toHaveBeenCalled();
       });
     });
 
-    it(`should do nothing if correct key, activeTool, and feature flag, but not a valid mode`, () => {
-      const adderModeSpy = spyOn(component,'toggleAdderMode');
+    it(`should toggle the adder-elevation pane visibility`, () => {
       const showPaneSpy = spyOn(component,'toggleAdderElevationPane');
-      const setElevationSpy = spyOn(component,'setElevation');
       component.activeTool = 'connectedLine';
       component.isAddersAndElevationsEnabled = true;
-      component.adderElevationMode = 'foobar';
+      component.showAdderElevationPane = false;
 
-      window.dispatchEvent(new KeyboardEvent('keyup', {'code': 'Space',cancelable: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', {'code': 'Space', cancelable: true }));
 
-      expect(adderModeSpy).not.toHaveBeenCalled();
-      expect(showPaneSpy).not.toHaveBeenCalled();
-      expect(setElevationSpy).not.toHaveBeenCalled();
+      expect(showPaneSpy).toHaveBeenCalledWith(true);
     });
 
-    describe('Adder Mode', () => {
-      it('should toggle the adder mode and the adder-elevation pane visibility', () => {
-        const adderModeSpy = spyOn(component,'toggleAdderMode');
-        const showPaneSpy = spyOn(component,'toggleAdderElevationPane');
-        component.activeTool = 'connectedLine';
-        component.isAddersAndElevationsEnabled = true;
-        component.adderElevationMode = 'Adder';
-        component.isInAdderMode = false;
-        component.showAdderElevationPane = false;
+    it('should toggle the adder mode if Adder Mode', () => {
+      const adderModeSpy = spyOn(component,'toggleAdderMode');
+      component.activeTool = 'connectedLine';
+      component.isAddersAndElevationsEnabled = true;
+      component.adderElevationMode = 'Adder';
+      component.isInAdderMode = false;
 
-        window.dispatchEvent(new KeyboardEvent('keyup', {'code': 'Space', cancelable: true}));
+      window.dispatchEvent(new KeyboardEvent('keyup', {'code': 'Space', cancelable: true}));
 
-        expect(adderModeSpy).toHaveBeenCalledWith(true);
-        expect(showPaneSpy).toHaveBeenCalledWith(true);
-      });
+      expect(adderModeSpy).toHaveBeenCalledWith(true);
     });
 
-    describe('Elevation Mode', () => {
-      it('should toggle the adder-elevation pane visibility, set adder mode to false, and call to set elevation', () => {
-        const adderModeSpy = spyOn(component,'toggleAdderMode');
-        const showPaneSpy = spyOn(component,'toggleAdderElevationPane');
-        const setElevationSpy = spyOn(component,'setElevation');
-        component.activeTool = 'connectedLine';
-        component.isAddersAndElevationsEnabled = true;
-        component.adderElevationMode = 'Elevation';
-        component.showAdderElevationPane = false;
 
-        window.dispatchEvent(new KeyboardEvent('keyup', {'code': 'Space', cancelable: true}));
+    it('should set adder mode to false if Elevation Mode', () => {
+      const adderModeSpy = spyOn(component,'toggleAdderMode');
+      component.activeTool = 'connectedLine';
+      component.isAddersAndElevationsEnabled = true;
+      component.adderElevationMode = 'Elevation';
 
-        expect(adderModeSpy).toHaveBeenCalledWith(false);
-        expect(showPaneSpy).toHaveBeenCalledWith(true);
-        expect(setElevationSpy).toHaveBeenCalled();
-      });
+      window.dispatchEvent(new KeyboardEvent('keyup', {'code': 'Space', cancelable: true}));
+
+      expect(adderModeSpy).toHaveBeenCalledWith(false);
     });
+
   });
 
   describe('toggleAdderMode', () => {
@@ -2739,7 +2723,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('onAdderOrElevationValueSubmitted', () => {
-      it('should the adder-elevation form value', () => {
+      it('should always set the adder-elevation form value', () => {
         component.adderOrElevationValue = 0;
 
         component.onAdderOrElevationValueSubmitted(10.25);
@@ -2748,21 +2732,25 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should set adder value for the canvas if in "Adder" mode', () => {
+        const setElevationSpy = spyOn(component,'setElevation');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 
         component.onAdderOrElevationValueSubmitted(10.25);
 
         expect(component.adderCanvasValue).toBe(10.25);
+        expect(setElevationSpy).not.toHaveBeenCalled();
       });
 
-      it('should not set the canvas adder value if in "Elevation" mode', () => {
+      it('should call to set elevation value if in "Elevation" mode', () => {
+        const setElevationSpy = spyOn(component,'setElevation');
         component.adderElevationMode = 'Elevation';
-        component.adderCanvasValue = 0;
+        component.adderCanvasValue = 42;
 
         component.onAdderOrElevationValueSubmitted(10.25);
 
-        expect(component.adderCanvasValue).toBe(0);
+        expect(setElevationSpy).toHaveBeenCalledWith(10.25)
+        expect(component.adderCanvasValue).toBe(42);
       });
     });
   });
@@ -2786,7 +2774,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
-        startDate: '08.11.2021',
+        startDate: '11/02/2021 07:20',
         confidence: 0.8,
         delta: 1,
         height: 1,
