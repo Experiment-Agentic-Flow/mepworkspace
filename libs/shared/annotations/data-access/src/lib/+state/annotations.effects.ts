@@ -34,12 +34,36 @@ export class AnnotationsEffects {
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
-     concatMap(action => {
-       const commandRequest: CanvasCommandRequest = {
+       withLatestFrom(this.stylesFacade.activeStyle$),
+       concatMap(([action, activeStyle]) => {
+         const {
+           lineColor: stroke,
+           fillColor: fill,
+           strokeWidth,
+           pointStyle: circleStyle,
+           pointColor: vertexStroke,
+           pointSize: radius,
+           highlighterColor,
+           highlighterWidth,
+           pointText,
+           id: styleId,
+         } = activeStyle;
+
+         const commandRequest: CanvasCommandRequest = {
          command: COMMAND.startRun,
          commandArgs: {
            type: action.payload.measureType,
-           id: action.payload.id
+           id: action.payload.id,
+           style: {
+             stroke,
+             strokeWidth,
+             circleStyle,
+             vertexStroke,
+             radius,
+             highlighterColor,
+             highlighterWidth,
+             pointText,
+             styleId}
           },
          message: ''
        };
@@ -271,7 +295,7 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
-  
+
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
