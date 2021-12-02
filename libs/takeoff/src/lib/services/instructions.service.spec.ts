@@ -3,6 +3,7 @@ import { InstructionsService } from './instructions.service';
 import { of } from 'rxjs';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('InstructionsService', () => {
   let takeoffFacadeStub: TakeoffFacade;
@@ -50,7 +51,7 @@ describe('InstructionsService', () => {
     takeoffFacade.allTakeoff$ = of([]);
 
     const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.activeDrawingScale$ = of({ id: 'a' });
+    drawingFacade.activeDrawingScale$ = of(<Scale>{ id: 'a' });
 
     const service: InstructionsService = TestBed.inject(InstructionsService);
 
@@ -68,7 +69,7 @@ describe('InstructionsService', () => {
     takeoffFacade.allTakeoff$ = of([]);
 
     const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.activeDrawingScale$ = of({ id: 'a' });
+    drawingFacade.activeDrawingScale$ = of(<Scale>{ id: 'a' });
 
     const service: InstructionsService = TestBed.inject(InstructionsService);
 

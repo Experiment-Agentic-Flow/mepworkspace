@@ -11,14 +11,15 @@ import { BehaviorSubject, EMPTY, of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
-import { Drawing, Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import {
   CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
   CanvasCommand,
   COMMAND,
   KEY_BINDING_ACTION,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
+  Scale
 } from '@hcworkspace/data-models/estimate-models';
 import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
@@ -929,7 +930,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.activeDrawingScale$ = of({ id: '123' });
+      stateService.activeDrawingScale$ = of(<Scale>{ id: '123' });
       component.activeScale = { id: '456' };
       const setScaleSpy = spyOn(component, 'setScaleOnCanvas');
 
@@ -969,7 +970,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should call setScaleOnDrawing passing the active scale associated with the drawing from state when the activeScale on the component is truthy', () => {
-      component.setScaleOnCanvas({ id: '123' });
+      component.setScaleOnCanvas(<Scale>{ id: '123' });
 
       expect(component.activeScale).toEqual({ id: '123' });
     });
@@ -978,6 +979,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.activeDrawing = <any>{ id: 'drawing1' };
       component.onScaleChanged(<any>{ id: 'test-scale' });
       expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+    });
+
+    it('should call cancel run command on onScaleChanged', () => {
+      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+      const toolsService = TestBed.inject(ToolsService);      
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+      component.activeDrawing = <any>{ id: 'drawing1' };
+      component.onScaleChanged(<any>{ id: 'test-scale' });
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.cancelRun, null);
+      expect(setActiveCommandSpy).toHaveBeenCalled();
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
@@ -2307,6 +2320,18 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       expect(component.adderCanvasValue).toEqual(22);
       expect(component.adderOrElevationValue).toEqual(22);
+    });
+
+    it('should call cancel run command', () => {
+      const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+      const toolsService = TestBed.inject(ToolsService);
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+      const selectedDrawing = {};
+      component.onSelectedDrawingChanged(selectedDrawing);
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.cancelRun, null);
+      expect(setActiveCommandSpy).toHaveBeenCalled();
     });
 
     // I have added the following two tests under onSelectedDrawingChanged as they are directly related to this action but are being
