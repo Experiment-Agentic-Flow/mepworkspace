@@ -1,6 +1,7 @@
 import { Observable } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export abstract class StateService {
   // Initial (left-most) pricing breadcrumbs
@@ -13,6 +14,8 @@ export abstract class StateService {
   abstract priceResultsRoute: string;
 
   abstract myDistributors$: Observable<Distributor[]>;
+
+  abstract sessionToken$: Observable<SessionToken>;
 
   abstract loadMyDistributors();
 }

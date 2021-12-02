@@ -11,8 +11,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { using } from 'jasmine-test-cases';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -22,9 +21,6 @@ describe('EstimatesStateService', () => {
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
-      get featureProWBS$(){
-        return of(false);
-      },
       get featureProFixedWBS$(){
         return of(false);
       }
@@ -108,58 +104,49 @@ describe('EstimatesStateService', () => {
       expect(spyOnGetRegionalWbsReferenceData).toHaveBeenCalledTimes(1);
     });
 
-    using
-      .cases([false, false], [true, false], [false, true])
-      .it(
-        'should call getRegionalWbsReferenceDataByTierAndIndustry with Tier.Base when one or both featureProWBS and featureProFixedWBS are false',
-        (featureProWBS, featureProFixedWBS) => {
-          const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-          spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(featureProWBS));
-          spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(featureProFixedWBS));
-
-          const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-          const industry = DiscriminatorIndustry.Mechanical;
-          const region = 'UK';
-          spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of(region));
-          spyOnProperty(appSettingsFacade, 'industry$').and.returnValue(of(industry));
-
-          const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-          const tier = Tier.Base;
-          const treeName = 'WorkBreakdown';
-          const wbsReferenceDataTree: WbsReferenceData[] = [
-            {
-              industry: industry,
-              region: region,
-              tier: tier,
-              color: 'red',
-              forestId: 'forestId123',
-              id: '123',
-              treeId: 'treeId',
-              treeName: treeName,
-            },
-          ];
-          const spyOnGetRegionalWbsReferenceData = spyOn(
-            wbsFacade,
-            'getRegionalWbsReferenceDataByTierAndIndustry'
-          ).and.returnValue(of(wbsReferenceDataTree));
-
-          const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
-          const result = [];
-          service.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
-
-          const expectedWbsTreeFilter: WbsTreeFilter = {
-            region: region,
+    
+    it('should call getRegionalWbsReferenceDataByTierAndIndustry with Tier.Base when featureProFixedWBS is false', () => {
+        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+        spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(false));
+        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        const industry = DiscriminatorIndustry.Mechanical;
+        const region = 'UK';
+        spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of(region));
+        spyOnProperty(appSettingsFacade, 'industry$').and.returnValue(of(industry));
+        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+        const tier = Tier.Base;
+        const treeName = 'WorkBreakdown';
+        const wbsReferenceDataTree: WbsReferenceData[] = [
+          {
             industry: industry,
+            region: region,
             tier: tier,
-          };
-          expect(spyOnGetRegionalWbsReferenceData).toHaveBeenCalledWith(expectedWbsTreeFilter);
-          expect(result[0]).toEqual(wbsReferenceDataTree);
-        }
-      );
+            color: 'red',
+            forestId: 'forestId123',
+            id: '123',
+            treeId: 'treeId',
+            treeName: treeName,
+          },
+        ];
+        const spyOnGetRegionalWbsReferenceData = spyOn(
+          wbsFacade,
+          'getRegionalWbsReferenceDataByTierAndIndustry'
+        ).and.returnValue(of(wbsReferenceDataTree));
+        const service: EstimatesStateService = TestBed.inject(EstimatesStateService);
+        const result = [];
+        service.estimateWbsReferenceTrees$.subscribe((res) => result.push(res));
+        const expectedWbsTreeFilter: WbsTreeFilter = {
+          region: region,
+          industry: industry,
+          tier: tier,
+        };
+        expect(spyOnGetRegionalWbsReferenceData).toHaveBeenCalledWith(expectedWbsTreeFilter);
+        expect(result[0]).toEqual(wbsReferenceDataTree);
+      }
+    );
 
-    it('should call getRegionalWbsReferenceDataByTierAndIndustry with Tier.Pro when both featureProWBS and featureProFixedWBS are true', () => {
+    it('should call getRegionalWbsReferenceDataByTierAndIndustry with Tier.Pro when featureProFixedWBS is true', () => {
       const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
       spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(true));
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
@@ -210,18 +197,6 @@ describe('EstimatesStateService', () => {
     subject.ngOnDestroy();
 
     expect(subject.alive).toBeFalsy();
-  });
-
-  it('should return isFeatureProWbsEnabled$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
-
-    const subject: EstimatesStateService = TestBed.inject(EstimatesStateService);
-
-    const emit = [];
-    subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should reset last used workbreakdowns', () => {

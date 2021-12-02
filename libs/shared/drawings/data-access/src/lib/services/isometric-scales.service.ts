@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { Scale, SCALE_TYPE } from '../models/scale-model';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +9,7 @@ export class IsometricScalesService {
   constructor(private translocoService: TranslocoService) {}
 
   getIsoScale(): Scale {
-    const isoScale = {
+    const isoScale = <Scale>{
       // do not change the id value: it is match with drawing.scale for old LiveCount drawings
       id: 'e069df0a16734ac69cdf3f6551949',
       name: this.translocoService.translate('graphicalTakeoff.drawingScale.isometricScaleName'),
@@ -28,14 +28,14 @@ export class IsometricScalesService {
         isMetric: false,
       },
       order: 1,
-      scaleType: SCALE_TYPE.NoScale,
+      scaleType: ScaleType.NoScale,
     };
 
     return isoScale;
   }
 
   getIsoMetricScale(): Scale {
-    const isoMetricScale = {
+    const isoMetricScale = <Scale>{
       // do not change the id value: it is match with drawing.scale for old LiveCount drawings
       id: 'e069df0a16734ac69cdf3f6551940',
       name: this.translocoService.translate('graphicalTakeoff.drawingScale.isometricScaleName'),
@@ -54,7 +54,7 @@ export class IsometricScalesService {
         isMetric: true,
       },
       order: 1,
-      scaleType: SCALE_TYPE.NoScale,
+      scaleType: ScaleType.NoScale,
     };
 
     return isoMetricScale;

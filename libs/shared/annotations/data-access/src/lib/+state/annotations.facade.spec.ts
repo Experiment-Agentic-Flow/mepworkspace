@@ -469,4 +469,15 @@ describe('AnnotationsFacade', () => {
     subject.selectedAnnotationLayerId$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expectedLayerId);
   });
+
+  describe('selectedAnnotationLayerChanged', () => {
+    it('should dispatch a annotationLayerChanged action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const facade = TestBed.inject(AnnotationsFacade);
+
+      facade.selectedAnnotationLayerChanged('id-1');
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
+    })
+  });
 });

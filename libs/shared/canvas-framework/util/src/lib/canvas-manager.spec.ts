@@ -912,6 +912,13 @@ describe('CanvasManager', () => {
 
       expect(keyboardEventsHandler.unbindDocumentEvents).toHaveBeenCalled();
     });
+
+    it('should cancel run', () => {
+      const spyCancelRun = spyOn (canvasManager, 'cancelRun');
+      canvasManager.teardown();
+
+      expect(spyCancelRun).toHaveBeenCalledWith(false);
+    });
   });
 
   describe('cleanupCalibration()', () => {
@@ -1287,6 +1294,49 @@ describe('CanvasManager', () => {
       canvasManager.updateObjectCountById(properties);
 
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateObjectLayer', () => {
+    const GROUP_ID = 'gid';
+    let groupObj1: { groupId: string; layerId: string; set: any; dirty: boolean };
+    const options = { isNew: false, unCount: false, notify: true, context: null };
+    beforeEach(() => {
+      spyOn(canvasManager, 'saveObjects');
+      spyOn(canvasManager, 'bindObjectDecorations');
+      groupObj1 = { groupId: GROUP_ID, layerId: 'layer-id1', set: jasmine.createSpy('set'), dirty: false };
+      spyResults.Selector.getObjectGroup = [groupObj1];
+    });
+
+    it('should save objects with selected layerId ', () => {
+      const properties = { groupId: GROUP_ID, layerId: 'layer-id1' };
+      canvasManager.updateObjectLayer(properties);
+
+      groupObj1.layerId = properties.layerId;
+      groupObj1.dirty = true;
+      const expectedObjectsToSave = groupObj1;
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
+    });
+
+    it('should not allow to save objects if group id is undefined', () => {
+      const properties = { groupId: undefined, layerId: 'layer-id1' };
+      canvasManager.updateObjectLayer(properties);
+
+      expect(groupObj1.set).not.toHaveBeenCalledWith({ layerId: 'layer-id' });
+      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
+      expect(canvasManager.saveObjects).not.toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
+    });
+
+    it('should not set object to save if object is undefined', () => {
+      spyResults.Selector.getObjectGroup = [undefined];
+      const properties = { groupId: GROUP_ID, layerId: null };
+      canvasManager.updateObjectLayer(properties);
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
 });

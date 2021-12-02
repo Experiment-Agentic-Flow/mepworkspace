@@ -14,6 +14,16 @@
     <button id="autoCountSearchResultReviewOnDrawing" class="theme-button-outline" (click)="onReviewOnDrawing()">
       {{ t('reviewOnDrawingButton') }}
     </button>
+  <div>
+    <div class="theme-checkbox-input">
+      <input
+        id="autoCountSelectAllResultsInput"
+        type="checkbox"
+        [(ngModel)]="allResultsSelected"
+        (change)="selectAll($event.target.checked)"
+      />
+      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+    </div>
   </div>
 
   <div id="autoCountSearchResultButtons">

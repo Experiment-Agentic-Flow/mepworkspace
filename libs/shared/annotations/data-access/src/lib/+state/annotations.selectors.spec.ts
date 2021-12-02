@@ -173,6 +173,55 @@ describe('Annotations Selectors', () => {
           expect(result).toEqual(2);
         });
       });
+
+      describe('if currentAnnotation is length based with elevation values', () => {
+        it('should determine changes in elevations between circles and add those values to the length', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'length',
+                annotations: [
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', elevation: 4.2 }, // 4.2
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', elevation: 10.2 }, // 6
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', elevation: -1 }, // 11.2
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', elevation: -1 }, // no change
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', elevation: 0 }, // 1
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                ],
+              },
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+          expect(result).toEqual(28.4);
+        });
+
+        it('should not add any length for circles without elevation values', () => {
+          storeState = {
+            annotations: {
+              ...storeState.annotations,
+              currentAnnotation: <AnnotationGroup>{
+                estimateLineItemId: 'takeoff-id',
+                measureType: 'length',
+                annotations: [
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', length: 42, elevation: undefined },
+                  <Annotation>{ type: 'line', length: 1, counted: true },
+                  <Annotation>{ type: 'circle', length: 43 },
+                ],
+              },
+            },
+          };
+          const result = annotationsQuery.getCurrentLineItemQuantity(storeState);
+          expect(result).toEqual(2);
+        });
+      });
     });
 
     it('should return the current annotation', () => {
@@ -432,39 +481,22 @@ describe('Annotations Selectors', () => {
     expect(result).toEqual(storeState.annotations.annotationGroups[0].annotations[0].styleId);
   })
 
-  it('should return the default annotation style id', () =>{
-    storeState = {
-      annotations: {
-        ...storeState.annotations,
-        selectedAnnotationGroupId: '123',
-        annotationGroups: <AnnotationGroup[]> [{
-          id: '123',
-          user: {id: 'id', name: 'test'},
-          annotations:[]
-        }]
-      }
-    }
-
-    const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
-    expect(result).toEqual('default');
-  });
-
-  it('should return the default annotation style id when no selected annotation', () =>{
+  it('should return undefined if annotation id is null', () => {
     storeState = {
       annotations: {
         ...storeState.annotations,
         selectedAnnotationGroupId: null,
-        annotationGroups: <AnnotationGroup[]> [{
+        annotationGroups: <AnnotationGroup[]>[{
           id: '123',
           user: {id: 'id', name: 'test'},
-          annotations:[]
+          annotations: []
         }]
       }
     }
 
     const result = annotationsQuery.getSelectedAnnotationStyleId(storeState);
-    expect(result).toEqual('default');
-  })
+    expect(result).toEqual(undefined);
+  });
 
   describe('getAnnotationCount', () => {
     it('should return selected annotation count', () => {

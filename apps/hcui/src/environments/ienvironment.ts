@@ -75,7 +75,6 @@ export interface IEnvironment {
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
   drawingList: boolean;
-  newScales: boolean;
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
@@ -95,6 +94,7 @@ interface IEnvironmentFeatures {
   filters: boolean;
   mergeSplit: boolean;
   canvasRendering: boolean;
+  insertPoint: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it

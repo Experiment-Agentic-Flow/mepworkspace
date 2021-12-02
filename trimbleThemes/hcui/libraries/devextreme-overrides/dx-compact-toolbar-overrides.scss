@@ -1,15 +1,10 @@
 :host ::ng-deep .mep-toolbar-compact {
-  height: 34px;
-
-  .dx-toolbar-after {
-    top: -3px;
-
-    .dx-toolbar-item {
-      padding: 0;
-    }
-  }
-
   .dx-toolbar-items-container {
-    border: 1px solid $col_gray_2;
+    height: 32px !important;
+
+    button {
+      height: 24px;
+      width: 24px;
+    }
   }
 }
