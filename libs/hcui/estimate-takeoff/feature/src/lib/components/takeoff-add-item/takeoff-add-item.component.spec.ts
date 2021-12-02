@@ -1337,7 +1337,6 @@ describe('TakeoffAddItemComponent', () => {
         measureType : ItemMeasureType.Length
       };
       fixture.detectChanges();
-      debugger
       const automaticFittingsToggle = fixture.debugElement
         .query(By.directive(ToggleButtonComponent))
         .injector.get(ToggleButtonComponent);
@@ -1354,7 +1353,6 @@ describe('TakeoffAddItemComponent', () => {
         component.estimateLineItem = <any>{
         measureType : ItemMeasureType.Length
       };   
-      debugger  
       fixture.detectChanges();   
       const automaticFittingsToggle = fixture.debugElement
       .query(By.directive(ToggleButtonComponent))
