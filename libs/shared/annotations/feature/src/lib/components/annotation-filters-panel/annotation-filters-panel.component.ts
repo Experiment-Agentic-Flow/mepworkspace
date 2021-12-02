@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationUser, UNKNOWN_LAYER } from '@hcworkspace/shared/annotations/model';
+import { AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationUser } from '@hcworkspace/shared/annotations/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, withLatestFrom } from 'rxjs/operators';

@@ -739,14 +739,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (objects?.length < 1) {
         return;
       }
-  
+
       const isLinked = Boolean(objects[0].takeoffId);
       const options = command.options;
       if (!isLinked) {
         annotationGroups.push(this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects));
       }
     });
-    
+
     if (annotationGroups.length > 0){
       switch(saveType){
         case SaveType.split:
@@ -785,7 +785,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ): {annotationGroup: AnnotationGroup, quantity: number} {
-    
+
     const estimateLineItemId = objects[0].takeoffId;
     const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
     if (!existingGroup) {
@@ -941,10 +941,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           newStateUsers[tempUser.id] = true;
         }
 
-        const tempLayer = group.annotations[0].layerId ?? UNKNOWN_LAYER;
-        const seenLayer = foundLayers.some((layer) => layer.id === tempLayer);
-        if (!seenLayer && tempLayer) {
-          foundLayers.push(this.layers.find(l => l.id === tempLayer));
+        const tempLayer = !!group.annotations ? group.annotations[0].layerId ?? UNKNOWN_LAYER : UNKNOWN_LAYER;
+        const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
+        if (!seenLayer && tempLayer && this.layers) {
+          foundLayers.push(this.layers.find(l => l?.id === tempLayer));
           newStateLayers[tempLayer] = true;
         }
       });
