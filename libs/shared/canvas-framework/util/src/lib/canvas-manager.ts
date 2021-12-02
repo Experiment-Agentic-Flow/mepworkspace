@@ -1004,6 +1004,31 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
+  updateObjectLayer(properties: { groupId: string, layerId: string }) {
+    let objectGroup: any[];
+    const objectsToSave = [];
+    if (!properties.groupId) {
+      return;
+    }
+    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj) => {
+      if (obj) {
+        obj.set({
+          layerId: properties.layerId
+        });
+
+        obj.dirty = true;
+        objectsToSave.push(obj);
+      }
+    })
+
+    ActiveCanvas.canvas.requestRenderAll();
+    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.bindObjectDecorations();
+    objectsToSave.length = 0;
+  }
+
   updateObjectLabel(properties: any) {
     let objectGroup: any[];
     const objectsToSave = [];
