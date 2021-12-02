@@ -31,7 +31,7 @@ export class TakeoffItemToReplaceGridConfig {
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
-      this.columnDefinitions.totalLabor,
+      this.columnDefinitions.pricePerUnit,
     ];
   }
 }

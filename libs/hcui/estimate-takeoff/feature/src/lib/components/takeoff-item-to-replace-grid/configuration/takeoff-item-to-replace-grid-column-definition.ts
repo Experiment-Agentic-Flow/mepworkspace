@@ -2,12 +2,11 @@ import { Injectable } from '@angular/core';
 import {
   createColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { MeasureTypeCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { MeasureTypeCellTemplateComponent, PriceLaborUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class TakeoffItemToReplaceGridColumnDefinition {
-
   constructor(private translocoService: TranslocoService) {}
 
   catalogNumber = createColumnOptions({
@@ -62,12 +61,10 @@ export class TakeoffItemToReplaceGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
   });
 
-  totalLabor = createColumnOptions({
+  pricePerUnit = createColumnOptions({
+    dataField: 'priceLaborUnit',
     alignment: 'right',
-    dataField: 'laborTotal',
-    caption: `${this.translocoService.translate('estimateTakeoff.grid.totalLabor')} (${this.translocoService.translate(
-      'estimateTakeoff.grid.hrs'
-    )})`,
-    cellTemplate: 'precisionThreeCell',
+    caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
+    customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
   });
 }
