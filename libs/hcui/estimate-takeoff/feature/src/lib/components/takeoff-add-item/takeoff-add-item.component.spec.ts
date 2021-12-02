@@ -9,7 +9,7 @@ import {
   WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/ui';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -29,7 +29,6 @@ import {
 import { Component, forwardRef } from '@angular/core';
 import { TakeoffAddItemMeasureTypeEventArgs } from './takeoff-add-item-event-args.model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { ToggleButtonComponent } from 'libs/shared/ui/src/lib/components/toggle-button/toggle-button.component';
 
 @Component({
   selector: 'mep-item-quantity',
