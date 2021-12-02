@@ -17,7 +17,6 @@ describe('SummaryGridUkConfig', () => {
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
-      isFeatureProWbsEnabled$: of(),
       estimateWbsTrees$: of(<any>[])
     };
 
@@ -41,7 +40,7 @@ describe('SummaryGridUkConfig', () => {
     expect(config.options.currencySymbol).toEqual('£');
   });
 
-  it('should provide the right columns to summary grid for UK when isFeatureProWbsEnabled$ is false', () => {
+  it('should provide the right columns with workBreakdownExtendedColumns to summary grid for UK', () => {
     const dataFields = [
       'itemId',
       'itemType',
@@ -60,44 +59,11 @@ describe('SummaryGridUkConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
-      'workBreakdown1'
-    ];
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isFeatureProWbsEnabled$ = of(false);
-    const config = TestBed.inject(SummaryGridUkConfig);
-
-    expect(config.options.columns.length).toEqual(dataFields.length);
-    dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
-    });
-  });
-
-  it('should provide the right columns with workBreakdownExtendedColumns to summary grid for UK when isFeatureProWbsEnabled$ is true', () => {
-    const dataFields = [
-      'itemId',
-      'itemType',
-      'catalogNumber',
-      'drawingId',
-      'itemDescription',
-      'sizeString',
-      'manufacturer',
-      'supplier',
-      'quotes',
-      'quantity',
-      'unitPrice',
-      'discountMultiplier',
-      'netPrice',
-      'labor',
-      'priceLaborUnitDisplayValue',
-      'priceTotal',
-      'laborTotal',
-      'wbsProNotUsedColumn',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4'
     ];
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.isFeatureProWbsEnabled$ = of(true);
     const wbsTreeList: WorkBreakdownTree[] = [
       <WorkBreakdownTree>{
         id: '1232-1312-3123-4565',

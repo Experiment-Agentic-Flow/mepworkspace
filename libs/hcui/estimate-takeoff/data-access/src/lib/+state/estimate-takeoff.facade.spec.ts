@@ -257,21 +257,6 @@ describe('EstimateTakeoffFacade', () => {
     );
   });
 
-  it('saveLineItem should dispatch saveLineItem action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.inject(EstimateTakeoffFacade);
-
-    const node: WbsNode = <any>{};
-    const estimateLineItem: EstimateLineItem = <any>{};
-
-    subject.saveLineItem(estimateLineItem, node);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.saveLineItem({ node: node, estimateItem: estimateLineItem })
-    );
-  });
-
   it('buildLineItem should dispatch buildLineItem action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
