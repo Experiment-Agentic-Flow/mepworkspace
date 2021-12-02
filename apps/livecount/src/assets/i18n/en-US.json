@@ -409,11 +409,14 @@
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
-      "uncountedResults": "uncounted search results"
+      "uncountedResults": "uncounted search results",
+      "reviewOnDrawingButton":"Review on Drawing"
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
-      "cancelButton": "Cancel"
+      "cancelButton": "Cancel",
+      "toastContentReviewOnDrawing" : "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing" : "End Review"
     }
   },
   "autoCount": {

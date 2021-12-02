@@ -23,6 +23,7 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import ActiveRun from 'libs/shared/canvas-framework/util/src/lib/+state/active-run';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -85,6 +86,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   SPACE_BAR: string = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
+
+  autoCountToastContent: string;
+  autoCountToastCancelButton: string;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -316,11 +320,19 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
 
       this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
+      if (this.isAutoCountToasterShown) { //todo: check if activateAutoCountTool is a better place
+        this.autoCountToastContent = this.translocoService.translate(
+          'graphicalTakeoff.autoCountToast.toastContent'
+        );
+        this.autoCountToastCancelButton = this.translocoService.translate(
+          'graphicalTakeoff.autoCountToast.cancelButton'
+        );    
+      }
     });
 
-    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) =>{
+    this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
       this.activeStyle = style;
-    })
+    });
   }
 
   streamActiveScale() {
@@ -685,11 +697,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           return;
         }
 
-        if (event.data.options.saveType === SaveType.split){
+        if (event.data.options.saveType === SaveType.split) {
           this.saveAnnotationsAsTransaction(event.data.objects, event.data.options.saveType);
-        }
-        else
-        {
+        } else {
           const { objects, groupCount, options } = event.data;
           this.saveAnnotationObjects(objects, groupCount, options);
         }
@@ -729,14 +739,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       if (objects?.length < 1) {
         return;
       }
-  
+
       const isLinked = Boolean(objects[0].takeoffId);
       const options = command.options;
       if (!isLinked) {
         annotationGroups.push(this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects));
       }
     });
-    
+
     if (annotationGroups.length > 0){
       switch(saveType){
         case SaveType.split:
@@ -775,7 +785,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     objects: (Annotation & { rawShape: string })[],
     groupCount: { countedLength: number; countedCount: number }
   ): {annotationGroup: AnnotationGroup, quantity: number} {
-    
     const estimateLineItemId = objects[0].takeoffId;
     const existingGroup = this.annotationGroups.find((g) => g.estimateLineItemId === estimateLineItemId);
     if (!existingGroup) {
@@ -793,7 +802,6 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     return {annotationGroup: annotationGroup, quantity: quantity};
   }
-
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
     const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
@@ -901,6 +909,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.setActiveCommand(command);
+    if (ActiveRun.reviewOnDrawingInProgress) {
+      this.isAutoCountSearchResultVisible = true;
+      ActiveRun.reviewOnDrawingInProgress = false;
+    }
   }
 
   toggleAdderMode(state: boolean): void {
@@ -1051,5 +1063,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private setDefaultAddersValue(): void {
     this.adderOrElevationValue = this.canvasSettingsAdderValue;
     this.adderCanvasValue = this.canvasSettingsAdderValue;
+  }
+
+  onReviewOnDrawing(): void {
+    this.isAutoCountSearchResultVisible = false;
+    
+    ActiveRun.reviewOnDrawingInProgress = true;
+    this.autoCountToastContent = this.translocoService.translate(
+      'graphicalTakeoff.autoCountToast.contentReviewOnDrawing'
+    );
+    this.autoCountToastCancelButton = this.translocoService.translate(
+      'graphicalTakeoff.autoCountToast.cancelButtonReviewOnDrawing'
+    );
+    this.isAutoCountToasterShown = true;
   }
 }
