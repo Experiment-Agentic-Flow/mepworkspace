@@ -15,7 +15,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { TranslocoService } from '@ngneat/transloco';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 
 @Component({

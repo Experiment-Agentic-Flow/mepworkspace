@@ -24,24 +24,6 @@
     "company": "Company",
     "continue": "Continue"
   },
-  "estimates": {
-    "loggingOut": "Logging Out...",
-    "createEstimate": "Create Estimate",
-    "filterEstimates": "Filter estimates",
-    "statusLabel": "Status",
-    "estimateName": "Estimate name",
-    "estimateNameLength": "Estimate name cannot exceed 100 characters",
-    "estimateNameRequired": "Estimate name is required",
-    "estimateID": "Estimate ID",
-    "estimateIdRequired": "Estimate ID is required",
-    "dateAndTime": "Estimate due date & time",
-    "measurementUnits": "Measurement Units",
-    "laborUnits": "Labor Units",
-    "editEstimate": "Edit Estimate",
-    "duplicateEstimate": "Duplicate estimate",
-    "saveEstimateButton": "Save estimate",
-    "createEstimateButton": "Create estimate"
-  },
   "menu": {
     "takeoff": "Takeoff"
   },
@@ -417,7 +399,9 @@
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete"
+    "createSearchSuccess": "Auto Count initiated, results can be found in the side panel when the search is complete",
+    "deleteSearchSuccess": "Auto Count was successfully deleted",
+    "deleteSearchFailed": "Failed to delete"
   },
   "estimateTakeoff": {
     "deleteItem": {
@@ -476,6 +460,26 @@
         "cannotPasteOnDrawingWithIsometricScale": "Cannot paste this annotation on a drawing with an isometric scale / not to scale.",
         "cannotPasteIsometricAnnotationOnScaledDrawing": "Cannot paste this annotation on a scaled drawing."
       }
+    }
+  },
+  "leftNavigation": {
+    "jobs": "Jobs",
+    "drawings": "Drawings",
+    "takeoff": "Takeoff",
+    "settings": "Settings"
+  },
+  "settingsMenu": {  
+    "termsOfService": "Terms of Service",
+    "signOut": "Sign Out",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signOutCancel": "Cancel",
+    "manageMyTrimbleAccount": "Manage MyTrimble Account",
+    "tooltip": {
+      "mainMenu": "Main menu",
+      "home": "Home",
+      "help": "Help",
+      "profile": "Profile",
+      "mcaaTokenExpired": "MCAA token expired"
     }
   }
 }

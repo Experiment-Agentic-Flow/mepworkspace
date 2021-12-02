@@ -41,7 +41,6 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -61,6 +60,7 @@ export const environment: IEnvironment = {
     filters: false,
     mergeSplit: false,
     canvasRendering: false,
+    insertPoint: false
   },
   logRocketKey: 'nrtgow/truest',
 

@@ -121,6 +121,10 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     this.showAutoCountSearchResult.emit(searchResult);
   }
 
+  deleteSearchResult(searchId: string) {
+    this.autocountFacade.deletePatternSearch(searchId);
+  }
+
   private generatePatternDataUrl(search: SearchResult): void {
     if (!search || !search.url || !search.matches || search.matches.length < 1) {
       return;

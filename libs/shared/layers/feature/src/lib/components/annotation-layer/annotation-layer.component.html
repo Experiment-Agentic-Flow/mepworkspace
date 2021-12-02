@@ -6,6 +6,7 @@
         <div class="form-group">
           <mep-layer-selector
           [selectedLayer]="selectedAnnotationLayerId$ | async"
+          (layerSelectionChanged)="onSelectedAnnotationLayerChanged($event)"
         ></mep-layer-selector>
         </div>
     </div>
