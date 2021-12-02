@@ -23,7 +23,7 @@ describe('TakeoffItemToReplaceGridConfig', () => {
       manufacturer: { dataField: 'manufacturer' },
       price: { dataField: 'unitPrice' },
       labor: { dataField: 'labor' },
-      totalLabor: { dataField: 'laborTotal' },
+      pricePerUnit: { dataField: 'priceLaborUnit' },
     };
 
     TestBed.configureTestingModule({

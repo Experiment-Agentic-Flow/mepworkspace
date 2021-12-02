@@ -34,12 +34,6 @@ describe('TakeoffItemToReplaceGridComponent', () => {
    };
 
   beforeEach(() => {
-    const stateServiceStub = {
-      userId$: EMPTY,
-      get currencySymbol$() {
-        return of('US');
-      },
-    };
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
@@ -48,7 +42,6 @@ describe('TakeoffItemToReplaceGridComponent', () => {
         MockDirective(MEPTemplateDirective),
       ],
       providers: [
-        // TakeoffItemToReplaceGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TakeoffItemToReplaceGridConfig, useFactory: () => gridConfigStub },
       ],
