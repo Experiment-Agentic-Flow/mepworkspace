@@ -23,12 +23,7 @@ export class ContextMenuHelper {
         console.log('ClickType is invalid !!!' + ClickType);
     };
     await this.ContextMenuPage.ClickContextMenuOption(MenuOption);
-
-
-    // await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(xCoord, yCoord);
-    // await this.ContextMenuPage.ClickContextMenuOption(MenuOption);
   };
-
 
   public async LaunchContextMenuAtLocationClickUndo(ClickType, xCoord, yCoord, MenuOption, Count) {
     for (let i = 0; i < Count; i++) {
