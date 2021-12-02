@@ -23,4 +23,5 @@ export const environment: IEnvironment = {
   aptrinsicKey: '',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
+  logRocketKey: 'nrtgow/construction-xchange',
 };

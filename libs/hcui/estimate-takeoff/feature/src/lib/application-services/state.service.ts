@@ -33,7 +33,6 @@ export abstract class StateService {
   abstract isCustomizeAssemblyEnabled$: Observable<boolean>;
   abstract selectedDrawing$: Observable<Drawing>;
   abstract isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
-  abstract isFeatureProWbsEnabled$: Observable<boolean>;
   abstract estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   abstract isAutomaticFittingsEnabled$: Observable<boolean>;
 

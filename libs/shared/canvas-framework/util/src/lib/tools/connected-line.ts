@@ -173,6 +173,9 @@ export default class ConnectedLineTool extends AnnotationTool {
       this.connection.connect(circle, connections);
     }
 
+    // Note: in the current implementation, we set elevation value on the annotation by pressing commit, not by
+    // clicking on the canvas, so it seems this code to check for elevation change and set value will never run
+    // Entered as https://jira.trimble.tools/browse/HON-13471
     if (this.elevationChanged) {
       // always set elevation for first element,
       // otherwise only set if elevation is different from previous
@@ -278,6 +281,14 @@ export default class ConnectedLineTool extends AnnotationTool {
     if (this.lineInProgress) {
       this.lineInProgress.elevation = args.elevation;
     }
+
+    ActiveRun.run = this.objectsToSave;
+
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.getCurrentRunCallBack,
+      type: 'notify',
+      data: { currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run) },
+    });
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean; runEndedFromCanvas?: boolean }) {
@@ -650,45 +661,43 @@ export default class ConnectedLineTool extends AnnotationTool {
   }
 
   private setElevationToElement(elevation, elevationPoint) {
-    if (elevation !== 0) {
-      const increseElevation = elevation >= elevationPoint.elevation;
+    const increaseElevation = elevation >= elevationPoint.elevation;
 
-      const bindInfo = {
-        left: elevationPoint.left,
-        top: elevationPoint.top,
-        radius: elevationPoint.radius,
-        solidStroke: true,
-        bindObj: {},
-      };
+    const bindInfo = {
+      left: elevationPoint.left,
+      top: elevationPoint.top,
+      radius: elevationPoint.radius,
+      solidStroke: true,
+      bindObj: {},
+    };
 
-      this.elevationChanged = false;
+    this.elevationChanged = false;
 
-      elevationPoint.elevation = elevation;
+    elevationPoint.elevation = elevation;
 
-      if (elevationPoint.ordinal > 1) {
-        const indicatorStyle = increseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-        const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-        this.decoration.attach(elevationPoint, crossPoint.line1, true);
-        this.decoration.attach(elevationPoint, crossPoint.line2, true);
-      }
-
-      const elevationText = Decoration.drawElevationText(
-        elevationPoint.elevation,
-        Config.DRAWINGSCALE.drawingUoM.abbreviation,
-        null
-      );
-      this.decoration.attach(elevationPoint, elevationText, true);
-
-      elevationPoint.showDecorations(false);
-
-      if (elevationPoint.decorations) {
-        elevationPoint.visibleDecorations = true; // force to display the elevation and cross point
-        elevationPoint.updateDecorations(false);
-        elevationPoint.showDecorations(true, true);
-      }
-
-      this.canvas.requestRenderAll();
+    if (elevationPoint.ordinal > 1) {
+      const indicatorStyle = increaseElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+      const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+      this.decoration.attach(elevationPoint, crossPoint.line1, true);
+      this.decoration.attach(elevationPoint, crossPoint.line2, true);
     }
+
+    const elevationText = Decoration.drawElevationText(
+      elevationPoint.elevation,
+      Config.DRAWINGSCALE.drawingUoM.abbreviation,
+      null
+    );
+    this.decoration.attach(elevationPoint, elevationText, true);
+
+    elevationPoint.showDecorations(false);
+
+    if (elevationPoint.decorations) {
+      elevationPoint.visibleDecorations = true; // force to display the elevation and cross point
+      elevationPoint.updateDecorations(false);
+      elevationPoint.showDecorations(true, true);
+    }
+
+    this.canvas.requestRenderAll();
   }
 
   private setContinuedRunValues(runInfo: any) {

@@ -674,6 +674,7 @@
       "primarySearchLabel": "Recherche primaire:",
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats",
+      "selectAllResults": "Sélectionner tous les résultats",
       "uncountedResults": "résultats de recherche non comptés"
     },
     "autoCountToast": {
@@ -682,7 +683,9 @@
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
+    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
+    "deleteSearchFailed": "Erreur lors de la suppression"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -772,7 +775,8 @@
       "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
       "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
       "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
-      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées.",
+      "automaticFittingsHeader": "Raccords générés automatiquement"
     },
     "auditTrailAttachments": {
       "title": "Pièces jointes"

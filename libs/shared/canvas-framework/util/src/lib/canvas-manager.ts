@@ -146,19 +146,17 @@ export class CanvasManager {
         bindInfo.radius = objects[obj].radius;
         bindInfo.bindObj = objects[obj];
 
-        if (objects[obj].elevation !== 0) {
-          var indicatorStyle =
-            objects[obj].elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-          crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-          _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
-          _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
-          var elevationText = Decoration.drawElevationText(
-            objects[obj].elevation,
-            Config.DRAWINGSCALE.drawingUoM.abbreviation,
-            null
-          );
-          _this.decoration.attach(bindInfo.bindObj, elevationText, true);
-        }
+        var indicatorStyle =
+          objects[obj].elevation >= 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+        crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+        _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
+        _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
+        var elevationText = Decoration.drawElevationText(
+          objects[obj].elevation,
+          Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          null
+        );
+        _this.decoration.attach(bindInfo.bindObj, elevationText, true);
 
         if (bindInfo.bindObj.decorations) {
           bindInfo.bindObj.updateDecorations(false);

@@ -84,7 +84,8 @@
       "createdBy": "Créé par",
       "mechanical": "CVS",
       "electrical": "Électricité",
-      "search": "Rechercher"
+      "search": "Rechercher",
+      "lastUpdatedDate": "Last Updated"
     },
     "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
     "deleteEstimateError": "Erreur lors de la suppression de l'offre",

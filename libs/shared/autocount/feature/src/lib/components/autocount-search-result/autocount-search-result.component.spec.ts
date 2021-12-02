@@ -1,12 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
-
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;
@@ -18,7 +18,7 @@ describe('AutoCountSearchResultComponent', () => {
     spyOnAllFunctions(autocountFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, FormsModule],
       declarations: [AutoCountSearchResultComponent, MockComponent(AutocountResultMatchesComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -62,7 +62,7 @@ describe('AutoCountSearchResultComponent', () => {
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
-        startDate: '08.11.2021',
+        startDate: '11/02/2021 07:20',
         confidence: 0.8,
         delta: 1,
         height: 1,
@@ -235,13 +235,67 @@ describe('AutoCountSearchResultComponent', () => {
     });
   });
 
+  describe('selectAll', () => {
+    it('should select all filtered matches if given state is true', () => {
+      component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+      component.selectAll(true);
+      expect(component.filteredMatches.every((m) => m.selected)).toBe(true);
+    });
+
+    it('should deselect all filtered matches if given state is false', () => {
+      component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+      component.selectAll(false);
+      expect(component.filteredMatches.every((m) => m.selected)).toBe(false);
+    });
+  });
+
+  describe('autoCountSelectAllResultsInput', () => {
+    const getInput = () => fixture.nativeElement.querySelector('#autoCountSelectAllResultsInput') as HTMLInputElement;
+
+    beforeEach(() => {
+      spyOn(component, 'selectAll');
+    });
+
+    it('should be checked by default', fakeAsync(() => {
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'test-search-id',
+          matches: [{}, {}],
+        },
+      ] as SearchResult[]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init('test-search-id');
+      fixture.detectChanges();
+      tick();
+
+      expect(getInput().checked).toBe(true);
+    }));
+
+    it('unchecking should deselect all', () => {
+      const input = getInput();
+      input.checked = true;
+
+      input.click(); // uncheck
+
+      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(false);
+    });
+
+    it('checking should select all', () => {
+      const input = getInput();
+      input.checked = false;
+
+      input.click(); // check
+
+      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(true);
+    });
+  });
+
   describe('isValidDate', () => {
     it('should be a valid date', () => {
-      const searchResult = {
-        startDate: '08.11.2021',
-      } as SearchResult;
-
-      expect(component.isValidDate(searchResult.startDate)).toEqual(true);
+      expect(component.isValidDate('11/02/2021 07:20')).toEqual(true);
     });
 
     [null, undefined, '', '_test_'].forEach((value) =>

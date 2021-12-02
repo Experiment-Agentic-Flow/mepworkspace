@@ -48,6 +48,11 @@ export const getIsAuditTrailLoaded = createSelector(
   (state: EstimateTakeoffState) => state.isAuditTrailLoaded
 );
 
+export const getIsAutoFittingsToggled = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isAutoFittingsToggled
+);
+
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
   getIsLineItemCreated,
@@ -58,4 +63,5 @@ export const estimateTakeoffQuery = {
   getIsLineItemDescriptionUniqueError,
   getEstimateItemToCreate,
   getIsAuditTrailLoaded,
+  getIsAutoFittingsToggled
 };
