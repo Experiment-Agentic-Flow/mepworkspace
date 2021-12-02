@@ -52,6 +52,24 @@ describe('AdderElevationPaneComponent', () => {
       expect(component.adderElevationForm.setErrors).toHaveBeenCalledWith({'incorrect':true});
       expect(buttonElement.nativeElement.disabled).toEqual(true);
     });
+
+    ['foo', false, {}, null, undefined, []].forEach(inputValue => {
+      it(`should do nothing if the incoming value is non-numeric such as: ${inputValue}`, () => {
+        spyOn(component.adderElevationForm,'setErrors');
+        spyOn(component,'disableCommitButton');
+        component.adderElevationControl.setValue(-1.11);
+        const changesObj = {
+          adderOrElevationValue: new SimpleChange(42.89, inputValue, false),
+        }  
+  
+        component.ngOnChanges(changesObj);
+        fixture.detectChanges();
+  
+        expect(component.adderElevationForm.value).toEqual({ adderOrElevationValue: -1.11 });
+        expect(component.adderElevationForm.setErrors).not.toHaveBeenCalled();
+        expect(component.disableCommitButton).not.toHaveBeenCalled();
+      });
+    });
   });
   
   describe('ngOnInit()', () => {
