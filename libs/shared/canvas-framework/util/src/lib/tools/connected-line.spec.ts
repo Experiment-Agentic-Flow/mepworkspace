@@ -1,4 +1,4 @@
-import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -20,7 +20,6 @@ import { PolarUtils } from '../core/utilities.polar';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { CursorEventsProcessor } from '../events/cursor-events.processor';
-import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import ConnectedLineTool from './connected-line';
 
 describe('ConnectedLineTool', () => {
@@ -113,7 +112,6 @@ describe('ConnectedLineTool', () => {
       },
     };
 
-    FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
     connectedLineTool.initialize(ActiveCanvas.foregroundCanvas);
 

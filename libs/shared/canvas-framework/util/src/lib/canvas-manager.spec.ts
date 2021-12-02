@@ -3,6 +3,7 @@ import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
+import FabricCanvasMock from '../../test/mocks/fabric-canvas-mock.spec';
 import ActiveCanvas from './+state/active-canvas';
 import ActiveMode from './+state/active-mode';
 import ActiveRun from './+state/active-run';
@@ -115,28 +116,13 @@ describe('CanvasManager', () => {
       workspaceUtil
     );
 
-    FabricExtensionsAnnotationCanvas.initialize(true);
-    ActiveCanvas.canvas = new fabric.AnnotationCanvas('');
-    ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('');
-    spyOn(ActiveCanvas.canvas, 'bringForward');
-    spyOn(ActiveCanvas.canvas, 'bringToFront');
-    spyOn(ActiveCanvas.canvas, 'sendBackwards');
-    spyOn(ActiveCanvas.canvas, 'sendToBack');
-
-    [ActiveCanvas.canvas, ActiveCanvas.foregroundCanvas].forEach((canvas) => {
-      spyOn(canvas, 'setZoom');
-      spyOn(canvas, 'setDimensions');
-      spyOn(canvas, 'absolutePan');
-      spyOn(canvas, 'clear');
-      spyOn(canvas, 'zoomToPoint');
-      spyOn(canvas, 'setPosition');
-      spyOn(canvas, 'requestSetPosition');
-      spyOn(canvas, 'fire');
-      spyOn(canvas, 'calcOffset');
-      spyOn(canvas, 'requestRenderAll');
-      spyOn(canvas, 'getWidth');
-      spyOn(canvas, 'getHeight');
+    fabric.AnnotationCanvas ||= function () {} as any;
+    spyOn(fabric, 'AnnotationCanvas').and.callFake(function () {
+      return Object.assign(this, FabricCanvasMock.getCanvas());
     });
+
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     spyOn(ActiveTool, 'changeProperties');
 
@@ -322,7 +308,7 @@ describe('CanvasManager', () => {
   describe('bindConnectedObjects', () => {
     it('should bind all canvas connected objects when no other objects are specified ', () => {
       const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
-      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue([...objects] as any);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue([...objects] as any);
 
       canvasManager.bindConnectedObjects();
 
@@ -460,7 +446,7 @@ describe('CanvasManager', () => {
     it('should clear the foreground canvas', () => {
       canvasManager.changeTool({ tool: {}, state: true } as CanvasCommand);
       expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
-    })
+    });
   });
 
   describe('changeToolProperties', () => {
@@ -559,7 +545,7 @@ describe('CanvasManager', () => {
       objects[1].decorations = [decoration];
 
       const canvasObjects = [objects[0], decoration, objects[1], objects[2]];
-      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue(canvasObjects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(canvasObjects);
       (objects[1].showDecorations as jasmine.Spy).and.callFake(() => {
         canvasObjects.splice(canvasObjects.indexOf(decoration), 1);
       });
@@ -577,7 +563,7 @@ describe('CanvasManager', () => {
         hidden: false,
         visible: true,
       });
-      spyOn(ActiveCanvas.canvas, 'getObjects').and.callFake(() => [...objects]);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.callFake(() => [...objects]);
 
       canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide']);
 
@@ -590,7 +576,7 @@ describe('CanvasManager', () => {
         hidden: true,
         visible: false,
       });
-      spyOn(ActiveCanvas.canvas, 'getObjects').and.returnValue(objects);
+      (ActiveCanvas.canvas.getObjects as jasmine.Spy).and.returnValue(objects);
 
       canvasManager.hideAnnotationsByTakeoffIdsOnCanvas(['takeoffToHide']);
 
@@ -738,8 +724,7 @@ describe('CanvasManager', () => {
     });
 
     it('should set image given by url as centered canvas background', () => {
-      spyOn(ActiveCanvas.canvas, 'getCenter').and.returnValue({ top: 75, left: 150 });
-      spyOn(ActiveCanvas.canvas, 'setBackgroundImage');
+      (ActiveCanvas.canvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
 
       canvasManager.setBackgroundImage('image-url', 90);
 
@@ -754,7 +739,7 @@ describe('CanvasManager', () => {
     });
 
     it('should notify drawing loaded after background is set', (done) => {
-      spyOn(ActiveCanvas.canvas, 'setBackgroundImage').and.callFake((_image, callback, _options) => {
+      (ActiveCanvas.canvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
         expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
 
         callback();
@@ -769,7 +754,7 @@ describe('CanvasManager', () => {
     });
 
     it('should fit to viewport after background is set', (done) => {
-      spyOn(ActiveCanvas.canvas, 'setBackgroundImage').and.callFake((_image, callback, _options) => {
+      (ActiveCanvas.canvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
         expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
 
         callback();
@@ -914,7 +899,7 @@ describe('CanvasManager', () => {
     });
 
     it('should cancel run', () => {
-      const spyCancelRun = spyOn (canvasManager, 'cancelRun');
+      const spyCancelRun = spyOn(canvasManager, 'cancelRun');
       canvasManager.teardown();
 
       expect(spyCancelRun).toHaveBeenCalledWith(false);

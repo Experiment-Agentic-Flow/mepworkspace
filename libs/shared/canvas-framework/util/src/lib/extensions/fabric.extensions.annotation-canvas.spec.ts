@@ -1,14 +1,35 @@
-import {
-  FabricExtensionsAnnotationCanvas,
-  PositionSettings,
-  renderSettings,
-} from '../extensions/fabric.extensions.annotation-canvas';
+import { TestBed } from '@angular/core/testing';
+import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { FabricExtensionsAnnotationCanvas, PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
 describe('ANNOTATION CANVAS', function () {
+  let stateService: StateService;
+  let renderSettings$: BehaviorSubject<CanvasRenderSettings>;
   beforeEach(() => {
-    FabricExtensionsAnnotationCanvas.initialize(true);
+    renderSettings$ = new BehaviorSubject({
+      useCaching: false,
+      skipCache: false,
+      keepCaching: false,
+      cacheMs: 500,
+    });
+
+    stateService = MockService(StateService);
+    stateService.renderSettings$ = renderSettings$;
+
+    const fabricExtensionsAnnotationCanvas = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: StateService,
+          useValue: stateService,
+        },
+      ],
+    }).inject(FabricExtensionsAnnotationCanvas);
+    fabricExtensionsAnnotationCanvas.initialize(true);
   });
 
   let spyResults;
@@ -242,7 +263,7 @@ describe('ANNOTATION CANVAS', function () {
 
     describe('if render caching is disabled', function () {
       beforeEach(function () {
-        renderSettings.useCaching = false;
+        renderSettings$.next({ ...renderSettings$.value, useCaching: false });
       });
 
       it('should revert to using canvas.setPosition', function () {
@@ -258,7 +279,7 @@ describe('ANNOTATION CANVAS', function () {
 
     describe('if render caching is enabled', function () {
       beforeEach(function () {
-        renderSettings.useCaching = true;
+        renderSettings$.next({ ...renderSettings$.value, useCaching: true });
       });
 
       it('should set canvas.positionSettings', function () {
@@ -446,7 +467,7 @@ describe('ANNOTATION CANVAS', function () {
       });
 
       it('should skip render and just clear context, if skipping rendering', function () {
-        renderSettings.skipCache = true;
+        renderSettings$.next({ ...renderSettings$.value, skipCache: true });
 
         spyAnimFrames.flush();
 
@@ -455,7 +476,7 @@ describe('ANNOTATION CANVAS', function () {
       });
 
       it('should render all from cache, if NOT skipping rendering', function () {
-        renderSettings.skipCache = false;
+        renderSettings$.next({ ...renderSettings$.value, skipCache: false });
 
         spyAnimFrames.flush();
 
@@ -491,7 +512,7 @@ describe('ANNOTATION CANVAS', function () {
       });
 
       it('should do nothing, if "renderKeepCaching" is falsy', function () {
-        renderSettings.keepCaching = false;
+        renderSettings$.next({ ...renderSettings$.value, keepCaching: false });
 
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
@@ -500,7 +521,7 @@ describe('ANNOTATION CANVAS', function () {
       });
 
       it('should clear pending timeout and set new timeout, if "renderKeepCaching" is truthy', function () {
-        renderSettings.keepCaching = true;
+        renderSettings$.next({ ...renderSettings$.value, keepCaching: true });
 
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
@@ -515,18 +536,18 @@ describe('ANNOTATION CANVAS', function () {
       });
 
       it('should set timeout of "renderCacheMs" ms if in renderSettings', function () {
-        renderSettings.cacheMs = 750;
+        renderSettings$.next({ ...renderSettings$.value, cacheMs: 750 });
 
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
         expect(window.setTimeout).toHaveBeenCalled();
         const timeoutMs = ((window.setTimeout as any) as jasmine.Spy).calls.mostRecent().args[1];
-        expect(timeoutMs).toBe(renderSettings['cacheMs']);
+        expect(timeoutMs).toBe(750);
       });
 
       const defaultTimeoutMs = 500;
       it(`should set default timeout of ${defaultTimeoutMs} if not in renderSettings`, function () {
-        delete renderSettings.cacheMs;
+        renderSettings$.next({ ...renderSettings$.value, cacheMs: undefined });
 
         canvas.requestUpdatePanZoomAndRenderAllCache();
 
@@ -608,7 +629,7 @@ describe('ANNOTATION CANVAS', function () {
             [true, false].forEach((renderKeepCaching) =>
               describe(`if renderKeepCaching is ${renderKeepCaching}`, function () {
                 beforeEach(function () {
-                  renderSettings.keepCaching = renderKeepCaching;
+                  renderSettings$.next({ ...renderSettings$.value, keepCaching: renderKeepCaching });
                 });
 
                 it('happy', function () {
