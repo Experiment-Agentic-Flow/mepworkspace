@@ -4,3 +4,4 @@ import { AUTOCOUNT_FEATURE_KEY, AutocountState, AutocountPartialState } from './
 const getAutocountState = createFeatureSelector<AutocountPartialState, AutocountState>(AUTOCOUNT_FEATURE_KEY);
 
 export const getActiveDrawingSearches = createSelector(getAutocountState, (state) => state.activeDrawingSearches);
+export const getActiveDrawingUrl = createSelector(getAutocountState, (state) => state.activeDrawingUrl);

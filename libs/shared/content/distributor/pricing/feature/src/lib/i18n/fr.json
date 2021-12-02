@@ -1,5 +1,5 @@
 {
-  "distributorsGrid": {    
+  "distributorsGrid": {
     "noDataInfographicTitle": "Aucune connexion avec le distributeur",
     "noDataInfographicMessage": "Veuillez établir de nouvelles connexions avec les distributeurs dans &laquo;Mes distributeurs&raquo; pour commencer",
     "distributorId": "ID du distributeur",
@@ -9,12 +9,19 @@
   "priceSettingsPage": {
     "priceSettings": "Paramètres de tarification",
     "getPrices": "Obtenir des prix",
-    "listTitle": "Sélectionner les distributeurs",
+    "pickDistributors": "Sélectionner les distributeurs",
     "cancel": "Annuler",
     "getPricesTooltip": "Obtenir des prix",
     "getPricesDisableTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
   },
   "priceResultsPage": {
     "priceResults": "Résultats de tarification"
-  }  
+  },
+  "priceResultsGrid": {
+    "itemDescription": "Description de l'élément",
+    "size": "Taille",
+    "priceUnit": "Prix à l'unit",
+    "quantity": "Quantité",
+    "acceptedPrice": "Prix accepté"
+  }
 }

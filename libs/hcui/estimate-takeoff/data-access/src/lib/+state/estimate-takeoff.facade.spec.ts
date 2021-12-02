@@ -315,4 +315,33 @@ describe('EstimateTakeoffFacade', () => {
       EstimateTakeoffActions.resetIsAuditTrailLoaded(),
     );
   });
+
+  it('isAutoFittingsToggled$ should return true if automatic fittings is on', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsAutoFittingsToggled) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isAutoFittingsToggled$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('setIsAutoFittingsToggled should dispatch setIsAutoFittingsToggled action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    subject.setIsAutoFittingsToggled(true);
+    
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setIsAutoFittingsToggled({isAutoFittingsToggled: true}),
+    );
+  });
 });
