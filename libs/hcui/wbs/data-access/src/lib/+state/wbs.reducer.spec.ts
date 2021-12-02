@@ -131,15 +131,6 @@ describe('Wbs Reducer', () => {
     });
   });
 
-  it('prepareNodeCreation action should clear lastCreatedNode', () => {
-    const initialState: WbsState = <any>{ activeNodes: [], lastCreatedNode: { id: 'id' }, treeid: 'tree123' };
-    const action = WbsActions.prepareNodeCreation(<any>{});
-
-    const newState = wbsReducer(initialState, action);
-
-    expect(newState.lastCreatedNode).toBeNull();
-  });
-
   it('createNode action should clear lastCreatedNode', () => {
     const initialState: WbsState = <any>{ activeNodes: [], lastCreatedNode: { id: 'id', treeid: 'tree123' } };
     const action = WbsActions.createNode(<any>{});
