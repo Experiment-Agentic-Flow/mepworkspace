@@ -74,7 +74,7 @@ export class DataManagerService {
       // systemPropertiesArray will be used for validate properteis
       const systemPropertiesInstance = new SystemProperties();
       const systemPropertiesArray = Object.keys(systemPropertiesInstance);
-      for (let element of this.systemProperties) {
+      for (const element of this.systemProperties) {
         if (element.disciplineKey === 'V') {
           continue;
         }
