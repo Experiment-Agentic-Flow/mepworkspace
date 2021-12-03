@@ -57,6 +57,7 @@ export class AnnotationsEffects {
            style: {
              stroke,
              strokeWidth,
+             fill,
              circleStyle,
              vertexStroke,
              radius,
