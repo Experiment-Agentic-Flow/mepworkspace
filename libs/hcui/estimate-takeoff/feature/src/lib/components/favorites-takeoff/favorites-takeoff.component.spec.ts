@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { StateService } from '../../application-services/state.service';
 import {
@@ -39,7 +39,6 @@ describe('FavoritesTakeoffComponent', () => {
           MockComponent(ContentSearchComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [

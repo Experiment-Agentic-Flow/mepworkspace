@@ -23,7 +23,6 @@ import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import {
   ManageExtendedWbsComponent,
-  ManageWorkBreakdownsComponent,
   WbsExtendedSelectionComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Component, forwardRef } from '@angular/core';
@@ -95,7 +94,6 @@ describe('TakeoffAddItemComponent', () => {
           MockItemQuantityComponent,
           MockComponent(AssemblyDetailsComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
@@ -288,20 +286,6 @@ describe('TakeoffAddItemComponent', () => {
   });
 
   describe('WBS', () => {
-    it('should hide the manage wbs panel when the manage wbs slider state is closed', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isManageWbsSliderOpened$ = of(false);
-
-      const fixture = TestBed.createComponent(TakeoffAddItemComponent);
-      const component = fixture.componentInstance;
-      component.isOpen = true;
-      fixture.detectChanges();
-
-      const manageWbs = fixture.debugElement.query(By.directive(ManageWorkBreakdownsComponent));
-
-      expect(manageWbs).toBeNull();
-    });
-
     it('should add workBreakdowns control on addTakeoffForm', () => {
       const fixture = TestBed.createComponent(TakeoffAddItemComponent);
       const component = fixture.componentInstance;
