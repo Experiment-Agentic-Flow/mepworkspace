@@ -3,7 +3,7 @@ import {
   MeasureTypeCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
 
 describe('TakeoffItemToReplaceGridColumnDefinition', () => {
@@ -15,10 +15,8 @@ describe('TakeoffItemToReplaceGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        TakeoffItemToReplaceGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-      ],
+      imports: [TranslocoTestingModule],
+      providers: [TakeoffItemToReplaceGridColumnDefinition],
     });
   });
 
