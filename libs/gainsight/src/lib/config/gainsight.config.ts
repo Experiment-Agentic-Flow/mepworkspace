@@ -1,6 +1,6 @@
-export interface GainsightConfig {
-  productKey: string;
-  
+import { GainsightConfig as SharedGainsightConfig } from '@hcworkspace/shared/gainsight/data-access';
+
+export interface GainsightConfig extends SharedGainsightConfig {
   CL_ChangeDirectLaborType: string;
   NewType: string;
   WasOldFilledIn: string;
@@ -36,7 +36,4 @@ export interface GainsightConfig {
   // Drawing Upload
   DU_FileType: string;
   DU_InvalidFileType: string;
-
-  // Bot IDs
-  ID_KnowledgeBot: string;
 }

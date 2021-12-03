@@ -25,7 +25,8 @@ import {
   GetSession,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model'
 import {
   CheckoutLicense,
   CustomerActionTypes,

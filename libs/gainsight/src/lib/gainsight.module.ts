@@ -1,17 +1,9 @@
-import { NgModule, ModuleWithProviders } from '@angular/core';
+import { SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { CommonModule } from '@angular/common';
-import { GainsightConfig } from '..';
-import { GainsightConfigService } from './services/GainsightConfigService';
+import { NgModule } from '@angular/core';
 
 @NgModule({
-  imports: [CommonModule]
+  imports: [CommonModule, SharedGainsightDataAccessModule],
+  exports: [SharedGainsightDataAccessModule],
 })
-export class GainsightModule {
-
-  static forRoot(config: GainsightConfig): ModuleWithProviders<GainsightModule> {
-    return {
-      ngModule: GainsightModule,
-      providers: [{ provide: GainsightConfigService, useValue: config }]
-    };
-  }
-}
+export class GainsightModule {}
