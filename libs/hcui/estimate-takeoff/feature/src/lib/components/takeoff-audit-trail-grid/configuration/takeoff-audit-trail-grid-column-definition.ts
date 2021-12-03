@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -242,7 +242,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     dataField: 'origin',
     caption: this.translocoService.translate('estimateTakeoff.grid.origin'),
     allowSorting: true,
-    allowFiltering: false
+    allowFiltering: true,
+    calculateFilterExpression: this.originFilterExpression,  
   });
 
   validateAssemblyQuantity(eventArg) {
@@ -267,5 +268,11 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+
+  originFilterExpression(value) {
+    return value === Origin.Manual
+    ? [['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]
+    : ['Origin', '=', value];
   }
 }
