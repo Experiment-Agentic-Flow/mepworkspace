@@ -941,7 +941,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           newStateUsers[tempUser.id] = true;
         }
 
-        const tempLayer = !!group.annotations ? group.annotations[0].layerId ?? UNKNOWN_LAYER : UNKNOWN_LAYER;
+        const tempLayer = group?.annotations?.[0]?.layerId ?? UNKNOWN_LAYER;
         const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
         if (!seenLayer && tempLayer && this.layers) {
           foundLayers.push(this.layers.find(l => l?.id === tempLayer));
