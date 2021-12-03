@@ -9,12 +9,19 @@
   "priceSettingsPage": {
     "priceSettings": "Einstellungen zur Preisgestaltung",
     "getPrices": "Preise erhalten",
-    "listTitle": "Lieferanten auswählen",
+    "pickDistributors": "Lieferanten auswählen",
     "cancel": "Abbrechen",
     "getPricesTooltip": "Preise erhalten",
     "getPricesDisableTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
   },
   "priceResultsPage": {
     "priceResults": "Preisfindungsergebnisse"
+  },
+  "priceResultsGrid": {
+    "itemDescription": "Artikelbeschreibung",
+    "size": "Abmessung",
+    "priceUnit": "Preiseinheit",
+    "quantity": "Menge",
+    "acceptedPrice": "Akzeptierter Preis"
   }
 }

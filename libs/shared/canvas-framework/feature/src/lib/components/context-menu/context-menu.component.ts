@@ -121,6 +121,17 @@ export class ContextMenuComponent implements OnDestroy {
       });
     }
 
+    if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canMerge(contextInfo)) {
+      this.items.push({
+        id: 'mergeMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.merge'),
+        cssStyle: '',
+        callback: () => {
+          // TODO: implement this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+        },
+      });
+    }
+
     if (this.useCopyPasteAnnotationsFeature && this.contextProcessor.canCopy(contextInfo)) {
       const copyMenuItem = {
         id: 'copyMenuItem',

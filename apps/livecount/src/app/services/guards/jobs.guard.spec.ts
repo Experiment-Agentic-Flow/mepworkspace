@@ -1,10 +1,11 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { JobsGuard } from './jobs.guard';
 import { of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { readFirst, hot } from '@nrwl/angular/testing';
 import { using } from 'jasmine-test-cases';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('Jobs Guard', () => {
   let subject: JobsGuard;
@@ -21,7 +22,7 @@ describe('Jobs Guard', () => {
     TestBed.configureTestingModule({
       providers: [
         JobsGuard,
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: Router, useFactory: () => routerStub }
       ]
     });
@@ -38,7 +39,7 @@ describe('Jobs Guard', () => {
   });
 
   it('should activate, when job is loaded', async () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
@@ -53,7 +54,7 @@ describe('Jobs Guard', () => {
   });
 
   it('should not activate, when no job loaded', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
     const emits = [];
     const expected$ = hot('d|', { d: 'test' });
@@ -88,7 +89,7 @@ describe('Jobs Guard', () => {
       }
     ])
     .it('should not activate, when next data is undefined', (next: ActivatedRouteSnapshot) => {
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       const emits = [];
       const expected$ = hot('d|', { d: undefined });
 

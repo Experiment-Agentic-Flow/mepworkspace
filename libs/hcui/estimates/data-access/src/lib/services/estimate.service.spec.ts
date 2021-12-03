@@ -3,19 +3,20 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { EstimateService, UOMLookups } from './estimate.service';
 import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
-import { EstimatesConfig } from '../config/estimatesConfig';
+import { HcuiEstimatesConfig } from '../config/estimates.config';
 import { Currency } from '@hcworkspace/utils-common';
-import { draft, Estimate } from '../models/estimate';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
+import { DRAFT } from '@hcworkspace/shared/estimates/model';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 describe('EstimateService', () => {
   let httpTestingController: HttpTestingController;
-  const config: EstimatesConfig = <any>{};
+  const config: HcuiEstimatesConfig = <any>{};
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [EstimateService, { provide: EstimatesConfig, useFactory: () => config }],
+      providers: [EstimateService, { provide: HcuiEstimatesConfig, useFactory: () => config }],
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
@@ -90,21 +91,18 @@ describe('EstimateService', () => {
   });
 
   describe('getFirstDrawingForEstimate', () => {
-    it('should make get request to the correct endpoint', inject(
-      [EstimateService],
-      (service: EstimateService) => {
-        config.drawingsURI = 'http://www.drawings.com';
-        const estimateId = 'estimate-id';
-        service.getFirstDrawingForEstimate(estimateId).subscribe();
+    it('should make get request to the correct endpoint', inject([EstimateService], (service: EstimateService) => {
+      config.drawingsURI = 'http://www.drawings.com';
+      const estimateId = 'estimate-id';
+      service.getFirstDrawingForEstimate(estimateId).subscribe();
 
-        const testRequest = httpTestingController.expectOne({
-          url: config.drawingsURI + '/drawing/list/' + estimateId + '/1',
-          method: 'GET',
-        });
+      const testRequest = httpTestingController.expectOne({
+        url: config.drawingsURI + '/drawing/list/' + estimateId + '/1',
+        method: 'GET',
+      });
 
-        expect(testRequest.request.url).toEqual(config.drawingsURI + '/drawing/list/' + estimateId + '/1');
-      }
-    ));
+      expect(testRequest.request.url).toEqual(config.drawingsURI + '/drawing/list/' + estimateId + '/1');
+    }));
 
     it('should return an observable that emits first element of array returned', inject(
       [EstimateService],
@@ -219,12 +217,45 @@ describe('EstimateService', () => {
     });
   });
 
+  describe('createEstimate()', () => {
+    it('should call createEstimate() and httpClient post with correct URL.', () => {
+      const service: EstimateService = TestBed.inject(EstimateService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const estimateId: string = 'estimateId';
+      config.estimateURI = 'http://service/estimates/estimate';
+
+      const result = service.createEstimate(<any>{ id: estimateId });
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.estimateURI, null);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.estimateURI, null);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: EstimateService = TestBed.inject(EstimateService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const estimateId: string = 'estimateId';
+      config.estimateURI = 'http://service/estimates/estimate';
+      let estimate: HcuiEstimate;
+
+      service.createEstimate(<any>{ id: estimateId }).subscribe((result) => (estimate = result));
+
+      const testRequest = httpTestingController.expectOne(config.estimateURI, null);
+      testRequest.flush(estimateId);
+
+      expect(estimate).toBeTruthy();
+    });
+  });
+
   describe('saveEstimates()', () => {
     it('should call saveEstimates() and httpClient put with correct URL.', () => {
       const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const est: Estimate = {
+      const estimate: HcuiEstimate = {
         id: 'abc',
         name: 'ekp',
         isDeleted: false,
@@ -243,12 +274,12 @@ describe('EstimateService', () => {
         mcaaLaborChosen: true,
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
-        status: draft,
+        status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false
       };
 
-      const estimates = [est];
+      const estimates = [estimate];
 
       config.estimateURI = 'http://service/estimates/estimate';
 
@@ -266,7 +297,7 @@ describe('EstimateService', () => {
       const service: EstimateService = TestBed.inject(EstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const estimate: Estimate = {
+      const estimate: HcuiEstimate = {
         id: 'abc',
         name: 'ekp',
         isDeleted: false,
@@ -285,14 +316,14 @@ describe('EstimateService', () => {
         mcaaLaborChosen: true,
         region: 'US',
         industry: DiscriminatorIndustry.Mechanical,
-        status: draft,
+        status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false
       };
 
       const estimates = [estimate];
       config.estimateURI = 'http://service/estimates/estimate';
-      let resultingEstimates: Estimate[];
+      let resultingEstimates: HcuiEstimate[];
 
       service.saveEstimates(estimates).subscribe((result) => (resultingEstimates = result));
 

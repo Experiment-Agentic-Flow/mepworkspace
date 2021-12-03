@@ -39,9 +39,6 @@ describe('SettingsManagementComponent', () => {
     }
   }
   const stateServiceStub = {
-    get enableNewScalesFeature$() {
-      return of(true);
-    },
     get enableAddersElevationFeature$() {
       return of(true);
     },
@@ -157,31 +154,14 @@ describe('SettingsManagementComponent', () => {
   });
 
   describe('scales feature', () => {
-    it('should enable scales features tab when enableNewScalesFeature', () => {
+    it('should enable scales features tab', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
       component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, "enableNewScalesFeature$").and.returnValue(of(true));
 
       fixture.detectChanges();
 
       const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
       expect(scalesElement).toBeDefined();
-    });
-
-    it('should not enable scales features tab when enableNewScalesFeature is false', () => {
-
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, "enableNewScalesFeature$").and.returnValue(of(false));
-
-      fixture.detectChanges();
-
-      const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
-      expect(scalesElement).toBeNull();
     });
   });
 

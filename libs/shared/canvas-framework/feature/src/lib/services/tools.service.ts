@@ -187,6 +187,7 @@ export class ToolsService implements OnDestroy {
       name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: !!data.isAddition,
       takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
+      style: data.style ? data.style : undefined
     };
   }
 
@@ -611,6 +612,7 @@ export class ToolsService implements OnDestroy {
         linePattern: obj.linePattern,
         circleStyle: obj.circleStyle,
         radius: obj.radius,
+        pointText: obj.pointText,
         layerId: obj.layerId,
         styleId: obj.styleId
       }

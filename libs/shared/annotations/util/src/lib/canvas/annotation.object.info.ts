@@ -80,6 +80,25 @@ export class AnnotationObjectInfo {
     }
   }
 
+  static supportMerge(group) {
+    if (!Array.isArray(group) || group.length < 1) {
+      return false;
+    }
+
+    const isMultipage = this.haveMultipageLink(group);
+    if (isMultipage) {
+      return false;
+    }
+
+    const allowedTypes = [
+      AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(), 
+    ];
+
+    return group.every(obj => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
+  }
+
   /**
    * @param {{left:number,top:number}} obj
    */
