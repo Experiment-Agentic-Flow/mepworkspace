@@ -74,7 +74,10 @@ export class DataManagerService {
       // systemPropertiesArray will be used for validate properteis
       const systemPropertiesInstance = new SystemProperties();
       const systemPropertiesArray = Object.keys(systemPropertiesInstance);
-      this.systemProperties.forEach((element: SystemProperties) => {
+      for (const element of this.systemProperties) {
+        if (element.disciplineKey === 'V') {
+          continue;
+        }
         systemPropertiesArray.forEach((prop) => {
           const nullableProps = systemPropertiesInstance.getNullableProperties();
           if (!nullableProps.includes(prop) && (!element[prop] || !element[prop].trim())) {
@@ -86,7 +89,7 @@ export class DataManagerService {
           { key: element.disciplineKey, name: element.discipline },
           (item1, item2) => item1.name === item2.name
         );
-      });
+      }
     } catch (ex) {
       this.errorHandlerService.handleError(ex);
     }
