@@ -52,7 +52,7 @@ describe('TakeoffItemToReplaceGridConfig', () => {
       'manufacturer',
       'unitPrice',
       'labor',
-      'laborTotal',
+      'priceLaborUnit',
     ];
     const config = TestBed.inject(TakeoffItemToReplaceGridConfig);
 
