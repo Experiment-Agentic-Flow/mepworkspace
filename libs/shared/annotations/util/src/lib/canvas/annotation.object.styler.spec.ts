@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { fabric } from 'fabric';
+import { Circle } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
 import { AnnotationsConstants } from '../config/annotation-constants';
 import { StyleConstants } from '../config/style-constants';
@@ -164,6 +165,24 @@ describe('AnnotationObjectStyler', () => {
       );
     });
 
+    it(`should set stroke to vertexStroke value when type = 'amorphousVertex'`, () => {
+      const obj = {
+        type: 'amorphousVertex',
+        groupType: 'circle',
+        stroke: '#FF5733',
+        baseVertexStroke: '#CEFF33',
+        set: jasmine.createSpy('set'),
+      };
+
+      annotationObjectStyler.setSpecialStyle(obj);
+
+      expect(obj.set).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          stroke: '#CEFF33',
+        })
+      );
+    });
+
     describe('set fill depending on type and groupType', () => {
       [
         {
@@ -208,6 +227,41 @@ describe('AnnotationObjectStyler', () => {
           );
         })
       );
+
+      it(`should convert fill from hex to rgba when groupType = 'searchBox'`, () => {
+        const obj = {
+          groupType: 'searchBox',
+          fill: '#CEFF33',
+          set: jasmine.createSpy('set'),
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            fill: 'rgba(206,255,51,0.1)',
+          })
+        );
+      });
+    });
+
+    describe('readObjectStyles', () => {
+      it('circle strokeDashArray should be null when groupType = connectedLine', () => {
+        const obj = {
+          type: 'circle',
+          groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+          strokeDashArray: 'anything',
+          set: jasmine.createSpy('set'),
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+
+        expect(obj.set).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            strokeDashArray: null,
+          })
+        );
+      });
     });
   });
 
