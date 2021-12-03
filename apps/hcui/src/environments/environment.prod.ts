@@ -62,6 +62,7 @@ export const environment: IEnvironment = {
     canvasRendering: false,
     insertPoint: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   autocountURI: 'https://livecount.trimble.com/autocount',

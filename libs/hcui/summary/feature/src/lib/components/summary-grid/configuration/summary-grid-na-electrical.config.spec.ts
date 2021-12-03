@@ -17,7 +17,6 @@ describe('SummaryGridNaElectricalConfig', () => {
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
-      isFeatureProWbsEnabled$: of(),
       estimateWbsTrees$: of(<any>[])
     };
     TestBed.configureTestingModule({
@@ -39,7 +38,7 @@ describe('SummaryGridNaElectricalConfig', () => {
     expect(config.options.currencySymbol).toEqual('$e');
   });
 
-  it('should provide the right columns to summary grid for NA Electrical when isFeatureProWbsEnabled$ is false', () => {
+  it('should provide the right columns with workBreakdownExtendedColumns to summary grid for NA Electrical', () => {
     const dataFields = [
       'itemId',
       'itemType',
@@ -58,44 +57,11 @@ describe('SummaryGridNaElectricalConfig', () => {
       'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
-      'workBreakdown1',
-    ];
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isFeatureProWbsEnabled$ = of(false);
-    const config = TestBed.inject(SummaryGridNaElectricalConfig);
-
-    expect(config.options.columns.length).toEqual(dataFields.length);
-    dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
-    });
-  });
-
-  it('should provide the right columns with workBreakdownExtendedColumns to summary grid for NA Electrical when isFeatureProWbsEnabled$ is true', () => {
-    const dataFields = [
-      'itemId',
-      'itemType',
-      'catalogNumber',
-      'drawingId',
-      'itemDescription',
-      'sizeString',
-      'manufacturer',
-      'supplier',
-      'quotes',
-      'quantity',
-      'unitPrice',
-      'discountMultiplier',
-      'netPrice',
-      'labor',
-      'priceLaborUnitDisplayValue',
-      'priceTotal',
-      'laborTotal',
-      'wbsProNotUsedColumn',
       'workBreakdown2',
       'workBreakdown3',
       'workBreakdown4'
     ];
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.isFeatureProWbsEnabled$ = of(true);
     const wbsTreeList: WorkBreakdownTree[] = [
       <WorkBreakdownTree>{
         id: '1232-1312-3123-4565',

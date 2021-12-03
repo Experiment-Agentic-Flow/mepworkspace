@@ -6,7 +6,6 @@ export abstract class WbsStateService {
   abstract companySettings$: Observable<CompanySettings>;
   abstract estimateRegion$: Observable<Region>;
   abstract estimateIndustry$: Observable<DiscriminatorIndustry>;
-  abstract featureProWBS$: Observable<boolean>;
   abstract featureProFixedWBS$: Observable<boolean>;
   abstract estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 }
