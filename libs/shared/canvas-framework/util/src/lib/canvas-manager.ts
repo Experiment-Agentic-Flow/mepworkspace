@@ -243,8 +243,7 @@ export class CanvasManager {
       return;
     }
 
-    ActiveCanvas.backgroundCanvas = new fabric.AnnotationCanvas('backgroundCanvas', {});
-    ActiveCanvas.backgroundCanvas.setPosition({ scale: 1, x: 0, y: 0 }); //TODO: is setPosition needed?
+    ActiveCanvas.backgroundCanvas = new fabric.AnnotationCanvas('backgroundCanvas');
 
     const canvasOptions: fabric.ICanvasOptions = {
       renderOnAddRemove: false,
@@ -256,17 +255,13 @@ export class CanvasManager {
       selection: true,
       selectionKey: 'ctrlKey',
     };
-
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
-    ActiveCanvas.canvas.setPosition({ scale: 1, x: 0, y: 0 }); //TODO: is setPosition needed?
 
     const foregroundCanvasOptions = Object.assign({}, canvasOptions, {
       skipTargetFind: true,
       selection: false,
     });
-
     ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('foregroundCanvas', foregroundCanvasOptions);
-    ActiveCanvas.foregroundCanvas.setPosition({ scale: 1, x: 0, y: 0 }); //TODO: is setPosition needed?
 
     //moving all these to config
     ActiveCanvas.drawingId = options.drawingId;
@@ -492,14 +487,10 @@ export class CanvasManager {
       const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
 
       // move the viewport so that top-left of viewport matches the given canvas coordinates
-      this.forEachCanvas((canvas) => {
-        canvas.absolutePan(panToLocation);
-      });
+      ActiveCanvas.absolutePan(panToLocation);
     }
 
-    ActiveCanvas.backgroundCanvas.setZoom(zoom);
-    ActiveCanvas.canvas.requestSetZoom(zoom);
-    ActiveCanvas.foregroundCanvas.setZoom(zoom);
+    ActiveCanvas.setZoom(zoom);
     this.forEachCanvas((canvas) => {
       canvas.requestRenderAll();
     });
@@ -1449,6 +1440,7 @@ export class CanvasManager {
   }
 
   setPosition(settings: PositionSettings) {
+    //TODO: move?
     ActiveCanvas.backgroundCanvas.setPosition(settings);
     ActiveCanvas.canvas.requestSetPosition(settings);
     ActiveCanvas.foregroundCanvas.setPosition(settings);

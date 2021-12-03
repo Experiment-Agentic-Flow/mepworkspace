@@ -88,43 +88,6 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
         this.requestRenderAll();
       },
 
-      requestAbsolutePan(point: fabric.Point) {
-        const settings: PositionSettings = {
-          scale: this.positionSettings.scale,
-          x: -point.x,
-          y: -point.y,
-        };
-        this.requestSetPosition(settings);
-      },
-
-      requestRelativePan(point: fabric.Point) {
-        const absX = -point.x - this.positionSettings.x;
-        const absY = -point.y - this.positionSettings.y;
-        return this.requestAbsolutePan(new fabric.Point(absX, absY));
-      },
-
-      requestSetZoom(value: number) {
-        this.requestZoomToPoint(new fabric.Point(0, 0), value);
-      },
-
-      requestZoomToPoint(point: fabric.Point, value: number) {
-        const before = point;
-
-        const vpt = this.viewportTransform.slice(0); //TODO: BUG: use positionSettings not vpt
-        point = fabric.util.transformPoint(point, fabric.util.invertTransform(this.viewportTransform));
-        vpt[0] = value;
-        vpt[3] = value;
-        const after = fabric.util.transformPoint(point, vpt);
-
-        const settings: PositionSettings = {
-          scale: value,
-          x: vpt[4] + before.x - after.x,
-          y: vpt[5] + before.y - after.y,
-        };
-
-        this.requestSetPosition(settings);
-      },
-
       requestSetPosition(settings) {
         if (!renderSettings.useCaching) {
           this.setPosition(settings);
@@ -292,13 +255,9 @@ declare global {
       };
       buildAllCache(this: AnnotationCanvas);
       renderAllFromCache(this: AnnotationCanvas);
-      requestAbsolutePan(this: AnnotationCanvas, point: fabric.Point);
-      requestRelativePan(this: AnnotationCanvas, point: fabric.Point);
       requestRenderAllFromCache(this: AnnotationCanvas);
       requestSetPosition(this: AnnotationCanvas, settings: PositionSettings);
-      requestSetZoom(this: AnnotationCanvas, value: number);
       requestUpdatePanZoomAndRenderAllCache(this: AnnotationCanvas);
-      requestZoomToPoint(this: AnnotationCanvas, point: fabric.Point, value: number);
       setPosition(this: AnnotationCanvas, settings: PositionSettings);
       _shouldClearSelection(this: AnnotationCanvas, e: Event, target: fabric.Object);
       callSuper(method: string);
