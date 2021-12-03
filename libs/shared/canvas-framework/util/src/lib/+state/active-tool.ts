@@ -100,9 +100,9 @@ export default class ActiveTool {
     if (props.hasOwnProperty('layerId')) {
       ActiveTool.properties.layerId = props.layerId;
     }
-    if (props.hasOwnProperty('transparency')) {
-      ActiveTool.properties.opacity = props.transparency;
-    }
+    if (props.hasOwnProperty('opacity')) {
+      ActiveTool.properties.opacity = props.opacity;
+    }    
     if (props.hasOwnProperty('pointText')){
       ActiveTool.properties.pointText = props.pointText;
     }

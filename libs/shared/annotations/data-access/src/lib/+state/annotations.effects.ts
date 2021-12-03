@@ -12,7 +12,7 @@ import { AnnotationsFacade } from './annotations.facade';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as AnnotationActions from './annotations.actions';
 import { map, catchError, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
-import { of} from 'rxjs';
+import { of } from 'rxjs';
 import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -30,26 +30,26 @@ export class AnnotationsEffects {
     private toolsService: ToolsService,
     private stateService: StateService,
     private stylesFacade: StylesFacade
-  ) {}
+  ) { }
 
-   createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
-     ofType(AnnotationActions.createAnnotationGroup),
-     concatMap(action => {
-       const commandRequest: CanvasCommandRequest = {
-         command: COMMAND.startRun,
-         commandArgs: {
-           type: action.payload.measureType,
-           id: action.payload.id
-          },
-         message: ''
-       };
-       return this.toolsService.buildCommand(commandRequest).pipe(
-         map((data: CanvasCommand) => {
-           return AnnotationActions.setActiveCanvasCommand(data);
-         })
-       );
-     })
-   ));
+  createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.createAnnotationGroup),
+    concatMap(action => {
+      const commandRequest: CanvasCommandRequest = {
+        command: COMMAND.startRun,
+        commandArgs: {
+          type: action.payload.measureType,
+          id: action.payload.id
+        },
+        message: ''
+      };
+      return this.toolsService.buildCommand(commandRequest).pipe(
+        map((data: CanvasCommand) => {
+          return AnnotationActions.setActiveCanvasCommand(data);
+        })
+      );
+    })
+  ));
 
   cancelTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.cancelTakeoff.type),
@@ -217,7 +217,7 @@ export class AnnotationsEffects {
     concatMap(([action, userId, userName]) => {
       action.payload.forEach((group) => {
         if (!group.user) {
-         group.user = {
+          group.user = {
             id: userId,
             name: userName
           }
@@ -251,12 +251,12 @@ export class AnnotationsEffects {
     })
   ));
 
-  updateAnnotationsScaleSuccess$ = createEffect(() =>  this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationScaleSuccess),
-      concatMap((action) => {
-        return of(AnnotationActions.loadDrawingAnnotations(action.drawingId))
-      })
-    )
+  updateAnnotationsScaleSuccess$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.updateAnnotationScaleSuccess),
+    concatMap((action) => {
+      return of(AnnotationActions.loadDrawingAnnotations(action.drawingId))
+    })
+  )
   );
   annotationNoteTextChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationNoteTextChanged),
@@ -271,7 +271,7 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
-  
+
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
@@ -288,6 +288,7 @@ export class AnnotationsEffects {
         highlighterWidth,
         transparency,
         pointText,
+        opacity
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
@@ -303,6 +304,7 @@ export class AnnotationsEffects {
         styleId: action.selectedStyleId,
         circleStyle,
         radius,
+        opacity,
         transparency,
         pointText,
       };
