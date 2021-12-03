@@ -82,7 +82,7 @@ describe('TakeoffItemToReplaceGridComponent', () => {
       expect(mepGrid).toBeTruthy();
       expect(mepGrid.gridOptions).toBeDefined();
       expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(true);
-      expect(mepGrid.gridOptions.editing.mode).toBeUndefined;
+      expect(mepGrid.gridOptions.editing.mode).toBeUndefined();
     });
   });
 });
