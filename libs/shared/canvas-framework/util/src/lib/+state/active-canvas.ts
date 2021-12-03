@@ -1,11 +1,53 @@
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
 export default class ActiveCanvas {
   static backgroundCanvas: AnnotationCanvas;
   static canvas: AnnotationCanvas;
   static foregroundCanvas: AnnotationCanvas;
+
+  private static setPositionFromBackground() {
+    const vpt = ActiveCanvas.backgroundCanvas.viewportTransform;
+    const backgroundPosition: PositionSettings = {
+      scale: vpt[0],
+      x: vpt[4],
+      y: vpt[5],
+    };
+    ActiveCanvas.canvas.requestSetPosition(backgroundPosition);
+    ActiveCanvas.foregroundCanvas.setPosition(backgroundPosition);
+  }
+
+  static absolutePan(point: fabric.Point) {
+    ActiveCanvas.backgroundCanvas.absolutePan(point);
+    ActiveCanvas.setPositionFromBackground();
+    ActiveCanvas.requestRenderAll();
+  }
+
+  static relativePan(point: fabric.Point) {
+    ActiveCanvas.backgroundCanvas.relativePan(point);
+    ActiveCanvas.setPositionFromBackground();
+    ActiveCanvas.requestRenderAll();
+  }
+
+  static setZoom(zoom: number) {
+    ActiveCanvas.backgroundCanvas.setZoom(zoom);
+    ActiveCanvas.setPositionFromBackground();
+    ActiveCanvas.requestRenderAll();
+  }
+
+  static zoomToPoint(point: fabric.Point, zoom: number) {
+    ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
+    ActiveCanvas.setPositionFromBackground();
+    ActiveCanvas.requestRenderAll();
+  }
+
+  static requestRenderAll() {
+    ActiveCanvas.backgroundCanvas.requestRenderAll();
+    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.foregroundCanvas.requestRenderAll();
+  }
 
   static locked = false;
 

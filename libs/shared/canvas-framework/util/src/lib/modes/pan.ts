@@ -33,7 +33,7 @@ export default class PanMode {
     function onMouseMove(event: any) {
       if (mouseDown) {
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
-        relativePan(delta);
+        ActiveCanvas.relativePan(delta);
       }
     }
 
@@ -66,7 +66,7 @@ export default class PanMode {
             return;
         }
 
-        relativePan(delta);
+        ActiveCanvas.relativePan(delta);
       }
     }
 
@@ -103,7 +103,7 @@ export default class PanMode {
       if (zoom > 5) zoom = 5;
       if (zoom < 0.1) zoom = 0.1;
       let point = new fabric.Point(event.e.offsetX, event.e.offsetY);
-      zoomToPoint(point, zoom);
+      ActiveCanvas.zoomToPoint(point, zoom);
       event.e.preventDefault();
       event.e.stopPropagation();
     }
@@ -111,26 +111,6 @@ export default class PanMode {
     ActiveCanvas.canvas.on('mouse:wheel', onMouseWheel);
     ActiveCanvas.foregroundCanvas.on('mouse:wheel', onMouseWheel);
 
-    function relativePan(point: fabric.Point) {
-      // TODO: move to ActiveCanvas
-
-      ActiveCanvas.backgroundCanvas.relativePan(point);
-      ActiveCanvas.backgroundCanvas.requestRenderAll();
-      ActiveCanvas.canvas.requestRelativePan(point);
-      ActiveCanvas.canvas.requestRenderAll();
-      ActiveCanvas.foregroundCanvas.relativePan(point);
-      ActiveCanvas.foregroundCanvas.requestRenderAll();
-    }
-
-    function zoomToPoint(point: fabric.Point, zoom: number) {
-      // TODO: move to ActiveCanvas
-
-      ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
-      ActiveCanvas.backgroundCanvas.requestRenderAll();
-      ActiveCanvas.canvas.requestZoomToPoint(point, zoom);
-      ActiveCanvas.canvas.requestRenderAll();
-      ActiveCanvas.foregroundCanvas.zoomToPoint(point, zoom);
-      ActiveCanvas.foregroundCanvas.requestRenderAll();
-    }
+    
   }
 }
