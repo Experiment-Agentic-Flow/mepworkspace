@@ -76,9 +76,17 @@ export class CanvasManager {
     fabricExtensionsService.initialize();
 
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
+       
+    this.activeCanvasService.reviewOnDrawingInProgress$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((isReviewOnDrawingInProgress) => {
+      this.isReviewOnDrawingInProgress = isReviewOnDrawingInProgress;
+    });
+
   }
 
   private unsubscribe = new Subject();
+  private isReviewOnDrawingInProgress: boolean;
 
   bindConnectedObjects(objs: any[] = null) {
     const objects = objs ? objs : ActiveCanvas.canvas.getObjects();
@@ -1273,16 +1281,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  showAnnotations() {
-    let isReviewOnDrawingInProgress: boolean;
-    
-    this.activeCanvasService.reviewOnDrawingInProgress$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((isReviewOnDrawingInProgress) => {
-      isReviewOnDrawingInProgress = isReviewOnDrawingInProgress;
-    });
-    
-    if (!isReviewOnDrawingInProgress) {
+  showAnnotations() {    
+    if (!this.isReviewOnDrawingInProgress) {
       var objects = ActiveCanvas.canvas.getObjects() as any;
       for (var obj in objects) {
         if (objects.hasOwnProperty(obj)) {

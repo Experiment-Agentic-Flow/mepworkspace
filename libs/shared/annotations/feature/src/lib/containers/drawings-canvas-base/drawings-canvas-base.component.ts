@@ -24,8 +24,6 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
-import ActiveRun from 'libs/shared/canvas-framework/util/src/lib/+state/active-run';
-
 @Component({
   selector: 'mep-drawings-canvas-base',
   templateUrl: './drawings-canvas-base.component.html',
@@ -319,7 +317,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.toggleAdderMode(false);
       }
 
-      this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
+      this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;      
     });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
@@ -908,6 +906,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(autoCountTool);
     this.autoCountToastContent = this.translocoService.translate('graphicalTakeoff.autoCountToast.toastContent');
     this.autoCountToastCancelButton = this.translocoService.translate('graphicalTakeoff.autoCountToast.cancelButton');
+    this.isAutoCountSearchResultVisible = false;
   }
 
   onAutoCountToastCancelled(): void {
@@ -1055,6 +1054,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (e.isDone) {
       this.autoCountSearchResultComponent.init(e.searchId);
       this.isAutoCountSearchResultVisible = true;
+      this.isAutoCountSearchPatternVisible = false;
       if (this.isReviewOnDrawingInProgress) {
         const command = this.toolsService.buildSimpleCommand(COMMAND.removeReviewAnnotations, e.searchId);
         this.setActiveCommand(command);
