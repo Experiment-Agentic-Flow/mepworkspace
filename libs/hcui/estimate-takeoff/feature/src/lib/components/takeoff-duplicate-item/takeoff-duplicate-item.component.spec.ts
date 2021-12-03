@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
 import {
   PricingLaborComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -55,7 +54,6 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(DxNumberBoxComponent),
           MockComponent(DrawingSelectionComponent),
           MockDirective(ClearButtonDirective),
-          MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(ManageExtendedWbsComponent),
           MockComponent(WbsExtendedSelectionComponent)
         ],

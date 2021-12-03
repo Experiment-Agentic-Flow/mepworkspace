@@ -5,8 +5,6 @@ import {
   PriceLaborUnitCellTemplateComponent,
   QuantityCellTemplateComponent,
   SourceCellTemplateComponent,
-  WorkBreakdownCellTemplateComponent,
-  WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import {
   createColumnOptions,
