@@ -1,0 +1,9 @@
+<div class="toggle-container">
+  <label class="toggle-label" for="toggle">
+    {{ labelValue }}
+  </label>
+  <div>
+    <dx-switch id="toggle" [disabled]="isDisabled" [value]="value" (onValueChanged)="switchValueChanged($event)">
+    </dx-switch>
+  </div>
+</div>

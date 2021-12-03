@@ -108,7 +108,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onReplaceItemClicked() {
-    this.showBusy = true;
+    this.isSpinnerVisible = true;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
       this.selectedItemData = selectedLineItem;
     });

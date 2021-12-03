@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed, async } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import {
   EquipmentPayloadModel,
   EquipmentViewModel,
@@ -186,7 +186,7 @@ describe('CloseoutComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router },
-        { provide: EstimatesFacade, useFactory: () => estimatesStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
       ],
@@ -1116,8 +1116,8 @@ describe('CloseoutComponent', () => {
     });
   });
 
-  it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol$', () => {
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should get the currency$ from HcuiEstimatesFacade and set the belonging currencySymbol$', () => {
+    const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);

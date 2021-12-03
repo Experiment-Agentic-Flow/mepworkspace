@@ -1,8 +1,8 @@
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, UrlTree, Router } from '@angular/router';
 import { combineLatest, Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -10,7 +10,7 @@ import { StateService } from '../application-services/state.service';
 })
 export class EstimateV2Guard implements CanActivate {
   constructor(
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private stateService: StateService,
     private router: Router
   ) {}

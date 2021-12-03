@@ -14,7 +14,8 @@ describe('AnnotationLayerComponent', () => {
   let fixture: ComponentFixture<AnnotationLayerComponent>;
   const stateServiceStub = {
     featureLayers$: of(),
-    selectedAnnotationLayerId$: of()
+    selectedAnnotationLayerId$: of(),
+    selectedAnnotationLayerChanged() { }
   };
 
   const layersFacadeStub = {
@@ -64,4 +65,18 @@ describe('AnnotationLayerComponent', () => {
 
     expect(facadeSpy).toHaveBeenCalledWith(false);
   });
+
+  describe('onSelectedAnnotationLayerChanged', () => {
+    it('should call onSelectedAnnotationLayerChanged', () => {
+      const stateService = TestBed.inject(StateService);
+      const stateServiceSpy = spyOn(stateService, 'selectedAnnotationLayerChanged');
+      const layerNode = <any>{ id: 'test', metadata: { styleReferenceId: 'id' } }
+
+      component.onSelectedAnnotationLayerChanged(layerNode);
+      fixture.detectChanges();
+
+      expect(stateServiceSpy).toHaveBeenCalled();
+    });
+  });
+  
 });

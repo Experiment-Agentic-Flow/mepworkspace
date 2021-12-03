@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -58,7 +59,6 @@ describe('Drawings Reducer', () => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
-    stateService.enableNewScales$ = of(false);
 
     TestBed.configureTestingModule({
       providers: [{ provide: StateService, useFactory: () => stateService }],
@@ -332,7 +332,7 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings };
-      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', { id: 'b' }, 'a'));
+      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', <Scale>{ id: 'b' }, 'a'));
       expect(result.drawingsList[0].scaleId).toBe('b');
     });
 
@@ -368,7 +368,7 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <any>state,
-        new EditMultipleDrawingsScale(['drawing-1', 'drawing-3'], { id: 'a', name: 'a' })
+        new EditMultipleDrawingsScale(['drawing-1', 'drawing-3'], <Scale>{ id: 'a', name: 'a' })
       );
 
       expect(result).toEqual(expected);
@@ -410,7 +410,7 @@ describe('Drawings Reducer', () => {
     });
 
     it('DrawingScalesLoaded - should replace the scales and update scales loaded', () => {
-      const scales = [{ id: 'abc' }, { id: 'def' }];
+      const scales = <Scale[]>[{ id: 'abc' }, { id: 'def' }];
       const action = new DrawingScalesLoaded(scales);
       const result: DrawingsState = drawingsReducer(initialState, action);
 
@@ -430,7 +430,7 @@ describe('Drawings Reducer', () => {
     it('SetCalibratedDrawingScale - should set the calibrated scale', () => {
       const expected = 'def';
       const state = { calibratedDrawingScale: { id: 'abc' } };
-      const action = new SetCalibratedDrawingScale({ id: expected });
+      const action = new SetCalibratedDrawingScale(<Scale>{ id: expected });
       const result: DrawingsState = drawingsReducer(<any>state, action);
 
       expect(result.calibratedDrawingScale.id).toEqual(expected);

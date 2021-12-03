@@ -155,4 +155,13 @@ export class StateHandler {
     }
   };
 
+  public async GetLayerValue(key: string, index1: number) {
+    try {
+      return await browser.executeScript(
+        "return JSON.parse(window.localStorage.getItem('layers')).layers[" + index1 + "]." + key + ";" );
+    } catch (e) {
+      throw e;
+    }
+  };
+
 }

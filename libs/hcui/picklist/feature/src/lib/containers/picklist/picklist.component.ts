@@ -1,13 +1,13 @@
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
 import { Router } from '@angular/router';
-import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateViewModel } from '@hcworkspace/shared/estimates/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-picklist',
@@ -28,7 +28,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   constructor(
     private picklistFacade: PicklistsFacade,
     public router: Router,
-    private estimateFacade: EstimatesFacade,
+    private estimateFacade: HcuiEstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
   ) {
 

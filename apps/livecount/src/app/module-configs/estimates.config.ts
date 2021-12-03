@@ -1,7 +1,7 @@
 import { environment } from '../../environments/environment';
-import { EstimatesConfig } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesConfig } from '@hcworkspace/hcui/estimates/data-access';
 
-export const estimatesConfig: EstimatesConfig = {
+export const estimatesConfig: HcuiEstimatesConfig = {
   estimateDataURI: environment.estimateDataURI,
   estimateURI: environment.estimateURI,
   drawingsURI: environment.drawingsURI,
