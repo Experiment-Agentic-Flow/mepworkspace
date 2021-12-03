@@ -586,6 +586,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
+      "addPoint": "Punkt hinzufügen",
       "split": "Teilen",
       "merge": "Zusammenführen",
       "commit": "Übernehmen",
