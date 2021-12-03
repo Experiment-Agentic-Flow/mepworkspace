@@ -155,6 +155,9 @@
         background-color: $col_blue_palest;
         font-weight: bold;
       }
+      .dx-list-item-content{
+        white-space: normal;
+       }
   }
   .dx-list-item-selected{
     font-size:14px !important;

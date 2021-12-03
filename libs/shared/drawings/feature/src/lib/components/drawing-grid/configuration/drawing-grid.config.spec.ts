@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
-import { NewDrawingListGridConfig } from './new-drawing-list-grid.config';
+import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
+import { DrawingGridConfig } from './drawing-grid.config';
 
-describe('NewDrawingListGridConfig', () => {
+describe('DrawingGridConfig', () => {
 
-  const NewDrawingListGridColumnDefinitionMock = {
+  const DrawingGridColumnDefinitionMock = {
     selection: {
       dataField: ''
     },
@@ -32,14 +32,14 @@ describe('NewDrawingListGridConfig', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        NewDrawingListGridConfig,
-        { provide: NewDrawingListGridColumnDefinition, useValue: NewDrawingListGridColumnDefinitionMock },
+        DrawingGridConfig,
+        { provide: DrawingGridColumnDefinition, useValue: DrawingGridColumnDefinitionMock },
       ],
     });
   });
 
   it('Should Create', () => {
-    const config = TestBed.inject(NewDrawingListGridConfig);
+    const config = TestBed.inject(DrawingGridConfig);
     expect(config).toBeTruthy();
   });
 
@@ -53,7 +53,7 @@ describe('NewDrawingListGridConfig', () => {
       'scale',
       'createdDate'
     ];
-    const config = TestBed.inject(NewDrawingListGridConfig);
+    const config = TestBed.inject(DrawingGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
@@ -62,12 +62,12 @@ describe('NewDrawingListGridConfig', () => {
   });
 
   it('should set the toolbarOptions to the default settings', () => {
-    const config = TestBed.inject(NewDrawingListGridConfig);
+    const config = TestBed.inject(DrawingGridConfig);
     expect(config.options.toolbarOptions.visible).toEqual(false);
   });
 
   it('should call getGridOptions()', () => {
-    const config = TestBed.inject(NewDrawingListGridConfig);
+    const config = TestBed.inject(DrawingGridConfig);
     const spy = spyOn(config, 'getGridOptions').and.callThrough();
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
