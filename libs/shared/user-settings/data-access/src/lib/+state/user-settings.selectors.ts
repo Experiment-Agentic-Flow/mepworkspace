@@ -19,7 +19,7 @@ export const getPerformanceSettings = createSelector(
 
 export const getRenderSettings = createSelector(getPerformanceSettings, (performanceSettings) => {
   const renderSettings: CanvasRenderSettings = {
-    useCaching: performanceSettings.performanceLevel !== 'Default',
+    useCaching: performanceSettings.useCaching,
     skipCache: performanceSettings.isSkip,
     keepCaching: performanceSettings.isKeepCaching,
     cacheMs: performanceSettings.cacheDuration,

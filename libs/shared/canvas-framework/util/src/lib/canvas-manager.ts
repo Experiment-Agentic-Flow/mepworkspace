@@ -173,9 +173,10 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-
       if (object.type === 'circle' && object.pointText) {
-        const pointText = Decoration.drawText(object.pointText, <any>{ "position": (object.adder && object.adder > 0) ? "bottom-right" : "top-right" });
+        const pointText = Decoration.drawText(object.pointText, <any>{
+          position: object.adder && object.adder > 0 ? 'bottom-right' : 'top-right',
+        });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
@@ -242,6 +243,9 @@ export class CanvasManager {
       return;
     }
 
+    ActiveCanvas.backgroundCanvas = new fabric.AnnotationCanvas('backgroundCanvas', {});
+    ActiveCanvas.backgroundCanvas.setPosition({ scale: 1, x: 0, y: 0 }); //TODO: is setPosition needed?
+
     const canvasOptions: fabric.ICanvasOptions = {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
@@ -254,6 +258,7 @@ export class CanvasManager {
     };
 
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
+    ActiveCanvas.canvas.setPosition({ scale: 1, x: 0, y: 0 }); //TODO: is setPosition needed?
 
     const foregroundCanvasOptions = Object.assign({}, canvasOptions, {
       skipTargetFind: true,
@@ -261,6 +266,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('foregroundCanvas', foregroundCanvasOptions);
+    ActiveCanvas.foregroundCanvas.setPosition({ scale: 1, x: 0, y: 0 }); //TODO: is setPosition needed?
 
     //moving all these to config
     ActiveCanvas.drawingId = options.drawingId;
@@ -353,6 +359,7 @@ export class CanvasManager {
   teardown() {
     this.cancelRun(false);
 
+    ActiveCanvas.backgroundCanvas?.dispose();
     ActiveCanvas.canvas?.dispose();
     ActiveCanvas.foregroundCanvas?.dispose();
 
@@ -436,12 +443,15 @@ export class CanvasManager {
   }
 
   fitToViewport(centerDrawing = true, absoluteOffsetX = 0) {
-    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (!backgroundImage) {
       return;
     }
 
-    const viewport = { width: ActiveCanvas.canvas.getWidth(), height: ActiveCanvas.canvas.getHeight() };
+    const viewport = {
+      width: ActiveCanvas.backgroundCanvas.getWidth(),
+      height: ActiveCanvas.backgroundCanvas.getHeight(),
+    };
 
     // important: each time we setViewport ensure we start out with zoom (re)set to 1
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
@@ -487,13 +497,16 @@ export class CanvasManager {
       });
     }
 
+    ActiveCanvas.backgroundCanvas.setZoom(zoom);
+    ActiveCanvas.canvas.requestSetZoom(zoom);
+    ActiveCanvas.foregroundCanvas.setZoom(zoom);
     this.forEachCanvas((canvas) => {
-      canvas.setZoom(zoom);
       canvas.requestRenderAll();
     });
   }
 
   forEachCanvas(func: (canvas: AnnotationCanvas) => void) {
+    func(ActiveCanvas.backgroundCanvas);
     func(ActiveCanvas.canvas);
     func(ActiveCanvas.foregroundCanvas);
   }
@@ -550,7 +563,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -1011,7 +1024,7 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectLayer(properties: { groupId: string, layerId: string }) {
+  updateObjectLayer(properties: { groupId: string; layerId: string }) {
     let objectGroup: any[];
     const objectsToSave = [];
     if (!properties.groupId) {
@@ -1022,13 +1035,13 @@ export class CanvasManager {
     objectGroup.forEach((obj) => {
       if (obj) {
         obj.set({
-          layerId: properties.layerId
+          layerId: properties.layerId,
         });
 
         obj.dirty = true;
         objectsToSave.push(obj);
       }
-    })
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
@@ -1086,7 +1099,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => { },
+          cancelCallback: () => {},
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1426,7 +1439,7 @@ export class CanvasManager {
       y: 0,
     };
 
-    const image = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (image) {
       position.x = image.width / 2 - image.left;
       position.y = image.height / 2 - image.top;
@@ -1436,6 +1449,7 @@ export class CanvasManager {
   }
 
   setPosition(settings: PositionSettings) {
+    ActiveCanvas.backgroundCanvas.setPosition(settings);
     ActiveCanvas.canvas.requestSetPosition(settings);
     ActiveCanvas.foregroundCanvas.setPosition(settings);
   }
@@ -1522,7 +1536,7 @@ export class CanvasManager {
   }
 
   setDrawingRotation(rotation: number) {
-    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (rotation && backgroundImage) {
       backgroundImage.setAngle(rotation);
     }
@@ -1581,9 +1595,9 @@ export class CanvasManager {
   }
 
   setBackgroundImage(imageUrl: string, rotation: number = 0) {
-    const center = ActiveCanvas.canvas.getCenter();
+    const center = ActiveCanvas.backgroundCanvas.getCenter();
 
-    ActiveCanvas.canvas.setBackgroundImage(
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(
       imageUrl,
       () => {
         CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);

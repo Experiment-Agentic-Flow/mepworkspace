@@ -1,9 +1,8 @@
 import { Point } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
 import Config from '../config/config';
-import Constants, { CURSORS, MODES, MOUSE_EVENT_BUTTONS } from '../config/constants';
+import { CURSORS, MODES, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 
 export default class PanMode {
@@ -34,10 +33,7 @@ export default class PanMode {
     function onMouseMove(event: any) {
       if (mouseDown) {
         var delta = new fabric.Point(event.e.movementX, event.e.movementY);
-        ActiveCanvas.canvas.relativePan(delta);
-        ActiveCanvas.foregroundCanvas.relativePan(delta);
-        ActiveCanvas.canvas.requestRenderAll();
-        ActiveCanvas.foregroundCanvas.requestRenderAll();
+        relativePan(delta);
       }
     }
 
@@ -48,31 +44,29 @@ export default class PanMode {
       if (panKey(event.keyCode)) {
         var delta: Point;
 
+        const step = Config.PANSTEP * ActiveCanvas.backgroundCanvas.getZoom();
+
         switch (event.keyCode) {
           case 39: //pan left on right arrow
-            delta = new fabric.Point(-Config.PANSTEP * ActiveCanvas.canvas.getZoom(), 0);
+            delta = new fabric.Point(-step, 0);
             break;
           case 40: //pan up on down arrow
-            delta = new fabric.Point(0, -Config.PANSTEP * ActiveCanvas.canvas.getZoom());
+            delta = new fabric.Point(0, -step);
             break;
 
           case 37: //pan right on left arrow
-            delta = new fabric.Point(Config.PANSTEP * ActiveCanvas.canvas.getZoom(), 0);
+            delta = new fabric.Point(step, 0);
             break;
 
           case 38: //pan down on up arrow
-            delta = new fabric.Point(0, Config.PANSTEP * ActiveCanvas.canvas.getZoom());
+            delta = new fabric.Point(0, step);
             break;
 
           default:
-            delta = new fabric.Point(0, 0);
-            break;
+            return;
         }
 
-        ActiveCanvas.canvas.relativePan(delta);
-        ActiveCanvas.foregroundCanvas.relativePan(delta);
-        ActiveCanvas.canvas.requestRenderAll();
-        ActiveCanvas.foregroundCanvas.requestRenderAll();
+        relativePan(delta);
       }
     }
 
@@ -104,20 +98,39 @@ export default class PanMode {
     function onMouseWheel(event: any) {
       const delta = event.e.wheelDelta ? event.e.wheelDelta / 10 : event.e.detail ? -event.e.detail : 0;
 
-      let zoom = ActiveCanvas.canvas.getZoom() + delta / 100;
+      let zoom = ActiveCanvas.backgroundCanvas.getZoom() + delta / 100;
 
       if (zoom > 5) zoom = 5;
       if (zoom < 0.1) zoom = 0.1;
       let point = new fabric.Point(event.e.offsetX, event.e.offsetY);
-      ActiveCanvas.canvas.zoomToPoint(point, zoom);
-      ActiveCanvas.foregroundCanvas.zoomToPoint(point, zoom);
-      ActiveCanvas.canvas.requestRenderAll();
-      ActiveCanvas.foregroundCanvas.requestRenderAll();
+      zoomToPoint(point, zoom);
       event.e.preventDefault();
       event.e.stopPropagation();
     }
 
     ActiveCanvas.canvas.on('mouse:wheel', onMouseWheel);
     ActiveCanvas.foregroundCanvas.on('mouse:wheel', onMouseWheel);
+
+    function relativePan(point: fabric.Point) {
+      // TODO: move to ActiveCanvas
+
+      ActiveCanvas.backgroundCanvas.relativePan(point);
+      ActiveCanvas.backgroundCanvas.requestRenderAll();
+      ActiveCanvas.canvas.requestRelativePan(point);
+      ActiveCanvas.canvas.requestRenderAll();
+      ActiveCanvas.foregroundCanvas.relativePan(point);
+      ActiveCanvas.foregroundCanvas.requestRenderAll();
+    }
+
+    function zoomToPoint(point: fabric.Point, zoom: number) {
+      // TODO: move to ActiveCanvas
+
+      ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
+      ActiveCanvas.backgroundCanvas.requestRenderAll();
+      ActiveCanvas.canvas.requestZoomToPoint(point, zoom);
+      ActiveCanvas.canvas.requestRenderAll();
+      ActiveCanvas.foregroundCanvas.zoomToPoint(point, zoom);
+      ActiveCanvas.foregroundCanvas.requestRenderAll();
+    }
   }
 }

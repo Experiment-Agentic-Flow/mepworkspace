@@ -3,6 +3,7 @@ import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
 
 export default class ActiveCanvas {
+  static backgroundCanvas: AnnotationCanvas;
   static canvas: AnnotationCanvas;
   static foregroundCanvas: AnnotationCanvas;
 
