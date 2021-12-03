@@ -9,7 +9,6 @@ import {
   ItemQuantityComponent,
   PricingLaborComponent,
   ItemDetailsComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import {
   ManageExtendedWbsComponent,
@@ -58,7 +57,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
           MockComponent(ItemDetailsComponent),
           MockComponent(PriceAndLaborComponent),
           MockComponent(PricingLaborComponent),
-          MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(WbsExtendedSelectionComponent),
           MockComponent(ManageExtendedWbsComponent),
         ],

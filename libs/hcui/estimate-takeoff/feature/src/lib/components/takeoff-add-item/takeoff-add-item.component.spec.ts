@@ -6,7 +6,6 @@ import {
   ContentViewType,
   ItemQuantityComponent,
   PricingLaborComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyDetailsComponent } from '@hcworkspace/hcui/takeoff/ui';
 import { SpinnerDirective, ToggleButtonComponent } from '@hcworkspace/shared/ui';
@@ -94,7 +93,6 @@ describe('TakeoffAddItemComponent', () => {
           MockItemQuantityComponent,
           MockComponent(AssemblyDetailsComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
-          MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(PricingLaborComponent),
           MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
           MockComponent(ManageExtendedWbsComponent),
