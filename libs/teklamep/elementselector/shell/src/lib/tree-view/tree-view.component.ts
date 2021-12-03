@@ -26,6 +26,7 @@ import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@hcworkspace/teklamep/shared/utils/helpers';
 import { AptrinsicService } from '@hcworkspace/teklamep/elementselector/gainsight';
+import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 
 @Component({
   selector: 'hcworkspace-tree-view',
@@ -78,10 +79,12 @@ export class TreeViewComponent implements OnInit {
       const data = _.cloneDeep(result);
 
       if (data.manufacturers && data.manufacturers.length > 0) {
-        const defaultManufacturers = ['Trimble Generic', 'SANHA GmbH & Co. KG', 'Uponor'];
         this.sortProductLinesAndSetTags(data);
         this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
-        this.manufacturers = this.manufacturers.filter((item) => defaultManufacturers.includes(item.name));
+        if (UserConfig.UseTopazV3) {
+          const defaultManufacturers = ['Trimble Generic', 'SANHA GmbH & Co. KG', 'Uponor'];
+          this.manufacturers = this.manufacturers.filter((item) => defaultManufacturers.includes(item.name));
+        }
 
         if (this.initialPreselection) {
           this.preselectProductLine();
