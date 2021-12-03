@@ -1,18 +1,21 @@
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { CompanySettings, FeatureToggleData, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { pluck } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
+import { map, pluck } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
+  applicationId$: Observable<string>;
   isUkLicense$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   featureProjects$: Observable<boolean>;
@@ -26,10 +29,10 @@ export class EstimatesStateService extends StateService {
   companySettings$: Observable<CompanySettings>;
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   estimateWbsReferenceTrees$?: Observable<WbsReferenceData[]>;
-  selectedProjectId$: Observable<string>;
+  selectedProjectId$ = of(null);
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
+  featureCreateJobs$: Observable<boolean>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -38,6 +41,7 @@ export class EstimatesStateService extends StateService {
     private drawingFacade: DrawingsFacade
   ) {
     super();
+    const environmentFeatures = environment.features;
     this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
@@ -51,6 +55,8 @@ export class EstimatesStateService extends StateService {
     this.defaultMeasurementUnits$ = appSettingsFacade.companySettings$.pipe(
       pluck('estimationSettings', 'defaultMeasurementUnits')
     );
+    this.featureCreateJobs$ = licenseFacade.featureFlagData$.pipe(map((data) => data.LC_CreateJobs || environmentFeatures.createJobs));
+    this.applicationId$ = of(environment.applicationId);
   }
 
   resetLastUserWbsNode() {}

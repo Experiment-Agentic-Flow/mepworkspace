@@ -22,7 +22,7 @@ class CdkTrapFocusStubDirective {
 
 const layersFacadeStub = {
   toggleCreateLayerDialog() { },
-  layers$: of([]),
+  activeLayers$: of([]),
   isPopupVisible$: of(),
   isLayerSaveInProgress$: of(),
   deleteLayer() { },
@@ -126,6 +126,13 @@ describe('ManageAnnotationLayerComponent', () => {
     expect(component.onDeleteLayer).toHaveBeenCalled();
   })
 
+  it('should trigger onEditLayer() when user clicks on edit layer toolbar', () => {
+    spyOn(component, 'onEditLayer');
+    component.onActionItemClicked('edit');
+    fixture.detectChanges();
+    expect(component.onEditLayer).toHaveBeenCalled();
+  })
+
   it('should not trigger onAddLayer() when user clicks on other tool', () => {
     spyOn(component, 'onAddLayer');
     component.onActionItemClicked('some-other-tool');
@@ -164,11 +171,11 @@ describe('ManageAnnotationLayerComponent', () => {
     component.onShowing(event);
     fixture.detectChanges();
   });
-  
+
   it('should call mepGrid refresh() on ngOnInit()', () => {
     component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
     const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-    
+
     component.ngOnInit();
     fixture.detectChanges();
 
@@ -267,6 +274,25 @@ describe('ManageAnnotationLayerComponent', () => {
       component.selectionChangedRaised = true;
       component.onRowClick(<any>{});
       expect(component.selectionChangedRaised).toBe(false);
+    });
+  });
+
+  describe('onEditLayer', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
+      const layersFacade = TestBed.inject(LayersFacade);
+      const facadeSpy = spyOn(layersFacade, 'toggleCreateLayerDialog');
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowKeys: () => ['layer-id-1']
+          },
+        },
+      };
+      component.mepGrid.dxGrid.selectedRowKeys = ['layer-id-1'];
+      component.onEditLayer();
+      fixture.detectChanges();
+
+      expect(facadeSpy).toHaveBeenCalled();
     });
   });
 

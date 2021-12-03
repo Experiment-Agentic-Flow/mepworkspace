@@ -5,11 +5,12 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentViewType, MepEstimateFooterComponent } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemSummaryService, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { ToastService } from '@hcworkspace/utils-common';
+import { SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { BusyDirective, ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { SendQuoteComponent } from '../components/send-quote/send-quote.component';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
@@ -21,15 +22,17 @@ import { SummaryNewComponent } from './summary-new.component';
 describe('SummaryNewComponent', () => {
   beforeEach(
     waitForAsync(() => {
-      const stateServiceStub = <any>{
-        sessionToken$: of({ name: 'test', email: 'test@test.test' }),
+      const stateServiceStub = MockService(StateService, {
+        sessionToken$: of(<SessionToken>{ name: 'test', email: 'test@test.test' }),
         contentViewType$: EMPTY,
         selectedEstimate$: EMPTY,
         selectedEstimateId$: EMPTY,
         selectedCustomer$: EMPTY,
         isSupplierPricingEnabled$: EMPTY,
-        publishItemsForDistributorPricing: () => EMPTY,
-      };
+        isPublishItemsForDistributorPricingFailure$: EMPTY,
+        isPublishItemsForDistributorPricingSuccess$: EMPTY,
+        publishItemsForDistributorPricing: () => {},
+      });
 
       const summaryFacadeStub = {
         loadSummaryNotifications() {},
@@ -64,6 +67,7 @@ describe('SummaryNewComponent', () => {
           MockComponent(SummaryHeaderComponent),
           MockComponent(MepEstimateFooterComponent),
           MockComponent(SendQuoteComponent),
+          MockDirective(BusyDirective),
         ],
         imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
         providers: [
@@ -649,7 +653,7 @@ describe('SummaryNewComponent', () => {
     it('should publish items for distributor pricing', () => {
       const stateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('estimate-id-1');
-      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
+      spyOn(stateService, 'publishItemsForDistributorPricing');
       const fixture = TestBed.createComponent(SummaryNewComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -661,7 +665,25 @@ describe('SummaryNewComponent', () => {
           quantity: 1,
           priceLaborUnitDisplayValue: '1',
           sizeString: '1',
-          estimateId: 'estimate-id-1',
+          catalog: Catalog.Assemblies,
+        },
+        {
+          id: ['3', '4'],
+          itemId: 'item-id-2',
+          itemDescription: 'item-description-2',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          catalog: Catalog.TopazNaElectrical,
+        },
+        {
+          id: ['5', '6'],
+          itemId: 'item-id-3',
+          itemDescription: 'item-description-3',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          catalog: Catalog.BuildingData,
         },
       ];
 
@@ -680,15 +702,28 @@ describe('SummaryNewComponent', () => {
           size: '1',
           priceLaborUnit: '1',
           quantity: 1,
+          source: 'TopazId',
+        },
+        {
+          itemId: 'item-id-2',
+          itemDescription: 'item-description-2',
+          size: '1',
+          priceLaborUnit: '1',
+          quantity: 1,
+          source: 'TopazId',
+        },
+        {
+          itemId: 'item-id-3',
+          itemDescription: 'item-description-3',
+          size: '1',
+          priceLaborUnit: '1',
+          quantity: 1,
+          source: 'BuildingData',
         },
       ]);
     });
 
-    it('should navigate pricing page clicking get prices', () => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-      const stateService = TestBed.inject(StateService);
-      spyOn(stateService, 'publishItemsForDistributorPricing').and.returnValue(of({ correlationId: '1' }));
+    it('should show busy spinner while publishing selected items for distributor pricing', () => {
       const fixture = TestBed.createComponent(SummaryNewComponent);
       fixture.detectChanges();
       const component = fixture.componentInstance;
@@ -709,8 +744,103 @@ describe('SummaryNewComponent', () => {
         .injector.get(SummaryHeaderComponent);
       fixture.detectChanges();
       summaryHeaderComponent.getPricesTriggered.emit();
+      fixture.detectChanges();
+
+      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(mepBusyComponent.mepBusy).toBeTruthy();
+    });
+
+    it('should navigate to distributor pricing page after publish items for distributor pricing got success', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      const publishItemsSuccessSubject = new Subject();
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingSuccess$ = publishItemsSuccessSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.selectedItems = [
+        {
+          id: ['1', '2'],
+          itemId: 'item-id-1',
+          itemDescription: 'item-description-1',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          estimateId: 'estimate-id-1',
+        },
+      ];
+      const summaryHeaderComponent = fixture.debugElement
+        .query(By.directive(SummaryHeaderComponent))
+        .injector.get(SummaryHeaderComponent);
+      fixture.detectChanges();
+      summaryHeaderComponent.getPricesTriggered.emit();
+
+      publishItemsSuccessSubject.next({});
 
       expect(router.navigate).toHaveBeenCalledWith(['/summary/pricing']);
+    });
+
+    it('should stop busy spinner after publish items for distributor pricing got success', () => {
+      const publishItemsSuccessSubject = new Subject();
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingSuccess$ = publishItemsSuccessSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.selectedItems = [
+        {
+          id: ['1', '2'],
+          itemId: 'item-id-1',
+          itemDescription: 'item-description-1',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          estimateId: 'estimate-id-1',
+        },
+      ];
+      const summaryHeaderComponent = fixture.debugElement
+        .query(By.directive(SummaryHeaderComponent))
+        .injector.get(SummaryHeaderComponent);
+      fixture.detectChanges();
+      summaryHeaderComponent.getPricesTriggered.emit();
+
+      publishItemsSuccessSubject.next({});
+      fixture.detectChanges();
+
+      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(mepBusyComponent.mepBusy).toBeFalsy();
+    });
+
+    it('should stop busy spinner if publish items for distributor pricing failed', () => {
+      const publishItemsFailureSubject = new Subject();
+      const stateService = TestBed.inject(StateService);
+      stateService.isPublishItemsForDistributorPricingFailure$ = publishItemsFailureSubject.asObservable();
+      const fixture = TestBed.createComponent(SummaryNewComponent);
+      fixture.detectChanges();
+      const component = fixture.componentInstance;
+      component.selectedItems = [
+        {
+          id: ['1', '2'],
+          itemId: 'item-id-1',
+          itemDescription: 'item-description-1',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          estimateId: 'estimate-id-1',
+        },
+      ];
+      const summaryHeaderComponent = fixture.debugElement
+        .query(By.directive(SummaryHeaderComponent))
+        .injector.get(SummaryHeaderComponent);
+      fixture.detectChanges();
+      summaryHeaderComponent.getPricesTriggered.emit();
+
+      publishItemsFailureSubject.next({});
+      fixture.detectChanges();
+
+      const mepBusyComponent = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(mepBusyComponent.mepBusy).toBeFalsy();
     });
   });
 });

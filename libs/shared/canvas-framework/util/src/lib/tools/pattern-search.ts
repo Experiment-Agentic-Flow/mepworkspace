@@ -15,6 +15,10 @@ export default class PatternSearchTool extends AnnotationTool {
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
+  constructor(private utilities: Utilities) {
+    super();
+  }
+
   isActive(): boolean {
     return TOOLS.autoCount === ActiveTool.tool.name;
   }
@@ -40,7 +44,7 @@ export default class PatternSearchTool extends AnnotationTool {
     this.mouseState = 'down';
     this.options.groupId = ObjectUtils.generateGuid();
     this.rectangle = ObjectFactory.buildRectangle(this.options, this.mouseStartCoord.y, this.mouseStartCoord.x, 0, 0);
-    Utilities.setObjectSpecialStyle(this.rectangle);
+    this.utilities.setObjectSpecialStyle(this.rectangle);
     this.rectangle.setCoords();
     this.canvas.add(this.rectangle);
   }
@@ -77,7 +81,7 @@ export default class PatternSearchTool extends AnnotationTool {
       return;
     }
 
-    Utilities.clearSelection();
+    this.utilities.clearSelection();
 
     let objectFound = false;
     let object = {} as any;
@@ -103,19 +107,26 @@ export default class PatternSearchTool extends AnnotationTool {
 
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(object);
 
-    CallbackHandler.invokePatternSearchArea({
-      canvasWidth: object.width,
-      canvasHeight: object.height,
-      canvasX: object.left,
-      canvasY: object.top,
-      patternWidth,
-      patternHeight,
-      patternX,
-      patternY,
-    });
+    if (
+      this.isValidCoordinate(patternWidth) &&
+      this.isValidCoordinate(patternHeight) &&
+      this.isValidCoordinate(patternX) &&
+      this.isValidCoordinate(patternY)
+    ) {
+      CallbackHandler.invokePatternSearchArea({
+        patternWidth,
+        patternHeight,
+        patternX,
+        patternY,
+      });
 
+      this.resetToolState();
+    }
     this.canvas.clear();
-    this.resetToolState();
+  }
+
+  private isValidCoordinate(coordinate: number): boolean {
+    return !isNaN(coordinate) && coordinate !== 0;
   }
 
   private calculatePatternArea(object: fabric.Rect) {

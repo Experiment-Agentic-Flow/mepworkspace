@@ -4,16 +4,6 @@ import { EstimateTakeoffState } from './estimate-takeoff.reducer';
 // Lookup the 'EstimateTakeoff' feature state managed by NgRx
 export const getEstimateTakeoffState = createFeatureSelector<EstimateTakeoffState>('estimateTakeoff');
 
-export const getEstimateTakeoffActivated = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.activated
-);
-
-export const getIsAddTakeoffItemSliderOpened = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isAddTakeoffSliderOpened
-);
-
 export const getSelectedLineItem = createSelector(
   getEstimateTakeoffState,
   (state: EstimateTakeoffState) => state.selectedEstimateLineItem
@@ -39,9 +29,8 @@ export const getIsLineItemError = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemError
 );
 
-export const getAvailableLineItemSizes = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.availableLineItemSizes.map(size => size.size)
+export const getAvailableLineItemSizes = createSelector(getEstimateTakeoffState, (state: EstimateTakeoffState) =>
+  state.availableLineItemSizes.map((size) => size.size)
 );
 
 export const getIsLineItemDescriptionUniqueError = createSelector(
@@ -49,11 +38,22 @@ export const getIsLineItemDescriptionUniqueError = createSelector(
   (state: EstimateTakeoffState) => state.isLineItemDescriptionUniqueError
 );
 
-const getEstimateItemToCreate = createSelector(getEstimateTakeoffState, (state: EstimateTakeoffState) => state.lineItemToCreate);
+const getEstimateItemToCreate = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.lineItemToCreate
+);
+
+export const getIsAuditTrailLoaded = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isAuditTrailLoaded
+);
+
+export const getIsAutoFittingsToggled = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isAutoFittingsToggled
+);
 
 export const estimateTakeoffQuery = {
-  getEstimateTakeoffActivated,
-  getIsAddTakeoffItemSliderOpened,
   getSelectedLineItem,
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
@@ -61,5 +61,7 @@ export const estimateTakeoffQuery = {
   getIsLineItemError,
   getAvailableLineItemSizes,
   getIsLineItemDescriptionUniqueError,
-  getEstimateItemToCreate
+  getEstimateItemToCreate,
+  getIsAuditTrailLoaded,
+  getIsAutoFittingsToggled
 };

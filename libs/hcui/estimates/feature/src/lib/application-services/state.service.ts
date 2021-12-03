@@ -1,8 +1,9 @@
-import { CompanySettings, FeatureToggleData, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, MeasurementUnits, Region } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
-import { Drawing } from '@hcworkspace/shared/drawings/data-access';
-import { Observable } from 'rxjs';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract isUkLicense$: Observable<boolean>;
@@ -22,7 +23,8 @@ export abstract class StateService {
   abstract defaultMeasurementUnits$: Observable<MeasurementUnits>;
   abstract selectedProjectId$: Observable<string>;
   abstract allUserProjects$: Observable<any>;
-  abstract isFeatureProWbsEnabled$: Observable<boolean>;
+  abstract featureCreateJobs$: Observable<boolean>;
+  abstract applicationId$: Observable<string>;
   abstract resetLastUserWbsNode();
   abstract setProjectId(projectId: string);
   abstract resetUsedWorkBreakdowns();

@@ -7,13 +7,16 @@ import {
 
 // TODO: these libraries shared with hcui are not in a shared scope
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/mep-license/data-access';
-import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/shared/drawings/data-access';
 import { ANNOTATIONS_FEATURE_KEY } from '@hcworkspace/shared/annotations/data-access';
 import { SCALES_FEATURE_KEY } from '@hcworkspace/shared/scales/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/symbol-points/data-access'
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/user-settings/data-access';
 import { STYLES_FEATURE_KEY} from '@hcworkspace/shared/styles/data-access';
+import { LAYERS_FEATURE_KEY } from '@hcworkspace/shared/layers/data-access';
+import { ORCHESTRATION_FEATURE_KEY } from './orchestration.reducer';
+import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 
 export interface AppState { }
 
@@ -35,14 +38,17 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
     const keys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
       CUSTOMER_FEATURE_KEY,
-      ESTIMATE_FEATURE_KEY,
+      ESTIMATES_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       DRAWINGS_FEATURE_KEY,
       ANNOTATIONS_FEATURE_KEY,
       SCALES_FEATURE_KEY,
       SYMBOL_POINTS_FEATURE_KEY,
       USER_SETTINGS_FEATURE_KEY,
-      STYLES_FEATURE_KEY
+      STYLES_FEATURE_KEY,
+      LAYERS_FEATURE_KEY,
+      ORCHESTRATION_FEATURE_KEY,
+      APPLICATION_SETTINGS_FEATURE_KEY,
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

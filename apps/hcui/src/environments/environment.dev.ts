@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   production: false,
   type: 'dev',
   showToasts: true,
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_dev&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-hcui.trimbleplatform.ninja/login',
   clientIdQ: '&client_id=',
@@ -37,6 +37,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -47,7 +48,6 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -66,7 +66,10 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
   autocountURI: 'https://dev-portal.mepdevelopment.com/autocount',
@@ -115,9 +118,8 @@ export const environment: IEnvironment = {
   takeoffV2_URI: 'https://dev-services.trimbleplatform.ninja/takeoffs/V2',
   termsURI: 'https://dev-services.trimbleplatform.ninja/termsofservices',
   toolsURI: '',
-  topazAssemblyURI: 'https://dev-topaz.mepdevelopment.net',
-  topazAssemblyCloudURI: 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3',
-  topazCloudURI: 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3',
+  topazAssemblyURI: 'https://cloud.dev.api.trimblecloud.com/topaz/assembly/v3',
+  topazDiscoveryURI: 'https://cloud.dev.api.trimblecloud.com/topaz/discovery/v3',
   topazURI: 'https://dev-topaz.mepdevelopment.net/consumer/v3',
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',

@@ -5,6 +5,12 @@ import { Route, RouterModule } from '@angular/router';
 import { PriceSettingsComponent } from './components/price-settings/price-settings.component';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { PricingResultsComponent } from './components/pricing-results/pricing-results.component';
+import { DxTooltipModule } from 'devextreme-angular';
+import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -15,12 +21,29 @@ export const distributorsPricingFeatureRoutes: Route[] = [
         path: '',
         component: PriceSettingsComponent,
       },
+      {
+        path: 'pricing-results',
+        component: PricingResultsComponent,
+        data: {
+          menuType: 'Estimates',
+          menuItemIds: ['menuSummary'],
+        },
+      },
     ],
   },
 ];
 @NgModule({
-  imports: [CommonModule, RouterModule.forChild(distributorsPricingFeatureRoutes), TranslocoModule],
-  declarations: [DistributorPricingComponent, PriceSettingsComponent],
+  imports: [
+    CommonModule,
+    RouterModule.forChild(distributorsPricingFeatureRoutes),
+    TranslocoModule,
+    SharedUserInterfaceMepGridModule,
+    SharedUiModule,
+    DxTooltipModule,
+    SharedContentDistributorSharedUiModule,
+    UtilsCommonModule,
+  ],
+  declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -1,21 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StylesOverviewGridColumnDefinition } from './styles-overview-grid-column-definition';
 
 describe('StylesOverviewGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      providers: [StylesOverviewGridColumnDefinition],
+      providers: [
+        StylesOverviewGridColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     });
   });
 
   describe('configure custom item columns', () => {
     const cases = [
       { propertyName: 'name', expected: { dataField: 'name', alignment: 'left', allowSorting: true, cssClass: 'read-only-cell', width: "20%" } },
-      { propertyName: 'pointStyle', expected: { dataField: 'pointStyle', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
+      { propertyName: 'pointStyle', expected: { dataField: 'pointStyle', alignment: 'left', cssClass: 'read-only-cell', width: "7%" } },
       { propertyName: 'pointSize', expected: { dataField: 'pointSize', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
-      { propertyName: 'strokeWidth', expected: { dataField: 'strokeWidth', alignment: 'left', cssClass: 'read-only-cell', width: "15%" } },
+      { propertyName: 'strokeWidth', expected: { dataField: 'strokeWidth', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
       { propertyName: 'lineColor', expected: { dataField: 'lineColor', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
       { propertyName: 'linePattern', expected: { dataField: 'linePattern', alignment: 'left', cssClass: 'read-only-cell', width: "10%" } },
       { propertyName: 'highlighterColor', expected: { dataField: 'highlighterColor', alignment: 'left', cssClass: 'read-only-cell', width: "13%" } },
@@ -36,4 +40,22 @@ describe('StylesOverviewGridColumnDefinition', () => {
     });
   });
 
+  describe('calculateCellValue', () => {
+    [
+      { linePattern: LinePatternType.Solid, translation: 'Solid' },
+      { linePattern: LinePatternType.Dashed, translation: 'Dashed' },
+      { linePattern: LinePatternType.Dotted, translation: 'Dotted' },
+      { linePattern: LinePatternType.DashDot, translation: 'Dash Dot' },
+    ].forEach(({ linePattern, translation }) => {
+      it(`should set the linePattern name based on the rowsdata ${translation} enum value`, () => {
+        const definitions = TestBed.inject(StylesOverviewGridColumnDefinition);
+        const transloco = TestBed.inject(TranslocoService);
+        transloco.translate = <T>() => {
+          return <any>`${translation}`;
+        };
+
+        expect(definitions['linePattern'].calculateCellValue({ linePattern: linePattern })).toEqual(`${translation}`);
+      });
+    });
+  });
 });

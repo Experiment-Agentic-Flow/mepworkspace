@@ -38,95 +38,6 @@
   "modifiedOn": "Geändert am",
   "modifiedBy": "Geändert von",
   "allText": "Alle",
-  "estimates": {
-    "createEstimate": "Offerte erstellen",
-    "filterEstimates": "Offerten filtern",
-    "duplicate": "Duplizieren",
-    "duplicateEstimate": "Offerte duplizieren",
-    "delete": "Löschen",
-    "edit": "Bearbeiten",
-    "nameUsed": "Dieser Name ist bereits vergeben. Geben Sie einen anderen Offerten-Name ein.",
-    "estimateID": "Offerten-ID",
-    "idNumberJob": "ID für den Offerte",
-    "idUsed": "Diese ID wird bereits verwendet. Geben Sie eine andere Offerten-ID ein.",
-    "whatToCopy": "Was ist zu kopieren",
-    "systems": "Systeme",
-    "closeoutInfo": "Ausschreibungsinformationen",
-    "laborUnits": "Arbeitseinheiten",
-    "contentLanguage": "Sprache des Inhalts",
-    "contentLanguageRequired": "Die Katalogsprache ist erforderlich",
-    "contentLanguagePlaceholder": "Katalogsprache auswählen",
-    "contentLanguageTypes": {
-      "DECH": "Deutsch (Schweiz)",
-      "FRCH": "Französisch (Schweiz)"
-    },
-    "languageGermanSwitzerland": "Deutsch (Schweiz)",
-    "languageFrenchSwitzerland": "Französisch (Schweiz)",
-    "deleteEstimate": "Offerte löschen",
-    "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
-    "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",
-    "here": "hier",
-    "addMCAA": "MCAA-Token hinzufügen.",
-    "toUpdate": "aktualisieren.",
-    "warningDelete": "Möchten Sie die Offerte wirklich löschen?",
-    "cannotBeUndone": "Das kann nicht rückgängig gemacht werden.",
-    "editEstimate": "Offerte bearbeiten",
-    "estimateName": "Offerten-Name",
-    "estimatorName": "Name des Kalkulators",
-    "dateAndTime": "Eingabetermin",
-    "select": "Auswählen",
-    "measurementUnits": "Mengeneinheiten",
-    "measurementUnitTypes": {
-      "MetricScale": "Metrisch (Zentimeter, Meter)",
-      "UsScale": "Imperial (Fuss, Zoll)"
-    },
-    "mcaaLaborTranslationKey": "MCAA Arbeit",
-    "trimbleLaborTranslationKey": "Trimble Arbeit",
-    "nameRequired": "Name ist erforderlich",
-    "createEstimateButton": "Offerte erstellen",
-    "saveEstimateButton": "Offerte speichern",
-    "estimateNameLength": "Der Offerten-Name darf nicht länger als 100 Zeichen sein",
-    "estimateNameRequired": "Der Offerten-Name ist erforderlich",
-    "estimatorNameRequired": "Der Name des Kalkulators ist erforderlich",
-    "invalidFormatDateAndTime": "Das Datum muss das folgende Format haben: dd.mm.yyyy",
-    "invalidDateTooLittle": "Der Eingabetermin muss das Erstellungsdatum der Offerte oder ein späteres Datum haben.",
-    "invalidDateMessage": "Der Eingabetermin muss innerhalb eines Jahres nach dem heutigen Tag liegen",
-    "unitsRequired": "Einheiten sind erforderlich",
-    "mcaaExpiredWarningPart1": "MCAA-Token abgelaufen. Klicken",
-    "mcaaExpiredWarningPart2": "hier",
-    "mcaaExpiredWarningPart3": "token aktualisieren.",
-    "mcaaNotSetOrExpiredPart1": "MCAA-Token nicht gesetzt oder abgelaufen. Klicken Sie",
-    "mcaaNotSetOrExpiredPart2": "hier,",
-    "mcaaNotSetOrExpiredPart3": "um das Token zu setzen",
-    "loggingOut": "Ausloggen...",
-    "statusLabel": "Status",
-    "editEstimateStatus": "Die Offerte wurde erfolgreich aktualisiert",
-    "estimateUpdated": "Offerte aktualisiert",
-    "estimateCreated": "Offerte erstellt",
-    "laborUnitsUpdateError": "Fehler beim Aktualisieren der Arbeitseinheiten",
-    "estimateStatus": "Status",
-    "submitDate": "Termin für die Angebotseingabe",
-    "submitDatePlaceholder": "TT.MM.JJJJ",
-    "submitDateDisplayFormat": "dd.MM.yyyy",
-    "estimateNameLabel": "Name",
-    "estimateNamePlaceholder": "Name eingeben",
-    "estimateIdPlaceholder": "Offerten-ID eingeben",
-    "grid": {
-      "noDataText": "Es sind keine Offerten vorhanden! Klicken Sie auf „Offerte erstellen“, um eine Offerte zu erstellen",
-      "name": "Name",
-      "estimateId": "Offerten-ID",
-      "status": "Status",
-      "submitByDate": "Termin für die Angebotseingabe",
-      "industry": "Branche",
-      "createdDate": "Erstellt am",
-      "createdBy": "Erstellt von",
-      "mechanical": "Gebäudetechnik",
-      "electrical": "Elektro",
-      "search": "Suchen"
-    },
-    "saveEstimateError": "Voranschlag konnte nicht gespeichert werden",
-    "deleteEstimateError": "Offerte konnte nicht gelöscht werden"
-  },
   "projects": {
     "create": "Erstellen",
     "save": "Speichern",
@@ -675,6 +586,8 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
+      "split": "Teilen",
+      "merge": "Zusammenführen",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "bringToFront": "Nach vorne bringen",
@@ -687,7 +600,11 @@
       "undoInRun": "Rückgängig machen",
       "deleteAnnotation": "Löschen",
       "copy": "Kopieren",
-      "paste": "Einfügen"
+      "paste": "Einfügen",
+      "adder": {
+        "enable": "Addierer aktivieren",
+        "disable": "Addierer deaktivieren"
+      }
     },
     "drawingScale": {
       "noScale": "Kein Masstab",
@@ -745,15 +662,31 @@
       "cardinalRotations": "90° Rotationen",
       "customRotations": "Benutzerdefinierte Rotationen",
       "customRotationLabel": "Benutzerdefinierte Rotation",
+      "customRotationResultsLabel": "Rotationsergebnisse",
       "customRotationStartLabel": "Start",
       "customRotationEndLabel": "Ende",
       "customRotationIntervalLabel": "Intervall",
       "customRotationWarning": "Warnung: Die Ausführung von Suchen mit mehr als einer Rotation kann einige Minuten dauern.",
-      "editSelection":"Auswahl bearbeiten"
+      "editSelection":"Auswahl bearbeiten",
+      "graphicalElement":"Grafisches Element, das für diese automatische Zählung verwendet wird:"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Automatische Zählung",
+      "primarySearchLabel": "Primärsuche:",
+      "closeButton": "Schliessen",
+      "drawResultsButton": "Ergebnisse zeichnen",
+      "selectAllResults": "Alle Ergebnisse auswählen",
+      "uncountedResults": "ungezählte Suchergebnisse"
+    },
+    "autoCountToast": {
+      "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+      "cancelButton": "Abbrechen"
     }
   },
   "autoCount": {
-    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
+    "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
+    "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
+    "deleteSearchFailed": "Fehler beim Löschen"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Hinzufügen",
@@ -844,7 +777,8 @@
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
       "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
       "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
+      "automaticFittingsHeader": "Automatisch generierte Formteile"
     },
     "auditTrailAttachments": {
       "title": "Anhänge"
@@ -885,7 +819,7 @@
       "failedUpdate": "Failed to update the Audit Trail"
     },
     "replaceItem": {
-      "title": "[Replace Item]",
+      "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]"
     },
     "footer": {
@@ -900,6 +834,10 @@
       "catalogNumber": "Katalognummer",
       "size": "Abmessung"
     }
+  },
+  "origin": {
+    "Manual": "Handbuch",
+    "Model3D": "3D-Modell"
   },
   "source": {
     "ItemLibrary": "Elementebibliothek",
@@ -1034,12 +972,6 @@
       "totalLaborHours": "Arbeitsstunden insgesamt"
     }
   },
-  "status": {
-    "draft": "In Bearbeitung",
-    "lost": "Verloren",
-    "pending": "Anstehend",
-    "won": "Gewonnen"
-  },
   "region": {
     "UK": "Vereinigtes Königreich",
     "US": "Vereinigte Staaten",
@@ -1159,10 +1091,6 @@
     "favoriteLists": "Favoritenlisten"
   },
   "eula": {
-    "decline": "Ablehnen",
-    "accept": "Annehmen",
-    "termsTitle": "Nutzungsbedingungen",
-    "termsSubtitle": "Wenn Sie diese Produkt nutzen wollen, müssen Sie den Nutzungsbedingungen zustimmen.",
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
     "trialExpiredHeaderMessage": "Es würde uns sehr leid tun, wenn Sie uns verlassen würden!",

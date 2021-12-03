@@ -9,8 +9,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
   providedIn: 'root',
 })
 export class EstimateTakeoffFacade {
-  isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
-  isEstimateTakeoffActivated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
+  isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
@@ -19,6 +18,7 @@ export class EstimateTakeoffFacade {
   availableLineItemSizes$ = this.store.select(estimateTakeoffQuery.getAvailableLineItemSizes);
   isLineItemDescriptionUniqueError$ = this.store.select(estimateTakeoffQuery.getIsLineItemDescriptionUniqueError);
   estimateItemToCreate$ = this.store.select(estimateTakeoffQuery.getEstimateItemToCreate);
+  isAutoFittingsToggled$ = this.store.select(estimateTakeoffQuery.getIsAutoFittingsToggled);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
@@ -44,10 +44,6 @@ export class EstimateTakeoffFacade {
 
   setSelectedLineItemMeasureType(measureType: string) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemMeasureType({ measureType }));
-  }
-
-  toggleAddTakeoffItemSlider(opened: boolean) {
-    this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
   }
 
   updateSelectedLineItemDescription(description: string) {
@@ -82,11 +78,15 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteAssemblyItem({ assemblyItem }));
   }
 
-  saveLineItem(estimateItem: EstimateLineItem, node: WbsNode) {
-    this.store.dispatch(EstimateTakeoffActions.saveLineItem({ estimateItem: estimateItem, node: node }));
-  }
-
   buildLineItem(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
     this.store.dispatch(EstimateTakeoffActions.buildLineItem({ estimateLineItem, wbsNodes }));
+  }
+
+  resetIsAuditTrailLoaded() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsAuditTrailLoaded());
+  }
+
+  setIsAutoFittingsToggled(isAutoFittingsToggled: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
   }
 }

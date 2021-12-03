@@ -13,10 +13,9 @@ import { using } from 'jasmine-test-cases';
 
 import { ApplicationSettingsFacade, ApplicationSettingsConfigService, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
-import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
@@ -25,6 +24,8 @@ import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
 
 import { AppComponent } from './app.component';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 
 @Component({ selector: 'mep-layout', template: '' })
@@ -94,6 +95,13 @@ describe('AppComponent', () => {
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: LoggerConfigService, useValue: {} },
         { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket(): void {},
+            }),
+        },
       ],
     }).compileComponents();
   });
@@ -247,11 +255,18 @@ describe('AppComponent', () => {
 
       const fixture = TestBed.createComponent(AppComponent);
       const subject = fixture.componentInstance;
-      fixture.detectChanges();
+      subject.ngOnInit();
 
       expect(aptrinsicSpyOn).toHaveBeenCalled();
-      expect(subject.userName).toEqual('Test-Name');
-      expect(subject.userEmail).toEqual('Test-Email');
+    });
+
+    it('should call initLogRocket', () => {
+      const fixture = TestBed.createComponent(AppComponent);
+      const app = fixture.componentInstance;
+      const logRocketService = TestBed.inject(LogRocketService);
+      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+      app.ngOnInit();
+      expect(initLogRocketSpy).toHaveBeenCalled();
     });
   });
 });

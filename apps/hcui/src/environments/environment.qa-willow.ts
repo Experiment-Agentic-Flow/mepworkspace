@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   ...devEnvironment,
   ...{
     type: "dev",
-    tpassUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_willow_qa&response_type=code&redirect_uri=",
+    tpaasUrl: "https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_willow_qa&response_type=code&redirect_uri=",
     productId: "e871042d-cfcc-42d4-80f5-72693bd5f7e5",
     redirectUrl: "https://qawillow-hcui.trimbleplatform.ninja/login",
     consumerKey: "6d514d57-87e1-4562-b0b2-2c97c412610f",

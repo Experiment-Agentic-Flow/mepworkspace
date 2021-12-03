@@ -3,8 +3,9 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: true,
-  applicationId:'construction-xchange',
-  tpassUrl: '',
+  type: 'prod',
+  applicationId: 'construction-xchange',
+  tpaasUrl: '',
   redirectUrl: '',
   clientIdQ: '',
   consumerKey: '',
@@ -18,5 +19,9 @@ export const environment: IEnvironment = {
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  applicationHome: 'welcome'
+  applicationHome: 'welcome',
+  aptrinsicKey: '',
+  termsURI: 'https://services.trimbleplatform.com/termsofservices',
+  distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
+  logRocketKey: 'nrtgow/construction-xchange',
 };

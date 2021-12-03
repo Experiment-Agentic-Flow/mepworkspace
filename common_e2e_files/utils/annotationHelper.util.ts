@@ -209,10 +209,11 @@ export class AnnotationHelper {
         x: x,
         y: y,
       })
+      .perform().then(() => browser.actions()
       .click()
       .keyDown(protractor.Key.SHIFT)
       .sendKeys(protractor.Key.DELETE)
-      .perform();
+      .perform());
 
     await browser.actions().keyUp(protractor.Key.SHIFT).perform();
   }
@@ -224,9 +225,10 @@ export class AnnotationHelper {
         x: x,
         y: y,
       })
+      .perform().then(() => browser.actions()
       .click()
       .sendKeys(protractor.Key.DELETE)
-      .perform();
+      .perform());
   }
 
   public async clickAndDragMouseFromOneLocationToAnotherSearchCanvas(
@@ -362,4 +364,5 @@ export class AnnotationHelper {
   public async SendDeleteKey() {
     await browser.actions().sendKeys(protractor.Key.DELETE).perform();
   }
+  
 } // end AnnotationHelper

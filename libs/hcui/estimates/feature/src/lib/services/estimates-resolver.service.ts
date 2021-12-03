@@ -1,18 +1,23 @@
-import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
-import { throwError, merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { EstimatesFacade, EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
-import { filter, switchMapTo, switchMap, take } from 'rxjs/operators';
+import { ActivatedRouteSnapshot, Resolve, RouterStateSnapshot } from '@angular/router';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
+import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { Actions, ofType } from '@ngrx/effects';
+import { merge, throwError } from 'rxjs';
+import { filter, switchMap, switchMapTo, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimatesResolverService implements Resolve<boolean> {
-  constructor(private estimatesFacade: EstimatesFacade, private actions$: Actions, private stylesFacade: StylesFacade) {}
+  constructor(
+    private estimatesFacade: HcuiEstimatesFacade,
+    private actions$: Actions,
+    private stylesFacade: StylesFacade
+  ) {}
 
-  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot,) {
+  resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     this.estimatesFacade.loadAll();
     this.stylesFacade.resetActiveStyle();
 

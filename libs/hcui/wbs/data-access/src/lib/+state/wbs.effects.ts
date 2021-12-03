@@ -179,12 +179,11 @@ export class WbsEffects {
       ofType(WbsActions.loadWbsReferenceDataSuccess),
       withLatestFrom(
         this.wbsStateService.companySettings$,
-        this.wbsStateService.featureProWBS$,
         this.wbsStateService.featureProFixedWBS$
       ),
-      switchMap(([_, companySettings, featureProWBS, featureProFixedWBS]) => {
+      switchMap(([_, companySettings, featureProFixedWBS]) => {
         let tier = Tier.Base;
-        if (featureProWBS && featureProFixedWBS) {
+        if (featureProFixedWBS) {
           tier = Tier.Pro;
         }
 

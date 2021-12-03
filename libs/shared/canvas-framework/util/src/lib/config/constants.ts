@@ -1,3 +1,5 @@
+import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
+
 export enum MODES {
   crosshair = 'crosshair',
   pan = 'pan',
@@ -90,7 +92,7 @@ export default class Constants {
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
-    toggleAdderMode: 'toggleAdderMode'
+    toggleAdderModeCallback: 'toggleAdderModeCallback'
   };
 
   static EVENTS = {
@@ -105,16 +107,5 @@ export default class Constants {
     newObjectAdded: 'custom:newObjectAdded',
   };
 
-  static CIRCLE_STYLES = {
-    default: 'circle',
-    circle: 'circle',
-    circleOutline: 'circleOutline',
-    cross: 'cross',
-    crossDiagonal: 'crossDiagonal',
-    square: 'square',
-    squareOutline: 'squareOutline',
-    triangle: 'triangle',
-    triangleOutline: 'triangleOutline',
-    symbolPoint: 'symbolPoint',
-  };
+  static CIRCLE_STYLES = CIRCLE_STYLES;
 }

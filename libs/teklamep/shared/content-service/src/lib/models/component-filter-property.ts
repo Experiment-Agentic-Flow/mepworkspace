@@ -3,8 +3,7 @@
  */
 
 export interface ComponentBodyFilter {
-  property: string;
-  attribute: string;
+  field: string;
   value: string;
   operand: string;
 }
