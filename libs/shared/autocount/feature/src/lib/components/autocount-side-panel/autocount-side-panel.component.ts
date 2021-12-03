@@ -6,6 +6,8 @@ import { takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
 
+export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
+
 @Component({
   selector: 'mep-autocount-side-panel',
   templateUrl: './autocount-side-panel.component.html',
@@ -88,7 +90,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       }
 
       this.autocountFacade.loadSearchResults(url);
-    }, 4000);
+    }, AUTOCOUNT_POLL_INTERVAL_MS);
   }
 
   onPanelClosed() {
@@ -104,7 +106,25 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   }
 
   onShowSearchResult(searchResult: SearchResult) {
+    searchResult.matches.forEach((match) => {
+      const patternSearchAreaArray = [
+        {
+          patternHeight: match.height,
+          patternWidth: match.width,
+          patternX: match.centerX,
+          patternY: match.centerY,
+        },
+      ] as PatternSearchArea[];
+      this.cropImageService.getDataUrls(patternSearchAreaArray, searchResult.url, 100).then((item) => {
+        match.imgDataURL = item[0];
+      });
+    });
+
     this.showAutoCountSearchResult.emit(searchResult);
+  }
+
+  deleteSearchResult(searchId: string) {
+    this.autocountFacade.deletePatternSearch(searchId);
   }
 
   private generatePatternDataUrl(search: SearchResult): void {

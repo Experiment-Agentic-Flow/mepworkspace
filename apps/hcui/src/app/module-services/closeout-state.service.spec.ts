@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 
@@ -20,7 +20,7 @@ describe('CloseoutStateService', () => {
       featureFlagData$: EMPTY,
     };
 
-    const estimateFacadeStub: EstimatesFacade = <any>{
+    const estimateFacadeStub: HcuiEstimatesFacade = <any>{
       get allEstimates$() {
         return EMPTY;
       },
@@ -43,7 +43,7 @@ describe('CloseoutStateService', () => {
         CloseoutStateApiService,
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         EstimateExportFacade,
         provideMockStore(),
@@ -80,7 +80,7 @@ describe('CloseoutStateService', () => {
   });
 
   it('should set allEstimates$ to value of allEstimates$ from the estimateFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
 
     const emits = [];
@@ -91,7 +91,7 @@ describe('CloseoutStateService', () => {
   });
 
   it('should set currency$ to value of currency$ from the estimateFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of('USD'));
 
     const emits = [];
@@ -107,7 +107,7 @@ describe('CloseoutStateService', () => {
       name: 'treeName',
       color: 'red'
     }
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimatesFacade, 'wbsTreeList$').and.returnValue(of([tree]));
 
     const emits = [];

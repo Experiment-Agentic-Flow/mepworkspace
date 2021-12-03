@@ -1,8 +1,12 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import { CanvasPanZoomHelper } from '../../helpers/canvas/canvasPanZoom.helper';
+import { CanvasToolbarHelper } from '../../helpers/canvas/canvasToolbar.helper';
 import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { LayersSidePanelHelper } from '../../helpers/layersSidePanel/layersSidePanel.helper';
 import { UserSettingsHelper } from '../../helpers/graphicalTakeoffSettings/userSettings.helper';
 import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
 import { UserSettingsStyleHelper } from '../../helpers/graphicalTakeoffSettings/userSettingsStyle.helper';
@@ -10,7 +14,11 @@ import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordi
 
 describe('Draw Polygon with Custom Style and verify style properties of annotation', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
+  const _annotationHelper = new AnnotationHelper();
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
   const _canvasPanZoomHelper = new CanvasPanZoomHelper();
+  const _canvasToolbarHelper = new CanvasToolbarHelper();
+  const _layersSidePanelHelper = new LayersSidePanelHelper();
   const _stateHandler = new StateHandler();
   const _userSettingsStyleHelper = new UserSettingsStyleHelper();
 
@@ -18,6 +26,7 @@ describe('Draw Polygon with Custom Style and verify style properties of annotati
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const StyleName = 'Custom Style';
+  const LayerName = 'Polygon Layer';
   const PointStyle = 'Triangle';
   const LinePattern = 'Dotted';
   const PointSize = '3';
@@ -49,13 +58,19 @@ describe('Draw Polygon with Custom Style and verify style properties of annotati
 
   describe('Draw Polygon using Custom Style then verify style and annotation properties', () => {
     const styleId = _stateHandler.GetStyleValue('id', 1);
+    const layerId = _stateHandler.GetLayerValue('id', 1);
+    const layerName = _stateHandler.GetLayerValue('nodeName', 1)
 
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200, CoordinatesResources.XCoord250, CoordinatesResources.XCoord200, CoordinatesResources.XCoord100];
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100, CoordinatesResources.YCoord150, CoordinatesResources.YCoord200, CoordinatesResources.YCoord200];
 
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true, StyleName);
+      await _layersSidePanelHelper.CreateNewLayerWithExistingStyle(LayerName, StyleName);
+      await _canvasToolbarHelper.SelectLayerByName(LayerName);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(400, 400)
+      await _annotationHelper.moveMouseToXYCoordLeftClick(150, 150);
       await browser.sleep(500);
     });
 
@@ -69,7 +84,7 @@ describe('Draw Polygon with Custom Style and verify style properties of annotati
         expect(await _stateHandler.GetStyleValue('name', 1)).toBe('Custom Style');
         expect(await _stateHandler.GetStyleValue('pointColor', 1)).toBe('#002D5B'); 
         expect(await _stateHandler.GetStyleValue('pointSize', 1)).toBe(3); 
-        expect(await _stateHandler.GetStyleValue('pointStyle', 1)).toBe(6); 
+        expect(await _stateHandler.GetStyleValue('pointStyle', 1)).toBe('triangle'); 
         expect(await _stateHandler.GetStyleValue('pointText', 1)).toBe('LCC'); 
         expect(await _stateHandler.GetStyleValue('strokeWidth', 1)).toBe(6); 
         expect(await _stateHandler.GetStyleValue('transparency', 1)).toBe(70); 
@@ -77,6 +92,12 @@ describe('Draw Polygon with Custom Style and verify style properties of annotati
 
     it('should verify STYLE ID property for annotation drawn with custom Style', async () => {
         expect(await _stateHandler.GetAnnotationPropertyValue('styleId', 0, 0)).toBe(styleId);
+        expect(await _stateHandler.GetAnnotationPropertyValue('layerId', 0, 0)).toBe(layerId);
+    });
+
+    it('should verify Annotation Properties side panel Layer and Style', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe(StyleName);
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(layerName);
     });
   });
 });

@@ -27,7 +27,7 @@ export class AdderElevationPaneComponent implements OnInit, OnChanges {
   constructor() { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes.adderOrElevationValue?.currentValue) {
+    if (typeof(changes.adderOrElevationValue?.currentValue) === 'number') {
       this.adderElevationForm?.patchValue({adderOrElevationValue: changes.adderOrElevationValue.currentValue});
       this.disableCommitButton(); // ensure adder-elevation pane is opened with commit button disabled
     }

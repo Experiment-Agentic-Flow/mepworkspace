@@ -1,10 +1,11 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-
+import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
 
 describe('AutoCountSearchResultComponent', () => {
@@ -14,11 +15,11 @@ describe('AutoCountSearchResultComponent', () => {
 
   beforeEach(async () => {
     autocountFacade = MockService(AutocountFacade);
-    spyOnAllFunctions(autocountFacade);    
+    spyOnAllFunctions(autocountFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [AutoCountSearchResultComponent],
+      imports: [TranslocoTestingModule, FormsModule],
+      declarations: [AutoCountSearchResultComponent, MockComponent(AutocountResultMatchesComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -61,12 +62,101 @@ describe('AutoCountSearchResultComponent', () => {
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
-        startDate: '08.11.2021',
+        startDate: '11/02/2021 07:20',
         confidence: 0.8,
         delta: 1,
         height: 1,
         width: 1,
-        matches: [],
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 1.0,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.84,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+        ],
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
@@ -87,15 +177,125 @@ describe('AutoCountSearchResultComponent', () => {
       });
       expect(emits[0]).toEqual(searchResult);
     });
+
+    it('should set filtered matches as empty if no searchResults are returned', () => {
+      autocountFacade.activeDrawingSearches$ = of([]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const emits = [];
+      component.searchResult$.subscribe((item) => {
+        emits.push(item);
+      });
+      expect(emits[0]).toEqual(undefined);
+
+      expect(component.filteredMatches).toEqual([]);
+    });
+
+    it('should set sort all search result matches by confidence', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const emits = [];
+      component.searchResult$.subscribe((item) => {
+        emits.push(item);
+      });
+
+      expect(component.filteredMatches[0].confidence).toEqual(1.0);
+      expect(component.filteredMatches[1].confidence).toEqual(0.95);
+      expect(component.filteredMatches[2].confidence).toEqual(0.84);
+      expect(component.filteredMatches[3].confidence).toEqual(0.8);
+      expect(emits[0]).toEqual(searchResult);
+    });
+
+    it('should set match.selected for all matches', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const emits = [];
+      component.searchResult$.subscribe((item) => {
+        emits.push(item);
+      });
+
+      component.filteredMatches.forEach((match) => {
+        expect(match.selected).toBeTruthy();
+      });
+      expect(emits[0]).toEqual(searchResult);
+    });
+  });
+
+  describe('selectAll', () => {
+    it('should select all filtered matches if given state is true', () => {
+      component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+      component.selectAll(true);
+      expect(component.filteredMatches.every((m) => m.selected)).toBe(true);
+    });
+
+    it('should deselect all filtered matches if given state is false', () => {
+      component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+      component.selectAll(false);
+      expect(component.filteredMatches.every((m) => m.selected)).toBe(false);
+    });
+  });
+
+  describe('autoCountSelectAllResultsInput', () => {
+    const getInput = () => fixture.nativeElement.querySelector('#autoCountSelectAllResultsInput') as HTMLInputElement;
+
+    beforeEach(() => {
+      spyOn(component, 'selectAll');
+    });
+
+    it('should be checked by default', fakeAsync(() => {
+      autocountFacade.activeDrawingSearches$ = of([
+        {
+          searchId: 'test-search-id',
+          matches: [{}, {}],
+        },
+      ] as SearchResult[]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init('test-search-id');
+      fixture.detectChanges();
+      tick();
+
+      expect(getInput().checked).toBe(true);
+    }));
+
+    it('unchecking should deselect all', () => {
+      const input = getInput();
+      input.checked = true;
+
+      input.click(); // uncheck
+
+      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(false);
+    });
+
+    it('checking should select all', () => {
+      const input = getInput();
+      input.checked = false;
+
+      input.click(); // check
+
+      expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(true);
+    });
   });
 
   describe('isValidDate', () => {
     it('should be a valid date', () => {
-      const searchResult = {
-        startDate: '08.11.2021',
-      } as SearchResult;
-
-      expect(component.isValidDate(searchResult.startDate)).toEqual(true);
+      expect(component.isValidDate('11/02/2021 07:20')).toEqual(true);
     });
 
     [null, undefined, '', '_test_'].forEach((value) =>
