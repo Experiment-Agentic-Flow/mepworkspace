@@ -177,6 +177,7 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
         quantity: item.quantity,
         size: item.sizeString,
         priceLaborUnit: item.priceLaborUnitDisplayValue,
+        budget: item.priceTotal,
       }))
     );
 

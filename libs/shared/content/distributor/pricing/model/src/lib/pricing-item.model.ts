@@ -4,4 +4,5 @@ export interface PricingItem {
   size: string;
   quantity: number;
   priceLaborUnit: string;
+  budget: number;
 }

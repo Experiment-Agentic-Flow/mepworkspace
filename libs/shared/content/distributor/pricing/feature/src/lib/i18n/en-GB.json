@@ -22,6 +22,7 @@
     "size": "Size",
     "priceUnit": "Price Unit",
     "quantity": "Quantity",
-    "acceptedPrice": "Accepted Price"
+    "acceptedPrice": "Accepted Price",
+    "budget": "Budget"
   }
 }

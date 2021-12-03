@@ -666,6 +666,7 @@ describe('SummaryNewComponent', () => {
           priceLaborUnitDisplayValue: '1',
           sizeString: '1',
           estimateId: 'estimate-id-1',
+          priceTotal: 100,
         },
       ];
 
@@ -684,6 +685,7 @@ describe('SummaryNewComponent', () => {
           size: '1',
           priceLaborUnit: '1',
           quantity: 1,
+          budget:100
         },
       ]);
     });
