@@ -82,7 +82,8 @@ export class EditObjectComponent implements OnInit, OnChanges {
       baseFill: object.baseFill,
       baseStrokeDashArray: object.baseStrokeDashArray,
       strokeWidth: object.strokeWidth,
-      radius: object.radius
+      radius: object.radius,
+      pointText: object.pointText
     };
   }
 
@@ -97,7 +98,8 @@ export class EditObjectComponent implements OnInit, OnChanges {
       adder: object.adder,
       elevation: object.elevation,
       length: object.length,
-      isIsometric: object.isIsometric
+      isIsometric: object.isIsometric,
+      pointText: object.pointText
     };
   }
 

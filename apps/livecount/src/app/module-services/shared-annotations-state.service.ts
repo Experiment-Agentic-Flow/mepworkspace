@@ -114,7 +114,8 @@ export class SharedAnnotationStateService extends StateService {
         linePattern: linePatternMap[style.linePattern],
         styleId: style.id,
         circleStyle: style.pointStyle,
-        radius: style.pointSize
+        radius: style.pointSize,
+        pointText: style.pointText
       };
     }));
   }

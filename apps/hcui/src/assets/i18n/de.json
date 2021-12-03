@@ -587,6 +587,7 @@
     "addTakeoffButton": "Hinzufügen",
     "contextMenu": {
       "split": "Teilen",
+      "merge": "Zusammenführen",
       "commit": "Übernehmen",
       "cancel": "Abbrechen",
       "bringToFront": "Nach vorne bringen",
