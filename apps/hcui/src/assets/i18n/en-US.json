@@ -587,6 +587,7 @@
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
       "split": "Split",
+      "merge": "Merge",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
@@ -674,6 +675,7 @@
       "primarySearchLabel": "Primary Search:",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
+      "selectAllResults": "Select All Results",
       "uncountedResults": "uncounted search results"
     },
     "autoCountToast": {

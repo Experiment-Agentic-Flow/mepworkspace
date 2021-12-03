@@ -47,7 +47,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   selectedProjectId$: Observable<string>;
   allUserProjects$: Observable<any>;
   defaultMeasurementUnits$: Observable<MeasurementUnits>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
   featureCreateJobs$: Observable<boolean> = of(false);
 
   constructor(
@@ -77,19 +76,17 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allDrawings$ = this.drawingFacade.allDrawings$;
     this.selectedProjectId$ = this.projectsFacade.selectedProjectId$;
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
-    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
 
     this.estimateWbsReferenceTrees$ = combineLatest([
       this.region$,
       this.industry$,
-      this.licenseFacade.featureProWBS$,
       this.licenseFacade.featureProFixedWBS$,
     ]).pipe(
       takeWhile(() => this.alive),
-      switchMap(([region, industry, featureProWBS, featureProFixedWBS]) => {
+      switchMap(([region, industry, featureProFixedWBS]) => {
         let tier = Tier.Base;
 
-        if (featureProWBS && featureProFixedWBS) {
+        if (featureProFixedWBS) {
           tier = Tier.Pro;
         }
 

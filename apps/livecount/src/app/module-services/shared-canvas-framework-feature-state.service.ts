@@ -89,7 +89,8 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             styleId: style.id,
             circleStyle: style.pointStyle,
             radius: style.pointSize,
-            layerId: layersEnabled ? layerId : 'default'
+            layerId: layersEnabled ? layerId : 'default',
+            pointText: style.pointText
           };
         }
         return  {

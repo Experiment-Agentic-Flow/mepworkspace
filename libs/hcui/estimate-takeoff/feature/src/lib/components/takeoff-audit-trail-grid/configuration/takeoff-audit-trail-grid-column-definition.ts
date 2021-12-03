@@ -17,7 +17,6 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
-import { combineLatest } from 'rxjs';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
@@ -29,12 +28,12 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsTrees$])
+    this.stateService.estimateWbsTrees$
       .pipe(
-        filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
+        filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
         takeWhile(() => this.isAlive)
       )
-      .subscribe(([_, wbsTrees]) => {
+      .subscribe((wbsTrees) => {
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
@@ -53,16 +52,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
           });
         });
       });
-
-    // when isFeatureProWbsEnabled: hide the existing WBS column used for Base to avoid duplication
-    this.stateService.isFeatureProWbsEnabled$.pipe(take(1)).subscribe((isFeatureProWbsEnabled) => {
-      this.workBreakdown.visible = !isFeatureProWbsEnabled;
-      //use a different dataField name to avoid duplicate error. The same dataField is already added as part of the work to add WBS columns dynamically
-      //will be removed after WBS Pro release using HON-11021
-      if (isFeatureProWbsEnabled) {
-        this.workBreakdown.dataField = 'wbsProNotUsedColumn';
-      }
-    });
 
     // display the Origin column when isAutomaticFittingsEnabled is enabled
     this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((isAutomaticFittings) => {
@@ -101,21 +90,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
   });
 
-  workBreakdown = createColumnOptions({
-    dataField: 'workBreakdown1',
-    caption: this.translocoService.translate('estimateTakeoff.grid.workBreakdown'),
-    customCellTemplate: {
-      templateName: 'workBreakdownTemplate',
-      component: WorkBreakdownCellTemplateComponent,
-    },
-    customEditCellTemplate: {
-      templateName: 'workBreakdownEditTemplate',
-      component: WorkBreakdownEditCellTemplateComponent,
-    },
-    allowEditing: true,
-    allowSorting: false,
-    allowFiltering: true,
-  });
 
   size = createColumnOptions({
     dataField: 'sizeString',
