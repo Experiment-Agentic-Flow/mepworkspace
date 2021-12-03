@@ -1,6 +1,6 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { SubaddquoteComponent } from './subaddquote.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -40,7 +40,7 @@ describe('SubaddquoteComponent', () => {
     version: 1,
   };
 
-  let estimateFacadeStub: EstimatesFacade;
+  let estimateFacadeStub: HcuiEstimatesFacade;
   estimateFacadeStub = <any>{
     selectedEstimate$: of(dummyEstimate),
   };
@@ -54,7 +54,7 @@ describe('SubaddquoteComponent', () => {
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
-          { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+          { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         ],
       }).compileComponents();
     })
@@ -105,7 +105,7 @@ describe('SubaddquoteComponent', () => {
       { estimateVersion: 2, expectedResponse: true },
     ].forEach((testCase) => {
       it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-        const estimateFacade = TestBed.inject(EstimatesFacade);
+        const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
         const testEstimate = <any>{
           version: testCase.estimateVersion,
         };
@@ -120,7 +120,7 @@ describe('SubaddquoteComponent', () => {
     });
 
     it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
+      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
       estimateFacade.selectedEstimate$ = of(undefined);
 
       const fixture = TestBed.createComponent(SubaddquoteComponent);

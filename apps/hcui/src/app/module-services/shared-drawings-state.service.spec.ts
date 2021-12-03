@@ -8,7 +8,7 @@ import { hot } from 'jasmine-marbles/es6';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 
 describe('SharedDrawingsStateService', () => {
@@ -154,17 +154,6 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Features: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.lcFeatures$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableNewScales$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
-        const subject = TestBed.inject(SharedDrawingsStateService);
-        expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

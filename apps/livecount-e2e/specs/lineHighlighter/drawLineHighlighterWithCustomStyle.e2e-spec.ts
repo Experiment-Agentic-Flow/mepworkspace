@@ -1,8 +1,12 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
+import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
+import { AnnotationSidePanelPage } from '../../page-models/annotationSidePanel.page';
 import { CanvasPanZoomHelper } from '../../helpers/canvas/canvasPanZoom.helper';
+import { CanvasToolbarHelper } from '../../helpers/canvas/canvasToolbar.helper';
 import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
 import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { LayersSidePanelHelper } from '../../helpers/layersSidePanel/layersSidePanel.helper';
 import { UserSettingsHelper } from '../../helpers/graphicalTakeoffSettings/userSettings.helper';
 import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
 import { UserSettingsStyleHelper } from '../../helpers/graphicalTakeoffSettings/userSettingsStyle.helper';
@@ -10,7 +14,11 @@ import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordi
 
 describe('Draw Line Highlighter with Custom Style and verify style properties of annotation', () => {
   const _annotationDrawHelper = new AnnotationDrawHelper();
+  const _annotationHelper = new AnnotationHelper();
+  const _annotationSidePanelPage = new AnnotationSidePanelPage();
+  const _canvasToolbarHelper = new CanvasToolbarHelper();
   const _canvasPanZoomHelper = new CanvasPanZoomHelper();
+  const _layersSidePanelHelper = new LayersSidePanelHelper();
   const _stateHandler = new StateHandler();
   const _userSettingsStyleHelper = new UserSettingsStyleHelper();
 
@@ -18,6 +26,7 @@ describe('Draw Line Highlighter with Custom Style and verify style properties of
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
   const StyleName = 'Custom Style';
+  const LayerName = 'Line Highlighter Layer';
   const PointStyle = 'Triangle Outline';
   const LinePattern = 'Dashed';
   const PointSize = '20';
@@ -49,13 +58,19 @@ describe('Draw Line Highlighter with Custom Style and verify style properties of
 
   describe('Draw Line Highlighter using Custom Style then verify style and annotation properties', () => {
     const styleId = _stateHandler.GetStyleValue('id', 1);
+    const layerId = _stateHandler.GetLayerValue('id', 1);
+    const layerName = _stateHandler.GetLayerValue('nodeName', 1)
 
     beforeAll(async () => {
       const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord300];
       const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100];
 
       await _canvasPanZoomHelper.CollapseAuditTrailClickCanvasNavigationToolBarButton('actualSize');
-      await _annotationDrawHelper.DrawAnyBasicAnnotation('lineHighlighter', 'click', xArray, yArray, true, StyleName);
+      await _layersSidePanelHelper.CreateNewLayerWithExistingStyle(LayerName, StyleName);
+      await _canvasToolbarHelper.SelectLayerByName(LayerName);
+      await _annotationDrawHelper.DrawAnyBasicAnnotation('lineHighlighter', 'click', xArray, yArray, true);
+      await _annotationHelper.moveMouseToXYCoordLeftClick(200, 200)
+      await _annotationHelper.moveMouseToXYCoordLeftClick(100, 100);
       await browser.sleep(500);
     });
 
@@ -69,7 +84,7 @@ describe('Draw Line Highlighter with Custom Style and verify style properties of
         expect(await _stateHandler.GetStyleValue('name', 1)).toBe('Custom Style');
         expect(await _stateHandler.GetStyleValue('pointColor', 1)).toBe('#002D5B'); 
         expect(await _stateHandler.GetStyleValue('pointSize', 1)).toBe(20); 
-        expect(await _stateHandler.GetStyleValue('pointStyle', 1)).toBe(7); 
+        expect(await _stateHandler.GetStyleValue('pointStyle', 1)).toBe('triangleOutline'); 
         expect(await _stateHandler.GetStyleValue('pointText', 1)).toBe('LCC'); 
         expect(await _stateHandler.GetStyleValue('strokeWidth', 1)).toBe(10); 
         expect(await _stateHandler.GetStyleValue('transparency', 1)).toBe(80); 
@@ -77,8 +92,16 @@ describe('Draw Line Highlighter with Custom Style and verify style properties of
 
     it('should verify STYLE ID property for annotation drawn with custom Style', async () => {
         expect(await _stateHandler.GetAnnotationPropertyValue('styleId', 0, 0)).toBe(styleId);
+        expect(await _stateHandler.GetAnnotationPropertyValue('layerId', 0, 0)).toBe(layerId);
         expect(await _stateHandler.GetAnnotationPropertyValue('styleId', 0, 1)).toBe(styleId);
+        expect(await _stateHandler.GetAnnotationPropertyValue('layerId', 0, 1)).toBe(layerId);
         expect(await _stateHandler.GetAnnotationPropertyValue('styleId', 0, 2)).toBe(styleId);
+        expect(await _stateHandler.GetAnnotationPropertyValue('layerId', 0, 2)).toBe(layerId);
+    });
+
+    it('should verify Annotation Properties side panel Layer and Style', async () => {
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePanelStyleDropdown()).toBe(StyleName);
+      expect(await _annotationSidePanelPage.GetTextAnnotationSidePaneLayerDropdown()).toBe(layerName);
     });
   });
 });

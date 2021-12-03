@@ -3,7 +3,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFeatureStateService} from './projects-feature-state.service';
 import { of } from 'rxjs';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ProjectsFeatureStateService', () => {
   const LicenseFacadeStub = <any>{
@@ -24,7 +24,7 @@ describe('ProjectsFeatureStateService', () => {
       providers: [
         ProjectsFeatureStateService,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
-        { provide: EstimatesFacade,  useFactory: () => estimatesFacadeStub  },
+        { provide: HcuiEstimatesFacade,  useFactory: () => estimatesFacadeStub  },
       ],
     });
   });
@@ -43,7 +43,7 @@ describe('ProjectsFeatureStateService', () => {
 
   describe('deleteAllEstimatesForProject', () => {
     it('Should call estimatesFacade.deleteAllEstimatesForProject', () => {
-      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
 
       const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
       const subject = TestBed.inject(ProjectsFeatureStateService);
@@ -65,7 +65,7 @@ describe('ProjectsFeatureStateService', () => {
 
   describe('clearSelectedEstimate()', () => {
     it('Should call estimatesFacade.clearSelectedEstimate', () => {
-      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
 
       const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
       const subject = TestBed.inject(ProjectsFeatureStateService);
@@ -78,7 +78,7 @@ describe('ProjectsFeatureStateService', () => {
 
   describe('hasEstimatesWithoutAProject$', () => {
     it('should return the status of if there are any estimates without a projectId assigned', () => {
-      const estimatesFacade = TestBed.inject(EstimatesFacade) as EstimatesFacade;
+      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
       estimatesFacade.hasEstimatesWithoutAProject$ = of(true);
       const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];

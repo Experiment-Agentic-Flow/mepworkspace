@@ -1,7 +1,7 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ProjectModel, ProjectUser, ProjectUserRole, ProjectStatus, ProjectUserStatus, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
-import { ProjectsFacade } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { EmailInputComponent } from '@hcworkspace/shared/ui';
 import { Subject } from 'rxjs';

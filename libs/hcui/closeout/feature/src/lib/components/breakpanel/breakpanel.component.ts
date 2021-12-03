@@ -8,6 +8,7 @@ import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 export class LocalizedBreakdownType {
   text: string;
@@ -51,7 +52,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
           isV2Estimate = true;
         }
 
-        this.breakdownType = this.getBreakdownTypes(hideSystems, isV2Estimate, selectedEstimate.workBreakdownTreeList);
+        this.breakdownType = this.getBreakdownTypes(hideSystems, isV2Estimate, (selectedEstimate as HcuiEstimate).workBreakdownTreeList);
       });
   }
 
@@ -69,8 +70,8 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
           this.enableDropdown = true;
         }
       }
-    });   
-  }  
+    });
+  }
 
   getBreakdownTypes(
     hideSystems: boolean,
@@ -97,7 +98,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
           value: tree.name,
           text: this.translator[tree.name === 'Work Breakdown' ? 'workBreakdown' : tree.name.charAt(0).toLowerCase() + tree.name.slice(1)],
         })
-      });  
+      });
     }
 
     breakdownList.sort((a, b) => (a.text > b.text ? 1 : -1))

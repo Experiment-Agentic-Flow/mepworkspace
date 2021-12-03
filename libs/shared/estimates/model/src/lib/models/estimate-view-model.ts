@@ -1,0 +1,38 @@
+import { DiscriminatorIndustry, PhysicalDrawing, Region } from '@hcworkspace/data-models/estimate-models';
+import { Currency } from '@hcworkspace/utils-common';
+import { Estimate } from './estimate';
+import { EstimateStatus } from './estimate-status';
+import { LaborUnits } from './labor-units';
+import { MeasurementSystem } from './measurement-system';
+
+// this model is used to bind the data to the edit and create estimate form
+export class EstimateViewModel implements Estimate {
+  constructor(user: string) {
+    this.name = '';
+    this.estimatorName = user;
+    this.laborUnits = LaborUnits.TrimbleLabor;
+    this.contentLanguage = 'en';
+  }
+
+  id: string;
+  name: string;
+  isDeleted: boolean;
+  estimateid: string;
+  estimatorName: string;
+  dueDate: Date;
+  createdDate: Date;
+  firstDrawingThumbUri?: string;
+  measurementSystem: MeasurementSystem;
+  laborUnits: LaborUnits;
+  datePriceUpdateAvailable: Date;
+  priceUpdateAvailable: Boolean;
+  physicalDrawings: PhysicalDrawing[] = [];
+  currency: Currency;
+  mcaaLaborChosen = false;
+  region: Region;
+  industry: DiscriminatorIndustry;
+  status: EstimateStatus;
+  contentLanguage: string;
+  version?: number;
+  isModelBased: boolean;
+}
