@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
@@ -441,6 +441,22 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.attachments.visible).toBeTruthy();
+    });
+  });
+
+  describe('origin filtering', () => {
+    it('should apply with Origin=Manual on Manual filtering', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.originFilterExpression(Origin.Manual);
+
+      expect(result).toEqual([['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]);
+    });
+
+    it('should apply catalog with same as selected value when not equal to Custom Assembly or Custom Items', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.originFilterExpression(Origin.Model3D);
+
+      expect(result).toEqual(['Origin', '=', '3D Model']);
     });
   });
 });
