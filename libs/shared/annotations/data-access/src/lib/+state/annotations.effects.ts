@@ -32,24 +32,53 @@ export class AnnotationsEffects {
     private stylesFacade: StylesFacade
   ) { }
 
-  createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.createAnnotationGroup),
-    concatMap(action => {
-      const commandRequest: CanvasCommandRequest = {
-        command: COMMAND.startRun,
-        commandArgs: {
-          type: action.payload.measureType,
-          id: action.payload.id
-        },
-        message: ''
-      };
-      return this.toolsService.buildCommand(commandRequest).pipe(
-        map((data: CanvasCommand) => {
-          return AnnotationActions.setActiveCanvasCommand(data);
-        })
-      );
-    })
-  ));
+
+   createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
+     ofType(AnnotationActions.createAnnotationGroup),
+       withLatestFrom(this.stylesFacade.activeStyle$),
+       concatMap(([action, activeStyle]) => {
+         const {
+           lineColor: stroke,
+           fillColor: fill,
+           strokeWidth,
+           pointStyle: circleStyle,
+           pointColor: vertexStroke,
+           pointSize: radius,
+           highlighterColor,
+           highlighterWidth,
+           pointText,
+           id: styleId,
+           opacity
+         } = activeStyle;
+
+         const commandRequest: CanvasCommandRequest = {
+         command: COMMAND.startRun,
+         commandArgs: {
+           type: action.payload.measureType,
+           id: action.payload.id,
+           style: {
+             stroke,
+             strokeWidth,
+             fill,
+             circleStyle,
+             vertexStroke,
+             radius,
+             highlighterColor,
+             highlighterWidth,
+             pointText,
+             styleId,
+             opacity
+            }
+          },
+         message: ''
+       };
+       return this.toolsService.buildCommand(commandRequest).pipe(
+         map((data: CanvasCommand) => {
+           return AnnotationActions.setActiveCanvasCommand(data);
+         })
+       );
+     })
+   ));
 
   cancelTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.cancelTakeoff.type),
