@@ -148,23 +148,5 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
         cacheMs: 1234,
       });
     });
-
-    it('should not use render caching by default', () => {
-      storeState.userSettings.settings.performanceSettings = defaultPerformanceData;
-      const result = userSettingsQuery.getRenderSettings(storeState);
-      expect(result.useCaching).toBe(false);
-    });
-
-    it('should use render caching for "Faster" performance settings', () => {
-      storeState.userSettings.settings.performanceSettings.performanceLevel = 'Faster';
-      const result = userSettingsQuery.getRenderSettings(storeState);
-      expect(result.useCaching).toBe(true);
-    });
-
-    it('should use render caching for "Fastest" performance settings', () => {
-      storeState.userSettings.settings.performanceSettings.performanceLevel = 'Fastest';
-      const result = userSettingsQuery.getRenderSettings(storeState);
-      expect(result.useCaching).toBe(true);
-    });
   });
 });

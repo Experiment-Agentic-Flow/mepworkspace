@@ -63,17 +63,19 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
         Validators.max(5000)
       ]]
     });
-    this.initControlStatus(this.performanceSettingsViewModel.performanceLevel);
+    this.applyPerformanceLevel(this.performanceSettingsViewModel.performanceLevel);
   }
 
   onPerformanceLevelChange(e) {
-    this.initControlStatus(e.target.value);
+    this.applyPerformanceLevel(e.target.value);
   }
 
-  private initControlStatus(perfLevel: PerformanceLevels) {
+  private applyPerformanceLevel(perfLevel: PerformanceLevels) {
     if (perfLevel === 'Custom') {
       this.enableCustomControls();
     } else {
+      this.disableCustomControls();
+
       if (perfLevel === 'Faster') {
         this.isSkipControl.setValue(false);
         this.isKeepCachingControl.setValue(false);
@@ -87,7 +89,6 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
         this.isKeepCachingControl.setValue(false);
         this.cacheDurationControl.setValue(500);
       }
-      this.disableCustomControls();
     }
   }
 
