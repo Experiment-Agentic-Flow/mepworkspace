@@ -881,7 +881,7 @@ export class CanvasManager {
           pointText: properties.pointText,
           circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
           radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
-          opacity: properties.transparency ? ((100 - properties.transparency) / 100) : 1,
+          opacity: properties.opacity,
         });
 
         this.utilities.setObjectSpecialStyle(objectGroup[obj]);
