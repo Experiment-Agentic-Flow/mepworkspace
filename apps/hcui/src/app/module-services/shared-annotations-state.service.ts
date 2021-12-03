@@ -43,6 +43,8 @@ export class SharedAnnotationStateService extends StateService {
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<any>;
   enableLayers$: Observable<boolean>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -127,6 +129,8 @@ export class SharedAnnotationStateService extends StateService {
               };
             }
         ));
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
