@@ -1,13 +1,10 @@
-import { TestBed, inject, tick, fakeAsync } from '@angular/core/testing';
+import { TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { DrawingsService } from './drawings.service';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
-import { HttpHeaders } from '@angular/common/http';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 
 describe('DrawingService', () => {
   beforeEach(() => {
@@ -26,7 +23,6 @@ describe('DrawingService', () => {
       providers: [
         DrawingsService,
         { provide: DrawingsDataAccessConfig, useFactory: () => configStub },
-        { provide: EstimatesFacade, useFactory: () => ({}) },
         { provide: Store, useFactory: () => store }
       ]
     });

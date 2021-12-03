@@ -134,8 +134,8 @@ describe('DistributorPricingComponent', () => {
           path: '/summary',
         },
         {
-          name: translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings.', {
-            value: 'Price Settings',
+          name: translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors', {
+            value: 'Pick Distributors',
           }),
           path: '/summary/pricing',
         },

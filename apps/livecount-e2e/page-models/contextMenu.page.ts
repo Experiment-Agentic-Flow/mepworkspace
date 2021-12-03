@@ -13,6 +13,9 @@ export class ContextMenuPage {
   copyContextMenu = element(by.id('copyMenuItem'));
   pasteContextMenu = element(by.id('pasteMenuItem'));
   deleteContextMenu = element(by.id('deleteAnnotationMenuItem'));
+  splitContextMenu = element(by.id('splitMenuItem'))
+  toggleAddersContextMenu = element(by.id('toggleAddersMenuItem'));
+  commitContextMenu = element(by.id('commitRunMenuItem'));
 
   public async ClickContextMenuOption(MenuOption) {
     switch (MenuOption) {
@@ -34,6 +37,18 @@ export class ContextMenuPage {
 
       case 'delete':
         await this.EventHandler.Click(this.deleteContextMenu);
+        break;
+
+      case 'split':
+        await this.EventHandler.Click(this.splitContextMenu);
+        break;
+
+      case 'toggleAdders':
+        await this.EventHandler.Click(this.toggleAddersContextMenu);
+        break;
+
+      case 'commitRun':
+        await this.EventHandler.Click(this.commitContextMenu);
         break;
 
       default:

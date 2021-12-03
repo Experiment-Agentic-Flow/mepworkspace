@@ -7,7 +7,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './pricing-results
 @Injectable()
 export class PricingResultsGridConfig {
   options: MEPGridOptions;
-
+  private distributorColumnStartingIndex = 4;
   constructor(
     private columnDefinitions: PricingResultsGridColumnDefinition,
     private distributorsColumnDefinition: PricingResultsGridDistributorColumnDefinition
@@ -18,7 +18,7 @@ export class PricingResultsGridConfig {
   }
 
   getGridOptions = (distributorsList: Distributor[]): MEPGridOptions => {
-    this.addDistributorsColumns(distributorsList, 4);
+    this.addDistributorsColumns(distributorsList, this.distributorColumnStartingIndex);
     return this.options;
   };
 
