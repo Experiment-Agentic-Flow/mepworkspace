@@ -95,6 +95,44 @@ describe('AnnotationObjectInfo', () => {
     );
   });
 
+  describe('supportAddPointToLine()', () => {
+    it('should return true if object is non-isometric line segment', () => {
+      const testObject = { 
+        groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        type: AnnotationsConstants.TYPE.line,
+        isIsometric: false,
+      };
+
+      const result = AnnotationObjectInfo.supportAddPointToLine(testObject);
+
+      expect(result).toBe(true);
+    });
+
+    [null,undefined,{}].forEach(testObject => {
+      it(`should return false when object is ${JSON.stringify(testObject)}`, () => {
+        const result = AnnotationObjectInfo.supportAddPointToLine(testObject);
+
+        expect(result).toBe(false);
+      })
+    });
+
+    [
+      { group: AnnotationsConstants.GROUP_TYPE.connectedLine, type: AnnotationsConstants.TYPE.line, isometric: true },
+      { group: AnnotationsConstants.GROUP_TYPE.pointGroup, type: AnnotationsConstants.TYPE.line, isometric: false },
+      { group: null, type: AnnotationsConstants.TYPE.line, isometric: false },
+      { group: AnnotationsConstants.GROUP_TYPE.connectedLine, type: AnnotationsConstants.TYPE.circle, isometric: false },
+      { group: AnnotationsConstants.GROUP_TYPE.connectedLine, type: null, isometric: false },
+    ].forEach(({group, type, isometric}) => {
+      it(`should return false when groupType is ${group}, type is ${type}, and isIsometric is ${isometric}`, () => {
+        const testObject = { groupType: group, type: type, isIsometric: isometric };
+
+        const result = AnnotationObjectInfo.supportAddPointToLine(testObject);
+
+        expect(result).toBe(false);
+      })
+    });
+  });
+
   describe('getAbsoluteCoords', function () {
     beforeEach(function () {
       spyOn(annotationObjectInfo, 'getAbsoluteCoordsOffset').and.callFake(

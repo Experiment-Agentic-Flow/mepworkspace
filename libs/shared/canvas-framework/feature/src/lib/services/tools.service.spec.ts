@@ -36,6 +36,7 @@ describe('ToolsService', () => {
     enableStyles$: of(),
     enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
+    enableInsertPoint$: of()
   };
 
   let toolsProvider: ToolsProvider;
@@ -397,4 +398,37 @@ describe('ToolsService', () => {
     });
   });
 
+  describe('getTextEditableObjectTypes()', () => {
+    it('should return text-related editable object types', () => {
+      const subject = TestBed.inject(ToolsService);
+      const expected = [CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace, CANVAS_OBJECT_GROUP_TYPE.stickyNote];
+
+      const result = subject.getTextEditableObjectTypes();
+
+      expect(result).toEqual(expected);
+    });
+  });
+
+  describe('getStyleEditableObjectTypes()', () => {
+    it('should return style-related editable object types', () => {
+      const subject = TestBed.inject(ToolsService);
+      const expected = [
+        CANVAS_OBJECT_GROUP_TYPE.arrowLine,
+        CANVAS_OBJECT_GROUP_TYPE.circle,
+        CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+        CANVAS_OBJECT_GROUP_TYPE.connectedPolygon,
+        CANVAS_OBJECT_GROUP_TYPE.dimensionLine,
+        CANVAS_OBJECT_GROUP_TYPE.highlighterLine,
+        CANVAS_OBJECT_GROUP_TYPE.pointGroup,
+        CANVAS_OBJECT_GROUP_TYPE.polygon,
+        CANVAS_OBJECT_GROUP_TYPE.rectangle,
+        CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace,
+        CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+      ];
+
+      const result = subject.getStyleEditableObjectTypes();
+
+      expect(result).toEqual(expected);
+    });
+  });
 });
