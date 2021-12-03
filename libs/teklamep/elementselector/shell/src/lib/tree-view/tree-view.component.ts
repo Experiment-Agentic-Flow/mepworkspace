@@ -67,7 +67,7 @@ export class TreeViewComponent implements OnInit {
    */
   ngOnInit() {
     this.initialPreselection = true;
-    
+
     this.storeEditComponent.pipe(select(fromESState.getEditComponentLoadingStatus)).subscribe((result) => {
       this.isComponentLoading = result;
     });
@@ -78,8 +78,11 @@ export class TreeViewComponent implements OnInit {
       const data = _.cloneDeep(result);
 
       if (data.manufacturers && data.manufacturers.length > 0) {
+        const defaultManufacturers = ['Trimble Generic', 'SANHA GmbH & Co. KG', 'Uponor'];
         this.sortProductLinesAndSetTags(data);
         this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
+        this.manufacturers = this.manufacturers.filter((item) => defaultManufacturers.includes(item.name));
+
         if (this.initialPreselection) {
           this.preselectProductLine();
           this.initialPreselection = false;
