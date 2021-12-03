@@ -1,0 +1,11 @@
+@import 'theme.scss';
+
+:host ::ng-deep .replaced-item-grid-container {
+  height: 100%;
+
+  #replacedItemGrid {
+    .dx-toolbar {
+      padding-right: 8px !important;
+    }
+  }
+}
