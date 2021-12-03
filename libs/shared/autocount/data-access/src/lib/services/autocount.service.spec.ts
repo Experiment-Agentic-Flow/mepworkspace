@@ -17,7 +17,7 @@ describe('AutocountService', () => {
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [AutocountService, { provide: AutocountConfig, useFactory: () => autocountConfig }],
+      providers: [AutocountService, { provide: AutocountConfig, useValue: autocountConfig }],
     });
 
     autocountService = TestBed.inject(AutocountService);
@@ -94,6 +94,24 @@ describe('AutocountService', () => {
         url: 'dGVzdC11cmw=',
       });
       req.flush({ data: [testSearch] });
+    });
+  });
+
+  describe('deletePatternSearchResult', () => {
+    it('should delete the search on the server side', (done) => {
+      const searchId = 'search-Id';
+
+      autocountService.deletePatternSearchResult(searchId).subscribe((result: any) => {
+        expect(result).toBeTruthy();
+        expect(result.data).toBe(true);
+        done();
+      });
+
+      const req = httpTestingController.expectOne('autocount-uri/pattern/' + searchId);
+
+      expect(req.request.method).toBe('DELETE');
+      expect(req.request.url).toEqual('autocount-uri/pattern/' + searchId);
+      req.flush({ data: true });
     });
   });
 });

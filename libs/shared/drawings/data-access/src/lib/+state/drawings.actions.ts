@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '../models/drawing-model';
 
 import { UploadRequestResponse } from '../models/upload-request-response';
@@ -20,6 +20,7 @@ export enum DrawingsActionTypes {
   DrawingsLoadError = '[Drawings] Drawings Load Error',
   SelectDrawing = '[Drawings] Select Drawing',
   ClearSelectedDrawing = '[Drawings] Clear Selected Drawing',
+  ClearDrawings = "[Drawings] Clear Drawings",
   DeleteDrawing = '[Drawings] Delete Drawing',
   DrawingDeleted = '[Drawings] Drawing Deleted',
   DeleteDrawingError = '[Drawings] Delete Drawing Error',
@@ -143,6 +144,11 @@ export class SelectDrawing implements Action {
 
 export class ClearSelectedDrawing implements Action {
   readonly type = DrawingsActionTypes.ClearSelectedDrawing;
+  constructor() { }
+}
+
+export class ClearDrawings implements Action {
+  readonly type = DrawingsActionTypes.ClearDrawings;
   constructor() { }
 }
 
@@ -387,7 +393,7 @@ export class RefreshDrawingsSuccess implements Action {
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
-  | SelectDrawing | ClearSelectedDrawing
+  | SelectDrawing | ClearSelectedDrawing | ClearDrawings
   | DeleteDrawing | DeleteDrawingSuccess
   | DeleteDrawings | DeleteDrawingsSuccess | DeleteDrawingsError
   | EditDrawingName | EditDrawingNameSuccess | EditDrawingNameError
@@ -420,6 +426,7 @@ export const fromDrawingsActions = {
   SelectDrawing,
   SelectDrawingIds,
   ClearSelectedDrawing,
+  ClearDrawings,
 
   DeleteDrawing,
   DeleteDrawingSuccess,

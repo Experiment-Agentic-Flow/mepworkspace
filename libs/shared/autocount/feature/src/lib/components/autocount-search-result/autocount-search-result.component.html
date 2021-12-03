@@ -1,0 +1,34 @@
+<div id="autoCountSearchResult" *transloco="let t; read: 'graphicalTakeoff.autoCountSearchResult'">
+  <div>
+    <h2 id="autoCountSearchResultTitle">{{ t('autoCountLabel') }}</h2>
+    <h3 id="autoCountSearchResultName">{{ t('primarySearchLabel') }} {{ (searchResult$ | async)?.name }}</h3>
+    <h5 id="autoCountSearchResultDate" *ngIf="isValidDate((searchResult$ | async)?.startDate)">
+      <strong>{{ (searchResult$ | async).startDate + 'Z' | date: dateTimeFormat }}</strong>
+    </h5>
+  </div>
+  <div id="autoCountSearchResults">
+    <mep-autocount-result-matches [matches]="filteredMatches"></mep-autocount-result-matches>
+  </div>
+  <div class="uncounted-results">
+    <h4>{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+  </div>
+  <div>
+    <div class="theme-checkbox-input">
+      <input
+        id="autoCountSelectAllResultsInput"
+        type="checkbox"
+        [(ngModel)]="allResultsSelected"
+        (change)="selectAll($event.target.checked)"
+      />
+      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+    </div>
+  </div>
+  <div id="autoCountSearchResultButtons">
+    <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
+      {{ t('closeButton') }}
+    </button>
+    <button id="autoCountSearchDrawResultsButton" type="submit" class="theme-button-primary">
+      {{ t('drawResultsButton') }}
+    </button>
+  </div>
+</div>

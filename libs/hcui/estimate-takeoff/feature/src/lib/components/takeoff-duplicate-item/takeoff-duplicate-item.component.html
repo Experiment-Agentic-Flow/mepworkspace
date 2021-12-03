@@ -38,7 +38,7 @@
             (onValueChanged)="onQuantityChanged($event)"
             valueChangeEvent="keyup"
             format="#,##0.##"
-            clearButton
+            mepClearButton
             [placeholder]="t('quantityPlaceholder')"
             [alwaysShowClearButton]="true"
             [ngClass]="{
@@ -64,18 +64,7 @@
           </mep-drawing-selection>
         </div>
         <div class="wbs-list">
-          <mep-work-breakdown-selection
-            *ngIf="!isFeatureProWbsEnabled"
-            #workBreakdownSelection
-            [form]="duplicateAuditTrailForm"
-            [items]="wbsNodes$ | async"
-            [selectedItem]="selectedWbsNode$ | async"
-            (onManageWbsOptionClicked)="onManageWbsClicked()"
-          >
-          </mep-work-breakdown-selection>
-
           <mep-wbs-extended-selection
-            *ngIf="isFeatureProWbsEnabled"
             #wbsSelectionPro
             [selectedItems]="selectedItems"
             [form]="duplicateAuditTrailForm"
@@ -112,16 +101,8 @@
       </button>
     </ng-template>
   </mep-slider-panel>
-  <mep-manage-work-breakdowns
-    *ngIf="!isFeatureProWbsEnabled"
-    [isSliderOpened]="isManageWbsSliderOpened$ | async"
-    [panelHeight]="'100%'"
-    [panelTopPosition]="topPosition"
-  >
-  </mep-manage-work-breakdowns>
 
   <mep-manage-extended-wbs
-    *ngIf="isFeatureProWbsEnabled"
     [isSliderOpened]="isManageWbsSliderOpened$ | async"
     [panelHeight]="'100%'"
     [panelTopPosition]="topPosition"

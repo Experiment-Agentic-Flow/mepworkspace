@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { Style } from '@hcworkspace/data-models/estimate-models';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -25,12 +25,14 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   toolbarItems: MEPToolbarItem[];
   isLayerSaving$: Observable<boolean>;
+  isLayerEdit$: Observable<boolean>;
   isBusy$: Observable<boolean>;
 
   isPopupVisible$: Observable<boolean>;
   styles: Array<Style> = [];
   gridOptions: MEPGridOptions;
   selectionChangedRaised = false;
+  layer: LayerNode;
 
   constructor(
     private translocoService: TranslocoService,
@@ -77,16 +79,22 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
       },
       {
         location: 'after',
+        template: 'editAction',
+        disableItem$: this.layersFacade.IsDisableDeleteOrEdit$,
+        tooltipText: this.translocoService.translate('stylesFeature.style.edit')
+      },
+      {
+        location: 'after',
         template: 'addAction',
         tooltipText: this.translocoService.translate('layersFeature.manageLayer.createLayer'),
       }
     ] as MEPToolbarItem[];
 
     //Wanted to refresh the grid on any changes in layers or styles
-    combineLatest([this.layersFacade.layers$, this.stateService.styles$])
+    combineLatest([this.layersFacade.activeLayers$, this.stateService.styles$])
       .pipe(takeWhile(() => this.alive))
-      .subscribe(([allLayers, _]) => {
-        this.gridOptions.dataSource = allLayers;
+      .subscribe(([activeLayers, _]) => {
+        this.gridOptions.dataSource = activeLayers;
         this.mepGrid?.dxGrid?.instance.refresh();
       });
   }
@@ -101,6 +109,10 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
         this.onDeleteLayer();
         break;
       }
+      case 'edit': {
+        this.onEditLayer();
+        break;
+      }
       default: {
         break;
       }
@@ -108,8 +120,15 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   }
 
   onAddLayer() {
+    this.layer = null;
     this.layersFacade.toggleCreateLayerDialog(true);
   }
+
+  onEditLayer(){
+    this.layer = { ...this.mepGrid.dxGrid.selectedRowKeys[0] };
+    this.layersFacade.toggleCreateLayerDialog(true);
+  }
+
   onDeleteLayer() {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
     deleteDialog.afterClosed$.subscribe(deleteConfirmed => {

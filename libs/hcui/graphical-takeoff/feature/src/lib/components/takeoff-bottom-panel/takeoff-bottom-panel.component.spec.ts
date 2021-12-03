@@ -176,6 +176,10 @@ describe('GraphicalPanelBottomComponent', () => {
 
       expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
+
+    it('should show automatic fittings toggle on takeoff item panel', () => {
+      expect(takeoffSearchComponent.showAutomaticFittings).toEqual(true);
+    });
   });
 
   describe('Favorites Takeoff', () => {
@@ -267,6 +271,10 @@ describe('GraphicalPanelBottomComponent', () => {
 
       expect(component.takeoffCancelled.emit).toHaveBeenCalled();
     });
+
+    it('should show automatic fittings toggle on takeoff item panel', () => {
+      expect(favoritesTakeoffComponent.showAutomaticFittings).toEqual(true);
+    });
   });
 
   describe('Custom item Create and Takeoff', () => {
@@ -357,6 +365,10 @@ describe('GraphicalPanelBottomComponent', () => {
       customItemsOverviewComponent.takeoffCancelled.emit();
 
       expect(component.takeoffCancelled.emit).toHaveBeenCalled();
+    });
+
+    it('should show automatic fittings toggle on takeoff item panel', () => {
+      expect(customItemsOverviewComponent.showAutomaticFittings).toEqual(true);
     });
   });
 

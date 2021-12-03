@@ -8,7 +8,7 @@ import { take } from 'rxjs/operators';
 import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { TopazSearchService, TopazFiqlQueryService } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TicksheetService } from './ticksheet.service';
 
 describe('ContentDataService', () => {

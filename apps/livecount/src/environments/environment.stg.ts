@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   applicationId: 'livecount-next',
   production: false,
   productId: 'edb2161f-a79e-45c5-b3d3-2d477b2edc12',
-  tpassUrl:
+  tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep-workspace-livecount-stg&response_type=code&redirect_uri=',
   redirectUrl: 'https://stg-livecountapp.mepdevelopment.com/login',
   clientIdQ: '&client_id=',
@@ -43,7 +43,6 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -61,7 +60,10 @@ export const environment: IEnvironment = {
     layers: false,
     autoCountTool: false,
     filters: false,
-    mergeSplit: false
+    mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false,
+    createJobs: false
   },
   scalesURI: 'https://dev-portal.mepdevelopment.com/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

@@ -78,7 +78,7 @@
     id="deleteButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon"
+    class="t-input-icon t-input-icon-new ticons ticons-trash_outline action-icon icon-small"
     (click)="onItemClicked('delete', action)"
   ></button>
   <dx-tooltip
@@ -100,7 +100,7 @@
     id="editButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon t-input-icon-new ticons ticons-edit edit-icon"
+    class="t-input-icon t-input-icon-new ticons ticons-edit action-icon"
     (click)="onItemClicked('edit', action)"
   ></button>
   <dx-tooltip
@@ -122,7 +122,7 @@
     id="addButton"
     type="button"
     [ngClass]="{ 'btn-disabled': (action.disableItem$ | async) }"
-    class="t-input-icon ticons ticons-add action-icon"
+    class="t-input-icon ticons ticons-add action-icon icon-large"
     (click)="onItemClicked('add', action)"
   ></button>
   <dx-tooltip
@@ -139,7 +139,7 @@
 </div>
 
 <div *dxTemplate="let action of 'createAction'" id="createContainer" #createContainer>
-  <button
+    <button
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id ? action.id : 'createButton' }}"
     [disabled]="action.disableItem$ | async"
@@ -178,11 +178,12 @@
   </button>
 </div>
 
-<div *dxTemplate="let action of 'customAction'" id="{{ action.id + 'Container' }}">
+<div *dxTemplate="let action of 'customAction'" id="{{ action.id + 'Container' }}" data-test="customAction">
   <button
     #customButtonActionElement
     *ngIf="!(action.hideItem$ | async)"
     id="{{ action.id }}"
+    class="{{ action.templateCssClass }}"
     [ngClass]="{
       'btn-disabled': (action.disableItem$ | async),
       'btn image-button': action.imageSrc,
@@ -254,7 +255,7 @@
 
 <div *dxTemplate="let action of 'linkAction'">
   <div class="linkContainer" *ngIf="!(action.hideItem$ | async)">
-    <a class="link action-icon" id="{{ action.id }}" routerLink="{{ action.url }}"> {{ action.text }}</a>
+    <a class="link" id="{{ action.id }}" routerLink="{{ action.url }}"> {{ action.text }}</a>
   </div>
 </div>
 

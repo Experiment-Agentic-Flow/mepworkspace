@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { GetSession, LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 
@@ -18,12 +18,12 @@ import {
   RequestInitialFeatureFlags,
 } from '@hcworkspace/shared/mep-license/data-access';
 import { ROUTE_PATHS } from './../../app.constants';
-import { EstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateActions } from '@hcworkspace/shared/estimates/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data-access';
-import { RequestSymbolPoints, RequestSelectedSymbolPointIDs } from '@hcworkspace/shared/symbol-points/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
+import * as OrchestrationActions from '../orchestration.actions';
 
 @Injectable()
 export class LoginEffects {
@@ -37,76 +37,77 @@ export class LoginEffects {
     private toastService: ToastService
   ) { }
 
-  @Effect({ dispatch: false })
-  loggedOut$ = this.actions$.pipe(
+
+  loggedOut$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
     tap((action: LogoutSuccess) => {
       this.window$.location.href = this.mepCredentialService.logoutUrl +
         '?id_token_hint=' + action.payload.idToken +
         '&post_logout_redirect_uri=' + this.mepCredentialService.redirectUrl
     })
-  );
+  ), { dispatch: false });
 
-  @Effect()
-  setToken$ = this.actions$.pipe(
+
+  setToken$ = createEffect(() => this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.SetToken),
     mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
-  );
+  ));
 
-  @Effect()
-  customerSelection$ = this.actions$.pipe(
+
+  customerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.NewCustomerSelection),
     map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  clearCustomerState$ = this.actions$.pipe(
+
+  clearCustomerState$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.ClearCustomerState),
     tap(() => this.router.navigate([ROUTE_PATHS.CUSTOMERS]))
-  );
+  ), { dispatch: false });
 
-  @Effect({ dispatch: false })
-  sameCustomerSelection$ = this.actions$.pipe(
+
+  sameCustomerSelection$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.SameCustomerSelection),
-    tap(() => this.navigateToEstimates())
-  );
+    tap(() => this.navigateToJobs())
+  ), { dispatch: false });
 
-  @Effect()
-  checkoutLicense$ = this.actions$.pipe(
+
+  checkoutLicense$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
     withLatestFrom(this.customerFacade.sku$),
     map(([_, sku]) => new CheckoutLicense(sku))
-  );
+  ));
 
-  @Effect()
-  fetchFlags$ = this.actions$.pipe(
+  checkSessionAcquired$ = createEffect(() => this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseCheckedOut),
+    map(() => new GetSession())
+  ));
+
+  fetchFlags$ = createEffect(() => this.actions$.pipe(
+    ofType(MepAuthenticateActionTypes.SessionAcquired),
     mergeMap(() => [
       new RequestInitialFeatureFlags(),
-      new RequestSymbolPoints(),
-      new RequestSelectedSymbolPointIDs(),
       new RequestLoadUserSettings(),
       loadScales()]
     )
-  );
+  ));
 
-  @Effect({ dispatch: false })
-  navigateToEstimates$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    tap(() => this.navigateToEstimates())
-  );
+  navigateToJobs$ = createEffect(() => this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToHome),
+    tap(() => this.navigateToJobs())
+  ), { dispatch: false });
 
-  @Effect({ dispatch: false })
-  navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
+
+  navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
     tap(() => {
       this.router.navigate([ROUTE_PATHS.DRAWINGS], { state: { waitForResolver: false } });
     })
-  );
+  ), { dispatch: false });
 
   // Select drawing on navigation to graphical-takeoff (avoid the error related to activeDrawing attribute on canvas not set)
-  @Effect()
-  selectDrawingGraphicalTakeoff$ = this.actions$.pipe(
+
+  selectDrawingGraphicalTakeoff$ = createEffect(() => this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url,
@@ -127,10 +128,10 @@ export class LoginEffects {
       const selection = drawings[0].order === 1000000 && drawings.length > 1 ? 1 : 0;
       return new SelectDrawing(drawings[selection].id);
     })
-  );
+  ));
 
-  private navigateToEstimates() {
-    this.router.navigate([ROUTE_PATHS.ESTIMATES]);
+  private navigateToJobs() {
+    this.router.navigate([ROUTE_PATHS.JOBS]);
     this.toastService.info('Welcome to LiveCount!');
   }
 }

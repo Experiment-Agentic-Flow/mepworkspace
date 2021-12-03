@@ -9,38 +9,22 @@ describe('Distributor pricing transloco scope', () => {
   describe('Language translations', () => {
     it('should load translations for US', async () => {
       const result = await scopeLoader['en-US']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Pricing Settings' },
-        })
-      );
+      expect(result.priceSettingsPage.priceSettings).toEqual('Pricing Settings');
     });
 
     it('should load translations for UK', async () => {
       const result = await scopeLoader['en-GB']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Pricing Settings' },
-        })
-      );
+      expect(result.priceSettingsPage.priceSettings).toEqual('Pricing Settings');
     });
 
     it('should load translations for Swiss German', async () => {
       const result = await scopeLoader['de']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Einstellungen zur Preisgestaltung' },
-        })
-      );
+      expect(result.priceSettingsPage.priceSettings).toEqual('Einstellungen zur Preisgestaltung');
     });
 
     it('should load translations for Swiss French', async () => {
       const result = await scopeLoader['fr']();
-      expect(result).toEqual(
-        jasmine.objectContaining({
-          priceSettings: { priceSettings: 'Paramètres de tarification' },
-        })
-      );
+      expect(result.priceSettingsPage.priceSettings).toEqual('Paramètres de tarification');
     });
   });
 
@@ -48,25 +32,21 @@ describe('Distributor pricing transloco scope', () => {
     it('should override value when US translation called', async () => {
       SharedContentDistributorPricingFeatureModule.overrideTranslations({
         'en-US': {
-          priceSettings: {
-            priceSettings: 'pS',
-          },
+          priceSettings: 'pS',
         },
       });
       const result = await scopeLoader['en-US']();
-      expect(result.priceSettings.priceSettings).toEqual('pS');
+      expect(result.priceSettings).toEqual('pS');
     });
 
     it('should not override value when UK translation called', async () => {
       SharedContentDistributorPricingFeatureModule.overrideTranslations({
         'en-US': {
-          priceSettings: {
-            priceSettings: 'pS',
-          },
+          priceSettings: 'pS',
         },
       });
       const result = await scopeLoader['en-GB']();
-      expect(result.priceSettings.priceSettings).not.toEqual('pS');
+      expect(result.priceSettings).not.toEqual('pS');
     });
   });
 });

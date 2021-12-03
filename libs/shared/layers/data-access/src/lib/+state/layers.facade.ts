@@ -8,13 +8,16 @@ import * as LayersActions from './layers.actions';
 export class LayersFacade {
   activeForestId$ = this.store.pipe(select(layersQuery.getCurrentForestId));
   activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
-  layers$ = this.store.pipe(select(layersQuery.getActiveLayers));
+  activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
+  layers$ = this.store.pipe(select(layersQuery.getAllLayers));
   isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
   isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
   isBusy$ = this.store.select(layersQuery.isBusy);
   IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
   selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
+  activeLayer$ = this.store.select(layersQuery.getActiveLayer);
+  activeLayerId$ = this.store.select(layersQuery.getActiveLayerId);
 
   constructor(private store: Store<fromLayers.LayersPartialState>) { }
 
@@ -22,6 +25,9 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
   }
 
+  editLayer(layerName: string, styleId: string) {
+    this.store.dispatch(LayersActions.editLayerNode({ layerName, styleId }));
+  }
   toggleCreateLayerDialog = (toggleDialog: boolean) =>
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
 
@@ -36,4 +42,8 @@ export class LayersFacade {
 
   deleteLayer = () =>
     this.store.dispatch(LayersActions.deleteLayer());
+
+  setActiveLayer = (layerId: string) => {
+    this.store.dispatch(LayersActions.setActiveLayer({ layerId }));
+  }
 }

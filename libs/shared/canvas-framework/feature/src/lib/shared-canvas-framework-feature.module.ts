@@ -30,6 +30,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgxResizeObserverModule } from 'ngx-resize-observer';
+import { PointStyleViewerComponent } from './components/point-style-viewer/point-style-viewer.component';
 
 @NgModule({
   imports: [
@@ -62,7 +63,8 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
     EditTakeoffComponent,
     HoverPanelComponent,
     NotificationPanelComponent,
-    SvgObjectsComponent
+    SvgObjectsComponent,
+    PointStyleViewerComponent
   ],
   exports: [
     CanvasComponent,
@@ -75,7 +77,8 @@ import { NgxResizeObserverModule } from 'ngx-resize-observer';
     EditTakeoffComponent,
     HoverPanelComponent,
     NotificationPanelComponent,
-    SvgObjectsComponent
+    SvgObjectsComponent,
+    PointStyleViewerComponent
   ],
   providers:[
     ToolsService

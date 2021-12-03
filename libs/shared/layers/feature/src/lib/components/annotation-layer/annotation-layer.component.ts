@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
@@ -11,20 +11,26 @@ import { StateService } from '../../application-services/state.service';
 export class AnnotationLayerComponent implements OnInit {
   enableLayerFeature$: Observable<boolean>;
   isManageLayerVisible$ : Observable<boolean>;
+  selectedAnnotationLayerId$: Observable<string>;
 
   constructor(private stateService: StateService, private layersFacade: LayersFacade) {
     this.enableLayerFeature$ = this.stateService.featureLayers$;
   }
- 
+
   ngOnInit(): void {
     this.isManageLayerVisible$ = this.layersFacade.isManageLayersVisible$;
+    this.selectedAnnotationLayerId$ = this.stateService.selectedAnnotationLayerId$;
   }
- 
+
   onManageLayerClicked() {
     this.layersFacade.toggleManageLayerSlider(true);
   }
 
   onManageLayerClosed() {
     this.layersFacade.toggleManageLayerSlider(false);
+  }
+
+  onSelectedAnnotationLayerChanged(layer: LayerNode) {
+    this.stateService.selectedAnnotationLayerChanged(layer.id);
   }
 }

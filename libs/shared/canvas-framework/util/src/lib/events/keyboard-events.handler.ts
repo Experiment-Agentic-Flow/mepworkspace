@@ -50,6 +50,6 @@ export class KeyboardEventsHandler {
 
   unbindDocumentEvents() {
     this.toggleListeningToKeyboardEvents(false);
-    this.unsubscribe.next();
+    this.unsubscribe?.next();
   }
 }

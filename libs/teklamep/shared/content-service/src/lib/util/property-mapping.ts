@@ -3,14 +3,15 @@
  */
 
 export class PropertyMapping {
-  static ProductClassNameMap: Map<string, string> = new Map([
-    ['bend', 'Elbow'],
-    ['connection', 'Connection'],
-    ['coupling', 'Coupling'],
-    ['doubletee', 'Doubletee'],
-    ['endpiece', 'Endpiece'],
-    ['reducer', 'Reducer'],
-    ['tee', 'Tee'],
-    ['flowpath', 'Pipe'],
+  static ProductTypeNameMap: Map<string, string[]> = new Map([
+    ['bend', ['15 Elbow', '30 Elbow', '45 Elbow', '90 Elbow']],
+    ['connection', ['Union']],
+    ['coupling', ['Coupling']],
+    ['doubletee', ['Cross']],
+    ['endpiece', ['Cap']],
+    ['reducer', ['Eccentric Reducer', 'Concentric Reducer']],
+    ['tee', ['Tee']],
+    ['flowpath', ['Pipe']],
+    ['saddleroundround', ['Saddle']],
   ]);
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Style } from '@hcworkspace/data-models/estimate-models';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -12,39 +12,44 @@ import { StateService } from '../../application-services/state.service';
 })
 export class NewLayerComponent implements OnInit {
   createLayerForm: FormGroup;
-  layers$: Observable<LayerNode[]>;
+  activeLayers$: Observable<LayerNode[]>;
   submitted = false;
   styles$ : Observable<Style[]>;
-  
+  @Input() layer: LayerNode;
   constructor(
-    public formBuilder: FormBuilder, 
+    public formBuilder: FormBuilder,
     private layersFacade: LayersFacade,
     private stateService: StateService) { }
 
   ngOnInit(): void {
     this.createLayerForm = this.formBuilder.group({
-      name: ['', Validators.required],
-      layerDefaultStyle: [null],      
+      name: [this.layer?.nodeName ?? '', Validators.required],
+      layerDefaultStyle: [this.layer?.metadata?.styleReferenceId ?? null],
     });
-    this.layers$ = this.layersFacade.layers$;
+    this.activeLayers$ = this.layersFacade.activeLayers$;
     this.styles$ = this.stateService.styles$;
   }
-  
+
   get formControls(): { [key: string]: AbstractControl } {
     return this.createLayerForm.controls;
   }
-  
+
   onClose() {
     this.submitted = false;
     this.layersFacade.toggleCreateLayerDialog(false);
   }
 
-  onCreateLayer() {
+  onCreateOrEditLayer() {
     this.submitted = true;
     if (this.createLayerForm.invalid) {
       return;
     }
-    
-    this.layersFacade.createLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
+    if(!this.layer){
+      this.layersFacade.createLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
+    }
+    else{
+      this.layersFacade.editLayer(this.createLayerForm.value.name, this.createLayerForm.value.layerDefaultStyle);
+    }
+
   }
 }

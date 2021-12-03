@@ -45,21 +45,21 @@ describe('MepLoginAuthenticateGuard', () => {
   describe('canActivate', () => {
     it('should go to the tpass login if code undefined', () => {
       const mepCredentialService = TestBed.inject(MepCredentialService);
-      mepCredentialService.tpassUrl = 'tpassUrl/';
+      mepCredentialService.tpaasUrl = 'tpaasUrl/';
       mepCredentialService.redirectUrl = 'redirectUrl/';
       mepCredentialService.clientIdQ = 'clientIdQ/';
       mepCredentialService.consumerKey = 'consumerKey';
       mepCredentialService.productId = 'productId';
       guard.canActivate(<any>{ queryParams: {} });
 
-      expect(guard.window.location.href).toEqual('tpassUrl/redirectUrl/clientIdQ/consumerKey');
+      expect(guard.window.location.href).toEqual('tpaasUrl/redirectUrl/clientIdQ/consumerKey');
       expect(mepAuthenticateFacade.authorize).not.toHaveBeenCalled();
       expect(mepAuthenticateFacade.login).not.toHaveBeenCalled();
     });
 
     it('should verify the code and productId are valid if code is from query params', () => {
       const mepCredentialService = TestBed.inject(MepCredentialService);
-      mepCredentialService.tpassUrl = 'tpassUrl/';
+      mepCredentialService.tpaasUrl = 'tpaasUrl/';
       mepCredentialService.redirectUrl = 'redirectUrl/';
       mepCredentialService.clientIdQ = 'clientIdQ/';
       mepCredentialService.consumerKey = 'consumerKey';
