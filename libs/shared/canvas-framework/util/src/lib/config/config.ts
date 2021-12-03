@@ -20,7 +20,7 @@ export default class Config {
 
   static ELEVATION_INDICATOR = {
     above: [0, 0],
-    below: [4, 4],
+    below: [3, 2],
   };
 
   static snapAngles = [0, 45, 90, 135, 180, 225, 270, 315, 360];

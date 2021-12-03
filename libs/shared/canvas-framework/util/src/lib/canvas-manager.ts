@@ -160,7 +160,7 @@ export class CanvasManager {
 
         if (bindInfo.bindObj.decorations) {
           bindInfo.bindObj.updateDecorations(false);
-          bindInfo.bindObj.showDecorations(true, true); //second arg flattens lines behind circle (sendtoback)
+          bindInfo.bindObj.showDecorations(true, false);
         }
       }
     }
