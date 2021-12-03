@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '@hcworkspace/hcui/projects/feature';
+import { HcuiStateService } from '@hcworkspace/hcui/projects/feature';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
-export class ProjectsFeatureStateService extends StateService {
+export class ProjectsFeatureStateService extends HcuiStateService {
   license$: Observable<any>;
   estimatesForProjectStatus$: Observable<ProjectStatus>;
   hasEstimatesWithoutAProject$: Observable<boolean>;

@@ -1,11 +1,10 @@
-import { ProjectStatus } from "@hcworkspace/hcui/projects/model";
-import { Observable } from "rxjs";
+import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { StateService } from '@hcworkspace/shared/projects/feature';
+import { Observable } from 'rxjs';
 
-export abstract class StateService {    
-  abstract license$: Observable<any>;
+export abstract class HcuiStateService extends StateService {
   abstract estimatesForProjectStatus$: Observable<ProjectStatus>;
   abstract hasEstimatesWithoutAProject$: Observable<boolean>;
-  abstract userId$: Observable<string>;
   abstract deleteAllEstimatesForProject(projectId: string);
   abstract clearSelectedEstimate();
 }
