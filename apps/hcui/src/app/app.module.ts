@@ -224,6 +224,8 @@ import { assembliesDataAccessConfig } from './module-configs/assemblies-data-acc
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-access';
+import { GainsightConfigService as HcuiGainsightConfigService } from '@hcworkspace/gainsight';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -323,6 +325,14 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig,
     },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
+    },
+    {
+      provide: HcuiGainsightConfigService,
+      useValue: gainsightConfig,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -369,7 +379,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
       },
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
-    GainsightModule.forRoot(gainsightConfig),
+    GainsightModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),

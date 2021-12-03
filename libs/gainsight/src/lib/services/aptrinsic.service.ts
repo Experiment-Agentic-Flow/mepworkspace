@@ -1,12 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
 import { GainsightConfigService } from './GainsightConfigService';
-import { GainsightAccount, GainsightUser } from '../models/gainsight-models';
-import { GainsightConfig } from '../config/GainsightConfig';
+import { GainsightConfig } from '../config/gainsight.config';
+import { AptrinsicService as SharedAptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-export class AptrinsicService {
+export class AptrinsicService extends SharedAptrinsicService {
   apiUri = 'https://web-sdk.aptrinsic.com/api';
 
   CL_ChangeDirectLaborType: string;
@@ -48,7 +48,9 @@ export class AptrinsicService {
   // Bot IDs
   ID_KnowledgeBot: string;
 
-  constructor(@Inject(GainsightConfigService) private config: GainsightConfig) {
+  constructor(@Inject(GainsightConfigService) protected config: GainsightConfig) {
+    super(config);
+
     this.CL_ChangeDirectLaborType = config.CL_ChangeDirectLaborType;
     this.NewType = config.NewType;
     this.WasOldFilledIn = config.WasOldFilledIn;
@@ -86,37 +88,5 @@ export class AptrinsicService {
 
     // Bot IDs
     this.ID_KnowledgeBot = config.ID_KnowledgeBot;
-  }
-
-  initializeGainsight() {
-    window['aptrinsic'] =
-      window['aptrinsic'] ||
-      function() {
-        (window['aptrinsic'].q = window['aptrinsic'].q || []).push(arguments);
-      };
-    window['aptrinsic'].p = this.config.productKey;
-    const node = document.createElement('script');
-    node.src = this.apiUri + '/aptrinsic.js?a=' + this.config.productKey;
-    node.type = 'text/javascript';
-    node.async = true;
-    document.getElementsByTagName('head')[0].appendChild(node);
-  }
-
-  aptrinsicTrack(event, parameters) {
-    if (window['aptrinsic']) {
-      window['aptrinsic']('track', event, parameters);
-    }
-  }
-
-  aptrinsicIdentify(user: GainsightUser, account: GainsightAccount) {
-    if (window['aptrinsic']) {
-      window['aptrinsic']('identify', user, account);
-    }
-  }
-
-  aptrinsicBot(event, parameters?) {
-    if (window['aptrinsic']) {
-      window['aptrinsic']('bot', event, parameters);
-    }
   }
 }

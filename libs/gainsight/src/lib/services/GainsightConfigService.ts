@@ -1,4 +1,4 @@
-import { GainsightConfig } from "../config/GainsightConfig";
+import { GainsightConfig } from "../config/gainsight.config";
 import { InjectionToken } from "@angular/core";
 
 /**
