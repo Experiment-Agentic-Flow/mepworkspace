@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Distributor } from 'libs/shared/content/distributor/management/model/src/lib/distributor.model';
 
 @Injectable()
 export class PricingResultsGridDistributorColumnDefinition {

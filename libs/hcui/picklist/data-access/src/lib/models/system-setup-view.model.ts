@@ -1,6 +1,6 @@
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { PickListSetupViewModel } from './picklist-setup-view.model';
-import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { ContextSetting } from './context-setting.model';
 
 export interface SystemSetupViewModel {

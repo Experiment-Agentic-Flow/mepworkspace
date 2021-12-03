@@ -38,4 +38,8 @@ export class AutocountService {
       url: btoa(url),
     });
   }
+
+  deletePatternSearchResult(id: string) {
+    return this.httpClient.delete(`${this.config.autocountURI}/pattern/` + id, { headers: { 'No-Toast-On-Error': 'true' } });
+  }
 }

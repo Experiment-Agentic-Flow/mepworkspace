@@ -17,6 +17,7 @@ import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 @Component({
   selector: 'mep-summary-new',
@@ -171,12 +172,13 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     this.stateService.publishItemsForDistributorPricing(
       this.applicationId,
       this.estimateId,
-      this.selectedItems.map((item) => ({
+      <PricingItem[]>this.selectedItems.map((item) => ({
         itemId: item.itemId,
         itemDescription: item.itemDescription,
         quantity: item.quantity,
         size: item.sizeString,
         priceLaborUnit: item.priceLaborUnitDisplayValue,
+        source: this.mapDistributorPricingItemSource(item.catalog),
         budget: item.priceTotal,
       }))
     );
@@ -197,6 +199,16 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
   onCanDeactivateChanged(event) {
     this.canDeactivateChanged.emit(event);
+  }
+
+  private mapDistributorPricingItemSource(catalog: Catalog) {
+    switch (catalog) {
+      case Catalog.BuildingData:
+        return 'BuildingData';
+      case Catalog.Assemblies:
+      case Catalog.TopazNaElectrical:
+        return 'TopazId';
+    }
   }
 
   ngOnDestroy() {

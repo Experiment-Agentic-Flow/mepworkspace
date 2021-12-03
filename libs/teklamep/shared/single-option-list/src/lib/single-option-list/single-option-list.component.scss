@@ -24,6 +24,7 @@
     grid-area: selectable-list;
     border: 1px solid $col_gray_1;
     background: $col_white;
+    overflow-y: auto;
     &:focus {
       outline: 0;
       border: 1px solid $col_trimble_blue_mid;

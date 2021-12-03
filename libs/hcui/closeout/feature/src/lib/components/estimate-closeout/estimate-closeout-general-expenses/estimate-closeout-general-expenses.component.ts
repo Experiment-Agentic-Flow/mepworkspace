@@ -3,13 +3,13 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
 import { combineLatest } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { filter } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { map, take, takeWhile } from 'rxjs/operators';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-estimate-closeout-general-expenses',
@@ -34,7 +34,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   ngOnInit() {

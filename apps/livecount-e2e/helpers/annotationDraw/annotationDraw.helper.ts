@@ -3,9 +3,9 @@ import { AddersHelper } from './adders.helper';
 import { AnnotationHelper } from '../../../../common_e2e_files/utils/annotationHelper.util';
 import { CanvasAnnotationToolbarPage } from '../../page-models/canvasAnnotationToolbar.page';
 import { CanvasToolbarHelper } from '../canvas/canvasToolbar.helper';
+import { ContextMenuHelper } from '../contextMenu/contextMenu.helper';
 import { MenuPage } from '../../../hcui-e2e/page-models/common/menu.page';
 import { LeftHandMenuPage } from '../../../hcui-e2e/page-models/common/left-hand-menu.page';
-import { count } from 'rxjs/operators';
 
 export class AnnotationDrawHelper {
   constructor() {
@@ -13,6 +13,7 @@ export class AnnotationDrawHelper {
     this.AnnotationHelper = new AnnotationHelper();
     this.CanvasAnnotationToolbarPage = new CanvasAnnotationToolbarPage();
     this.CanvasToolbarHelper = new CanvasToolbarHelper();
+    this.ContextMenuHelper = new ContextMenuHelper();
     this.MenuPage = new MenuPage();
     this.LeftHandMenuPage = new LeftHandMenuPage();
   }
@@ -21,6 +22,7 @@ export class AnnotationDrawHelper {
   AnnotationHelper: AnnotationHelper;
   CanvasAnnotationToolbarPage: CanvasAnnotationToolbarPage;
   CanvasToolbarHelper: CanvasToolbarHelper;
+  ContextMenuHelper: ContextMenuHelper;
   MenuPage: MenuPage;
   LeftHandMenuPage: LeftHandMenuPage;
 
@@ -89,7 +91,7 @@ export class AnnotationDrawHelper {
 
     if (multipleAdders === false) {
       await this.AnnotationHelper.moveMouseToSpecificXYCoordRightClick(700,100);
-      await this.AddersHelper.LaunchAddersModeUpdateAndApplyAdderValue(AdderValue)
+      await this.AddersHelper.LaunchAddersModeUpdateAndApplyAdderValue('spacebar', AdderValue)
       await this.AnnotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
     };
 
@@ -97,7 +99,7 @@ export class AnnotationDrawHelper {
       for (let i = 0; i < xArray.length; i++) {
         await this.AnnotationHelper.mouseMoveToXYCoordClick(xArray[i], yArray[i]);
         await browser.sleep(300)
-        await this.AddersHelper.LaunchAddersModeUpdateAndApplyAdderValue(AdderValue[i])
+        await this.AddersHelper.LaunchAddersModeUpdateAndApplyAdderValue('spacebar', AdderValue[i])
         await browser.sleep(300)
         await this.AnnotationHelper.mouseMoveToXYCoordClick(xAddersArray[i], yAddersArray[i]); 
         await browser.sleep(300)
@@ -109,6 +111,14 @@ export class AnnotationDrawHelper {
         console.log("Single / Multiple Value Adder Run not specified");
     };
     await this.AnnotationHelper.endRun();
+  }
+
+  public async DrawLengthRunWithAdderContextMenu(AdderValue, xArray, yArray) {
+    await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar('length');
+    await this.AddersHelper.LaunchAddersModeUpdateAndApplyAdderValue('contextMenu', AdderValue)
+    await this.AnnotationHelper.moveMouseToXYCoordsLeftClick(xArray, yArray);
+    await this.ContextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 400, 400, 'toggleAdders');
+    await this.ContextMenuHelper.LaunchContextMenuAtLocationClickMenuOption('SingleClick', 400, 400, 'commitRun');
   }
 
 } // end AnnotationDrawHelper

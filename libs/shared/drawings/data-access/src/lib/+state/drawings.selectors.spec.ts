@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { Scale, UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { Drawing } from '../models/drawing-model';
-import { Scale } from '../models/scale-model';
-import { UnitOfMeasure } from '../models/uom-model';
+
 import { drawingsQuery } from './drawings.selectors';
 
 describe('Drawings Selectors', () => {
@@ -37,7 +37,6 @@ describe('Drawings Selectors', () => {
     const stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.isometricScale$ = of(false);
-    stateService.enableNewScales$ = of(false);
 
     TestBed.configureTestingModule({
       providers: [{ provide: StateService, useFactory: () => stateService }],

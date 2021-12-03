@@ -58,7 +58,8 @@ export default class ActiveTool {
     linePattern: { name: 'Solid', strokeDashArray: null },
     styleId: 'default',
     circleStyle: Constants.CIRCLE_STYLES.circle,
-    layerId: 'default'
+    layerId: 'default',
+    pointText: null
   };
 
   static changeProperties(properties) {
@@ -98,6 +99,9 @@ export default class ActiveTool {
     }
     if (props.hasOwnProperty('layerId')){
       ActiveTool.properties.layerId = props.layerId;
+    }
+    if (props.hasOwnProperty('pointText')){
+      ActiveTool.properties.pointText = props.pointText;
     }
   }
 

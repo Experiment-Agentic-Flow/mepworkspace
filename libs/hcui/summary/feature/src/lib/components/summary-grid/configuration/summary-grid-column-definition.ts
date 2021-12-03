@@ -8,14 +8,12 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { StateService } from '../../../application-services/state.service';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
-import { combineLatest } from 'rxjs';
 
 @Injectable()
 export class SummaryGridColumnDefinition implements OnDestroy {
   private currencySymbol: string;
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
-  isFeatureProWbsEnabled: boolean;
 
   constructor(
     private translocoService: TranslocoService,
@@ -26,12 +24,12 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       this.currencySymbol = currencySymbol;
     });
 
-    combineLatest([this.stateService.isFeatureProWbsEnabled$, this.stateService.estimateWbsTrees$])
+    this.stateService.estimateWbsTrees$
       .pipe(
-        filter(([isFeatureProWbsEnabled, wbsTrees]) => isFeatureProWbsEnabled && wbsTrees && wbsTrees.length > 0),
+        filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
         takeWhile(() => this.isAlive)
       )
-      .subscribe(([_, wbsTrees]) => {
+      .subscribe((wbsTrees) => {
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
@@ -42,10 +40,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
           });
         });
       });
-
-    this.stateService.isFeatureProWbsEnabled$
-      .pipe(take(1))
-      .subscribe((isFeatureProWbsEnabled) => (this.isFeatureProWbsEnabled = isFeatureProWbsEnabled));
   }
 
   get itemId(): MEPColumnOptions {
@@ -265,18 +259,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       )})`,
       cellTemplate: 'precisionThreeCell',
       allowFiltering: true,
-    });
-  }
-
-  //use a different dataField name to avoid duplicate error. The same dataField is already added as part of the work to add WBS columns dynamically
-  //will be removed after WBS Pro release using HON-11021
-  get workBreakdown(): MEPColumnOptions {
-    return createColumnOptions({
-      dataField: this.isFeatureProWbsEnabled ? 'wbsProNotUsedColumn' : 'workBreakdown1',
-      caption: this.translocoService.translate('summary.grouping.workBreakdown'),
-      visible: false,
-      allowFiltering: true,
-      allowGrouping: !this.isFeatureProWbsEnabled,
     });
   }
 

@@ -63,8 +63,10 @@ export class UserSettingsStyleHelper {
   };
 
   public async ClickStyleRowDeleteStyleRow(index) {
-    await this.UserSettingsStylePage.ClickStyleRow(index);
-    await this.DeleteSelectedStyleRow()
+    await this.UserSettingsStylePage.ClickStyleRow(index); 
+    await browser.sleep(500);
+    await this.DeleteSelectedStyleRow();
+    await browser.sleep(1000);
   }
 
 } // end UserSettingsStyleHelper

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
@@ -22,7 +22,6 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureProWBS$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
     };
 
@@ -88,7 +87,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: LuckinsFacade, useFactory: () => luckinsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
@@ -171,7 +170,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "selectedEstimateId$" to value of "selectedEstimateId$" in the estimates facade', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
 
     const emits = [];
@@ -182,7 +181,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "selectedEstimate$" to value of "selectedEstimate$" observable in the estimates facade', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<any>{ id: 'Estimate Id 1', estimateid: 'Estimate Id 1' });
 
     const emits = [];
@@ -193,7 +192,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set estimatePhysicalDrawings$ from estimatesFacade selectedEstimatePhysicalDrawings$', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const expectedDrawings: PhysicalDrawing[] = [
       <PhysicalDrawing>{
         name: 'drawing1',
@@ -354,7 +353,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "estimateWbsTrees$" to value of "wbsTreeList$" from the estimates facade', () => {
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const wbsTreeList = <any>[{ id: 'treeId', name: 'treeName', color: 'red' }];
 
     estimatesFacade.wbsTreeList$ = of(wbsTreeList);
@@ -364,17 +363,6 @@ describe('SummaryFeatureStateService', () => {
     subject.estimateWbsTrees$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(wbsTreeList);
-  });
-
-  it('should set "isFeatureProWbsEnabled$" to value of "featureProWBS$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProWBS$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isFeatureProWbsEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
   });
 
   it('should call the checkForPriceUpdate within the luckins facade', () => {
@@ -448,7 +436,7 @@ describe('SummaryFeatureStateService', () => {
 
   it('should set "datePriceUpdateAvailable$" to value of "selectedEstimate$" in the estimate facade', () => {
     const expectedDate = new Date();
-    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     estimateFacade.selectedEstimate$ = of(<any>{ datePriceUpdateAvailable: expectedDate });
 
     const emits = [];
@@ -459,7 +447,7 @@ describe('SummaryFeatureStateService', () => {
   });
 
   it('should set "isPriceUpdateAvailable" to value of "selectedEstimate$" in the estimate facade', () => {
-    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
     estimateFacade.selectedEstimate$ = of(<any>{ priceUpdateAvailable: true });
 
     const emits = [];
