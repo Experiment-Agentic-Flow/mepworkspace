@@ -3,14 +3,14 @@ import { merge } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { mapTo, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
-import { StateService } from '../application-services/state.service';
 import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/shared/projects/data-access';
+import { HcuiStateService } from '../..';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
+  constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: HcuiStateService) {}
 
   resolve() {
     this.stateService.license$.subscribe((license) => {

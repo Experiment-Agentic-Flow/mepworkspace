@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ProjectsFeatureStateService} from './projects-feature-state.service';
+import { ProjectsHcuiFeatureStateService} from './projects-feature-state.service';
 import { of } from 'rxjs';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -22,7 +22,7 @@ describe('ProjectsFeatureStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ProjectsFeatureStateService,
+        ProjectsHcuiFeatureStateService,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: HcuiEstimatesFacade,  useFactory: () => estimatesFacadeStub  },
       ],
@@ -31,7 +31,7 @@ describe('ProjectsFeatureStateService', () => {
 
   describe('licenseId$', () => {
     it('should provide the license', () => {
-      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
       const emits = [];
       subject.license$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({
@@ -46,7 +46,7 @@ describe('ProjectsFeatureStateService', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
 
       const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
-      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
 
       subject.deleteAllEstimatesForProject("PROJECT_123");
 
@@ -56,7 +56,7 @@ describe('ProjectsFeatureStateService', () => {
 
   describe('estimatesForProjectStatus$', () => {
     it('should return the status of deleting all estimates for a project', () => {
-      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
       const emits = [];
       subject.estimatesForProjectStatus$.subscribe(e => emits.push(e));
       expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
@@ -68,7 +68,7 @@ describe('ProjectsFeatureStateService', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
 
       const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
-      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
 
       subject.clearSelectedEstimate();
 
@@ -80,7 +80,7 @@ describe('ProjectsFeatureStateService', () => {
     it('should return the status of if there are any estimates without a projectId assigned', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
       estimatesFacade.hasEstimatesWithoutAProject$ = of(true);
-      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
       const emits = [];
 
       subject.hasEstimatesWithoutAProject$.subscribe(e => emits.push(e));

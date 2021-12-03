@@ -1,0 +1,58 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+.projects-base-view-container {
+  background-color: #fff;
+  overflow: hidden;
+  height: 100%;
+}
+
+.hidden {
+  display: none;
+}
+
+#projectsListsGrid {
+  width: 100%;
+}
+
+#noItemsCardContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 50px);
+  width: 100%;
+}
+
+#noItemsCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 213px;
+  background-color: $col_blue_pale_2;
+  border-radius: 32px;
+
+  background-image: url('/assets/estimation/images/sad-faces.svg');
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
+}
+
+#noItemsMessage {
+  line-height: 1.5 !important;
+  margin-top: 27%;
+  width: 238px;
+  height: 63px;
+  text-align: center;
+  user-select: none;
+  &:lang(fr) {
+    width: 275px;
+  }
+  &:lang(de) {
+    width: 345px;
+  }
+}
+
+#sadFaces {
+  width: 200px;
+  height: 96px;
+}
