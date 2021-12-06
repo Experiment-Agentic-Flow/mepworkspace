@@ -56,7 +56,6 @@ export const loadNodes = createAction(
 export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ payload: WbsNode[] }>());
 export const loadNodesError = createAction('[Wbs] Load Nodes Error');
 
-export const prepareNodeCreation = createAction('[Wbs] Prepare Node Creation', props<{ nodeName: string }>());
 export const createNode = createAction('[Wbs] Create Node', props<{ node: WbsNode }>());
 export const createNodeSuccess = createAction('[Wbs] Create Node Success', props<{ node: WbsNode }>());
 
@@ -115,11 +114,6 @@ export const bulkUpdateDefaultNodesSuccess = createAction(
 
 export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
 
-export const setOrCreateWorkBreakdown = createAction(
-  '[Wbs] Set Or Create WorkBreakdown',
-  props<{ node: WbsNode }>()
-);
-
 export const setLastUsedWorkBreakdowns = createAction('[Wbs] Set Last Used WorkBreakdowns', props<{ estimateLineItem: any }>());
 export const setLastUsedWorkBreakdownsSuccess = createAction('[Wbs] Set Last Used WorkBreakdowns Success', props<{ wbsNodes: WbsNode[] }>());
 export const resetUsedWorkBreakdowns = createAction('[Wbs] Reset Used WorkBreakdowns');
@@ -137,7 +131,6 @@ const wbsActions = union({
   setCustomerForest,
   loadNodes,
   loadNodesSuccess,
-  prepareNodeCreation,
   createNode,
   createNodeSuccess,
   createAdditionalTreesForForest,
@@ -155,7 +148,6 @@ const wbsActions = union({
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
-  setOrCreateWorkBreakdown,
   setLastUsedWorkBreakdowns,
   setLastUsedWorkBreakdownsSuccess,
   resetUsedWorkBreakdowns
