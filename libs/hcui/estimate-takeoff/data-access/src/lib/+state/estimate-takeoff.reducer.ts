@@ -259,13 +259,6 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.cacheLineItemToCreate.type: {
-      state = {
-        ...state,
-        lineItemToCreate: action.lineItem,
-      };
-      break;
-    }
     case EstimateTakeoffActions.resetIsAuditTrailLoaded.type: {
       state = {
         ...state,
