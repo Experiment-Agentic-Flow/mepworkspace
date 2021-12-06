@@ -8,6 +8,12 @@ export default class ActiveCanvas {
   static canvas: AnnotationCanvas;
   static foregroundCanvas: AnnotationCanvas;
 
+  static setPosition(settings: PositionSettings) {
+    ActiveCanvas.backgroundCanvas.setPosition(settings);
+    ActiveCanvas.canvas.requestSetPosition(settings);
+    ActiveCanvas.foregroundCanvas.setPosition(settings);
+  }
+
   private static setPositionFromBackground() {
     const vpt = ActiveCanvas.backgroundCanvas.viewportTransform;
     const backgroundPosition: PositionSettings = {

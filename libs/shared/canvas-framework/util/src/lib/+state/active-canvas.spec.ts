@@ -1,7 +1,30 @@
+import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
+import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 import ActiveCanvas from './active-canvas';
-import { ActiveKeys } from './active-keys';
 
 describe('Active Canvas', () => {
+  beforeEach(() => {
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
+    ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
+  });
+
+  describe('setPosition', () => {
+    it('it should setPosition for each canvas', () => {
+      const settings: PositionSettings = {
+        x: 100,
+        y: 150,
+        scale: 1 / 16,
+      };
+
+      ActiveCanvas.setPosition(settings);
+
+      expect(ActiveCanvas.canvas.requestSetPosition).toHaveBeenCalledWith(settings);
+      expect(ActiveCanvas.canvas.setPosition).not.toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.requestSetPosition).not.toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.setPosition).toHaveBeenCalledWith(settings);
+    });
+  });
 
   describe(`text objects' styles`, () => {
     Object.entries({
@@ -25,13 +48,18 @@ describe('Active Canvas', () => {
       backgroundColor: '#ffffff',
       selectable: false,
     }).forEach(([styleKey, styleValue]) => {
-      ['polygonAreaText', 'polygonLengthText', 'circleLengthText', 'circleAreaText', 'rectangleLengthText', 'rectangleAreaText'].forEach(
-        (textObjectName) => {
-          it(`${textObjectName} should have ${styleKey} = ${styleValue}`, () => {
-            expect(ActiveCanvas[textObjectName][styleKey]).toEqual(styleValue);
-          });
-        }
-      );
+      [
+        'polygonAreaText',
+        'polygonLengthText',
+        'circleLengthText',
+        'circleAreaText',
+        'rectangleLengthText',
+        'rectangleAreaText',
+      ].forEach((textObjectName) => {
+        it(`${textObjectName} should have ${styleKey} = ${styleValue}`, () => {
+          expect(ActiveCanvas[textObjectName][styleKey]).toEqual(styleValue);
+        });
+      });
     });
   });
 });
