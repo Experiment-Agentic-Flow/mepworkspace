@@ -23,7 +23,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ReviewResults, SearchResult } from '@hcworkspace/shared/autocount/model';
 @Component({
   selector: 'mep-drawings-canvas-base',
   templateUrl: './drawings-canvas-base.component.html',
@@ -115,9 +115,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
   public adderElevationMode = '';
-  isAutoCountSearchResultVisible = false;
-  isAutoCountSearchPatternVisible = false;
-  isReviewOnDrawingInProgress = false;
+
+  isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isAutoCountSearchPatternVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);  
+  isAutoCountSearchResultVisible$ = this.isAutoCountSearchResultVisibleSubject.asObservable();
+  isAutoCountSearchPatternVisible$ = this.isAutoCountSearchPatternVisibleSubject.asObservable();
   /*****/
 
   isAnnotationPanelEnabled$: Observable<boolean>;
@@ -309,27 +311,60 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
-      this.activeTool = activeTool;
+    combineLatest([
+      this.activeCanvasService.activeTool$,
+      this.activeCanvasService.reviewOnDrawingInProgress$,
+    ])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([activeTool, isReviewOnDrawingInProgress]) => {
+        this.activeTool = activeTool;
 
-      if (this.activeTool !== 'connectedLine') {
-        this.toggleAdderElevationPane(false);
-        this.toggleAdderMode(false);
-      }
+        if (this.activeTool !== 'connectedLine') {
+          this.toggleAdderElevationPane(false);
+          this.toggleAdderMode(false);
+        }
 
-      this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;      
-    });
+        const isAutoCountTool = activeTool === TOOLS.autoCount;
+        this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
+        if (isAutoCountTool) {
+          this.isAutoCountSearchResultVisibleSubject.next(false);
+        }
+      });
+
+      this.isAutoCountSearchPatternVisible$
+        .pipe(takeWhile(() => this.alive))
+        .subscribe((isAutoCountSearchPatternVisible) => {
+          if (isAutoCountSearchPatternVisible) {
+            this.isAutoCountSearchResultVisibleSubject.next(false);
+          }
+        });
+
+      this.isAutoCountSearchResultVisible$
+        .pipe(takeWhile(() => this.alive))
+        .subscribe((isAutoCountSearchResultVisible) => {
+          if (isAutoCountSearchResultVisible) {
+            this.isAutoCountSearchPatternVisibleSubject.next(false);
+          }
+        });
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
       this.activeStyle = style;
     });
+  }
 
-    this.activeCanvasService.reviewOnDrawingInProgress$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((isReviewOnDrawingInProgress) => {
-        this.isReviewOnDrawingInProgress = isReviewOnDrawingInProgress;
-      });
-
+  private configAutoCountToaster(isAutoCountTool: boolean, isReviewOnDrawingInProgress: boolean) {        
+    this.isAutoCountToasterShown = isAutoCountTool || isReviewOnDrawingInProgress;
+    if (isReviewOnDrawingInProgress) {
+      this.autoCountToastContent = this.translocoService.translate(
+        'graphicalTakeoff.autoCountToast.contentReviewOnDrawing'
+      );
+      this.autoCountToastCancelButton = this.translocoService.translate(
+        'graphicalTakeoff.autoCountToast.cancelButtonReviewOnDrawing'
+      );
+    } else {   
+      this.autoCountToastContent = this.translocoService.translate('graphicalTakeoff.autoCountToast.toastContent');
+      this.autoCountToastCancelButton = this.translocoService.translate('graphicalTakeoff.autoCountToast.cancelButton');
+    }
   }
 
   streamActiveScale() {
@@ -669,8 +704,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;
         this.autoCountSearchPopupComponent.init(url, event.data);
-        this.isAutoCountSearchPatternVisible = true;
-        this.isAutoCountToasterShown = !this.isAutoCountToasterShown;
+        this.isAutoCountSearchPatternVisibleSubject.next(true);        
         break;
       case CANVAS_CALLBACK.toggleAdderModeCallback:
         this.toggleAdderElevationPane(event.data);
@@ -902,22 +936,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   activateAutoCountTool(): void {
+    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
+      this.removeReviewAnnotations(null); //TODO: send the search id
+    }
+
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
-    this.setActiveCommand(autoCountTool);
-    this.autoCountToastContent = this.translocoService.translate('graphicalTakeoff.autoCountToast.toastContent');
-    this.autoCountToastCancelButton = this.translocoService.translate('graphicalTakeoff.autoCountToast.cancelButton');
-    this.isAutoCountSearchResultVisible = false;
+    this.setActiveCommand(autoCountTool);    
   }
 
   onAutoCountToastCancelled(): void {
-    this.isAutoCountToasterShown = false;
+    if (this.activeCanvasService.isReviewOnDrawingInProgress) {
+      this.isAutoCountSearchResultVisibleSubject.next(true);
+      this.removeReviewAnnotations(null); //todo: set the current searchId
+    } else {
+      this.resetActiveTool();
+    }
+  }
 
+  private resetActiveTool() {
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.setActiveCommand(command);
-    if (this.isReviewOnDrawingInProgress) {
-      this.isAutoCountSearchResultVisible = true;
-      this.activeCanvasService.setReviewOnDrawingInProgress(false);      
-    }
   }
 
   toggleAdderMode(state: boolean): void {
@@ -1053,22 +1091,26 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onShowAutoCountSearchResult(e: SearchResult): void {
     if (e.isDone) {
       this.autoCountSearchResultComponent.init(e.searchId);
-      this.isAutoCountSearchResultVisible = true;
-      this.isAutoCountSearchPatternVisible = false;
-      if (this.isReviewOnDrawingInProgress) {
-        const command = this.toolsService.buildSimpleCommand(COMMAND.removeReviewAnnotations, e.searchId);
-        this.setActiveCommand(command);
-        this.isAutoCountToasterShown = false;
+      this.isAutoCountSearchResultVisibleSubject.next(true);
+      if (this.activeCanvasService.isReviewOnDrawingInProgress) {
+        this.removeReviewAnnotations(null); //TODO: send the previous search id
+      } else {
+        this.resetActiveTool();
       }
     }
   }
 
+  private removeReviewAnnotations(searchId: string) {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.removeReviewAnnotations, searchId);
+    this.setActiveCommand(command);
+  }
+
   onCloseAutoCountSearchResult(): void {
-    this.isAutoCountSearchResultVisible = false;
+    this.isAutoCountSearchResultVisibleSubject.next(false);    
   }
 
   onCloseAutoCountSearchPattern(): void {
-    this.isAutoCountSearchPatternVisible = false;
+    this.isAutoCountSearchPatternVisibleSubject.next(false);
   }
 
   private setDefaultAddersValue(): void {
@@ -1076,23 +1118,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.adderCanvasValue = this.canvasSettingsAdderValue;
   }
 
-  onReviewOnDrawing(e): void {
-    this.isAutoCountSearchResultVisible = false;
-
-    this.autoCountToastContent = this.translocoService.translate(
-      'graphicalTakeoff.autoCountToast.contentReviewOnDrawing'
-    );
-    this.autoCountToastCancelButton = this.translocoService.translate(
-      'graphicalTakeoff.autoCountToast.cancelButtonReviewOnDrawing'
-    );
-    this.isAutoCountToasterShown = true;
-    const commandArgs: any = {
-      results: e.results,
-      shape: e.shape,
-      options: e.options,
-      serachId: e.searchId,
-    };
-    const command = this.toolsService.buildSimpleCommand(COMMAND.drawReviewResults, commandArgs);
+  onReviewOnDrawing(e: ReviewResults): void {
+    this.isAutoCountSearchResultVisibleSubject.next(false);
+    const command = this.toolsService.buildSimpleCommand(COMMAND.drawReviewResults, e);
     this.setActiveCommand(command);
   }
 

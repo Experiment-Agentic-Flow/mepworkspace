@@ -52,8 +52,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { ReviewResults } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({
   providedIn: 'root',
@@ -76,17 +75,7 @@ export class CanvasManager {
     fabricExtensionsService.initialize();
 
     ActiveTool.setToolCallback = (tool: CanvasTool) => activeCanvasService.setActiveTool(tool.name);
-       
-    this.activeCanvasService.reviewOnDrawingInProgress$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((isReviewOnDrawingInProgress) => {
-      this.isReviewOnDrawingInProgress = isReviewOnDrawingInProgress;
-    });
-
   }
-
-  private unsubscribe = new Subject();
-  private isReviewOnDrawingInProgress: boolean;
 
   bindConnectedObjects(objs: any[] = null) {
     const objects = objs ? objs : ActiveCanvas.canvas.getObjects();
@@ -185,9 +174,10 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-
       if (object.type === 'circle' && object.pointText) {
-        const pointText = Decoration.drawText(object.pointText, <any>{ "position": (object.adder && object.adder > 0) ? "bottom-right" : "top-right" });
+        const pointText = Decoration.drawText(object.pointText, <any>{
+          position: object.adder && object.adder > 0 ? 'bottom-right' : 'top-right',
+        });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
@@ -369,7 +359,6 @@ export class CanvasManager {
     ActiveCanvas.foregroundCanvas?.dispose();
 
     this.keyboardEventsHandler.unbindDocumentEvents();
-    this.unsubscribe.next();
   }
 
   setActiveRevisionId(revisionId: string) {
@@ -563,7 +552,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -1024,7 +1013,7 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectLayer(properties: { groupId: string, layerId: string }) {
+  updateObjectLayer(properties: { groupId: string; layerId: string }) {
     let objectGroup: any[];
     const objectsToSave = [];
     if (!properties.groupId) {
@@ -1035,13 +1024,13 @@ export class CanvasManager {
     objectGroup.forEach((obj) => {
       if (obj) {
         obj.set({
-          layerId: properties.layerId
+          layerId: properties.layerId,
         });
 
         obj.dirty = true;
         objectsToSave.push(obj);
       }
-    })
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
@@ -1099,7 +1088,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => { },
+          cancelCallback: () => {},
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1281,8 +1270,8 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  showAnnotations() {    
-    if (!this.isReviewOnDrawingInProgress) {
+  showAnnotations() {
+    if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
       var objects = ActiveCanvas.canvas.getObjects() as any;
       for (var obj in objects) {
         if (objects.hasOwnProperty(obj)) {
@@ -1486,7 +1475,7 @@ export class CanvasManager {
     this.annotationDeleteProcessor.deleteObject(deleteObject, removeGroup);
   }
 
-  removeReviewAnnotations(reviewGroupId: string) {    
+  removeReviewAnnotations(reviewGroupId: string) {
     this.activeCanvasService.setReviewOnDrawingInProgress(false);
     DataSerializer.deleteTemporaryObjects(reviewGroupId);
     ActiveCanvas.canvas.requestRenderAll();
@@ -1696,12 +1685,13 @@ export class CanvasManager {
     }
   }
 
-  drawReviewResults(e: any) {    
+  drawReviewResults(resultsBySearchId: ReviewResults) {
     this.activeCanvasService.setReviewOnDrawingInProgress(true);
-    const results = e.results;    
-    const options = e.options;
-    const searchId = e.searchId;
-    
+
+    const results = resultsBySearchId.matches;
+    const searchId = resultsBySearchId.searchId;
+    const options: any = {};
+
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
     options.groupType = 'searchResults';
@@ -1715,7 +1705,7 @@ export class CanvasManager {
     var reviewAnnotations = [];
     for (var obj in results) {
       if (results.hasOwnProperty(obj)) {
-        if (options.ignoreCounted && results[obj].hasExisting) {
+        if (results[obj].counted) {
           options.baseFill = 'rgba(255,255,0,0.4)'; //yellow
           options.selected = false;
         } else if (results[obj].selected === true) {

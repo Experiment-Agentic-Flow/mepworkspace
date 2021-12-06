@@ -14,7 +14,10 @@ export class ActiveCanvasService {
 
   private reviewOnDrawingInProgressSubject = new BehaviorSubject<boolean>(false);
   reviewOnDrawingInProgress$ = this.reviewOnDrawingInProgressSubject.asObservable();
-  
+  public get isReviewOnDrawingInProgress(): boolean {
+    return this.reviewOnDrawingInProgressSubject.getValue();
+  }
+
   setAnnotationMode(mode: MODES) {
     this.annotationMode.next(mode);
   }
@@ -30,5 +33,4 @@ export class ActiveCanvasService {
   setReviewOnDrawingInProgress(state: boolean) {
     this.reviewOnDrawingInProgressSubject.next(state);
   }
-
 }
