@@ -313,9 +313,7 @@ export class OrchestrationEffects {
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItemSuccess),
-      withLatestFrom(this.licenseFacade.featureProWBS$),
-      filter(([_, featureProWBS]) => featureProWBS === true),
-      map(([action]) => {
+      map((action) => {
         return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
       })
     )

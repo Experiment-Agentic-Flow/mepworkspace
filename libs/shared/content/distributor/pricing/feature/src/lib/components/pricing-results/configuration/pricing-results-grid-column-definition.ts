@@ -19,16 +19,19 @@ export class PricingResultsGridColumnDefinition {
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.size'),
     });
   }
-  get priceUnit(): MEPColumnOptions {
+  get priceLaborUnit(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'priceUnit',
+      dataField: 'priceLaborUnit',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.priceUnit'),
+      alignment: 'right',
     });
   }
   get quantity(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'quantity',
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.quantity'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
     });
   }
   get acceptedPrice(): MEPColumnOptions {

@@ -123,6 +123,19 @@ describe('ObjectEventsProcessor', () => {
       ActiveCanvas.processEvent = {} as any;
     });
 
+    it('should call Utilities.clearCanvasTextObjects()', () => {
+      objectEventsProcessor.onObjectsModified({});
+
+      expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
+    });
+
+    it('should not call Utilities.clearCanvasTextObjects() when pan mode is set', () => {
+      ActiveMode.mode.name = MODES.pan;
+      objectEventsProcessor.onObjectsModified({});
+
+      expect(Utilities.clearCanvasTextObjects).not.toHaveBeenCalled();
+    });
+
     describe('checkGroupType/checkType', () => {
       ['connectedPolygon', 'dimensionLine', 'pointGroup', 'highlighterLine', 'arrow', 'searchResults'].forEach(
         (testCase) => {
@@ -364,7 +377,7 @@ describe('ObjectEventsProcessor', () => {
 
       expect(Utilities.clearCanvasTextObjects).toHaveBeenCalled();
     });
-
+    
     describe('polygon', () => {
       let connectedPolygon,
         connectedPolygonCircle,

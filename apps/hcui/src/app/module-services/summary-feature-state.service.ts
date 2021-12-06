@@ -32,7 +32,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
   drawings$: Observable<Drawing>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   isContactsPanelVisible$: Observable<boolean>;
@@ -80,7 +79,6 @@ export class SummaryFeatureStateService extends StateService implements SummaryS
       })
     );
     this.estimateWbsTrees$ = hcuiEstimatesFacade.wbsTreeList$;
-    this.isFeatureProWbsEnabled$ = licenseFacade.featureProWBS$;
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;

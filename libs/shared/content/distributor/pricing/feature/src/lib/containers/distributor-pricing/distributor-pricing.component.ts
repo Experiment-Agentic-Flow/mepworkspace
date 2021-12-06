@@ -43,7 +43,7 @@ export class DistributorPricingComponent implements OnInit {
         return [
           ...this.startingBreadcrumb,
           {
-            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings'),
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors'),
             path: this.stateService.pricingRoute,
           },
         ];
@@ -51,7 +51,7 @@ export class DistributorPricingComponent implements OnInit {
         return [
           ...this.startingBreadcrumb,
           {
-            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.priceSettings'),
+            name: this.translocoService.translateObject('distributorPricing.priceSettingsPage.pickDistributors'),
             path: this.stateService.pricingRoute,
           },
           {

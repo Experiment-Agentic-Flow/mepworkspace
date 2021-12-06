@@ -1,5 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import {
+  Catalog,
+  ContentProvider,
+  EstimateLineItem,
+} from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
@@ -19,6 +23,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
   @Input() hasGraphicalTakeoff: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
+  @Output() replicationSuccess = new EventEmitter();
 
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
@@ -30,7 +35,9 @@ export class TakeoffReplaceItemComponent implements OnInit {
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
 
-  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+  constructor(
+    private stateService: StateService,
+    private estimateItemService: EstimateLineItemService  ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -51,7 +58,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
       });
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -69,15 +76,14 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.selectedItem$
-      .subscribe((selectedItem: { data: any }) => {
-        const selecteItemData = selectedItem.data;
-        if (selecteItemData == null) {
-          this.enableReplaceItemButton.next(false);
-          return;
-        }
-        this.enableReplaceItemButton.next(true);
-      });
+    options.api.events.selectedItem$.subscribe((selectedItem: { data: any }) => {
+      const selecteItemData = selectedItem.data;
+      if (selecteItemData == null) {
+        this.enableReplaceItemButton.next(false);
+        return;
+      }
+      this.enableReplaceItemButton.next(true);
+    });
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
@@ -89,6 +95,10 @@ export class TakeoffReplaceItemComponent implements OnInit {
     this.activeToolbarItemSubject.next(toolbarItem);
     this.selectedCustomItems = [];
     this.enableReplaceItemButton.next(false);
+  }
+
+  onReplaceItemClicked() {
+    this.isSpinnerVisible = true;
   }
 
   private closePanel() {
