@@ -3,7 +3,7 @@ import { ScaleType } from "./scale-type";
 
 export interface Scale {
   id: string;
-  identifier?: Platformidentifier;
+  identifier?: Platformidentifier | any;
   name: string;
   screenLength: number;
   screenUnitType?: string;

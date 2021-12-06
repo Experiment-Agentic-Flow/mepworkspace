@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { TakeoffGuard } from './takeoff.guard';
 import { EMPTY, of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';

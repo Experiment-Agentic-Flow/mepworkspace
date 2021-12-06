@@ -1,12 +1,12 @@
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { map, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
 import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-finalmaster',
@@ -18,7 +18,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
   isV2Estimate: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService, private estimatesFacade: EstimatesFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService, private estimatesFacade: HcuiEstimatesFacade) { }
   alive= true;
   materialPricingModel: MaterialPricingModel;
   materialPricingState: MaterialPricingModel;

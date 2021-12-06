@@ -2,7 +2,11 @@ import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { STYLES_FEATURE_KEY, StylesState, StylesPartialState } from './styles.reducer';
 
 const getStylesState = createFeatureSelector<StylesPartialState, StylesState>(STYLES_FEATURE_KEY);
-const getStyles = createSelector(getStylesState, (state: StylesState) => state.styles);
+const getStyles = createSelector(getStylesState, (state: StylesState) =>
+  state.styles.map((style) => {
+    style.opacity = transparencyToOpacity(style.transparency);
+    return style;
+  }));
 const isStylesLoaded = createSelector(getStylesState, (state: StylesState) => state.stylesLoaded);
 const isPopupVisible = createSelector(getStylesState, (state) => state.popupVisible);
 const isStyleSaving = createSelector(getStylesState, (state: StylesState) => state.isStyleSaving);
@@ -14,12 +18,15 @@ const getSelectedStyleId = createSelector(getStylesState, (state) => state.selec
 const menuItemDisabled = createSelector(getSelectedStyleId, (selectedStyleId) => selectedStyleId === null);
 
 export const stylesQuery = {
-    getStyles,
-    isStylesLoaded,
-    isPopupVisible,
-    isStyleSaving,
-    getActiveStyle,
-    menuItemDisabled,
-    getActiveStyleId,
-    getSelectedStyleId
+  getStyles,
+  isStylesLoaded,
+  isPopupVisible,
+  isStyleSaving,
+  getActiveStyle,
+  menuItemDisabled,
+  getActiveStyleId,
+  getSelectedStyleId
 };
+
+const transparencyToOpacity  = (transparency: number) =>
+  (transparency && transparency <= 100 && transparency >= 0) ? ((100 - transparency) / 100) : 1;

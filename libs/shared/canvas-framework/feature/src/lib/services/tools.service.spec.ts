@@ -171,6 +171,7 @@ describe('ToolsService', () => {
       materialJointId: 'ddd',
       systemId: 'eee',
       isAddition: true,
+      style: {}
     };
 
     const expected = {
@@ -179,6 +180,7 @@ describe('ToolsService', () => {
       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
+      style: {}
     };
 
     const result = toolsService.createTakeoffArgs(fakeData);
@@ -335,8 +337,10 @@ describe('ToolsService', () => {
         linePattern:'linePattern',
         circleStyle: 'circle',
         radius: 2,
+        pointText: 'point-text',
         layerId: 'default',
-        styleId: 'default'
+        styleId: 'default',
+        opacity: 0,
       });
 
       expect(tool).toEqual({
@@ -345,7 +349,7 @@ describe('ToolsService', () => {
           ...toolsProvider.connectedLine.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default'},
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0},
 
         },
       });
@@ -363,8 +367,10 @@ describe('ToolsService', () => {
         linePattern:'linePattern',
         circleStyle: 'circle',
         radius: 2,
+        pointText: 'point-text',
         layerId: 'default',
-        styleId: 'default'
+        styleId: 'default',
+        opacity: 0,
       });
 
       expect(tool).toEqual({
@@ -373,7 +379,7 @@ describe('ToolsService', () => {
           ...toolsProvider.pointGroup.tool,
           isAddition: true,
           groupId: 'gid',
-          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default'}
+          style: { fill: 'fill', stroke:'stroke', strokeWidth: 2, linePattern:'linePattern', circleStyle: 'circle', radius: 2, layerId: 'default', styleId: 'default',  pointText: 'point-text', opacity: 0}
         },
       });
     });

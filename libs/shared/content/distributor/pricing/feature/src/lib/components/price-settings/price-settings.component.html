@@ -1,21 +1,40 @@
-<div class="price-setting-container" *transloco="let t; read: 'distributorPricing'">
+<div
+  class="price-setting-container"
+  *transloco="let t; read: 'distributorPricing.priceSettingsPage'"
+  [mepBusy]="isBusy"
+  mepBusySize="large"
+  mepBusyPosition="centre"
+>
   <div class="title">
-    <h2 class="items" id="priceSettingsTitle">{{ t('priceSettings') }}</h2>
+    <h2 class="items" id="priceSettingsTitle">{{ t('pickDistributors') }}</h2>
+
     <div class="items action-items">
       <button id="btnCancel" class="theme-button-secondary action-item" (click)="onCancelClick()">
         {{ t('cancel') }}
       </button>
+      <div class="action-item" #getPricesButton>
+        <button
+          id="btnGetPrices"
+          class="theme-button-primary action-item"
+          [ngClass]="{ 'btn-disabled': selectedDistributors?.length === 0 }"
+          (click)="onGetPrices()"
+        >
+          {{ t('getPrices') }}
+        </button>
+        <dx-tooltip
+          [target]="getPricesButton"
+          position="bottom"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t(selectedDistributors?.length > 0 ? 'getPricesTooltip' : 'getPricesDisableTooltip') }}</p>
+          </div>
+        </dx-tooltip>
+      </div>
     </div>
   </div>
-  <div class="title">
-    <h4 id="distributorGridTitle">{{ t('distributorsGrid.listTitle') }}</h4>
-  </div>
-  <div
-    class="price-setting-distributors-grid-container"
-    [mepSpinner]="showBusy"
-    mepSpinnerSize="medium"
-    mepSpinnerPosition="centre"
-  >
+  <div class="price-setting-distributors-grid-container">
     <mep-grid
       #distributorsGrid
       id="distributorsGrid"
