@@ -6,7 +6,7 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProjectsGridConfig {
   options: MEPGridOptions;
@@ -14,7 +14,7 @@ export class ProjectsGridConfig {
   constructor(private columnDefinitions: ProjectsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
-      toolbarOptions: createToolbarOptions()
+      toolbarOptions: createToolbarOptions(),
     });
   }
 
@@ -25,7 +25,5 @@ export class ProjectsGridConfig {
   private getGridColumns() {
     const { name, startDate, endDate, createdOn, modifiedOn, modifiedBy } = this.columnDefinitions;
     return [name, startDate, endDate, createdOn, modifiedOn, modifiedBy];
-    
   }
 }
-
