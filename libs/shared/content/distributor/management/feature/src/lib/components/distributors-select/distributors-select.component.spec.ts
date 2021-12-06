@@ -77,7 +77,7 @@ describe('DistributorsSelectComponent', () => {
 
   describe('distributorsGrid', () => {
     it('grid selection should emit selected distributors', () => {
-      const emitSpy = spyOn(component.selectDistributors, 'emit');
+      const emitSpy = spyOn(component.selectionChanged, 'emit');
       const distributorsMock = <any>[{ distributorId: 'id', name: 'example' }];
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
