@@ -11,9 +11,8 @@ describe('ProjectsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ProjectsHcuiComponent ]
-    })
-    .compileComponents();
+      declarations: [ProjectsHcuiComponent],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

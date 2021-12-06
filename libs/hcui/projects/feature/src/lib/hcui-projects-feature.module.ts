@@ -3,7 +3,6 @@ import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/featur
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { ProjectsHcuiComponent } from './containers/projects/projects.component';
 
-
 @NgModule({
   imports: [SharedProjectsFeatureModule, SharedUiModule],
   declarations: [ProjectsHcuiComponent],

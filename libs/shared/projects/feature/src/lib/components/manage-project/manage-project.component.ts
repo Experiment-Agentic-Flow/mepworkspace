@@ -1,8 +1,16 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { ProjectModel, ProjectUser, ProjectUserRole, ProjectStatus, ProjectUserStatus, SaveProjectConfig, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
+import {
+  ProjectModel,
+  ProjectUser,
+  ProjectUserRole,
+  ProjectStatus,
+  ProjectUserStatus,
+  SaveProjectConfig,
+  UserDetailsResponse,
+} from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { filter, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { EmailInputComponent } from '@hcworkspace/shared/ui';
 import { Subject } from 'rxjs';
 
@@ -36,7 +44,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       projectDescription: [],
       startDate: [],
       endDate: [],
-      projectUsers: []
+      projectUsers: [],
     });
   }
 
@@ -63,8 +71,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       this.projectsFacade.connectLicenseId$.pipe(takeUntil(this.unsubscribe)).subscribe((licenseId) => {
         const config: SaveProjectConfig = {
           project: this.getProject(licenseId),
-          usersToAdd: this.getUsersToAdd(true)
-        }
+          usersToAdd: this.getUsersToAdd(true),
+        };
         this.projectsFacade.createProject(config);
       });
     } else {
@@ -72,18 +80,17 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
         project: this.getProject(null),
         usersToAdd: this.getUsersToAdd(false),
         usersToRemove: this.getUsersToRemove(),
-        currentUserRole: this.projectData.currentUserRole
-      }
+        currentUserRole: this.projectData.currentUserRole,
+      };
       this.projectsFacade.editProject(config);
     }
 
-    this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status)  => {
-      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess){
+    this.projectsFacade.projectStatus$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
+      if (status === ProjectStatus.CreateProjectSuccess || status === ProjectStatus.EditProjectSuccess) {
         this.isFormSubmitted = false;
         this.closePopUp();
         this.showSpinner = false;
-      }
-      else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed){
+      } else if (status === ProjectStatus.CreateProjectFailed || status === ProjectStatus.EditProjectFailed) {
         this.showSpinner = false;
       }
     });
@@ -96,7 +103,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
       description: this.projectForm.value.projectDescription,
       startDate: this.projectForm.value.startDate,
       endDate: this.projectForm.value.endDate,
-      licenseId: licenseId
+      licenseId: licenseId,
     };
   }
 
@@ -108,7 +115,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   }
 
   setEditValues() {
-    this.projectsFacade.selectedProjectUsers$.pipe(takeUntil(this.unsubscribe)).subscribe(projectUsers => {
+    this.projectsFacade.selectedProjectUsers$.pipe(takeUntil(this.unsubscribe)).subscribe((projectUsers) => {
       projectUsers = projectUsers ?? [];
       this.selectedProjectUsers = projectUsers;
       const userEmails = this.getUsersForView(projectUsers);
@@ -119,7 +126,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
         projectDescription: this.projectData?.description ?? '',
         startDate: this.projectData?.startDate ?? null,
         endDate: this.projectData?.endDate ?? null,
-        projectUsers: userEmails
+        projectUsers: userEmails,
       });
     });
   }
@@ -140,8 +147,8 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
     const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
     const removedUserList: ProjectUser[] = [];
 
-    this.selectedProjectUsers.forEach(user => {
-      const isRemovedUser = !formEmailList.some(email => email.toLowerCase() === user.email.toLowerCase());
+    this.selectedProjectUsers.forEach((user) => {
+      const isRemovedUser = !formEmailList.some((email) => email.toLowerCase() === user.email.toLowerCase());
       const isValidRemoval = user.tiduuid !== this.currentUserId && user.status !== ProjectUserStatus.REMOVED;
       if (isRemovedUser && isValidRemoval) {
         removedUserList.push({ id: user.id, email: user.email });
@@ -153,14 +160,16 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
 
   getUsersToAdd(isNewProject: boolean) {
     const formEmailList: string[] = this.projectForm.value.projectUsers?.emails ?? [];
-    const formUserList = formEmailList.map(email => ({ email: email, role: ProjectUserRole.ADMIN }));
+    const formUserList = formEmailList.map((email) => ({ email: email, role: ProjectUserRole.ADMIN }));
     if (isNewProject) {
       return formUserList;
     }
 
-    const addedUserList = formUserList.filter(formUser => {
-      const isNewProjectUser = !this.selectedProjectUsers.some(user => user.email.toLowerCase() === formUser.email.toLowerCase());
-      const isReAddedUser = this.selectedProjectUsers.some(user => {
+    const addedUserList = formUserList.filter((formUser) => {
+      const isNewProjectUser = !this.selectedProjectUsers.some(
+        (user) => user.email.toLowerCase() === formUser.email.toLowerCase()
+      );
+      const isReAddedUser = this.selectedProjectUsers.some((user) => {
         return user.email.toLowerCase() === formUser.email.toLowerCase() && user.status === ProjectUserStatus.REMOVED;
       });
       return isNewProjectUser || isReAddedUser;
@@ -170,11 +179,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy {
   }
 
   getUsersForView(projectUsers: UserDetailsResponse[]) {
-    const filteredUsers = projectUsers.filter(user => {
+    const filteredUsers = projectUsers.filter((user) => {
       // Ignore the current user and any deleted users
       return user.tiduuid !== this.currentUserId && user.status !== ProjectUserStatus.REMOVED;
     });
-    return filteredUsers.map(user => user.email);
+    return filteredUsers.map((user) => user.email);
   }
 
   ngOnDestroy() {
