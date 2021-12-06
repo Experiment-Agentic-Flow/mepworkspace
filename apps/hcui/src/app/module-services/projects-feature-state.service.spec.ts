@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ProjectsHcuiFeatureStateService} from './projects-feature-state.service';
+import { ProjectsFeatureStateService } from './projects-feature-state.service';
 import { of } from 'rxjs';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -9,34 +9,36 @@ describe('ProjectsFeatureStateService', () => {
   const LicenseFacadeStub = <any>{
     license$: of({
       accountId: '123456',
-      sku: "TEST_SKU"
+      sku: 'TEST_SKU',
+      uuid: '111',
     }),
   };
 
-  const estimatesFacadeStub =  <any>{
+  const estimatesFacadeStub = <any>{
     estimatesForProjectStatus$: of(ProjectStatus.DeleteAllEstimatesForProjectSuccess),
-    deleteAllEstimatesForProject(){},
-    clearSelectedEstimate() {}
+    deleteAllEstimatesForProject() {},
+    clearSelectedEstimate() {},
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        ProjectsHcuiFeatureStateService,
+        ProjectsFeatureStateService,
         { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
-        { provide: HcuiEstimatesFacade,  useFactory: () => estimatesFacadeStub  },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     });
   });
 
   describe('licenseId$', () => {
     it('should provide the license', () => {
-      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
+      const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
       subject.license$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual({
         accountId: '123456',
-        sku: "TEST_SKU"
+        sku: 'TEST_SKU',
+        uuid: '111',
       });
     });
   });
@@ -46,19 +48,19 @@ describe('ProjectsFeatureStateService', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
 
       const deleteAllEstimatesSpy = spyOn(estimatesFacade, 'deleteAllEstimatesForProject');
-      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
+      const subject = TestBed.inject(ProjectsFeatureStateService);
 
-      subject.deleteAllEstimatesForProject("PROJECT_123");
+      subject.deleteAllEstimatesForProject('PROJECT_123');
 
-      expect(deleteAllEstimatesSpy).toHaveBeenCalledWith("PROJECT_123");
+      expect(deleteAllEstimatesSpy).toHaveBeenCalledWith('PROJECT_123');
     });
   });
 
   describe('estimatesForProjectStatus$', () => {
     it('should return the status of deleting all estimates for a project', () => {
-      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
+      const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
-      subject.estimatesForProjectStatus$.subscribe(e => emits.push(e));
+      subject.estimatesForProjectStatus$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
     });
   });
@@ -68,7 +70,7 @@ describe('ProjectsFeatureStateService', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
 
       const clearEstimateSpy = spyOn(estimatesFacade, 'clearSelectedEstimate');
-      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
+      const subject = TestBed.inject(ProjectsFeatureStateService);
 
       subject.clearSelectedEstimate();
 
@@ -80,12 +82,20 @@ describe('ProjectsFeatureStateService', () => {
     it('should return the status of if there are any estimates without a projectId assigned', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
       estimatesFacade.hasEstimatesWithoutAProject$ = of(true);
-      const subject = TestBed.inject(ProjectsHcuiFeatureStateService);
+      const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
 
-      subject.hasEstimatesWithoutAProject$.subscribe(e => emits.push(e));
+      subject.hasEstimatesWithoutAProject$.subscribe((e) => emits.push(e));
 
       expect(emits[0]).toEqual(true);
+    });
+  });
+  describe('userId$', () => {
+    it('should provide the userId$', () => {
+      const subject = TestBed.inject(ProjectsFeatureStateService);
+      const emits = [];
+      subject.userId$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual('111');
     });
   });
 });
