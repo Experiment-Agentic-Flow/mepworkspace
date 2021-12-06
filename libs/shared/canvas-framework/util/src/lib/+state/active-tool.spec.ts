@@ -191,27 +191,27 @@ describe('ActiveTool', () => {
     });
 
     it('should set pointText if given', () => {
-      ActiveTool.properties.pointText = 'given text';
+      ActiveTool.properties.pointText = 'existing text';
       ActiveTool.changeProperties({ pointText: 'given text' });
       expect(ActiveTool.properties.pointText).toBe('given text');
     });
 
     it('should NOT set pointText if NOT given', () => {
-      ActiveTool.properties.pointText = null;
+      ActiveTool.properties.pointText = 'existing text';
       ActiveTool.changeProperties({});
-      expect(ActiveTool.properties.pointText).toBeNull();
+      expect(ActiveTool.properties.pointText).toBe('existing text');
     });
 
     it('should set linePattern if given', () => {
-      ActiveTool.properties.pointText = null;
-      ActiveTool.changeProperties({ linePattern: { name: 'Some', strokeDashArray: null } });
-      expect(ActiveTool.properties.linePattern).toEqual({ name: 'Some', strokeDashArray: null });
+      ActiveTool.properties.linePattern = { name: 'Solid', strokeDashArray: [1, 0] };
+      ActiveTool.changeProperties({ linePattern: { name: 'Some', strokeDashArray: [0, 1] } });
+      expect(ActiveTool.properties.linePattern).toEqual({ name: 'Some', strokeDashArray: [0, 1] });
     });
 
     it('should NOT set linePattern if NOT given', () => {
-      ActiveTool.properties.linePattern = null;
+      ActiveTool.properties.linePattern = { name: 'Solid', strokeDashArray: null };
       ActiveTool.changeProperties({});
-      expect(ActiveTool.properties.linePattern).toBeNull();
+      expect(ActiveTool.properties.linePattern).toEqual({ name: 'Solid', strokeDashArray: null });
     });
   });
 
