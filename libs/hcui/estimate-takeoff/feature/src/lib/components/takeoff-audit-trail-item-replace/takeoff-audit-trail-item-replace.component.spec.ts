@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
@@ -14,6 +14,7 @@ import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.co
 import { ContentSearchComponent } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
+import { TakeoffContentService } from '../../services/takeoff-content.service';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -48,10 +49,20 @@ describe('TakeoffReplaceItemComponent', () => {
       accessToken$: of(),
       selectedDrawing$: of(<Drawing>{}),
     });
+
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
       getDataSourceConfiguration() { },
       addAssemblyItem() { },
     };
+
+    const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any> {
+      selectedLineItem$: of()
+    }
+
+    const contentServiceStub: TakeoffContentService = <any> {
+      prepareContentForTakeoff() {}
+    }
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [TakeoffReplaceItemComponent, SliderPanelMockComponent,
@@ -62,6 +73,8 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: TakeoffContentService, useFactory: () => contentServiceStub }
       ],
     });
   });
