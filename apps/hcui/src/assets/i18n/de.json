@@ -718,6 +718,7 @@
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
       "material": "Material",
+      "itemIs": "Artikel ist",
       "itemType": "Artikeltyp",
       "manufacturer": "Hersteller",
       "quantityIs": "Menge ist",
@@ -823,7 +824,8 @@
     },
     "replaceItem": {
       "title": "Artikel ersetzen",
-      "findAMatchTitle": "[Find A Match]"
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "Zu ersetzender Artikel"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
