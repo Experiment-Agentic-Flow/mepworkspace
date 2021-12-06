@@ -53,7 +53,7 @@ import {
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
-import { GainsightModule } from '@hcworkspace/gainsight';
+import { SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
@@ -225,7 +225,6 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-access';
-import { GainsightConfigService as HcuiGainsightConfigService } from '@hcworkspace/gainsight';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -329,10 +328,6 @@ import { GainsightConfigService as HcuiGainsightConfigService } from '@hcworkspa
       provide: GainsightConfigService,
       useValue: gainsightConfig,
     },
-    {
-      provide: HcuiGainsightConfigService,
-      useValue: gainsightConfig,
-    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -379,7 +374,7 @@ import { GainsightConfigService as HcuiGainsightConfigService } from '@hcworkspa
       },
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
-    GainsightModule,
+    SharedGainsightDataAccessModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),

@@ -1,7 +1,6 @@
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
-import * as LogRocket from 'logrocket';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 
