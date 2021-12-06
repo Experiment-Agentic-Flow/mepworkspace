@@ -449,6 +449,7 @@ export default class ConnectedLineTool extends AnnotationTool {
           groupType: AnnotationsConstants.GROUP_TYPE.connectedLine,
           takeoffId: this.objectsToSave[this.objectsToSave.length - 1].takeoffId,
           takeoffItem: this.objectsToSave[this.objectsToSave.length - 1].takeoffItem,
+          opacity: this.objectsToSave[this.objectsToSave.length - 1].opacity,
         };
 
         CallbackHandler.invoke({
@@ -595,6 +596,7 @@ export default class ConnectedLineTool extends AnnotationTool {
         this.options.jobId = lastCircle.jobId;
         this.options.jobName = lastCircle.jobName;
         this.options.elevation = lastCircle.elevation;
+        this.options.opacity = lastCircle.opacity;
         this.additionStarts = group.length;
         this.checkedDetailScale = true;
         this.options.counted = true;
@@ -721,6 +723,7 @@ export default class ConnectedLineTool extends AnnotationTool {
       detailScaleMultiplier: null,
       workspaceId: '',
       elevation: 0,
+      opacity: runInfo.opacity,
     };
     return continuedRunOptions;
   }

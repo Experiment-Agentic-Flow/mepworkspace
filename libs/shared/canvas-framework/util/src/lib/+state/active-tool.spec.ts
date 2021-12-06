@@ -190,6 +190,18 @@ describe('ActiveTool', () => {
       expect(ActiveTool.properties.layerId).toBe('default');
     });
 
+    it('should set opacity if given', () => {
+      ActiveTool.properties.opacity = 0;
+      ActiveTool.changeProperties({ opacity: 10 });
+      expect(ActiveTool.properties.opacity).toBe(10);
+    });
+
+    it('should NOT set opacity if NOT given', () => {
+      ActiveTool.properties.opacity = 0;
+      ActiveTool.changeProperties({});
+      expect(ActiveTool.properties.opacity).toBe(0);
+    });
+
     it('should set pointText if given', () => {
       ActiveTool.properties.pointText = 'existing text';
       ActiveTool.changeProperties({ pointText: 'given text' });
