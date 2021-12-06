@@ -12,7 +12,7 @@ import { of, EMPTY } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import { ApplicationSettingsFacade, ApplicationSettingsConfigService, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';

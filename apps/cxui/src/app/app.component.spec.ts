@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -38,6 +39,13 @@ describe('AppComponent', () => {
           useFactory: () =>
             MockService(LogRocketService, {
               initLogRocket(): void {},
+            }),
+        },
+        {
+          provide: AptrinsicService,
+          useFactory: () =>
+            MockService(AptrinsicService, {
+              initializeGainsight() {},
             }),
         },
       ],

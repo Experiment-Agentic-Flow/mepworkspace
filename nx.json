@@ -52,9 +52,6 @@
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
-    "gainsight": {
-      "tags": ["scope:legacy"]
-    },
     "estimate-models": {
       "tags": ["scope:shared", "type:model"]
     },

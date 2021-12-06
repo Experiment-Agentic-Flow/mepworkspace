@@ -11,6 +11,7 @@ import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from
 import { StateService } from '../../application-services/state.service';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Router } from '@angular/router';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-drawing',
@@ -57,9 +58,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   pendingConversions$ = this.drawingsFacade.pendingConversions$;
   conversionResults$ = this.drawingsFacade.conversionResults$;
-
-  DU_FileType = "DrawingFileType";
-  DU_InvalidFileType = "Non-PDF Drawing Uploaded";
 
   constructor(
     private config: DrawingsDataAccessConfig,
@@ -114,8 +112,8 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
   fileUploadInvalidType(event: FileUploadInvalidEvent) {
-    this.aptrinsic.aptrinsicTrack(this.DU_InvalidFileType, {
-      [this.DU_FileType]: event.fileType.toLowerCase().trim(),
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.DU_InvalidFileType, {
+      [aptrinsicEvents.DU_FileType]: event.fileType.toLowerCase().trim(),
     });
   }
 
