@@ -1,3 +1,4 @@
+import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { RouterModule, Route } from '@angular/router';
@@ -138,6 +139,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffDuplicateItemComponent,
     TakeoffCreateCustomItemComponent,
     TakeoffReplaceItemComponent,
+    TakeoffItemToReplaceGridComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [
