@@ -1,6 +1,7 @@
 import { InjectionToken } from '@angular/core';
 
 export interface GainsightConfig {
+  apiUrl: string;
   productKey: string;
   // Bot IDs
   ID_KnowledgeBot: string;
