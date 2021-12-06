@@ -717,6 +717,7 @@
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
+      "itemIs": "L'article est basé sur",
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "quantityIs": "La quantité est",
@@ -822,7 +823,8 @@
     },
     "replaceItem": {
       "title": "Remplacer l'article",
-      "findAMatchTitle": "[Find A Match]"
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "Article à remplacer"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
