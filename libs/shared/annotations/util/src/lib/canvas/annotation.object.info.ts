@@ -60,6 +60,16 @@ export class AnnotationObjectInfo {
     }
   }
 
+  static supportAddPointToLine(obj) {
+    if (!obj || !obj.type || !obj.groupType) {
+      return false;
+    }
+
+    const isLine = obj.type === AnnotationsConstants.TYPE.line && obj.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+
+    return !obj.isIsometric && isLine;
+  }
+
   static supportSplit(obj, group, subGroup) {
     if (!obj || !obj.groupType || !Array.isArray(group)) {
       return false;
