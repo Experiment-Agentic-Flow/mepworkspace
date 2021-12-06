@@ -52,6 +52,25 @@ describe('AnnotationObjectInfo', () => {
     });
   });
 
+  describe('isLinked', () => {
+    [
+      { expected: true, isTakeoffType: true, takeoffId: 'foo42' },
+      { expected: false, isTakeoffType: false, takeoffId: 'foo42' },
+      { expected: false, isTakeoffType: true, takeoffId: null },
+      { expected: false, isTakeoffType: true }
+    ].forEach(({expected, isTakeoffType, takeoffId}) => {
+      it(`should return ${expected} when isTakeoffType is ${isTakeoffType} and takeoffId is ${takeoffId}`, () => {
+        const typeSpy = spyOn(annotationObjectInfo, 'isTakeoffType').and.returnValue(isTakeoffType);
+        const testObject = <any>{ takeoffId: takeoffId };
+
+        const result = annotationObjectInfo.isLinked(testObject);
+
+        expect(result).toBe(expected);
+        expect(typeSpy).toHaveBeenCalledWith(testObject);
+      })
+    });
+  });
+
   describe('isWorkspace()', () => {
     [
       { expected: true, type: 'rectangleWorkspace' },
@@ -168,7 +187,19 @@ describe('AnnotationObjectInfo', () => {
       });
     });
 
+    it(`should return false if the clicked object is a linked (aka takeoff) annotation`, () => {
+      const linkedSpy = spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(true);
+      const clickedObject = { id: 'foo42', groupType: 'connectedLine' };
+      const group = [{ id: 'group1', groupType: 'connectedLine' }];
+
+      const result = AnnotationObjectInfo.supportSplit(clickedObject, group, []);
+
+      expect(result).toBe(false);
+      expect(linkedSpy).toHaveBeenCalledWith(clickedObject);
+    });
+
     it(`should return false if there is a multipage link`, () => {
+      spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
       const multiSpy = spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
       const clickedObject = { id: 'foo42', groupType: 'connectedLine' };
       const group = [{ id: 'group1', groupType: 'connectedLine' }];
@@ -182,6 +213,7 @@ describe('AnnotationObjectInfo', () => {
     describe('clicked object is in a point group or search results', () => {
       [undefined, null, 'abc123'].forEach(selectedObjects => {
         it(`should return false when the selected objects (sub group) is ${selectedObjects}`, () => {
+          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
           spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
           const clickedObject = { id: 'foo42', groupType: 'pointGroup' };
           
@@ -193,6 +225,7 @@ describe('AnnotationObjectInfo', () => {
 
       ['pointGroup', 'searchResults'].forEach(type => {
         it(`should return false when splitting ${type} and all points in group are selected`, () => {
+          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
           spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
           const clickedObject = { id: 'foo42', groupType: type };
           const selectedObjects = [{ id: 'foo42', groupType: type }, { id: 'bar43', groupType: type }];
@@ -206,6 +239,7 @@ describe('AnnotationObjectInfo', () => {
 
       ['pointGroup', 'searchResults'].forEach(type => {
         it(`should return true when splitting ${type} and NOT all points in group are selected`, () => {
+          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
           spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
           const clickedObject = { id: 'foo42', groupType: type };
           const selectedObjects = [{ id: 'foo42', groupType: type }];
@@ -224,6 +258,7 @@ describe('AnnotationObjectInfo', () => {
         { position: 'last', objId: 'e5' }
       ].forEach(({ position, objId }) => {
         it(`should return false if splitting on ${position} point in line`, () => {
+          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
           spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
   
           const clickedObject = { id: objId, groupType: 'connectedLine', type: 'circle' };
@@ -251,6 +286,7 @@ describe('AnnotationObjectInfo', () => {
       ].forEach(({ description, objType, objId, isIsometric }) => {
 
         it(`should return ${!isIsometric} if splitting on ${description} and isIsometric is ${isIsometric}`, () => {
+          spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
           spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
   
           const clickedObject = { id: objId, groupType: 'connectedLine', type: objType, isIsometric: isIsometric };
@@ -275,6 +311,7 @@ describe('AnnotationObjectInfo', () => {
 
     describe('clicked object has unknown group type', () => {
       it(`should return false`, () => {
+        spyOn(AnnotationObjectInfo.prototype, 'isLinked').and.returnValue(false);
         spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
         const clickedObject = { id: 'foo42', groupType: 'mahnahmahnah' };
         const selectedObjects = [{ id: 'foo42', groupType: 'mahnahmahnah' }];
