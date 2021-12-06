@@ -6,7 +6,7 @@ import { GainsightUser, GainsightAccount } from '@hcworkspace/shared/gainsight/m
 describe('Aptrinsic Service', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      providers: [{ provide: GainsightConfigService, useValue: {} }],
+      providers: [{ provide: GainsightConfigService, useValue: {apiUrl: 'https://web-sdk.aptrinsic.com/api'} }],
     })
   );
 
@@ -84,7 +84,6 @@ describe('Aptrinsic Service', () => {
     it('should provide an aptrinsic initialization function when not initialized', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -96,7 +95,6 @@ describe('Aptrinsic Service', () => {
     it('should set the an array of params when the aptrinsic initialization function is executed', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -109,7 +107,6 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.inject(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -122,7 +119,6 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.inject(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // tslint:disable-next-line: deprecation
       spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });
@@ -134,7 +130,7 @@ describe('Aptrinsic Service', () => {
 
       // Assert
       expect(pageElement.appendChild).toHaveBeenCalledWith({
-        src: 'http://aptrinsic-uri/aptrinsic.js?a=product-key',
+        src: 'https://web-sdk.aptrinsic.com/api/aptrinsic.js?a=product-key',
         type: 'text/javascript',
         async: true,
       });

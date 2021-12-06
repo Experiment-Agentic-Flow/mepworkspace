@@ -7,8 +7,6 @@ import { GainsightConfig } from '../config/gainsight.config';
   providedIn: 'root',
 })
 export class AptrinsicService {
-  apiUri = 'https://web-sdk.aptrinsic.com/api';
-
   ID_KnowledgeBot: string;
 
   constructor(@Inject(GainsightConfigService) protected config: GainsightConfig) {
@@ -23,7 +21,7 @@ export class AptrinsicService {
       };
     window['aptrinsic'].p = this.config.productKey;
     const node = document.createElement('script');
-    node.src = this.apiUri + '/aptrinsic.js?a=' + this.config.productKey;
+    node.src = this.config.apiUrl + '/aptrinsic.js?a=' + this.config.productKey;
     node.type = 'text/javascript';
     node.async = true;
     document.getElementsByTagName('head')[0].appendChild(node);
