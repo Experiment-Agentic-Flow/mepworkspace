@@ -149,16 +149,16 @@ describe('TakeoffAuditTrailGridConfig', () => {
       isAutomaticFittingsEnabled: true,
       expectedResult: [
         {
+          key: 'Automatic',
+          translation: 'Automatic',
+        },
+        {
           key: 'Manual',
           translation: 'Manual',
         },
         {
           key: '3D Model',
           translation: 'Model3D',
-        },
-        {
-          key: 'Automatic',
-          translation: 'Automatic',
         },
       ],
     },
@@ -181,12 +181,12 @@ describe('TakeoffAuditTrailGridConfig', () => {
       isAutomaticFittingsEnabled: true,
       expectedResult: [
         {
-          key: 'Manual',
-          translation: 'Manual',
-        },
-        {
           key: 'Automatic',
           translation: 'Automatic',
+        },
+        {
+          key: 'Manual',
+          translation: 'Manual',
         },
       ],
     },
@@ -201,7 +201,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
       ],
     },
   ].forEach((testCase) => {
-    it('should show the origin value', () => {
+    it('should show the origin value in the alphabetical order', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = (text) => {
         if (text === 'origin.Manual') {

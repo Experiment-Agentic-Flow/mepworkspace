@@ -391,7 +391,7 @@ describe('EstimateTakeoffStateService', () => {
     expect(result).toEqual(true);
   });
 
-  it('should return selectedEstimate$ from LicenseFacade', () => {
+  it('should return selectedEstimate$ from HcuiEstimatesFacade', () => {
     const estimate: Estimate = <any>{
       id: 'id',
       industry: DiscriminatorIndustry.Electrical,

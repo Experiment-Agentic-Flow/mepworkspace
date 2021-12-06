@@ -394,7 +394,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(result).toEqual([['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]);
     });
 
-    it('should apply catalog with same as selected value when not equal to Custom Assembly or Custom Items', () => {
+    it('should apply origin with same as selected value when not equal to Manual', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.originFilterExpression(Origin.Model3D);
 

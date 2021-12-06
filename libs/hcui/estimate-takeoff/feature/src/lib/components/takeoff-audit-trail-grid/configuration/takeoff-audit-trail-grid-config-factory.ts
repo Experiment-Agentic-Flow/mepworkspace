@@ -76,6 +76,10 @@ export class TakeoffAuditTrailGridConfigFactory {
         translation: this.translocoService.translate(`origin.${Origin.Automatic}`),
       });
     }
-    return originValues;
+    return this.sortOriginItems(originValues);
   };
+
+  private sortOriginItems(items: OriginTranslated[]): OriginTranslated[] {
+    return items.sort((a, b) => (a.translation.toLowerCase() < b.translation.toLowerCase() ? -1 : 1));
+  }
 }
