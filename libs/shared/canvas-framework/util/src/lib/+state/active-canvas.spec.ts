@@ -19,6 +19,8 @@ describe('Active Canvas', () => {
 
       ActiveCanvas.setPosition(settings);
 
+      expect(ActiveCanvas.backgroundCanvas.requestSetPosition).not.toHaveBeenCalled();
+      expect(ActiveCanvas.backgroundCanvas.setPosition).toHaveBeenCalledWith(settings);
       expect(ActiveCanvas.canvas.requestSetPosition).toHaveBeenCalledWith(settings);
       expect(ActiveCanvas.canvas.setPosition).not.toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.requestSetPosition).not.toHaveBeenCalled();
