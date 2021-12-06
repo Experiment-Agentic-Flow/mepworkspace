@@ -124,13 +124,15 @@ describe('CanvasManager', () => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
+    spyOn(ActiveCanvas, 'setPosition');
+
     spyOn(ActiveTool, 'changeProperties');
 
     spyOn(AnnotationToolsHandler.prototype, 'bindTools');
     spyOn(ArrowLineTool, 'bindToolArrowLine');
     spyOn(CalibrateScaleTool, 'bindToolCalibrateScale');
 
-    CallbackHandler.invoke = () => { };
+    CallbackHandler.invoke = () => {};
     spyOn(CallbackHandler, 'setCallbackHandler');
     spyOn(CallbackHandler, 'invokeToggleForegroundCanvasCallback');
     spyOn(CallbackHandler, 'invokeNotify');
@@ -690,10 +692,6 @@ describe('CanvasManager', () => {
   });
 
   describe('setActualSize', () => {
-    beforeEach(() => {
-      spyOn(canvasManager, 'setPosition');
-    });
-
     it('if background image is set, it should position to top left', () => {
       ActiveCanvas.canvas.backgroundImage = {
         width: 4032,
@@ -705,7 +703,7 @@ describe('CanvasManager', () => {
       canvasManager.setActualSize();
 
       const expectedPosition: PositionSettings = { scale: 1, x: 1866, y: 1365 };
-      expect(canvasManager.setPosition).toHaveBeenCalledWith(expectedPosition);
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
     });
 
     it('if background image is NOT set, it should position to origin (0,0)', () => {
@@ -714,7 +712,7 @@ describe('CanvasManager', () => {
       canvasManager.setActualSize();
 
       const expectedPosition: PositionSettings = { scale: 1, x: 0, y: 0 };
-      expect(canvasManager.setPosition).toHaveBeenCalledWith(expectedPosition);
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
     });
   });
 
@@ -766,23 +764,6 @@ describe('CanvasManager', () => {
       });
 
       canvasManager.setBackgroundImage('image-url');
-    });
-  });
-
-  describe('setPosition', () => {
-    it('it should setPosition for each canvas', () => {
-      const settings: PositionSettings = {
-        x: 100,
-        y: 150,
-        scale: 1 / 16,
-      };
-
-      canvasManager.setPosition(settings);
-
-      expect(ActiveCanvas.canvas.requestSetPosition).toHaveBeenCalledWith(settings);
-      expect(ActiveCanvas.canvas.setPosition).not.toHaveBeenCalled();
-      expect(ActiveCanvas.foregroundCanvas.requestSetPosition).not.toHaveBeenCalled();
-      expect(ActiveCanvas.foregroundCanvas.setPosition).toHaveBeenCalledWith(settings);
     });
   });
 
@@ -1297,7 +1278,7 @@ describe('CanvasManager', () => {
           pointText: null,
           showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
           updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-        }
+        },
       };
 
       canvasManager.bindObjectDecorations(annotationObject);
@@ -1314,13 +1295,13 @@ describe('CanvasManager', () => {
           pointText: 'sample text',
           showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
           updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-        }
+        },
       };
 
       canvasManager.bindObjectDecorations(annotationObject);
 
       expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ "position": "top-right" });
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'top-right' });
     });
 
     it('should draw pointText on bottom-right when adder exists', () => {
@@ -1332,13 +1313,13 @@ describe('CanvasManager', () => {
           adder: 5,
           showDecorations: jasmine.createSpy('fabric.Object.showDecorations'),
           updateDecorations: jasmine.createSpy('fabric.Object.updateDecorations'),
-        }
+        },
       };
 
       canvasManager.bindObjectDecorations(annotationObject);
 
       expect(decoration.attach).toHaveBeenCalled();
-      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ "position": "bottom-right" });
+      expect(Decoration.drawText).toHaveBeenCalledWith('sample text', <any>{ position: 'bottom-right' });
     });
   });
 

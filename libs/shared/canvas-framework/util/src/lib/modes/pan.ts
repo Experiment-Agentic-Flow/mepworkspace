@@ -110,7 +110,5 @@ export default class PanMode {
 
     ActiveCanvas.canvas.on('mouse:wheel', onMouseWheel);
     ActiveCanvas.foregroundCanvas.on('mouse:wheel', onMouseWheel);
-
-    
   }
 }

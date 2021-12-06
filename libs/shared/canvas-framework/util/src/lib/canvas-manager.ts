@@ -450,9 +450,7 @@ export class CanvasManager {
 
     // important: each time we setViewport ensure we start out with zoom (re)set to 1
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(1);
-    });
+    ActiveCanvas.setZoom(1);
 
     const imgRotation = backgroundImage.angle;
     const imgAbsRotation = Math.abs(imgRotation);
@@ -491,9 +489,6 @@ export class CanvasManager {
     }
 
     ActiveCanvas.setZoom(zoom);
-    this.forEachCanvas((canvas) => {
-      canvas.requestRenderAll();
-    });
   }
 
   forEachCanvas(func: (canvas: AnnotationCanvas) => void) {
@@ -656,10 +651,9 @@ export class CanvasManager {
     ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
     this.forEachCanvas((canvas) => {
       canvas.clear();
-      canvas.setZoom(1);
       canvas.setDimensions({ width: 300, height: 150 });
     });
-    ActiveCanvas.canvas.requestRenderAll();
+    this.resetZoom();
     ActiveCanvas.processEvent.select = true;
     CallbackHandler.invokeNotify(Constants.CALLBACK.unloadAnnotationsCallback);
   }
@@ -1384,43 +1378,29 @@ export class CanvasManager {
   }
 
   resetZoom() {
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(1);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.setZoom(1);
   }
 
   changeZoom(step: number) {
-    var zoom;
+    if (!step) {
+      return;
+    }
+
+    let zoom = ActiveCanvas.backgroundCanvas.getZoom();
     if (step > 0) {
-      zoom = ActiveCanvas.canvas.getZoom() * step;
+      zoom *= step;
     } else {
-      zoom = ActiveCanvas.canvas.getZoom() / step;
+      zoom /= step;
     }
-
-    if (step == 0) {
-      zoom = 1;
-    }
-
     zoom = Math.abs(zoom);
-
     if (zoom > 5) zoom = 5;
     if (zoom < 0.1) zoom = 0.1;
-    let width = ActiveCanvas.canvas.width ? ActiveCanvas.canvas.width / 2 : 0;
-    let height = ActiveCanvas.canvas.height ? ActiveCanvas.canvas.height / 2 : 0;
-    let point = new fabric.Point(width, height);
 
-    this.forEachCanvas((canvas) => {
-      canvas.zoomToPoint(point, zoom);
-    });
+    const width = (ActiveCanvas.backgroundCanvas.width || 0) / 2;
+    const height = (ActiveCanvas.backgroundCanvas.height || 0) / 2;
+    const point = new fabric.Point(width, height);
 
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-  //todo maybe use the step value?
-  zoomOut(step: number) {
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(1);
-    });
+    ActiveCanvas.zoomToPoint(point, zoom);
   }
 
   setActualSize() {
@@ -1436,14 +1416,7 @@ export class CanvasManager {
       position.y = image.height / 2 - image.top;
     }
 
-    this.setPosition(position);
-  }
-
-  setPosition(settings: PositionSettings) {
-    //TODO: move?
-    ActiveCanvas.backgroundCanvas.setPosition(settings);
-    ActiveCanvas.canvas.requestSetPosition(settings);
-    ActiveCanvas.foregroundCanvas.setPosition(settings);
+    ActiveCanvas.setPosition(position);
   }
 
   setIsoMode(isIsoMode: boolean) {
