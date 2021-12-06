@@ -2773,6 +2773,44 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result.length).toBe(0);
       });
 
+      it('should show all annotations when all layers are selected in the filter options', () => {
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(4);
+        expect(result[3].id).toBe('4');
+      });
+
+      it('should filter out annotations for layers that that are deselected in the filter options', () => {
+        state.layers['y2'] = false;
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(3);
+        expect(result.some(g => g.annotations[0].layerId === 'y2')).toBe(false);
+      });
+
+      it('should filter out annotations for "default" users that that are deselected in the filter options', () => {
+        state.layers['default'] = false;
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(3);
+        expect(result.some(g => !g.annotations[0].layerId)).toBe(false);
+      });
+
+      it('should filter out all annotations when all users are deselected in the filter options', () => {
+        Object.keys(state.layers).forEach(k => state.layers[k] = false);
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(0);
+      });
+
       it('should filter out NonTakeoff annotations if filterChangeEvent state has showNonTakeoff as false', () => {
         component.annotationGroups = [{ id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] }, { id: '2', annotations: [{ groupType: 'rectangle' }] }] as AnnotationGroup[];
         state.showNonTakeoff = false;
