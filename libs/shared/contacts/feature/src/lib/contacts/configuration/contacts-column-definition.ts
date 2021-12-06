@@ -17,7 +17,7 @@ export class ContactsColumnDefinition {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        //width: 200, 
+        width: '33%', 
         calculateCellValue: (rowData) =>
          [rowData.firstName, rowData.lastName].join(' ').trim(),
     });
@@ -29,7 +29,7 @@ export class ContactsColumnDefinition {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        //width: 200,
+        width: '33%',
     });
 
     company = createColumnOptions({
@@ -39,6 +39,6 @@ export class ContactsColumnDefinition {
         allowSorting: false,
         allowSearch: true,
         allowFiltering: false,
-        //width: 200,
+        width: '33%',
       });
 }

@@ -1,10 +1,10 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { takeWhile } from 'rxjs/operators';
+import { map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
@@ -34,6 +34,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   alive = true;
   contacts$: Observable<Contact[]>;
   toolbarItems = [];
+  user: string;
   hasContacts: boolean;
   isEdit = false;
   isFormChanged = false;
@@ -41,14 +42,19 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   isSpinnerVisible$: Observable<boolean>;
   navigateAway$: Subject<boolean> = new Subject<boolean>();
   selectedContact: Contact;
-
+  private selectedRows = new BehaviorSubject<Contact[]>([]);
+  hideCreateContactButton$ = new BehaviorSubject(false);
   allContacts: DataSource;
+  isNewContact: boolean;
+  contactViewModel: Contact;
+  isCreateContactPopUpVisible: boolean;
 
   constructor(
     private gridConfig: ContactsConfig,
     private contactsFacade: ContactsFacade,
     private translocoService: TranslocoService,
     private router: Router,
+    private route: ActivatedRoute,
     private confirmationDialog: ConfirmationDialog,
   ) {
     this.configureGridOptions();
@@ -56,16 +62,15 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
    }
 
   ngOnInit(): void {
-    // this.contacts$ = this.contactsFacade.contacts$;
-    // this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
-    // this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
-    // this.contactsFacade.alterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
-    //   if (submitContactStatus) {
-    //     this.contactsPanel.reset();
-    //   }
-    // });
+    this.isCreateContactPopUpVisible = false;
+    this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
+    this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
+    this.contactsFacade.alterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
+      if (submitContactStatus) {
+        this.contactsPanel.reset();
+      }
+    });
 
-    //
     this.contactsFacade.contacts$
     .subscribe((contacts) => {
       this.hasContacts = contacts.length !== 0 ? true : false;
@@ -77,7 +82,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       });
       this.gridOptions.dataSource = this.allContacts;
     })
-    
+    this.user = this.route.snapshot.data['user'];
   }
 
   ngOnDestroy(): void {
@@ -87,19 +92,25 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   //
   private configureGridOptions() {
     this.gridOptions = this.gridConfig.options;
-    // this.gridOptions.scrolling.showScrollbar = 'onHover';
-    // this.gridOptions.remoteOperations = false;
-    // this.gridOptions.editing.mode = 'cell';
-    // this.gridOptions.paging.pageSize = 100;
-    // this.gridOptions.showColumnLines = false;
-    // this.gridOptions.showRowLines = true;
-    // this.gridOptions.showBorders = true;
-    // this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.showColumnLines = false;
+    this.gridOptions.showRowLines = true;
+    this.gridOptions.showBorders = true;
+    this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
     
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+  }
+  //
+  onSelectionChanged(e) {
+    this.selectedRows.next(e.selectedRowsData || []);
+    if(this.isCreateContactPopUpVisible) {
+      this.editContact();
+    } 
   }
   //
   setToolbarItems() {
@@ -113,14 +124,82 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     ] as MEPToolbarItem[];
   }
   //
+  onToolbarPreparing(event) {
+    event.toolbarOptions.elementAttr = { id: 'contactsGridToolbar' };
+
+    const { items } = event.toolbarOptions;
+
+    items.unshift(
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedContact(this.selectedRows?.value[0]);
+        },
+      },
+      {
+        ...defaultEditToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.editContact();
+        },
+      },
+      {
+        ...defaultCreateToolbarItem,
+        hideItem$: this.hideCreateContactButton$,
+        disableItem$: of(false),
+        id: 'sidePanelButton',
+        text: this.translocoService.translate('contacts.sidePanelButton'),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.createContact();
+        },
+      }
+    );
+  }
+  //
+  deleteSelectedContact(contact: Contact) {
+    const deleteDialog = this.confirmationDialog.deleteConfirmation();
+
+    deleteDialog.afterClosed$.subscribe((dialogResult) => {
+      if (dialogResult) {
+        this.contactsFacade.deleteContact(contact.id);
+        this.mepGrid?.dxGrid?.instance.deselectAll();
+      }
+    });
+  }
+  //
+  onActionItemClicked(action: string) {
+    switch (action) {
+      case 'create': {
+        this.createContact();
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  }
+  //
+  createContact() {
+    this.isNewContact = true;
+    this.onOpenContactsPanel();
+    this.contactsFacade.openPanel();
+    this.isCreateContactPopUpVisible = true;
+  }
+  //
+  editContact() {
+    this.isNewContact = false;
+    this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
+    this.selectedRows.asObservable().subscribe((row) => {
+      this.contactViewModel = { ...row[0] };
+    });
+    this.selectedContact = this.contactViewModel;
+    this.contactsFacade.openPanel();
+    this.isCreateContactPopUpVisible = true;
+  }
   
   calculateName(contact: Contact) {
     return [contact.firstName, contact.lastName].join(' ').trim();
-  }
-
-  openContactPanelForEdit(event) {
-    this.selectedContact = { ...event.data }; //need for detect changes when select again same row
-    this.contactsFacade.openPanel();
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -164,10 +243,12 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
 
   onCloseContactsPanel() {
     this.contactsFacade.closePanel();
+    this.isCreateContactPopUpVisible = false;
   }
 
   onSaveContact(contact: Contact) {
     this.contactsFacade.saveContact(contact);
+    this.isCreateContactPopUpVisible = false;
   }
 
   onDeleteContact(contactId: string) {
