@@ -8,7 +8,9 @@
     "getPricesDisableTooltip": "Um Preise zu erhalten, wählen Sie zuerst die Lieferanten"
   },
   "priceResultsPage": {
-    "priceResults": "Preisfindungsergebnisse"
+    "priceResults": "Preisfindungsergebnisse",
+    "priceLoaderHeader": "Preisermittlung ausführen",
+    "priceLoaderMessage": "Die Abfrage der Lieferantpreise kann ein paar Minuten dauern"
   },
   "priceResultsGrid": {
     "itemDescription": "Artikelbeschreibung",

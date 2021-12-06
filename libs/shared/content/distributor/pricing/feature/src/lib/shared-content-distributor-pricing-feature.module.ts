@@ -12,6 +12,7 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
+import { PricingLoaderComponent } from './components/pricing-loader/pricing-loader.component';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -45,7 +46,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedContentDistributorManagementFeatureModule,
     UtilsCommonModule,
   ],
-  declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent],
+  declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent, PricingLoaderComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -8,7 +8,9 @@
     "getPricesDisableTooltip": "Pour obtenir des prix, sélectionnez d'abord les distributeurs"
   },
   "priceResultsPage": {
-    "priceResults": "Résultats de tarification"
+    "priceResults": "Résultats de tarification",
+    "priceLoaderHeader": "Obtention des prix en cours",
+    "priceLoaderMessage": "L'obtention des prix du distributeur peut prendre quelques minutes"
   },
   "priceResultsGrid": {
     "itemDescription": "Description de l'élément",

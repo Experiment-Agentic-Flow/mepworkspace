@@ -6,3 +6,8 @@
     <mep-grid [gridOptions]="gridOptions"></mep-grid>
   </div>
 </div>
+<mep-pricing-loader
+  *ngIf="isPricingLoaderVisible"
+  [loaderHeading]="pricingLoaderHeading"
+  [loaderMessage]="pricingLoaderMessage"
+></mep-pricing-loader>
