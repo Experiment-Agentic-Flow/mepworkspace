@@ -1,24 +1,16 @@
-@import 'libs/ui-common/src/lib/styles/font.scss';
-@import 'libs/ui-common/src/lib/styles/colors.scss';
 @import 'trimbleThemes/hcui/theme.scss';
 
-::ng-deep .contacts-view-container {
-  height: 100%;
+ .contacts-view-container {
+  height:  calc(100% - 1px);
 
   #mepGrid {
     margin-right: 2px;
   }
 
   #createContainer.dx-template-wrapper.dx-item-content.dx-toolbar-item-content {
-    margin-right: 10px;
+    margin-right: 1px;
   }
 }
-
-// #contacts-title {
-//   line-height: 27px;
-//   margin-top: 16px;
-//   color: $col_trimble_gray;
-// }
 
 .contacts-container{
   height: 100%;
@@ -106,54 +98,9 @@
   height: 96px;
 }
 
-
-.row {
-  margin: 0;
-}
-
 .contacts-header-space {
   padding-left: 16px;
 }
-
-// :host ::ng-deep #gridContacts {
-//   margin: 16px 0;
-//   width: 100%;
-//   max-height: calc(100vh - 118px);
-// }
-
-// :host ::ng-deep #gridContacts .dx-datagrid .dx-row > td {
-//   background-color: $col_white;
-// }
-
-// :host ::ng-deep #gridContacts .dx-datagrid .dx-header-row {
-//   height: 40px;
-// }
-
-// :host ::ng-deep #gridContacts .dx-row {
-//   height: 48px;
-//   font-size: $font-size-regular;
-//   line-height: 19px;
-// }
-// :host
-//   ::ng-deep
-//   #gridContacts
-//   .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row)
-//   > td:not(.dx-focused) {
-//   background-color: $col_blue_pale_2;
-//   cursor: pointer;
-// }
-
-// :host ::ng-deep #createNewContact {
-//   .btn-primary {
-//     width: 111px;
-//     height: 32px;
-//     padding: 5px 0px 5px 0px;
-//   }
-// }
-
-// :host ::ng-deep #openSliderPanel {
-//   font-size: 14px;
-// }
 
 #contactsActionBar {
   background-color: $col_white;
