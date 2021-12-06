@@ -31,28 +31,26 @@ export class ScalesService {
         const isNewScaleSet = isScaleFoundInNewScalesList && drawing?.scaleId === drawing?.scale?.id;
 
         const orphanedOldScale = oldScales.find(x => x.id === drawing?.scaleId);
-         const isoMetricScale = [];
-        // console.log(isometricScale);
-        //  console.log(drawing?.scale?.name === 'Not To Scale / Isometric' )
-         if (isometricScale && drawing?.scale?.name !== 'Not To Scale / Isometric') {
-           if (isMetric) {
-             isoMetricScale.push(this.isometricScaleService.getIsoMetricScale());
-           } else {
-             isoMetricScale.push(this.isometricScaleService.getIsoScale());
-           }
-         }
+        const metricOrIsoScale = [];
+        if (isometricScale && drawing?.scale?.name !== 'Not To Scale / Isometric') {
+          if (isMetric) {
+            metricOrIsoScale.push(this.isometricScaleService.getIsoMetricScale());
+          } else {
+            metricOrIsoScale.push(this.isometricScaleService.getIsoScale());
+          }
+        }
         if (!isNewScaleSet && drawing?.scaleId && orphanedOldScale) {
           // If scale not set with the new method and the drawing has a scale id which is not present in the 'new scales list' then
           // extract the orphaned scale from oldScales and append it to the list.
-          return [...newScales, orphanedOldScale, ...calibratedScales, ...isoMetricScale]
+          return [...newScales, orphanedOldScale, ...calibratedScales, ...metricOrIsoScale]
         }
 
         //The scale set on the drawing has been deleted from the new scales list.
         if (!isScaleFoundInNewScalesList && drawing?.scale) {
-          return [...newScales, drawing.scale, ...calibratedScales, ...isoMetricScale]
+          return [...newScales, drawing.scale, ...calibratedScales, ...metricOrIsoScale]
         }
 
-        return [...newScales, ...calibratedScales, ...isoMetricScale];
+        return [...newScales, ...calibratedScales, ...metricOrIsoScale];
       }
       )
     );

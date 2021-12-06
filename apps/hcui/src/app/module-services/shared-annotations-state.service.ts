@@ -125,7 +125,9 @@ export class SharedAnnotationStateService extends StateService {
                 circleStyle: style.pointStyle,
                 radius: style.pointSize,
                 layerId: layersEnabled ? layerId : 'default',
-                pointText: style.pointText
+                transparency: style.transparency,
+                pointText: style.pointText,
+                opacity: style.opacity
               };
             }
         ));
