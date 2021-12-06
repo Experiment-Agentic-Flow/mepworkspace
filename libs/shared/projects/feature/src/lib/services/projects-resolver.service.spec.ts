@@ -68,7 +68,7 @@ describe('ProjectsResolverService', () => {
   it('null license', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     const stateServiceStub = TestBed.inject(StateService);
-    stateServiceStub.license$ = of({});
+    stateServiceStub.license$ = of(null);
 
     const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
     const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
