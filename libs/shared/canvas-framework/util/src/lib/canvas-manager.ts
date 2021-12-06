@@ -30,10 +30,10 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
+import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
-import PanMode from './modes/pan';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -68,6 +68,7 @@ export class CanvasManager {
     fabricExtensionsService: FabricExtensionsService,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
+    private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {
@@ -299,16 +300,13 @@ export class CanvasManager {
     //show edit dialog when annotation is selected
     Config.allowCanvasEdits = options.allowCanvasEdits;
 
-    //show context menus outside of active run
-    //TODO moved to config
-    Config.showStaticContextMenu = options.showStaticContextMenu;
-
     ActiveCanvas.canvas.stateful = false;
 
     //events
     this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindDocumentEvents();
     this.cursorEventsHandler.bindCursorEvents();
+    this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
@@ -341,7 +339,6 @@ export class CanvasManager {
     ]);
 
     //modes
-    PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 
     Utilities.resetCursorForActiveMode();

@@ -26,7 +26,6 @@ export default class Config {
   static snapAngles = [0, 45, 90, 135, 180, 225, 270, 315, 360];
   static showAdderAndElevation = true;
   static renderShadows = true;
-  static showStaticContextMenu = false;
 
   static keybindings = {
     uncount: 'Shift',

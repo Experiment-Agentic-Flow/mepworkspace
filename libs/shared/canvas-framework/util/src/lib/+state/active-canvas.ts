@@ -23,30 +23,28 @@ export default class ActiveCanvas {
     };
     ActiveCanvas.canvas.requestSetPosition(backgroundPosition);
     ActiveCanvas.foregroundCanvas.setPosition(backgroundPosition);
+
+    ActiveCanvas.requestRenderAll();
   }
 
   static absolutePan(point: fabric.Point) {
     ActiveCanvas.backgroundCanvas.absolutePan(point);
     ActiveCanvas.setPositionFromBackground();
-    ActiveCanvas.requestRenderAll();
   }
 
   static relativePan(point: fabric.Point) {
     ActiveCanvas.backgroundCanvas.relativePan(point);
     ActiveCanvas.setPositionFromBackground();
-    ActiveCanvas.requestRenderAll();
   }
 
   static setZoom(zoom: number) {
     ActiveCanvas.backgroundCanvas.setZoom(zoom);
     ActiveCanvas.setPositionFromBackground();
-    ActiveCanvas.requestRenderAll();
   }
 
   static zoomToPoint(point: fabric.Point, zoom: number) {
     ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
     ActiveCanvas.setPositionFromBackground();
-    ActiveCanvas.requestRenderAll();
   }
 
   static requestRenderAll() {
