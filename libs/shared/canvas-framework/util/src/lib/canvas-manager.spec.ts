@@ -26,10 +26,10 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
-import { FabricExtensionsAnnotationCanvas, PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
+import PanZoomEventsHandler from './events/pan-zoom-events.handler';
+import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
-import PanMode from './modes/pan';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -61,6 +61,7 @@ describe('CanvasManager', () => {
   let fabricExtensionsService: FabricExtensionsService;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let objectEventsHandler: ObjectEventsHandler;
+  let panZoomEventsHandler: PanZoomEventsHandler;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
 
@@ -95,6 +96,9 @@ describe('CanvasManager', () => {
     objectEventsHandler = MockService(ObjectEventsHandler);
     spyOnAllFunctions(objectEventsHandler);
 
+    panZoomEventsHandler = MockService(PanZoomEventsHandler);
+    spyOnAllFunctions(panZoomEventsHandler);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
@@ -112,6 +116,7 @@ describe('CanvasManager', () => {
       fabricExtensionsService,
       keyboardEventsHandler,
       objectEventsHandler,
+      panZoomEventsHandler,
       utilities,
       workspaceUtil
     );
@@ -121,10 +126,16 @@ describe('CanvasManager', () => {
       return Object.assign(this, FabricCanvasMock.getCanvas());
     });
 
+    ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
     spyOn(ActiveCanvas, 'setPosition');
+    spyOn(ActiveCanvas, 'absolutePan');
+    spyOn(ActiveCanvas, 'relativePan');
+    spyOn(ActiveCanvas, 'setZoom');
+    spyOn(ActiveCanvas, 'zoomToPoint');
+    spyOn(ActiveCanvas, 'requestRenderAll');
 
     spyOn(ActiveTool, 'changeProperties');
 
@@ -142,7 +153,6 @@ describe('CanvasManager', () => {
 
     spyOn(LinkedViewTool, 'bindToolLinkedView');
     spyOn(PaintBrushTool, 'bindToolBrush');
-    spyOn(PanMode, 'bindPanMode');
     spyOn(PolygonTool, 'bindTool');
     spyOn(RectangleTool, 'bindToolRectangle');
     spyOn(SearchResultsTool, 'bindToolSearchResult');
@@ -217,6 +227,7 @@ describe('CanvasManager', () => {
         fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
+        panZoomEventsHandler,
         utilities,
         workspaceUtil
       );
@@ -236,6 +247,7 @@ describe('CanvasManager', () => {
         fabricExtensionsService,
         keyboardEventsHandler,
         objectEventsHandler,
+        panZoomEventsHandler,
         utilities,
         workspaceUtil
       );
@@ -610,8 +622,7 @@ describe('CanvasManager', () => {
     it('it should reset zoom for each canvas', () => {
       canvasManager.resetZoom();
 
-      expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(1);
-      expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(1);
+      expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
     });
   });
 
@@ -639,7 +650,7 @@ describe('CanvasManager', () => {
 
   describe('fitToViewport', () => {
     it('if no background image is set, should do nothing', () => {
-      ActiveCanvas.canvas.backgroundImage = null;
+      ActiveCanvas.backgroundCanvas.backgroundImage = null;
       canvasManager.fitToViewport();
       expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
     });
@@ -647,10 +658,8 @@ describe('CanvasManager', () => {
     describe('if background image is set', () => {
       it('if centering drawing, should pan and zoom so that the background image fits the viewport', () => {
         const calcCoords = jasmine.createSpy('calcCoords').and.callFake(() => {
-          expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(1);
-          (ActiveCanvas.canvas.setZoom as jasmine.Spy).calls.reset();
-          expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(1);
-          (ActiveCanvas.foregroundCanvas.setZoom as jasmine.Spy).calls.reset();
+          expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
+          (ActiveCanvas.setZoom as jasmine.Spy).calls.reset();
 
           return {
             tl: { x: -1866, y: -1365 },
@@ -659,14 +668,14 @@ describe('CanvasManager', () => {
             br: { x: 2166, y: 1515 },
           };
         });
-        ActiveCanvas.canvas.backgroundImage = ({
+        ActiveCanvas.backgroundCanvas.backgroundImage = ({
           calcCoords,
           angle: 0,
           width: 4032,
           height: 2880,
         } as any) as fabric.Image;
-        (ActiveCanvas.canvas.getWidth as jasmine.Spy).and.returnValue(1771);
-        (ActiveCanvas.canvas.getHeight as jasmine.Spy).and.returnValue(897);
+        (ActiveCanvas.backgroundCanvas.getWidth as jasmine.Spy).and.returnValue(1771);
+        (ActiveCanvas.backgroundCanvas.getHeight as jasmine.Spy).and.returnValue(897);
 
         canvasManager.fitToViewport();
 
@@ -674,26 +683,19 @@ describe('CanvasManager', () => {
         const expectedPanX = -2693.076923076923;
         const expectedPanY = -1365;
 
-        const backgroundZoom = (ActiveCanvas.canvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
-        expect(backgroundZoom).toBeCloseTo(expectedZoom);
+        const zoom = (ActiveCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
+        expect(zoom).toBeCloseTo(expectedZoom);
 
-        const foregroundZoom = (ActiveCanvas.foregroundCanvas.setZoom as jasmine.Spy).calls.mostRecent().args[0];
-        expect(foregroundZoom).toBeCloseTo(expectedZoom);
-
-        const backgroundPan = (ActiveCanvas.canvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
-        expect(backgroundPan.x).toBeCloseTo(expectedPanX);
-        expect(backgroundPan.y).toBeCloseTo(expectedPanY);
-
-        const foregroundPan = (ActiveCanvas.foregroundCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
-        expect(foregroundPan.x).toBeCloseTo(expectedPanX);
-        expect(foregroundPan.y).toBeCloseTo(expectedPanY);
+        const pan = (ActiveCanvas.absolutePan as jasmine.Spy).calls.mostRecent().args[0];
+        expect(pan.x).toBeCloseTo(expectedPanX);
+        expect(pan.y).toBeCloseTo(expectedPanY);
       });
     });
   });
 
   describe('setActualSize', () => {
     it('if background image is set, it should position to top left', () => {
-      ActiveCanvas.canvas.backgroundImage = {
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
         width: 4032,
         height: 2880,
         top: 75,
@@ -707,7 +709,7 @@ describe('CanvasManager', () => {
     });
 
     it('if background image is NOT set, it should position to origin (0,0)', () => {
-      ActiveCanvas.canvas.backgroundImage = null;
+      ActiveCanvas.backgroundCanvas.backgroundImage = null;
 
       canvasManager.setActualSize();
 
@@ -722,11 +724,11 @@ describe('CanvasManager', () => {
     });
 
     it('should set image given by url as centered canvas background', () => {
-      (ActiveCanvas.canvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
+      (ActiveCanvas.backgroundCanvas.getCenter as jasmine.Spy).and.returnValue({ top: 75, left: 150 });
 
       canvasManager.setBackgroundImage('image-url', 90);
 
-      expect(ActiveCanvas.canvas.setBackgroundImage).toHaveBeenCalledWith('image-url', jasmine.anything(), {
+      expect(ActiveCanvas.backgroundCanvas.setBackgroundImage).toHaveBeenCalledWith('image-url', jasmine.anything(), {
         top: 75,
         left: 150,
         stroke: 'red',
@@ -737,7 +739,7 @@ describe('CanvasManager', () => {
     });
 
     it('should notify drawing loaded after background is set', (done) => {
-      (ActiveCanvas.canvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
         expect(CallbackHandler.invokeNotify).not.toHaveBeenCalled();
 
         callback();
@@ -752,7 +754,7 @@ describe('CanvasManager', () => {
     });
 
     it('should fit to viewport after background is set', (done) => {
-      (ActiveCanvas.canvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
+      (ActiveCanvas.backgroundCanvas.setBackgroundImage as jasmine.Spy).and.callFake((_image, callback, _options) => {
         expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
 
         callback();
@@ -769,12 +771,12 @@ describe('CanvasManager', () => {
 
   describe('clearAnnoations', () => {
     it('it should clear annotations for each canvas', () => {
+      spyOn(canvasManager, 'resetZoom');
+
       canvasManager.clearAnnotations();
 
       expect(ActiveCanvas.canvas.clear).toHaveBeenCalled();
       expect(ActiveCanvas.foregroundCanvas.clear).toHaveBeenCalled();
-      expect(ActiveCanvas.canvas.setZoom).toHaveBeenCalledWith(1);
-      expect(ActiveCanvas.foregroundCanvas.setZoom).toHaveBeenCalledWith(1);
       expect(ActiveCanvas.canvas.setDimensions).toHaveBeenCalledWith({
         width: 300,
         height: 150,
@@ -783,6 +785,7 @@ describe('CanvasManager', () => {
         width: 300,
         height: 150,
       });
+      expect(canvasManager.resetZoom).toHaveBeenCalled();
     });
   });
 
