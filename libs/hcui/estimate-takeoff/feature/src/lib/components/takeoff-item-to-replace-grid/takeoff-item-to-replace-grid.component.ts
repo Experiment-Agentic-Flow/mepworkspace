@@ -16,23 +16,20 @@ import ArrayStore from 'devextreme/data/array_store';
 })
 export class TakeoffItemToReplaceGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
-
   dataSource: DataSource;
-  // replaceSelectedRowClicked;
-  @Input() itemToReplace: EstimateLineItem;
+  @Input() replaceSelectedRowClicked: EstimateLineItem;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(private gridConfig: TakeoffItemToReplaceGridConfig) {
     this.gridOptions = this.gridConfig.options;
-
   }
 
   ngOnInit(): void {
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [this.itemToReplace],
+        data: [this.replaceSelectedRowClicked],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;

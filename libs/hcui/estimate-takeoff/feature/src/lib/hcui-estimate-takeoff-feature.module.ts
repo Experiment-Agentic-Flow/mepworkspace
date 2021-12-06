@@ -36,9 +36,6 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 
-
-
-
 export const estimateTakeoffRoutes: Route[] = [
   {
     path: '',

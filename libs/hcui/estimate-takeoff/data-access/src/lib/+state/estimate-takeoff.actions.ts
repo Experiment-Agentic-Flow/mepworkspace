@@ -94,13 +94,6 @@ export const setIsLineItemDescriptionUniqueError = createAction(
   props<{ isError: boolean }>()
 );
 
-export const replaceLineItem = createAction(
-  '[EstimateTakeoff] Replace Line Item',
-  props<{ itemToReplaceId: string; selectedLineItem: EstimateLineItem }>()
-);
-
-export const replaceLineItemSuccess = createAction('[EstimateTakeoff] Replace Line Item Success');
-
 export const updateAssemblyItem = createAction(
   '[EstimateTakeoff]  Updating an Assembly Item',
   props<{ assemblyItem: EstimateLineItem }>()
@@ -140,9 +133,7 @@ const estimateTakeoffActions = union({
   setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
   setIsAuditTrailLoaded: resetIsAuditTrailLoaded,
-  auditTrailLoadedSuccess,
-  replaceLineItem,
-  replaceLineItemSuccess,
+  auditTrailLoadedSuccess
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
