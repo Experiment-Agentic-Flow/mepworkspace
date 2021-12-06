@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { TakeoffDuplicateItemComponent } from './takeoff-duplicate-item.component';
 import {
   PricingLaborComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -14,7 +13,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/ui';
-import { ManageWorkBreakdownsComponent, ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -55,8 +54,6 @@ describe('TakeoffDuplicateItemComponent', () => {
           MockComponent(DxNumberBoxComponent),
           MockComponent(DrawingSelectionComponent),
           MockDirective(ClearButtonDirective),
-          MockComponent(WorkBreakdownSelectionComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
           MockComponent(WbsExtendedSelectionComponent)
         ],
