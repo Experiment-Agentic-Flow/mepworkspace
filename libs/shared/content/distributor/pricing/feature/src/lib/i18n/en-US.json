@@ -8,7 +8,9 @@
     "getPricesDisableTooltip": "To get prices, select distributors first"
   },
   "priceResultsPage": {
-    "priceResults": "Pricing Results"
+    "priceResults": "Pricing Results",
+    "priceLoaderHeader": "Running Pricing",
+    "priceLoaderMessage": "Getting distributor pricing may take a few minutes"
   },
   "priceResultsGrid": {
     "itemDescription": "Item Description",

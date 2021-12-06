@@ -11,6 +11,7 @@ import { PricingResultsGridDistributorColumnDefinition } from './configuration/p
 import { combineLatest, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PricingResultsRequestOptions } from '@hcworkspace/shared/content/distributor/pricing/model';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-pricing-results',
@@ -26,6 +27,9 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   private unsubscribe = new Subject();
+  isPricingLoaderVisible = true;
+  pricingLoaderHeading = this.translocoService.translate('distributorPricing.priceResultsPage.priceLoaderHeader');
+  pricingLoaderMessage = this.translocoService.translate('distributorPricing.priceResultsPage.priceLoaderMessage');
   requestOptions: PricingResultsRequestOptions = {
     correlationId: undefined,
     authorizationToken: undefined,
@@ -34,7 +38,8 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
     private gridConfig: PricingResultsGridConfig,
     private distributorPricingFacade: DistributorPricingFacade,
     private stateService: StateService,
-    private distributorPricingService: DistributorPricingService
+    private distributorPricingService: DistributorPricingService,
+    private translocoService: TranslocoService
   ) {
     this.distributorPricingFacade.selectedDistributors$
       .pipe(take(1), takeUntil(this.unsubscribe))
@@ -57,6 +62,7 @@ export class PricingResultsComponent implements OnInit, OnDestroy {
           this.requestOptions
         );
         this.gridOptions.dataSource = pricingResultsDatasource;
+        this.isPricingLoaderVisible = false;
       });
   }
 
