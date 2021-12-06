@@ -15,7 +15,7 @@ import { createSelectionOptions, MEPGridOptions } from '@hcworkspace/shared/user
   providers: [DistributorsSelectGridConfig, DistributorsSelectGridColumnDefinition],
 })
 export class DistributorsSelectComponent implements OnInit, OnDestroy {
-  @Output() selectDistributors = new EventEmitter<Distributor[]>(); 
+  @Output() selectionChanged = new EventEmitter<Distributor[]>(); 
   gridOptions: MEPGridOptions;
   isBusy = false;
   private unsubscribe = new Subject();
@@ -49,7 +49,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
       showCheckBoxesMode: 'always',
       allowSelectAll: true,
     });
-    options.onSelectionChanged = this.onDistributorsSelectionChanged;
+    options.onSelectionChanged = this.onSelectionChanged;
 
     options.noDataInfoGraphic = {
       imageSrc: 'assets/estimation/images/sad-faces.svg',
@@ -60,8 +60,8 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
     return options;
   }
 
-  onDistributorsSelectionChanged = (event) => {
-    this.selectDistributors.emit(event.selectedRowsData);
+  onSelectionChanged = (event) => {
+    this.selectionChanged.emit(event.selectedRowsData);
   };
 
   ngOnDestroy(): void {
