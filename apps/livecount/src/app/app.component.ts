@@ -9,6 +9,7 @@ import { combineLatest, Observable, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -24,7 +25,8 @@ export class AppComponent implements OnInit,OnDestroy {
     private readonly store: Store<AppState>,
     private navigationFacade : NavigationFacade,
     private estimatesFacade: EstimatesFacade,
-    private notificationHubFacade: NotificationsFacade  ) {
+    private notificationHubFacade: NotificationsFacade,
+    private logRocketService: LogRocketService  ) {
     this.notificationHubStatus$ = this.notificationHubFacade.notificationsStatus$;
 
     const hub = {
@@ -57,6 +59,8 @@ export class AppComponent implements OnInit,OnDestroy {
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    this.logRocketService.initLogRocket();
   }
   ngOnDestroy(): void {
     this.unsubscribe$.next();
