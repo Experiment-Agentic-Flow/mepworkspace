@@ -162,7 +162,7 @@ import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/shared/projects/data-access';
-import { StateService as ProjectsFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
+import { HcuiStateService as ProjectsHcuiFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -224,6 +224,8 @@ import { assembliesDataAccessConfig } from './module-configs/assemblies-data-acc
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+import { ProjectsSharedFeatureStateService } from './module-services/projects-shared-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -296,7 +298,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
       useExisting: ProjectsDataAccessStateService,
     },
     {
-      provide: ProjectsFeatureStateServiceInterface,
+      provide: ProjectsHcuiFeatureStateServiceInterface,
       useExisting: ProjectsFeatureStateService,
     },
     {
@@ -312,12 +314,16 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
       useExisting: LayersStateApiService,
     },
     {
+      provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsSharedFeatureStateService,
+    },
+    {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
     {
       provide: EstimatesConfig,
-      useValue: estimatesConfig as EstimatesConfig ,
+      useValue: estimatesConfig as EstimatesConfig,
     },
     {
       provide: HcuiEstimatesConfig,
