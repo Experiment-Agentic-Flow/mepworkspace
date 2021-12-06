@@ -203,7 +203,7 @@ describe('ActiveTool', () => {
     });
 
     it('should set linePattern if given', () => {
-      ActiveTool.properties.pointText = { name: 'Solid', strokeDashArray: [1, 0] };
+      ActiveTool.properties.linePattern = { name: 'Solid', strokeDashArray: [1, 0] };
       ActiveTool.changeProperties({ linePattern: { name: 'Some', strokeDashArray: [0, 1] } });
       expect(ActiveTool.properties.linePattern).toEqual({ name: 'Some', strokeDashArray: [0, 1] });
     });
