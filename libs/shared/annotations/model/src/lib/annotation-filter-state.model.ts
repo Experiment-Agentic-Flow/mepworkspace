@@ -19,4 +19,4 @@ export enum AnnotationFilterCategory {
 
 export const UNKNOWN_USER = 'Unknown';
 
-export const UNKNOWN_LAYER = 'default';
+export const DEFAULT_LAYER = 'default';

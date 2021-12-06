@@ -2111,7 +2111,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
-  describe('isCanvasRefreshEnabled$ subscribe in ngOnInit', () => {
+  describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers when alive is true', () => {
       const stateService = TestBed.inject(StateService);
       const layers = new Object as LayerNode[];
@@ -2132,6 +2132,30 @@ describe('DrawingsCanvasBaseComponent', () => {
       component.ngOnInit();
 
       expect(component.layers.length).toBe(0);
+    });
+
+    it('should call updateAnnotationFilterCategories when alive is true', () => {
+      const stateService = TestBed.inject(StateService);
+      const layers = new Object as LayerNode[];
+      stateService.allLayers$ = of(layers);
+      const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
+      component.alive = true;
+
+      component.ngOnInit();
+
+      expect(updateSpy).toHaveBeenCalled();
+    });
+
+    it('should not call updateAnnotationFilterCategories when alive is false', () => {
+      const stateService = TestBed.inject(StateService);
+      const layers = new Object as LayerNode[];
+      stateService.allLayers$ = of(layers);
+      const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
+      component.alive = false;
+
+      component.ngOnInit();
+
+      expect(updateSpy).not.toHaveBeenCalled();
     });
   });
 
