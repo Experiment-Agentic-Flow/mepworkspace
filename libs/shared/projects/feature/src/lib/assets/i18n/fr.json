@@ -25,4 +25,4 @@
   "failedToRemovePeopleFromProject": "Erreur lors de la suppression de personnes du projet: ",
   "dontHavePermissionToDeleteTheProject": "Vous n'êtes pas autorisé à supprimer le projet",
   "dontHavePermissionToEditTheProject": "Vous n'êtes pas autorisé à modifier le projet"
-},
+}
