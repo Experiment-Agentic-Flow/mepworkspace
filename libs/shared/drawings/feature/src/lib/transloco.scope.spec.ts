@@ -14,6 +14,7 @@ describe('Shared drawing feature transloco scope', () => {
     const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing", "uniqueDrawingName", "removeDrawing", "removeInUseDrawing", "removeSavedDrawingFirstPart", "removeSavedDrawingSecondPart"];
     const drawingScaleKeys = ["chooseAScale", "setScale", "or", "drawScale", "dimension", "noScale","unitOfMeasurement"];
     const newDrawingListKeys = ["name", "status", "scale", "uploaded", "uploadDrawing", "dateFormat", "search", "drawingNameRequired","noScaleSelected", "drawingStatus", "editDrawingStatusError", "selectContextMenu", "hasAnnotationsTitle", "deleteDrawing", "setScale", "cannotSetScaleMultipleDrawings"]
+    const drawingScalesKeys = ["isometricScaleName", "meters", "feet"];
 
     it('should check translation strings for en-US', async () => {
       const result = await scopeLoader['en-US']();
@@ -23,6 +24,7 @@ describe('Shared drawing feature transloco scope', () => {
       expect(Object.keys(result.takeoff.drawingPopup)).toEqual(drawingPopupKeys);
       expect(Object.keys(result.takeoff.drawingScale)).toEqual(drawingScaleKeys);
       expect(Object.keys(result.newDrawingList)).toEqual(newDrawingListKeys);
+      expect(Object.keys(result.drawingScales)).toEqual(drawingScalesKeys);
     })
     it('should check translation strings for en-GB', async () => {
       const result = await scopeLoader['en-GB']();
@@ -32,6 +34,7 @@ describe('Shared drawing feature transloco scope', () => {
       expect(Object.keys(result.takeoff.drawingPopup)).toEqual(drawingPopupKeys);
       expect(Object.keys(result.takeoff.drawingScale)).toEqual(drawingScaleKeys);
       expect(Object.keys(result.newDrawingList)).toEqual(newDrawingListKeys);
+      expect(Object.keys(result.drawingScales)).toEqual(drawingScalesKeys);
     })
     it('should check translation strings for Swiss German', async () => {
       const result = await scopeLoader['de']();
@@ -41,6 +44,7 @@ describe('Shared drawing feature transloco scope', () => {
       expect(Object.keys(result.takeoff.drawingPopup)).toEqual(drawingPopupKeys);
       expect(Object.keys(result.takeoff.drawingScale)).toEqual(drawingScaleKeys);
       expect(Object.keys(result.newDrawingList)).toEqual(newDrawingListKeys);
+      expect(Object.keys(result.drawingScales)).toEqual(drawingScalesKeys);
     })
     it('should check translation strings for Swiss French', async () => {
       const result = await scopeLoader['fr']();
@@ -50,6 +54,7 @@ describe('Shared drawing feature transloco scope', () => {
       expect(Object.keys(result.takeoff.drawingPopup)).toEqual(drawingPopupKeys);
       expect(Object.keys(result.takeoff.drawingScale)).toEqual(drawingScaleKeys);
       expect(Object.keys(result.newDrawingList)).toEqual(newDrawingListKeys);
+      expect(Object.keys(result.drawingScales)).toEqual(drawingScalesKeys);
     })
   })
 

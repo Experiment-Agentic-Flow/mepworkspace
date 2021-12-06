@@ -80,7 +80,7 @@
       "OkButtonText": "Ok"
     }
   },
-  "drawingScale": {
+  "drawingScales": {
     "isometricScaleName": "Pas à l'échelle / Isométrique",
     "meters": "Mètres",
     "feet": "Pieds"

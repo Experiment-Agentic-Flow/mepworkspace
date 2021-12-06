@@ -78,17 +78,6 @@ describe('ScalesService', () => {
       const emits = [];
       subject.scales$.subscribe(e => emits.push(e));
 
-      // const newScalesMock = [
-      //   {
-      //     id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
-      //     drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
-      //   },
-      //   {
-      //     id: '132559'
-      //   }
-      // ];
-
-      // expect(emits[0]).toEqual(newScalesMock);
       expect(emits[0].length).toEqual(3);
     });
 
