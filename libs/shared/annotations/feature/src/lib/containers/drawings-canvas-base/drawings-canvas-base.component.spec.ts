@@ -2744,7 +2744,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result[3].id).toBe('4');
       });
 
-      it('should filter out annotations for users that that are deselected in the filter options', () => {
+      it('should filter out annotations for users that are deselected in the filter options', () => {
         state.users['b2'] = false;
         const event = { state: state } as AnnotationFilterChangeEvent;
 
@@ -2754,7 +2754,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result.some(g => g?.user?.name === 'Pinky')).toBe(false);
       });
 
-      it('should filter out annotations for "Unknown" users that that are deselected in the filter options', () => {
+      it('should filter out annotations for "Unknown" users that are deselected in the filter options', () => {
         state.users['Unknown'] = false;
         const event = { state: state } as AnnotationFilterChangeEvent;
 
@@ -2782,7 +2782,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result[3].id).toBe('4');
       });
 
-      it('should filter out annotations for layers that that are deselected in the filter options', () => {
+      it('should filter out annotations for layers that are deselected in the filter options', () => {
         state.layers['y2'] = false;
         const event = { state: state } as AnnotationFilterChangeEvent;
 
@@ -2792,7 +2792,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result.some(g => g.annotations[0].layerId === 'y2')).toBe(false);
       });
 
-      it('should filter out annotations for "default" users that that are deselected in the filter options', () => {
+      it('should filter out annotations for "default" layers that are deselected in the filter options', () => {
         state.layers['default'] = false;
         const event = { state: state } as AnnotationFilterChangeEvent;
 
@@ -2802,7 +2802,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result.some(g => !g.annotations[0].layerId)).toBe(false);
       });
 
-      it('should filter out all annotations when all users are deselected in the filter options', () => {
+      it('should filter out all annotations when all layers are deselected in the filter options', () => {
         Object.keys(state.layers).forEach(k => state.layers[k] = false);
         const event = { state: state } as AnnotationFilterChangeEvent;
 
