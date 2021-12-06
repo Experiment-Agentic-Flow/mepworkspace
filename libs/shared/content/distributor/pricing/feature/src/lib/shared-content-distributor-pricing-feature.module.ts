@@ -11,6 +11,7 @@ import { PricingResultsComponent } from './components/pricing-results/pricing-re
 import { DxTooltipModule } from 'devextreme-angular';
 import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -41,6 +42,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedUiModule,
     DxTooltipModule,
     SharedContentDistributorSharedUiModule,
+    SharedContentDistributorManagementFeatureModule,
     UtilsCommonModule,
   ],
   declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent],
