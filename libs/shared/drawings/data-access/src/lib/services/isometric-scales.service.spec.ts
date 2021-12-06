@@ -31,18 +31,18 @@ describe('IsometricScalesService', () => {
 
       expect(isoScale).toEqual(<Scale>{
         id: 'e069df0a16734ac69cdf3f6551949',
-        name: 'drawingsFeature.drawingScales.isometricScaleName',
+        name: 'drawingsFeature.takeoff.drawingScale.isometricScaleName',
         screenLength: 0,
         screenUoM: {
           id: '5786b056abcf3357ba547089',
-          name: 'drawingsFeature.drawingScales.feet',
+          name: 'drawingsFeature.takeoff.drawingScale.feet',
           abbreviation: 'ft',
           isMetric: false,
         },
         drawingLength: 0,
         drawingUoM: {
           id: '57868145abcf3357ba547073',
-          name: 'drawingsFeature.drawingScales.feet',
+          name: 'drawingsFeature.takeoff.drawingScale.feet',
           abbreviation: 'ft',
           isMetric: false,
         },
@@ -58,7 +58,7 @@ describe('IsometricScalesService', () => {
 
       expect(isoScale).toEqual(<Scale>{
         id: 'e069df0a16734ac69cdf3f6551940',
-        name: 'drawingsFeature.drawingScales.isometricScaleName',
+        name: 'drawingsFeature.takeoff.drawingScale.isometricScaleName',
         screenLength: 0,
         screenUoM: {
           id: '5786b03dabcf3357ba547075',
@@ -69,7 +69,7 @@ describe('IsometricScalesService', () => {
         drawingLength: 0,
         drawingUoM: {
           id: '5786afa0abcf3357ba547074',
-          name: 'drawingsFeature.drawingScales.meters',
+          name: 'drawingsFeature.takeoff.drawingScale.meters',
           abbreviation: 'm',
           isMetric: true,
         },
