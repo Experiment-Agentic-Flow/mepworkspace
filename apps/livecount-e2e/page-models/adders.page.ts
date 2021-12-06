@@ -8,7 +8,7 @@ export class AddersPage {
   EventHandler: EventHandler;
 
   //element locators
-  adderTextBox = element(by.id('adderInput'));
+  adderTextBox = element(by.id('adderElevationInput')).element(by.css('[class="dx-texteditor-input"]'));
   changeAdderValueButton = element(by.id('commitButton'));
 
   public async SendKeysAdderTextBox(AdderValue) {

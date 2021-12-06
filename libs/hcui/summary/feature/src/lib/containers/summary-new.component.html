@@ -1,4 +1,4 @@
-<div class="summary-container">
+<div class="summary-container" [mepBusy]="isBusy" mepBusySize="large" mepBusyPosition="centre">
   <mep-summary-header
     [downloadBomButtonText]="'summary.footer.downloadBom' | transloco"
     [showDownloadBomButton]="!isQuotePanelVisible"

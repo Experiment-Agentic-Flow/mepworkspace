@@ -21,6 +21,7 @@ export class FavoritesTakeoffComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() showAutomaticFittings = false;
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();

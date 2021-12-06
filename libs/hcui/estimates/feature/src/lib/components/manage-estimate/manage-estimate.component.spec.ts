@@ -1,4 +1,4 @@
-import { ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationType, ContentLanguage, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EMPTY, of } from 'rxjs';
@@ -10,16 +10,13 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngn
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { getDebugNode } from '@angular/core';
 import { using } from 'jasmine-test-cases';
-import {
-  EstimatesFacade,
-  EstimateViewModel,
-  LaborUnits,
-  MeasurementSystem,
-} from '@hcworkspace/hcui/estimates/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 
 describe('ManageEstimateComponent', () => {
   const stateServiceStub = {
@@ -31,7 +28,7 @@ describe('ManageEstimateComponent', () => {
     featureMCAALabor$: EMPTY,
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
-    isFeatureProWbsEnabled$: of(),
+    applicationId$: of(),
     resetLastUserWbsNode() {},
     resetUsedWorkBreakdowns() {}
   };
@@ -53,7 +50,7 @@ describe('ManageEstimateComponent', () => {
             useValue: { missingHandler: { logMissingKey: false } },
           },
           { provide: StateService, useFactory: () => stateServiceStub },
-          { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+          { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         ],
       }).compileComponents();
     })
@@ -90,7 +87,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
-      component.estimateViewModel = new EstimateViewModel('estimator');
+      component.estimateViewModel = new HcuiEstimateViewModel('estimator');
 
       fixture.detectChanges();
 
@@ -105,9 +102,10 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(false);
       stateServiceStub.isCHLicense$ = of(false);
+      stateServiceStub.applicationId$ = of(ApplicationType.Mep)
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
       component.isPopUpVisible = true;
@@ -132,7 +130,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       component.isPopUpVisible = true;
-      component.estimateViewModel = new EstimateViewModel('estimator');
+      component.estimateViewModel = new HcuiEstimateViewModel('estimator');
 
       fixture.detectChanges();
 
@@ -149,7 +147,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isCHLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
       component.isPopUpVisible = true;
@@ -270,11 +268,11 @@ describe('ManageEstimateComponent', () => {
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
-  
+
           const expectedResult = 'MetricScale';
-  
+
           component.setDefaultValues();
-  
+
           expect(component.currentMeasuringUnit).toEqual(expectedResult);
         });
       });
@@ -429,7 +427,7 @@ describe('ManageEstimateComponent', () => {
         spyOn(component, 'setAllowedIndustryForCreate');
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
-        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
 
         const setDefaulValuesSpy = spyOn(component, 'setDefaultValues');
 
@@ -453,7 +451,7 @@ describe('ManageEstimateComponent', () => {
             spyOn(component, 'setDefaultValues');
             component.isPopUpVisible = true;
             component.isNewEstimate = true;
-            component.estimateViewModel = new EstimateViewModel('estimator');
+            component.estimateViewModel = new HcuiEstimateViewModel('estimator');
 
             component.onShowing();
 
@@ -469,7 +467,7 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
         component.isPopUpVisible = true;
         component.isNewEstimate = true;
-        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         spyOn(component, 'setDefaultValues');
 
         const setAllowedIndustryForCreateSpy = spyOn(component, 'setAllowedIndustryForCreate');
@@ -521,12 +519,12 @@ describe('ManageEstimateComponent', () => {
         stateServiceStub.isCHLicense$ = of(false);
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
         component.isPopUpVisible = true;
         component.isNewEstimate = false;
-        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         spyOn(component, 'mapViewModelToFormFields');
         const setAllowedIndustryForUpdateSpy = spyOn(component, 'setAllowedIndustryForUpdate');
 
@@ -540,14 +538,14 @@ describe('ManageEstimateComponent', () => {
       it('should set form fileds based on estimateViewModel fields', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translateObject')
-          .withArgs('status')
+          .withArgs('mepEstimates.status')
           .and.returnValue(<any>{ won: 'Won' })
-          .withArgs('estimates.contentLanguageTypes')
+          .withArgs('mepEstimates.estimates.contentLanguageTypes')
           .and.returnValue(<any>{ DECH: 'German (Switzerland)' });
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.estimateid = 'testId';
         component.estimateViewModel.status = 'Won';
@@ -582,9 +580,9 @@ describe('ManageEstimateComponent', () => {
           stateServiceStub.isCHLicense$ = of(true);
           const translateService = TestBed.inject(TranslocoService);
           const translateObjectSpy = spyOn(translateService, 'translateObject')
-            .withArgs('status')
+            .withArgs('mepEstimates.status')
             .and.returnValue(<any>{ won: 'Won' })
-            .withArgs('estimates.contentLanguageTypes')
+            .withArgs('mepEstimates.estimates.contentLanguageTypes')
             .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' });
           const translateSpy = spyOn(translateService, 'translate').and.returnValue(
             <any>testData.expectedContentLanguage.name
@@ -592,7 +590,7 @@ describe('ManageEstimateComponent', () => {
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
           component.estimateViewModel.name = 'testEstimate';
           component.estimateViewModel.estimateid = 'testId';
           component.estimateViewModel.status = 'Won';
@@ -615,18 +613,18 @@ describe('ManageEstimateComponent', () => {
           stateServiceStub.isCHLicense$ = of(false);
           const translateService = TestBed.inject(TranslocoService);
           const translateSpy = spyOn(translateService, 'translateObject')
-            .withArgs('status')
+            .withArgs('mepEstimates.status')
             .and.returnValue(<any>{ won: 'Won' })
-            .withArgs('estimates.contentLanguageTypes')
+            .withArgs('mepEstimates.estimates.contentLanguageTypes')
             .and.returnValue(<any>{ DECH: 'German (Switzerland)', FRCH: 'Français (Suisse)' })
-            .withArgs('en.estimates.contentLanguageTypes.FRCH')
+            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.FRCH')
             .and.returnValue(<any>'Français (Suisse)')
-            .withArgs('en.estimates.contentLanguageTypes.DECH')
+            .withArgs('en.mepEstimates.estimates.contentLanguageTypes.DECH')
             .and.returnValue(<any>'German (Switzerland)');
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
           fixture.detectChanges();
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
           component.estimateViewModel.name = 'testEstimate';
           component.estimateViewModel.estimateid = 'testId';
           component.estimateViewModel.status = 'Won';
@@ -648,7 +646,7 @@ describe('ManageEstimateComponent', () => {
       it('should set focus on name field', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
-        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.name = 'testEstimate';
         component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
 
@@ -696,41 +694,18 @@ describe('ManageEstimateComponent', () => {
         expect(component.close.emit).not.toHaveBeenCalledWith(false);
       });
 
-      it('should call createEstimate from EstimatesFacade and resetLastUserWbsNode if the form is valid and featureProWbs is false ', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(false);
-        stateServiceStub.isFeatureProWbsEnabled$ = of(false);
-        const resetWbsNodeSpy = spyOn(stateServiceStub, 'resetLastUserWbsNode');
-
-        const fixture = TestBed.createComponent(ManageEstimateComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-        component.estimateViewModel = new EstimateViewModel('estimator');
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = true;
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
-
-        component.onSubmit();
-
-        expect(createEstimateSpy).toHaveBeenCalled();
-        expect(resetWbsNodeSpy).toHaveBeenCalledTimes(1);
-      });
-
       it('should call editEstimate from EstimatesFacade if the form is valid and is not a new estimate', () => {
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
 
         fixture.detectChanges();
-        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.estimateViewModel.name = 'EstimatorName';
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = false;
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
         const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
@@ -762,11 +737,11 @@ describe('ManageEstimateComponent', () => {
         it(`should call editEstimate/createEstimate from EstimatesFacade`, () => {
           const fixture = TestBed.createComponent(ManageEstimateComponent);
           const component = fixture.componentInstance;
-          const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+          const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
           fixture.detectChanges();
 
           component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
-          component.estimateViewModel = new EstimateViewModel('estimator');
+          component.estimateViewModel = new HcuiEstimateViewModel('estimator');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.isNewEstimate = testData.isNewEstimate;
           component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
@@ -782,21 +757,20 @@ describe('ManageEstimateComponent', () => {
         });
       });
 
-      it('should call resetUsedWorkBreakdowns if the form is valid and featureProWbs is true ', () => {
+      it('should call resetUsedWorkBreakdowns if the form is valid', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(false);
-        stateServiceStub.isFeatureProWbsEnabled$ = of(true);
         const resetWorkBreakdownsSpy = spyOn(stateServiceStub, 'resetUsedWorkBreakdowns');
 
         const fixture = TestBed.createComponent(ManageEstimateComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
-        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
         component.currentStatus = { type: 'draft', name: 'Draft' };
         component.isNewEstimate = true;
 
         spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const createEstimateSpy = spyOn(estimatesFacade, 'createEstimate');
 
         component.onSubmit();
@@ -823,7 +797,7 @@ describe('ManageEstimateComponent', () => {
         ];
         component.setDefaultValues();
 
-        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.isNewEstimate = true;
         component.projectId = 'test';
         component.estimateForm.get('estimateName').setValue('test_estimate_name');
@@ -865,7 +839,7 @@ describe('ManageEstimateComponent', () => {
         ];
         component.setDefaultValues();
 
-        component.estimateViewModel = new EstimateViewModel('testUser');
+        component.estimateViewModel = new HcuiEstimateViewModel('testUser');
         component.estimateViewModel.version = 2;
         component.isNewEstimate = false;
         component.projectId = 'test';
@@ -904,7 +878,7 @@ describe('ManageEstimateComponent', () => {
           fixture.detectChanges();
 
           component.estimateForm.get('estimateName').setValue('test_estimate_name');
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
           component.currentStatus = { type: 'draft', name: 'Draft' };
           component.currentLaborUnit = testData.laborUnits;
 
@@ -932,7 +906,7 @@ describe('ManageEstimateComponent', () => {
 
           spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
           component.isNewEstimate = true;
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
@@ -957,7 +931,7 @@ describe('ManageEstimateComponent', () => {
 
           spyOn(component, 'setAppSettingsRequiredDataForNewEstimate');
           component.isNewEstimate = false;
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
@@ -982,7 +956,7 @@ describe('ManageEstimateComponent', () => {
 
           component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           component.isNewEstimate = true;
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
@@ -1007,7 +981,7 @@ describe('ManageEstimateComponent', () => {
 
           component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           component.isNewEstimate = false;
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
@@ -1032,7 +1006,7 @@ describe('ManageEstimateComponent', () => {
 
           component.estimateForm.get('contentLanguageSelector').setValue({ type: 'DECH' });
           component.isNewEstimate = true;
-          component.estimateViewModel = new EstimateViewModel('testUser');
+          component.estimateViewModel = new HcuiEstimateViewModel('testUser');
 
           component.mapFormFieldsToViewModel();
 
@@ -1068,7 +1042,7 @@ describe('ManageEstimateComponent', () => {
         const component = fixture.componentInstance;
 
         fixture.detectChanges();
-        component.estimateViewModel = new EstimateViewModel('estimator');
+        component.estimateViewModel = new HcuiEstimateViewModel('estimator');
 
         component.setAppSettingsRequiredDataForNewEstimate();
 
@@ -1396,7 +1370,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
       component.isNewEstimate = false;
@@ -1421,7 +1395,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
       component.isNewEstimate = false;
@@ -1446,7 +1420,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(true);
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       component.isNewEstimate = false;
@@ -1471,7 +1445,7 @@ describe('ManageEstimateComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       component.isNewEstimate = false;
@@ -1571,7 +1545,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
@@ -1589,7 +1563,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
@@ -1607,7 +1581,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(false);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
@@ -1623,7 +1597,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
       fixture.detectChanges();
 
@@ -1639,7 +1613,7 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.companySettings$ = of(<any>{ region: 'US', industry: expected });
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.industry = DiscriminatorIndustry.Mechanical;
       fixture.detectChanges();
 
@@ -1695,7 +1669,7 @@ describe('ManageEstimateComponent', () => {
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.estimateViewModel = new EstimateViewModel('testUser');
+      component.estimateViewModel = new HcuiEstimateViewModel('testUser');
       component.estimateViewModel.name = 'testEstimate';
       component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       component.isNewEstimate = false;
@@ -1804,7 +1778,7 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.MCAALabor;
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('estimates.mcaaLaborTranslationKey')
+        .withArgs('mepEstimates.estimates.mcaaLaborTranslationKey')
         .and.returnValue(expectedTranslation);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -1820,7 +1794,7 @@ describe('ManageEstimateComponent', () => {
       const testLaborUnit = LaborUnits.TrimbleLabor;
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translateService, 'translate')
-        .withArgs('estimates.trimbleLaborTranslationKey')
+        .withArgs('mepEstimates.estimates.trimbleLaborTranslationKey')
         .and.returnValue(expectedTranslation);
       const fixture = TestBed.createComponent(ManageEstimateComponent);
       const component = fixture.componentInstance;
@@ -1829,6 +1803,19 @@ describe('ManageEstimateComponent', () => {
 
       expect(translateSpy).toHaveBeenCalledTimes(1);
       expect(result).toEqual(expectedTranslation);
+    });
+  });
+
+  it('applicationId$ should return type of the application', () => {
+    const stateService = TestBed.inject(StateService);
+    stateService.applicationId$ = of(ApplicationType.Mep);
+
+    const fixture = TestBed.createComponent(ManageEstimateComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    stateService.applicationId$.subscribe((data) => {
+      expect(component.applicationId).toEqual(data);
     });
   });
 });

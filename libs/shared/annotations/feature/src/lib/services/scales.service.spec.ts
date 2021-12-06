@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { ScalesService } from './scales.service';
@@ -9,7 +10,6 @@ describe('ScalesService', () => {
     allNewScales$: of([]),
     allCalibratedScales$: of([]),
     selectedDrawing$: of(<any>{}),
-    enableNewScales$: of(false),
     activeDrawingScale$: of(<any>{})
   };
 
@@ -30,7 +30,7 @@ describe('ScalesService', () => {
   describe('scales$', () => {
     const oldScalesMock = <any>[{ id: 'old-scaleId', name: 'old-scale-name' }];
     const oldScalesMock$ = of(oldScalesMock);
-    const newScalesMock = [
+    const newScalesMock = <any[]>[
       {
         id: "132558", name: "1/39 = 1", screenLength: 1, screenLengthUoM: "Inches",
         drawingLength: 5, drawingUoM: null, category: "Metric", scaleType: "Metric"
@@ -45,19 +45,8 @@ describe('ScalesService', () => {
       stateServiceStub.allCalibratedScales$ = of(<any>[]);
     });
 
-    it('should return old scales when the new scales feature flag is disabled', () => {
-      stateServiceStub.enableNewScales$ = of(false);
-      stateServiceStub.selectedDrawing$ = of(<any>{});
-      const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.scales$.subscribe(e => emits.push(e));
 
-      expect(emits[0]).toEqual(oldScalesMock);
-    });
-
-
-    it('should return the new scales when the new scales feature flag is enabled', () => {
-      stateServiceStub.enableNewScales$ = of(true);
+    it('should return the new scales ', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132558', scale: <any>{ id: '132558' } });
 
       const subject = TestBed.inject(ScalesService);
@@ -67,8 +56,7 @@ describe('ScalesService', () => {
       expect(emits[0]).toEqual(newScalesMock);
     });
 
-    it('should return the new scales & drawing scale when the new scales feature flag is enabled', () => {
-      stateServiceStub.enableNewScales$ = of(true);
+    it('should return the new scales & drawing scale ', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: '132559', scale: <any>{ id: '132559' } });
 
       const subject = TestBed.inject(ScalesService);
@@ -88,8 +76,7 @@ describe('ScalesService', () => {
       expect(emits[0]).toEqual(newScalesMock);
     });
 
-    it('should return the new scales + the orphaned old scale when the new scales feature flag is enabled', () => {
-      stateServiceStub.enableNewScales$ = of(true);
+    it('should return the new scales + the orphaned old scale', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: 'old-scaleId', scale: null });
 
       const subject = TestBed.inject(ScalesService);
@@ -101,8 +88,7 @@ describe('ScalesService', () => {
       expect(emits[0].some(scale => scale.id === '132558')).toBe(true);
     });
 
-    it('should return the new scales + calibrated scales when the new scales feature flag is enabled and scaleId on the drawing is not set.', () => {
-      stateServiceStub.enableNewScales$ = of(true);
+    it('should return the new scales + calibrated scales when scaleId on the drawing is not set.', () => {
       stateServiceStub.selectedDrawing$ = of(<any>{ scaleId: null, scale: null });
 
       const subject = TestBed.inject(ScalesService);
@@ -114,21 +100,8 @@ describe('ScalesService', () => {
   });
 
   describe('selectedScale$', () => {
-    it('should return activeDrawingScale when the new scales feature flag is disabled', () => {
-      stateServiceStub.enableNewScales$ = of(false);
-      const mockActiveDrawingScale = <any>{ id: 'old-scale' };
-      stateServiceStub.activeDrawingScale$ = of(mockActiveDrawingScale);
-      stateServiceStub.selectedDrawing$ = of(<any>{});
 
-      const subject = TestBed.inject(ScalesService);
-      const emits = [];
-      subject.selectedScale$.subscribe(e => emits.push(e));
-
-      expect(emits[0]).toEqual(mockActiveDrawingScale);
-    });
-
-    it('should return scale on the drawing when the new scales feature flag is enabled', () => {
-      stateServiceStub.enableNewScales$ = of(true);
+    it('should return scale on the drawing', () => {
       const mockActiveDrawingScale = <any>{ id: 'old-scale' };
       stateServiceStub.activeDrawingScale$ = of(mockActiveDrawingScale);
       stateServiceStub.selectedDrawing$ = of(<any>{ scale: <any>{ id: 'new-scale' } });

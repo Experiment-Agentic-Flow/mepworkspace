@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { Observable } from 'rxjs';
 import { TakeoffFacade } from '@hcworkspace/hcui/old-takeoff/data-access';
 

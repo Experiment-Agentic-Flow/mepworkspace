@@ -108,6 +108,11 @@ export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is 
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
 
+export const setIsAutoFittingsToggled = createAction(
+  '[EstimateTakeoff] Set Is Auto Fittings Toggled',
+  props<{ isAutoFittingsToggled: boolean }>()
+);
+
 const estimateTakeoffActions = union({
   addAssemblyItem,
   cacheLineItemToCreate,
@@ -133,6 +138,7 @@ const estimateTakeoffActions = union({
   setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
   setIsAuditTrailLoaded: resetIsAuditTrailLoaded,
+  setIsAutoFittingsToggled,
   auditTrailLoadedSuccess
 });
 

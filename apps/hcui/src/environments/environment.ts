@@ -49,7 +49,6 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
     settings: true,
     dimensionTool: false,
@@ -68,8 +67,10 @@ export const environment: IEnvironment = {
     autoCountTool: false,
     filters: false,
     mergeSplit: false,
-    canvasRendering: false
+    canvasRendering: false,
+    insertPoint: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
@@ -256,5 +257,5 @@ export const environment: IEnvironment = {
   get wbsReferenceDataURI() {
     return 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     //return "http://localhost:50291/wbsreferencedata";
-  },
+  }
 };

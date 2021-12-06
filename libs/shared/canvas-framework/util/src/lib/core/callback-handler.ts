@@ -1,11 +1,16 @@
 import Constants from '../config/constants';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
-import { UnitOfMeasure } from '@hcworkspace/shared/drawings/data-access';
+import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 export default class CallbackHandler {
-  static invoke = function (funcargs: any) {
-    console.log('callback handler not set.');
+  static invoke = function (args: {
+    type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data';
+    name: string;
+    action?: 'save';
+    data?: any;
+  }) {
+    console.log('callback handler not set.', args);
   };
 
   static invokeInput(name, data = {}) {

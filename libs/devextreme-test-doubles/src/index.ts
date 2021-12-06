@@ -27,3 +27,4 @@ export * from './lib/doubles/dx-context-menu.test-double';
 export * from './lib/doubles/dx-slider.test-double';
 export * from './lib/doubles/dxo-tooltip.test-double';
 export * from './lib/doubles/dx-accordion.test-double';
+export * from './lib/doubles/dx-scroll-view.test-double';

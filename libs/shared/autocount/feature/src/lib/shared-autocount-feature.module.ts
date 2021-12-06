@@ -8,6 +8,7 @@ import {
   DxAccordionModule,
   DxPopupModule,
   DxRangeSliderModule,
+  DxScrollViewModule,
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
@@ -16,6 +17,8 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { AutoCountSearchPopupComponent } from './components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSearchResultComponent } from './components/autocount-search-result/autocount-search-result.component';
 import { AutoCountToastComponent } from './components/autocount-toast/autocount-toast.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
 
 @NgModule({
   imports: [
@@ -28,15 +31,18 @@ import { AutoCountToastComponent } from './components/autocount-toast/autocount-
     DxRangeSliderModule,
     DxTooltipModule,
     DxAccordionModule,
+    DxScrollViewModule,
     SharedUserInterfaceMepSliderPanelModule,
     SharedUserInterfaceMepToastModule,
     TranslocoModule,
+    SharedUiModule,
   ],
   declarations: [
     AutoCountSidePanelComponent,
     AutoCountSearchPopupComponent,
     AutoCountSearchResultComponent,
     AutoCountToastComponent,
+    AutocountResultMatchesComponent,
   ],
   exports: [
     AutoCountSidePanelComponent,
