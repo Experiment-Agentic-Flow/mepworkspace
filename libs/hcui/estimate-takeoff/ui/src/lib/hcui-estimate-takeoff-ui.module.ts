@@ -14,6 +14,7 @@ import { QuantityCellTemplateComponent } from './components/templates/quantity-c
 import { FormsModule } from '@angular/forms';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SourceCellTemplateComponent } from './components/templates/source-cell-template.component';
+import { MeasureTypeCellTemplateComponent } from './components/templates/measure-type-cell-template.component';
 import { SizeEditCellTemplateComponent } from './components/templates/size-edit-cell-template/size-edit-cell-template.component';
 import { SizeCellTemplateComponent } from './components/templates/size-cell-template/size-cell-template.component';
 import { TakeoffItemBasicDetailComponent } from './components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
@@ -39,6 +40,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     PriceLaborUnitCellTemplateComponent,
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
+    MeasureTypeCellTemplateComponent,
     SizeEditCellTemplateComponent,
     SizeCellTemplateComponent,
     TakeoffItemBasicDetailComponent
@@ -49,6 +51,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
     PriceLaborUnitCellTemplateComponent,
     QuantityCellTemplateComponent,
     SourceCellTemplateComponent,
+    MeasureTypeCellTemplateComponent,
     TakeoffItemBasicDetailComponent
   ],
 })
