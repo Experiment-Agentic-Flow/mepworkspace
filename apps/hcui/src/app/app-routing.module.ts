@@ -37,7 +37,7 @@ import {
   PicklistSetupEstimateResolver,
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
-import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
+import { ProjectsHcuiComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -178,7 +178,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'projects',
-    component: ProjectsComponent,
+    component: ProjectsHcuiComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     resolve: { ProjectsResolverService, EstimatesResolverService },

@@ -5,7 +5,7 @@ import { of, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { StateService } from '../application-services/state.service';
+import { HcuiStateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
 import { ProjectsFacade , loadProjectsSuccess, loadProjectsFailure} from '@hcworkspace/shared/projects/data-access';
 
@@ -33,8 +33,8 @@ describe('ProjectsResolverService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         ProjectsResolverService,
-        { provide: StateService, useFactory: () => MockService(StateService,stateServiceStub) },
-        { provide: Store, useFactory: () => storeStub }, 
+        { provide: HcuiStateService, useFactory: () => MockService(HcuiStateService,stateServiceStub) },
+        { provide: Store, useFactory: () => storeStub },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$)
       ]
