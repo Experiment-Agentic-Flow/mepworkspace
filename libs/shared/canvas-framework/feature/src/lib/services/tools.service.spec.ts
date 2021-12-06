@@ -171,6 +171,7 @@ describe('ToolsService', () => {
       materialJointId: 'ddd',
       systemId: 'eee',
       isAddition: true,
+      style: {}
     };
 
     const expected = {
@@ -179,6 +180,7 @@ describe('ToolsService', () => {
       name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: true,
       takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
+      style: {}
     };
 
     const result = toolsService.createTakeoffArgs(fakeData);
