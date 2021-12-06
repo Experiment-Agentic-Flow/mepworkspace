@@ -77,7 +77,6 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       featureDrawingList$: of(false),
-      featureProWBS$: of(false),
     };
 
     const priceLaborServiceStub = <any>{
@@ -814,7 +813,7 @@ describe('Orchestration effects', () => {
     expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
   });
 
-  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success when featureProWbs is true', () => {
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
     const estimateLineItem: EstimateLineItem = <any>{
       estimateId: '123',
       wbsMetadata: {
@@ -825,9 +824,6 @@ describe('Orchestration effects', () => {
         },
       },
     };
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProWBS$ = of(true);
 
     actions$ = hot('a', {
       a: EstimateTakeoffActions.createLineItemSuccess({

@@ -85,25 +85,39 @@ const getSelectedAnnotationSegmentsCount = createSelector(getSelectedAnnotationG
   return { countedSegments: 0, totalCount: 0 };
 });
 
-const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId || 'default');
+const getSelectedAnnotationStyleId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.styleId);
 
 const getSelectedAnnotationLayerId = createSelector(getSelectedAnnotationGroup, (state) => state?.annotations[0]?.layerId || '');
 
 function getAnnotationTotalLength(annotations: Annotation[]) {
+  let previousElevation = 0;
   return annotations
-  .filter((x) => {
-    return (x.length > 0 && x.type === AnnotationsConstants.TYPE.line && x.counted === true) || (x.type === AnnotationsConstants.TYPE.circle && x.adder && x.adder > 0)
-  })
-  .reduce((totalLength, annotation) => {
-    let length = totalLength;
-    if(annotation.type === AnnotationsConstants.TYPE.line && annotation.length && annotation.length > 0) {
-      length += annotation.length;
-    }
-    if(annotation.type === AnnotationsConstants.TYPE.circle && annotation.adder && annotation.adder > 0) {
-      length += annotation.adder;
-    }
-    return length;
-  }, 0);
+    .filter((x) => {
+      const isCountedLine = (x.length > 0 && x.type === AnnotationsConstants.TYPE.line && x.counted === true);
+      const isAdder = (x.type === AnnotationsConstants.TYPE.circle && x.adder && x.adder > 0);
+      const isElevation = (x.type === AnnotationsConstants.TYPE.circle && 'elevation' in x && typeof(x.elevation) === 'number');
+      return isCountedLine || isAdder || isElevation;
+    })
+    .reduce((totalLength, annotation) => {
+      let length = totalLength;
+      if(annotation.type === AnnotationsConstants.TYPE.line && annotation.length && annotation.length > 0) {
+        length += annotation.length;
+      }
+
+      if (annotation.type === AnnotationsConstants.TYPE.circle) {
+        if (annotation.adder && annotation.adder > 0) {
+          length += annotation.adder;
+        }
+        if ('elevation' in annotation && typeof(annotation.elevation) === 'number') {
+          if (annotation.elevation !== previousElevation) {
+            const delta = annotation.elevation - previousElevation;
+            length += Math.abs(delta);
+            previousElevation = annotation.elevation;
+          }
+        }
+      }
+      return length;
+    }, 0);
 }
 
 const getSelectedAnnotationId = createSelector(getAnnotationsState, (state) => state.selectedAnnotationId);

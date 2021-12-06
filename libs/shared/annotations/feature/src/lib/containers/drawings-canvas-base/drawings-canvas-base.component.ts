@@ -140,14 +140,12 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
     if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
+      this.toggleAdderElevationPane(!this.showAdderElevationPane);
       if (this.adderElevationMode === 'Adder') {
-        this.toggleAdderElevationPane(!this.showAdderElevationPane);
         this.toggleAdderMode(!this.isInAdderMode);
       }
       if (this.adderElevationMode === 'Elevation') {
-        this.toggleAdderElevationPane(!this.showAdderElevationPane);
         this.toggleAdderMode(false);
-        this.setElevation(10); // to be changed to a dynamic value later
       }
     }
   }
@@ -358,6 +356,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.adderOrElevationValue = value;
     if (this.adderElevationMode === 'Adder') {
       this.adderCanvasValue = value;
+    }
+    if (this.adderElevationMode === 'Elevation') {
+      this.setElevation(this.adderOrElevationValue);
     }
   }
 
@@ -806,7 +807,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
+    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);   
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
