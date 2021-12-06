@@ -9,7 +9,7 @@ import {
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Router } from '@angular/router';
 
 @Component({
@@ -57,6 +57,9 @@ export class DrawingComponent implements OnInit, OnDestroy {
 
   pendingConversions$ = this.drawingsFacade.pendingConversions$;
   conversionResults$ = this.drawingsFacade.conversionResults$;
+
+  DU_FileType = "DrawingFileType";
+  DU_InvalidFileType = "Non-PDF Drawing Uploaded";
 
   constructor(
     private config: DrawingsDataAccessConfig,
@@ -111,8 +114,8 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
   fileUploadInvalidType(event: FileUploadInvalidEvent) {
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, {
-      [this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim(),
+    this.aptrinsic.aptrinsicTrack(this.DU_InvalidFileType, {
+      [this.DU_FileType]: event.fileType.toLowerCase().trim(),
     });
   }
 
