@@ -7,7 +7,7 @@ import {
   Scale
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, UNKNOWN_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService, TOOLS, SaveType } from '@hcworkspace/shared/canvas-framework/util';
@@ -230,6 +230,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.allLayers$.pipe(takeWhile(() => this.alive)).subscribe((layers) => {
       this.layers = layers;
+      this.updateAnnotationFilterCategories();
     })
 
     this.stateService.selectedDrawing$
@@ -807,7 +808,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);   
+    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
@@ -942,7 +943,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           newStateUsers[tempUser.id] = true;
         }
 
-        const tempLayer = group?.annotations?.[0]?.layerId ?? UNKNOWN_LAYER;
+        const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
         const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
         if (!seenLayer && tempLayer && this.layers) {
           foundLayers.push(this.layers.find(l => l?.id === tempLayer));
@@ -1013,7 +1014,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       //Layers
       const matchesSelectedLayer = !!group.annotations[0].layerId && !!filterChangeEvent.state.layers[group.annotations[0].layerId];
-      const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[UNKNOWN_LAYER];
+      const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[DEFAULT_LAYER];
 
       if(!matchesSelectedLayer && !matchesDefaultLayer) {
         shouldInclude = false;
