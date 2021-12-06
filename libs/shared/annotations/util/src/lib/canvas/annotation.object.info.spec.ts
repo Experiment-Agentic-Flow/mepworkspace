@@ -287,6 +287,44 @@ describe('AnnotationObjectInfo', () => {
     });
   });
 
+  describe('supportMerge', () => {
+    it('should return false if input is not an array', () => {
+      const result = AnnotationObjectInfo.supportMerge({});
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if input is an empty array', () => {
+      const result = AnnotationObjectInfo.supportMerge([]);
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if valid group input and haveMultipageLink returns true', () => {
+      spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(true);
+      const result = AnnotationObjectInfo.supportMerge([{}]);
+      expect(result).toEqual(false);
+    });
+
+    it('should return false if valid group input but an object with incorrect group type exists', () => {
+      spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+      const result = AnnotationObjectInfo.supportMerge([
+        {groupType: AnnotationsConstants.GROUP_TYPE.polygonWorkspace},
+        {groupType: AnnotationsConstants.GROUP_TYPE.connectedLine},
+        {groupType: AnnotationsConstants.GROUP_TYPE.connectedLine},
+      ]);
+      expect(result).toEqual(false);
+    });
+
+    it('should return true if valid group input and only objects with valid group types exist', () => {
+      spyOn(AnnotationObjectInfo, 'haveMultipageLink').and.returnValue(false);
+      const result = AnnotationObjectInfo.supportMerge([
+        {groupType: AnnotationsConstants.GROUP_TYPE.searchResults},
+        {groupType: AnnotationsConstants.GROUP_TYPE.connectedLine},
+        {groupType: AnnotationsConstants.GROUP_TYPE.pointGroup},
+      ]);
+      expect(result).toEqual(true);
+    });
+  });
+
   describe('getAbsoluteCoordsOffset', function () {
     [null, undefined].forEach((obj) =>
       it(`should return (0,0) if given object is falsy (${JSON.stringify(obj)})`, function () {

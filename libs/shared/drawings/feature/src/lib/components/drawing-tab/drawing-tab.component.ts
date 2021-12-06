@@ -28,7 +28,6 @@ export class DrawingTabComponent implements OnInit{
   drawingSearchText;
   isUploadDrawingModalVisible = false;
   showLiveCountFeatures = false;
-  enableNewScales$ = this.stateService.enableNewScales$;
   enableNewDrawingList$ = this.stateService.enableNewDrawingList$;
 
   constructor(private stateService: StateService){

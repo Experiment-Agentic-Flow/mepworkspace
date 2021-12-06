@@ -10,6 +10,7 @@ import { drawingRoutes, DrawingsResolver } from '@hcworkspace/shared/drawings/fe
 import { CustomerGuard } from './services/guards/customer.guard';
 import { JobsGuard } from './services/guards/jobs.guard'
 import { ROUTE_PATHS } from './app.constants';
+import { LiveCountMenuType, TopBarElements } from '@hcworkspace/shared/navigation/model';
 
 const jobsRoutes: Route[] = [
   {
@@ -29,8 +30,24 @@ const routes: Routes = [
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
   },
-  { path: ROUTE_PATHS.JOBS, children: [...jobsRoutes], canActivate: [MepAuthenticateGuard, CustomerGuard] },
+  {
+    path: ROUTE_PATHS.JOBS, children: [...jobsRoutes],
+    canActivate: [MepAuthenticateGuard, CustomerGuard],
+    data: {
+      menuType: LiveCountMenuType.Home,
+      menuItemIds: ['menuJobs']
+    }
+  },
   {
     path: ROUTE_PATHS.DRAWINGS,
     children: [...drawingRoutes],
@@ -38,6 +55,8 @@ const routes: Routes = [
     resolve: [DrawingsResolver],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      menuType: LiveCountMenuType.Jobs,
+      menuItemIds: ['menuDrawings'],
     },
   },
   {
@@ -47,13 +66,24 @@ const routes: Routes = [
     canActivate: [MepAuthenticateGuard, CustomerGuard, JobsGuard],
     data: {
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
+      menuType: LiveCountMenuType.Jobs,
+      menuItemIds: ['menuGraphicalTakeoff'],
     },
   },
   {
     path: 'settings',
     loadChildren: () =>
       import('@hcworkspace/shared/user-settings/feature').then((m) => m.SharedUserSettingsFeatureModule),
-    canActivate: [MepAuthenticateGuard]
+    canActivate: [MepAuthenticateGuard],
+    data: {
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      },
+      isSidebarShown: false,
+    },
   },
   { path: ROUTE_PATHS.TAKEOFF, redirectTo: ROUTE_PATHS.GRAPHICAL_TAKEOFF, pathMatch: 'full' },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },

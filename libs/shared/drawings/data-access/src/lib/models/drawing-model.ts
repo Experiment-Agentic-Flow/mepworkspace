@@ -1,4 +1,4 @@
-import { Scale } from './scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { StatusType } from './status-type';
 
 export interface Drawing {
