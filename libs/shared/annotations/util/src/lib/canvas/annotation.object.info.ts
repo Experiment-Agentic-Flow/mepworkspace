@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
 
 /**
@@ -24,6 +25,10 @@ export class AnnotationObjectInfo {
       default:
         return false;
     }
+  }
+
+  isLinked(obj: Annotation) {
+    return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
   }
 
   static isWorkspace(obj: { groupType: string }) {
@@ -60,7 +65,12 @@ export class AnnotationObjectInfo {
       return false;
     }
 
-    if (this.haveMultipageLink(group)){
+    // Prevent user from splitting linked annotations until that functionality is implemented
+    if (AnnotationObjectInfo.prototype.isLinked(obj)) {
+      return false;
+    }
+
+    if (this.haveMultipageLink(group)) {
       return false;
     }
 
