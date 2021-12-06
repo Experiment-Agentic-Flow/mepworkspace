@@ -12,7 +12,7 @@ import { EMPTY, of, throwError } from 'rxjs';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { EstimateLineItem, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Origin, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { ClearButtonDirective } from '@hcworkspace/shared/ui';
 import { ManageWorkBreakdownsComponent, ManageExtendedWbsComponent, WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { DrawingSelectionComponent } from '@hcworkspace/shared/drawings/feature';
@@ -786,7 +786,7 @@ describe('TakeoffDuplicateItemComponent', () => {
       expect(component.showBusy).toBeFalsy();
     });
 
-    it('should update the id,AnnotationGroup of duplicating object before duplicating', () => {
+    it('should update the id,AnnotationGroup and origin of duplicating object before duplicating', () => {
       const estimateLineItemService = TestBed.inject(EstimateLineItemService);
       component.duplicateItem = <any>{
         itemDescription: 'description',
@@ -798,6 +798,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         labor: 1,
         priceLaborUnit: 1,
         priceLaborUnitDisplayValue: 1,
+        origin: Origin.Model3D
       };
       const quantityNumberBox = fixture.debugElement
         .query(By.directive(DxNumberBoxComponent))
@@ -815,6 +816,7 @@ describe('TakeoffDuplicateItemComponent', () => {
         jasmine.objectContaining({
           annotationGroupId: null,
           id: 'new id',
+          origin: Origin.Manual,
         })
       );
     });
