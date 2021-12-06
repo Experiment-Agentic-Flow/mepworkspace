@@ -8,9 +8,14 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/shared-projects-model',
+      outputFile: 'shared-projects-model.xml',
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/projects/model'),
+      dir: join(__dirname, '../../../../testreports/shared-projects-model/coverage'),
     },
   });
 };
