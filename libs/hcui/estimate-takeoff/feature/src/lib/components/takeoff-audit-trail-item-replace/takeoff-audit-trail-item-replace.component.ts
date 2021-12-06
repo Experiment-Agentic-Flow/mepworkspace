@@ -36,14 +36,13 @@ export class TakeoffReplaceItemComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
-  isFeatureProWbsEnabled: boolean;
   showBusy = false;
   selectedItemData: EstimateLineItem;
 
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
-    private cd: ChangeDetectorRef,
+    private changeDetectorRef: ChangeDetectorRef,
     private toastService: ToastService,
     private contentService: TakeoffContentService,
     private estimateTakeoffFacade: EstimateTakeoffFacade
@@ -68,7 +67,11 @@ export class TakeoffReplaceItemComponent implements OnInit {
       });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
+      this.selectedItemData = selectedLineItem;
+    });
+  }
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -109,10 +112,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
 
   onReplaceItemClicked() {
     this.showBusy = true;
-    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
-      this.selectedItemData = selectedLineItem;
-    });
-
     this.estimateItemService.replaceEstimateLineItem(this.itemToReplace.id, this.selectedItemData).subscribe(
       () => {
         this.toastService.success('Replaced');
@@ -122,7 +121,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
       () => {
         this.showBusy = false;
         this.toastService.error('Error');
-        this.cd.markForCheck();
+        this.changeDetectorRef.markForCheck();
       }
     );
   }
