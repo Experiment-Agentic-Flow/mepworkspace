@@ -4,11 +4,12 @@ import { TranslocoHttpLoader } from '../transloco.loader'
 
 export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: TranslocoHttpLoader };
 
-const availableLangs = ['en-US'];
+const browserLang = getBrowserCultureLang();
+const availableLangs = ['en-US','en-GB'];
 
 export const defaultsTranslocoConfig = {
     availableLangs: availableLangs,
-    defaultLang: 'en-US',
+    defaultLang: availableLangs.some(l => l === browserLang) ? browserLang : 'en-US',
     fallbackLang: 'en-US',
     missingHandler: {
         useFallbackTranslation: true,
