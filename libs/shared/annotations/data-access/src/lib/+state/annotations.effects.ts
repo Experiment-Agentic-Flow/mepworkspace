@@ -34,12 +34,37 @@ export class AnnotationsEffects {
 
    createAnnotationGroup$ = createEffect(() => this.actions$.pipe(
      ofType(AnnotationActions.createAnnotationGroup),
-     concatMap(action => {
-       const commandRequest: CanvasCommandRequest = {
+       withLatestFrom(this.stylesFacade.activeStyle$),
+       concatMap(([action, activeStyle]) => {
+         const {
+           lineColor: stroke,
+           fillColor: fill,
+           strokeWidth,
+           pointStyle: circleStyle,
+           pointColor: vertexStroke,
+           pointSize: radius,
+           highlighterColor,
+           highlighterWidth,
+           pointText,
+           id: styleId,
+         } = activeStyle;
+
+         const commandRequest: CanvasCommandRequest = {
          command: COMMAND.startRun,
          commandArgs: {
            type: action.payload.measureType,
-           id: action.payload.id
+           id: action.payload.id,
+           style: {
+             stroke,
+             strokeWidth,
+             fill,
+             circleStyle,
+             vertexStroke,
+             radius,
+             highlighterColor,
+             highlighterWidth,
+             pointText,
+             styleId}
           },
          message: ''
        };
@@ -271,7 +296,7 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
-  
+
   annotationStyleChanged$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.annotationStyleChanged),
     withLatestFrom(this.stylesFacade.styles$, this.annotationsFacade.selectedAnnotationGroup$),
@@ -285,7 +310,8 @@ export class AnnotationsEffects {
         pointColor: baseVertexStroke,
         pointSize: radius,
         highlighterColor,
-        highlighterWidth
+        highlighterWidth,
+        pointText
       } = selectedStyle;
 
       const baseStrokeDashArray = linePatternMap[selectedStyle.linePattern].strokeDashArray;
@@ -300,7 +326,8 @@ export class AnnotationsEffects {
         baseStroke,
         styleId: action.selectedStyleId,
         circleStyle,
-        radius
+        radius,
+        pointText
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectStyle, commandArgs);
       command.executeImmediately = true;
@@ -346,6 +373,20 @@ export class AnnotationsEffects {
         counted: action.counted
       };
       const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectCountById, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
+
+  annotationLayerChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationLayerChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotationGroup]) => {
+      const commandArgs = {
+        groupId: selectedAnnotationGroup.id,
+        layerId: action.selectedLayerId
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectLayer, commandArgs);
       command.executeImmediately = true;
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
