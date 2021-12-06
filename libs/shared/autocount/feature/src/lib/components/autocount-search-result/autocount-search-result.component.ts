@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ReviewResults } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -12,7 +12,7 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
-  @Output() reviewOnDrawing: EventEmitter<any> = new EventEmitter<any>();
+  @Output() reviewOnDrawing: EventEmitter<ReviewResults> = new EventEmitter<ReviewResults>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -64,6 +64,10 @@ export class AutoCountSearchResultComponent {
   }
 
   onReviewOnDrawing() {
-    this.reviewOnDrawing.emit({ results: this.filteredMatches, options: {}, searchId: this.searchId });
+    const drawReviewResults: ReviewResults = {
+      searchId: this.searchId,
+      matches: this.filteredMatches,
+    };
+    this.reviewOnDrawing.emit(drawReviewResults);
   }
 }

@@ -22,15 +22,11 @@
 
 #autoCountSearchResultUncountedResults {
   display: flex;
-  flex-flow: row nowrap;
   padding: 16px 0;
-  justify-content: center;
 
   .uncounted-results {
     justify-content: flex-start;
     display: flex;
     flex-grow: 1;
-    margin-bottom: 0;
-    align-items: center;
   }
 }
