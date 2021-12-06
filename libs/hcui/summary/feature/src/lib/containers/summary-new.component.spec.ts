@@ -665,7 +665,25 @@ describe('SummaryNewComponent', () => {
           quantity: 1,
           priceLaborUnitDisplayValue: '1',
           sizeString: '1',
-          estimateId: 'estimate-id-1',
+          catalog: Catalog.Assemblies,
+        },
+        {
+          id: ['3', '4'],
+          itemId: 'item-id-2',
+          itemDescription: 'item-description-2',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          catalog: Catalog.TopazNaElectrical,
+        },
+        {
+          id: ['5', '6'],
+          itemId: 'item-id-3',
+          itemDescription: 'item-description-3',
+          quantity: 1,
+          priceLaborUnitDisplayValue: '1',
+          sizeString: '1',
+          catalog: Catalog.BuildingData,
         },
       ];
 
@@ -684,6 +702,23 @@ describe('SummaryNewComponent', () => {
           size: '1',
           priceLaborUnit: '1',
           quantity: 1,
+          source: 'TopazId',
+        },
+        {
+          itemId: 'item-id-2',
+          itemDescription: 'item-description-2',
+          size: '1',
+          priceLaborUnit: '1',
+          quantity: 1,
+          source: 'TopazId',
+        },
+        {
+          itemId: 'item-id-3',
+          itemDescription: 'item-description-3',
+          size: '1',
+          priceLaborUnit: '1',
+          quantity: 1,
+          source: 'BuildingData',
         },
       ]);
     });

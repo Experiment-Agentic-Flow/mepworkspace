@@ -136,6 +136,15 @@ describe('EstimateGridColumnDefinition', () => {
         allowFiltering: false,
       },
     },
+    {
+      propertyName: 'lastUpdatedDate',
+      expected: {
+        dataField: 'modifiedDate',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowFiltering: false,
+      },
+    },
   ];
   cases.forEach((testData) => {
     it(`should provide the ${testData.propertyName} column`, () => {

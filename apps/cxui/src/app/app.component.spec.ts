@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -31,6 +31,13 @@ describe('AppComponent', () => {
               logout() {
                 return true;
               },
+            }),
+        },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket(): void {},
             }),
         },
       ],
@@ -69,51 +76,12 @@ describe('AppComponent', () => {
     expect(logoutSpy).toHaveBeenCalled();
   });
 
-  it('should enable LogRocket', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.sessionToken$ = of({
-      name: 'test',
-      email: 'test',
-      uuid: 'test',
-      expires: 'test',
-      accessToken: 'test',
-      jwt: 'test',
-      roles: [],
-    });
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
-
+  it('should call initLogRocket', () => {
     const fixture = TestBed.createComponent(AppComponent);
-
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
-
-    fixture.detectChanges();
-
-    expect(initSpy).toHaveBeenCalled();
-    expect(identifySpy).toHaveBeenCalled();
-  });
-
-  it('should not enable LogRocket when isLogRocketEnabled is false', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.sessionToken$ = of({
-      name: 'test',
-      email: 'test',
-      uuid: 'test',
-      expires: 'test',
-      accessToken: 'test',
-      jwt: 'test',
-      roles: [],
-    });
-    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
-
-    const fixture = TestBed.createComponent(AppComponent);
-
-    const initSpy = spyOn(LogRocket, 'init').and.callFake(() => {});
-    const identifySpy = spyOn(LogRocket, 'identify').and.callFake(() => {});
-
-    fixture.detectChanges();
-
-    expect(initSpy).not.toHaveBeenCalled();
-    expect(identifySpy).not.toHaveBeenCalled();
+    const app = fixture.componentInstance;
+    const logRocketService = TestBed.inject(LogRocketService);
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    app.ngOnInit();
+    expect(initLogRocketSpy).toHaveBeenCalled();
   });
 });

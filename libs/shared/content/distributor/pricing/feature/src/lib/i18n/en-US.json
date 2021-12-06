@@ -10,7 +10,7 @@
   "priceSettingsPage": {
     "priceSettings": "Pricing Settings",
     "getPrices": "Get Prices",
-    "listTitle": "Pick Distributors",
+    "pickDistributors": "Pick Distributors",
     "cancel": "Cancel",
     "getPricesTooltip": "Get Prices",
     "getPricesDisableTooltip": "To get prices, select distributors first"
