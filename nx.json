@@ -534,6 +534,9 @@
     },
     "shared-projects-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-projects-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }

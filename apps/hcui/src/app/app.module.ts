@@ -317,7 +317,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
     },
     {
       provide: EstimatesConfig,
-      useValue: estimatesConfig as EstimatesConfig ,
+      useValue: estimatesConfig as EstimatesConfig,
     },
     {
       provide: HcuiEstimatesConfig,
@@ -417,5 +417,5 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }
