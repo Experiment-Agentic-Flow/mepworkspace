@@ -133,33 +133,6 @@ export class ProjectsBaseComponent implements OnInit {
           this.createProject();
         },
       },
-
-      ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
-      //This will be reimplemented when creating an estimate from the project page is reintroduced
-      // {
-      //   ...defaultDropDownButtonItem,
-      //   text: this.getCreateText(),
-      //   id: "createDropDownButton",
-      //   items: [
-      //     {
-      //       id: "projectMenuItem",
-      //       text: this.getProjectText(),
-      //       itemClicked: (e) => {
-      //         this.isNewProject = true;
-      //         this.isManageProjectPopUpVisible = true;
-      //       }
-      //     },
-      //     {
-      //       id: "estimateMenuItem",
-      //       text: this.getEstimateText(),
-      //       itemClicked: (e) => {
-      //        //e = {id: "estimate", text: "estimate"}
-      //        throw new Error('Method not implemented.');
-      //       }
-      //     }
-
-      //   ]
-      // }
     ];
     if (this.additionalGridToolbarItems) {
       this.additionalGridToolbarItems.forEach((element) => {
@@ -167,16 +140,6 @@ export class ProjectsBaseComponent implements OnInit {
       });
     }
   }
-
-  ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
-  //This will be reimplemented when creating an estimate from the project page is reintroduced
-  // getProjectText(): string {
-  //   return this.translocoService.translate('projects.project');
-  // }
-
-  // getEstimateText(): string {
-  //   return this.translocoService.translate('projects.estimate');
-  // }
 
   setEmptyGridToolbarItems() {
     this.toolbarItems = [
