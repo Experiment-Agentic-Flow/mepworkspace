@@ -6,7 +6,7 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly type: string;
   readonly showToasts: boolean;
-  readonly tpassUrl: string;
+  readonly tpaasUrl: string;
   readonly redirectUrl: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
@@ -17,8 +17,10 @@ export interface IEnvironment {
   readonly trimbleConnectEnvironment: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
+  readonly logRocketKey: string;
 
   readonly ampURI: string;
+  readonly autocountURI: string;
   readonly annotationsURI: string;
   readonly annotationsStylesURI: string;
   readonly applicationSettingsURI: string;
@@ -31,6 +33,8 @@ export interface IEnvironment {
   readonly connectEcomURI: string;
   readonly consumerURI: string;
   readonly contactsURI: string;
+  readonly distributorManagementURI: string;
+  readonly distributorPricingURI: string;
   readonly drawingConvertServerlessURI: string;
   readonly drawingConvertURI: string;
   readonly drawingScalesURI: string;
@@ -55,7 +59,6 @@ export interface IEnvironment {
   readonly picklistURI: string;
   readonly pricingUpdateURI: string;
   readonly scalesURI: string;
-  readonly scheduleItemsURI: string;
   readonly sitesURI: string;
   readonly symbolPointsURI: string;
   readonly summaryV2_URI: string;
@@ -64,18 +67,15 @@ export interface IEnvironment {
   readonly termsURI: string;
   readonly toolsURI: string;
   readonly topazAssemblyURI: string;
-  readonly topazAssemblyCloudURI: string;
+  readonly topazDiscoveryURI: string;
   readonly topazURI: string;
-  readonly topazCloudURI: string;
   readonly trimbleEcom: string;
   readonly wbsReferenceDataURI: string;
-  readonly distributorManagementURI: string;
 }
 
 interface IEnvironmentFeatures {
   copyPasteAnnotations: boolean;
   drawingList: boolean;
-  newScales: boolean;
   addersElevation: boolean;
   settings: boolean;
   dimensionTool: boolean;
@@ -93,6 +93,9 @@ interface IEnvironmentFeatures {
   layers: boolean;
   autoCountTool: boolean;
   filters: boolean;
+  mergeSplit: boolean;
+  canvasRendering: boolean;
+  insertPoint: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -102,7 +105,7 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   type = null;
   showToasts = null;
-  tpassUrl = null;
+  tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
   consumerKey = null;
@@ -115,6 +118,7 @@ export class IEnvironmentTest implements IEnvironment {
   features = null;
 
   ampURI = null;
+  autocountURI = null;
   annotationsURI = null;
   annotationsStylesURI = null;
   applicationSettingsURI = null;
@@ -127,6 +131,8 @@ export class IEnvironmentTest implements IEnvironment {
   connectEcomURI = null;
   consumerURI = null;
   contactsURI = null;
+  distributorManagementURI = null;
+  distributorPricingURI = null;
   drawingConvertServerlessURI = null;
   drawingConvertURI = null;
   drawingScalesURI = null;
@@ -151,7 +157,6 @@ export class IEnvironmentTest implements IEnvironment {
   picklistURI = null;
   pricingUpdateURI = null;
   scalesURI = null;
-  scheduleItemsURI = null;
   sitesURI = null;
   symbolPointsURI = null;
   summaryV2_URI = null;
@@ -160,10 +165,9 @@ export class IEnvironmentTest implements IEnvironment {
   termsURI = null;
   toolsURI = null;
   topazAssemblyURI = null;
-  topazAssemblyCloudURI = null;
+  topazDiscoveryURI = null;
   topazURI = null;
-  topazCloudURI = null;
   trimbleEcom = null;
   wbsReferenceDataURI = null;
-  distributorManagementURI = null;
+  logRocketKey = null;
 }

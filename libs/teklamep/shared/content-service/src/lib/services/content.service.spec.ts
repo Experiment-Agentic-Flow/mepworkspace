@@ -13,6 +13,7 @@ import { PropertyMapping } from '../util/property-mapping';
 import { using } from 'jasmine-test-cases';
 import { ComponentBodyFilter } from '../models/component-filter-property';
 import { EType } from '../enums/eType';
+import { FileResponse } from '../models/file-response';
 
 describe('ContentService', () => {
   let service: ContentService;
@@ -55,7 +56,8 @@ describe('ContentService', () => {
 
   using
     .cases(
-      ['Piping', []],
+      ['Piping', [], 'bend'],
+      ['Piping', [], 'flowpath'],
       [
         'Ventilation',
         [
@@ -64,10 +66,10 @@ describe('ContentService', () => {
             values: [],
           },
         ],
+        'bend',
       ]
     )
-    .it('getCollectionList', (discipline, shapeFilter) => {
-      const fitting = 'bend';
+    .it('getCollectionList', (discipline, shapeFilter, fitting) => {
       const productLine = 'productLine';
 
       const disciplineFilter: ViewBodyFilter = {
@@ -75,8 +77,8 @@ describe('ContentService', () => {
         values: [discipline],
       };
       const fittingsFilter: ViewBodyFilter = {
-        property: PropertyConstants.ProductClass,
-        values: [PropertyMapping.ProductClassNameMap.get(fitting)],
+        property: PropertyConstants.ProductType,
+        values: PropertyMapping.ProductTypeNameMap.get(fitting),
       };
       const productLineFilter: ViewBodyFilter = {
         property: PropertyConstants.ProductLine,
@@ -93,9 +95,49 @@ describe('ContentService', () => {
       expect(service.getAllComponents).toHaveBeenCalledWith(expectedBodyFilters);
     });
 
+  it('getCollectionList - Flexible Bend', async () => {
+    const productLine = 'productLine';
+
+    const flexiblePipe = {
+      id: 'someId',
+      product: {
+        name: 'Flexible Pipe',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
+
+    const result = await service.getCollectionList('bend', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([]);
+  });
+
+  it('getCollectionList - Not Flexible Bend', async () => {
+    const productLine = 'productLine';
+
+    const flexiblePipe = {
+      id: 'someId',
+      product: {
+        name: 'Tee',
+      },
+    };
+
+    spyOn(service, 'getAllComponents').and.returnValue(of([flexiblePipe]));
+
+    const result = await service.getCollectionList('tee', 'Piping', 'shape', productLine).toPromise();
+
+    expect(service.getAllComponents).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([flexiblePipe]);
+  });
+
   it('getAllComponents', async () => {
     const viewData = {
       viewId: 'viewId',
+    };
+    const viewSummaryData = {
+      viewId: 'viewId',
+      itemCount: 1,
     };
     const resultData = {
       data: 'data',
@@ -110,52 +152,25 @@ describe('ContentService', () => {
 
     spyOn(service as any, 'createViewBodyParameters').and.callFake(() => {});
     spyOn(service as any, 'getViewCreationUrl').and.callFake(() => {});
+    spyOn(service as any, 'getViewSummaryUrl').and.callFake(() => {});
     spyOn((service as any).httpClient, 'post').and.returnValue(of(viewData));
+    spyOn((service as any).httpClient, 'get').and.returnValue(of(viewSummaryData));
     spyOn(service as any, 'getComponentsUrl').and.callFake(() => {});
     spyOn(service as any, 'getBatchData').and.returnValue(of(resultData));
+    spyOn(service as any, 'batchGetJoinedRequests').and.callFake(() => {});
+    spyOn(service as any, 'httpGet').and.callFake(() => {});
 
     const result = await service.getAllComponents(viewBodyFilters).toPromise();
 
     expect((service as any).createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
     expect((service as any).getViewCreationUrl).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId);
+    expect((service as any).getViewSummaryUrl).toHaveBeenCalledTimes(1);
+    expect((service as any).getComponentsUrl).toHaveBeenCalledTimes(1);
     expect((service as any).httpClient.post).toHaveBeenCalledTimes(1);
+    expect((service as any).httpClient.get).toHaveBeenCalledTimes(1);
     expect((service as any).getBatchData).toHaveBeenCalledTimes(1);
-    expect(result).toBe(resultData);
-  });
-
-  it('getComponents', async () => {
-    const viewData = {
-      viewId: 'viewId',
-    };
-    const resultData = {
-      data: 'data',
-    };
-
-    const viewBodyFilters: ViewBodyFilter[] = [
-      {
-        property: 'Property',
-        values: ['value'],
-      },
-    ];
-
-    const componentsBodyFilters: ComponentBodyFilter[] = [];
-
-    spyOn(service as any, 'createViewBodyParameters').and.callFake(() => {});
-    spyOn(service as any, 'getViewCreationUrl').and.callFake(() => {});
-    spyOn((service as any).httpClient, 'post').and.returnValue(of(viewData));
-    spyOn(service as any, 'createComponentsBodyParameters').and.callFake(() => {});
-    spyOn(service as any, 'getComponentsUrl').and.callFake(() => {});
-    spyOn(service as any, 'getBatchData').and.returnValue(of(resultData));
-
-    const result = await service.getComponents(viewBodyFilters, componentsBodyFilters).toPromise();
-
-    expect((service as any).createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
-    expect((service as any).getViewCreationUrl).toHaveBeenCalledTimes(1);
-    expect((service as any).createComponentsBodyParameters).toHaveBeenCalledWith(componentsBodyFilters);
-    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId);
-    expect((service as any).httpClient.post).toHaveBeenCalledTimes(1);
-    expect((service as any).getBatchData).toHaveBeenCalledTimes(1);
+    expect((service as any).httpGet).toHaveBeenCalledTimes(1);
+    expect((service as any).batchGetJoinedRequests).toHaveBeenCalledTimes(1);
     expect(result).toBe(resultData);
   });
 
@@ -247,12 +262,17 @@ describe('ContentService', () => {
 
     expect((service as any).createViewBodyParameters).toHaveBeenCalledWith(viewBodyFilters);
     expect((service as any).getViewCreationUrl).toHaveBeenCalledTimes(1);
-    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId, numberOfItemsOnPage, pageIndex);
+    expect((service as any).getComponentsUrl).toHaveBeenCalledWith(viewData.viewId, pageIndex, numberOfItemsOnPage);
     expect((service as any).httpClient.post).toHaveBeenCalledTimes(2);
   });
 
   it('getFiles', async () => {
-    const resultData = 'someData';
+    const resultData: FileResponse = {
+      itemCount: 1,
+      items: [],
+      missingCount: 0,
+      requestCount: 1,
+    };
     const fileIds = ['testClassification'];
 
     spyOn(service as any, 'getFilesUrl').and.callFake(() => {});
@@ -348,7 +368,15 @@ describe('ContentService', () => {
     const expectedResult = `${
       (service as any).viewServiceBaseUrl
     }ComponentViews/${viewId}/Components?pagination.pageSize=${pageSize}&pagination.pageNumber=${pageNumber}`;
-    const result = (service as any).getComponentsUrl(viewId, pageSize, pageNumber);
+    const result = (service as any).getComponentsUrl(viewId, pageNumber, pageSize);
+
+    expect(result).toEqual(expectedResult);
+  });
+
+  it('getViewSummaryUrl', async () => {
+    const viewId = 'viewId';
+    const expectedResult = `${(service as any).viewServiceBaseUrl}ComponentViews/${viewId}`;
+    const result = (service as any).getViewSummaryUrl(viewId);
 
     expect(result).toEqual(expectedResult);
   });
@@ -392,32 +420,32 @@ describe('ContentService', () => {
   it('createComponentsBodyParameters', async () => {
     const componentsBodyFilters: ComponentBodyFilter[] = [
       {
-        property: 'property',
-        attribute: 'attribute',
+        field: 'property',
         value: 'value',
         operand: 'operand',
       },
       {
-        property: 'property2',
-        attribute: 'attribute2',
+        field: 'property2',
         value: 'value2',
         operand: 'operand2',
       },
     ];
 
+    const stabiComponentsBodyFilters: ComponentBodyFilter = { field: 'provider', value: 'stabi', operand: 'eq' };
+
     const jsonString1 = JSON.stringify(componentsBodyFilters[0]);
     const jsonString2 = JSON.stringify(componentsBodyFilters[1]);
+    const jsonString3 = JSON.stringify(stabiComponentsBodyFilters);
 
     const result = (service as any).createComponentsBodyParameters(componentsBodyFilters);
 
     expect(result.includes(jsonString1)).toBeTruthy();
     expect(result.includes(jsonString2)).toBeTruthy();
+    expect(result.includes(jsonString3)).toBeTruthy();
   });
 
   it('createComponentsBodyParametersEmptyFilters', async () => {
-    const componentsBodyFilters: ComponentBodyFilter[] = [
-      { property: 'attributes', attribute: 'Units', value: 'Metric', operand: 'eq' },
-    ];
+    const componentsBodyFilters: ComponentBodyFilter[] = [{ field: 'provider', value: 'stabi', operand: 'eq' }];
 
     const jsonString = JSON.stringify(componentsBodyFilters[0]);
 
@@ -514,6 +542,38 @@ describe('ContentService', () => {
     expect(result.nextParams.pageNumber).toEqual(3);
   });
 
+  it('batchGetJoinedRequests', async () => {
+    const requests = [of('something'), of('something2')];
+    const numberOfConcurrentRequests = 10;
+    const data = { moreRequests: false };
+
+    const spy = spyOn(service as any, 'getJoinedRequests').and.returnValue(of(data));
+    spyOn(service as any, 'batchGetJoinedRequests').and.callThrough();
+
+    const result = await (service as any).batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
+
+    expect(spy).toHaveBeenCalledWith(requests, numberOfConcurrentRequests);
+    expect((service as any).batchGetJoinedRequests).toHaveBeenCalledTimes(1);
+  });
+
+  it('batchGetJoinedRequestsRecursive', async () => {
+    const requests = [of('something'), of('something2')];
+    const numberOfConcurrentRequests = 10;
+    let moreRequests = false;
+    const dataFunction = () => {
+      moreRequests = !moreRequests;
+      return of({ moreRequests: moreRequests });
+    };
+
+    const spy = spyOn(service as any, 'getJoinedRequests').and.callFake(dataFunction);
+    spyOn(service as any, 'batchGetJoinedRequests').and.callThrough();
+
+    const result = await (service as any).batchGetJoinedRequests(requests, numberOfConcurrentRequests).toPromise();
+
+    expect(spy).toHaveBeenCalledWith(requests, numberOfConcurrentRequests);
+    expect((service as any).batchGetJoinedRequests).toHaveBeenCalledTimes(2);
+  });
+
   it('batchGet', async () => {
     const params = 'testparams';
     const data = { nextParams: { pageToken: false } };
@@ -547,29 +607,62 @@ describe('ContentService', () => {
   it('getBatchDataNullData', async () => {
     const url = 'testUrl';
     const bodyParameters = 'bodyParameters';
-    const expectedParams = { url, bodyParameters, pageToken: false, pageNumber: (service as any).firstPage };
     const data = { data: null };
 
     const spy = spyOn(service as any, 'batchGet').and.returnValue(of(data, data));
 
-    const result = await (service as any).getBatchData(url, bodyParameters).toPromise();
+    const result = await (service as any)
+      .getBatchData(
+        (service as any).batchGet({
+          url,
+          bodyParameters,
+          pageToken: false,
+          pageNumber: 1,
+        })
+      )
+      .toPromise();
 
-    expect(spy).toHaveBeenCalledWith(expectedParams);
+    expect(spy).toHaveBeenCalledTimes(1);
     expect(result).toEqual(null);
   });
 
   it('getBatchData', async () => {
     const url = 'testUrl';
     const bodyParameters = 'bodyParameters';
-    const expectedParams = { url, bodyParameters, pageToken: false, pageNumber: (service as any).firstPage };
     const testData = 'testData';
     const data = { data: [testData] };
 
     const spy = spyOn(service as any, 'batchGet').and.returnValue(of(data, data));
 
-    const result = await (service as any).getBatchData(url, bodyParameters).toPromise();
+    const result = await (service as any)
+      .getBatchData(
+        (service as any).batchGet({
+          url,
+          bodyParameters,
+          pageToken: false,
+          pageNumber: 1,
+        })
+      )
+      .toPromise();
 
-    expect(spy).toHaveBeenCalledWith(expectedParams);
+    expect(spy).toHaveBeenCalledTimes(1);
     expect(result).toEqual([testData, testData]);
   });
+
+  using
+    .cases(
+      [[of({ items: ['item1'] }), of({ items: ['item2'] })], ['item1', 'item2'], false],
+      [
+        [of({ items: ['item1'] }), of({ items: ['item2'] }), of({ items: ['item3'] }), of({ items: ['item4'] })],
+        ['item1', 'item2'],
+        true,
+      ]
+    )
+    .it('getJoinedRequests', async (requests, expectedData, expectedMoreRequestsValue) => {
+      const numberOfConcurrentReqeusts = 2;
+
+      const result = await (service as any).getJoinedRequests(requests, numberOfConcurrentReqeusts).toPromise();
+
+      expect(result).toEqual({ data: expectedData, moreRequests: expectedMoreRequestsValue });
+    });
 });

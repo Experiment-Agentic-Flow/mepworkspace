@@ -4,8 +4,16 @@ import * as DrawingBreakdownResources from '../../../../common/resources/estimat
 import * as SystemBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
 import { CommonGridsPage } from '../../../common/common-grids.page';
 import { DrawingBreakdownUSElectricalGridColumns } from './drawing-breakdown-grid-columns';
-import { GlobalFactorUSElectricalGridColumns, GlobalFactorUSMechanicalGridColumns, GlobalFactorUKGridColumns, GlobalFactorCHGridColumns } from './global-factor-grid-columns';
-import { WBSBreakdownCHGridColumns, WBSBreakdownUKGridColumns, WBSBreakdownUSElectricalGridColumns, WBSBreakdownUSMechanicalGridColumns } from './wbs-breakdown-grid-columns';
+import {
+  GlobalFactorCHGridColumns, GlobalFactorUKGridColumns, GlobalFactorUSElectricalGridColumns,
+  GlobalFactorUSMechanicalGridColumns
+} from './global-factor-grid-columns';
+import {
+  WBSBreakdownCHGridColumns,
+  WBSBreakdownUKGridColumns,
+  WBSBreakdownUSElectricalGridColumns,
+  WBSBreakdownUSMechanicalGridColumns
+} from './wbs-breakdown-grid-columns';
 
 export class GlobalFactorGrid extends CommonGridsPage {
   constructor(gridId: string, columns: {}) {
@@ -85,10 +93,7 @@ export class BreakdownFactoringPage {
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
     .element(by.css('[aria-colindex="4"]'));
-  DrawingOrSystemFactorTextbox = element
-    .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
-    .get(1)
-    .element(by.css('[aria-colindex="3"]'));
+  DrawingOrSystemFactorTextbox = element.all(by.css('[data-test-field="factor"]')).get(0);
   DrawingOrSystemGlobalAdjHoursTextbox = element
     .all(by.css('[class="dx-row dx-data-row dx-row-lines dx-column-lines"]'))
     .get(1)
@@ -168,6 +173,10 @@ export class BreakdownFactoringPage {
     return await this.EventHandler.GetElementText(this.ProjectTotalInFooter);
   }
 
+  public async ClickProjectTotalInFooter() {
+    await this.EventHandler.Click(this.ProjectTotalInFooter);
+  }
+
   public async ReturnTotalDrawingOrSystemHoursTextboxValue() {
     return await this.EventHandler.GetElementText(this.TotalDrawingOrSystemHoursTextbox);
   }
@@ -211,19 +220,23 @@ export class BreakdownFactoringPage {
 
   public async UpdateValueInDrawingOrSystemFactorTextbox(value) {
     await this.EventHandler.Click(this.DrawingOrSystemFactorTextbox);
-    await browser.sleep(500);
+    await browser.sleep(1500);
     await this.EventHandler.SendKeys(value);
-    await browser.sleep(500);
+    await browser.sleep(1500);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
-    await browser.sleep(500);
+    await browser.sleep(1500);
+    await this.EventHandler.Click(this.TotalLaborHoursInFooter);
+    await browser.sleep(1500);
   }
 
   public async UpdateValueInGlobalFactorTextbox(value) {
     await this.EventHandler.Click(this.GlobalFactorTextbox);
-    await browser.sleep(500);
+    await browser.sleep(1500);
     await this.EventHandler.SendKeys(value);
-    await browser.sleep(500);
+    await browser.sleep(1500);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
-    await browser.sleep(500);
+    await browser.sleep(1500);
+    await this.EventHandler.Click(this.TotalLaborHoursInFooter);
+    await browser.sleep(1500);
   }
 } // end CloseoutBreakdownFactoringPage

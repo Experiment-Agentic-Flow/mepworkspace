@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { concatMap, map, take } from 'rxjs/operators';
+import { concatMap, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
 import { SummaryHeaderComponent } from '../components/summary-header/summary-header.component';
@@ -11,11 +11,13 @@ import {
   QuoteCreateRequestModel,
   SummaryFacade,
 } from '@hcworkspace/hcui/summary/data-access';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { PriceUpdateService } from '../services/price-update.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { Router } from '@angular/router';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 
 @Component({
   selector: 'mep-summary-new',
@@ -27,25 +29,29 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
   @ViewChild(SummaryGridComponent, { static: true }) summaryGrid: SummaryGridComponent;
   @ViewChild(SummaryHeaderComponent, { static: true }) header: SummaryHeaderComponent;
 
-  private isAlive = true;
+  private unsubscribe$ = new Subject();
+  private estimateId: string;
+  private applicationId = 'hcui';
   public isQuotePanelVisible = false;
   public newQuoteModel: MantaEmailRequestModel;
-  selectedItemIds: string[][] = [];
-
+  selectedItems = [];
+  isSupplierPricingEnabled$: Observable<boolean>;
+  isBusy = false;
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
     private lineItemSummaryService: EstimateLineItemSummaryService,
     private priceUpdateService: PriceUpdateService,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private router: Router
   ) {}
 
   ngOnInit() {
     this.summaryFacade.loadSummaryNotifications();
 
     combineLatest([this.stateService.contentViewType$, this.stateService.selectedEstimateId$])
-      .pipe(takeWhile(() => this.isAlive))
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([contentViewType, selectedEstimateId]) => {
         let catalogs = [];
 
@@ -60,6 +66,10 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
 
         this.priceUpdateService.checkForPriceUpdate(selectedEstimateId, catalogs);
       });
+    this.isSupplierPricingEnabled$ = this.stateService.isSupplierPricingEnabled$;
+    this.stateService.selectedEstimateId$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((estimateId) => (this.estimateId = estimateId));
   }
 
   onEmptyValueChanged(property: keyof EstimateLineItem) {
@@ -86,14 +96,14 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
     }
   };
 
-  onSelectionChanges(selectedRows: any) {
-    this.selectedItemIds = selectedRows.map((row) => row.id);
+  onSelectionChanges(selectedRows: any[]) {
+    this.selectedItems = selectedRows;
   }
 
   onQuotePanelSendQuoteClicked(sendQuoteModel) {
     // Flatten the selected item Ids into a single array
     const itemIds: string[] = [];
-    this.selectedItemIds.forEach((ids) => ids.forEach((id) => itemIds.push(id)));
+    this.selectedItems.forEach((item) => itemIds.push(...item.id));
 
     combineLatest([this.stateService.selectedCustomer$, this.stateService.selectedEstimate$])
       .pipe(
@@ -157,11 +167,50 @@ export class SummaryNewComponent implements OnInit, OnDestroy {
       });
   }
 
+  onGetPricesClicked() {
+    this.isBusy = true;
+    this.stateService.publishItemsForDistributorPricing(
+      this.applicationId,
+      this.estimateId,
+      <PricingItem[]>this.selectedItems.map((item) => ({
+        itemId: item.itemId,
+        itemDescription: item.itemDescription,
+        quantity: item.quantity,
+        size: item.sizeString,
+        priceLaborUnit: item.priceLaborUnitDisplayValue,
+        source: this.mapDistributorPricingItemSource(item.catalog),
+      }))
+    );
+
+    this.stateService.isPublishItemsForDistributorPricingSuccess$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.isBusy = false;
+        this.router.navigate(['/summary/pricing']);
+      });
+
+    this.stateService.isPublishItemsForDistributorPricingFailure$
+      .pipe(take(1), takeUntil(this.unsubscribe$))
+      .subscribe(() => {
+        this.isBusy = false;
+      });
+  }
+
   onCanDeactivateChanged(event) {
     this.canDeactivateChanged.emit(event);
   }
 
+  private mapDistributorPricingItemSource(catalog: Catalog) {
+    switch (catalog) {
+      case Catalog.BuildingData:
+        return 'BuildingData';
+      case Catalog.Assemblies:
+      case Catalog.TopazNaElectrical:
+        return 'TopazId';
+    }
+  }
+
   ngOnDestroy() {
-    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 }

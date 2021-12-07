@@ -1,13 +1,11 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-
 import * as LayersActions from './layers.actions';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerNode } from '../models/layerNode';
 
 export const LAYERS_FEATURE_KEY = 'layers';
 
-export interface LayersState  {
+export interface LayersState {
   customerForestId?: string;
   estimateTreeId?: string;
 
@@ -18,6 +16,9 @@ export interface LayersState  {
   createLayerPopupVisible: boolean;
   manageLayersVisible: boolean;
   isLayerSaveInProgress: boolean;
+  isLayerDeleteInProgress: boolean;
+  selectedLayerId: string;
+  activeLayerId: string;
 }
 
 export interface LayersPartialState {
@@ -32,6 +33,9 @@ export const initialState: LayersState = {
   createLayerPopupVisible: false,
   manageLayersVisible: false,
   isLayerSaveInProgress: false,
+  isLayerDeleteInProgress: false,
+  selectedLayerId: null,
+  activeLayerId: 'default'
 };
 
 const defaultLayerNode: LayerNode = {
@@ -67,8 +71,10 @@ const layersReducer = createReducer(
     currentTree: null,
     layers: [],
     isLayerSaveInProgress: false,
+    isLayerDeleteInProgress: false,
     createLayerPopupVisible: false,
-    manageLayersVisible: false
+    manageLayersVisible: false,
+    selectedLayerId: null
   })),
   on(LayersActions.checkAndCreateLayersTreeSuccess, (state, action) => ({
     ...state,
@@ -116,7 +122,77 @@ const layersReducer = createReducer(
   on(LayersActions.toggleManageLayerSlider, (state, action) => ({
     ...state,
     manageLayersVisible: action.state
-  }))
+  })),
+  on(LayersActions.setSelectedLayer, (state, action) => ({
+    ...state,
+    selectedLayerId: action.layerId
+  })),
+  on(LayersActions.clearSelectelayer, (state, action) => ({
+    ...state,
+    selectedLayerId: null
+  })),
+  on(LayersActions.deleteLayer, (state, action) => ({
+    ...state,
+    isLayerDeleteInProgress: true
+  })),
+  on(LayersActions.deleteLayerSuccess, (state, action) => {
+    if (state.activeLayerId === action.node.id) {
+      state.activeLayerId = 'default'
+    }
+    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
+    const layer = state.layers[targetLayerIndex];
+    const updatedLayer = {
+      ...layer,
+      deleted: true
+    };
+
+    const updatedLayers  = [...state.layers];
+    updatedLayers[targetLayerIndex] = updatedLayer;
+
+    return {
+      ...state,
+      layers: updatedLayers,
+      selectedLayerId: null,
+      isLayerDeleteInProgress: false
+    };
+  }),
+  on(LayersActions.deleteLayerFailure, (state, action) => ({
+    ...state,
+    isLayerDeleteInProgress: false
+  })),
+
+  on(LayersActions.editLayerNode, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: true
+  })),
+  on(LayersActions.editLayerNodeSuccess, (state, action) => {
+    const targetLayerIndex = state.layers.findIndex((x) => x.id === action.node.id);
+    const layer = state.layers[targetLayerIndex];
+    const updatedLayer = {
+      ...layer,
+      ...action.node
+    };
+    const updatedLayers = [...state.layers];
+    updatedLayers[targetLayerIndex] = updatedLayer;
+    return {
+      ...state,
+      layers: updatedLayers,
+      selectedLayerId: null,
+      isLayerSaveInProgress: false,
+      createLayerPopupVisible: false
+    };
+  }),
+  on(LayersActions.editLayerNodeFailure, (state, action) => ({
+    ...state,
+    isLayerSaveInProgress: false
+  })),
+  
+  on(LayersActions.setActiveLayer, (state, action) => {
+    return {
+      ...state,
+      activeLayerId: action.layerId
+    };
+  }),
 );
 
 export function reducer(state: LayersState | undefined, action: Action) {

@@ -2,6 +2,8 @@
   "filters": {
     "annotationFilters": "Anmerkungsfilter",
     "users": "Benutzer",
+    "layers": "Ebenen",
+    "layerDefault": "Standard",
     "annotationType": "Anmerkungstyp",
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
@@ -11,9 +13,13 @@
   "adderElevationPane": {
     "adder": "Addierer",
     "commit": "Verpflichten",
+    "elevation": "Höhe",
     "confirmAdderValue": "Addiererwert bestätigen",
     "changeAdderValue": "Addiererwert ändern",
-    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Übernehmen“"
+    "confirmElevationValue": "Höhenwert bestätigen",
+    "changeElevationValue": "Höhenwert ändern",
+    "adderTooltipText": "Geben Sie den Addiererwert ein, der auf den nächsten Punkt angewendet werden soll, und klicken Sie auf die Schaltfläche „Verpflichten“",
+    "elevationTooltipText": "Geben Sie den Höhenwert dieses Punktes ein und klicken Sie auf die Schaltfläche „Verpflichten“"
   },
   "annotationDetails": {
     "annotationProperties": "Eigenschaften von Anmerkungen",
@@ -31,11 +37,25 @@
     "circle": "Zirkel",
     "user": "Benutzer",
     "unknown": "Unbekannt",
-    "totalLength": "Gesamtlänge"
+    "totalLength": "Gesamtlänge",
+    "totalCount": "Gesamtanzahl",
+    "of": "von",
+    "totalSegments": "Segmente insgesamt",
+    "area": "Bereich",
+    "perimeter": "Umfang",
+    "includeInCount": "In die Zählung einbeziehen",
+    "text": "Text",
+    "nameLabel": "Name",
+    "namePlaceholder": "Name eingeben",
+    "nameRequired": "Name ist erforderlich",
+    "scaleLabel": "Masstab"
   },
   "sidebar": {
     "annotation": "Anmerkung",
     "apply": "Anwenden",
     "close": "Schliessen"
+  },
+  "canvas": {
+    "calibratedScaleName": "[Calibrated]"
   }
 }

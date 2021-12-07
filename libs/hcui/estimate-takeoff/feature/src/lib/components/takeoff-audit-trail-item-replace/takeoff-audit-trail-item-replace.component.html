@@ -1,0 +1,82 @@
+<div
+  class="replace-item-container"
+  (click)="clickOnOutsideOfSliderPanel($event)"
+  *transloco="let t; read: 'estimateTakeoff.replaceItem'"
+>
+  <mep-slider-panel
+    id="replaceItemSlider"
+    direction="bottom"
+    [canTrapFocus]="true"
+    [isOpen]="true"
+    (close)="onClose()"
+    [panelHeight]="'82.8%'"
+    [panelWidth]="'100%'"
+    [showCloseBtn]="true"
+    [isHeaderHidden]="false"
+    [showMepBusy]="isSpinnerVisible"
+    [mepBusySize]="'medium'"
+  >
+    <ng-template #headerTitleTemplate>
+      <h2 class="title" id="headerTitle">{{ t('title') }}</h2>
+    </ng-template>
+
+    <ng-template #panelContent>
+      <div class="replace-action-items">
+        <button
+          id="replaceItemButton"
+          class="theme-button-primary replace-item"
+          [disabled]="!(isReplaceItemButtonEnabled$ | async)"
+          (click)="onReplaceItemClicked()"
+        >
+          {{ t('title') }}
+        </button>
+      </div>
+      <h2>{{ t('itemToReplaceTitle') }}</h2>
+      <div class="item-to-replace-grid">
+          <mep-takeoff-item-to-replace-grid
+            [itemToReplace]="replaceItem"
+          >
+          </mep-takeoff-item-to-replace-grid>
+        </div>
+      <h2>{{ t('findAMatchTitle') }}</h2>
+      <div class="audittrail-item-replace-panel">
+        <div class="audittrail-item-replace-toolbar">
+          <mep-takeoff-toolbar
+            [showAuditTrail]="false"
+            [showFavoritesTakeoff]="true"
+            [activeToolbarItem]="activeToolbarItem$ | async"
+            (searchClicked)="onTakeoffToolbarItemClick($event)"
+            (favoritesTakeoffClicked)="onTakeoffToolbarItemClick($event)"
+            (addCustomItemClicked)="onTakeoffToolbarItemClick($event)"
+          >
+          </mep-takeoff-toolbar>
+        </div>
+        <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
+          <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
+          <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
+          <ng-container
+            *ngSwitchCase="toolbarOptions.CustomItem"
+            [ngTemplateOutlet]="replaceItemSearchCustomItems"
+          ></ng-container>
+        </div>
+      </div>
+    </ng-template>
+  </mep-slider-panel>
+
+  <ng-template #replaceItemSearch let-dataTest="replaceItemSearch">
+    <mep-content-search
+      [attr.data-test]="replaceItemSearch"
+      [options]="contentSearchOptions"
+      (searchReady)="onContentSearchReady($event)"
+    ></mep-content-search>
+  </ng-template>
+  <ng-template #replaceItemSearchCustomItems>
+    <mep-custom-item-grid
+      [dataSource]="itemsDataSource"
+      [isGridEditingDisabled]="true"
+      [isToolbarVisible]="false"
+      gridStoreKey="add-replace-custom-item-grid"
+      (selectionChanged)="onCustomItemSelectionChanged($event)"
+    ></mep-custom-item-grid>
+  </ng-template>
+</div>

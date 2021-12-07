@@ -125,10 +125,10 @@
   "CustomItemManufacturerUpdated": "Custom Manufacturer Updated",
   "CustomItemQuantityIsInitial": "Length Based",
   "CustomItemQuantityIsUpdated": "Count Based",
-  "ReturnedQuantity": "54.18",
-  "ReturnedQuantityMetric": "17.21",
-  "ReturnedTotalPrice": "30.07",
-  "ReturnedTotalPriceMetric": "9.55", 
-  "ReturnedTotalLaborHrs": "45.145",
-  "ReturnedTotalLaborHrsMetric": "14.340"
+  "ReturnedQuantity": "53.55",
+  "ReturnedQuantityMetric": "1.69",
+  "ReturnedTotalPrice": "29.72",
+  "ReturnedTotalPriceMetric": "0.94", 
+  "ReturnedTotalLaborHrs": "44.621",
+  "ReturnedTotalLaborHrsMetric": "1.408"
 }

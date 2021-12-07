@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import * as fromLayers from './layers.reducer';
 import { layersQuery } from './layers.selectors';
 import * as LayersActions from './layers.actions';
@@ -8,10 +8,16 @@ import * as LayersActions from './layers.actions';
 export class LayersFacade {
   activeForestId$ = this.store.pipe(select(layersQuery.getCurrentForestId));
   activeTreeId$ = this.store.pipe(select(layersQuery.getCurrentTreeId));
-  layers$ = this.store.pipe(select(layersQuery.getLayers));
+  activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
+  layers$ = this.store.pipe(select(layersQuery.getAllLayers));
   isPopupVisible$ = this.store.select(layersQuery.isPopupVisible);
   isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
+  isBusy$ = this.store.select(layersQuery.isBusy);
+  IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);
+  selectedLayerId$ = this.store.select(layersQuery.getSelectedLayerId);
+  activeLayer$ = this.store.select(layersQuery.getActiveLayer);
+  activeLayerId$ = this.store.select(layersQuery.getActiveLayerId);
 
   constructor(private store: Store<fromLayers.LayersPartialState>) { }
 
@@ -19,9 +25,25 @@ export class LayersFacade {
     this.store.dispatch(LayersActions.addLayerNode({ layerName, styleId }));
   }
 
+  editLayer(layerName: string, styleId: string) {
+    this.store.dispatch(LayersActions.editLayerNode({ layerName, styleId }));
+  }
   toggleCreateLayerDialog = (toggleDialog: boolean) =>
     this.store.dispatch(LayersActions.toggleCreateLayerDialog({ state: toggleDialog }));
 
   toggleManageLayerSlider = (toggleSlider: boolean) =>
     this.store.dispatch(LayersActions.toggleManageLayerSlider({ state: toggleSlider }));
+
+  setSelectedLayer = (layerId: string) =>
+    this.store.dispatch(LayersActions.setSelectedLayer({ layerId }));
+
+  clearSelectedLayer = () =>
+    this.store.dispatch(LayersActions.clearSelectelayer());
+
+  deleteLayer = () =>
+    this.store.dispatch(LayersActions.deleteLayer());
+
+  setActiveLayer = (layerId: string) => {
+    this.store.dispatch(LayersActions.setActiveLayer({ layerId }));
+  }
 }

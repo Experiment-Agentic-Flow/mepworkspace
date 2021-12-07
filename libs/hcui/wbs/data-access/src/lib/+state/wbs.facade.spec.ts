@@ -7,7 +7,6 @@ import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
 import { DiscriminatorIndustry, Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/data-models/estimate-models';
-import { WbsReferenceData } from '../models/wbsReferenceData';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -235,6 +234,17 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetLastUserWbsNode());
   });
 
+  it('createNode() should dispatch a createNode() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const wbsNode = <any>{ nodeName: 'testNode' };
+    subject.createNode(wbsNode);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.createNode({ node: wbsNode }));
+  });
+
   describe('toggleManageWbsSlider', () => {
     it('should dispatch an action to toggle the Manage WBS Slider', () => {
       const mockStore = TestBed.inject(Store);
@@ -377,5 +387,31 @@ describe('WbsFacade', () => {
     subject.resetUsedWorkBreakdowns();
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.resetUsedWorkBreakdowns());
+  });
+
+  it('getTreeIdColors should return a list with treeId and color by treeIds', () => {
+    const subject = TestBed.inject(WbsFacade);
+    const treeIds = ['1', '2'];
+    const treeIdColorPairList = [
+      {
+        treeId: '1',
+        color: 'red',
+      },
+      {
+        treeId: '2',
+        color: 'blue',
+      },    
+    ];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getTreeIdColors) {
+        return of(treeIdColorPairList);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getTreeIdColors(treeIds).subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(treeIdColorPairList);
   });
 });

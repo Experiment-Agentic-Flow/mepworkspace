@@ -38,7 +38,7 @@ export class ObjectFactory {
       strokeWidth: ActiveTool.properties.strokeWidth,
       highlighterWidth: ActiveTool.properties.highlighterWidth,
       radius: ActiveTool.properties.radius ? ActiveTool.properties.radius : 2,
-      opacity: ActiveTool.properties.opacity || 1,
+      opacity: ActiveTool.properties.opacity,
       selectable: false,
       locked: false,
       apprentice: false,
@@ -54,10 +54,12 @@ export class ObjectFactory {
       hidden: false,
       industry: ActiveCanvas.industry,
       layer: ActiveCanvas.layer,
-      layerId: ActiveCanvas.layerId,
+      layerId: ActiveTool.properties.layerId,
       styleId: ActiveTool.properties.styleId,
       version: ActiveCanvas.annotationVersion,
       supportHover: false,
+      circleStyle: ActiveTool.properties.circleStyle,
+      pointText: null,
     };
     return Object.assign(ObjectFactory.getActiveProperties(), defaults);
   }
@@ -78,14 +80,12 @@ export class ObjectFactory {
   static buildCircle(options: any, left: number, top: number) {
     const properties = this.buildProperties(options);
 
-    if (properties.strokeWidth > 4) properties.strokeWidth = 4;
-
     properties.left = left;
     properties.top = top;
     properties.stroke = properties.vertexStroke;
     properties.baseVertexStroke = properties.vertexStroke;
 
-    var circle = new fabric.Circle(properties);
+    const circle = new fabric.Circle(properties);
     Utilities.setObjectSelectionBehavior(circle);
     return circle;
   }

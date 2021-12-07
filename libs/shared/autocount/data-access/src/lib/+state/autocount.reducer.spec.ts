@@ -1,0 +1,145 @@
+import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import {
+  deletePatternSearch,
+  deletePatternSearchFailure,
+  loadSearches,
+  loadSearchesSuccess,
+} from './autocount.actions';
+import { autocountReducer, AutocountState, initialState } from './autocount.reducer';
+
+describe('Autocount Reducer', () => {
+  describe('on loadSearches', () => {
+    it('should reset activeDrawingSearches if url is different', () => {
+      const state = {
+        activeDrawingUrl: 'old-url',
+        activeDrawingSearches: [{ name: 'old search' }],
+      } as AutocountState;
+
+      const result = autocountReducer(state, loadSearches('new-url'));
+
+      expect(result.activeDrawingUrl).toBe('new-url');
+      expect(result.activeDrawingSearches).toEqual([]);
+    });
+
+    it('should NOT reset activeDrawingSearches if url is the same', () => {
+      const activeDrawingSearches = [{ name: 'old search' }] as SearchResult[];
+      const state = {
+        activeDrawingUrl: 'old-url',
+        activeDrawingSearches,
+      } as AutocountState;
+
+      const result = autocountReducer(state, loadSearches('old-url'));
+
+      expect(result.activeDrawingUrl).toBe('old-url');
+      expect(result.activeDrawingSearches).toEqual(activeDrawingSearches);
+    });
+  });
+
+  describe('on loadSearchesSuccess', () => {
+    it('should update activeDrawingSearches if url is active', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [{ name: 'old search' }],
+        deletedSearchIds: [],
+      } as AutocountState;
+      const updatedSearches = [{ name: 'new search' }] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.activeDrawingUrl).toBe('test-url');
+      expect(result.activeDrawingSearches).toEqual(updatedSearches);
+    });
+
+    it('should filter activeDrawingSearches if deletedSearchIds has items', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [{ name: 'old search' }],
+        deletedSearchIds: ['search-Id1'],
+      } as AutocountState;
+
+      const updatedSearches = [
+        { searchId: 'search-Id1', name: 'new search 1' },
+        { searchId: 'search-Id2', name: 'new search 2' },
+      ] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.activeDrawingUrl).toBe('test-url');
+      expect(result.activeDrawingSearches).toEqual([{ searchId: 'search-Id2', name: 'new search 2' } as SearchResult]);
+    });
+
+    it('should NOT update activeDrawingSearches if url is NOT active', () => {
+      const activeDrawingSearches = [{ name: 'old search' }] as SearchResult[];
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches,
+        deletedSearchIds: [],
+      } as AutocountState;
+      const updatedSearches = [{ name: 'new search' }] as SearchResult[];
+
+      const result = autocountReducer(
+        state,
+        loadSearchesSuccess({
+          drawingUrl: 'not-test-url',
+          searchResults: updatedSearches,
+        })
+      );
+
+      expect(result.activeDrawingUrl).toBe('test-url');
+      expect(result.activeDrawingSearches).toEqual(activeDrawingSearches);
+    });
+  });
+
+  describe('unknown action', () => {
+    it('should return the previous state', () => {
+      const action = {} as any;
+      const result = autocountReducer(initialState, action);
+      expect(result).toBe(initialState);
+    });
+  });
+
+  describe('on deletePatternSearch', () => {
+    it('should filter activeDrawingSearches and insert searchId into deletedSearchIds collection', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [
+          { searchId: 'search-Id1', name: 'new search 1' },
+          { searchId: 'search-Id2', name: 'new search 2' },
+        ],
+        deletedSearchIds: [],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deletePatternSearch('search-Id1'));
+
+      expect(result.activeDrawingSearches).toEqual([{ searchId: 'search-Id2', name: 'new search 2' } as SearchResult]);
+      expect(result.deletedSearchIds.includes('search-Id1')).toEqual(true);
+    });
+  });
+
+  describe('on deletePatternSearchFailure', () => {
+    it('should remove search Id from the "deletedSearchIds" collection', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [],
+        deletedSearchIds: ['search-Id1', 'search-Id2'],
+      } as AutocountState;
+
+      const result = autocountReducer(state, deletePatternSearchFailure({ searchId: 'search-Id1', error: {} }));
+
+      expect(result.deletedSearchIds.includes('search-Id1')).toBeFalsy();
+      expect(result.deletedSearchIds.includes('search-Id2')).toBeTruthy();
+    });
+  });
+});

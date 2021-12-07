@@ -60,6 +60,9 @@ export class AnnotationSerializer {
       baseVertexStroke: obj.baseVertexStroke,
       baseFill: obj.baseFill,
       baseStrokeDashArray: obj.baseStrokeDashArray,
+      circleStyle: obj.circleStyle,
+      radius: obj.radius,
+      fill: obj.fill,
       styleId: obj.styleId,
       layer: obj.layer,
       layerId: obj.layerId,
@@ -67,6 +70,8 @@ export class AnnotationSerializer {
       multiDrawingLink: obj.multiDrawingLink,
       linkedView: obj.linkedView,
       searchId: obj.searchId,
+      opacity: obj.opacity,
+      pointText: obj.pointText,
     };
   }
 

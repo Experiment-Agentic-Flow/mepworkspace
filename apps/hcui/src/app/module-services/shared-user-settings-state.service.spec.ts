@@ -82,17 +82,6 @@ describe('SharedUserSettingsStateService', () => {
     expect(symbolPointsFacadeStub.saveSelectedSymbolPointIds).toHaveBeenCalled();
   });
 
-  describe('enableNewScalesFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
-        const subject = TestBed.inject(SharedUserSettingsStateService);
-        expect(subject.enableNewScalesFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableAddersElevationFeature$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -147,6 +136,18 @@ describe('SharedUserSettingsStateService', () => {
       })
     );
   });
+
+  describe('enablePerformanceFeature$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_CanvasRendering: value } });
+        const subject = TestBed.inject(SharedUserSettingsStateService);
+        expect(subject.enablePerformanceFeature$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
 
   it('should call setDefaultMeasurementUnits', () => {
     const applicationSettingsFacadeStub = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;

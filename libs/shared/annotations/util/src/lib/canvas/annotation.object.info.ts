@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Annotation } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '../config/annotation-constants';
 
 /**
@@ -24,6 +25,10 @@ export class AnnotationObjectInfo {
       default:
         return false;
     }
+  }
+
+  isLinked(obj: Annotation) {
+    return this.isTakeoffType(obj) && Boolean(obj.takeoffId);
   }
 
   static isWorkspace(obj: { groupType: string }) {
@@ -55,6 +60,65 @@ export class AnnotationObjectInfo {
     }
   }
 
+  static supportAddPointToLine(obj) {
+    if (!obj || !obj.type || !obj.groupType) {
+      return false;
+    }
+
+    const isLine = obj.type === AnnotationsConstants.TYPE.line && obj.groupType === AnnotationsConstants.GROUP_TYPE.connectedLine;
+
+    return !obj.isIsometric && isLine;
+  }
+
+  static supportSplit(obj, group, subGroup) {
+    if (!obj || !obj.groupType || !Array.isArray(group)) {
+      return false;
+    }
+
+    // Prevent user from splitting linked annotations until that functionality is implemented
+    if (AnnotationObjectInfo.prototype.isLinked(obj)) {
+      return false;
+    }
+
+    if (this.haveMultipageLink(group)) {
+      return false;
+    }
+
+    switch(obj.groupType.toLowerCase()) {
+      case AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase():
+        // Prevent split on first or last points in length run
+        if (group[0].id === obj.id || group[group.length - 1].id === obj.id) {
+          return false;
+        }
+        return !obj.isIsometric;
+      case AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase():
+      case AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase():
+        // Prevent split if all points in group are selected
+        return Array.isArray(subGroup) && subGroup.length > 0 && subGroup.length < group.length;
+      default:
+        return false;
+    }
+  }
+
+  static supportMerge(group) {
+    if (!Array.isArray(group) || group.length < 1) {
+      return false;
+    }
+
+    const isMultipage = this.haveMultipageLink(group);
+    if (isMultipage) {
+      return false;
+    }
+
+    const allowedTypes = [
+      AnnotationsConstants.GROUP_TYPE.connectedLine.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.pointGroup.toLowerCase(),
+      AnnotationsConstants.GROUP_TYPE.searchResults.toLowerCase(), 
+    ];
+
+    return group.every(obj => obj && allowedTypes.includes(obj.groupType.toLowerCase()));
+  }
+
   /**
    * @param {{left:number,top:number}} obj
    */
@@ -79,5 +143,12 @@ export class AnnotationObjectInfo {
       top = obj.group.top;
     }
     return { left, top };
+  }
+
+  static haveMultipageLink(objects) {
+    return Array.isArray(objects) && objects.some(obj => {
+      const linkId = obj?.multiDrawingLink?.linkRevisionId;
+      return linkId && linkId !== 'PENDING';
+    });
   }
 }

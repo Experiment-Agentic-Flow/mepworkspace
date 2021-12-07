@@ -8,11 +8,6 @@ export const addAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
-export const cacheLineItemToCreate = createAction(
-  '[EstimateTakeoff] Cache Line Item To Create',
-  props<{ lineItem: EstimateLineItem; node: WbsNode }>()
-);
-
 export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
@@ -40,28 +35,11 @@ export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item',
 
 export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
-export const deleteLineItemReloadSuccess = createAction('[EstimateTakeoff] Delete Line Item Reload Success');
-
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
-
-export const fetchLuckinsItemPrice = createAction(
-  '[EstimateTakeoff] Fetch the Price for a Luckins Item',
-  props<{ item: EstimateLineItem }>()
-);
 
 export const graphicalQuantityChanged = createAction(
   '[EstimateTakeoff] Graphical Quantity Changed',
   props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
-);
-
-export const saveLineItem = createAction(
-  '[EstimateTakeoff] Save Line Item',
-  props<{ estimateItem: EstimateLineItem; node: WbsNode }>()
-);
-
-export const setActivateTakeoff = createAction(
-  '[EstimateTakeoff] Set Activate Takeoff',
-  props<{ activated: boolean }>()
 );
 
 export const setSelectedLineItem = createAction(
@@ -82,11 +60,6 @@ export const updateSelectedLineItemDescription = createAction(
 export const updateSelectedLineItemQuantity = createAction(
   '[EstimateTakeoff] Update Selected Line Item Quantity',
   props<{ quantity: number }>()
-);
-
-export const toggleAddTakeoffItemSlider = createAction(
-  '[EstimateTakeoff] Toggle Add to Takeoff Item Slider',
-  props<{ opened: boolean }>()
 );
 
 export const updateLineItemQuantity = createAction(
@@ -116,15 +89,22 @@ export const updateAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
-
 export const buildLineItem = createAction(
   '[EstimateTakeoff] Build Line Item',
-  props<{ estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[] }>()
+  props<{ estimateLineItem: EstimateLineItem; wbsNodes: WbsNodeExtended[] }>()
+);
+
+export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
+
+export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
+
+export const setIsAutoFittingsToggled = createAction(
+  '[EstimateTakeoff] Set Is Auto Fittings Toggled',
+  props<{ isAutoFittingsToggled: boolean }>()
 );
 
 const estimateTakeoffActions = union({
   addAssemblyItem,
-  cacheLineItemToCreate,
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
@@ -133,15 +113,10 @@ const estimateTakeoffActions = union({
   deleteAssemblyItem,
   deleteLineItem,
   deleteLineItemSuccess,
-  deleteLineItemReloadSuccess,
   estimateTakeoffError,
-  fetchLuckinsItemPrice,
   graphicalQuantityChanged,
-  saveLineItem,
-  setActivateTakeoff,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
-  toggleAddTakeoffItemSlider,
   updateSelectedLineItemDescription,
   updateSelectedLineItemQuantity,
   updateLineItemQuantity,
@@ -149,7 +124,10 @@ const estimateTakeoffActions = union({
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
   setIsLineItemDescriptionUniqueError,
-  updateAssemblyItem
+  updateAssemblyItem,
+  setIsAuditTrailLoaded: resetIsAuditTrailLoaded,
+  auditTrailLoadedSuccess,
+  setIsAutoFittingsToggled
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

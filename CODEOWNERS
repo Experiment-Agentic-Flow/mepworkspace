@@ -4,7 +4,7 @@ CODEOWNERS.destination_branch_pattern release/*
 @@@OwnersGroup            adela_duna@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com emanuela_fenechiu@trimble.com
 @@@DaVinci                roxana_ailoaie@trimble.com andrei_dos@trimble.com catalinmihai_ezaru@trimble.com vlad_gabor@trimble.com
 @@@EstimationGroup        matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
-@@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com simona_purcaroiu@trimble.com loredana_iosub@trimble.com
+@@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com loredana_iosub@trimble.com
 @@@QAPanthersGroup        rich_olson@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com
 @@@Pulsar                 emanuela_fenechiu@trimble.com george_folea@trimble.com
 @@@Raptor                 cristian_secheli@trimble.com dana_scanteie@trimble.com imola_csiki@trimble.com ionutalexandru_alesandrescu@trimble.com jozsef_kurta@trimble.com victor_vladu@trimble.com
@@ -15,7 +15,6 @@ CODEOWNERS.destination_branch_pattern release/*
 @@@Phoenix                christopher_s_johnson@trimble.com kevin_hoffman@trimble.com mihir_kale@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
-@@@CX                     nolan_brown@trimble.com patrick_treese@trimble.com steve_harding@tradeservice.com ilia_iliev@tradeservice.com iordan_iordanov@tradeservice.com dennis_ciorciari@trimble.com
 @@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 
 
@@ -48,7 +47,6 @@ libs/content-data/                                                @@EstimationGr
 libs/data-models/                                                 @@EstimationGroup
 libs/gainsight/                                                   @@EstimationGroup
 libs/hcui/	                                                      @@EstimationGroup
-libs/hcui/adminpicklist/                                          @@EstimationGroup
 libs/hcui/closeout/	                                              @@EstimationGroup
 libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
@@ -79,9 +77,7 @@ libs/hcui/wbs/	                                                  @@Quantum
 libs/ipaddress/	                                                  @@Quantum
 libs/logger/	                                                    @@EstimationGroup
 libs/luckinsmodule/	                                              @@EstimationGroup
-libs/mepfeature/	                                                @@EstimationGroup
 libs/persist/                                                     @@EstimationGroup
-libs/schedule-items/                                              @@EstimationGroup
 libs/share/                                                       @@EstimationGroup
 libs/shared/	                                                    @@EstimationGroup
 libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
@@ -90,6 +86,7 @@ libs/shared/canvas-framework/	                                  @@Panthers @@Pho
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
+libs/shared/feature-flags/                             	          @@Beethoven
 libs/shared/mep-authenticate/	                                    @@EstimationGroup
 libs/shared/sites/	                                              @@Bizet
 libs/shared/terms-of-service/	                                    @@Quantum
@@ -105,9 +102,6 @@ libs/utils-common/	                                              @@EstimationGro
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar
 libs/hangers/        		   @@Pulsar
-
-apps/constructionxchange                    @@CX
-apps/constructionxchange-e2e                @@CX
 
 apps/quickconnector/           @@Raptor
 apps/quickconnector-e2e/       @@Raptor

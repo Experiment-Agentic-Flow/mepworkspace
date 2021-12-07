@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'prod',
   showToasts: true,
-  tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationmep-na.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: 'c7cd95a1-05e7-4b16-9019-6c47cc6f87f6',
@@ -30,6 +30,7 @@ export const environment: IEnvironment = {
     <Product>{ sku: 'SUB-TC1VDCPROPLUS-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ABEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TC1ACEEST-D', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+    <Product>{ sku: 'SUB-CON-SPOOL-D', product: 'CONNECT2FAB', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -40,9 +41,8 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -57,10 +57,15 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
+  autocountURI: 'https://livecount.trimble.com/autocount',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
@@ -73,6 +78,8 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://services.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://services.trimbleplatform.com/contacts/contact',
+  distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
+  distributorPricingURI: 'https://services.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod url yet
   drawingConvertURI: 'https://services.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://services.trimbleplatform.com/canvasutilities',
@@ -97,7 +104,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://services.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://services.trimbleplatform.com/priceupdates',
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
-  scheduleItemsURI: 'https://services.trimbleplatform.com/estimates/scheduleitem',
   sitesURI: 'https://services.trimbleplatform.com/sites/site',
   symbolPointsURI: 'https://livecount.trimble.com/symbolpoint',
   summaryV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2/summary',
@@ -105,12 +111,10 @@ export const environment: IEnvironment = {
   takeoffV2_URI: 'https://services.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
-  topazAssemblyURI: 'https://prod-topaz.trimbleplatform.net',
-  topazAssemblyCloudURI: '',
-  topazCloudURI: '',
+  topazAssemblyURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
+  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz/discovery/v3',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com',
   wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata',
-  distributorManagementURI: 'http://prod-topaz.mepdevelopment.net/distributors',
 };

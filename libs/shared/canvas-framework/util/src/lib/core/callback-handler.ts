@@ -1,10 +1,16 @@
 import Constants from '../config/constants';
-import { UnitOfMeasure } from '@hcworkspace/shared/drawings/data-access';
+import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { UnitOfMeasure } from '@hcworkspace/data-models/estimate-models';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 
 export default class CallbackHandler {
-  static invoke = function (funcargs: any) {
-    console.log('callback handler not set.');
+  static invoke = function (args: {
+    type: 'input' | 'notify' | 'switchCanvas' | 'keyboard' | 'data';
+    name: string;
+    action?: 'save';
+    data?: any;
+  }) {
+    console.log('callback handler not set.', args);
   };
 
   static invokeInput(name, data = {}) {
@@ -48,7 +54,7 @@ export default class CallbackHandler {
     screenUoM: UnitOfMeasure;
     drawingLength: number;
     drawingUoM: UnitOfMeasure;
-    scaleType : ScaleType;
+    scaleType: ScaleType;
   }) {
     this.invokeNotify(Constants.CALLBACK.presentCalibratedScaleCallBack, { calculatedScale });
   }
@@ -59,6 +65,10 @@ export default class CallbackHandler {
 
   static invokeDeletePrevented(data: DeletePreventedCallbackData) {
     this.invokeNotify(Constants.CALLBACK.deletePreventedCallBack, data);
+  }
+
+  static invokePatternSearchArea(data: PatternSearchArea) {
+    this.invokeNotify(Constants.CALLBACK.patternSearchAreaCallBack, data);
   }
 
   //todo refactor to use standard callback invoke method

@@ -1,0 +1,109 @@
+import { TestBed } from '@angular/core/testing';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { Store } from '@ngrx/store';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { DistributorPricingFacade } from './distributor-pricing.facade';
+import * as DistributorPricingActions from './distributor-pricing.actions';
+import { initialState, DistributorPricingPartialState } from './distributor-pricing.reducer';
+import { distributorPricingQuery } from './distributor-pricing.selectors';
+import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
+
+describe('DistributorPricingFacade', () => {
+  let store: MockStore<DistributorPricingPartialState>;
+  let actions$: ReplaySubject<any>;
+
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [DistributorPricingFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
+    });
+    store = TestBed.inject(Store) as MockStore<DistributorPricingPartialState>;
+  });
+
+  describe('publishDistributors', () => {
+    it('should dispatch an action while publishing distributros', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DistributorPricingFacade);
+      const dummyDistributors = <Distributor[]>[
+        {
+          distributorId: '1',
+        },
+      ];
+      subject.publishDistributors(dummyDistributors);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorPricingActions.publishDistributors({
+          payload: dummyDistributors,
+        })
+      );
+    });
+  });
+
+  describe('publishPricingItems', () => {
+    it('should dispatch an action to publish item for distributor pricing', () => {
+      const pricingItems = <PricingItem[]>[
+        {
+          itemId: '1',
+          itemDescription: 'Description 1',
+        },
+        {
+          itemId: '2',
+          itemDescription: 'Description 2',
+        },
+      ];
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jasmine.createSpy('dispatch');
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+      subject.publishPricingItems('hcui', 'aggregate-id-1', pricingItems);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        DistributorPricingActions.publishPricingItems({
+          payload: { applicationId: 'hcui', aggregateId: 'aggregate-id-1', pricingItems },
+        })
+      );
+    });
+  });
+
+  describe('correlationId$', () => {
+    it('should return a correlation id', () => {
+      const storeMock = TestBed.inject(Store);
+      spyOn(storeMock, 'select').and.callFake((selector) => {
+        if (selector === distributorPricingQuery.getCorrelationId) {
+          return of('test');
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+
+      const emits = [];
+      subject.correlationId$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual('test');
+    });
+  });
+
+  describe('selectedDistributors$', () => {
+    it('should return a selected distributors', () => {
+      const storeMock = TestBed.inject(Store);
+      spyOn(storeMock, 'select').and.callFake((selector) => {
+        if (selector === distributorPricingQuery.getSelectedDistributors) {
+          return of([{ distributorId: '1' }]);
+        }
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(DistributorPricingFacade);
+
+      const emits = [];
+      subject.selectedDistributors$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual([{ distributorId: '1' }]);
+    });
+  });
+});

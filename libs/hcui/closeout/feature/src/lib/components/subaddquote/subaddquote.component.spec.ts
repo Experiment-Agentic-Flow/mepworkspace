@@ -1,63 +1,64 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { SubaddquoteComponent } from './subaddquote.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access'
-import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { SubContractorGroup, SubContractor, NewContractPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { SubaddquoteComponent } from './subaddquote.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { of } from 'rxjs';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
   let fixture: ComponentFixture<SubaddquoteComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     sub$: of(),
     updateSub() {},
     saveSub() {},
     updateQuote() {},
-    updateQuoteUsingLineItemData() {}
+    updateQuoteUsingLineItemData() {},
+    saveSubUsingLineItemData() {},
   };
 
   const dummyContractPayload: NewContractPayloadModel = {
     id: null,
     estimateId: null,
-    groups: []
-  }
+    groups: [],
+  };
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
 
   const dummyEstimate = <any>{
     version: 1,
   };
 
-  let estimateFacadeStub: EstimatesFacade;
+  let estimateFacadeStub: HcuiEstimatesFacade;
   estimateFacadeStub = <any>{
     selectedEstimate$: of(dummyEstimate),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
-      declarations: [ SubaddquoteComponent ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-      ]
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+        declarations: [SubaddquoteComponent],
+        providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+        ],
+      }).compileComponents();
     })
-    .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SubaddquoteComponent);
@@ -69,8 +70,8 @@ describe('SubaddquoteComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit()', ()=>{
-    it('contractPayLoadModelAsync.subscribe should set a value on contractPayloadModel', ()=>{
+  describe('ngOnInit()', () => {
+    it('contractPayLoadModelAsync.subscribe should set a value on contractPayloadModel', () => {
       // Arrange
       const expected = 'def456';
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: expected };
@@ -84,7 +85,7 @@ describe('SubaddquoteComponent', () => {
       expect(component.contractPayloadModel.id).toEqual(expected);
     });
 
-    it('contractPayLoadModelAsync.subscribe should NOT set a new value on contractPayloadModel', ()=>{
+    it('contractPayLoadModelAsync.subscribe should NOT set a new value on contractPayloadModel', () => {
       // Arrange
       const expected = 'ghi789';
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: expected };
@@ -104,7 +105,7 @@ describe('SubaddquoteComponent', () => {
       { estimateVersion: 2, expectedResponse: true },
     ].forEach((testCase) => {
       it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-        const estimateFacade = TestBed.inject(EstimatesFacade);
+        const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
         const testEstimate = <any>{
           version: testCase.estimateVersion,
         };
@@ -119,7 +120,7 @@ describe('SubaddquoteComponent', () => {
     });
 
     it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-      const estimateFacade = TestBed.inject(EstimatesFacade);
+      const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
       estimateFacade.selectedEstimate$ = of(undefined);
 
       const fixture = TestBed.createComponent(SubaddquoteComponent);
@@ -127,11 +128,11 @@ describe('SubaddquoteComponent', () => {
       fixture.detectChanges();
 
       expect(component.isV2Estimate).toEqual(false);
-    })
-  })
+    });
+  });
 
   it('should update/save using updateQuote from CloseoutFacade on addSubContractor call for v1 estimates', () => {
-    class SubContractorGroupListMock implements SubContractorGroup{
+    class SubContractorGroupListMock implements SubContractorGroup {
       id: string;
       name: string;
       subtotal: number;
@@ -160,7 +161,7 @@ describe('SubaddquoteComponent', () => {
   });
 
   it('should update/save using updateQuoteUsingLineItemData from CloseoutFacade on addSubContractor call for v2 estimates', () => {
-    class SubContractorGroupListMock implements SubContractorGroup{
+    class SubContractorGroupListMock implements SubContractorGroup {
       id: string;
       name: string;
       subtotal: number;
@@ -177,15 +178,15 @@ describe('SubaddquoteComponent', () => {
     component.subContractorGroupModel = new SubContractorGroupListMock();
     component.subContractorGroupModel.subContractors = [];
 
-    spyOn(closeoutFacadeStub, 'saveSub');
+    spyOn(closeoutFacadeStub, 'saveSubUsingLineItemData');
     component.addSubContractor();
-    expect(closeoutFacadeStub.saveSub).toHaveBeenCalled();
+    expect(closeoutFacadeStub.saveSubUsingLineItemData).toHaveBeenCalled();
 
     spyOn(closeoutFacadeStub, 'updateQuoteUsingLineItemData');
     component.addSubContractor();
     expect(closeoutFacadeStub.updateQuoteUsingLineItemData).toHaveBeenCalled();
 
-    expect(closeoutFacadeStub.saveSub).toHaveBeenCalledTimes(1);
+    expect(closeoutFacadeStub.saveSubUsingLineItemData).toHaveBeenCalledTimes(1);
   });
 
   it('should translate Add Quote text when SubAddQuote component is created', () => {

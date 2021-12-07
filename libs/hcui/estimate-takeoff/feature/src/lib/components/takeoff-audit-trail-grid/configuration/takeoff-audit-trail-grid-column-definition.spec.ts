@@ -1,16 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
   QuantityCellTemplateComponent,
   SourceCellTemplateComponent,
-  WorkBreakdownCellTemplateComponent,
-  WorkBreakdownEditCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { WbsAuditTrailExtendedCellTemplateComponent, WbsExtendedEditCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
+import {
+  WbsAuditTrailExtendedCellTemplateComponent,
+  WbsExtendedEditCellTemplateComponent,
+} from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
@@ -21,11 +23,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         return <any>'caption';
       },
     };
-    const stateServiceStub = {
-      isFeatureProWbsEnabled$: of(),
+    const stateServiceStub = MockService(StateService, {
       estimateWbsTrees$: of(),
-      isAutomaticFittingsEnabled$: of()
-    };
+      isAutomaticFittingsEnabled$: of(),
+      featureLineItemAttachments$: of()
+    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -73,24 +75,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowSorting: false,
           allowFiltering: true,
           width: 300,
-        },
-      },
-      {
-        propertyName: 'workBreakdown',
-        expected: {
-          dataField: 'workBreakdown1',
-          alignment: 'left',
-          customCellTemplate: {
-            templateName: 'workBreakdownTemplate',
-            component: WorkBreakdownCellTemplateComponent,
-          },
-          customEditCellTemplate: {
-            templateName: 'workBreakdownEditTemplate',
-            component: WorkBreakdownEditCellTemplateComponent,
-          },
-          allowSorting: false,
-          allowEditing: true,
-          allowFiltering: true,
         },
       },
       {
@@ -273,10 +257,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
   });
 
-  describe('workBreakdown columns when isFeatureProWbsEnabled', () => {
+  describe('workBreakdown columns', () => {
     it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(true);
       const wbsTreeList: WorkBreakdownTree[] = [
         <WorkBreakdownTree>{
           id: '1232-1312-3123-4587',
@@ -302,7 +285,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           allowEditing: true,
           minWidth: 100,
-          allowFiltering: true
+          allowFiltering: true,
         },
         {
           dataField: 'workBreakdown3',
@@ -316,7 +299,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           allowEditing: true,
           minWidth: 100,
-          allowFiltering: true
+          allowFiltering: true,
         },
       ];
 
@@ -334,50 +317,12 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
       const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(true);
       stateService.estimateWbsTrees$ = of([]);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
       expect(definitions.workBreakdownExtendedColumns).toBeDefined();
       expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
-    });
-
-    it('workBreakdownExtendedColumns should be empty when isFeatureProWbsEnabled$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(false);
-      const wbsTreeList: WorkBreakdownTree[] = [
-        <WorkBreakdownTree>{
-          id: '1232-1312-3123-4587',
-          name: 'Work Breakdown',
-        },
-      ];
-      stateService.estimateWbsTrees$ = of(wbsTreeList);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
-      expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
-    });
-
-    it('should set workBreakdown column visible:false and different dataField name when isFeatureProWbsEnabled$ is true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(true);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.workBreakdown.visible).toBeFalsy();
-      expect(definitions.workBreakdown.dataField).toEqual('wbsProNotUsedColumn');
-    });
-
-    it('should set workBreakdown column visible:true and not set different dataField name when isFeatureProWbsEnabled$ is false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isFeatureProWbsEnabled$ = of(false);
-
-      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-
-      expect(definitions.workBreakdown.visible).toBeTruthy();
-      expect(definitions.workBreakdown.dataField).toEqual('workBreakdown1');
     });
   });
 
@@ -391,13 +336,13 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
   it('formatWbsField should return workBreakdown1 if the default tree name is Work Breakdown', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-    const result = definitions.formatWbsField("Work Breakdown");
+    const result = definitions.formatWbsField('Work Breakdown');
     expect(result).toEqual('workBreakdown1');
   });
 
   it('formatWbsField should return workBreakdown[x] with lowercase first letter if the default tree name is not Work Breakdown', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-    const result = definitions.formatWbsField("WorkBreakdown2");
+    const result = definitions.formatWbsField('WorkBreakdown2');
     expect(result).toEqual('workBreakdown2');
   });
 
@@ -417,5 +362,41 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
     expect(definitions.origin.visible).toBeFalsy();
+  });
+
+  describe('attachments', () => {
+    it('should hide the attachments columns when attachments are not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureLineItemAttachments$ = of(false);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.attachments.visible).toBeFalsy();
+    });
+
+    it('should show the attachments columns when attachments are not enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureLineItemAttachments$ = of(true);
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.attachments.visible).toBeTruthy();
+    });
+  });
+
+  describe('origin filtering', () => {
+    it('should apply with Origin=Manual on Manual filtering', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.originFilterExpression(Origin.Manual);
+
+      expect(result).toEqual([['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]);
+    });
+
+    it('should apply origin with same as selected value when not equal to Manual', () => {
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const result = definitions.originFilterExpression(Origin.Model3D);
+
+      expect(result).toEqual(['Origin', '=', '3D Model']);
+    });
   });
 });

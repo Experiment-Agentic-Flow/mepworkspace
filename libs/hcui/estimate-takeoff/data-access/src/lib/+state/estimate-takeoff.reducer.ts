@@ -5,8 +5,8 @@ import * as _ from 'lodash';
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
 export interface EstimateTakeoffState {
-  activated: boolean; // has the EstimateTakeoff been activated
-  isAddTakeoffSliderOpened: boolean;
+  isAuditTrailLoaded: boolean;
+  isAutoFittingsToggled: boolean;
   selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
@@ -23,8 +23,6 @@ export interface EstimateTakeoffPartialState {
 
 export const initialState: EstimateTakeoffState = {
   // set initial required properties
-  activated: false,
-  isAddTakeoffSliderOpened: false,
   selectedEstimateLineItem: undefined,
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
@@ -33,6 +31,8 @@ export const initialState: EstimateTakeoffState = {
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
   lineItemToCreate: undefined,
+  isAuditTrailLoaded: false,
+  isAutoFittingsToggled: true
 };
 
 export function estimatesTakeoffReducer(
@@ -40,20 +40,6 @@ export function estimatesTakeoffReducer(
   action: EstimateTakeoffActions.EstimateTakeoffActionsUnion
 ): EstimateTakeoffState {
   switch (action.type) {
-    case EstimateTakeoffActions.setActivateTakeoff.type: {
-      state = {
-        ...state,
-        activated: action.activated,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.toggleAddTakeoffItemSlider.type: {
-      state = {
-        ...state,
-        isAddTakeoffSliderOpened: action.opened,
-      };
-      break;
-    }
     case EstimateTakeoffActions.setSelectedLineItem.type: {
       state = {
         ...state,
@@ -92,7 +78,6 @@ export function estimatesTakeoffReducer(
         ...state,
         selectedEstimateLineItem: undefined,
         availableLineItemSizes: [],
-        isAddTakeoffSliderOpened: false,
         isEstimateItemCreated: true,
         isLineItemDescriptionUniqueError: false,
         lineItemToCreate: undefined,
@@ -126,6 +111,7 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isEstimateItemDeleted: true,
+        isAuditTrailLoaded: false,
       };
       break;
     }
@@ -273,10 +259,24 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.cacheLineItemToCreate.type: {
+    case EstimateTakeoffActions.resetIsAuditTrailLoaded.type: {
       state = {
         ...state,
-        lineItemToCreate: action.lineItem,
+        isAuditTrailLoaded: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.auditTrailLoadedSuccess.type: {
+      state = {
+        ...state,
+        isAuditTrailLoaded: true,
+      }
+      break;
+    }
+    case EstimateTakeoffActions.setIsAutoFittingsToggled.type: {
+      state = {
+        ...state,
+        isAutoFittingsToggled: action.isAutoFittingsToggled,
       };
       break;
     }

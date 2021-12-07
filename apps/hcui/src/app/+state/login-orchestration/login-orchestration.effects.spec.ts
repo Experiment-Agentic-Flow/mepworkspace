@@ -50,7 +50,7 @@ import {
   SessionAcquired,
   SetToken,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
@@ -61,6 +61,8 @@ import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import * as ScalesActions from '@hcworkspace/shared/scales/data-access';
 import * as SettingsActions from '@hcworkspace/shared/user-settings/data-access';
 import * as SymbolPointsActions from '@hcworkspace/shared/symbol-points/data-access';
+import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
+import { loadScales } from '@hcworkspace/shared/scales/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -77,7 +79,7 @@ describe('LoginOrchestrationEffects', () => {
       get redirectUrl() {
         return '';
       },
-      loginAuthViaTpass() {},
+      loginAuthViaTpaas() {},
     };
 
     const customerFacadeStub = <any>{
@@ -109,7 +111,7 @@ describe('LoginOrchestrationEffects', () => {
       get featureFlagData$() {
         return EMPTY;
       },
-      featureProjects$: EMPTY
+      featureProjects$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -241,7 +243,6 @@ describe('LoginOrchestrationEffects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['projects']);
   });
 
-
   it('should dispatch RequestTrial on NoCustomerAvailable action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -312,8 +313,10 @@ describe('LoginOrchestrationEffects', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     actions$ = hot('a', { a: new SessionAcquired() });
     expect(subject.fetchFlags$).toBeObservable(
-      hot('(a)', {
+      hot('(abc)', {
         a: new RequestInitialFeatureFlags(),
+        b: new RequestLoadUserSettings(),
+        c: loadScales(),
       })
     );
   });
@@ -394,28 +397,6 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  describe('loadScales$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on loadScalesSuccess action', () => {
-      actions$ = hot('a', { a: ScalesActions.loadScalesSuccess(<any>{}) });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.LoadScales$).toBeObservable(
-        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on loadScalesError action', () => {
-      actions$ = hot('a', { a: ScalesActions.loadScalesError() });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.LoadScales$).toBeObservable(
-        hot('a', { a: OrchestrationActions.checkNextActionWithFeatureFlag() })
-      );
-    });
-  });
-
   describe('featureFlagsByGroupSuccess$', () => {
     it('should dispatch loadWbsReferenceData action', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_FeatureFlag: true }) });
@@ -452,17 +433,6 @@ describe('LoginOrchestrationEffects', () => {
     actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
 
     expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
-  });
-
-  it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.userNeedsToAcceptTerms });
-
-    expect(subject.navigateEulaPage$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['eula']);
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
@@ -736,36 +706,6 @@ describe('LoginOrchestrationEffects', () => {
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.mcaaAuthenticationTokenNotFound$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-  });
-
-  describe('userSettings$', () => {
-    it('should dispatch checkNextActionWithFeatureFlag on LoadUserSettingsSuccess action', () => {
-      actions$ = hot('a', {
-        a: SettingsActions.LoadUserSettingsSuccess,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.userSettings$).toBeObservable(
-        hot('a', {
-          a: OrchestrationActions.checkNextActionWithFeatureFlag(),
-        })
-      );
-    });
-
-    it('should dispatch checkNextActionWithFeatureFlag on LoadUserSettingsFailure action', () => {
-      actions$ = hot('a', {
-        a: SettingsActions.LoadUserSettingsFailure,
-      });
-
-      const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-
-      expect(subject.userSettings$).toBeObservable(
         hot('a', {
           a: OrchestrationActions.checkNextActionWithFeatureFlag(),
         })

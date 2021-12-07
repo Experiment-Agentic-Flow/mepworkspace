@@ -44,6 +44,10 @@ describe('SolutionListComponent', () => {
           useValue: ''
         },
         {
+          provide: 'discoveryApiUrl',
+          useValue: ''
+        },
+        {
           provide: 'nsApiUrl',
           useValue: ''
         },

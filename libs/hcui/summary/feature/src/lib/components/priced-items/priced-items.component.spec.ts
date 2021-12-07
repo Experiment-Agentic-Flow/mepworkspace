@@ -33,24 +33,6 @@ class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
 
-@Directive({
-  // tslint:disable-next-line:directive-selector
-  selector: '[uniqueQuoteName]',
-  providers: [
-    {
-      provide: NG_ASYNC_VALIDATORS,
-      useExisting: forwardRef(() => UniqueQuoteNameValidatorStubDirective),
-      multi: true
-    }
-  ]
-})
-
-class UniqueQuoteNameValidatorStubDirective {
-  // tslint:disable-next-line: no-input-rename
-  @Input('uniqueQuoteName') originalName;
-  validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
-}
-
 @Component({ selector: 'mep-grouping', template: '' })
 class MepGroupingTestDoubleComponent {
   @Input() availableColumns;
@@ -111,7 +93,7 @@ describe('Priced items component', () => {
       luckinsCancelCheckForPriceUpdate() { },
       applyPriceUpdateForLuckinsItems() { },
       isCHLicense$: of(false),
-      hideSystems$: of(false)      
+      hideSystems$: of(false)
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
@@ -129,7 +111,6 @@ describe('Priced items component', () => {
         PriceUpdateTestDoubleComponent,
         BusyStubDirective,
         MockComponent(SendQuoteComponent),
-        UniqueQuoteNameValidatorStubDirective,
         MockDirective(FeatureToggleDirective)
       ],
       imports: [

@@ -5,6 +5,7 @@ import {
   ContentItem,
   EstimateLineItemCreationConfig,
   Catalog,
+  Origin,
 } from '@hcworkspace/data-models/estimate-models';
 import { FilterOptions } from '../models/filter-options';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
@@ -20,6 +21,9 @@ import { CalculateAssemblyPriceLaborRequest } from '../models/calculate-assembly
 import { AssemblyPriceLabor } from '../models/assembly-price-labor.model';
 import { TranslocoService } from '@ngneat/transloco';
 import { ToastService } from '@hcworkspace/utils-common';
+import { Store } from '@ngrx/store';
+import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
+import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 
 @Injectable({
   providedIn: 'root',
@@ -38,7 +42,8 @@ export class EstimateLineItemService {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private httpClient: HttpClient,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private store: Store<EstimateTakeoffPartialState>
   ) {}
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
@@ -49,7 +54,7 @@ export class EstimateLineItemService {
       `${this.takeoffConfig.estimateLineItemURI}/estimatelineitem`,
       formData,
       this.headers
-    );
+    );    
   }
 
   calculateAssemblyPriceLabor(
@@ -137,18 +142,13 @@ export class EstimateLineItemService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(requestOptions.filterOptions),
+      onChanged: () => this.store.dispatch(auditTrailLoadedSuccess()),
       reshapeOnPush: true,
     });
 
     this.auditTrailDataSource = datasource;
 
     return datasource;
-  }
-
-  reloadItems() {
-    if (this.auditTrailDataSource) {
-      this.auditTrailDataSource.reload();
-    }
   }
 
   updateEstimateItemsOnScaleChange(drawingId: string, scaleMultiplierRatio: number) {
@@ -231,6 +231,7 @@ export class EstimateLineItemService {
       catalogNumber: contentItem.catalogNumber,
       material: contentItem.materialName,
       measureType: contentItem.measureType,
+      origin: Origin.Manual,
       priceLaborUnit: contentItem.priceLaborUnit,
       priceLaborUnitDisplayValue: !!contentItem.priceLaborUnit
         ? `${contentItem.priceLaborUnit} ${contentItem.priceLaborUnitMeasure}`

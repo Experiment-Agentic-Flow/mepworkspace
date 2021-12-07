@@ -1,9 +1,9 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, take, takeWhile, tap } from 'rxjs/operators';
 import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DrawingsFacade, Drawing, Scale  } from '@hcworkspace/shared/drawings/data-access';
+import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
@@ -12,14 +12,15 @@ import { ConfirmationDialog,  } from '@hcworkspace/shared/ui';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from "devextreme/ui/scroll_view"
 import { FileUploadErrorEvent } from '../file-upload/file-upload.component';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
+import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-new-drawing-list',
   templateUrl: './new-drawing-list.component.html',
   styleUrls: ['./new-drawing-list.component.scss']
 })
-export class NewDrawingListComponent implements OnInit {
+export class NewDrawingListComponent implements OnInit, OnDestroy {
  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
  
   alive = true;
@@ -30,6 +31,7 @@ export class NewDrawingListComponent implements OnInit {
   newDrawingName: string;
   oldDrawingName: string;
   scalesData: Array<Scale> = [];
+  oldScales: Array<Scale> = [];
   scalesMenuData;
   scaleMultiplier = null;
   selectAll = false;
@@ -38,7 +40,7 @@ export class NewDrawingListComponent implements OnInit {
   uploadButtonId = 'new-drawing-list-upload-button';
   disableScaleMenu$ = new BehaviorSubject(true);
   isBusy$: Observable<boolean>;
-  isDialogVisible: boolean = false;
+  isDialogVisible = false;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -65,24 +67,26 @@ export class NewDrawingListComponent implements OnInit {
       map(([all, converting]) => [...all.filter((d) => d.isDigitalDrawing), ...converting,])
     );
 
-    combineLatest([this.drawings$, this.drawingsFacade.allScales$]).pipe(takeWhile(() => this.alive))
-      .subscribe(([allDrawings, oldScales]) => {
+    combineLatest([this.drawings$, this.drawingsFacade.allScales$, this.scalesService.scales$]).pipe(takeWhile(() => this.alive))
+      .subscribe(([allDrawings, oldScales, allScales]) => {
         this.drawings = allDrawings.map((drawing) => {
+          const oldScale = oldScales.find(x => x.id === drawing?.scaleId);
+          const orphanedScale = this.oldScales.find(x => x.id === oldScale?.id);
+          const scale = allScales.find(x => x.id === drawing?.scaleId);
           if (!drawing.scaleId || drawing.scaleId === 'Not Set') {
             return { ...drawing, scaleId: this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected')}
           }
-          if (!drawing.scale && drawing.scaleId !== 'Not Set') {
-            const oldScale = oldScales.find(x => x.id === drawing.scaleId);
-            this.scalesData.push(oldScale);
+          if (!drawing.scale && drawing.scaleId !== 'Not Set' && !orphanedScale && oldScale && !scale) {
+            this.oldScales.push(oldScale);
           }
           return drawing;
         });
+        this.scalesData = [...this.oldScales, ...allScales];
+        this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
         this.mepGrid.dxGrid?.instance?.option('dataSource',  this.drawings);
       });
 
     this.scalesService.scales$.pipe(takeWhile(() => this.alive)).subscribe((scaleData) => {
-      this.scalesData = [...this.scalesData, ...scaleData];
-
       this.scalesMenuData = scaleData.map(scale => {
         return {
           id: scale.id,
@@ -90,7 +94,6 @@ export class NewDrawingListComponent implements OnInit {
           scale
         };
       })
-      this.mepGrid.dxGrid?.instance?.columnOption('scaleId', 'lookup.dataSource', this.scalesData);
     });
 
     this.stateService.selectedEstimateId$
@@ -128,6 +131,27 @@ export class NewDrawingListComponent implements OnInit {
       width: 240,
       placeholder: this.translocoService.translate('drawingsFeature.newDrawingList.search'),
     };
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.items = [
+      { ...defaultCustomButtonToolbarItem,
+        id: 'setScaleOnDrawingsMenuButton',
+        disableItem$: this.disableScaleMenu$,
+        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
+        templateCssClass: 'ticons-scale'
+      },
+      {
+        ...defaultDeleteToolbarItem,
+        id: 'new-drawing-list-delete-button',
+        disableItem$: this.disableDeleteDrawing$,
+        tooltipText: this.translocoService.translate('deleteButton'),
+        itemClicked: (_) => this.deleteDrawings()
+      },
+      {
+        ...defaultCreateToolbarItem,
+        id: this.uploadButtonId,
+        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
+      }
+    ]
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onRowUpdating = this.onRowUpdating;
     this.gridOptions.onRowUpdated = this.onRowUpdated;
@@ -140,28 +164,6 @@ export class NewDrawingListComponent implements OnInit {
     const { items } = e.toolbarOptions;
     const index = items.findIndex(item => item.name === 'searchPanel');
     items[index].location = 'before';
-    items.unshift(
-      {
-        location: 'after',
-        id: 'setScaleOnDrawingsMenuButton',
-        template: 'commonButtonAction',
-        disableItem$: this.disableScaleMenu$,
-        tooltipText: this.translocoService.translate('drawingsFeature.newDrawingList.setScale'),
-        templateCssClass: 'ticons-scale',
-      },
-      {
-        location: 'after',
-        template: 'deleteAction',
-        disableItem$: this.disableDeleteDrawing$,
-        tooltipText: this.translocoService.translate('deleteButton'),
-        itemClicked: (_) => this.deleteDrawings()
-      },
-      {
-        id: this.uploadButtonId,
-        location: 'after',
-        template: 'createAction',
-        text: this.translocoService.translate('drawingsFeature.newDrawingList.uploadDrawing')
-      });
   }
 
   onRowUpdating = (event) => {
@@ -231,9 +233,13 @@ export class NewDrawingListComponent implements OnInit {
     }
     else if (parentType === "dataRow" && dataField === "scaleId") {
       editorOptions.searchEnabled = false;
+      const orphanedScale = this.scalesData.find(drawing =>drawing.id === row.data?.scaleId);
       if(row.data?.scale?.scaleType === ScaleType.Calibrated) {
           editorOptions.dataSource = [ ...this.scalesData, row.data?.scale]
         }
+      else if (row.data?.scale && row.data?.scaleId !== 'Not Set' && !orphanedScale) {
+        editorOptions.dataSource = [row.data?.scale, ...this.scalesData];
+      }
       editorOptions.placeholder = this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
     }
   }
@@ -242,7 +248,8 @@ export class NewDrawingListComponent implements OnInit {
     if (e.rowType === "data" && e.row.data?.isConverting)
       return;
     if (e.rowType === "data" && e.column.dataField === "thumbnailPath") {
-      this.router.navigate(['/graphical-takeoff'], { state: { selectedDrawingId: e.key} });
+      this.drawingsFacade.selectDrawing(e.key);
+      this.router.navigate(['/graphical-takeoff']);
     }
   }
 

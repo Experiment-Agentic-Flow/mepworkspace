@@ -1,5 +1,5 @@
 export abstract class MepAuthenticateDataAccessConfig {
-  tpassUrl: string;
+  tpaasUrl: string;
   redirectUrl: string;
   clientIdQ: string;
   consumerKey: string;
@@ -7,4 +7,5 @@ export abstract class MepAuthenticateDataAccessConfig {
   logoutUrl: string;
   authenticationURI: string;
   authorizationURI: string;
+  logRocketKey?: string;
 }

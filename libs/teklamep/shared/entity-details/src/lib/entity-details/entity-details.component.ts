@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild, ElementRef, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, Input, PipeTransform } from '@angular/core';
 import { DetailProperty } from '@hcworkspace/teklamep/shared/entity-details';
 import { HttpClient } from '@angular/common/http';
 
@@ -22,18 +22,22 @@ import { TrimbimPlugin } from '@technology/webgl-viewer-plugin-trimbim/dist/esne
   styleUrls: ['./entity-details.component.scss'],
 })
 export class EntityDetailsComponent implements OnInit {
+  @Input() customPipe: PipeTransform;
   @Input() noSelectionText: string;
   @Input() label: string;
   @Input() set trimbimAndImage(value: { trimbimUrl: string; image: string }) {
     this._entity.trimbimUrl = value.trimbimUrl;
     this._entity.image = value.image;
+    this.setEntityAndSelectTab();
   }
   @Input() set propertiesToShow(value: DetailProperty[]) {
     this.properties = [value];
   }
   @Input() set entity(value: any) {
     this._entity = value;
-    this.setEntityAndSelectTab();
+    this.tabs[this.index3D].disabled = true;
+    this.tabs[this.indexImage].disabled = true;
+    this.unloadWebGlViewer();
   }
   get entity() {
     return this._entity;
@@ -49,11 +53,11 @@ export class EntityDetailsComponent implements OnInit {
   private readonly whiteColorHexaDecimal = '#FFFFFF';
   private readonly trimBimName = 'model.trb';
   private readonly blobType = 'blob';
+  private readonly unknown = 'Unknown';
   // selectedIndex is index3D because we want on first startup to be 3D used.
   selectedIndex = this.index3D;
   defaultIndex = this.index3D;
   showImage = true;
-  unknown = 'unknown';
 
   // Variable to determine which product properties are displayed. Order in array determines appearance order.
   properties: DetailProperty[][];
@@ -130,6 +134,11 @@ export class EntityDetailsComponent implements OnInit {
         this.selectedIndex = this.indexImage;
         this.viewImage();
       }
+    }
+    if (this._entity && this._entity.image && this._entity.image !== this.unknown) {
+      this.tabs[this.indexImage].disabled = false;
+    } else {
+      this.tabs[this.indexImage].disabled = true;
     }
   }
 

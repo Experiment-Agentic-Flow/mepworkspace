@@ -11,6 +11,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -58,18 +59,18 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get currencySymbol$() {
         return of('US');
       },
-      get isFeatureProWbsEnabled$() {
-        return of(false);
-      },
       get estimateWbsTrees$() {
         return of(<any>[]);
       },
       get isAutomaticFittingsEnabled$() {
         return of(false);
       },
-      get featureLineItemReplace$() {
+      get featureReplaceLineItem$() {
         return of();
-      }
+      },
+      get selectedEstimate$() {
+       return of();
+      },
     };
 
     const toastServiceStub = MockService(ToastService);
@@ -79,6 +80,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return getMockGridOptions();
       },
       getSourceFilterValues() {},
+    };
+
+    const estimateTakeoffFacadeStub = <any>{
+      isAuditTrailLoaded$: EMPTY
     };
 
     TestBed.configureTestingModule({
@@ -93,6 +98,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub }
       ],
     }).compileComponents();
   });
@@ -281,26 +287,42 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(deselectSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should refresh the grid when refreshGrid is called', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
-    component.isAlive = true;
-    component.dataSource = new DataSource({
-      store: {
-        type: 'array',
-        key: 'id',
-        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
-      },
+  describe('refresh grid', () => {
+    it('should refresh the grid when refreshGrid is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.isAlive = true;
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+        },
+      });
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+      const refreshGridSpy = spyOn(component, 'refreshGrid');
+      component.refreshGrid();
+
+      fixture.detectChanges();
+      expect(refreshGridSpy).toHaveBeenCalledTimes(1);
     });
-    fixture.detectChanges();
 
-    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-    const refreshSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
-    component.refreshGrid();
+    it('should call refreshGrid when isAuditTrailLoaded$ is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.isAuditTrailLoaded$ = of(false);
 
-    fixture.detectChanges();
-    expect(refreshSpy).toHaveBeenCalledTimes(1);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jasmine.createSpy('refreshGrid');
+
+      fixture.detectChanges();
+
+      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
   });
+
   describe('set grid configuration', () => {
     it('should set specific configuration to the grid', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -336,6 +358,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.visible).toBeTruthy();
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+      expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
     });
     it('should set grid with the correct filter options for alphanumeric columns', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -510,7 +533,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           deselectAll: jasmine.createSpy('deselectAll'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
@@ -546,7 +569,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
         },
@@ -705,11 +728,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
     component.dataSource = <any>{};
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } }
 
     fixture.detectChanges();
 
     const expectedStorageKey = 'audit-trail-grid-user-state-user-id-1';
-
     expect(component.gridOptions.stateStoring.storageKey).toEqual(expectedStorageKey);
   });
 
@@ -849,7 +872,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
         },
       };
@@ -877,7 +900,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getRowIndexByKey: (key: string) => 1,
+          getRowIndexByKey: () => 1,
           deleteRow: jasmine.createSpy('deleteRow'),
           deselectAll: jasmine.createSpy('deselectAll'),
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '123456' }]),
@@ -1344,12 +1367,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
         const stateService = TestBed.inject(StateService);
-        spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+        spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = spyOn(translateService, 'translate').and.callThrough();
-        
+
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
         const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
         let buttonTooltipText = '';
@@ -1364,7 +1387,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should be disabled if row has NOT been selected', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1372,16 +1395,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      
+
       mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [] });
       fixture.detectChanges();
-      
+
       expect(buttonIsDisabled).toEqual(true);
     });
 
     it('should be enabled if row has been selected', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1390,7 +1413,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       let buttonIsDisabled = false;
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
 
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });      
+      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toEqual(false);
@@ -1398,7 +1421,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should be visible if isLineItemReplaceEnabled is true', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(true));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(true));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1410,7 +1433,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     it('should not be visible if isLineItemReplaceEnabled is false', () => {
       const stateService = TestBed.inject(StateService);
-      spyOnProperty(stateService, 'featureLineItemReplace$').and.returnValue(of(false));
+      spyOnProperty(stateService, 'featureReplaceLineItem$').and.returnValue(of(false));
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
 
@@ -1418,6 +1441,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
 
       expect(item.visible).toEqual(false);
+    });
+
+    it('should emit the selected rows when replaceButton is clicked', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      fixture.detectChanges();
+
+      component.replaceSelectedRowClicked.emit = jasmine.createSpy('emit');
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'replaceAction');
+      item.itemClicked('test');
+      fixture.detectChanges();
+
+      expect(component.replaceSelectedRowClicked.emit).toHaveBeenCalledWith({ id: '1', quantity: 10 });
     });
   });
 });

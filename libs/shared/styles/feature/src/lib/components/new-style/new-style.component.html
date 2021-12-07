@@ -1,12 +1,12 @@
 <form [formGroup]="createStyleForm">
   <div class="custom-style-container" *transloco="let t; read: 'stylesFeature.style'">
-    <dx-scroll-view height="450px">
+    <dx-scroll-view height="480px">
       <div class="custom-style-content">
         <div class="row">
           <div class="form-group col">
             <label class="theme-input-label theme-input-required-asterisk">{{t('name')}}</label>
             <input type="text" class="theme-input" placeholder="{{t('enterName')}}" formControlName="name"
-              [uniqueItemName]="createStyleForm.get('name').value"  [sourceListToCompare]="styles$">
+              [mepUniqueItemName]="createStyleForm.get('name').value"  [sourceListToCompare]="styles$">
             <label class="theme-input-error-message" *ngIf="this.submitted && this.formControls.name.errors?.required">
               {{t('nameRequired')}}
             </label>
@@ -122,6 +122,19 @@
             <ng-template [ngTemplateOutlet]="colorInput" [ngTemplateOutletContext]="{ field: 'fillColor', position: 'top-left'}">
             </ng-template>
           </div>
+        </div>
+
+        <div class="row" id="pointPreviewContainer">
+          <span id="pointPreviewText">{{t('pointPreviewText')}}</span>
+          <mep-point-style-viewer
+              [circleStyle]="circleStyle"
+              [fill]="fill"
+              [strokeColor]="vertexStroke"
+              [vertexStroke]="vertexStroke"
+              [strokeWidth]="strokeWidth"
+              [radius]="radius"
+              [linePattern]="linePattern"
+          ></mep-point-style-viewer>
         </div>
       </div>
     </dx-scroll-view>

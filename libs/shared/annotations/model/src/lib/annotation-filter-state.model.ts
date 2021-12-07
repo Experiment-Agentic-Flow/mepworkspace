@@ -1,5 +1,6 @@
 export class AnnotationFilterState {
   users: { [key: string]: boolean; } = {};
+  layers: { [key: string]: boolean; } = {};
   showNonTakeoff = true;
   showUnlinked = true;
   showLinked = true;
@@ -12,7 +13,10 @@ export interface AnnotationFilterChangeEvent {
 
 export enum AnnotationFilterCategory {
   User = 'User',
-  AnnotationType = 'AnnotationType'
+  AnnotationType = 'AnnotationType',
+  Layer = 'Layer'
 }
 
 export const UNKNOWN_USER = 'Unknown';
+
+export const DEFAULT_LAYER = 'default';

@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import "trimbleThemes/hcui/theme.scss";
 
 #annotation-section {
   #annotation-header {
@@ -15,24 +15,60 @@
       font-style: normal;
       font-size: 14px;
       line-height: 21px;
-      font-weight: bold;
+      font-weight: 600;
       color: $col_gray_8;
     }
   }
 
-  #annotation-content .annotation-details {
-    margin: 9.5px 8px;
+  #annotation-content {
     font-weight: 400;
-    font-size: 12px;
     color: $col_black;
-    line-height: 18px;
 
-    label {
-      font-weight: 400;
+    .annotation-details {
+      margin: 9px 16px;
+      font-size: 12px;
+      line-height: 18px;
+      label {
+        margin-bottom: 0;
+      }
+      .annotation-detail-value {
+        padding-left: 5px;
+      }
     }
 
-    .user {
-      padding-left: 5px;
+    .annotation-type {
+      margin: 9px 16px;
+      font-size: 14px;
+      line-height: 21px;
     }
+
+    .include-in-checkbox {
+      width: 15px;
+      height: 15px;
+    }
+    
+    .include-in-count-text {
+      margin-left: 10px;
+      vertical-align: top;
+      color: $col_trimble_gray;
+    }
+  }
+  #updatNoteForm {
+    min-width: 264px;
+    .form-group {
+      margin: 16px;
+    }
+  }
+}
+
+#updateWorkspaceForm {
+  min-width: 264px;
+
+  .item-required-mark {
+    color: $col_red;
+  }
+
+  .form-group {
+    margin: 16px;
   }
 }

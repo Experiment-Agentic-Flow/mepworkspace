@@ -18,6 +18,8 @@ import { cold, hot } from 'jasmine-marbles';
 import { LoadOptions } from '@technology/webgl-viewer/dist/esnext/interfaces';
 import { DetailProperty } from './details-property';
 
+const unknown = 'Unknown';
+
 const mockedState = {
   Error: {
     error: null,
@@ -55,37 +57,37 @@ const mockedState = {
 
 const product: Product = {
   category: 'PUMP',
-  type: 'unknown',
-  manufacturerId: 'unknown',
+  type: unknown,
+  manufacturerId: unknown,
   productLineId: '',
   id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
   name: '',
-  diameter2Description: 'unknown',
-  diameter2DisplayingValue: 'unknown',
-  diameter2: 'unknown',
-  minimumMediumTemperature: 'unknown',
-  maximumMediumTemperature: 'unknown',
-  temperatureRange: 'unknown',
-  articleNumber: 'unknown',
-  gtin: 'unknown',
-  trimbimUrl: 'unknown',
-  specification: 'unknown',
-  etim: 'unknown',
-  controlType: 'unknown',
+  diameter2Description: unknown,
+  diameter2DisplayingValue: unknown,
+  diameter2: unknown,
+  minimumMediumTemperature: unknown,
+  maximumMediumTemperature: unknown,
+  temperatureRange: unknown,
+  articleNumber: unknown,
+  gtin: unknown,
+  trimbimUrl: unknown,
+  specification: unknown,
+  etim: unknown,
+  controlType: unknown,
   portToPortLength: NaN,
-  portToPortLengthDisplayingValue: 'unknown',
-  nominalVolumeFlowRate: 'unknown',
-  connectionType: 'unknown',
-  motorPower: 'unknown',
-  dischargeHead: 'unknown',
+  portToPortLengthDisplayingValue: unknown,
+  nominalVolumeFlowRate: unknown,
+  connectionType: unknown,
+  motorPower: unknown,
+  dischargeHead: unknown,
   manufacturerName: '-',
-  diameter1Description: 'unknown',
-  diameter1DisplayingValue: 'unknown',
-  diameter1: 'unknown',
-  valveAngle: 'unknown',
-  pressureStage: 'unknown',
+  diameter1Description: unknown,
+  diameter1DisplayingValue: unknown,
+  diameter1: unknown,
+  valveAngle: unknown,
+  pressureStage: unknown,
   image: 'assets/no-image.png',
-  maximumPressureDifference: 'unknown',
+  maximumPressureDifference: unknown,
 };
 
 describe('EntityDetailsComponent', () => {
@@ -134,7 +136,7 @@ describe('EntityDetailsComponent', () => {
 
     expect(component.entity.trimbimUrl).toEqual(trimbim);
     expect(component.entity.image).toEqual(image);
-    expect((component as any).setEntityAndSelectTab).toHaveBeenCalledTimes(0);
+    expect((component as any).setEntityAndSelectTab).toHaveBeenCalledTimes(1);
   });
 
   it('view 3D', () => {
@@ -196,7 +198,7 @@ describe('EntityDetailsComponent', () => {
   });
 
   it('getGeometryAsFile', async () => {
-    spyOn(component as any, 'geoViewerBlob').and.returnValue(Promise.resolve({ a: new Blob() }));
+    spyOn(component as any, 'geoViewerBlob').and.callThrough();
 
     const result = await (component as any).getGeometryAsFile('url');
 
@@ -219,7 +221,18 @@ describe('EntityDetailsComponent', () => {
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
-  using.cases(['unknown', 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
+  it('unloadWebGlViewer - unload throws error', () => {
+    component.viewer = { unload() {} } as any;
+    spyOn(component.viewer, 'unload').and.returnValue(Promise.reject());
+
+    const element = document.createElement('div');
+    element.appendChild(document.createElement('div'));
+    component.viewerParent = new ElementRef(element);
+    (component as any).unloadWebGlViewer();
+    expect(component.viewer.unload).toHaveBeenCalledTimes(1);
+  });
+
+  using.cases([unknown, 0], ['validUrl', 1]).it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
     component.viewerParent = new ElementRef(document.createElement('div'));
     spyOn(component.viewerParent.nativeElement, 'appendChild');
     spyOn(component as any, 'getGeometryAsFile').and.returnValue(Promise.resolve({ a: new File([], 'filename') }));
@@ -249,12 +262,12 @@ describe('EntityDetailsComponent', () => {
     .cases(
       [null, 0, 0, false, 1, 0, 0, 1, false, 0],
       [null, 1, 1, false, 0, 1, 0, 1, false, 1],
-      [{ ...product, trimbimUrl: 'unknown' }, 0, 0, false, 1, 0, 0, 0, true, 0],
+      [{ ...product, trimbimUrl: unknown }, 0, 0, false, 1, 0, 0, 0, true, 0],
       [{ ...product, trimbimUrl: 'validUrl' }, 0, 0, true, 1, 0, 1, 1, false, 0],
       [{ ...product, trimbimUrl: 'validUrl' }, 1, 0, true, 0, 1, 1, 1, false, 1]
     )
     .it(
-      'setEntityAnSelectTab',
+      'setEntityAndSelectTab',
       (
         entity,
         selectedIndex,

@@ -1,8 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import {
-  EstimateLineItemCreationConfig,
-} from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { EstimateLineItemCreationConfig } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -112,7 +110,6 @@ describe('GraphicalTakeoffStateService', () => {
 
     expect(estimateTakeoffFacade.updateSelectedLineItemQuantity).toHaveBeenCalledWith(100);
   });
-
 
   it('should cancel current takeoff', () => {
     const annotationsFacade = TestBed.inject(AnnotationsFacade);

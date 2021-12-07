@@ -17,7 +17,7 @@
               (change)="setSizeFieldsDisabled()"
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
-              clearButton
+              mepClearButton
             />
           </div>
         </div>
@@ -37,7 +37,7 @@
               (change)="setSizeFieldsDisabled()"
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
-              clearButton
+              mepClearButton
             />
           </div>
         </div>
@@ -55,7 +55,7 @@
               autocomplete="false"
               [placeholder]="t('itemDetails.sizeThreePlaceholder')"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
-              clearButton
+              mepClearButton
             />
           </div>
         </div>
@@ -92,7 +92,7 @@
             formControlName="material"
             [placeholder]="t('itemDetails.materialPlaceholder')"
             *ngIf="!showFieldAsDropdown"
-            clearButton
+            mepClearButton
           />
         </div>
       </div>
@@ -124,7 +124,7 @@
             formControlName="itemType"
             [placeholder]="t('itemDetails.itemTypePlaceholder')"
             *ngIf="!showFieldAsDropdown"
-            clearButton
+            mepClearButton
           />
         </div>
       </div>
@@ -155,7 +155,7 @@
             formControlName="manufacturer"
             [placeholder]="t('itemDetails.manufacturerPlaceholder')"
             *ngIf="!showFieldAsDropdown"
-            clearButton
+            mepClearButton
           />
         </div>
       </div>

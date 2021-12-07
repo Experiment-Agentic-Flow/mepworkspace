@@ -10,7 +10,7 @@ import { By } from '@angular/platform-browser';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { using } from 'jasmine-test-cases';
 import { TakeoffAssemblyItemSearchComponent } from '../takeoff-assembly-item-search/takeoff-assembly-item-search.component';
-import { ManageExtendedWbsComponent, ManageWorkBreakdownsComponent } from '@hcworkspace/hcui/wbs/feature';
+import { ManageExtendedWbsComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { StateService } from '../../application-services/state.service';
 import {
@@ -39,7 +39,6 @@ describe('FavoritesTakeoffComponent', () => {
           MockComponent(ContentSearchComponent),
           MockComponent(TakeoffAddItemComponent),
           MockComponent(TakeoffAssemblyItemSearchComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [
@@ -293,49 +292,6 @@ describe('FavoritesTakeoffComponent', () => {
       });
       fixture.detectChanges();
       expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', 'discovery-na-electrical');
-    });
-
-    it('Should return discovery assemblies provider for Assemblies catalog', () => {
-      const contentProviders = [
-        { providerKey: 'discovery-assemblies', name: 'discovery-assemblies' },
-        { providerKey: 'building-data', name: 'building-data' },
-        { providerKey: 'item-library', name: 'item-library' },
-        { providerKey: 'luckins-uk', name: 'luckins-uk' },
-        { providerKey: 'luckins-igh', name: 'luckins-igh' },
-        { providerKey: 'discovery-na-electrical', name: 'discovery-na-electrical' },
-      ];
-
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.contentProviders$ = of(<any>contentProviders);
-
-      const takeoffContentService = TestBed.inject(TakeoffContentService);
-      takeoffContentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
-
-      const addItemSubject = new Subject();
-      const options = new ContentSearchOptions();
-      options.api = <any>{
-        events: {
-          searchItemAdded$: addItemSubject.asObservable(),
-        },
-      };
-
-      const fixture = TestBed.createComponent(FavoritesTakeoffComponent);
-      fixture.detectChanges();
-
-      const contentSearchComponent = fixture.debugElement
-        .query(By.directive(ContentSearchComponent))
-        .injector.get(ContentSearchComponent);
-      contentSearchComponent.searchReady.emit(options);
-
-      addItemSubject.next({
-        providerKey: 'favorites',
-        data: {
-          source: Catalog.Assemblies,
-          sourceId: '123456',
-        },
-      });
-      fixture.detectChanges();
-      expect(takeoffContentService.prepareContentForTakeoff).toHaveBeenCalledWith('123456', 'discovery-assemblies');
     });
   });
 

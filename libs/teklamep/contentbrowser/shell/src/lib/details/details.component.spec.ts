@@ -18,7 +18,7 @@ import { HttpClient } from '@angular/common/http';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { EMPTY, of } from 'rxjs';
 import { DropdownFilter, FilterType } from '@hcworkspace/teklamep/shared/filters';
-import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { ComponentPropertyPathConstants, FileResponse } from '@hcworkspace/teklamep/shared/content-service';
 
 describe('DetailsComponent', () => {
   let service: ContentDataService;
@@ -124,10 +124,19 @@ describe('DetailsComponent', () => {
     });
 
   using
-    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap], ['FLANGE', mapper.flangeDetailsMap])
+    .cases(['VALVE', mapper.valvesDetailsMap], ['PUMP', mapper.pumpsDetailsMap])
     .it('mapEntity', (category, expectedMap) => {
       (component as any).mapEntity(category);
       expect(component.showDetailProperties).toEqual(expectedMap);
+    });
+
+  using
+    .cases(['VALVE', mapper.valvesListMap], ['PUMP', mapper.pumpsListMap])
+    .it('setShowListProperties', (category, expectedMap) => {
+      mockedFilterProperties['productType'] = category;
+      (component as any).filterProperties = mockedFilterProperties;
+      (component as any).setShowListProperties();
+      expect(component.showListProperties).toEqual(expectedMap);
     });
 
   using
@@ -222,6 +231,56 @@ describe('DetailsComponent', () => {
       expect(component.representationFiles.image).toEqual(entity?.image);
       expect(component.representationFiles.trimbimUrl).toEqual(entity?.trimbimUrl);
     });
+
+  using
+    .cases(
+      [[{ fileId: 'id1' }, { fileId: 'id2' }], 'id1', 'id2', 'imageUrl', 'trimbimUrl', 1],
+      [[{ fileId: 'id1' }, { fileId: 'id2' }], 'id3', 'id4', undefined, undefined, 1],
+      [[], 'id3', 'id4', undefined, undefined, 0]
+    )
+    .it(
+      'selectEntity - no image and trimbim on element',
+      (
+        stabiFiles,
+        fileIdentifier1,
+        fileIdentifier2,
+        expectedImage,
+        expectedTrimbim,
+        expectedGetComponentFilesCalls
+      ) => {
+        const entity = { id: 'someId', product: { type: 'type' } };
+        const stabiContributors = {
+          files: stabiFiles,
+        };
+        const fileResponse: FileResponse = {
+          itemCount: 2,
+          items: [
+            {
+              identifier: fileIdentifier1,
+              item: { downloadUrl: 'trimbimUrl', filePath: 'trimbim.trb', fileId: 'fileId1', md5: 'md51', size: 1 },
+            },
+            {
+              identifier: fileIdentifier2,
+              item: { downloadUrl: 'imageUrl', filePath: 'image.png', fileId: 'fileId2', md5: 'md52', size: 1 },
+            },
+          ],
+          missingCount: 0,
+          requestCount: 2,
+        };
+        spyOn((component as any).contentBrowserFacade, 'changeSelectedEntity').and.callFake(() => {});
+        spyOn(component as any, 'mapEntity').and.callFake(() => {});
+        spyOn(service, 'getStabiContributors').and.returnValue(stabiContributors);
+        spyOn(service, 'getComponentFiles').and.returnValue(of(fileResponse));
+
+        component.selectEntity(entity);
+
+        expect((component as any).mapEntity).toHaveBeenCalledTimes(1);
+        expect(service.getStabiContributors).toHaveBeenCalledTimes(1);
+        expect(service.getComponentFiles).toHaveBeenCalledTimes(expectedGetComponentFilesCalls);
+        expect(component.representationFiles.image).toEqual(expectedImage);
+        expect(component.representationFiles.trimbimUrl).toEqual(expectedTrimbim);
+      }
+    );
 
   it('disableUiInteractions', () => {
     const spy = spyOn(component, 'resetEntityList');

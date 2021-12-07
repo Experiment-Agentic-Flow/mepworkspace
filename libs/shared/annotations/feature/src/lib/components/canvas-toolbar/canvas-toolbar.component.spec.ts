@@ -13,11 +13,16 @@ import { CanvasToolbarComponent } from './canvas-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 describe('CanvasToolbarComponent', () => {
   let component: CanvasToolbarComponent;
   let fixture: ComponentFixture<CanvasToolbarComponent>;
-  const stateServiceStub = {};
+  const stateServiceStub = {
+    featureLayers$: of(),
+    setActiveStyle: () => {},
+    setActiveLayer: () => {}
+  };
   const drawingFacadeStub = <any>{
     loaded$: of([]),
     loadAll() {},
@@ -125,7 +130,7 @@ describe('CanvasToolbarComponent', () => {
 
   it('should set _selectedScale and previous scale when the input selectedScale is changed', () => {
     component._selectedScaleId = 'test-scale-1';
-    component.availableScales = [{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
+    component.availableScales = <any[]>[{ id: 'test-scale-1' }, { id: 'test-scale-2' }];
     component.selectedScale = { id: 'test-scale-2' };
 
     fixture.detectChanges();
@@ -194,5 +199,50 @@ describe('CanvasToolbarComponent', () => {
     fixture.detectChanges();
 
     expect(component.isScaleSelectorDisabled).toBe(true);
+  });
+
+  describe('featureLayers$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.featureLayers$ = of(value);
+        const results = [];
+        const fixture = TestBed.createComponent(CanvasToolbarComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.enableLayersFeature$.subscribe(res => results.push(res));
+        expect(results[0]).toEqual(value);
+      })
+    );
+  });
+
+  describe('setActiveLayerAndStyle', () => {
+    it('should set active layer by id', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveLayer');
+      const layer = { id: '1', metadata: { styleReferenceId: '1' }} as LayerNode;
+
+      component.setActiveLayerAndStyle(layer);
+      expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
+    });
+
+    it('should set style id if defined', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
+      const layer = { id: '1', metadata: { styleReferenceId: '1' }} as LayerNode;
+
+      component.setActiveLayerAndStyle(layer);
+      expect(setActiveStyleSpy).toHaveBeenCalledWith('1');
+    });
+
+    it('should not set style id if null', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const setActiveStyleSpy = spyOn(stateServiceStub, 'setActiveStyle');
+
+      const layer = { id: '1', metadata: { styleReferenceId: null }} as LayerNode;
+      component.setActiveLayerAndStyle(layer);
+      expect(setActiveStyleSpy).not.toHaveBeenCalled();
+    });
   });
 });

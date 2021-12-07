@@ -1,0 +1,19 @@
+.price-results-container {
+  height: 100%;
+  .title {
+    padding: 14px 14px 0 14px;
+    display: flex;
+    align-items: flex-start;
+  }
+}
+
+.price-results-grid-container {
+  height: 100%;
+  margin: 0 14px 20px 14px;
+}
+:host ::ng-deep .price-results-container td.distributorColumn {
+  background-color: white !important;
+  .text-truncate.dx-template-wrapper {
+    background-color: white !important;
+  }
+}

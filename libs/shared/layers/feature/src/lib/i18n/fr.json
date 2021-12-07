@@ -9,7 +9,9 @@
     "name": "Nom",
     "defaultStyle": "Style par défaut",
     "createLayer": "Créer un calque",
-    "defaultLayer": "Par défaut"
+    "defaultLayer": "Par défaut",
+    "deleteLayer": "Supprimer",
+    "editLayer": "Modifier un calque"
   },
   "createLayer": {
     "name": "Nom",
@@ -19,6 +21,7 @@
     "defaultStyle": "Style par défaut",
     "selectStyle": "Sélectionner le style",
     "create": "Créer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "save": "Enregistrer"
   }
 }

@@ -1,6 +1,5 @@
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { TranslocoService } from '@ngneat/transloco';
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
 
@@ -15,12 +14,10 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() anySystemUpdating: boolean;
-  @Input() selectedScheduleItems;
 
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
-  @Output() moveScheduleItems: EventEmitter<SystemSetupViewModel> = new EventEmitter(); // Emit model we are adding schedule items to
 
   isHovering: boolean;
   scrolledRemoveBtn = false;
@@ -31,16 +28,12 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   invalidValidationGroup = null;
   isCancelInProgress = false; // ensure save button not available until cancel operation completes
 
-  // Reused filtered lists (by schedule/job item)
+  // Reused filtered list (by job item)
   get itemLists(): PickListSetupViewModel[] {
     return this.systemForEstimate.pickLists.filter(x => !x.jobItem);
   }
 
-  get scheduleItemLists(): PickListSetupViewModel[] {
-    return this.systemForEstimate.pickLists.filter(x => x.jobItem);
-  }
-
-  constructor(private aptrinsicService: AptrinsicService, private translation: TranslocoService) {
+  constructor(private translation: TranslocoService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
@@ -195,27 +188,6 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     } else {
       return true;
     }
-  }
-
-  moveSelectedScheduleItems(event) {
-    let aptrinsicAction: string = null;
-    if (event instanceof MouseEvent) {
-      // comes from click
-      aptrinsicAction = 'Click';
-      event.stopPropagation();
-    } else {
-      // Comes from drag drop
-      aptrinsicAction = 'Drag';
-    }
-
-    if (this.selectedScheduleItems) {
-      this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems, {
-        [this.aptrinsicService.ListNum]: this.selectedScheduleItems.length,
-        [this.aptrinsicService.Action]: aptrinsicAction
-      });
-    }
-
-    this.moveScheduleItems.emit(this.systemForEstimate);
   }
 
   // Callback to use after things like onCancel retreives system/picklist values

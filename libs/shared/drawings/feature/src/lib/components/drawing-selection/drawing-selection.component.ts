@@ -20,7 +20,6 @@ export class DrawingSelectionComponent implements OnInit {
   allDrawings: any[];
   drawings: any[];
   allScales: any[] = [];
-  enableNewScales$ = this.stateService.enableNewScales$;
 
   constructor(
     private translocoService: TranslocoService,

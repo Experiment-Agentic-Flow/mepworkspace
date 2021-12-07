@@ -1,15 +1,16 @@
 import { EMPTY, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Currency } from '@ngneat/transloco-locale';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 describe('EstimateTakeoffStateService', () => {
   const contentProviderFactoryStub = <any>{};
@@ -19,13 +20,10 @@ describe('EstimateTakeoffStateService', () => {
     },
   };
   const licenseFacadeStub = <any>{
-    get featureProWBS$() {
-      return of(false);
-    },
     get featureProFixedWBS$() {
       return of(false);
     },
-    get featureLineItemReplace$() {
+    get featureReplaceLineItem$() {
       return of(false);
     },
   };
@@ -40,6 +38,9 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
     get currency$() {
+      return EMPTY;
+    },
+    get selectedEstimate$() {
       return EMPTY;
     },
     toggleAttachmentsSlider() {},
@@ -93,7 +94,7 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => drawingFacadeStub,
         },
         {
-          provide: EstimatesFacade,
+          provide: HcuiEstimatesFacade,
           useFactory: () => estimatesFacadeStub,
         },
         {
@@ -119,7 +120,7 @@ describe('EstimateTakeoffStateService', () => {
         { id: 'treeId 2', name: 'WorkBreakdown2', color: 'blue' },
       ];
 
-      const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+      const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimateFacade, 'wbsTreeList$').and.returnValue(of(wbsTrees));
 
       const expectedWbsReferenceData = <WbsReferenceData[]>[
@@ -212,8 +213,8 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(expected);
   });
 
-  it('should set currencySymbol$ with the currency from EstimatesFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should set currencySymbol$ with the currency from HcuiEstimatesFacade', () => {
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const expected: Currency = "narrow";
     spyOnProperty(estimatesFacade, 'currency$').and.returnValue(of(expected));
 
@@ -263,8 +264,8 @@ describe('EstimateTakeoffStateService', () => {
     expect(wbsFacade.toggleManageWbsSlider).toHaveBeenCalledWith(true);
   });
 
-  it('should return isAttachmentsSliderOpened$ from EstimatesFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should return isAttachmentsSliderOpened$ from HcuiEstimatesFacade', () => {
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.isAttachmentsSliderOpened$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -275,8 +276,8 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should call toggleAttachmentsSlider on the EstimatesFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('should call toggleAttachmentsSlider on the HcuiEstimatesFacade', () => {
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOn(estimatesFacade, 'toggleAttachmentsSlider');
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
@@ -361,20 +362,8 @@ describe('EstimateTakeoffStateService', () => {
     expect(service.alive).toEqual(false);
   });
 
-  it('should return isFeatureProWbsEnabled$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureProWBS$').and.returnValue(of(true));
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.isFeatureProWbsEnabled$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('estimateWbsTrees$ should return the estimate workBreakdown tree list from EstimatesFacade', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+  it('estimateWbsTrees$ should return the estimate workBreakdown tree list from HcuiEstimatesFacade', () => {
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const wbsTreeList: WorkBreakdownTree[] = [<WorkBreakdownTree>{
       id: '1232-1312-3123-4587',
       name: 'Work Breakdown',
@@ -391,14 +380,32 @@ describe('EstimateTakeoffStateService', () => {
     expect(treesResult).toEqual(wbsTreeList);
   });
 
-  it('should set featureLineItemReplace$ with the featureLineItemReplace$ from LicenseFacade', () => {
+  it('should set featureReplaceLineItem$ with the featureReplaceLineItem$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureLineItemReplace$').and.returnValue(of(true));
+    spyOnProperty(licenseFacade, 'featureReplaceLineItem$').and.returnValue(of(true));
 
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     let result = false;
-    service.featureLineItemReplace$.subscribe((res) => result = res);
+    service.featureReplaceLineItem$.subscribe((res) => result = res);
 
     expect(result).toEqual(true);
+  });
+
+  it('should return selectedEstimate$ from HcuiEstimatesFacade', () => {
+    const estimate: Estimate = <any>{
+      id: 'id',
+      industry: DiscriminatorIndustry.Electrical,
+      name: 'name',
+      region: 'CA',
+    };
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(estimate));
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.selectedEstimate$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(estimate);
   });
 });

@@ -1,12 +1,27 @@
 import { TestBed } from '@angular/core/testing';
+import { fabric } from 'fabric';
+import { MockService } from 'ng-mocks';
 import { AnnotationsConstants } from '../config/annotation-constants';
+import { StyleConstants } from '../config/style-constants';
+import { AnnotationObjectInfo } from './annotation.object.info';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 
 describe('AnnotationObjectStyler', () => {
   let annotationObjectStyler: AnnotationObjectStyler;
+  let annotationObjectInfo: AnnotationObjectInfo;
 
   beforeEach(() => {
-    annotationObjectStyler = TestBed.inject(AnnotationObjectStyler);
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
+    annotationObjectStyler = TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: AnnotationObjectInfo,
+          useValue: annotationObjectInfo,
+        },
+      ],
+    }).inject(AnnotationObjectStyler);
   });
 
   it('should create an instance', () => {
@@ -91,6 +106,21 @@ describe('AnnotationObjectStyler', () => {
         })
       );
     });
+
+    it('if rendering shadows, should set unlinked shadow for unlinked takeoff', () => {
+      spyOn(annotationObjectStyler, 'createUnlinkedShadow').and.returnValue('unlinked-shadow' as any);
+      (annotationObjectInfo.isTakeoffType as jasmine.Spy).and.returnValue(true);
+
+      const unlinkedTakeoff = {
+        groupType: 'pointGroup',
+        counted: true,
+        takeoffId: null,
+        set: jasmine.createSpy('set'),
+      };
+      annotationObjectStyler.setSpecialStyle(unlinkedTakeoff, { renderShadows: true });
+
+      expect(unlinkedTakeoff.set).toHaveBeenCalledWith('shadow', 'unlinked-shadow');
+    });
   });
 
   describe('convertHexToRGBA', () => {
@@ -103,6 +133,32 @@ describe('AnnotationObjectStyler', () => {
         const result = annotationObjectStyler.convertHexToRGBA(hex as string, opacity as number);
         expect(result).toBe(rgba as string);
       });
+    });
+  });
+
+  describe('createSelectShadow()', () => {
+    it('should return a fabric shadow using select options', () => {
+      spyOn(fabric, 'Shadow').and.callFake(function (options) {
+        this.options = options;
+        return this;
+      });
+
+      const result = annotationObjectStyler.createSelectShadow() as any;
+
+      expect(result.options).toEqual(StyleConstants.SELECT_SHADOW);
+    });
+  });
+
+  describe('createUnlinkedShadow()', () => {
+    it('should return a fabric shadow using unlinked options', () => {
+      spyOn(fabric, 'Shadow').and.callFake(function (options) {
+        this.options = options;
+        return this;
+      });
+
+      const result = annotationObjectStyler.createUnlinkedShadow() as any;
+
+      expect(result.options).toEqual(StyleConstants.UNLINKED_SHADOW);
     });
   });
 });

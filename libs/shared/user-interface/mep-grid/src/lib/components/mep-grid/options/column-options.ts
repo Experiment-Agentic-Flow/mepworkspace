@@ -39,6 +39,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   allowReordering: true,
   allowEditing: false,
   allowGrouping: false,
+  showInColumnChooser: true
 };
 
 /**
@@ -68,4 +69,5 @@ export const rowSelectorColumn: MEPColumnOptions = createColumnOptions({
   allowResizing: false,
   allowReordering: false,
   cssClass: 'row-selector',
+  showInColumnChooser: false
 });

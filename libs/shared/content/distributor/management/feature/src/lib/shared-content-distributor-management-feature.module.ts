@@ -9,34 +9,36 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
-import { MenuType } from '@hcworkspace/data-models/estimate-models';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
 import { DistributorsGridComponent } from './components/distributors-grid/distributors-grid.component';
 import { DistributorStatusCellTemplateComponent } from './components/distributors-grid/templates/distributor-status-cell-template.component';
+import { DistributorDistanceCellTemplateComponent } from './components/add-distributor/templates/distributor-distance-cell-template.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
+import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
     path: '',
     component: DistributorManagementComponent,
     data: {
-      menuType: MenuType.Home,
+      menuType: HcuiMenuType.Home,
     },
     children: [
       {
         path: '',
         component: DistributorsGridComponent,
         data: {
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
       {
         path: 'add',
         component: AddDistributorComponent,
         data: {
-          menuType: MenuType.Home,
+          menuType: HcuiMenuType.Home,
         },
       },
     ],
@@ -54,13 +56,15 @@ export const distributorsFeatureRoutes: Route[] = [
     DxDataGridModule,
     RouterModule,
     SharedUiModule,
+    SharedContentDistributorSharedUiModule,
   ],
   declarations: [
     DistributorManagementComponent,
     DistributorsGridComponent,
     DistributorStatusCellTemplateComponent,
+    DistributorDistanceCellTemplateComponent,
     AddDistributorComponent,
-    RequestConnectionDialogComponent
+    RequestConnectionDialogComponent,
   ],
   providers: [
     {

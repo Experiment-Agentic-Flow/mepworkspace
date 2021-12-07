@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   applicationId: 'livecount-next',
   production: true,
   productId: '2b3c583c-73ce-4470-9cb5-97f3f533c781',
-  tpassUrl:
+  tpaasUrl:
     'https://id.trimble.com/oauth/authorize?scope=openid%20mep-workspace-livecount-prod&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login', // TODO:we have not yet deployment for PROD (also update logout url)
   clientIdQ: '&client_id=',
@@ -14,6 +14,7 @@ export const environment: IEnvironment = {
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
+  autocountURI: 'https://livecount.trimble.com/autocount',
   annotationsURI: 'https://services.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://services.trimbleplatform.com/annotationsstyles',
 
@@ -35,16 +36,15 @@ export const environment: IEnvironment = {
     notificationsHubName: 'NotificationHub',
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
-  symbolPointsURI: 'https://services.trimbleplatform.com/symbolpoint',
+  symbolPointsURI: 'https://livecount.trimble.com/symbolpoint',
   systemURI: 'https://services.trimbleplatform.com/estimates/system',
   applicationSettingsURI: 'https://services.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -59,9 +59,14 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false,
+    createJobs: false
   },
   scalesURI: 'https://services.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
-  organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/'
+  organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
+  logRocketKey: 'nrtgow/livecountnextprod',
 };

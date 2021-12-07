@@ -22,10 +22,9 @@ export class DistributorsGridConfig {
 
   private getGridColumns() {
     return [
-      this.columnDefinitions.distributorId,
-      this.columnDefinitions.distributorName,
+      this.columnDefinitions.name,
       this.columnDefinitions.distributorAddress,
-      this.columnDefinitions.statusChangeDate,
+      this.columnDefinitions.statusDate,
       this.columnDefinitions.status,
     ];
   }

@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { LinePatternType, PointStyleType, Style } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType, CIRCLE_STYLES, Style, linePatternMap } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
@@ -47,14 +47,14 @@ export class NewStyleComponent implements OnInit {
     { label: this.transLoco.translate('stylesFeature.style.dashDot'), name: LinePatternType.DashDot },
   ];
   pointStyles = [
-    { label: this.transLoco.translate('stylesFeature.style.circle'), name: PointStyleType.Circle, iconClass: 'fa fa-circle' },
-    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: PointStyleType.CircleOutline, iconClass: 'far fa-circle' },
-    { label: this.transLoco.translate('stylesFeature.style.cross'), name: PointStyleType.Cross, iconClass: 'fa fa-plus' },
-    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: PointStyleType.DiagonalCross, iconClass: 'fa fa-times' },
-    { label: this.transLoco.translate('stylesFeature.style.square'), name: PointStyleType.Square, iconClass: 'fa fa-square' },
-    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: PointStyleType.SquareOutline, iconClass: 'far fa-square' },
-    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: PointStyleType.Triangle, iconClass: 'fa fa-play fa-rotate-270' },
-    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: PointStyleType.TriangleOutline, iconClass: 'ticons ticons-draw_triangle' }
+    { label: this.transLoco.translate('stylesFeature.style.circle'), name: CIRCLE_STYLES.circle, iconClass: 'fa fa-circle' },
+    { label: this.transLoco.translate('stylesFeature.style.circleOutline'), name: CIRCLE_STYLES.circleOutline, iconClass: 'far fa-circle' },
+    { label: this.transLoco.translate('stylesFeature.style.cross'), name: CIRCLE_STYLES.cross, iconClass: 'fa fa-plus' },
+    { label: this.transLoco.translate('stylesFeature.style.diagonalCross'), name: CIRCLE_STYLES.crossDiagonal, iconClass: 'fa fa-times' },
+    { label: this.transLoco.translate('stylesFeature.style.square'), name: CIRCLE_STYLES.square, iconClass: 'fa fa-square' },
+    { label: this.transLoco.translate('stylesFeature.style.squareOutline'), name: CIRCLE_STYLES.squareOutline, iconClass: 'far fa-square' },
+    { label: this.transLoco.translate('stylesFeature.style.triangle'), name: CIRCLE_STYLES.triangle, iconClass: 'fa fa-play fa-rotate-270' },
+    { label: this.transLoco.translate('stylesFeature.style.triangleOutline'), name: CIRCLE_STYLES.triangleOutline, iconClass: 'ticons ticons-draw_triangle' }
   ];
 
   constructor(public formBuilder: FormBuilder, private transLoco: TranslocoService, private stylesFacade: StylesFacade) {}
@@ -110,5 +110,24 @@ export class NewStyleComponent implements OnInit {
 
   onTransparencyChange(e) {
     this.transparencyValue = e.target.value;
+  }
+
+  get circleStyle() {
+    return this.createStyleForm.get('pointStyle').value;
+  }
+  get fill() {
+    return this.createStyleForm.get('fillColor').value;
+  }
+  get vertexStroke() {
+    return this.createStyleForm.get('pointColor').value;
+  }
+  get strokeWidth() {
+    return this.createStyleForm.get('strokeWidth').value;
+  }
+  get radius() {
+    return this.createStyleForm.get('pointSize').value;
+  }
+  get linePattern() {
+    return linePatternMap[this.createStyleForm.get('linePattern').value];
   }
 }

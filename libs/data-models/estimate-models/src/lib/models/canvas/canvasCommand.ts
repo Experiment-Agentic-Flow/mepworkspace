@@ -83,8 +83,11 @@ export enum COMMAND {
   endRun = 'endRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
+  updateObjectNoteText = 'updateObjectNoteText',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
+  updateObjectLabel = 'updateObjectLabel',
+  updateObjectDetailScale = 'updateObjectDetailScale',
   setActualSize = 'setActualSize',
   fitToViewport = 'fitToViewport',
   setDrawingScale = 'setDrawingScale',
@@ -101,6 +104,9 @@ export enum COMMAND {
    * @fires CANVAS_CALLBACK.svgExported
    */
   svgExport = 'svgExport',
+  resetActiveTool = 'resetActiveTool',
+  updateObjectCountById = "updateObjectCountById",
+  updateObjectLayer = "updateObjectLayer"
 }
 
 export enum KEY_BINDING_ACTION {
@@ -151,7 +157,7 @@ export enum CANVAS_CALLBACK {
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
   foregroundCanvasCallback = 'foregroundCanvasCallback',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
-  toggleAdderMode = 'toggleAdderMode',
+  toggleAdderModeCallback = 'toggleAdderModeCallback',
   patternSearchAreaCallBack = 'patternSearchAreaCallBack'
 }
 

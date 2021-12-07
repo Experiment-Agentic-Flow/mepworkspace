@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { DataAccessMsdsService } from './data-access-msds.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import { using } from 'jasmine-test-cases';
 import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
@@ -28,9 +28,9 @@ describe('DataAccessMsdsService', () => {
         DataAccessMsdsService,
         {
           provide: 'msdsApiUrl',
-          useValue: DataAccessMSDSServiceMocks.mepSchemaBaseUrl
-        }
-      ]
+          useValue: DataAccessMSDSServiceMocks.mepSchemaBaseUrl,
+        },
+      ],
     });
 
     service = TestBed.inject(DataAccessMsdsService);
@@ -56,7 +56,7 @@ describe('DataAccessMsdsService', () => {
         ['valve', 'ballValve'],
         0,
         'Spirax',
-        DataAccessMSDSServiceMocks.mepSchemaUrlGenericValveSearchTerm
+        DataAccessMSDSServiceMocks.mepSchemaUrlGenericValveSearchTerm,
       ]
     )
     .it(
@@ -76,7 +76,7 @@ describe('DataAccessMsdsService', () => {
       spyOn(service, 'mapDiameters').and.returnValue(DataAccessMSDSServiceMocks.returnedDiametersQueryResult);
       expect(service.getDiameters(categories, manufacturers)).toBeObservable(
         hot('(a|)', {
-          a: DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+          a: DataAccessMSDSServiceMocks.returnedDiametersQueryResult,
         })
       );
     });
@@ -92,7 +92,7 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(undefined, undefined, undefined, DataAccessMSDSServiceMocks.stringEmpty)
     ).toBeObservable(
       hot('(a|)', {
-        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination,
       })
     );
 
@@ -110,7 +110,7 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(['bend'], ['generic'], '12', DataAccessMSDSServiceMocks.stringEmpty, true)
     ).toBeObservable(
       hot('(a|)', {
-        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination,
       })
     );
     expect((service as any).currentPage).toBe(1);
@@ -133,13 +133,13 @@ describe('DataAccessMsdsService', () => {
         DataAccessMSDSServiceMocks.sheetQueryResult,
         DataAccessMSDSServiceMocks.getManufacturersAndProductLinesResult,
         'piping',
-        [DataAccessMSDSServiceMocks.stringEmpty]
+        [DataAccessMSDSServiceMocks.stringEmpty],
       ],
       [
         DataAccessMSDSServiceMocks.sheetWithMepInformationCategoryQueryResult,
         DataAccessMSDSServiceMocks.getManufacturersAndProductLinesWithCategoryResult,
         'piping',
-        [DataAccessMSDSServiceMocks.stringEmpty]
+        [DataAccessMSDSServiceMocks.stringEmpty],
       ],
       [[], [], DataAccessMSDSServiceMocks.stringEmpty, ['Generic']],
       [[], [], undefined, undefined],
@@ -149,14 +149,14 @@ describe('DataAccessMsdsService', () => {
       spyOn(service as any, 'getBatchData').and.returnValues(
         hot('(a|)', { a: actualSheetQueryResult }),
         hot('(a|)', {
-          a: DataAccessMSDSServiceMocks.manufacturerQueryResult
+          a: DataAccessMSDSServiceMocks.manufacturerQueryResult,
         }),
         hot('(a|)', { a: DataAccessMSDSServiceMocks.productLineQueryResult })
       );
 
       expect(service.getManufacturersAndProductLines(discipline, fitting)).toBeObservable(
         hot('(a|)', {
-          a: expectedResult
+          a: expectedResult,
         })
       );
     });
@@ -238,9 +238,17 @@ describe('DataAccessMsdsService', () => {
       cold('a', { a: DataAccessMSDSServiceMocks.getCollectionListResult })
     );
 
-    expect(service.getCollectionList('bend', 'Piping', 'Round', 'generic')).toBeObservable(
+    expect(service.getCollectionList('tee', 'Piping', 'Round', 'generic')).toBeObservable(
       hot('a', { a: DataAccessMSDSServiceMocks.getCollectionListResult })
     );
+  });
+
+  it('getCollectionList - flexible Bend', async () => {
+    spyOn(service as any, 'getBatchData').and.returnValue(of([DataAccessMSDSServiceMocks.getFlexibleBend]));
+
+    const result = await service.getCollectionList('bend', 'Piping', 'Round', 'generic').toPromise();
+
+    expect(result).toEqual([]);
   });
 
   using
@@ -324,7 +332,7 @@ describe('DataAccessMsdsService', () => {
     expect((service as any).getBatchData('test')).toBeObservable(hot('(a|)', { a: [] }));
   });
 
-  using.cases([{}], [{ nextParams: {} }]).it('batchGet', param => {
+  using.cases([{}], [{ nextParams: {} }]).it('batchGet', (param) => {
     expect((service as any).batchGet(getterFunction, param)).toBeObservable(hot('(a|)', { a: param }));
   });
 
@@ -333,7 +341,7 @@ describe('DataAccessMsdsService', () => {
     expect((service as any).batchGet(getterFunction, param)).toBeObservable(
       hot('(ab|)', {
         a: { nextParams: { pageToken: 2 } },
-        b: { pageToken: 2 }
+        b: { pageToken: 2 },
       })
     );
   });
@@ -342,7 +350,7 @@ describe('DataAccessMsdsService', () => {
     const param = { nextParams: { pageToken: 2 } };
     expect((service as any).batchGetOnePage(getterFunction, param)).toBeObservable(
       hot('(a|)', {
-        a: { nextParams: { pageToken: 2 } }
+        a: { nextParams: { pageToken: 2 } },
       })
     );
   });
@@ -355,7 +363,7 @@ describe('DataAccessMsdsService', () => {
         httpClient,
         httpGet: (service as any).httpGet,
         pageToken: 12,
-        pageNumber: 1
+        pageNumber: 1,
       })
     ).toBeObservable(
       hot('a', {
@@ -366,9 +374,9 @@ describe('DataAccessMsdsService', () => {
             httpClient,
             httpGet: (service as any).httpGet,
             pageToken: 1,
-            pageNumber: 2
-          }
-        }
+            pageNumber: 2,
+          },
+        },
       })
     );
   });

@@ -1,27 +1,36 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Router } from '@angular/router';
 @Component({
   selector: 'mep-summary-header',
   templateUrl: './summary-header.component.html',
-  styleUrls: ['./summary-header.component.scss']
+  styleUrls: ['./summary-header.component.scss'],
 })
 export class SummaryHeaderComponent {
   @Input() downloadBomButtonText: string;
   @Input() showDownloadBomButton = false;
   @Input() disableDownloadBomButton = true;
-  @Output() downloadBomTriggered: EventEmitter<any> = new EventEmitter();  
+  @Output() downloadBomTriggered: EventEmitter<any> = new EventEmitter();
 
   @Input() sendQuoteButtonText: string;
   @Input() showSendQuoteButton = false;
   @Input() disableSendQuoteButton = true;
-  @Output() sendQuoteTriggered: EventEmitter<any> = new EventEmitter();  
-  
-  constructor() { }
+  @Output() sendQuoteTriggered: EventEmitter<any> = new EventEmitter();
+
+  @Input() getPriceButtonText: string;
+  @Input() showGetPriceButton = false;
+  @Input() disableGetPriceButton = true;
+  @Input() getPriceButtonDisabledTooltip: string;
+  @Output() getPricesTriggered = new EventEmitter();
 
   onDownloadBom() {
     this.downloadBomTriggered.emit();
   }
-  
+
   onSendQuote() {
     this.sendQuoteTriggered.emit();
+  }
+
+  onGetPrice() {
+    this.getPricesTriggered.emit();
   }
 }

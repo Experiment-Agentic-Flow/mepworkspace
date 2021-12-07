@@ -94,6 +94,7 @@ describe('EstimateGridColumnDefinition', () => {
         allowSearch: true,
         allowFiltering: false,
         calculateCellValue: () => 'calculateCellValue',
+        width: 200,
       },
     },
     {
@@ -132,6 +133,15 @@ describe('EstimateGridColumnDefinition', () => {
         cssClass: 'read-only-cell',
         allowSorting: false,
         allowSearch: true,
+        allowFiltering: false,
+      },
+    },
+    {
+      propertyName: 'lastUpdatedDate',
+      expected: {
+        dataField: 'modifiedDate',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
         allowFiltering: false,
       },
     },

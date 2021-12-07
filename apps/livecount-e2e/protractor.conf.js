@@ -81,7 +81,29 @@ exports.config = {
     // './specs/copyPaste/copyPasteRectangularWorkspaceAnnotation.e2e-spec.ts',
     // './specs/userSettings/styles/createStyle.e2e-spec.ts',
     // './specs/copyPaste/copyPasteLineHighlighter.e2e-spec.ts',
+    // './specs/length/multipleSelectMoveLengthAnnotation.e2e-spec.ts',
+    // './specs/length/multipleSelectDeleteLengthAnnotation.e2e-spec.ts',
     // './specs/annotationSidePanel/selectAnnotationsVerifySidePanel.e2e-spec.ts',
+    // './specs/manualCount/multipleSelectMoveCountAnnotation.e2e-spec.ts'
+    // './specs/manualCount/multipleSelectDeleteCountAnnotation.e2e-spec.ts'
+    // './specs/primaryAutoCount/autoCountNewPrimarySearchVerifyModal.e2e-spec.ts'
+    // './specs/length/drawLengthRunWithCustomStyle.e2e-spec.ts'
+    // './specs/manualCount/drawManualCountWithCustomStyle.e2e-spec.ts',
+    // './specs/polygon/drawPolygonWithCustomStyle.e2e-spec.ts',
+    // './specs/lineHighlighter/drawLineHighlighterWithCustomStyle.e2e-spec.ts',
+    // './specs/dimension/drawDimensionWithCustomStyle.e2e-spec.ts',
+    // './specs/freehandHighlighter/drawFreehandHighlighterWithCustomStyle.e2e-spec.ts',
+    // './specs/polygonWorkspace/drawPolygonWorkspaceWithCustomStyle.e2e-spec.ts',
+    // './specs/rectangularWorkspace/drawRectangularWorkspaceWithCustomStyle.e2e-spec.ts',
+    // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
+    // './specs/copyPaste/copyPasteManualCountAnnotation.e2e-spec.ts',
+    // './specs/length/drawLengthRunWithAdders.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCountOriginalRotationVaryingConfidence.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCount90RotationVaryingConfidence.e2e-spec.ts',
+    // './specs/primaryAutoCount/createPrimaryAutoCountCustomRotationVaryingConfidence.e2e-spec.ts',
+    // './specs/stickyNote/drawNote.e2e-spec.ts',
+    // './specs/stickyNote/deleteNoteVerifyGreenToaster.e2e-spec.ts',
+    // './specs/manualCount/splitUnlinkedManualCount.e2e-spec.ts',
 
     //  PERFORMANCE TESTS
     // './performance/drawingUpload/upload50Drawings.e2e-spec.ts',
@@ -118,7 +140,7 @@ exports.config = {
     showColors: true,
     defaultTimeoutInterval: 600000,
     print: function () {
-
+      
     }
   },
   onPrepare() {

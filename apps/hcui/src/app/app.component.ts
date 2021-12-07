@@ -1,10 +1,120 @@
-import { Component } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, Renderer2 } from '@angular/core';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/application-settings';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
+import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { Store } from '@ngrx/store';
+import { locale } from 'devextreme/localization';
+import { combineLatest, Subject } from 'rxjs';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { environment } from '../environments/environment';
+import { AppState, Storage } from './+state/app.reducer';
 
 @Component({
   selector: 'mep-app',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent {
-  constructor() {}
+export class AppComponent implements OnInit, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
+  constructor(
+    @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig,
+    private estimatesFacade: EstimatesFacade,
+    private projectsFacade: ProjectsFacade,
+    private navigationFacade: NavigationFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private aptrinsicService: AptrinsicService,
+    private readonly renderer: Renderer2,
+    private readonly store: Store<AppState>,
+    private translocoLocaleService: TranslocoLocaleService,
+    private translocoService: TranslocoService,
+    private logRocketService: LogRocketService
+  ) {}
+
+  ngOnInit(): void {
+    combineLatest([
+      this.navigationFacade.menuType$,
+      this.estimatesFacade.selectedEstimate$,
+      this.projectsFacade.selectedProject$,
+      this.navigationFacade.isMenuTypeLoaded$,
+    ])
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
+      )
+      .subscribe(([menuType, selectedEstimate, selectedProject]) => {
+        if (menuType === HcuiMenuType.Projects && selectedProject) {
+          this.navigationFacade.setTitle(selectedProject.name);
+        } else if (selectedEstimate && menuType === HcuiMenuType.Estimates) {
+          this.navigationFacade.setTitle(selectedEstimate.name);
+        } else {
+          this.navigationFacade.setTitle(undefined);
+        }
+      });
+
+    combineLatest([this.translocoService.events$, this.mepAuthenticateFacade.isTrimbleAdmin$])
+      .pipe(
+        filter(([event, isTrimbleAdmin]) => event.type === 'translationLoadSuccess'),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([event, isTrimbleAdmin]) => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'graphicalTakeoffSettingsMenuLink',
+            link: '/settings',
+            description: this.translocoService.translate('settingsMenu.graphicalTakeoffSettings'),
+            isVisible: environment.features.settings,
+          },
+          {
+            id: 'companySettingsMenuLink',
+            link: '/companysettings',
+            description: this.translocoService.translate('settingsMenu.companySettings'),
+            isVisible: true,
+          },
+        ]);
+      });
+
+    this.appSettingsFacade.companySettings$
+      .pipe(
+        filter((companySettings) => companySettings != null && companySettings.region !== null),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((companySettings) => {
+        const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
+        locale(language);
+        this.translocoLocaleService.setLocale(language);
+      });
+
+    this.renderer.listen('window', 'storage', (event) => {
+      this.store.dispatch(new Storage(event.key));
+    });
+
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((token) => token !== null),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([x, lr]) => {
+        if (lr) {
+          this.aptrinsicService.initializeGainsight();
+        }
+      });
+
+    this.logRocketService.initLogRocket();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }
