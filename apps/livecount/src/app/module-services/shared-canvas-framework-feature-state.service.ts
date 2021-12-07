@@ -5,7 +5,8 @@ import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
-import { CanvasSettings, LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 

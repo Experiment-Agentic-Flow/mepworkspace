@@ -17,8 +17,10 @@ import {
   COMMAND,
   CANVAS_CALLBACK_TYPE,
   linePatternMap,
-  PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
+import {
+  PolarSettings,
+} from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
