@@ -180,57 +180,124 @@ describe('ContextMenuComponent', () => {
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
         });
 
-        it('should show enable adders item if canToggleAdders is true and isInAdderMode is false', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(true);
+        describe('AddersAndElevations', () => {
+          describe('Adders (vertical length is type Adder)', () => {
+            it('should show enable adders item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.addersAndElevationsPaneOpen = false;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.enable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+    
+            it('should not show adders item if canToggleAddersAndElevations is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              component['isAddersAndElevationsEnabled'] = false;
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should show disable adders item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is true', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.addersAndElevationsPaneOpen = true;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.disable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+  
+          });
 
-          component.isInAdderMode = false;
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.enable');
-
-          item.callback();
-          expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalledWith(true);
+          describe('Elevations (vertical length is type Elevation)', () => {
+            beforeEach(() => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.canvasSettings$ = of(<any>{ verticalLength: 'Elevation'});
+              fixture = TestBed.createComponent(ContextMenuComponent);
+              component = fixture.componentInstance;
+              fixture.detectChanges();
+            });
+          
+            it('should show enable Elevations item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.addersAndElevationsPaneOpen = false;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.elevation.enable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+    
+            it('should not show adders item if canToggleAddersAndElevations is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+              component['isAddersAndElevationsEnabled'] = false;
+    
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).not.toBeDefined();
+    
+              expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
+            });
+    
+            it('should show disable elevations item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is true', () => {
+              (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
+    
+              component.addersAndElevationsPaneOpen = true;
+              component.onShowing(e);
+    
+              const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.elevation.disable');
+    
+              item.callback();
+              expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
+            });
+    
+          });
         });
-
-        it('should not show adders item if canToggleAdders is false', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(false);
-
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).not.toBeDefined();
-
-          expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
-        });
-
-        it('should not show adders item if canToggleAdders is true and isAddersAndElevationsEnabled is false', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(true);
-          component['isAddersAndElevationsEnabled'] = false;
-
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).not.toBeDefined();
-
-          expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
-        });
-
-        it('should show disable adders item if canToggleAdders is true and isInAdderMode is true', () => {
-          (contextProcessor.canToggleAdders as any).and.returnValue(true);
-
-          component.isInAdderMode = true;
-          component.onShowing(e);
-
-          const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
-          expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.disable');
-
-          item.callback();
-          expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalledWith(false);
-        });
-
+      
         it('should show cancel item if run can be canceled', () => {
           (contextProcessor.canCancelRun as any).and.returnValue(true);
 
