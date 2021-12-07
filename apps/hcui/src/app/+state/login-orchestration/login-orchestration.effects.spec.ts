@@ -50,7 +50,7 @@ import {
   SessionAcquired,
   SetToken,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';

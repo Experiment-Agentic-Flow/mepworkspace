@@ -2,6 +2,8 @@
   "filters": {
     "annotationFilters": "Filtres d'annotation",
     "users": "Utilisateurs",
+    "layers": "Calques",
+    "layerDefault": "Par défaut",
     "annotationType": "Type d'annotation",
     "nonTakeoff": "Non saisie",
     "linked": "Associé",

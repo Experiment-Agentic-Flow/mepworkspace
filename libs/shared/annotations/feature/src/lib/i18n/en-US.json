@@ -2,6 +2,8 @@
   "filters": {
     "annotationFilters": "Annotation Filters",
     "users": "Users",
+    "layers": "Layers",
+    "layerDefault": "Default",
     "annotationType": "Annotation Type",
     "nonTakeoff": "Non Takeoff",
     "linked": "Linked",

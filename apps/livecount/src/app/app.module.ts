@@ -56,7 +56,7 @@ import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
-import { GainsightModule } from '@hcworkspace/gainsight';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
@@ -114,6 +114,7 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { estimateTranslations } from './override-translations/estimates/estimate-translations';
+import { gainsightConfig } from './module-configs/gainsight.config';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -142,7 +143,7 @@ import { estimateTranslations } from './override-translations/estimates/estimate
     HotkeyModule.forRoot(),
     HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     // LivecountGraphicalTakeoffFeatureModule,
-    GainsightModule.forRoot({} as any), // TODO: add config
+    SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,
@@ -206,6 +207,10 @@ import { estimateTranslations } from './override-translations/estimates/estimate
     {
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig as HcuiEstimatesConfig,
+    },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
     },
     NotificationsFacade,
     OrchestrationFacade,

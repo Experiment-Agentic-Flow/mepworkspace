@@ -1,5 +1,6 @@
 {
   "contextMenu": {
+    "addPoint": "Ajouter un point",
     "split": "Fractionner",
     "merge": "Fusionner",
     "commit": "Valider",
