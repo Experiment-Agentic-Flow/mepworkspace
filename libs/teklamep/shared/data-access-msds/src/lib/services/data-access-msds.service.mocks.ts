@@ -23,13 +23,29 @@ export class DataAccessMSDSServiceMocks {
   static get componentResultsWithData() {
     return {
       data: this.testBend,
-      nextParams: { pageToken: false }
+      nextParams: { pageToken: false },
     };
   }
   static get resultGetProductListWithPagination() {
     return {
       data: this.testBend,
-      pageToken: false
+      pageToken: false,
+    };
+  }
+
+  static get getFlexibleBend() {
+    return {
+      ...this.testBend,
+      attributeSets: {
+        ...this.testBend.attributeSets,
+        catalogArticle: {
+          ...this.testBend.attributeSets.catalogArticle,
+          data: {
+            ...this.testBend.attributeSets.catalogArticle.data,
+            type: 'Flexible Bend Type',
+          },
+        },
+      },
     };
   }
 
@@ -45,11 +61,11 @@ export class DataAccessMSDSServiceMocks {
         attributeSets: {
           item: {
             metadata: {
-              typeName: 'StabiComponent2'
-            }
-          }
-        }
-      }
+              typeName: 'StabiComponent2',
+            },
+          },
+        },
+      },
     ];
   }
 
@@ -61,19 +77,19 @@ export class DataAccessMSDSServiceMocks {
         attributeSets: {
           mepInformation: {
             data: {
-              provider: 'Generic'
-            }
+              provider: 'Generic',
+            },
           },
           item: {
             data: {
               description: 'Generic',
               name: 'Generic',
-              title: 'Generic'
-            }
-          }
+              title: 'Generic',
+            },
+          },
         },
-        id: '123d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
-      }
+        id: '123d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+      },
     ];
   }
 
@@ -82,13 +98,13 @@ export class DataAccessMSDSServiceMocks {
       {
         id: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
         name: 'Danfoss',
-        productLineList: []
+        productLineList: [],
       },
       {
         id: '123d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
         name: 'Generic',
-        productLineList: []
-      }
+        productLineList: [],
+      },
     ];
   }
 
@@ -100,20 +116,20 @@ export class DataAccessMSDSServiceMocks {
         attributeSets: {
           mepInformation: {
             data: {
-              productLine: DataAccessMSDSServiceMocks.hydronicProductLine
-            }
+              productLine: DataAccessMSDSServiceMocks.hydronicProductLine,
+            },
           },
           item: {
             data: {
               description: 'Piping',
               manufacturer: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
               name: DataAccessMSDSServiceMocks.hydronicProductLine,
-              title: DataAccessMSDSServiceMocks.hydronicProductLine
-            }
-          }
+              title: DataAccessMSDSServiceMocks.hydronicProductLine,
+            },
+          },
         },
-        id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
-      }
+        id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+      },
     ];
   }
 
@@ -122,13 +138,13 @@ export class DataAccessMSDSServiceMocks {
       {
         id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId,
         name: 'Danfoss',
-        manufacturerId: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
+        manufacturerId: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
       },
       {
         id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
         name: DataAccessMSDSServiceMocks.hydronicProductLine,
-        manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
-      }
+        manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+      },
     ];
   }
 
@@ -136,8 +152,8 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
-        'item.data.manufacturer': DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
-      }
+        'item.data.manufacturer': DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
+      },
     ];
   }
 
@@ -146,8 +162,8 @@ export class DataAccessMSDSServiceMocks {
       {
         id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
         'item.data.manufacturer': DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
-        'mepInformation.data.category': 'BALLVALVE'
-      }
+        'mepInformation.data.category': 'BALLVALVE',
+      },
     ];
   }
 
@@ -159,8 +175,8 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         ...this.testManufacturerAndProductLine,
-        categories: new Set<string>(['BALLVALVE'])
-      }
+        categories: new Set<string>(['BALLVALVE']),
+      },
     ];
   }
 
@@ -172,7 +188,7 @@ export class DataAccessMSDSServiceMocks {
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c19a4',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
-        'item.data.productLine': DataAccessMSDSServiceMocks.danfossProductLineTrimbeId
+        'item.data.productLine': DataAccessMSDSServiceMocks.danfossProductLineTrimbeId,
       },
       {
         'attributeSets.catalogArticle.data.diameter1': 20,
@@ -180,8 +196,8 @@ export class DataAccessMSDSServiceMocks {
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c1934',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99',
-        'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d6543ee1df'
-      }
+        'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d6543ee1df',
+      },
     ];
   }
 
@@ -194,10 +210,10 @@ export class DataAccessMSDSServiceMocks {
         dictionary: [
           {
             category: 'THREEWAYVALVE',
-            manufacturer: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
-          }
+            manufacturer: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
+          },
         ],
-        disabled: false
+        disabled: false,
       },
       {
         sortingValue: 20,
@@ -206,11 +222,11 @@ export class DataAccessMSDSServiceMocks {
         dictionary: [
           {
             category: 'THREEWAYVALVE',
-            manufacturer: '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99'
-          }
+            manufacturer: '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99',
+          },
         ],
-        disabled: false
-      }
+        disabled: false,
+      },
     ];
   }
 
@@ -221,13 +237,13 @@ export class DataAccessMSDSServiceMocks {
           mepInformation: {
             data: {
               module: 'Piping',
-              productLine: 'Danfoss'
-            }
+              productLine: 'Danfoss',
+            },
           },
-          item: null
+          item: null,
         },
-        id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId
-      }
+        id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId,
+      },
     ];
   }
 
@@ -235,8 +251,8 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         ...this.testProductLine,
-        id: ''
-      }
+        id: '',
+      },
     ];
   }
 
@@ -245,9 +261,9 @@ export class DataAccessMSDSServiceMocks {
       {
         ...this.testManufacturer,
         attributeSets: {
-          item: undefined
-        }
-      }
+          item: undefined,
+        },
+      },
     ];
   }
 
@@ -255,8 +271,8 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         ...this.testManufacturer,
-        id: ''
-      }
+        id: '',
+      },
     ];
   }
 
@@ -271,8 +287,8 @@ export class DataAccessMSDSServiceMocks {
           sheet: '6d95ecb9-6fb5-4a0c-9b11-fd79b22c6be1',
           usage: 'Piping',
           category: 'BEND',
-          subcategory: 'STANDARD'
-        }
+          subcategory: 'STANDARD',
+        },
       },
       catalogArticle: {
         data: {
@@ -309,10 +325,10 @@ export class DataAccessMSDSServiceMocks {
           type: '90° Bend F/F',
           language: 'EN-EN',
           productSeries: 'FF',
-          normId: 0
-        }
-      }
-    }
+          normId: 0,
+        },
+      },
+    },
   };
 
   private static readonly testManufacturer = {
@@ -320,18 +336,18 @@ export class DataAccessMSDSServiceMocks {
       mepInformation: {
         data: {
           gln: '5790001082253',
-          provider: 'Danfoss'
-        }
+          provider: 'Danfoss',
+        },
       },
       item: {
         data: {
           description: 'Danfoss',
           name: 'Danfoss',
-          title: 'Danfoss'
-        }
-      }
+          title: 'Danfoss',
+        },
+      },
     },
-    id: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
+    id: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
   };
 
   private static readonly testProductLine = {
@@ -339,19 +355,19 @@ export class DataAccessMSDSServiceMocks {
       mepInformation: {
         data: {
           module: 'Piping',
-          productLine: 'Danfoss'
-        }
+          productLine: 'Danfoss',
+        },
       },
       item: {
         data: {
           description: 'Piping',
           manufacturer: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
           name: 'Danfoss',
-          title: 'Danfoss'
-        }
-      }
+          title: 'Danfoss',
+        },
+      },
     },
-    id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId
+    id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId,
   };
 
   private static readonly testManufacturerAndProductLine = {
@@ -361,10 +377,10 @@ export class DataAccessMSDSServiceMocks {
       {
         id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId,
         name: 'Danfoss',
-        manufacturerId: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
-      }
+        manufacturerId: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
+      },
     ],
     categories: new Set<string>(),
-    disabled: false
+    disabled: false,
   };
 }

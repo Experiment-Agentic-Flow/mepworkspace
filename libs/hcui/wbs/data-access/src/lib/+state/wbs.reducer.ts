@@ -87,10 +87,6 @@ export const reducer = createReducer(
       defaultNodeCopies: defaultNodeCopies,
     };
   }),
-  on(WbsActions.prepareNodeCreation, (state) => ({
-    ...state,
-    lastCreatedNode: null,
-  })),
   on(WbsActions.createNode, (state) => ({
     ...state,
     lastCreatedNode: null,

@@ -338,6 +338,29 @@ describe('ContextProcessor', () => {
     });
   });
 
+  describe('canAddPointToLine()', () => {
+    it('should return false if active run is in progress', () => {
+      const result = contextProcessor.canAddPointToLine({ activeRun: true } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const mock = { activeRun: false, selectedObject: undefined };
+      const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and the selected object supports add point', () => {
+      const mock = { activeRun: false, selectedObject: {} };
+      const supportSpy = spyOn(AnnotationObjectInfo, 'supportAddPointToLine').and.returnValue(true);
+
+      const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
+      
+      expect(result).toBe(true);
+      expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject);
+    });
+  });
+
   describe('canSplit()', () => {
     it('should return false if active run is in progress', () => {
       const mock = { activeRun: true, selectedObject: { id: 'a1' } };

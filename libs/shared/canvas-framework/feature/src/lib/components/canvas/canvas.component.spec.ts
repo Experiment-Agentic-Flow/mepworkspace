@@ -434,7 +434,7 @@ describe('CanvasComponent', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     const masterContainerStub = { id: 'takeoffMasterContainer', offsetWidth: 4242, offsetHeight: 42 };
-    document.getElementById = jasmine.createSpy().and.returnValue(masterContainerStub);
+    spyOn(document, 'getElementById').and.returnValue(<any>masterContainerStub);
 
     component.ngAfterViewInit();
 

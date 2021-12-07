@@ -1,5 +1,5 @@
 import * as _ from 'lodash';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
@@ -9,6 +9,7 @@ import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { watch } from 'rxjs-watcher';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-estimate-closeout-rental-equipment',
@@ -81,11 +82,11 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
           if (this.equipmentState.equipmentList[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
-            [this.aptrinsic.Activity]: 'Rental Equipment',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+            [aptrinsicEvents.Activity]: 'Rental Equipment',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -94,11 +95,11 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
           if (this.equipmentState.equipmentList[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
-            [this.aptrinsic.Activity]: 'Rental Equipment',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+            [aptrinsicEvents.Activity]: 'Rental Equipment',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -107,11 +108,11 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
           if (this.equipmentState.equipmentList[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
-            [this.aptrinsic.Activity]: 'Rental Equipment',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+            [aptrinsicEvents.Activity]: 'Rental Equipment',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
       }
