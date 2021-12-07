@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from './aptrinsic.service';
-import { GainsightConfigService } from './GainsightConfigService';
-import { GainsightUser, GainsightAccount } from '../models/gainsight-models';
+import { GainsightConfigService } from '../config/gainsight.config';
+import { GainsightUser, GainsightAccount } from '@hcworkspace/shared/gainsight/model';
 
 describe('Aptrinsic Service', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      providers: [{ provide: GainsightConfigService, useValue: {} }]
+      providers: [{ provide: GainsightConfigService, useValue: {apiUrl: 'https://web-sdk.aptrinsic.com/api'} }],
     })
   );
 
@@ -71,7 +71,7 @@ describe('Aptrinsic Service', () => {
   it('should NOT call window identify when gainsight has not been initialised', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = undefined;
-    
+
     const userFields = new GainsightUser();
     const accountFields = new GainsightAccount();
 
@@ -84,7 +84,6 @@ describe('Aptrinsic Service', () => {
     it('should provide an aptrinsic initialization function when not initialized', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -96,7 +95,6 @@ describe('Aptrinsic Service', () => {
     it('should set the an array of params when the aptrinsic initialization function is executed', () => {
       window['aptrinsic'] = undefined;
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -109,7 +107,6 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.inject(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
       aptrinsicService.initializeGainsight();
@@ -122,7 +119,6 @@ describe('Aptrinsic Service', () => {
       const config = TestBed.inject(GainsightConfigService);
       config.productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
-      aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // tslint:disable-next-line: deprecation
       spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });
@@ -134,9 +130,9 @@ describe('Aptrinsic Service', () => {
 
       // Assert
       expect(pageElement.appendChild).toHaveBeenCalledWith({
-        src: 'http://aptrinsic-uri/aptrinsic.js?a=product-key',
+        src: 'https://web-sdk.aptrinsic.com/api/aptrinsic.js?a=product-key',
         type: 'text/javascript',
-        async: true
+        async: true,
       });
     });
   });

@@ -52,9 +52,6 @@
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
-    "gainsight": {
-      "tags": ["scope:legacy"]
-    },
     "estimate-models": {
       "tags": ["scope:shared", "type:model"]
     },
@@ -571,6 +568,12 @@
       "tags": ["scope:shared", "type:model"]
     },
     "shared-mep-license-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-gainsight-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-gainsight-model": {
       "tags": ["scope:shared", "type:model"]
     }
   }
