@@ -772,5 +772,7 @@ describe('EstimateLineItemService', () => {
       'http://estimatelineitem.service/estimatelineitem/records/replace'
     );
     expect(request.request.method).toEqual('PUT');
+    expect(request.request.body.itemToReplaceId).toEqual(itemToReplaceId);
+    expect(request.request.body.substituteItem).toEqual(selectedLineItem);
   });
 });

@@ -65,6 +65,11 @@ describe('TakeoffReplaceItemComponent', () => {
       prepareContentForTakeoff() {}
     }
 
+    const toastServiceStub: ToastService = <any> {
+      success() {},
+      error() {}
+    }
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [TakeoffReplaceItemComponent, SliderPanelMockComponent,
@@ -76,7 +81,8 @@ describe('TakeoffReplaceItemComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: TakeoffContentService, useFactory: () => contentServiceStub }
+        { provide: TakeoffContentService, useFactory: () => contentServiceStub },
+        { provide: ToastService, useFactory: () => toastServiceStub }
       ],
     });
   });
