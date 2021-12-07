@@ -796,7 +796,8 @@
   },
   "origin": {
     "Manual": "Handbuch",
-    "Model3D": "3D-Modell"
+    "Model3D": "3D-Modell",
+    "Automatic": "Automatisch"
   },
   "source": {
     "ItemLibrary": "Elementebibliothek",

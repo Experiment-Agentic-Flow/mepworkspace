@@ -15,7 +15,6 @@ CODEOWNERS.destination_branch_pattern release/*
 @@@Phoenix                christopher_s_johnson@trimble.com kevin_hoffman@trimble.com mihir_kale@trimble.com neil_clayton@trimble.com william_peck@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Willow                 edmund_covington@trimble.com mike_warden@trimble.com satbir_bains@trimble.com vasistan_shakkaravarthi@trimble.com vijayabaskar_e@trimble.com stuart_darby@trimble.com matthew_dexter@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com raluca_corb@trimble.com cosmin_rotariu@trimble.com matthew_dexter@trimble.com
-@@@CX                     nolan_brown@trimble.com patrick_treese@trimble.com steve_harding@tradeservice.com ilia_iliev@tradeservice.com iordan_iordanov@tradeservice.com dennis_ciorciari@trimble.com
 @@@Galaxy                 mihir_kale@trimble.com vasistan_shakkaravarthi@trimble.com sravani_somepalli@trimble.com sravanthi_darshanala@trimble.com dinesh_chandramohan@trimble.com
 
 
@@ -103,9 +102,6 @@ libs/utils-common/	                                              @@EstimationGro
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar
 libs/hangers/        		   @@Pulsar
-
-apps/constructionxchange                    @@CX
-apps/constructionxchange-e2e                @@CX
 
 apps/quickconnector/           @@Raptor
 apps/quickconnector-e2e/       @@Raptor

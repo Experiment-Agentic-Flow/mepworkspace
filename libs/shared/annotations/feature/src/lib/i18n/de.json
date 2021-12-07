@@ -2,6 +2,8 @@
   "filters": {
     "annotationFilters": "Anmerkungsfilter",
     "users": "Benutzer",
+    "layers": "Ebenen",
+    "layerDefault": "Standard",
     "annotationType": "Anmerkungstyp",
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",

@@ -1,5 +1,6 @@
 {
   "contextMenu": {
+    "addPoint": "Add Point",
     "split": "Split",
     "commit": "Commit here",
     "cancel": "Cancel",
