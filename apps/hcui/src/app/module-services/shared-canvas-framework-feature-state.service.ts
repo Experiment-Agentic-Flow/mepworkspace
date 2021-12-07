@@ -31,6 +31,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
+  enableInsertPoint$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
 
   constructor(
@@ -48,6 +49,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
+    );
+    this.enableInsertPoint$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
@@ -99,7 +103,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             circleStyle: style.pointStyle,
             radius: style.pointSize,
             layerId: layersEnabled ? layerId : 'default',
-            pointText: style.pointText
+            transparency: style.transparency,
+            pointText: style.pointText,
+            opacity: style.opacity
           };
         }
         return  {

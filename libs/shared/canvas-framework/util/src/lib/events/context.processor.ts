@@ -132,6 +132,12 @@ export class ContextProcessor {
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
   }
 
+  canAddPointToLine(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddPointToLine(selectedObject));
+  }
+
   canSplit(contextInfo: ContextInfo) {
     const { selectedObject, objects, group } = contextInfo;
 

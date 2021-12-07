@@ -15,13 +15,14 @@ import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
+  allLayers$: Observable<LayerNode[]>;
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
@@ -73,6 +74,7 @@ export class SharedAnnotationStateService extends StateService {
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
+    this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
       map(([scales, measurementSystem]) => {
@@ -124,7 +126,9 @@ export class SharedAnnotationStateService extends StateService {
                 circleStyle: style.pointStyle,
                 radius: style.pointSize,
                 layerId: layersEnabled ? layerId : 'default',
-                pointText: style.pointText
+                transparency: style.transparency,
+                pointText: style.pointText,
+                opacity: style.opacity
               };
             }
         ));

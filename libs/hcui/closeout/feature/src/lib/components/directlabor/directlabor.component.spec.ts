@@ -11,7 +11,7 @@ import { FormsModule } from '@angular/forms';
 
 import * as _ from 'lodash';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
