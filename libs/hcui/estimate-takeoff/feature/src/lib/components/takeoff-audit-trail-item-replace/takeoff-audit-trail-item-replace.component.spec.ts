@@ -345,7 +345,6 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.componentInstance.onReplaceItemClicked();
 
       expect(replaceLineItemSpy).toHaveBeenCalled();
-      expect(component.showBusy).toBeTruthy();
     });
 
     it('should show translated message when replace line item is successfully', () => {
@@ -463,7 +462,6 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.detectChanges();
 
       expect(toastServiceSpy).toHaveBeenCalledWith('Error');
-      expect(component.showBusy).toBeFalsy();
     });
   });
 });
