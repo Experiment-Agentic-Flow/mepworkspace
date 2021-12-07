@@ -107,10 +107,10 @@ export class CanvasManager {
         }
 
         if (
-          objects[obj].elevation !== null &&
-          objects[obj].elevation !== undefined &&
-          objects[obj].type === 'circle' &&
-          !objects[obj].hidden
+          objects[obj].elevation !== null
+          && objects[obj].elevation !== undefined
+          && objects[obj].type === 'circle'
+          && !objects[obj].hidden
         ) {
           bindElevationIndicator(objects, obj); //bind elevation indicator, x goes on point prior to change, number label goes on change point
         }
@@ -131,6 +131,7 @@ export class CanvasManager {
       }
       const previousElevation = currentElevation;
       currentElevation = objects[obj].elevation;
+
       if (elevationChanged) {
         var crossPoint: any = {};
         var bindInfo = {
@@ -147,11 +148,14 @@ export class CanvasManager {
         bindInfo.radius = objects[obj].radius;
         bindInfo.bindObj = objects[obj];
 
-        var indicatorStyle =
-          previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-        crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-        _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
-        _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
+        if(objects[obj].ordinal !== 1) {
+          var indicatorStyle =
+            previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+          crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+          _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
+          _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
+        }
+
         var elevationText = Decoration.drawElevationText(
           objects[obj].elevation,
           Config.DRAWINGSCALE.drawingUoM.abbreviation,
