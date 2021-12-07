@@ -7,7 +7,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
 
 describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{

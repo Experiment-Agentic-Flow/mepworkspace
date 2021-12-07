@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold, hot } from 'jasmine-marbles';
 
 import { ExportEstimateEffects } from './estimate-export.effects';
 import { ToastService } from '@hcworkspace/utils-common';
