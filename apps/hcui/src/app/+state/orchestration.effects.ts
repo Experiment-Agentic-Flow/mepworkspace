@@ -250,15 +250,6 @@ export class OrchestrationEffects {
     })
   ));
 
-  cacheLineItemToCreate$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.cacheLineItemToCreate),
-      map((action) => {
-        return WbsActions.setOrCreateWorkBreakdown({ node: action.node });
-      })
-    )
-  );
-
   updateEstimates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.loadEstimatesSuccess),
@@ -295,27 +286,10 @@ export class OrchestrationEffects {
     })
   ));
 
-  // populates the wbsMetadata for the current lineItem and then the lineItem create request will be executed
-  populateAndCreateLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.setLastUserWbsNode, WbsActions.createNodeSuccess),
-      withLatestFrom(this.estimateTakeoffFacade.estimateItemToCreate$),
-      filter(([action, estimateItem]) => estimateItem != null),
-      map(([action, estimateItem]) => {
-        if (action.node && estimateItem) {
-          this.buildWbsMetadataForItems(estimateItem, action.node);
-        }
-        return EstimateTakeoffActions.createLineItem({ item: estimateItem });
-      })
-    )
-  );
-
   createLineItemSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItemSuccess),
-      withLatestFrom(this.licenseFacade.featureProWBS$),
-      filter(([_, featureProWBS]) => featureProWBS === true),
-      map(([action]) => {
+      map((action) => {
         return WbsActions.setLastUsedWorkBreakdowns({ estimateLineItem: action.item });
       })
     )

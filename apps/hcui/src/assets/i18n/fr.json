@@ -586,7 +586,9 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
+      "addPoint": "Ajouter un point",
       "split": "Fractionner",
+      "merge": "Fusionner",
       "commit": "Valider",
       "cancel": "Annuler",
       "bringToFront": "Mettre au premier plan",
@@ -674,6 +676,7 @@
       "primarySearchLabel": "Recherche primaire:",
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats",
+      "selectAllResults": "Sélectionner tous les résultats",
       "uncountedResults": "résultats de recherche non comptés"
     },
     "autoCountToast": {
@@ -712,6 +715,7 @@
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
+      "itemIs": "L'article est basé sur",
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "quantityIs": "La quantité est",
@@ -817,7 +821,8 @@
     },
     "replaceItem": {
       "title": "Remplacer l'article",
-      "findAMatchTitle": "[Find A Match]"
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "Article à remplacer"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -835,7 +840,8 @@
   },
   "origin": {
     "Manual": "Manuel",
-    "Model3D": "Modèle 3D"
+    "Model3D": "Modèle 3D",
+    "Automatic": "Automatique"
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",

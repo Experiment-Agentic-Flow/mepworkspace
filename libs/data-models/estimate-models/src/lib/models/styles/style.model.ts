@@ -14,4 +14,5 @@ export interface Style {
   transparency: number;
   pointColor: string;
   fillColor: string;
+  opacity?: number;
 }

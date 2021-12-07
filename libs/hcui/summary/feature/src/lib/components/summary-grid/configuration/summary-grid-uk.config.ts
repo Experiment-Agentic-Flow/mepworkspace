@@ -45,7 +45,6 @@ export class SummaryGridUkConfig {
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.priceTotal,
       this.columnDefinitions.laborTotal,
-      this.columnDefinitions.workBreakdown,
       ...this.columnDefinitions.workBreakdownExtendedColumns,
     ];
   }

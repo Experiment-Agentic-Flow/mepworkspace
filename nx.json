@@ -52,9 +52,6 @@
     "ipaddress": {
       "tags": ["scope:shared", "type:util"]
     },
-    "gainsight": {
-      "tags": ["scope:legacy"]
-    },
     "estimate-models": {
       "tags": ["scope:shared", "type:model"]
     },
@@ -285,13 +282,6 @@
     },
     "hcui-content-providers-my-content-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
-    },
-    "constructionxchange": {
-      "tags": []
-    },
-    "constructionxchange-e2e": {
-      "tags": [],
-      "implicitDependencies": ["constructionxchange"]
     },
     "hcui-estimate-export-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
@@ -582,6 +572,12 @@
     },
     "shared-projects-feature": {
       "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-gainsight-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
+    },
+    "shared-gainsight-model": {
+      "tags": ["scope:shared", "type:model"]
     }
   }
 }
