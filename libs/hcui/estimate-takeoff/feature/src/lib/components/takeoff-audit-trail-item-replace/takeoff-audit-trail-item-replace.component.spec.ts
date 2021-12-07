@@ -383,13 +383,13 @@ describe('TakeoffReplaceItemComponent', () => {
       const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
       spyOn(translocoService, 'translate').and.returnValue('Error');
 
-      const toatServiceSpy = spyOn(toastService, 'success');
+      const toastServiceSpy = spyOn(toastService, 'success');
       fixture.detectChanges();
 
       fixture.componentInstance.onReplaceItemClicked();
 
       expect(replaceLineItemSpy).toHaveBeenCalled();
-      expect(toatServiceSpy).toHaveBeenCalledWith('Replaced');
+      expect(toastServiceSpy).toHaveBeenCalledWith('Replaced');
     });
 
     it('should emit replacementSuccess and close the panel when replace line item is successfully', () => {
@@ -457,12 +457,12 @@ describe('TakeoffReplaceItemComponent', () => {
       spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(throwError('Error'));
       spyOn(translocoService, 'translate').and.returnValue('Error');
 
-      const toatServiceSpy = spyOn(toastService, 'error');
+      const toastServiceSpy = spyOn(toastService, 'error');
 
       component.onReplaceItemClicked();
       fixture.detectChanges();
 
-      expect(toatServiceSpy).toHaveBeenCalledWith('Error');
+      expect(toastServiceSpy).toHaveBeenCalledWith('Error');
       expect(component.showBusy).toBeFalsy();
     });
   });
