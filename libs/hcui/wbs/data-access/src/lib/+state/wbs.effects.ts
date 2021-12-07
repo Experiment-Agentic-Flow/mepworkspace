@@ -263,41 +263,6 @@ export class WbsEffects {
     )
   );
 
-  //the treeId is taken from the first tree in the `estimateWbsTreeList`, because we don't have support yet for creating nodes for WBS extended categories
-  //for Base WBS, it will work as before - will have only one tree as referenceTree
-  prepareNodeCreation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.prepareNodeCreation),
-      withLatestFrom(
-        this.wbsStateService.companySettings$,
-        this.wbsStateService.estimateWbsTreeList$
-      ),
-      map(([action, companySettings, estimateWbsTreeList]) => {
-        if(estimateWbsTreeList.length > 0) {
-          const newNode: WbsNode = {
-            nodeName: action.nodeName,
-            id: null,
-            treeId: estimateWbsTreeList[0].id,
-            forestId: companySettings.estimationSettings.wbsForestId,
-            deleted: false,
-          };
-          return WbsActions.createNode({ node: newNode });
-        } else {
-          throw new Error(
-            this.translocoService.translate('workBreakdownStructure.workBreakdownData.referenceData', {
-              region: companySettings.region,
-              industry: companySettings.industry,
-            })
-          );
-        }
-      }),
-      catchError((error) => {
-        this.logsFacade.saveLog(`${error.message}`, 'error');
-        return of(WbsActions.wbsError());
-      })
-    )
-  );
-
   createNode$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createNode),
@@ -590,51 +555,6 @@ export class WbsEffects {
         })
       ),
     { dispatch: false }
-  );
-
-  setOrCreateWorkBreakdown$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(WbsActions.setOrCreateWorkBreakdown),
-      withLatestFrom(this.wbsFacade.defaultNodeCopies$, this.wbsFacade.activeWbsNodes$),
-      mergeMap(([action, defaultNodeCopies, activeWbsNodes]) => {
-        if (action.node.id == null && action.node.nodeName == null) {
-          //no tag has been selected
-          return [WbsActions.setLastUserWbsNode({ node: null })];
-        } else if (action.node.id != null) {
-          //the selected tag exists
-          return [WbsActions.setLastUserWbsNode({ node: action.node })];
-        } else {
-          //check if the selected node is a default node and has a copy
-          const defaultNodeCopy = cloneDeep(
-            defaultNodeCopies.find((defNodeCopy) => defNodeCopy.nodeName === action.node.nodeName)
-          );
-          const defaultNode =
-            defaultNodeCopy != null
-              ? cloneDeep(activeWbsNodes.find((node) => node.id === defaultNodeCopy.id))
-              : undefined;
-
-          //if the node is a default node copy and the default node is not undefined, use the details of the default node and reactivate the copy
-          //it handles the case when a user reactivates a default deleted node once an estimate line item is committed
-          if (defaultNodeCopy != null && defaultNode != null) {
-            defaultNodeCopy.deleted = false;
-            return [
-              WbsActions.setLastUserWbsNode({ node: defaultNode }),
-              WbsActions.bulkUpdateNodes({
-                nodes: [defaultNodeCopy],
-                forestId: defaultNodeCopy.forestId,
-                treeId: defaultNodeCopy.treeId,
-              }),
-            ];
-          } else {
-            return [
-              WbsActions.prepareNodeCreation({
-                nodeName: action.node.nodeName,
-              }),
-            ];
-          }
-        }
-      })
-    )
   );
 
   setLastUsedWorkBreakdowns$ = createEffect(() =>

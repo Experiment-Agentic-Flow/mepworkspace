@@ -1,7 +1,7 @@
 import * as _ from 'lodash';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, Input, HostListener } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -13,6 +13,7 @@ import {
   SubContractorGroup,
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-subgrouplist',
@@ -181,11 +182,11 @@ export class SubgrouplistComponent implements OnInit {
           if (this.subGroupState[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
-            [this.aptrinsic.Activity]: 'Subcontractors',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+            [aptrinsicEvents.Activity]: 'Subcontractors',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
         if (this.key === 'overhead') {
@@ -193,11 +194,11 @@ export class SubgrouplistComponent implements OnInit {
           if (this.subGroupState[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
-            [this.aptrinsic.Activity]: 'Subcontractors',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+            [aptrinsicEvents.Activity]: 'Subcontractors',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
         if (this.key === 'markup') {
@@ -205,11 +206,11 @@ export class SubgrouplistComponent implements OnInit {
           if (this.subGroupState[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
-            [this.aptrinsic.Activity]: 'Subcontractors',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+            [aptrinsicEvents.Activity]: 'Subcontractors',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
       }

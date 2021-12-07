@@ -2,7 +2,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FlexLayoutModule } from '@angular/flex-layout';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import {
+  LogRocketService,
+  MepAuthenticateFacade,
+  SessionToken,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -38,6 +43,13 @@ describe('AppComponent', () => {
           useFactory: () =>
             MockService(LogRocketService, {
               initLogRocket(): void {},
+            }),
+        },
+        {
+          provide: AptrinsicService,
+          useFactory: () =>
+            MockService(AptrinsicService, {
+              initializeGainsight() {},
             }),
         },
       ],
@@ -83,5 +95,35 @@ describe('AppComponent', () => {
     const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
+  });
+
+  it('should disable gainsight tracking when logging is disabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+
+    const aptrinsicService = TestBed.inject(AptrinsicService);
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(initializeGainsightSpy).not.toHaveBeenCalled();
+  });
+
+  it('should enable gainsight tracking when logging is enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+      name: 'Test-Name',
+      email: 'Test-Email',
+    });
+
+    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(initializeGainsightSpy).toHaveBeenCalled();
   });
 });
