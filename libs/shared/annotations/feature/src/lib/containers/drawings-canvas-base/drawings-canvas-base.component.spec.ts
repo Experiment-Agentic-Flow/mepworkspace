@@ -258,7 +258,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       canvasSettings$: of({
         verticalLength: "Adder",
         adderValue: 15
-      })
+      }),
+      selectedSearchId$: of(),
+      setSelectedSearchId() {},
     };
 
     scalesService = <any>{
@@ -566,13 +568,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.isAutoCountToasterShown).toBeFalsy();
       });
 
-      it('should hide the auto count search result if the active tool is AutoCount', () => {
+      it('should hide the auto count search result if the active tool is AutoCount', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(true);
         const canvasService = TestBed.inject(ActiveCanvasService);
         canvasService.activeTool$.next(TOOLS.autoCount);
 
         component.isAutoCountSearchPatternVisible$.subscribe((value) => {
           expect(value).toEqual(false);
+          done();
         });
       });
       
@@ -1518,7 +1521,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });
       });
 
-      it('should display autocount search popup for the active drawing', () => {
+      it('should display autocount search popup for the active drawing', (done) => {
         const area: PatternSearchArea = {
           patternHeight: 5,
           patternWidth: 6,
@@ -1533,6 +1536,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.isAutoCountSearchPatternVisible$.subscribe((value) => {
           expect(value).toEqual(true);
+          done();
         });        
       });
 
@@ -2463,12 +2467,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
+        const searchId = '_searchId_';
         const canvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.selectedSearchId$ = of(searchId);
 
         component.activateAutoCountTool();
 
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(null);
+        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
       });
     });
 
@@ -2486,16 +2493,20 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
+        const searchId ='_searchId_'
         const canvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.selectedSearchId$ = of(searchId);
+
         component.onAutoCountToastCancelled();
 
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(null);
+        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
    
       });
 
-      it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', () => {
+      it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
         const canvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
@@ -2504,6 +2515,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(true);
+          done();
         });
       });
 
@@ -2965,13 +2977,14 @@ describe('DrawingsCanvasBaseComponent', () => {
   describe('AutoCountSearchResult', () => {
 
     describe('onCloseAutoCountSearchResult', () => {
-      it('should close search result dialog', () => {
+      it('should close search result dialog', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(true);
 
         component.onCloseAutoCountSearchResult();
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(false);
+          done();
         });
       });
     });
@@ -2997,7 +3010,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         subSearches: [],
       };
 
-      it('should open search result dialog if search is done', () => {
+      it('should open search result dialog if search is done', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
         searchResult.isDone = true;
 
@@ -3007,6 +3020,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(true);
+          done();
         });
       });
 
@@ -3019,7 +3033,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId);
       });
 
-      it('should not open search result dialog if search is not done', () => {
+      it('should not open search result dialog if search is not done', (done) => {
         component.isAutoCountSearchResultVisibleSubject.next(false);
         searchResult.isDone = false;
 
@@ -3029,6 +3043,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         component.isAutoCountSearchResultVisible$.subscribe((value) => {
           expect(value).toEqual(false);
+          done();
         });
       });
 
@@ -3042,15 +3057,19 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
+        const searchId = '_searchId_'
         searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
         const canvasService = TestBed.inject(ActiveCanvasService);
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.selectedSearchId$ = of(searchId);
+
         component.onShowAutoCountSearchResult(searchResult);
 
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(null);
+        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
       });
 
       it('should reset active tool if not review on drawing is in progress', () => {
@@ -3162,12 +3181,13 @@ describe('DrawingsCanvasBaseComponent', () => {
         };  
     }); 
 
-    it('should hide auto count search result dialog', () => {
+    it('should hide auto count search result dialog', (done) => {
       component.isAutoCountSearchResultVisibleSubject.next(true);
       component.onReviewOnDrawing(reviewResult);
 
       component.isAutoCountSearchResultVisible$.subscribe((value) => {
         expect(value).toEqual(false);
+        done();
       });
     });
 
@@ -3195,23 +3215,25 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('isAutoCountSearchPatternVisible$', () => {
-    it('should hide AutoCountSearchResult dialog when AutoCountSearchPattern gets visible', () => {
+    it('should hide AutoCountSearchResult dialog when AutoCountSearchPattern gets visible', (done) => {
       component.isAutoCountSearchResultVisibleSubject.next(true);
       component.isAutoCountSearchPatternVisibleSubject.next(true);
 
       component.isAutoCountSearchResultVisible$.subscribe((value) => {
         expect(value).toEqual(false);
+        done();
       });
     });
   });
 
   describe('isAutoCountSearchResultVisible$', () => {
-    it('should hide AutoCountSearchPattern dialog when AutoCountSearchResult gets visible', () => {
+    it('should hide AutoCountSearchPattern dialog when AutoCountSearchResult gets visible', (done) => {
       component.isAutoCountSearchPatternVisibleSubject.next(true);
       component.isAutoCountSearchResultVisibleSubject.next(true);
 
       component.isAutoCountSearchPatternVisible$.subscribe((value) => {
         expect(value).toEqual(false);
+        done();
       });
     });
   });

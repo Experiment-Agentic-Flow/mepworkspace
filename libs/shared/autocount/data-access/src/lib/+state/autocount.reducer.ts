@@ -5,6 +5,7 @@ import {
   deletePatternSearchFailure,
   loadSearches,
   loadSearchesSuccess,
+  setSelectedSearchId,
 } from './autocount.actions';
 
 export const AUTOCOUNT_FEATURE_KEY = 'autocount';
@@ -13,6 +14,7 @@ export interface AutocountState {
   activeDrawingUrl: string;
   activeDrawingSearches: SearchResult[];
   deletedSearchIds: Array<string>;
+  selectedSearchId: string;
 }
 
 export interface AutocountPartialState {
@@ -23,6 +25,7 @@ export const initialState: AutocountState = {
   activeDrawingUrl: null,
   activeDrawingSearches: null,
   deletedSearchIds: [],
+  selectedSearchId: null,
 };
 
 const reducer = createReducer(
@@ -33,6 +36,7 @@ const reducer = createReducer(
         ...state,
         activeDrawingUrl: action.drawingUrl,
         activeDrawingSearches: [],
+        selectedSearchId: null,
       };
     }
     return state;
@@ -47,6 +51,7 @@ const reducer = createReducer(
         ...state,
         activeDrawingSearches: action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId)),
         deletedSearchIds: [...toDeleteIds],
+        selectedSearchId: null,
       };
     }
     return state;
@@ -59,6 +64,7 @@ const reducer = createReducer(
       ...state,
       activeDrawingSearches: state.activeDrawingSearches.filter((s) => s.searchId !== action.searchId),
       deletedSearchIds: [...deletedSearchIdsSet],
+      selectedSearchId: null,
     };
 
     return state;
@@ -67,8 +73,12 @@ const reducer = createReducer(
     const deletedSearchIdsSet = new Set(state.deletedSearchIds);
     deletedSearchIdsSet.delete(action.searchId);
 
-    state = { ...state, deletedSearchIds: [...deletedSearchIdsSet] };
+    state = { ...state, deletedSearchIds: [...deletedSearchIdsSet], selectedSearchId: null };
 
+    return state;
+  }),
+  on(setSelectedSearchId, (state, action) => {
+    state = { ...state, selectedSearchId: action.searchId };
     return state;
   })
 );
