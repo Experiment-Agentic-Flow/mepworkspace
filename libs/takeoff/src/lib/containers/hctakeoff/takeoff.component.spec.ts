@@ -314,6 +314,7 @@ describe('TakeoffComponent', () => {
     enableStyles$: of(),
     enableLayers$: of(),
     selectedOrDefaultStyle$: of(),
+    enableInsertPoint$: of()
   };
 
   beforeEach(waitForAsync(() => {

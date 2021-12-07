@@ -53,7 +53,7 @@ import {
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
-import { GainsightModule } from '@hcworkspace/gainsight';
+import { SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
@@ -224,6 +224,7 @@ import { assembliesDataAccessConfig } from './module-configs/assemblies-data-acc
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -323,6 +324,10 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig,
     },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -369,7 +374,7 @@ import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/share
       },
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
-    GainsightModule.forRoot(gainsightConfig),
+    SharedGainsightDataAccessModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),

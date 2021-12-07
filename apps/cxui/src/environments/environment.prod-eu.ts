@@ -20,7 +20,7 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   applicationHome: 'welcome',
-  aptrinsicKey: '',
+  aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
   logRocketKey: 'nrtgow/construction-xchange',

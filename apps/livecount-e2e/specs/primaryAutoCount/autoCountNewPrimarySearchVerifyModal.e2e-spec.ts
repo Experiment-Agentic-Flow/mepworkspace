@@ -27,8 +27,8 @@ describe('Verify new primary search modal on Auto Count', () => {
       const xArray = [CoordinatesResources.XCoord400, CoordinatesResources.XCoord450];
       const yArray = [CoordinatesResources.YCoord50, CoordinatesResources.YCoord100];
 
-      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 5, 'Original Rotation');
-      await browser.sleep(1500);
+      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 29, 'Original Rotation');
+      await browser.sleep(2000);
     });
     
     it('should open primary search modal on Auto Count with the Original Rotation option selected - verify modal header', async () => {
@@ -48,7 +48,7 @@ describe('Verify new primary search modal on Auto Count', () => {
     });
 
     it('should open primary search modal on Auto Count with the Original Rotation option selected - verify confidence percent value on slide', async () => {
-      expect(await _autoCountPage.GetTextConfidencePercentValueSlide()).toBe('75%');
+      expect(await _autoCountPage.GetTextConfidencePercentValueSlide()).toBe('10');
     });
 
     it('should open primary search modal on Auto Count with the Original Rotation option selected - verify select rotation header', async () => {
@@ -76,8 +76,8 @@ describe('Verify new primary search modal on Auto Count', () => {
 
       await _autoCountPage.ClickCancelButtonModalAutoCount();
       await _autoCountPage.ClickCloseAutoCountSidePanel();
-      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 10, '90° Rotations');
-      await browser.sleep(1500);
+      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 62, '90° Rotations');
+      await browser.sleep(2000);
     });
     
     it('should open primary search modal on Auto Count with the 90° Rotations option selected - verify modal header', async () => {
@@ -97,7 +97,7 @@ describe('Verify new primary search modal on Auto Count', () => {
     });
 
     it('should open primary search modal on Auto Count with the 90° Rotations option selected - verify confidence percent value on slide', async () => {
-      expect(await _autoCountPage.GetTextConfidencePercentValueSlide()).toBe('70%');
+      expect(await _autoCountPage.GetTextConfidencePercentValueSlide()).toBe('20');
     });
 
     it('should open primary search modal on Auto Count with the 90° Rotations option selected - verify select rotation header', async () => {
@@ -125,8 +125,8 @@ describe('Verify new primary search modal on Auto Count', () => {
 
       await _autoCountPage.ClickCancelButtonModalAutoCount();
       await _autoCountPage.ClickCloseAutoCountSidePanel();
-      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 15, 'Custom Rotations', 1, 2, 1);
-      await browser.sleep(1500);
+      await _autoCountHelper.DefineAutoCountSearchAreaWithParameters('newSearch', 'autoCount', xArray, yArray, 'Automation Primary Search Name', 29, 'Custom Rotations', 20, 48, 20);
+      await browser.sleep(2000);
     });
     
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify modal header', async () => {
@@ -146,7 +146,7 @@ describe('Verify new primary search modal on Auto Count', () => {
     });
 
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify confidence percent value on slide', async () => {
-      expect(await _autoCountPage.GetTextConfidencePercentValueSlide()).toBe('65%');
+      expect(await _autoCountPage.GetTextConfidencePercentValueSlide()).toBe('10');
     });
 
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify select rotation header', async () => {
@@ -157,12 +157,16 @@ describe('Verify new primary search modal on Auto Count', () => {
       expect(await _autoCountPage.GetTextSlideCustomRotationHeaderAutoCount()).toBe('Custom Rotation:');
     });
 
+    it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify rotation results value', async () => {
+      expect(await _autoCountPage.GetTextCustomRotationResultsValue()).toBe('45,55,65,75,85,95,105,115,125,135,145,155,165,175');
+    });
+
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify custom rotation start degrees value on slide', async () => {
-      expect(await _autoCountPage.GetTextCustomRotationStartDegreesValueSlide()).toBe('70°');
+      expect(await _autoCountPage.GetTextCustomRotationStartDegreesValueSlide()).toBe('45');
     });
 
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify custom rotation end degrees value on slide', async () => {
-      expect(await _autoCountPage.GetTextCustomRotationEndDegreesValueSlide()).toBe('90°');
+      expect(await _autoCountPage.GetTextCustomRotationEndDegreesValueSlide()).toBe('180');
     });
 
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify slide interval header', async () => {
@@ -170,7 +174,7 @@ describe('Verify new primary search modal on Auto Count', () => {
     });
 
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify interval degrees value on slide', async () => {
-      expect(await _autoCountPage.GetTextIntervalDegreesValueSlide()).toBe('5°');
+      expect(await _autoCountPage.GetTextIntervalDegreesValueSlide()).toBe('10');
     });
 
     it('should open primary search modal on Auto Count with the Custom Rotations option selected - verify select rotation header', async () => {
