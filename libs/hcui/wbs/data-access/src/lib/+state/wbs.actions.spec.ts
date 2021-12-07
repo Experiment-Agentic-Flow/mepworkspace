@@ -56,10 +56,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.loadNodesSuccess({ payload: null }).type).toBe('[Wbs] Load Nodes Success');
   });
 
-  it('should return prepareNodeCreation action', () => {
-    expect(fromWbs.prepareNodeCreation({ nodeName: 'name' }).type).toBe('[Wbs] Prepare Node Creation');
-  });
-
   it('should return createNode action', () => {
     expect(fromWbs.createNode({ node: null }).type).toBe('[Wbs] Create Node');
   });

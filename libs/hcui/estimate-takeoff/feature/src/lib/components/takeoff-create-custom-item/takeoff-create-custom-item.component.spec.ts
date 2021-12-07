@@ -9,11 +9,9 @@ import {
   ItemQuantityComponent,
   PricingLaborComponent,
   ItemDetailsComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import {
   ManageExtendedWbsComponent,
-  ManageWorkBreakdownsComponent,
   WbsExtendedSelectionComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -59,9 +57,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           MockComponent(ItemDetailsComponent),
           MockComponent(PriceAndLaborComponent),
           MockComponent(PricingLaborComponent),
-          MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(WbsExtendedSelectionComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [
