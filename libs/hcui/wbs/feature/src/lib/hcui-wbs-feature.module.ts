@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ManageWorkBreakdownsComponent } from './containers/manage-work-breakdowns/manage-work-breakdowns.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -37,7 +36,6 @@ import { ReactiveFormsModule } from '@angular/forms';
     SharedUserInterfaceMepSliderPanelModule
   ],
   declarations: [
-    ManageWorkBreakdownsComponent,
     WbsExtendedSelectionComponent,
     ManageExtendedWbsComponent,
     WbsExtendedGroupingCellTemplateComponent,
@@ -48,7 +46,6 @@ import { ReactiveFormsModule } from '@angular/forms';
     ManageExtendedWbsCellTemplateComponent,
   ],
   exports: [
-    ManageWorkBreakdownsComponent,
     WbsExtendedSelectionComponent,
     ManageExtendedWbsComponent,
     WbsExtendedGroupingCellTemplateComponent,

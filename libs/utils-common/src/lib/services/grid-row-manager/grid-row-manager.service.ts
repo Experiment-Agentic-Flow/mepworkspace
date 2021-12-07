@@ -5,7 +5,8 @@ import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debo
 import { Injectable } from '@angular/core';
 import { NewRowModel } from './new-row.model';
 import { NewRowConfig } from './new-row.config';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
@@ -99,7 +100,7 @@ export class GridRowManagerService<T extends { id: string }> {
     // tslint:disable-next-line: forin
     for (const property in config.newRowData) {
 
-      // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field being in edit mode after the sort. 
+      // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field being in edit mode after the sort.
       // Disabling when configured in this mode.
       if (config.autoAddNewRow) {
         this.dataGrid.instance.columnOption(property, 'allowSorting', false);
@@ -152,7 +153,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   /**
    * Calls the specified update function passing any item that matches the id.
-   * 
+   *
    * If the item is not found the update function will not be called.
    */
   applyHotUpdate(id: string, update: (item: T) => T) {
@@ -172,7 +173,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   /**
    * Adds a new row to the grid at the position specifed by newRowPosition as part of the configuration.
-   * 
+   *
    * An added row will not emit as having being added until all fields become valid.
    */
   addRow(addInEditMode: boolean = true) {
@@ -192,7 +193,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.gridItems.push(newRowData);
 
     if (this.config.aptrinsicPrefix && this.addRowTrigger) {
-      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.aptrinsic.GridSuffix_Added, { [this.aptrinsic.Trigger]: this.addRowTrigger });
+      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + aptrinsicEvents.GridSuffix_Added, { [aptrinsicEvents.Trigger]: this.addRowTrigger });
     }
 
     return newRowData.id;
@@ -274,12 +275,12 @@ export class GridRowManagerService<T extends { id: string }> {
   private onRowUpdating = (e) => {
     const newValue = this.cellEditDataField ? e.newData[this.cellEditDataField] : undefined;
     if (newValue !== undefined && newValue !== this.originalCellValue) {
-      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.cellEditDataField + ' ' + this.aptrinsic.GridSuffix_Changed,
-        { [this.aptrinsic.Trigger]: this.addRowTrigger });
+      this.aptrinsic.aptrinsicTrack(this.config.aptrinsicPrefix + ' ' + this.cellEditDataField + ' ' + aptrinsicEvents.GridSuffix_Changed,
+        { [aptrinsicEvents.Trigger]: this.addRowTrigger });
     }
 
     // Don't save if this is a new row and all the required fields have not been filled.
-    // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
+    // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row.
     // The model could be re-initalized (resulting in the valid flags being reset) at the same time this event fires and the save being lost.
     // A safer approach would be to check at the point of adding the row if all fields are valid and if so wait for the expected row added to finish before adding another.
     if (this.newRowModel.key && e.key.id === this.newRowModel.key.id && !this.newRowModel.areAllRequiredFieldsValid) {
@@ -305,10 +306,10 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   /**
-   * Fired when a row is removed from the grid. 
+   * Fired when a row is removed from the grid.
    * The grid uses the datasource "key" value to perform deletes. When bound directly to an array this "key" value is the underlying data object in the array.
    * Refreshing the datasource replaces the underlying items and the grid fails to delete as the object equality has changed.
-   * For now we can double check the underlying collection and manually remove if it wasn't already. Alternatively we could use a dx array store specifying 
+   * For now we can double check the underlying collection and manually remove if it wasn't already. Alternatively we could use a dx array store specifying
    * the id field as the key and and manage the data updates using the store interface.
    */
   private onRowRemoved = (e) => {
@@ -374,9 +375,9 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   /**
-   * Identifies when a newly added row has finished editing so that the "inserted" flag can be removed resulting in the row 
-   * being sorted as per the other items in the grid. 
-   * As we don't have a specific action for this we are assuming that if the user stops editing and does not edit again within a 1/4 second 
+   * Identifies when a newly added row has finished editing so that the "inserted" flag can be removed resulting in the row
+   * being sorted as per the other items in the grid.
+   * As we don't have a specific action for this we are assuming that if the user stops editing and does not edit again within a 1/4 second
    * that they have finished.
   */
   private setupNewRowFinishedEditingStream() {
@@ -430,7 +431,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   /**
    * Wait for initialization to complete before setting the datasource.
-   * Items within the datasource are replaced instead of the datasource being replaced outright to 
+   * Items within the datasource are replaced instead of the datasource being replaced outright to
    * preserve the adding / editing row.
   */
   private setupDatasourceUpdateStream() {

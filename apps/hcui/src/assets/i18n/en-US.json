@@ -586,6 +586,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
+      "addPoint": "Add Point",
       "split": "Split",
       "merge": "Merge",
       "commit": "Commit",
@@ -714,6 +715,7 @@
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",
       "material": "Material",
+      "itemIs": "Item Is",
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "quantityIs": "Quantity Is",
@@ -819,7 +821,8 @@
     },
     "replaceItem": {
       "title": "Replace Item",
-      "findAMatchTitle": "Find A Match"
+      "findAMatchTitle": "Find A Match",
+      "itemToReplaceTitle": "Item To Replace"
     },
     "footer": {
       "nextSummary": "Next: Summary"
@@ -837,7 +840,8 @@
   },
   "origin": {
     "Manual": "Manual",
-    "Model3D": "3D Model"
+    "Model3D": "3D Model",
+    "Automatic": "Automatic"
   },
   "source": {
     "ItemLibrary": "Item Library",
