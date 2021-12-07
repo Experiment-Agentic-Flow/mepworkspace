@@ -7,7 +7,7 @@ import {
   Scale
 } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
 import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService, TOOLS, SaveType, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
@@ -24,6 +24,8 @@ import { CreateWorkspacePopupComponent } from '../../components/create-workspace
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
 import { ReviewResults, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
+
 @Component({
   selector: 'mep-drawings-canvas-base',
   templateUrl: './drawings-canvas-base.component.html',
@@ -39,6 +41,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   activeDrawing$ = this.stateService.selectedDrawing$;
   drawingToDelete = null;
   scales$ = this.scalesService.scales$;
+  layers: LayerNode[];
 
   drawingsAndConversions$: Observable<any>;
   drawingSearchText: BehaviorSubject<string> = new BehaviorSubject('');
@@ -114,6 +117,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   public annotationGroups: AnnotationGroup[];
   public canvasRefreshEnabled: boolean;
   public annotationUsers: AnnotationUser[] = [];
+  public annotationLayers: LayerNode[] = [];
   public adderElevationMode = '';
 
   isAutoCountSearchResultVisibleSubject: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -230,6 +234,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.isMetric = data[0]?.drawingUoM.isMetric;
       this.knownLength.uom = data[0]?.drawingUoM;
     });
+
+    this.stateService.allLayers$.pipe(takeWhile(() => this.alive)).subscribe((layers) => {
+      this.layers = layers;
+      this.updateAnnotationFilterCategories();
+    })
 
     this.stateService.selectedDrawing$
       .pipe(
@@ -844,7 +853,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private saveUnlinkedAnnotationObjects(objects: (Annotation & { rawShape: string })[]) {
-    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);   
+    const annotationGroup = this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects);
     this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
   }
 
@@ -978,27 +987,40 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   updateAnnotationFilterCategories() {
     if (this.annotationGroups) {
       const foundUsers: AnnotationUser[] = [];
+      const foundLayers: LayerNode[] = [];
       const newStateUsers = {};
+      const newStateLayers = {};
       this.annotationGroups.forEach((group) => {
         // if unknown user, i18n value for name will be set in filter panel component
         const tempUser = group.user ?? { id: UNKNOWN_USER, name: '' };
-        const seen = foundUsers.some((user) => user.id === tempUser.id);
-        if (!seen) {
+        const seenUser = foundUsers.some((user) => user.id === tempUser.id);
+        if (!seenUser) {
           foundUsers.push(tempUser);
           newStateUsers[tempUser.id] = true;
+        }
+
+        const tempLayer = group?.annotations?.[0]?.layerId ?? DEFAULT_LAYER;
+        const seenLayer = foundLayers.some((layer) => layer?.id === tempLayer);
+        if (!seenLayer && tempLayer && this.layers) {
+          foundLayers.push(this.layers.find(l => l?.id === tempLayer));
+          newStateLayers[tempLayer] = true;
         }
       });
       this.annotationFilterState.users = { ...newStateUsers, ...this.annotationFilterState.users };
       this.annotationUsers = foundUsers;
+
+      this.annotationFilterState.layers = { ...newStateLayers, ...this.annotationFilterState.layers };
+      this.annotationLayers = foundLayers;
     }
   }
 
   checkFiltersInUse() {
     const state = this.annotationFilterState;
     const usersFiltered = Object.values(state.users).some((val) => !val);
+    const layersFiltered = Object.values(state.layers).some((val) => !val);
     const othersFiltered = Object.values(state).some((val) => typeof val === 'boolean' && !val);
     if (this.annotationGroups?.length > 0) {
-      return usersFiltered || othersFiltered;
+      return usersFiltered || layersFiltered || othersFiltered;
     }
     return false;
   }
@@ -1008,6 +1030,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     if (this.annotationUsers?.length > 0) {
       this.annotationUsers.forEach((user) => {
         this.annotationFilterState.users[user.id] = true;
+      });
+    }
+    if (this.annotationLayers?.length > 0) {
+      this.annotationLayers.forEach((layer) => {
+        this.annotationFilterState.layers[layer.id] = true;
       });
     }
     this.annotationFiltersInUse = false;
@@ -1038,6 +1065,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const matchesUnknownUser = !group.user && !!filterChangeEvent.state.users[UNKNOWN_USER];
 
       if (!matchesSelectedUser && !matchesUnknownUser) {
+        shouldInclude = false;
+      }
+
+      //Layers
+      const matchesSelectedLayer = !!group.annotations[0].layerId && !!filterChangeEvent.state.layers[group.annotations[0].layerId];
+      const matchesDefaultLayer = !group.annotations[0].layerId && !!filterChangeEvent.state.layers[DEFAULT_LAYER];
+
+      if(!matchesSelectedLayer && !matchesDefaultLayer) {
         shouldInclude = false;
       }
 

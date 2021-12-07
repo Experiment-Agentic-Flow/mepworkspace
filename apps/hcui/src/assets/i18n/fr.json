@@ -586,6 +586,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
+      "addPoint": "Ajouter un point",
       "split": "Fractionner",
       "merge": "Fusionner",
       "commit": "Valider",
@@ -842,7 +843,8 @@
   },
   "origin": {
     "Manual": "Manuel",
-    "Model3D": "Modèle 3D"
+    "Model3D": "Modèle 3D",
+    "Automatic": "Automatique"
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",

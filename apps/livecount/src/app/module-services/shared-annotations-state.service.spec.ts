@@ -38,6 +38,7 @@ describe('SharedAnnotationStateService', () => {
     suggestedScale$: of(),
     allDrawings$: of(),
     allScales$: of(),
+    allLayers$: of(),
     convertingDrawings$: of(),
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
