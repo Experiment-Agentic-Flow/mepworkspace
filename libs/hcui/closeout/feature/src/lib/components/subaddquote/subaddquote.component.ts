@@ -1,16 +1,15 @@
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, Input, OnDestroy } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { NewContractPayloadModel, SubContractorGroup, SubContractor } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({
   selector: 'mep-subaddquote',
   templateUrl: './subaddquote.component.html',
   styleUrls: ['./subaddquote.component.scss'],
 })
-
 export class SubaddquoteComponent implements OnInit, OnDestroy {
   alive = true;
   contractPayLoadModelAsync = this.closeoutFacade.sub$;
@@ -36,7 +35,7 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   ngOnInit() {
@@ -65,12 +64,15 @@ export class SubaddquoteComponent implements OnInit, OnDestroy {
       (x) => x.id === this.subContractorGroupModel.id
     );
     this.contractPayloadModel.groups[subContractorGroupModelIndex] = this.subContractorGroupModel;
+    this.contractPayloadModel.estimateId = this.estimateId;
 
     //if only one subContractor, we're creating a subContractor
     //and need context to which subcontractorgroup to add
     //the subcontractor/quote to
     if (this.subContractorGroupModel.subContractors.length === 1) {
-      this.closeoutFacade.saveSub(this.contractPayloadModel);
+      this.isV2Estimate
+        ? this.closeoutFacade.saveSubUsingLineItemData(this.contractPayloadModel)
+        : this.closeoutFacade.saveSub(this.contractPayloadModel);
     } else {
       this.isV2Estimate
         ? this.closeoutFacade.updateQuoteUsingLineItemData(this.subContractorsSingle, this.estimateId)

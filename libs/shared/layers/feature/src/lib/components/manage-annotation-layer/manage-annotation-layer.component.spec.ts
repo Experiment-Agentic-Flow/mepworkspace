@@ -2,15 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
-import { SpinnerDirective } from '@hcworkspace/shared/ui';
+import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { of } from 'rxjs';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
+import { StateService } from '../../application-services/state.service';
 
 
 @Directive({ selector: '[cdkTrapFocus]' })
@@ -20,9 +22,50 @@ class CdkTrapFocusStubDirective {
 
 const layersFacadeStub = {
   toggleCreateLayerDialog() { },
-  layers$: of([]),
+  activeLayers$: of([]),
   isPopupVisible$: of(),
-  isLayerSaveInProgress$: of()
+  isLayerSaveInProgress$: of(),
+  deleteLayer() { },
+  setSelectedLayer() { },
+  clearSelectedLayer() { }
+};
+
+const confirmationDialogStub: ConfirmationDialog = <any>{
+  deleteConfirmation() { }
+};
+
+const stateServiceStub = {
+  styles$: of([]),
+};
+
+const layersGridConfigMock = {
+  getGridOptions() {
+    return {
+      sorting: {
+        mode: ""
+      },
+      editing: {
+        mode: ""
+      },
+      scrolling: {
+        showScrollbar: ""
+      },
+      paging: {
+        pageSize: 0,
+        enabled: false
+      },
+      selectedRowKeys: [],
+      selection: {
+        mode: "single",
+      },
+      remoteOperations: false,
+      dataSource: {
+        data: [{ id: "test" }]
+      },
+      hoverStateEnabled: false,
+      stateStoring: { storageKey: '' }
+    }
+  }
 };
 
 describe('ManageAnnotationLayerComponent', () => {
@@ -43,7 +86,10 @@ describe('ManageAnnotationLayerComponent', () => {
       ],
       providers: [
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
+        { provide: ManageAnnotationLayersGridConfig, useFactory: () => layersGridConfigMock },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ConfirmationDialog, useValue: confirmationDialogStub }
       ],
     }).compileComponents();
   });
@@ -71,6 +117,20 @@ describe('ManageAnnotationLayerComponent', () => {
     component.onActionItemClicked('add');
     fixture.detectChanges();
     expect(component.onAddLayer).toHaveBeenCalled();
+  })
+
+  it('should trigger onDeleteLayer() when user clicks on delete layer toolbar', () => {
+    spyOn(component, 'onDeleteLayer');
+    component.onActionItemClicked('delete');
+    fixture.detectChanges();
+    expect(component.onDeleteLayer).toHaveBeenCalled();
+  })
+
+  it('should trigger onEditLayer() when user clicks on edit layer toolbar', () => {
+    spyOn(component, 'onEditLayer');
+    component.onActionItemClicked('edit');
+    fixture.detectChanges();
+    expect(component.onEditLayer).toHaveBeenCalled();
   })
 
   it('should not trigger onAddLayer() when user clicks on other tool', () => {
@@ -110,26 +170,130 @@ describe('ManageAnnotationLayerComponent', () => {
 
     component.onShowing(event);
     fixture.detectChanges();
-    console.log(JSON.stringify(event));
   });
 
-  describe('Node Name calculateCellValue', () => {
-    it(`should translate the node name based on the rowData when node name is Default`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (key) => {
-        return <any>'Default';
-      };
+  it('should call mepGrid refresh() on ngOnInit()', () => {
+    component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() { } } } };
+    const deselectSpy = spyOn(component.mepGrid.dxGrid.instance, 'refresh');
 
-      expect(component.name.calculateCellValue({ nodeName: 'Default' })).toEqual('Default');
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('onDeleteLayer()', () => {
+    let confirmationDialogStub: ConfirmationDialog;
+    let layersFacadeStub: LayersFacade;
+
+    beforeEach(() => {
+      confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+      layersFacadeStub = TestBed.inject(LayersFacade);
     });
 
-    it(`should set the node name based on the rowData when node name is not Default`, () => {
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (key) => {
-        return <any>'Test';
-      };
+    it('should call layersFacadeStub.deleteLayer if dialogResult is true', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      const deleteLayerSpy = spyOn(layersFacadeStub, 'deleteLayer');
 
-      expect(component.name.calculateCellValue({ nodeName: 'Test' })).toEqual('Test');
+      component.onDeleteLayer();
+      fixture.detectChanges();
+
+      expect(deleteLayerSpy).toHaveBeenCalled();
+    });
+
+    it('should not call layersFacadeStub.deleteLayer if dialogResult is false', () => {
+      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      const deleteLayerSpy = spyOn(layersFacadeStub, 'deleteLayer');
+
+      component.onDeleteLayer();
+      fixture.detectChanges();
+
+      expect(deleteLayerSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe('onSelectionChanged()', () => {
+    it(`should setSelectedLayer with selected row id`, () => {
+      const layersFacade = TestBed.inject(LayersFacade);
+      const facadeSpy = spyOn(layersFacade, 'setSelectedLayer');
+
+      const eventData = <any>{ selectedRowsData: [{ id: '1' }] }
+
+      component.onSelectionChanged(eventData);
+      fixture.detectChanges();
+
+      expect(facadeSpy).toHaveBeenCalledWith('1');
+    });
+    it(`should clearSelectedLayer when no row is selected`, () => {
+      const layersFacade = TestBed.inject(LayersFacade);
+      const facadeSpy = spyOn(layersFacade, 'clearSelectedLayer');
+
+      const eventData = <any>{ selectedRowsData: [] }
+
+      component.onSelectionChanged(eventData);
+      fixture.detectChanges();
+
+      expect(facadeSpy).toHaveBeenCalled();
+    });
+
+    it(`should setSelectedLayer on onSelectionChanged() of grid`, () => {
+      const layersFacade = TestBed.inject(LayersFacade);
+      const facadeSpy = spyOn(layersFacade, 'setSelectedLayer');
+
+      const eventData = <any>{ selectedRowsData: [{ id: '1' }] }
+
+      component.gridOptions.onSelectionChanged(eventData);
+      fixture.detectChanges();
+
+      expect(facadeSpy).toHaveBeenCalledWith('1');
+    });
+  });
+
+  describe('onRowClick', () => {
+    it('should deselect the rows on the data grid when selectionChangedRaised is false', () => {
+      const mockEvent = {
+        component: {
+          getSelectedRowKeys() { return 'test-id' },
+          deselectRows() { }
+        }
+      };
+
+      component.selectionChangedRaised = false;
+      spyOn(mockEvent.component, 'getSelectedRowKeys');
+      spyOn(mockEvent.component, 'deselectRows');
+
+      component.onRowClick(mockEvent);
+
+      expect(mockEvent.component.getSelectedRowKeys).toHaveBeenCalled();
+      expect(mockEvent.component.deselectRows).toHaveBeenCalled();
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+
+    it('should not deselect the rows on the data grid when selectionChangedRaised is true', () => {
+
+      component.selectionChangedRaised = true;
+      component.onRowClick(<any>{});
+      expect(component.selectionChangedRaised).toBe(false);
+    });
+  });
+
+  describe('onEditLayer', () => {
+    it('should call toggleCreateStyleDialog on the styles facade', () => {
+      const layersFacade = TestBed.inject(LayersFacade);
+      const facadeSpy = spyOn(layersFacade, 'toggleCreateLayerDialog');
+      component.mepGrid = <any>{
+        dxGrid: <any>{
+          instance: <any>{
+            getSelectedRowKeys: () => ['layer-id-1']
+          },
+        },
+      };
+      component.mepGrid.dxGrid.selectedRowKeys = ['layer-id-1'];
+      component.onEditLayer();
+      fixture.detectChanges();
+
+      expect(facadeSpy).toHaveBeenCalled();
+    });
+  });
+
 });

@@ -9,8 +9,9 @@ import {
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { DrawingsDataAccessConfig, DrawingsFacade, Drawing, UploadRequest } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { Router } from '@angular/router';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-drawing',
@@ -45,8 +46,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
   loadDrawingsBusy$: Observable<boolean>;
-
-  scheduleItemsFeatureFlag$: Observable<boolean>;
 
   serverlessConversionFeatureFlag$: Observable<boolean>;
 
@@ -113,8 +112,8 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
   fileUploadInvalidType(event: FileUploadInvalidEvent) {
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.DU_InvalidFileType, {
-      [this.aptrinsic.DU_FileType]: event.fileType.toLowerCase().trim(),
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.DU_InvalidFileType, {
+      [aptrinsicEvents.DU_FileType]: event.fileType.toLowerCase().trim(),
     });
   }
 
@@ -132,7 +131,6 @@ export class DrawingComponent implements OnInit, OnDestroy {
       this.userId = id;
     }))
 
-    this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
     this.serverlessConversionFeatureFlag$ = this.stateService.featureServerlessConversion$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map((hasloaded) => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(

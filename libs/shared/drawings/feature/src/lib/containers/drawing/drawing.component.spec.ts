@@ -1,4 +1,4 @@
-import { waitForAsync, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
 import { Component, Input, Directive, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -8,11 +8,11 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
-import { Router, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { DrawingsFacade, Drawing, DrawingsDataAccessConfig, ConversionResult } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 @Directive({
   // tslint:disable-next-line: directive-selector
@@ -77,8 +77,6 @@ describe('DrawingComponent', () => {
 
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) { },
-    DU_FileType: '',
-    DU_InvalidFileType: ''
   };
 
   const routes: Routes = [
@@ -135,7 +133,6 @@ describe('DrawingComponent', () => {
         {
           provide: DrawingsNavigationService,
           useValue: {
-            menuEstimateSetupItems$: of([]),
             menuItems$: of([])
           }
         }

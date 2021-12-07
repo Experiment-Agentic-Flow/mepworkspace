@@ -124,10 +124,10 @@ export class EventHandler {
       .perform();
   }
 
-  public async MouseMove(element: any) {
+  public async MouseMove(element: any, opt_offset?) {
     await browser
       .actions()
-      .mouseMove(element)
+      .mouseMove(element, opt_offset)
       .perform();
   }
 

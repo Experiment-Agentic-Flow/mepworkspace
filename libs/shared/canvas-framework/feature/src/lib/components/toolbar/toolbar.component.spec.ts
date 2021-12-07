@@ -28,7 +28,7 @@ describe('ToolbarComponent', () => {
     waitForAsync(() => {
       activeCanvasService = MockService(ActiveCanvasService);
       activeCanvasService.annotationMode = new BehaviorSubject(MODES.select);
-      activeCanvasService.activeTool = new BehaviorSubject('');
+      activeCanvasService.activeTool$ = new BehaviorSubject('');
       activeCanvasService.polarMode$ = of(false);
       TestBed.configureTestingModule({
         declarations: [ToolbarComponent],
@@ -195,12 +195,12 @@ describe('ToolbarComponent', () => {
     });
 
     it('should set tool state value depending on active annotation tool (drawLine)', () => {
-      activeCanvasService.activeTool.next('drawLine');
+      activeCanvasService.activeTool$.next('drawLine');
 
       expect(selectTool.state).toBeTruthy();
       expect(annotationTool.state).toBeTruthy();
 
-      activeCanvasService.activeTool.next('select');
+      activeCanvasService.activeTool$.next('select');
 
       expect(selectTool.state).toBeTruthy();
       expect(annotationTool.state).toBeFalsy();
@@ -251,8 +251,18 @@ describe('ToolbarComponent', () => {
   });
 
   describe('onChanges', () => {
+    it('should set tools using filterTools() if there is a filter', () => {
+      component.filter = TOOL_CATEGORY.annotations;
+      
+      component.ngOnChanges();
+
+      expect(component.tools.length).toBe(2);
+      expect(component.tools[0].id).toBe('3');
+      expect(component.filterTools).toHaveBeenCalledWith(TOOL_CATEGORY.annotations);
+    });
+
     [true, false].forEach((value) => {
-      it('should set autoCount state based on isAutoCountResultsEnabled flag', () => {
+      it(`should set autoCount state to ${value} when isAutoCountResultsEnabled is ${value}`, () => {
         component.isAutoCountResultsEnabled = value;
         component.ngOnChanges();
         expect(autoCountTool.state).toEqual(value);

@@ -1,10 +1,9 @@
 import { LinePatternType } from "./linePattern-type";
-import { PointStyleType } from "./pointStyle-type";
 
 export interface Style {
   id: string;
   name: string;
-  pointStyle: PointStyleType;
+  pointStyle: string;
   strokeWidth: number;
   highlighterWidth: number,
   linePattern: LinePatternType;
@@ -15,4 +14,5 @@ export interface Style {
   transparency: number;
   pointColor: string;
   fillColor: string;
+  opacity?: number;
 }

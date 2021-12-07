@@ -1,26 +1,12 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
+.image-button {
+  @include trimble-toolbar-icon-wrapper;
+}
+
 .action-icon {
   position: inherit;
-  min-width: 20px;
-  font-size: 18px;
-  margin-right: 8px;
-}
-
-#deleteContainer {
-  padding: 2px 0;
-}
-
-.edit-icon {
-  position: inherit;
-  min-width: 20px;
-  font-size: 22px;
-  margin-right: 8px;
-}
-
-.btn-disabled {
-  pointer-events: none;
-  color: $col_gray_2;
+  @include trimble-toolbar-icon-wrapper;
 }
 
 .action-button {
@@ -30,11 +16,17 @@
   line-height: 17px;
   text-align: center;
   align-self: center;
+  margin-left: 4px;
 
   &:disabled {
     background-color: $tb_button_primary_disabled_background_color;
     opacity: 1;
   }
+}
+
+.btn-disabled {
+  pointer-events: none;
+  color: $col_gray_2;
 }
 
 .dropdown-button {
@@ -60,22 +52,6 @@
   }
 }
 
-#createContainer {
-  padding: 5px;
-}
-
-#commonButtonContainer {
-  padding: 0px;
-  margin: 0px 0px 0px -5px;
-  button {
-    margin-right: 8px;
-  }
-}
-
-#addButton {
-  font-size: 23px;
-}
-
 #DropDownMenu {
   width: 93px;
   min-width: 93px;
@@ -98,20 +74,16 @@
   }
 }
 
-.menu-toggle-arrow { 
+.menu-toggle-arrow {
   margin-top: -2px;
   float: right;
   margin-left: 3px;
   font-size: 20px;
 }
 
-.linkContainer{
-  padding-bottom: 5px;
-}
-
 .link {
   font-size: 14px;
-  color: #0D6AA8;
+  color: #0d6aa8;
 }
 
 .icon-replace {
@@ -125,4 +97,4 @@
   &.btn-disabled {
     background-color: $col_gray_2;
   }
- }
+}

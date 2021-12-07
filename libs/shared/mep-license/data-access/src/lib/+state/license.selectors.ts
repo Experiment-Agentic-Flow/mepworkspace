@@ -1,4 +1,4 @@
-import { initialFeatureData } from '@hcworkspace/data-models/estimate-models';
+import { initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
 

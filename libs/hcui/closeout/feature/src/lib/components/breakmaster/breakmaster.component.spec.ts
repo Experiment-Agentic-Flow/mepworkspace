@@ -14,7 +14,7 @@ import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-st
 import { By } from '@angular/platform-browser';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
@@ -54,7 +54,7 @@ describe('BreakmasterComponent', () => {
       version: 1,
     }
 
-    let estimatesFacadeStub: EstimatesFacade;
+    let estimatesFacadeStub: HcuiEstimatesFacade;
     estimatesFacadeStub = <any>{
       selectedEstimate$:of(dummyEstimate)
     }
@@ -74,7 +74,7 @@ describe('BreakmasterComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub }
       ],
     }).compileComponents();
   });
@@ -566,7 +566,7 @@ describe('BreakmasterComponent', () => {
     { name: 'WorkBreakdown2', selectedBreakdown: BreakdownType.WorkBreakdown2 },
     { name: 'WorkBreakdown3', selectedBreakdown: BreakdownType.WorkBreakdown3 },
     { name: 'WorkBreakdown4', selectedBreakdown: BreakdownType.WorkBreakdown4 },
-  ].forEach((testCase) => {    
+  ].forEach((testCase) => {
     it(`should display the remove dialog for ${testCase.name}`, () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
       closeoutFacade.breakdown$ = of(<any>{

@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { mapTo, take } from 'rxjs/operators';
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
-import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/hcui/projects/data-access';
+import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/shared/projects/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -14,8 +14,8 @@ export class ProjectsResolverService implements Resolve<boolean> {
 
   resolve() {
     this.stateService.license$.subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
-      this.projectsFacade.loadCustomerProjects(license.accountId);
+      this.projectsFacade.setCustomersConnectLicenseId(license?.accountId, license?.productSku);
+      this.projectsFacade.loadCustomerProjects(license?.accountId);
     });
 
     const success$ = this.actions$.pipe(ofType(loadProjectsSuccess), mapTo(true));

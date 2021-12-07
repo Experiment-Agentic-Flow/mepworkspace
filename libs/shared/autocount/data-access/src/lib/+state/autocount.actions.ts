@@ -1,0 +1,25 @@
+import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { createAction, props } from '@ngrx/store';
+
+export const loadSearches = createAction('[Autocount] Load Searches', (drawingUrl: string) => ({ drawingUrl }));
+export const loadSearchesSuccess = createAction(
+  '[Autocount] Load Searches Success',
+  (payload: { drawingUrl: string; searchResults: SearchResult[] }) => payload
+);
+export const loadSearchesFailure = createAction('[Autocount] Load Searches Failure', props<{ error: any }>());
+
+export const createPatternSearch = createAction('[Autocount] Create Search', (template: SearchTemplate) => ({
+  template,
+}));
+export const createPatternSearchFailure = createAction('[Autocount] Create Search Failure', props<{ error: any }>());
+
+export const deletePatternSearch = createAction('[Autocount] Delete Search', (searchId: string) => ({
+  searchId,
+}));
+export const deletePatternSearchSuccess = createAction('[Autocount] Delete Search Success', (searchId: string) => ({
+  searchId,
+}));
+export const deletePatternSearchFailure = createAction(
+  '[Autocount] Delete Search Failure',
+  props<{ searchId: string; error: any }>()
+);

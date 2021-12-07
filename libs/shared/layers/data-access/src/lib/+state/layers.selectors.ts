@@ -10,7 +10,9 @@ const getCurrentTreeId = createSelector(getLayersState, (state: LayersState) => 
 
 const getCurrentTree = createSelector(getLayersState, (state: LayersState) => state.currentTree);
 
-const getLayers = createSelector(getLayersState, (state: LayersState) => state.layers);
+const getAllLayers = createSelector(getLayersState, (state: LayersState) => state.layers);
+
+const getActiveLayers = createSelector(getLayersState, (state: LayersState) => state.layers.filter(layer => !layer.deleted));
 
 const isPopupVisible = createSelector(getLayersState, (state: LayersState) => state.createLayerPopupVisible);
 
@@ -18,13 +20,31 @@ const isManageLayersVisible = createSelector(getLayersState, (state: LayersState
 
 const isLayerSaveInProgress = createSelector(getLayersState, (state: LayersState) => state.isLayerSaveInProgress);
 
+const getSelectedLayerId = createSelector(getLayersState, (state: LayersState) => state.selectedLayerId);
+
+const IsDisableDeleteOrEdit = createSelector(getSelectedLayerId, (layerId) => layerId === null || layerId === 'default');
+
+const isBusy = createSelector(getLayersState, (state: LayersState) => state.isLayerDeleteInProgress || state.isLayerSaveInProgress);
+
+const getActiveLayer = createSelector(getLayersState, (state) => {
+  return state.layers.find(x => x.id === state.activeLayerId) || state.layers.find(x => x.id === 'default') || null;
+});
+
+const getActiveLayerId = createSelector(getActiveLayer, layer => layer?.id);
+
 export const layersQuery = {
     getLayersState,
     getCurrentForestId,
     getCurrentTreeId,
     getCurrentTree,
-    getLayers,
+    getAllLayers,
+    getActiveLayers,
     isPopupVisible,
     isManageLayersVisible,
-    isLayerSaveInProgress
+    isLayerSaveInProgress,
+    getSelectedLayerId,
+    IsDisableDeleteOrEdit,
+    isBusy,
+    getActiveLayer,
+    getActiveLayerId
 }

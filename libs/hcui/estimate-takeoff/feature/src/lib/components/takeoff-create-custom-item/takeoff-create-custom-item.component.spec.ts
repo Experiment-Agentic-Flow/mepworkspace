@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -9,11 +9,9 @@ import {
   ItemQuantityComponent,
   PricingLaborComponent,
   ItemDetailsComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import {
   ManageExtendedWbsComponent,
-  ManageWorkBreakdownsComponent,
   WbsExtendedSelectionComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -42,7 +40,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
         contentViewType$: of(undefined),
         currencySymbol$: of(undefined),
         userId$: of(undefined),
-        isFeatureProWbsEnabled$: of(false),
       });
       const estimateTakeoffFacadeStub = MockProvider(EstimateTakeoffFacade, {
         isLineItemDescriptionUniqueError$: EMPTY,
@@ -60,9 +57,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           MockComponent(ItemDetailsComponent),
           MockComponent(PriceAndLaborComponent),
           MockComponent(PricingLaborComponent),
-          MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(WbsExtendedSelectionComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [
@@ -382,100 +377,37 @@ describe('TakeoffCreateCustomItemComponent', () => {
     };
 
     describe('Selection', () => {
-      it('should show wbs selection dropdown when the user has a non-pro wbs license', () => {
-        setupFixture();
-
-        const wbsSelection = fixture.debugElement.query(By.directive(WorkBreakdownSelectionComponent));
-
-        expect(wbsSelection).not.toBeNull();
-      });
-
-      it('should NOT show wbs selection dropdown when the user has a pro wbs license', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(true);
-
-        setupFixture();
-
-        const wbsSelection = fixture.debugElement.query(By.directive(WorkBreakdownSelectionComponent));
-
-        expect(wbsSelection).toBeNull();
-      });
-
-      it('should show wbs extended selection dropdown when the user has pro wbs license', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(true);
-
+      it('should show wbs extended selection dropdown', () => {
         setupFixture();
 
         const wbsExtendedSelection = fixture.debugElement.query(By.directive(WbsExtendedSelectionComponent));
 
         expect(wbsExtendedSelection).not.toBeNull();
       });
-
-      it('should NOT show wbs extended selection dropdown when the user has a non-pro wbs license', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(false);
-
-        setupFixture();
-
-        const wbsExtendedSelection = fixture.debugElement.query(By.directive(WbsExtendedSelectionComponent));
-
-        expect(wbsExtendedSelection).toBeNull();
-      });
     });
 
     describe('Management', () => {
-      describe('Non-pro', () => {
-        it('should show the manage wbs panel when the manage wbs slider state is open', () => {
-          const stateService = TestBed.inject(StateService);
-          stateService.isManageWbsSliderOpened$ = of(true);
+      it('should show the extended manage wbs panel when the manage wbs slider state is open', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isManageWbsSliderOpened$ = of(true);
+        setupFixture();
 
-          setupFixture();
+        const manageWbs = fixture.debugElement
+          .query(By.directive(ManageExtendedWbsComponent))
+          .injector.get(ManageExtendedWbsComponent);
 
-          const manageWbs = fixture.debugElement
-            .query(By.directive(ManageWorkBreakdownsComponent))
-            .injector.get(ManageWorkBreakdownsComponent);
-
-          expect(manageWbs.isSliderOpened).toBeTruthy();
-        });
-
-        it('should hide the manage wbs panel when the manage wbs slider state is closed', () => {
-          const stateService = TestBed.inject(StateService);
-          stateService.isManageWbsSliderOpened$ = of(false);
-
-          setupFixture();
-
-          const manageWbs = fixture.debugElement.query(By.directive(ManageWorkBreakdownsComponent));
-
-          expect(manageWbs).toBeNull();
-        });
+        expect(manageWbs.isSliderOpened).toBeTruthy();
       });
 
-      describe('Pro', () => {
-        it('should show the extended manage wbs panel when the manage wbs slider state is open', () => {
-          const stateService = TestBed.inject(StateService);
-          stateService.isFeatureProWbsEnabled$ = of(true);
-          stateService.isManageWbsSliderOpened$ = of(true);
-          setupFixture();
+      it('should hide the extendedmanage wbs panel when the manage wbs slider state is closed', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.isManageWbsSliderOpened$ = of(false);
+        stateService.toggleManageWbsSlider = jasmine.createSpy('toggleManageWbsSlider');
+        setupFixture();
 
-          const manageWbs = fixture.debugElement
-            .query(By.directive(ManageExtendedWbsComponent))
-            .injector.get(ManageExtendedWbsComponent);
+        const manageWbs = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
 
-          expect(manageWbs.isSliderOpened).toBeTruthy();
-        });
-
-        it('should hide the extendedmanage wbs panel when the manage wbs slider state is closed', () => {
-          const stateService = TestBed.inject(StateService);
-          stateService.isFeatureProWbsEnabled$ = of(true);
-          stateService.isManageWbsSliderOpened$ = of(false);
-          stateService.toggleManageWbsSlider = jasmine.createSpy('toggleManageWbsSlider');
-          setupFixture();
-
-          const manageWbs = fixture.debugElement.query(By.directive(ManageExtendedWbsComponent));
-
-          expect(manageWbs).toBeNull();
-        });
+        expect(manageWbs).toBeNull();
       });
     });
   });
@@ -529,19 +461,6 @@ describe('TakeoffCreateCustomItemComponent', () => {
       expect(commitButton.disabled).toBeFalsy();
     });
 
-    it('should not save takeoff when the form is invalid', () => {
-      const facade = TestBed.inject(EstimateTakeoffFacade);
-      facade.saveLineItem = jasmine.createSpy('saveLineItem');
-
-      // Button click
-      const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-      commitButton.nativeElement.click(new Event('click'));
-      // Direct call
-      component.onSubmit();
-
-      expect(facade.saveLineItem).not.toHaveBeenCalled();
-    });
-
     describe('Form Valid', () => {
       const setupFixture = () => {
         fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
@@ -551,146 +470,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         spyOnProperty(component.itemForm, 'invalid', 'get').and.returnValue(false);
       };
 
-      it('should commit takeoff using the current form values and catalog "Custom" when isFeatureProWbsEnabled is false', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(false);
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.saveLineItem = jasmine.createSpy('saveLineItem');
-
-        setupFixture();
-
-        component.itemForm = <any>{
-          value: {
-            sizeOne: '1',
-            sizeTwo: '2',
-            sizeThree: '3',
-            catalogNumber: 'catalog',
-            description: 'description',
-            itemType: 'type',
-            manufacturer: 'manufacturer',
-            material: 'material',
-            measureType: 'length',
-          },
-        };
-
-        component.priceLaborQuantity = {
-          labor: { labor: 1, totalLabor: 100 },
-          price: { price: 2, totalPrice: 200 },
-          priceLaborUnit: 1,
-          quantity: 100,
-          priceLaborUnitDisplayValue: '1',
-        };
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        expect(facade.saveLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            catalog: Catalog.Custom,
-            sizeString: '1x2x3',
-            sizes: ['1', '2', '3'],
-            catalogNumber: 'catalog',
-            itemDescription: 'description',
-            itemType: 'type',
-            manufacturer: 'manufacturer',
-            material: 'material',
-            measureType: 'length',
-            discountMultiplier: 1,
-            labor: 1,
-            laborTotal: 100,
-            netPrice: 2,
-            priceTotal: 200,
-            unitPrice: 2,
-            quantity: 100,
-            priceLaborUnit: 1,
-            priceLaborUnitDisplayValue: '1',
-          }),
-          jasmine.anything()
-        );
-      });
-
-      it('should commit takeoff with the active drawing information when isFeatureProWbsEnabled is false', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
-        stateService.isFeatureProWbsEnabled$ = of(false);
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.saveLineItem = jasmine.createSpy('saveLineItem');
-
-        setupFixture();
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        expect(facade.saveLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            drawingId: 'drawing-id',
-            drawingName: 'drawing-name',
-          }),
-          jasmine.anything()
-        );
-      });
-
-      it('should commit takeoff using the estimate id when isFeatureProWbsEnabled is false', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.selectedEstimateId$ = of('estimate-id');
-        stateService.isFeatureProWbsEnabled$ = of(false);
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.saveLineItem = jasmine.createSpy('saveLineItem');
-
-        setupFixture();
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        expect(facade.saveLineItem).toHaveBeenCalledWith(
-          jasmine.objectContaining({
-            estimateId: 'estimate-id',
-            drawingId: 'estimate-id',
-          }),
-          jasmine.anything()
-        );
-      });
-
-      it('should commit takeoff with the selected wbs node when isFeatureProWbsEnabled is false', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(false);
-        const facade = TestBed.inject(EstimateTakeoffFacade);
-        facade.saveLineItem = jasmine.createSpy('saveLineItem');
-
-        setupFixture();
-
-        component.itemForm = <any>{
-          value: {
-            workBreakdown: {
-              id: 'node-id',
-              treeId: 'tree-id',
-              nodeName: 'node-name',
-              forestId: 'forest-id',
-            },
-          },
-        };
-
-        // Button click
-        const commitButton = fixture.debugElement.query(By.css('#submitButton'));
-        commitButton.nativeElement.click(new Event('click'));
-
-        expect(facade.saveLineItem).toHaveBeenCalledWith(
-          jasmine.anything(),
-          jasmine.objectContaining({
-            id: 'node-id',
-            treeId: 'tree-id',
-            nodeName: 'node-name',
-            forestId: 'forest-id',
-          })
-        );
-      });
-
-      it('should commit takeoff using the current form values and catalog "Custom" when isFeatureProWbsEnabled is true', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(true);
+      it('should commit takeoff using the current form values and catalog "Custom"', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.buildLineItem = jasmine.createSpy('buildLineItem');
 
@@ -747,10 +527,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff with the active drawing information when isFeatureProWbsEnabled is true', () => {
+      it('should commit takeoff with the active drawing information', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedDrawing$ = of(<any>{ id: 'drawing-id', name: 'drawing-name' });
-        stateService.isFeatureProWbsEnabled$ = of(true);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.buildLineItem = jasmine.createSpy('buildLineItem');
         setupFixture();
@@ -768,10 +547,9 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff using the estimate id when isFeatureProWbsEnabled is true', () => {
+      it('should commit takeoff using the estimate id', () => {
         const stateService = TestBed.inject(StateService);
         stateService.selectedEstimateId$ = of('estimate-id');
-        stateService.isFeatureProWbsEnabled$ = of(true);
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.buildLineItem = jasmine.createSpy('buildLineItem');
 
@@ -790,9 +568,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff with the selected wbs nodes when isFeatureProWbsEnabled is true', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(true);
+      it('should commit takeoff with the selected wbs nodes', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.buildLineItem = jasmine.createSpy('buildLineItem');
 
@@ -834,9 +610,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
         );
       });
 
-      it('should commit takeoff with empty wbs node list when wbs nodes are not selected and isFeatureProWbsEnabled is true', () => {
-        const stateService: StateService = TestBed.inject(StateService);
-        stateService.isFeatureProWbsEnabled$ = of(true);
+      it('should commit takeoff with empty wbs node list when wbs nodes are not selected', () => {
         const facade = TestBed.inject(EstimateTakeoffFacade);
         facade.buildLineItem = jasmine.createSpy('buildLineItem');
 

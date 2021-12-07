@@ -1,0 +1,28 @@
+import { Injectable } from '@angular/core';
+import { SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Store } from '@ngrx/store';
+import * as AutocountActions from './autocount.actions';
+import { AutocountPartialState } from './autocount.reducer';
+import * as AutocountSelectors from './autocount.selectors';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AutocountFacade {
+  activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
+  activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
+
+  constructor(private store: Store<AutocountPartialState>) {}
+
+  loadSearchResults(drawingUrl: string) {
+    this.store.dispatch(AutocountActions.loadSearches(drawingUrl));
+  }
+
+  createPatternSearch(template: SearchTemplate) {
+    this.store.dispatch(AutocountActions.createPatternSearch(template));
+  }
+
+  deletePatternSearch(searchId: string) {
+    this.store.dispatch(AutocountActions.deletePatternSearch(searchId));
+  }
+}

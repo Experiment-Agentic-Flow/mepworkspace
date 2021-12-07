@@ -7,7 +7,7 @@ import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { take } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { ContentDataConfig } from '../config/content-data.config';
 
 describe('TicksheetService', () => {
@@ -104,8 +104,8 @@ describe('TicksheetService', () => {
       const results = [];
       subject.getContentData(<any>searchTerm).subscribe(result => results.push(result));
 
-      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');      
-      
+      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');
+
       testRequest.flush(<any>[{manufacturerName: "test man",base64Image: "test base image"}]);
 
       expect(testRequest.request.method).toEqual('POST');
@@ -125,11 +125,11 @@ describe('TicksheetService', () => {
       let errResponse: any;
       const logFacadeSpy = spyOn(logsFacade, 'saveLog');
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: TicksheetService = TestBed.inject(TicksheetService);      
+      const subject: TicksheetService = TestBed.inject(TicksheetService);
       const results = [];
       subject.getContentData(<any>searchTerm).subscribe(result => results.push(result));
 
-      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');      
+      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');
       const mockErrorResponse = { status: 400, statusText: 'Bad Request' };
       testRequest.flush("Get Content Data error", mockErrorResponse);
 
@@ -153,8 +153,8 @@ describe('TicksheetService', () => {
       const results = [];
       subject.getContentData(<any>searchTerm).subscribe(result => results.push(result));
 
-      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');      
-      
+      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');
+
       testRequest.flush(null);
 
       expect(testRequest.request.method).toEqual('POST');

@@ -2,7 +2,7 @@ import { environment } from '../../environments/environment';
 import { MepAuthenticateDataAccessConfig } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = {
-  tpassUrl: environment.tpassUrl,
+  tpaasUrl: environment.tpaasUrl,
   redirectUrl: environment.redirectUrl,
   clientIdQ: environment.clientIdQ,
   consumerKey: environment.consumerKey,
@@ -10,4 +10,5 @@ export const mepAuthenticateDataAccessConfig: MepAuthenticateDataAccessConfig = 
   authorizationURI: environment.authorizationURI,
   productId: environment.productId,
   logoutUrl: environment.logoutUrl,
+  logRocketKey: environment.logRocketKey
 };

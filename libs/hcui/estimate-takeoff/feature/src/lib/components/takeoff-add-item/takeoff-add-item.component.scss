@@ -1,8 +1,10 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #addTakeoffItemSlider {
-  button {
-    margin: 4px;
+  .panel-footer {
+    button {
+      margin: 4px;
+    }
   }
 
   #sidePanel .title {
@@ -15,10 +17,6 @@
   .header {
     background-color: $col_gray_light;
     height: 48px;
-  }
-
-  .quantity-form-container {
-    margin-bottom: 22px;
   }
 
   .takeoff-item-detail {
@@ -73,4 +71,8 @@
   .panel-bottom-spacing {
     margin-bottom: 16px;
   }
+}
+
+:host ::ng-deep #itemQuantity .quantity-form {
+  margin-bottom: 0;
 }

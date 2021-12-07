@@ -7,14 +7,13 @@ import { ProjectsHelper } from '../../../../../common/helpers/estimates/projects
 import { FavoritesListsHelper } from '../../../../../common/helpers/item-manager/favorites-lists.helper';
 import * as CompanySettingsResources from '../../../../../common/resources/company-settings/company-settings.resources.json';
 import * as SearchTopaz from '../../../../../common/resources/estimates/takeoff/searchTopaz/search-topaz.resources.json';
-import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
+import { LeftHandMenuPage } from '../../../../../page-models/common/left-hand-menu.page';
 import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup/systems/systems.page';
 import { AuditTrailPage } from '../../../../../page-models/estimates/takeoff/audit-trail.page';
 import { NewGraphicalTakeoffPage } from '../../../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { FavoritesListPage } from '../../../../../page-models/item-manager/favorites-lists/favorite-list.page';
 import { CustomItemPage } from '../../../../../page-models/item-manager/item-library/custom-item.page';
 import { AnnotationHelper } from '../../../common/annotations.helper';
-import { LeftHandMenuPage } from '../../../../../page-models/common/left-hand-menu.page';
 export class NewGraphicalTakeoffHelper {
   constructor() {
     this.AnnotationHelper = new AnnotationHelper();
@@ -46,13 +45,15 @@ export class NewGraphicalTakeoffHelper {
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
   SystemsPage: SystemsPage;
 
-  private async CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language?) {    
+  private async CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language?) {
     await this.EstimatesHelper.CreateFirstEstimate(estimate, region, language);
+    await this.PowerNap();
     await this.DrawingsHelper.UploadAnyDrawingFile(drawing);
     await browser.sleep(6000);
     await this.LeftHandMenuPage.ClickTakeoffLink();
     await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
+    await this.PowerNap();
   }
 
   private async CommonStepsToCompleteGraphicalTakeoff(
@@ -65,6 +66,7 @@ export class NewGraphicalTakeoffHelper {
   ) {
     if (measureType === 'Length Based') {
       await this.NewGraphicalTakeoffPage.ClickMeasureType();
+      await this.PowerNap();
       await this.NewGraphicalTakeoffPage.ClickItemIsToSelect(measureType);
     }
     await browser.sleep(2000);
@@ -82,6 +84,7 @@ export class NewGraphicalTakeoffHelper {
     }
 
     await this.AuditTrailPage.WaitForBusySpinnerInSearchToDisappear(60000);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickAuditTrailButton();
     await this.PowerNap();
   }
@@ -104,14 +107,18 @@ export class NewGraphicalTakeoffHelper {
     language?
   ) {
     await this.FavoritesListsHelper.CreateFavoriteList(favoriteListName, region, source1, itemToSearch, language);
-    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
-
+    await this.LeftHandMenuPage.ClickProjectsLink();
+    await browser.sleep(1500);
     await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale, language);
-    
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickFavoritesIcon();
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickFavoritesChevronRightIcon();
+    await this.PowerNap();
     await this.FavoritesListPage.ClickCatalogNumberDisplayed();
+    await this.PowerNap();
     await this.FavoritesListPage.ClickFavoritesTakeoffButton();
+    await this.PowerNap();
 
     await this.CommonStepsToCompleteGraphicalTakeoff(
       xArray,
@@ -135,15 +142,20 @@ export class NewGraphicalTakeoffHelper {
     isRightClickMenuCommit?,
     measureType?
   ) {
-
     await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale);
 
     await this.NewGraphicalTakeoffPage.ClickSearchIcon();
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickContentSource();
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickContentSourceToSelect(source);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.EnterValueInTypeHereToSearchTextbox(item);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickSearchButton();
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearch2ToDisappear(60000);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickFirstRecordReturnedFromSearch();
     await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickTakeoffButton();
@@ -161,7 +173,7 @@ export class NewGraphicalTakeoffHelper {
 
   public async CreateCustomItemInTakeoff(estimate, drawing, scale, xArray, yArray, region, customItems) {
     await this.CommonStepsToGetToDrawingScale(estimate, region, drawing, scale);
-
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickCustomItemButton();
     await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickCreateItemButton();
@@ -178,6 +190,7 @@ export class NewGraphicalTakeoffHelper {
     switch (region) {
       case CompanySettingsResources.USMech:
       case CompanySettingsResources.USElec:
+      case CompanySettingsResources.CAMech:
       case CompanySettingsResources.CAElec:
       case CompanySettingsResources.UKElec:
       case CompanySettingsResources.UKMech:
@@ -240,11 +253,13 @@ export class NewGraphicalTakeoffHelper {
 
   public async SearchForManufacturersAndFilter(scale, takeoffList, itemToSearch, estimate, drawing) {
     await this.SearchForManufacturers(scale, takeoffList, itemToSearch, estimate, drawing);
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.ClickManufacturerFilterIcon();
+    await this.PowerNap();
     await this.NewGraphicalTakeoffPage.WaitForBusySpinnerInSearch2ToDisappear(60000);
   }
 
   private async PowerNap() {
-    await browser.sleep(500);
+    await browser.sleep(800);
   }
 } // end NewGraphicalTakeoffHelper

@@ -8,9 +8,10 @@ import {
 } from '@angular/core';
 import { ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { CanvasCommand, TOOL_CATEGORY} from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/shared/drawings/data-access';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -46,6 +47,7 @@ export class CanvasToolbarComponent implements OnInit {
   nonTakeoffTools: CanvasCommand[];
   modeTools: CanvasCommand[];
   enableStylesFeature$: Observable<boolean>;
+  enableLayersFeature$: Observable<boolean>;
 
   constructor(toolsService: ToolsService, public stateService: StateService) {
     this.workspaceTools = toolsService.getWorkspaceTools();
@@ -53,6 +55,7 @@ export class CanvasToolbarComponent implements OnInit {
     this.nonTakeoffTools = toolsService.getNonTakeoffTools();
     this.modeTools = toolsService.getModeTools();
     this.enableStylesFeature$ = stateService.featureStyles$;
+    this.enableLayersFeature$ = stateService.featureLayers$;
   }
 
   onToolSelected($event) {
@@ -74,6 +77,14 @@ export class CanvasToolbarComponent implements OnInit {
   openScaleSelector() {
     if(!this.isScaleSelectorDisabled) {
       this.scaleSelector.open();
+    }
+  }
+
+  setActiveLayerAndStyle(layer: LayerNode) {
+    this.stateService.setActiveLayer(layer.id);
+
+    if (layer.metadata.styleReferenceId) {
+      this.stateService.setActiveStyle(layer.metadata.styleReferenceId);
     }
   }
 

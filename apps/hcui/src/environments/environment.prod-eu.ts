@@ -6,7 +6,7 @@ export const environment: IEnvironment = {
   production: true,
   type: 'prod',
   showToasts: true,
-  tpassUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationmep-eu.trimble.com/login',
   clientIdQ: '&client_id=',
   consumerKey: '629ceee9-0906-4c02-a148-9753602f7a26',
@@ -29,9 +29,8 @@ export const environment: IEnvironment = {
   features: {
     copyPasteAnnotations: false,
     drawingList: false,
-    newScales: false,
     addersElevation: false,
-    settings: false,
+    settings: true,
     dimensionTool: false,
     highlighterTool: false,
     rectangularWorkspaceTool: false,
@@ -46,10 +45,15 @@ export const environment: IEnvironment = {
     drawingExport: false,
     layers: false,
     autoCountTool: false,
-    filters: false
+    filters: false,
+    mergeSplit: false,
+    canvasRendering: false,
+    insertPoint: false
   },
+  logRocketKey: 'nrtgow/truest',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
+  autocountURI: 'https://livecount.trimble.co.uk/autocount',
   annotationsURI: 'https://euservices.trimbleplatform.com/annotations',
   annotationsStylesURI: 'https://euservices.trimbleplatform.com/annotationsstyles',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
@@ -62,6 +66,8 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
+  distributorManagementURI: 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship',
+  distributorPricingURI: 'https://euservices.trimbleplatform.com/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: '', // no prod-eu url yet
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
   drawingScalesURI: 'https://euservices.trimbleplatform.com/canvasutilities',
@@ -86,7 +92,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://euservices.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
-  scheduleItemsURI: 'https://euservices.trimbleplatform.com/estimates/scheduleitem',
   sitesURI: 'https://euservices.trimbleplatform.com/sites/site',
   symbolPointsURI: 'https://livecount.trimble.co.uk/symbolpoint',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
@@ -94,12 +99,10 @@ export const environment: IEnvironment = {
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
-  topazAssemblyURI: 'https://prod-topaz.trimbleplatform.net',
-  topazAssemblyCloudURI: '',
-  topazCloudURI: '',
+  topazAssemblyURI: 'https://cloud.api.trimble.com/topaz/assembly/v3',
+  topazDiscoveryURI: 'https://cloud.api.trimble.com/topaz/discovery/v3',
   topazURI: 'https://prod-topaz.trimbleplatform.net/consumer/v3',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata',
-  distributorManagementURI: 'http://dev-topaz.mepdevelopment.net/distributors',
 };

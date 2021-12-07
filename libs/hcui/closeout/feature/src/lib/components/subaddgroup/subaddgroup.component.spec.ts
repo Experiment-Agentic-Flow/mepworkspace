@@ -1,12 +1,11 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access'
-import { SubaddgroupComponent } from './subaddgroup.component'
-import { of } from 'rxjs';
+import { ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { SubaddgroupComponent } from './subaddgroup.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ɵgetComponentViewDefinitionFactory } from '@angular/core';
+import { of } from 'rxjs';
+import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
@@ -14,16 +13,17 @@ describe('SubaddgroupComponent', () => {
   const closeoutFacadeStub = <any>{
     sub$: of(),
     savingSub$: of(false),
-    updateSub() { },
-    updateSubUsingLineItemData() { },
-    saveSub() { }
+    updateSub() {},
+    updateSubUsingLineItemData() {},
+    saveSub() {},
+    saveSubUsingLineItemData() {},
   };
 
   const dummyContractPayload: ContractPayloadModel = {
     id: null,
     estimateId: null,
-    groups: []
-  }
+    groups: [],
+  };
 
   const dummySubContractorGroupSingle: SubContractorGroup = {
     id: null,
@@ -35,41 +35,43 @@ describe('SubaddgroupComponent', () => {
     calculated: false,
     subContractors: null,
     total: 0,
-    deleted: false
-  }
+    deleted: false,
+  };
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
+    translate() {},
     config: {
       availableLangs: ['en-GB', 'en-US'],
       defaultLang: 'en-US',
-      reRenderOnLangChange: false
+      reRenderOnLangChange: false,
     },
-    langChanges$: of()
+    langChanges$: of(),
   };
 
   const dummyEstimate = <any>{
     version: 1,
   };
 
-  let estimateFacadeStub: EstimatesFacade;
+  let estimateFacadeStub: HcuiEstimatesFacade;
   estimateFacadeStub = <any>{
     selectedEstimate$: of(dummyEstimate),
   };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      declarations: [SubaddgroupComponent],
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
-      providers: [SubaddgroupComponent,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-      ]
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        declarations: [SubaddgroupComponent],
+        imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+        providers: [
+          SubaddgroupComponent,
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+          { provide: TranslocoService, useFactory: () => translocoServiceStub },
+          { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
+        ],
+      }).compileComponents();
     })
-      .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     closeoutFacadeStub.savingSub$ = of(false);
@@ -118,7 +120,7 @@ describe('SubaddgroupComponent', () => {
       { estimateVersion: 2, expectedResponse: true },
     ].forEach((testCase) => {
       it('estimatesFacade.selectedEstimate$ should set isV2Estimate to correct value', () => {
-        const estimateFacade = TestBed.inject(EstimatesFacade);
+        const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
         const testEstimate = <any>{
           version: testCase.estimateVersion,
         };
@@ -132,7 +134,7 @@ describe('SubaddgroupComponent', () => {
       });
 
       it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-        const estimateFacade = TestBed.inject(EstimatesFacade);
+        const estimateFacade = TestBed.inject(HcuiEstimatesFacade);
         estimateFacade.selectedEstimate$ = of(undefined);
 
         const fixture = TestBed.createComponent(SubaddgroupComponent);
@@ -140,9 +142,9 @@ describe('SubaddgroupComponent', () => {
         fixture.detectChanges();
 
         expect(component.isV2Estimate).toEqual(false);
-      })
+      });
     });
-  })
+  });
 
   describe('addSubContractorGroupClick()', () => {
     it('should save', () => {
@@ -159,6 +161,25 @@ describe('SubaddgroupComponent', () => {
 
       // Assert
       expect(saveSpy).toHaveBeenCalledWith(dummyContractPayload);
+    });
+
+    it('should call saveSubUsingLineItemData for isV2Estimate=true ', () => {
+      // Arrange
+      component.contractPayloadModel = dummyContractPayload;
+      component.subContractorGroupSingle = dummySubContractorGroupSingle;
+      component.estimateId = '123';
+      component.isV2Estimate = true;
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
+      const saveSpy = spyOn(closeoutFacadeStub, 'saveSubUsingLineItemData');
+
+      // Act
+      component.addSubContractorGroupClick();
+      fixture.detectChanges();
+
+      const expectedContractPayload = dummyContractPayload;
+      expectedContractPayload.estimateId = '123';
+      // Assert
+      expect(saveSpy).toHaveBeenCalledWith(expectedContractPayload);
     });
 
     it('should NOT save if currently in the process of creating the contract model', () => {
@@ -184,7 +205,7 @@ describe('SubaddgroupComponent', () => {
 
     it('should NOT save if the contract model Id is set', () => {
       // Arrange
-      const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' }
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
@@ -201,7 +222,7 @@ describe('SubaddgroupComponent', () => {
     it('should call updateSub from CloseoutFacade for v1 estimates', () => {
       // Arrange
       component.isV2Estimate = false;
-      const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' }
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
@@ -219,7 +240,7 @@ describe('SubaddgroupComponent', () => {
       // Arrange
       component.isV2Estimate = true;
       component.estimateId = '123';
-      const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' }
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
@@ -235,7 +256,7 @@ describe('SubaddgroupComponent', () => {
 
     it('should NOT update if the contract payload model has no Id', () => {
       // Arrange
-      const dummyContractPayloadWithId = { ...dummyContractPayload, id: '' }
+      const dummyContractPayloadWithId = { ...dummyContractPayload, id: '' };
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
       component.isV2Estimate = false;
@@ -249,7 +270,7 @@ describe('SubaddgroupComponent', () => {
       // Assert
       expect(updateSpy).not.toHaveBeenCalled();
     });
-  })
+  });
 
   it('should translate Add Group title when SubAddGroup component is created', () => {
     const translocoService = TestBed.inject(TranslocoService);

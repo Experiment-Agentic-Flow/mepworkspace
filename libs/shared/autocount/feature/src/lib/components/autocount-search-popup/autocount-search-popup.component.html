@@ -1,116 +1,121 @@
-<dx-popup
-  *transloco="let t; read: 'graphicalTakeoff.autoCountSearch'"
-  class="autocount-search-dialog"
-  [height]="'auto'"
-  [width]="'800px'"
-  [showTitle]="true"
-  title="{{ t('autoCountLabel') }}"
-  [dragEnabled]="false"
-  [shading]="true"
-  [closeOnOutsideClick]="false"
-  [showCloseButton]="false"
-  [(visible)]="isDisplayedModal"
->
-  <div id="createSearchContainer">
-    <div id="createSearchLeftSide">
-      <h3>{{ t('primarySearchLabel') }}</h3>
+<div id="createSearchContainer" *transloco="let t; read: 'graphicalTakeoff.autoCountSearch'">
+  <div id="createSearchLeftSide">
+    <h2>{{ t('autoCountLabel') }}</h2>
+    <h3 id="createSearchLabel">{{ t('primarySearchLabel') }}</h3>
 
-      <form id="createSearchForm" [formGroup]="formGroup">
-        <div class="form-group">
-          <label for="createSearchNameInput" class="theme-input-label"> {{ t('nameLabel') }} </label>
+    <div class="form-group">
+      <label for="createSearchNameInput" class="theme-input-label"> {{ t('nameLabel') }} </label>
 
-          <input
-            id="createSearchNameInput"
-            class="theme-input"
-            name="createSearchNameInput"
-            formControlName="searchName"
-            [placeholder]="t('namePlaceholder')"
-          />
-        </div>
-
-        <div class="form-group">
-          <label for="createSearchConfidence" class="theme-input-label">
-            {{ t('confidenceLabel') }}
-          </label>
-
-          <div class="dx-field">
-            <dx-slider
-              id="createSearchConfidence"
-              [min]="1"
-              [max]="100"
-              [(value)]="selectedConfidence"
-              [rtlEnabled]="false"
-            >
-              <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
-            </dx-slider>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="createSearchRotationSelect" class="theme-input-label"> {{ t('rotationLabel') }} </label>
-
-          <ng-select
-            id="createSearchRotationSelect"
-            [clearable]="false"
-            [searchable]="false"
-            formControlName="rotation"
-            [items]="rotationsList"
-            [(ngModel)]="selectedRotation"
-          >
-          </ng-select>
-        </div>
-
-        <div class="form-group" *ngIf="selectedRotation.value == CUSTOM_ROTATION">
-          <label class="theme-input-label">
-            <strong> {{ t('customRotationLabel') }}:</strong>
-          </label>
-
-          <div class="dx-field">
-            <dx-range-slider
-              #rangeSlider
-              [min]="0"
-              [max]="360"
-              [(start)]="customRotationStart"
-              [(end)]="customRotationEnd"
-            >
-              <dxo-label [visible]="true" [format]="formatRangeSliderLabel" position="top"></dxo-label>
-              <dxo-tooltip [enabled]="true" [format]="formatDegrease" showMode="always" position="top"></dxo-tooltip>
-            </dx-range-slider>
-          </div>
-
-          <div>
-            <label for="createSearchCustomRotationInterval" class="theme-input-label">
-              {{ t('customRotationIntervalLabel') }}
-            </label>
-
-            <div class="dx-field custom-height-slider">
-              <dx-slider
-                id="createSearchCustomRotationInterval"
-                [min]="1"
-                [max]="customRotationEnd - customRotationStart"
-                [(value)]="customRotationInterval"
-                [rtlEnabled]="false"
-              >
-                <dxo-tooltip [enabled]="true" [format]="formatDegrease" showMode="always" position="top"></dxo-tooltip>
-              </dx-slider>
-            </div>
-          </div>
-
-          <div id="customRotationWarning" class="text-warning">
-            {{ t('customRotationWarning') }}
-          </div>
-        </div>
-
-        <div class="dialog-buttons">
-          <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
-            {{ t('cancelButton') }}
-          </button>
-          <button id="createSearchButton" type="submit" class="theme-button-primary" (click)="search()">
-            {{ t('searchButton') }}
-          </button>
-        </div>
-      </form>
+      <input
+        id="createSearchNameInput"
+        class="theme-input"
+        name="createSearchNameInput"
+        [(ngModel)]="searchName"
+        [placeholder]="t('namePlaceholder')"
+      />
     </div>
-    <div id="createSearchRightSide"></div>
+
+    <div class="form-group">
+      <label for="createSearchConfidence" class="theme-input-label">
+        {{ t('confidenceLabel') }}
+      </label>
+
+      <div class="dx-field">
+        <dx-slider
+          id="createSearchConfidence"
+          [min]="1"
+          [max]="100"
+          [(value)]="selectedConfidence"
+          [rtlEnabled]="false"
+        >
+          <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
+        </dx-slider>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="createSearchRotationSelect" class="theme-input-label"> {{ t('rotationLabel') }} </label>
+
+      <ng-select
+        id="createSearchRotationSelect"
+        class="createSearchSelect"
+        [clearable]="false"
+        [searchable]="false"
+        [items]="rotationsList"
+        [(ngModel)]="selectedRotation"
+        appendTo="body"
+        (change)="onChangeRotation()"
+      >
+      </ng-select>
+    </div>
+
+    <div class="form-group" *ngIf="selectedRotation.value == CUSTOM_ROTATION">
+      <label class="theme-input-label">
+        <strong> {{ t('customRotationLabel') }}:</strong>
+      </label>
+      <br />
+      <label id="customRotationResultsLabel" class="theme-input-label">
+        {{ t('customRotationResultsLabel') }}: <span>{{ customRotationResults }} </span></label
+      >
+
+      <div class="dx-field">
+        <dx-range-slider
+          #rangeSlider
+          [min]="0"
+          [max]="360"
+          [(start)]="customRotationStart"
+          [(end)]="customRotationEnd"
+          (onValueChanged)="onChangedInterval()"
+        >
+          <dxo-label [visible]="true" [format]="formatRangeSliderLabel" position="top"></dxo-label>
+          <dxo-tooltip [enabled]="true" [format]="formatDegrees" showMode="always" position="top"></dxo-tooltip>
+        </dx-range-slider>
+      </div>
+
+      <div>
+        <label for="createSearchCustomRotationInterval" class="theme-input-label">
+          {{ t('customRotationIntervalLabel') }}
+        </label>
+
+        <div class="dx-field custom-height-slider">
+          <dx-slider
+            id="createSearchCustomRotationInterval"
+            [min]="1"
+            [max]="customRotationEnd - customRotationStart"
+            [(value)]="customRotationInterval"
+            [rtlEnabled]="false"
+            (onValueChanged)="onChangedInterval()"
+          >
+            <dxo-tooltip [enabled]="true" [format]="formatDegrees" showMode="always" position="top"></dxo-tooltip>
+          </dx-slider>
+        </div>
+      </div>
+
+      <div id="customRotationWarning" class="text-warning">
+        {{ t('customRotationWarning') }}
+      </div>
+    </div>
+    <div class="dialog-buttons">
+      <button id="createSearchCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
+        {{ t('cancelButton') }}
+      </button>
+      <button id="createSearchButton" type="submit" class="theme-button-primary" (click)="search()">
+        {{ t('searchButton') }}
+      </button>
+    </div>
   </div>
-</dx-popup>
+
+  <div id="createSearchRightSide">
+    <div id="createSearchGraphicalElementInfo">
+      <h4>{{ t('graphicalElement') }}</h4>
+    </div>
+    <div id="createSearchGraphicalElement">
+      <img id="createSearchGraphicalElementImage" [src]="imgDataURL" />
+    </div>
+    <div class="dialog-buttons">
+      <button id="createSearchEditSelectionButton" type="button" class="theme-button-outline" (click)="editSelection()">
+        {{ t('editSelection') }}
+      </button>
+    </div>
+  </div>
+</div>

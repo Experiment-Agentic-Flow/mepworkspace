@@ -1,25 +1,12 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
-
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
-import { LayersEffects } from './layers.effects';
+import { Store } from '@ngrx/store';
 import { LayersFacade } from './layers.facade';
-
-import * as LayersSelectors from './layers.selectors';
 import * as LayersActions from './layers.actions';
-import { LAYERS_FEATURE_KEY, LayersState, initialState, reducer, LayersPartialState } from './layers.reducer';
+import { LayersState, LayersPartialState } from './layers.reducer';
 import { LayerTreeResponse } from '../models/layerTreeResponse';
 import { LayerMetadata, LayerNode } from '../models/layerNode';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-
-interface TestSchema {
-  layers: LayersState;
-}
+import { layersQuery } from './layers.selectors';
 
 describe('LayersFacade', () => {
   let facade: LayersFacade;
@@ -44,7 +31,10 @@ describe('LayersFacade', () => {
     nodesLoaded: true,
     createLayerPopupVisible: false,
     isLayerSaveInProgress: false,
-    manageLayersVisible: false
+    manageLayersVisible: false,
+    isLayerDeleteInProgress: false,
+    selectedLayerId: null,
+    activeLayerId: null
   };
   let store: MockStore<LayersPartialState>;
 
@@ -97,4 +87,87 @@ describe('LayersFacade', () => {
     });
   });
 
+  describe('setSelectedLayer  ', () => {
+    it('should dispatch a setSelectedLayer action with layer id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+      const layerId = 'layer-id-1';
+
+      subject.setSelectedLayer(layerId);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.setSelectedLayer({ layerId }));
+    });
+  });
+
+  describe('clearSelectedLayer  ', () => {
+    it('should dispatch a clearSelectedLayer action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.clearSelectedLayer();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.clearSelectelayer());
+    });
+  });
+
+  describe('deleteLayer  ', () => {
+    it('should dispatch a deleteLayer action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.deleteLayer();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.deleteLayer());
+    });
+  });
+
+  describe('editLayer', () => {
+    it('should dispatch a editLayerNode action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(LayersFacade);
+
+      subject.editLayer('layer-name', 'style-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LayersActions.editLayerNode({ layerName: 'layer-name', styleId: 'style-id' }));
+    });
+  });
+
+  describe('setActiveLayer', () => {
+    it('should dispatch the action setActiveLayer', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'dispatch');
+
+      const action = LayersActions.setActiveLayer({ layerId: 'test' });
+      const subject = TestBed.inject(LayersFacade);
+      subject.setActiveLayer('test');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(action);
+    });
+  });
+
+  describe('layers$', () => {
+    it('should provide all the layers from state', () => {
+      const mockLayers = [
+        <LayerNode>{
+          forestId: 'f-id',
+          treeId: 't-id',
+          nodeName: 'node-1',
+          metadata: <LayerMetadata>{
+            styleReferenceId: 'style-ref-id',
+          },
+        },
+      ];
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(layersQuery.getAllLayers, mockLayers);
+
+      const subject = TestBed.inject(LayersFacade);
+
+      const emits = [];
+      subject.layers$.subscribe((id) => emits.push(id));
+      expect(emits[0]).toEqual(mockLayers);
+    });
+  });
 });

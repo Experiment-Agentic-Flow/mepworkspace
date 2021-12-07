@@ -1,9 +1,8 @@
 import * as _ from 'lodash';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { diff } from 'deep-object-diff';
@@ -17,6 +16,9 @@ import {
   LaborPayloadModel,
   LaborRateType,
 } from '@hcworkspace/hcui/closeout/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-closeout',
@@ -80,7 +82,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private translocoService: TranslocoService,
     private aptrinsic: AptrinsicService,
     private closeoutStateService: CloseoutStateService
@@ -349,29 +351,29 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     var keys = Object.keys(ekp);
 
     if (keys[0] === 'footerTax') {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
-        [this.aptrinsic.Activity]: 'Final Pricing',
-        [this.aptrinsic.Level]: 'Estimate',
-        [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value,
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+        [aptrinsicEvents.Activity]: 'Final Pricing',
+        [aptrinsicEvents.Level]: 'Estimate',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: e.value,
       });
     }
 
     if (keys[0] === 'footerOverhead') {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
-        [this.aptrinsic.Activity]: 'Final Pricing',
-        [this.aptrinsic.Level]: 'Estimate',
-        [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value,
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+        [aptrinsicEvents.Activity]: 'Final Pricing',
+        [aptrinsicEvents.Level]: 'Estimate',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: e.value,
       });
     }
 
     if (keys[0] === 'footerMarkup') {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
-        [this.aptrinsic.Activity]: 'Final Pricing',
-        [this.aptrinsic.Level]: 'Estimate',
-        [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value,
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+        [aptrinsicEvents.Activity]: 'Final Pricing',
+        [aptrinsicEvents.Level]: 'Estimate',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: e.value,
       });
     }
   }
@@ -391,11 +393,11 @@ export class CloseoutComponent implements OnInit, OnDestroy {
           if (this.equipmentState.equipmentList[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
-            [this.aptrinsic.Activity]: 'Rental Equipment',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+            [aptrinsicEvents.Activity]: 'Rental Equipment',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -404,11 +406,11 @@ export class CloseoutComponent implements OnInit, OnDestroy {
           if (this.equipmentState.equipmentList[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
-            [this.aptrinsic.Activity]: 'Rental Equipment',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+            [aptrinsicEvents.Activity]: 'Rental Equipment',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -417,11 +419,11 @@ export class CloseoutComponent implements OnInit, OnDestroy {
           if (this.equipmentState.equipmentList[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
-            [this.aptrinsic.Activity]: 'Rental Equipment',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+            [aptrinsicEvents.Activity]: 'Rental Equipment',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
       }
@@ -445,11 +447,11 @@ export class CloseoutComponent implements OnInit, OnDestroy {
           if (this.expenseState.generalExpenseList[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
-            [this.aptrinsic.Activity]: 'General Expenses',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+            [aptrinsicEvents.Activity]: 'General Expenses',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -458,11 +460,11 @@ export class CloseoutComponent implements OnInit, OnDestroy {
           if (this.expenseState.generalExpenseList[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
-            [this.aptrinsic.Activity]: 'General Expenses',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+            [aptrinsicEvents.Activity]: 'General Expenses',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -471,11 +473,11 @@ export class CloseoutComponent implements OnInit, OnDestroy {
           if (this.expenseState.generalExpenseList[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
-            [this.aptrinsic.Activity]: 'General Expenses',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+            [aptrinsicEvents.Activity]: 'General Expenses',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
       }
@@ -531,11 +533,11 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             }
             bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeBurden, {
-            [this.aptrinsic.TableType]: tableType,
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
-            [this.aptrinsic.AreBothPopulated]: bothPopulated,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeBurden, {
+            [aptrinsicEvents.TableType]: tableType,
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
+            [aptrinsicEvents.AreBothPopulated]: bothPopulated,
           });
         }
 
@@ -552,18 +554,18 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             }
             bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeFringe, {
-            [this.aptrinsic.TableType]: tableType,
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
-            [this.aptrinsic.AreBothPopulated]: bothPopulated,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeFringe, {
+            [aptrinsicEvents.TableType]: tableType,
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
+            [aptrinsicEvents.AreBothPopulated]: bothPopulated,
           });
         }
 
         if (this.key === 'description') {
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, {
-            [this.aptrinsic.RowNum]: this.index,
-            [this.aptrinsic.NewName]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeCalcLaborName, {
+            [aptrinsicEvents.RowNum]: this.index,
+            [aptrinsicEvents.NewName]: this.value,
           });
         }
       }

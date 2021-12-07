@@ -15,7 +15,7 @@ export class MepLoginAuthenticateGuard implements CanActivate {
   ) {}
 
   canActivate(route: ActivatedRouteSnapshot): boolean {
-    const tpassUrl = this.mepCredentialService.tpassUrl;
+    const tpaasUrl = this.mepCredentialService.tpaasUrl;
     const redirectUrl = this.mepCredentialService.redirectUrl;
     const clientIdQ = this.mepCredentialService.clientIdQ;
     const clientId = this.mepCredentialService.consumerKey;
@@ -25,7 +25,7 @@ export class MepLoginAuthenticateGuard implements CanActivate {
     if (accessToken) {
       this.mepAuthenticateFacade.authorize(accessToken);
     } else if (code === undefined) {
-      this.window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
+      this.window.location.href = tpaasUrl + redirectUrl + clientIdQ + clientId;
     } else {
       this.mepAuthenticateFacade.login(code, productId);
     }

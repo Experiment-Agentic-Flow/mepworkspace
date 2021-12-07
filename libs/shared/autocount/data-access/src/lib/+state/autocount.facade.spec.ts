@@ -1,0 +1,75 @@
+import { TestBed } from '@angular/core/testing';
+import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of } from 'rxjs';
+import * as AutocountActions from './autocount.actions';
+import { AutocountFacade } from './autocount.facade';
+import { AutocountPartialState, initialState } from './autocount.reducer';
+import * as AutocountSelectors from './autocount.selectors';
+
+describe('AutocountFacade', () => {
+  let autocountFacade: AutocountFacade;
+  let store: MockStore<AutocountPartialState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [AutocountFacade, provideMockStore({ initialState })],
+    });
+
+    store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
+    spyOn(store, 'dispatch');
+    spyOn(store, 'select');
+  });
+
+  it('activeDrawingSearches$ should return selected from store', (done) => {
+    const activeDrawingSearches: SearchResult[] = [
+      { name: 'test1' } as SearchResult,
+      { name: 'test2' } as SearchResult,
+    ];
+
+    (store.select as jasmine.Spy).and.callFake((selector) => {
+      if (selector === AutocountSelectors.getActiveDrawingSearches) {
+        return of(activeDrawingSearches);
+      }
+      return EMPTY;
+    });
+    autocountFacade = TestBed.inject(AutocountFacade);
+
+    autocountFacade.activeDrawingSearches$.subscribe((data) => {
+      expect(data).toEqual(activeDrawingSearches);
+      done();
+    });
+  });
+
+  describe('loadSearchResults', () => {
+    it('should dispatch load action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+      autocountFacade.loadSearchResults('test-url');
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.loadSearches('test-url'));
+    });
+  });
+
+  describe('createPatternSearch', () => {
+    it('should dispatch create action', () => {
+      const template = {
+        name: 'template',
+      } as SearchTemplate;
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.createPatternSearch(template);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.createPatternSearch(template));
+    });
+  });
+
+  describe('deletePatternSearch', () => {
+    it('should dispatch delete search action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.deletePatternSearch('searchId');
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.deletePatternSearch('searchId'));
+    });
+  });
+});

@@ -11,6 +11,7 @@
   [panelWidth]="382"
   [showCloseBtn]="true"
   (close)="onClose()"
+  [showMepBusy]="isBusy$ | async"
   >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'layersFeature.layerSection'">
     <h2 class="title">
@@ -33,7 +34,7 @@
   </ng-template>
 
   <ng-template #panelFooter *transloco="let t">
-    <button id="btnCloseManageLayer" type="button" class="btn btn-secondary --small" (click)="onClose()">
+    <button id="btnCloseManageLayer" type="button" class="theme-button-secondary cancel-button" (click)="onClose()">
       {{ t('close') }}
     </button>
   </ng-template>
@@ -46,7 +47,7 @@
     [width]="420"
     [height]="260"
     [showTitle]="true"
-    title="{{t('createLayer')}}"
+    title="{{ !layer ? t('createLayer') : t('editLayer') }}"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
     [showCloseButton]="true"
@@ -56,6 +57,6 @@
     mepSpinnerSize="large"
     (onShowing)="onShowing($event)"
   >
-    <mep-new-layer></mep-new-layer>    
+    <mep-new-layer [layer]="layer"></mep-new-layer>    
   </dx-popup>
 </div>

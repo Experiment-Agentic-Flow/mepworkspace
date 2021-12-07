@@ -187,6 +187,7 @@ export class ToolsService implements OnDestroy {
       name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: !!data.isAddition,
       takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
+      style: data.style ? data.style : undefined
     };
   }
 
@@ -588,7 +589,7 @@ export class ToolsService implements OnDestroy {
     return tools;
   }
 
-  getAdditionTool(obj: { groupType: CANVAS_OBJECT_GROUP_TYPE; groupId: string }) {
+  getAdditionTool(obj: any) {
     let tool: CanvasCommand;
 
     switch (obj.groupType) {
@@ -601,10 +602,21 @@ export class ToolsService implements OnDestroy {
         break;
       }
     }
-
     if (tool) {
       tool.tool.isAddition = true;
       tool.tool.groupId = obj.groupId;
+      tool.tool.style = {
+        fill: obj.fill,
+        stroke: obj.stroke,
+        strokeWidth: obj.strokeWidth,
+        linePattern: obj.linePattern,
+        circleStyle: obj.circleStyle,
+        radius: obj.radius,
+        pointText: obj.pointText,
+        layerId: obj.layerId,
+        styleId: obj.styleId,
+        opacity: obj.opacity,
+      }
     }
 
     return tool;
@@ -614,7 +626,7 @@ export class ToolsService implements OnDestroy {
     const tools: CanvasCommand[] = [];
     if (this.enablePolarMode) {
       tools.push(this.toolsProvider.polar);
-    }    
+    }
     return tools;
   }
 

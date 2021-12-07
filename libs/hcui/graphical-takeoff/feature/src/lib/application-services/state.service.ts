@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract currentAnnotation$: Observable<AnnotationGroup>;
+  abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentLineItemQuantity$: Observable<number>;
   abstract selectedDrawing$: any;
   abstract selectedEstimateId$: Observable<string>;
@@ -10,6 +11,5 @@ export abstract class StateService {
   abstract createAnnotationGroup(payload: any);
   abstract clearSelectedLineItem();
   abstract resetCurrentTakeoff();
-  abstract toggleAddTakeoffItemSlider(value: boolean);
   abstract updateSelectedLineItemQuantity(quantity: number);
 }

@@ -38,96 +38,6 @@
   "modifiedOn": "Modifié le",
   "modifiedBy": "Modifié par",
   "allText": "Tout",
-  "estimates": {
-    "createEstimate": "Créer une offre",
-    "filterEstimates": "Filtrer les offres",
-    "duplicate": "Dupliquer",
-    "duplicateEstimate": "Dupliquer l'offre",
-    "delete": "Supprimer",
-    "edit": "Modifier",
-    "nameUsed": "Le nom est déjà utilisé. Entrer un nom d'offre unique.",
-    "estimateID": "Numéro de l'offre",
-    "idNumberJob": "Numéro de l'offre",
-    "idUsed": "Le numéro est déjà utilisé. Entrez un numéro d'offre unique.",
-    "whatToCopy": "Eléments à copier",
-    "scheduleItems": "Éléments du schéma",
-    "systems": "Systèmes",
-    "closeoutInfo": "Informations sur les offres",
-    "laborUnits": "Unités de main d'œuvre",
-    "contentLanguage": "Langue du contenu",
-    "contentLanguageRequired": "La langue du catalogue est requise",
-    "contentLanguagePlaceholder": "Sélectionner la langue du contenu",
-    "contentLanguageTypes": {
-      "DECH": "Allemand (Suisse)",
-      "FRCH": "Français (Suisse)"
-    },
-    "languageGermanSwitzerland": "Allemand (Suisse)",
-    "languageFrenchSwitzerland": "Français (Suisse)",
-    "deleteEstimate": "Supprimer l'offre",
-    "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
-    "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
-    "here": "ici",
-    "addMCAA": "pour ajouter la solution MCCA.",
-    "toUpdate": "actualiser.",
-    "warningDelete": "Êtes-vous sûr de vouloir supprimer l'offre",
-    "cannotBeUndone": "Cela ne peut pas être annulé.",
-    "editEstimate": "Modifier l'offre",
-    "estimateName": "Nom de l'offre",
-    "estimatorName": "Nom du calculateur",
-    "dateAndTime": "Date limite pour la remise des offres",
-    "select": "Sélectionner",
-    "measurementUnits": "Unités de mesure",
-    "measurementUnitTypes": {
-      "MetricScale": "Métrique (centimètres, mètres)",
-      "UsScale": "Impériale (pieds, pouces)"
-    },
-    "mcaaLaborTranslationKey": "Main d'oeuvre MCAA",
-    "trimbleLaborTranslationKey": "Main d'oeuvre Trimble",
-    "createEstimateButton": "Créer une offre",
-    "nameRequired": "Le nom est requis",
-    "saveEstimateButton": "Enregistrer l'offre",
-    "estimateNameLength": "Le nom de l'offre ne doit pas excéder les 100 caractères",
-    "estimateNameRequired": "Le nom de l'offre est requis",
-    "estimatorNameRequired": "Le nom du calculateur est requis",
-    "invalidFormatDateAndTime": "La date doit avoir le format suivant : jj/mm/aaaa",
-    "invalidDateTooLittle": "Le délai d'envoi doit correspondre à la date de création de l'offre ou une date ultérieure",
-    "invalidDateMessage": "La date de l'offre doit se situer dans un délai d'un an à compter d'aujourd'hui",
-    "unitsRequired": "Les unités sont requises",
-    "mcaaExpiredWarningPart1": "Le token MCAA est expiré. Cliquez",
-    "mcaaExpiredWarningPart2": "ici",
-    "mcaaExpiredWarningPart3": "pour mettre à jour la solution.",
-    "mcaaNotSetOrExpiredPart1": "Le token MCAA n'est pas défini ou a expiré. Cliquez",
-    "mcaaNotSetOrExpiredPart2": "ici",
-    "mcaaNotSetOrExpiredPart3": "pour définir un token",
-    "loggingOut": "Déconnexion...",
-    "statusLabel": "Statut",
-    "editEstimateStatus": "L'offre a bien été mise à jour",
-    "estimateUpdated": "Offre mise à jour",
-    "estimateCreated": "Offre créée",
-    "laborUnitsUpdateError": "Erreur lors de la mise à jour des unités de main d'œuvre",
-    "estimateStatus": "Statut",
-    "submitDate": "Date d'échéance de l'offre",
-    "submitDatePlaceholder": "jj/mm/aaaa",
-    "submitDateDisplayFormat": "dd/MM/yyyy",
-    "estimateNameLabel": "Nom",
-    "estimateNamePlaceholder": "Entrer un nom",
-    "estimateIdPlaceholder": "Entrer un ID d'offre",
-    "grid": {
-      "noDataText": "Il n'y a aucune offre! Cliquez sur «Créer une offre» pour créer une offre",
-      "name": "Nom",
-      "estimateId": "Numéro de l'offre",
-      "status": "Statut",
-      "submitByDate": "Date d'échéance de l'offre",
-      "industry": "Secteur industriel",
-      "createdDate": "Créé le",
-      "createdBy": "Créé par",
-      "mechanical": "CVS",
-      "electrical": "Électricité",
-      "search": "Rechercher"
-    },
-    "saveEstimateError": "Erreur lors de l'enregistrement de l'offre",
-    "deleteEstimateError": "Erreur lors de la suppression de l'offre"
-  },
   "projects": {
     "create": "Créer",
     "save": "Enregistrer",
@@ -164,9 +74,7 @@
     "closeout": "Finalisation",
     "backToEstimates": "Retour aux offres",
     "myContent": "Mes catalogues",
-    "menu": "Menu",
-    "estimateSetup": "Créer une offre",
-    "scheduleItems": "Éléments du schéma"
+    "menu": "Menu"
   },
   "summary": {
     "hrs": "hrs",
@@ -380,6 +288,10 @@
       "contacts": "Contacts",
       "quoteRequestSuccessMessage": "Demande d'offre envoyée",
       "quoteRequestFailedMessage": "Erreur lors de l'envoi de demande du devis"
+    },
+    "pricing": {
+      "getPrice": "Obtenir des prix",
+      "selectToGetPrice": "Pour obtenir les prix, sélectionnez d'abord un ou plusieurs articles"
     }
   },
   "error": {
@@ -467,41 +379,7 @@
     "removeSystemQuestion": "Êtes-vous sûr de vouloir supprimer ce système ?",
     "saveChanges": "Enregistrer les modifications",
     "itemLists": "Listes d'articles",
-    "scheduleItemTitle": "Assigner votre schéma à un système",
-    "scheduleItemNote": "Il existe des listes définies dans votre section Schéma. Elles doivent être affectées à un système de lancement.",
-    "dragItemInfo": "Cliquer ou glisser ici pour assigner à ce système",
-    "scheduleItemLists": "Listes de schémas"
-  },
-  "scheduleitems": {
-    "addScheduleItem": "Ajouter un élément de schéma",
-    "noItems": "Aucun élément",
-    "title": "Ajouter des éléments depuis les schémas",
-    "symbol": "Symbole",
-    "description": "Description",
-    "itemType": "Type d'article",
-    "labor": "Main d'œuvre",
-    "price": "Prix",
-    "quantityIs": "La quantité est",
-    "deleteItem": "Supprimer les articles",
-    "countBased": "Coût basé sur",
-    "lengthBased": "Longueur basée sur",
-    "symbolRequiredValidation": "Le symbole est requis",
-    "symbolUniqueValidation": "Le symbole doit être unique",
-    "descriptionRequiredValidation": "La description est requise",
-    "itemTypeRequiredValidation": "Le type d'article est requis",
-    "quantityTypeRequiredValidation": "Le type de quantité est requis",
-    "laborRangeValidation": "La main d'œuvre doit un nombre supérieur ou égal à 0.00",
-    "priceRangeValidation": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
-    "symbolPlaceholder": "Entrer un symbole",
-    "descriptionPlaceholder": "Entrer une description",
-    "itemTypePlaceholder": "Entrer un type d'article",
-    "loadError": "Les éléments de schémas peuvent ne pas être téléchargés",
-    "saveError": "Les éléments de schémas ne peuvent pas être enregistrés",
-    "exportScheduleItems": "Exporter les éléments du schéma",
-    "enterOrTabToCreate": "Cliquer sur Entrée ou Tab pour créer",
-    "nextSystems": "Suivant : Systèmes",
-    "scheduleItems": "Éléments du schéma",
-    "nextTakeOff": "Suivant : Commencer la saisie"
+    "dragItemInfo": "Cliquer ou glisser ici pour assigner à ce système"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -708,6 +586,9 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
+      "addPoint": "Ajouter un point",
+      "split": "Fractionner",
+      "merge": "Fusionner",
       "commit": "Valider",
       "cancel": "Annuler",
       "bringToFront": "Mettre au premier plan",
@@ -720,7 +601,11 @@
       "undoInRun": "Annuler",
       "deleteAnnotation": "Supprimer",
       "copy": "Copier",
-      "paste": "Coller"
+      "paste": "Coller",
+      "adder": {
+        "enable": "Activer les additionneurs",
+        "disable": "Désactiver les additionneurs"
+      }
     },
     "drawingScale": {
       "noScale": "Aucune échelle",
@@ -762,8 +647,8 @@
     },
     "autoCountPanel": {
       "autoCount": "Comptage automatique",
-      "newSearch":"Nouvelle recherche",
-      "repeatSearch":"Répéter la recherche"
+      "newSearch": "Nouvelle recherche",
+      "repeatSearch": "Répéter la recherche"
     },
     "autoCountSearch": {
       "cancelButton": "Annuler",
@@ -778,11 +663,31 @@
       "cardinalRotations": "90° Rotations",
       "customRotations": "Rotations personnalisées",
       "customRotationLabel": "Rotation personnalisée",
+      "customRotationResultsLabel": "Résultats de rotation",
       "customRotationStartLabel": "Début",
       "customRotationEndLabel": "Fin",
       "customRotationIntervalLabel": "Intervalle",
-      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes."
+      "customRotationWarning": "Avertissement : L'exécution des recherches comportant plusieurs rotations peut prendre quelques minutes.",
+      "editSelection":"Modifier la sélection",
+      "graphicalElement":"Élément graphique utilisé pour ce comptage automatique:"
+    },
+    "autoCountSearchResult": {
+      "autoCountLabel": "Comptage automatique",
+      "primarySearchLabel": "Recherche primaire:",
+      "closeButton": "Fermer",
+      "drawResultsButton": "Dessiner les résultats",
+      "selectAllResults": "Sélectionner tous les résultats",
+      "uncountedResults": "résultats de recherche non comptés"
+    },
+    "autoCountToast": {
+      "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
+      "cancelButton": "Annuler"
     }
+  },
+  "autoCount": {
+    "createSearchSuccess": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée",
+    "deleteSearchSuccess": "Comptage automatique a bien été supprimé",
+    "deleteSearchFailed": "Erreur lors de la suppression"
   },
   "estimateTakeoff": {
     "addTakeoffButton": "Ajouter",
@@ -810,6 +715,7 @@
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "material": "Matériel",
+      "itemIs": "L'article est basé sur",
       "itemType": "Type d'article",
       "manufacturer": "Fabricant",
       "quantityIs": "La quantité est",
@@ -872,7 +778,8 @@
       "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
       "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
       "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
-      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées.",
+      "automaticFittingsHeader": "Raccords générés automatiquement"
     },
     "auditTrailAttachments": {
       "title": "Pièces jointes"
@@ -912,6 +819,11 @@
       "successUpdate": "Successfully updated the Audit Trail",
       "failedUpdate": "Failed to update the Audit Trail"
     },
+    "replaceItem": {
+      "title": "Remplacer l'article",
+      "findAMatchTitle": "[Find A Match]",
+      "itemToReplaceTitle": "Article à remplacer"
+    },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
     },
@@ -925,6 +837,11 @@
       "catalogNumber": "Référence catalogue",
       "size": "Dimensions"
     }
+  },
+  "origin": {
+    "Manual": "Manuel",
+    "Model3D": "Modèle 3D",
+    "Automatic": "Automatique"
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",
@@ -1059,12 +976,6 @@
       "totalLaborHours": "Total des heures de main d'œuvre"
     }
   },
-  "status": {
-    "draft": "En traitement",
-    "lost": "Perdu",
-    "pending": "En attente",
-    "won": "Gagné"
-  },
   "region": {
     "UK": "Royaume-Uni",
     "US": "Etats-Unis",
@@ -1184,10 +1095,6 @@
     "favoriteLists": "Listes préférées"
   },
   "eula": {
-    "decline": "Refuser",
-    "accept": "Accepter",
-    "termsTitle": "Conditions d'utilisation",
-    "termsSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
     "trialExpiredHeaderMessage": "Nous détesterions vous voir partir!",
@@ -1418,7 +1325,7 @@
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone",
-      "emptyCategory": "[Please add a tag to this category]"
+      "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
     },
     "workBreakdownSelection": {
       "workBreakdownSection": "Subdivision",

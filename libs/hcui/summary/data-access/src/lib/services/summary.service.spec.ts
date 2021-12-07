@@ -1,9 +1,9 @@
-import { Estimate, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimates/model';
 import { TestBed } from '@angular/core/testing';
 import { SummaryService } from './summary.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
-import { DrawingViewModel } from '@hcworkspace/shared/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 
 describe('Summary Service', () => {
@@ -47,11 +47,10 @@ describe('Summary Service', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const subject: SummaryService = TestBed.inject(SummaryService);
-      const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel();
-      singleDrawing.id = '123';
-      singleDrawing.name = 'smokeyDrawing';
-      drawings[0] = singleDrawing;
+      const drawings = [{
+        id: '123',
+        name: 'smokeyDrawing',
+      }] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = '456';
       estimate.name = 'smokeyEstimate';
@@ -75,11 +74,10 @@ describe('Summary Service', () => {
 
       let data: TakeoffSummary;
 
-      const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel();
-      singleDrawing.id = '123';
-      singleDrawing.name = 'smokeyDrawing';
-      drawings[0] = singleDrawing;
+      const drawings = [{
+        id: '123',
+        name: 'smokeyDrawing',
+      }] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = 'summary-item-id';
       estimate.name = 'smokeyEstimate';
@@ -103,11 +101,10 @@ describe('Summary Service', () => {
 
       const subject: SummaryService = TestBed.inject(SummaryService);
 
-      const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel();
-      singleDrawing.id = '123';
-      singleDrawing.name = 'smokeyDrawing';
-      drawings[0] = singleDrawing;
+      const drawings = [{
+        id: '123',
+        name: 'smokeyDrawing',
+      }] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = '456';
       estimate.name = 'smokeyEstimate';
@@ -130,11 +127,10 @@ describe('Summary Service', () => {
 
       let hasEmitted = false;
 
-      const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel();
-      singleDrawing.id = '123';
-      singleDrawing.name = 'smokeyDrawing';
-      drawings[0] = singleDrawing;
+      const drawings = [{
+        id: '123',
+        name: 'smokeyDrawing',
+      }] as Drawing[];
       const estimate: Estimate = new EstimateViewModel('test');
       estimate.id = '456';
       estimate.name = 'smokeyEstimate';

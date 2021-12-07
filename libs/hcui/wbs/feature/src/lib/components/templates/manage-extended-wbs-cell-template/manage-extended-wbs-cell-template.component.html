@@ -5,7 +5,7 @@
   [attr.data-test-field]="cell.column.dataField"
 >
 <div>
-    <span *ngIf="cell.data.nodeName" [ngClass]="{'no-tag': cell.data.isEmptyNode===true}">
+    <span *ngIf="cell.data.nodeName" [ngClass]="{'no-tag': cell.data.isPlaceholderRow===true}">
         {{ cell.data.nodeName }}
     </span>
 </div>

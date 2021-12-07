@@ -55,9 +55,8 @@ export class LayersOrganizerService {
       },
     };
 
-    const createTreeResult = this.organizerClient.createTree(treeToCreate.forestId, treeRequest) as Promise<
-      TC.ServiceResponse<LayerTreeResponse>
-    >;
+    const createTreeResult = this.organizerClient
+      .createTree(treeToCreate.forestId, treeRequest) as Promise<TC.ServiceResponse<LayerTreeResponse>>;
     return from(createTreeResult);
   }
 
@@ -72,7 +71,7 @@ export class LayersOrganizerService {
     };
     return from(this.organizerClient.listNodes(forestId, treeId, params));
   }
-  
+
   getTree(forestId: string, treeId: string): Observable<TC.ServiceResponse<LayerTreeResponse>> {
     const getTreeResult = this.organizerClient
       .getTree(forestId, treeId) as Promise<TC.ServiceResponse<LayerTreeResponse>>;
@@ -86,6 +85,14 @@ export class LayersOrganizerService {
       metadata: layerNode.metadata
     };
     return from(this.organizerClient.createNode(layerNode.forestId, layerNode.treeId, nodeRequest));
+  }
+
+  editNode(layerNode: LayerNode): Observable<TC.ServiceResponse<TC.NodeResponse>> {
+    const nodeRequest: TC.UpdateNodeRequest = {
+      name: layerNode.nodeName,
+      metadata: layerNode.metadata
+    };
+    return from(this.organizerClient.updateNode(layerNode.forestId, layerNode.treeId,layerNode.id, nodeRequest));
   }
 
   //Connect Organizer does not handle the activations and claims refresh when a user first request resources on organizer API and this cause authorization issues
@@ -103,6 +110,10 @@ export class LayersOrganizerService {
         return throwError(error);
       })
     );
+  }
+
+  deleteNode(forestId: string, treeId: string, nodeId: string): Observable<TC.ServiceResponse<NodeResponse>> {
+    return from(this.organizerClient.deleteNode(forestId, treeId, nodeId));
   }
 
   refreshClaimsCache() {

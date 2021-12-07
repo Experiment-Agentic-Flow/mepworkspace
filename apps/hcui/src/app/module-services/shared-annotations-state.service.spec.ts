@@ -5,13 +5,15 @@ import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { EstimatesFacade, MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { ScalesFacade } from '@hcworkspace/shared/scales/data-access';
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
+import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
+import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -41,6 +43,7 @@ describe('SharedAnnotationStateService', () => {
     suggestedScale$: of(),
     allDrawings$: of(),
     allScales$: of(),
+    allLayers$: of(),
     convertingDrawings$: of(),
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
@@ -70,7 +73,14 @@ describe('SharedAnnotationStateService', () => {
 
   const stylesFacadeStub = {
     activeStyleId$: of(),
+    activeStyle$: of(),
     setActiveStyle(){}
+  }
+
+  const layersFacadeStub = {
+    activeLayer$: of(),
+    activeLayerId$: of(),
+    setActiveLayer(){}
   }
 
 
@@ -94,7 +104,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: SharedDrawingsStateService, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory:() => stylesFacadeStub },
-        { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub }
+        { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub },
+        { provide: LayersFacade, useFactory:() => layersFacadeStub },
       ],
     });
   });
@@ -222,13 +233,25 @@ describe('SharedAnnotationStateService', () => {
 
     expect(facadeSpy).toHaveBeenCalledWith('test');
   });
-  describe('enableNewScales$', () => {
+
+  describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_Scales: value } });
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableNewScales$).toBeObservable(hot('a', { a: value }));
+        expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('enableUnlinkedFeature$', () => {
+    [[true, true], [true, false], [false, true], [false, false]].forEach((value) =>
+      it(`should provide value (${value[0] || value[1]}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_ManualCountAnnotation: value[0], TruEst_LC_LengthAnnotation: value[1] } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.enableUnlinkedFeature$).toBeObservable(hot('a', { a: value[0] || value[1] }));
       })
     );
   });
@@ -328,5 +351,85 @@ describe('SharedAnnotationStateService', () => {
         expect(subject.featureStyles$).toBeObservable(hot('a', { a: value }));
       })
     );
+  });
+
+  it('should call the setActiveLayer on the layersFacade when setActiveStyle is called', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    const facadeSpy = spyOn(layersFacadeStub, 'setActiveLayer');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    subject.setActiveLayer('test');
+
+    expect(facadeSpy).toHaveBeenCalledWith('test');
+  });
+
+  it('should return style id based on active layer with styleReferenceId defined', () => {
+    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: '12'} };
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('12');
+  });
+
+  it('should return style id not based on active layer if styleReferenceId is undefined', () => {
+    const mockLayer = { id: 'node-id', metadata: { styleReferenceId: undefined} };
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if metadata is undefined', () => {
+    const mockLayer = { id: 'node-id', metadata: undefined };
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(<any>mockLayer);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return style id not based on active layer if layer is undefined', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayer$ = of(undefined);
+    const stylesFacadeStub = TestBed.inject(StylesFacade);
+    stylesFacadeStub.activeStyleId$ = of('1');
+
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeStyleId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
+  });
+
+  it('should return active layer id based on active layer on state', () => {
+    const layersFacadeStub = TestBed.inject(LayersFacade);
+    layersFacadeStub.activeLayerId$ = of('1');
+    const subject = TestBed.inject(SharedAnnotationStateService);
+
+    const emits = [];
+    subject.activeLayerId$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual('1');
   });
 });

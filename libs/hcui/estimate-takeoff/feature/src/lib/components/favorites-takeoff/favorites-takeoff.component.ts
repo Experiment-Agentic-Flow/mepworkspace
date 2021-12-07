@@ -21,6 +21,7 @@ export class FavoritesTakeoffComponent implements OnInit {
   @Input() alwaysShowClearButtonOnQuantity = false;
   @Input() annotationGroupId: string;
   @Input() panelHeight = 'calc(100vh - 86px)';
+  @Input() showAutomaticFittings = false;
 
   @Output() takeoffPanelComponentReady = new EventEmitter<TakeoffAddItemComponentReadyEventArgs>();
   @Output() takeoffPanelOpenChange = new EventEmitter<boolean>();
@@ -72,9 +73,7 @@ export class FavoritesTakeoffComponent implements OnInit {
   private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
     switch (addedItem.data.source) {
       case Catalog.Assemblies:
-        return contentProviders.find(
-          (provider) => provider.providerKey === 'assemblies' || provider.providerKey === 'discovery-assemblies'
-        ).providerKey;
+       return 'assemblies';
       case Catalog.BuildingData:
         return 'building-data';
       case Catalog.ItemLibrary:

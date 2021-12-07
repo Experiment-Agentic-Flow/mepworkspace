@@ -62,9 +62,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() rotationChange: any;
   @Input() tempAnnotations: any;
   @Input() runValid: boolean;
-  @Input() isListExpanded: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
   @Input() isInAdderMode: boolean;
+  @Input() adderValue: number;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -76,7 +76,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   currentRotation = 0;
   resizeId = null;
   options = null;
-  currentViewport = null;
+  currentViewport: { width: number; height: number };
   masterContainerElement;
   polarSettings: PolarSettings;
 
@@ -87,11 +87,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   ngOnInit() {
     this.isCanvasRefreshEnabled = true;
 
-    // TODO: this declaration of viewport likely uneccessary, however dimensions of canvas are not available in oninit
-    const viewport = { height: 1000, width: 1680 };
-
     this.options = {
-      viewport: viewport,
       canvasId: 'annotationCanvas',
       drawingId: this.appSettings ? this.appSettings.drawingId : '',
       drawingName: this.appSettings ? this.appSettings.drawingName : '',
@@ -104,7 +100,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       keybindings: this.userSettings ? this.userSettings.keybindings : '',
       polarCountEnabled: this.polarSettings.polarCountEnabled,
       snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
-      adderValue: 10,
+      adderValue: this.adderValue,
       showAdderAndElevation: true,
       canvasLock: false,
       enableDevMode: true,
@@ -170,7 +166,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   canvasResized() {
     this.currentViewport = this.calculateCanvasSize();
-    this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true);
+    this.canvasManager.setViewport(this.currentViewport);
   }
 
   calculateCanvasSize() {
@@ -216,7 +212,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             } else {
               // For new graphical takeoff annotation changes. Bypassing clearAnnotations(), canvas reset, reload drawing, etc
               this.canvasManager.loadAnnotationsWithoutRefresh(changedProp.currentValue, null);
-              if (changedProp.previousValue.objects.length > changedProp.currentValue.objects.length) {
+              if (changedProp.previousValue?.objects.length > changedProp.currentValue.objects.length) {
                 // For some reason when it's delete after loading the updated annotations the selection box lingers, so run this
                 this.canvasManager.clearSelection();
               }
@@ -238,6 +234,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
         if(propName === 'isInAdderMode') {
           this.canvasManager.toggleAdderMode(changedProp.currentValue);
+        }
+
+        if(propName === 'adderValue') {
+          this.canvasManager.setAdderValue(changedProp.currentValue);
         }
       }
     }
@@ -341,10 +341,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.loadAnnotations(this.activeAnnotations);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.annotationsLoadedCallback) {
-            this.canvasManager.loadDrawing(this.activeDrawing);
+            const activeDrawingClone = {...this.activeDrawing };
+            this.canvasManager.loadDrawing(activeDrawingClone);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
-            this.canvasManager.setViewport(this.currentViewport, this.isListExpanded, true); // now need to set canvas to size of viewport, center drawing, and set zoom
+            this.canvasManager.setViewport(this.currentViewport);
           }
           break;
         case CANVAS_CALLBACK_TYPE.keyboard:

@@ -4,7 +4,7 @@ import { SharedContentDistributorPricingDataAccessModule } from './shared-conten
 describe('SharedContentDistributorPricingDataAccessModule', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentDistributorPricingDataAccessModule]
+      imports: [SharedContentDistributorPricingDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 

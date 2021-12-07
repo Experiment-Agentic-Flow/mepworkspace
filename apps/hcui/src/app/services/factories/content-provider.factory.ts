@@ -1,11 +1,10 @@
 import { map, filter } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest, of } from 'rxjs';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { ContentProvider, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
-  AssembliesContentProvider,
   BuildingDataContentProvider,
   LuckinsContentProvider,
   LuckinsIghContentProvider,
@@ -15,7 +14,7 @@ import {
   FavoritesContentProvider,
   AssemblyAddItemFavoritesContentProvider,
   DiscoveryNAElectricalContentProvider,
-  DiscoveryAssembliesContentProvider,
+  AssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -40,11 +39,10 @@ export class ContentProviderFactory {
     private topazCaElectricalProvider: TopazCaElectricalContentProvider,
     private discoveryNAElectricalProvider: DiscoveryNAElectricalContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
-    private assembliesProvider: AssembliesContentProvider,
     private favoritesContentProvider: FavoritesContentProvider,
     private itemManagerFacade: ItemManagerFacade,
     private assemblyAddItemFavoritesContentProvider: AssemblyAddItemFavoritesContentProvider,
-    private discoveryAssembliesProvider: DiscoveryAssembliesContentProvider
+    private assembliesProvider: AssembliesContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
 
@@ -117,7 +115,7 @@ export class ContentProviderFactory {
       }
 
       if (isAssembliesEnabled && (estimateVersion === 2 || estimateVersion === -1)) {
-        contentProviders.push(isTopazDiscoveryEnabled ? this.discoveryAssembliesProvider : this.assembliesProvider);
+        contentProviders.push(this.assembliesProvider);
       }
     } else {
       contentProviders.push(this.buildingDataProvider);

@@ -1,5 +1,5 @@
 import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
-import { Scale } from '../models/scale-model';
+import { Scale } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '../models/drawing-model';
 import { ConversionResult, Page } from '../models/conversion-result';
 import { UploadRequestResponse } from '../models/upload-request-response';
@@ -114,6 +114,17 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
         ...state,
         selectedId: null,
         selectedDrawingScaleId: null
+      };
+      break;
+    }
+    case DrawingsActionTypes.ClearDrawings: {
+      state = {
+        ...state,
+        drawingsList: [],
+        selectedDrawingScaleId: null,
+        selectedDrawingIds: [],
+        loaded: false,
+        selectedId: null
       };
       break;
     }
@@ -447,14 +458,15 @@ function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, prop
 
 //Sets one or more properties on one or more drawings and returns the updated list.
 function setProperties<k extends keyof Drawing>(items: Drawing[], changedItems: { key: string, changes: { property: k, value: Drawing[k] }[] }[] ) {
+  const itemsClone = [...items];
   changedItems.forEach((changedDrawing) =>{
-    const i = items.findIndex(d => d.id === changedDrawing.key);
-    const newItem = { ...items[i] };
+    const i = itemsClone.findIndex(d => d.id === changedDrawing.key);
+    const newItem = { ...itemsClone[i] };
     changedDrawing.changes.forEach(change => {
       newItem[change.property] = change.value;
     })
-    items[i] = newItem;
+    itemsClone[i] = newItem;
   });
 
-  return [...items];
+  return [...itemsClone];
 }

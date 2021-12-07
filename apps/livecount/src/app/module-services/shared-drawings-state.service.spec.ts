@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { hot } from '@nrwl/angular/testing';
@@ -39,7 +39,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade,  useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ]
@@ -157,7 +157,7 @@ describe('SharedDrawingsStateService', () => {
 
   it('selectedEstimateId$ should return selected estimate id', () => {
     const emits = [];
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     estimatesFacade.selectedEstimateId$ = of('Estimate Id 1');
 
     const subject = TestBed.inject(SharedDrawingsStateService);
@@ -178,21 +178,20 @@ describe('SharedDrawingsStateService', () => {
   });
 
   it('should saveEstimate', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
     const subject = TestBed.inject(SharedDrawingsStateService);
 
     const estimate = <any>{};
-    const featureScheduleItems = true;
 
-    subject.saveEstimate(estimate, featureScheduleItems);
+    subject.saveEstimate(estimate);
 
-    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems);
+    expect(editEstimateSpy).toHaveBeenCalledWith(estimate);
   });
 
   it('should loadEstimate', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const loadEstimateSpy = spyOn(estimatesFacade, 'loadEstimate');
 
     const subject = TestBed.inject(SharedDrawingsStateService);
@@ -205,7 +204,7 @@ describe('SharedDrawingsStateService', () => {
   });
 
   it('should selectPhysicalDrawing', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     const selectPhysicalDrawingSpy = spyOn(estimatesFacade, 'selectPhysicalDrawing');
 
     const subject = TestBed.inject(SharedDrawingsStateService);

@@ -158,6 +158,52 @@ describe('ContextProcessor', () => {
     });
   });
 
+  describe('canToggleAdders', () => {
+    it('should return false if run is not active', () => {
+      const result = contextProcessor.canToggleAdders({
+        activeRun: false,
+        runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+      } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    describe('if run is active', () => {
+      it(`should return true if run type is connectedLine`, () => {
+        const result = contextProcessor.canToggleAdders({
+          activeRun: true,
+          runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
+        } as ContextInfo);
+        expect(result).toBe(true);
+      });
+
+      [
+        AnnotationsConstants.GROUP_TYPE.areaAnnotation,
+        AnnotationsConstants.GROUP_TYPE.arrow,
+        AnnotationsConstants.GROUP_TYPE.calibrationLine,
+        AnnotationsConstants.GROUP_TYPE.circle,
+        AnnotationsConstants.GROUP_TYPE.connectedPolygon,
+        AnnotationsConstants.GROUP_TYPE.dimensionLine,
+        AnnotationsConstants.GROUP_TYPE.highlighter,
+        AnnotationsConstants.GROUP_TYPE.highlighterLine,
+        AnnotationsConstants.GROUP_TYPE.linkedView,
+        AnnotationsConstants.GROUP_TYPE.rectangle,
+        AnnotationsConstants.GROUP_TYPE.rectangleWorkspace,
+        AnnotationsConstants.GROUP_TYPE.stickyNote,
+        AnnotationsConstants.GROUP_TYPE.searchResults,
+        AnnotationsConstants.GROUP_TYPE.pointGroup,
+        AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
+      ].forEach((groupType) =>
+        it(`should return false if run type is ${groupType}`, () => {
+          const result = contextProcessor.canToggleAdders({
+            activeRun: true,
+            runType: groupType,
+          } as ContextInfo);
+          expect(result).toBe(false);
+        })
+      );
+    });
+  });
+
   describe('canCancelRun', () => {
     it('should return false if run is not active', () => {
       const result = contextProcessor.canCancelRun({
@@ -289,6 +335,87 @@ describe('ContextProcessor', () => {
 
       const result = contextProcessor.canAddToRun({ selectedObject: {} } as ContextInfo);
       expect(result).toBe(true);
+    });
+  });
+
+  describe('canAddPointToLine()', () => {
+    it('should return false if active run is in progress', () => {
+      const result = contextProcessor.canAddPointToLine({ activeRun: true } as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const mock = { activeRun: false, selectedObject: undefined };
+      const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and the selected object supports add point', () => {
+      const mock = { activeRun: false, selectedObject: {} };
+      const supportSpy = spyOn(AnnotationObjectInfo, 'supportAddPointToLine').and.returnValue(true);
+
+      const result = contextProcessor.canAddPointToLine(mock as ContextInfo);
+      
+      expect(result).toBe(true);
+      expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject);
+    });
+  });
+
+  describe('canSplit()', () => {
+    it('should return false if active run is in progress', () => {
+      const mock = { activeRun: true, selectedObject: { id: 'a1' } };
+      const result = contextProcessor.canSplit(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const mock = { activeRun: false, selectedObject: undefined };
+      const result = contextProcessor.canSplit(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and selected object supports merge', () => {
+      const supportSpy = spyOn(AnnotationObjectInfo, 'supportSplit').and.returnValue(true);
+      const mock = {
+        activeRun: false,
+        selectedObject: { id: 'a1' }, 
+        objects: [{ id: 'a1' }],
+        group: [{ id: 'a1' },{ id: 'b2' }]
+      };
+
+      const result = contextProcessor.canSplit(mock as ContextInfo);
+
+      expect(result).toBe(true);
+      expect(supportSpy).toHaveBeenCalledWith(mock.selectedObject, mock.group, mock.objects);
+    });
+  });
+
+  describe('canMerge()', () => {
+    it('should return false if active run is in progress', () => {
+      const mock = { activeRun: true, selectedObject: { id: 'a1' } };
+      const result = contextProcessor.canMerge(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return false if not active run, but selected object is undefined', () => {
+      const mock = { activeRun: false, selectedObject: undefined };
+      const result = contextProcessor.canMerge(mock as ContextInfo);
+      expect(result).toBe(false);
+    });
+
+    it('should return true if not active run and selected object supports merge', () => {
+      const supportSpy = spyOn(AnnotationObjectInfo, 'supportMerge').and.returnValue(true);
+      const mock = {
+        activeRun: false,
+        selectedObject: { id: 'a1' }, 
+        objects: [{ id: 'a1' }],
+        group: [{ id: 'a1' },{ id: 'b2' }]
+      };
+
+      const result = contextProcessor.canMerge(mock as ContextInfo);
+
+      expect(result).toBe(true);
+      expect(supportSpy).toHaveBeenCalledWith(mock.group);
     });
   });
 

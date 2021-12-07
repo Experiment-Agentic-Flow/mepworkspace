@@ -27,6 +27,7 @@ import { SolutionListComponent } from './solution-list/solution-list.component';
 import { SolutionDetailsComponent } from './solution-details/solution-details.component';
 import { MsdsService } from './msds-service/msds.service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { DiscoveryService } from './discovery-service/discovery.service';
 
 @NgModule({
   imports: [
@@ -52,6 +53,7 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
   providers: [
     SolutionService,
     MsdsService,
+    DiscoveryService,
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService }
   ]

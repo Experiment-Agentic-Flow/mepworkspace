@@ -9,8 +9,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/hcui/graphical-takeoff/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
-import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -18,13 +19,11 @@ export class SharedDrawingsStateService extends StateService {
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   enableNewDrawingList$: Observable<boolean>;
-  enableNewScales$: Observable<boolean>;
   userId$: Observable<string>;
   accessToken$: Observable<string>;
   selectedEstimateId$: Observable<string>;
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
-  featureScheduleItems$: Observable<boolean>;
   featureServerlessConversion$: Observable<boolean>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
@@ -46,7 +45,6 @@ export class SharedDrawingsStateService extends StateService {
     const environmentFeatures = environment.features;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
-    this.enableNewScales$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Scales || environmentFeatures.newScales));
     this.enableNewDrawingList$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
@@ -57,7 +55,6 @@ export class SharedDrawingsStateService extends StateService {
     this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
     this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
   }
 
@@ -82,8 +79,8 @@ export class SharedDrawingsStateService extends StateService {
     this.mepAuthenticateFacade.clearToken();
   }
 
-  saveEstimate(estimate: Estimate, featureScheduleItems: boolean) {
-    this.estimatesFacade.editEstimate(estimate, featureScheduleItems);
+  saveEstimate(estimate: Estimate) {
+    this.estimatesFacade.editEstimate(estimate);
   }
 
   loadEstimate(id: string) {

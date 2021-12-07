@@ -5,8 +5,10 @@
   [dataSource]="gridOptions?.dataSource"
   (onSelectionChanged)="onSelectionChanged($event)"
   (onToolbarPreparing)="onToolbarPreparing($event)"
+  (onContentReady)="onGridContentReady($event)"
 >
   <dxo-load-panel indicatorSrc="assets/images/blueSpinner.gif" text=""></dxo-load-panel>
+
   <mep-common-header-cell-templates
     [currencySymbol]="gridOptions.currencySymbol"
     [selectAll]="gridOptions?.selection?.selectAll"
@@ -14,23 +16,25 @@
     (menuItemClick)="gridOptions.selection.menuItemClick($event)"
     (selectionValueChanged)="gridOptions.selection.selectionValueChanged($event)"
   ></mep-common-header-cell-templates>
+
   <mep-common-cell-templates
     [extensionMethods]="gridOptions.extensionMethods"
     [isGroupingApplied]="isGroupingApplied"
   ></mep-common-cell-templates>
 
-  <!-- Transform mepTemplates into dxTemplates -->
+  <!-- Transform mepTemplates specified declaritively into dxTemplates -->
   <ng-container *ngFor="let template of mepTemplateDirectives">
     <div *dxTemplate="let data of template.templateName" data-test="test">
       <ng-container *ngTemplateOutlet="template.tRef; context: { $implicit: data }"></ng-container>
     </div>
   </ng-container>
 
-  <!-- Provide the viewContainerRef where we can inject dxTemplates dynamically that have been specified as part of the grid column options -->
-  <ng-template content-host></ng-template>
+  <!-- Inject dxTemplates that have been specified as part of the grid column options by providing a viewContainerRef -->
+  <ng-template mepContentHost></ng-template>
 
   <mep-toolbar-templates (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
 </dx-data-grid>
+
 <mep-infographic
   *ngIf="isInfoGraphicVisible$ | async"
   id="noDataInfographic"
@@ -38,3 +42,11 @@
   [message]="gridOptions.noDataInfoGraphic.message"
   [imageSrc]="gridOptions.noDataInfoGraphic.imageSrc"
 ></mep-infographic>
+
+<ng-template #columnPickerPopupTemplate>
+  <mep-grid-column-picker
+    [maxHeight]="columnPickerMaxHeight"
+    [items]="columnPickerItems"
+    (selectionChanged)="onColumnPickerSelectionChanged($event)"
+  ></mep-grid-column-picker>
+</ng-template>

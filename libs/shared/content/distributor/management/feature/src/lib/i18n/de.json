@@ -17,6 +17,8 @@
     "searchCriteria": "Suchkriterien",
     "zipCode": "PLZ / Postleitzahl",
     "distance": "Entfernung",
+    "mile": "Meile",
+    "miles": "Meilen",
     "industry": "Branche",
     "search": "Suche",
     "beginYourSearchTextTitle": "Suchkriterien eingeben",

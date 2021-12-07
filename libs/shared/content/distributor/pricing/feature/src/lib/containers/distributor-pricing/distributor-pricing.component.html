@@ -1,0 +1,8 @@
+<div class="distributor-pricing-container bg-white" *transloco="let t; read: 'distributorPricing.priceSettings'">
+  <div class="distributor-pricing-breadcrumbs" *ngIf="(breadcrumbList$ | async).length > 0">
+    <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbList$ | async"> </mep-navigation-breadcrumbs>
+  </div>
+  <div class="content">
+    <router-outlet></router-outlet>
+  </div>
+</div>

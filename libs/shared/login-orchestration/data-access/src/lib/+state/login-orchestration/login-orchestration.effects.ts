@@ -1,11 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { LogoutSuccess, MepAuthenticateActionTypes, MepAuthenticateFacade, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import {
+  LogoutSuccess,
+  MepAuthenticateActionTypes,
+  MepAuthenticateFacade,
+  MepCredentialService,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
 import * as CustomerActions from '@hcworkspace/shared/mep-license-v3/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as LoginOrchestrationActions from './login-orchestration.actions';
-
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -19,7 +24,7 @@ export class LoginOrchestrationEffects {
   setToken$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SetToken),
-      mergeMap(() => [CustomerActions.ClearCustomerState(), CustomerActions.ClearLicenseState()])
+      mergeMap(() => [CustomerActions.ClearCustomerState(), CustomerActions.clearLicenseState()])
     )
   );
 
@@ -64,6 +69,15 @@ export class LoginOrchestrationEffects {
             },
           ]);
         })
+      ),
+    { dispatch: false }
+  );
+
+  navigateEulaPage$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TermsActions.userNeedsToAcceptTerms),
+        tap(() => this.router.navigate(['eula']))
       ),
     { dispatch: false }
   );

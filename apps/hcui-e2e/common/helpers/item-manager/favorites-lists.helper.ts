@@ -1,24 +1,25 @@
 import { browser } from 'protractor/built';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
-import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
+import { LeftHandMenuPage } from '../../../page-models/common/left-hand-menu.page';
 import { NewGraphicalTakeoffPage } from '../../../page-models/estimates/takeoff/new-graphical-takeoff.page';
 import { FavoritesListPage } from '../../../page-models/item-manager/favorites-lists/favorite-list.page';
-import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 
 export class FavoritesListsHelper {
   constructor() {
     this.FavoritesListPage = new FavoritesListPage();
+    this.LeftHandMenuPage = new LeftHandMenuPage();
     this.NavigationHelper = new NavigationHelper();
     this.NewGraphicalTakeoffPage = new NewGraphicalTakeoffPage();
   }
 
   FavoritesListPage: FavoritesListPage;
+  LeftHandMenuPage: LeftHandMenuPage;
   NavigationHelper: NavigationHelper;
   NewGraphicalTakeoffPage: NewGraphicalTakeoffPage;
 
   public async CreateFavoriteList(favoriteListName, region, source, itemToSearch, language?) {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.LeftHandMenuPage.ClickMyContentLink();
     await browser.sleep(500);
     await this.FavoritesListPage.ClickFavoritesListsLink();
     await browser.sleep(500);
@@ -101,7 +102,7 @@ export class FavoritesListsHelper {
   }
 
   public async DeleteFavoritesList() {
-    await this.NavigationHelper.DirectlyTo(PagesResources.ItemManager);
+    await this.LeftHandMenuPage.ClickMyContentLink();
     await browser.sleep(500);
     await this.FavoritesListPage.ClickFavoritesListsLink();
     await browser.sleep(500);
@@ -112,11 +113,10 @@ export class FavoritesListsHelper {
     });
     await browser.sleep(500);
 
-    
     for (let i = 0; i < (await countOfFavorites); i++) {
       await this.FavoritesListPage.ClickDataTestFieldName(i);
       await browser.sleep(500);
-      
+
       if (await this.FavoritesListPage.IsTrashCanIconVisible()) {
         await this.FavoritesListPage.ClickTrashCanIcon();
         await browser.sleep(500);

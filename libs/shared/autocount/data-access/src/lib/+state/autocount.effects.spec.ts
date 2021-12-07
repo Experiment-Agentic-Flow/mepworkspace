@@ -1,0 +1,163 @@
+import { TestBed } from '@angular/core/testing';
+import { SearchResult, SearchTemplate } from '@hcworkspace/shared/autocount/model';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { NxModule } from '@nrwl/angular';
+import { cold, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { Observable, of } from 'rxjs';
+import { AutocountService } from '../services/autocount.service';
+import * as AutocountActions from './autocount.actions';
+import { AutocountEffects } from './autocount.effects';
+import { AutocountFacade } from './autocount.facade';
+
+describe('AutocountEffects', () => {
+  let actions$: Observable<any>;
+  let autocountEffects: AutocountEffects;
+  let autocountService: AutocountService;
+  let autocountFacade: AutocountFacade;
+  let toastService: ToastService;
+
+  beforeEach(() => {
+    autocountService = MockService(AutocountService);
+    spyOnAllFunctions(autocountService);
+
+    autocountFacade = MockService(AutocountFacade);
+
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
+    TestBed.configureTestingModule({
+      imports: [NxModule.forRoot(), TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        AutocountEffects,
+        provideMockActions(() => actions$),
+        { provide: AutocountService, useValue: autocountService },
+        { provide: AutocountFacade, useValue: autocountFacade },
+        { provide: ToastService, useValue: toastService },
+      ],
+    });
+  });
+
+  describe('loadSearches$', () => {
+    it('should dispatch loadSearchesSuccess on success', () => {
+      const data: SearchResult[] = [{ name: 'test1' } as SearchResult, { name: 'test2' } as SearchResult];
+      (autocountService.getPatternResults as jasmine.Spy).and.callFake(() => {
+        return of({ data });
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.loadSearches('test-url') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadSearches$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadSearchesSuccess({
+            drawingUrl: 'test-url',
+            searchResults: data,
+          }),
+        })
+      );
+    });
+
+    it('should dispatch loadSearchesFailure on error', () => {
+      (autocountService.getPatternResults as jasmine.Spy).and.returnValue(cold('#', {}, 'sad thing'));
+      actions$ = hot('-a', { a: AutocountActions.loadSearches('test-url') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.loadSearches$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.loadSearchesFailure({ error: 'sad thing' }),
+        })
+      );
+    });
+  });
+
+  describe('createSearch$', () => {
+    it('should dispatch loadSearches on success', () => {
+      const template = {
+        url: 'test-url',
+      } as SearchTemplate;
+      (autocountService.createPatternSearch as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(template) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.createSearch$).toBeObservable(
+        hot('-a-|', {
+          a: AutocountActions.loadSearches('test-url'),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.createSearchSuccess');
+    });
+
+    it('should dispatch loadSearchesFailure on error', () => {
+      (autocountService.createPatternSearch as jasmine.Spy).and.returnValue(cold('#', {}, 'sad thing'));
+      actions$ = hot('-a', { a: AutocountActions.createPatternSearch({} as SearchTemplate) });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.createSearch$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.createPatternSearchFailure({ error: 'sad thing' }),
+        })
+      );
+    });
+  });
+
+  describe('deleteSearch$', () => {
+    it('should dispatch deletePatternSearchSuccess on success', () => {
+      (autocountService.deletePatternSearchResult as jasmine.Spy).and.callFake(() => {
+        return of(true);
+      });
+      actions$ = hot('-a-|', { a: AutocountActions.deletePatternSearch('searchId') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSearch$).toBeObservable(
+        hot('-a-|', { a: AutocountActions.deletePatternSearchSuccess('searchId') })
+      );
+      expect(toastService.success).toHaveBeenCalledWith('en.autoCount.deleteSearchSuccess');
+    });
+
+    it('should dispatch deletePatternSearchFailure on error', () => {
+      (autocountService.deletePatternSearchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      actions$ = hot('-a', { a: AutocountActions.deletePatternSearch('searchId') });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSearch$).toBeObservable(
+        hot('-a', {
+          a: AutocountActions.deletePatternSearchFailure({
+            searchId: 'searchId',
+            error: 'error',
+          }),
+        })
+      );
+    });
+  });
+
+  describe('deleteSearchFailure$', () => {
+    it('should dispatch loadSearches', () => {
+      actions$ = hot('-a', {
+        a: AutocountActions.deletePatternSearchFailure({
+          searchId: 'searchId',
+          error: 'error',
+        }),
+      });
+
+      autocountFacade.activeDrawingUrl$ = hot('a', { a: 'drawingUrl' });
+
+      autocountEffects = TestBed.inject(AutocountEffects);
+
+      expect(autocountEffects.deleteSearchFailure$).toBeObservable(
+        hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
+      );
+      expect(toastService.error).toHaveBeenCalledWith('en.autoCount.deleteSearchFailed');
+    });
+  });
+});

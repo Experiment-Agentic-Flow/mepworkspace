@@ -1,3 +1,5 @@
+import Constants from '../config/constants';
+
 export interface CanvasTool {
   name: string;
   selectMode: boolean;
@@ -54,7 +56,10 @@ export default class ActiveTool {
     calcLength: 0,
     detailScale: null,
     linePattern: { name: 'Solid', strokeDashArray: null },
-    styleId: 'default'
+    styleId: 'default',
+    circleStyle: Constants.CIRCLE_STYLES.circle,
+    layerId: 'default',
+    pointText: null
   };
 
   static changeProperties(properties) {
@@ -74,17 +79,32 @@ export default class ActiveTool {
     if (props.hasOwnProperty('label')) {
       ActiveTool.properties.label = props.label;
     }
-    if (props.hasOwnProperty('highlighterColor')){
+    if (props.hasOwnProperty('highlighterColor')) {
       ActiveTool.properties.highlighterStroke = props.highlighterColor
     }
-    if (props.hasOwnProperty('highlighterWidth')){
+    if (props.hasOwnProperty('highlighterWidth')) {
       ActiveTool.properties.highlighterWidth = props.highlighterWidth
     }
-    if (props.hasOwnProperty('linePattern')){
+    if (props.hasOwnProperty('linePattern')) {
       ActiveTool.properties.linePattern = props.linePattern;
     }
-    if (props.hasOwnProperty('styleId')){
+    if (props.hasOwnProperty('styleId')) {
       ActiveTool.properties.styleId = props.styleId;
+    }
+    if (props.hasOwnProperty('circleStyle')) {
+      ActiveTool.properties.circleStyle = props.circleStyle;
+    }
+    if (props.hasOwnProperty('radius')) {
+      ActiveTool.properties.radius = props.radius;
+    }
+    if (props.hasOwnProperty('layerId')) {
+      ActiveTool.properties.layerId = props.layerId;
+    }
+    if (props.hasOwnProperty('opacity')) {
+      ActiveTool.properties.opacity = props.opacity;
+    }    
+    if (props.hasOwnProperty('pointText')){
+      ActiveTool.properties.pointText = props.pointText;
     }
   }
 

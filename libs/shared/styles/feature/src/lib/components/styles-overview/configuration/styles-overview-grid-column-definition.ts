@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import {LinePreviewTemplateComponent} from './templates/line-preview-template/line-preview-template.component';
+import {PointStyleTemplateComponent} from './templates/point-style-template/point-style-template.component';
 
 @Injectable({
   providedIn: 'root'
@@ -23,8 +25,12 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'pointStyle',
     caption: this.translocoService.translate('stylesFeature.stylesList.pointStyle'),
     cssClass: 'read-only-cell',
-    width: '10%',
-    allowSorting: true
+    width: '7%',
+    customCellTemplate: {
+      templateName: 'pointStyleTemplate',
+      component: PointStyleTemplateComponent
+    },
+    allowSorting: false
   });
 
   pointSize = createColumnOptions({
@@ -39,7 +45,7 @@ export class StylesOverviewGridColumnDefinition {
     dataField: 'strokeWidth',
     caption: this.translocoService.translate('stylesFeature.stylesList.strokeWidth'),
     cssClass: 'read-only-cell',
-    width: '15%',
+    width: '10%',
     allowSorting: true
   });
 
@@ -60,7 +66,23 @@ export class StylesOverviewGridColumnDefinition {
     caption: this.translocoService.translate('stylesFeature.stylesList.linePattern'),
     cssClass: 'read-only-cell',
     width: '10%',
-    allowSorting: true
+    allowSorting: true,
+    calculateCellValue: (rowData) => {
+      switch (rowData.linePattern) {
+        case LinePatternType.Solid: {
+          return `${this.translocoService.translate('stylesFeature.style.solid')}`;
+        }
+        case LinePatternType.Dashed: {
+          return `${this.translocoService.translate('stylesFeature.style.dashed')}`;
+        }
+        case LinePatternType.Dotted: {
+          return `${this.translocoService.translate('stylesFeature.style.dotted')}`;
+        }
+        case LinePatternType.DashDot: {
+          return `${this.translocoService.translate('stylesFeature.style.dashDot')}`;
+        }
+      }
+    },
   });
 
   highlighterColor = createColumnOptions({
@@ -82,5 +104,15 @@ export class StylesOverviewGridColumnDefinition {
     width: '12%',
     allowSorting: true
   });
+
+  fillColor = createColumnOptions({
+    dataField: 'fillColor',
+    visible: false
+  })
+
+  pointColor = createColumnOptions({
+    dataField: 'pointColor',
+    visible: false
+  })
 
 }

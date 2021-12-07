@@ -1,15 +1,16 @@
 import * as _ from 'lodash';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
 import { combineLatest } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { filter } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { map, take, takeWhile } from 'rxjs/operators';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-estimate-closeout-general-expenses',
@@ -34,7 +35,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
     private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: HcuiEstimatesFacade
   ) {}
 
   ngOnInit() {
@@ -82,11 +83,11 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
           if (this.expenseState.generalExpenseList[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
-            [this.aptrinsic.Activity]: 'General Expenses',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+            [aptrinsicEvents.Activity]: 'General Expenses',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -95,11 +96,11 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
           if (this.expenseState.generalExpenseList[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
-            [this.aptrinsic.Activity]: 'General Expenses',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+            [aptrinsicEvents.Activity]: 'General Expenses',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
 
@@ -108,11 +109,11 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
           if (this.expenseState.generalExpenseList[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
-            [this.aptrinsic.Activity]: 'General Expenses',
-            [this.aptrinsic.Level]: 'Item',
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+            [aptrinsicEvents.Activity]: 'General Expenses',
+            [aptrinsicEvents.Level]: 'Item',
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
           });
         }
       }

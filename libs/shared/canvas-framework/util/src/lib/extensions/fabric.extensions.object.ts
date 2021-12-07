@@ -25,6 +25,7 @@ export class FabricExtensionsObject {
           'id',
           'isIsometric',
           'isoLength',
+          'layerId',
           'length',
           'line1Id',
           'line2Id',
@@ -42,11 +43,13 @@ export class FabricExtensionsObject {
           'svgPath',
           'systemId',
           'styleId',
+          'circleStyle',
           'takeoffId',
           'userId',
           'userName',
           'version',
           'workspaceId',
+          'pointText'
         ]);
         return toObject.apply(this, [propertiesToInclude]);
       };
@@ -92,6 +95,13 @@ export class FabricExtensionsObject {
       }
     };
 
+    fabric.Object.prototype._requestRerender = function () {
+      this.dirty = true;
+      if(this.canvas) {
+        this.canvas.requestRenderAll();
+      }
+    };
+
     function resizeToBoundingBox(obj: fabric.Object) {
       obj.width = distanceBetween(obj.aCoords.tr, obj.aCoords.tl) - obj.strokeWidth;
       obj.height = distanceBetween(obj.aCoords.bl, obj.aCoords.tl) - obj.strokeWidth;
@@ -113,6 +123,7 @@ declare global {
        * recalculating bounding box where necessary
        */
       resizeToScale(): void;
+      _requestRerender(): void;
     }
   }
 }

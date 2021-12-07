@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { Observable } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ActivatedRoute } from '@angular/router';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Observable } from 'rxjs';
+import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimates',
@@ -18,7 +18,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   projectId = null;
 
   constructor(
-    private estimatesFacade: EstimatesFacade,
+    private estimatesFacade: HcuiEstimatesFacade,
     private estimateStateService: StateService,
     private route: ActivatedRoute
   ) {
@@ -48,6 +48,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         const estimateIdList = allEstimates.map((a) => a.id);
         this.estimatesFacade.loadThumbNails(estimateIdList);
       });
+
+    this.estimatesFacade.clearSelectedEstimate();
   }
 
   ngOnDestroy() {

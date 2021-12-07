@@ -5,8 +5,8 @@
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Observable, of } from 'rxjs';
-import { hot } from 'jasmine-marbles/es6';
+import { Observable } from 'rxjs';
+import { hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 
 import * as initActions from './hangers-initialize.actions';
@@ -61,7 +61,7 @@ describe('Initialize Distribution Effects Test', () => {
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
 
     // Act
-    actions = hot('-a', { a: initActions.InitDistribution() });
+    actions = hot('-a', { a: initActions.InitDistribution({ spinnerLabel: 'Processing distribution', spinnerVisible: true }) });
 
     // Assert
     const expected = hot('-a', {
@@ -85,7 +85,7 @@ describe('Initialize Distribution Effects Test', () => {
     });
 
     // Act
-    actions = hot('a', { a: initActions.InitDistribution() });
+    actions = hot('a', { a: initActions.InitDistribution({ spinnerLabel: 'Processing distribution', spinnerVisible: true }) });
 
     // Assert
     const expected = hot('a', {

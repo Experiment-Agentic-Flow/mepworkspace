@@ -11,39 +11,26 @@ import {
 import { Router } from '@angular/router';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
-  beforeEach(waitForAsync(() => {
-    const estimateTakeoffFacadeStub = {
-      isAddTakeoffItemSliderOpened$: of(false),
-    };
-
-    const stateStub = <any>{
-      isSwissRegion$: of(false),
-    };
-
-    TestBed.configureTestingModule({
-      imports: [
-        UiCommonTestDoublesModule,
-        RouterTestingModule,
-        HcuiEstimateTakeoffUiModule.forRoot(),
-        HttpClientTestingModule,
-        TranslocoModule,
-      ],
-      declarations: [EstimateTakeoffComponent],
-      providers: [
-        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: StateService, useFactory: () => stateStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-      ],
-    }).compileComponents();
-  }));
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [
+          UiCommonTestDoublesModule,
+          RouterTestingModule,
+          HcuiEstimateTakeoffUiModule.forRoot(),
+          HttpClientTestingModule,
+          TranslocoModule,
+        ],
+        declarations: [EstimateTakeoffComponent],
+        providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      }).compileComponents();
+    })
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateTakeoffComponent);

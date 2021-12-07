@@ -3,7 +3,7 @@ import { StateService } from '../application-services/state.service';
 import { TakeoffContentService } from './takeoff-content.service';
 import { MockService } from 'ng-mocks';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Catalog, EstimateLineItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { of } from 'rxjs';
 
 describe('TakeoffContentService', () => {
@@ -226,6 +226,7 @@ describe('TakeoffContentService', () => {
             manufacturer: 'item-manufacturer',
             material: 'item-material',
             measureType: ItemMeasureType.Count,
+            origin: Origin.Manual,
             priceLaborUnit: 1,
             priceLaborUnitDisplayValue: '1 item-price-labor-unit-measure',
             quantity: 1,

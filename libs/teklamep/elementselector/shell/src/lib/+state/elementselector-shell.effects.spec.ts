@@ -8,7 +8,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot, cold } from '@nrwl/angular/testing';
+import { hot, cold } from 'jasmine-marbles';
 import * as actions from './elementselector-shell.actions';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import {
@@ -80,6 +80,7 @@ describe('ElementSelectorEffects', () => {
     },
     EditComponent: {
       editComponent: undefined,
+      isComponentLoading: false,
     },
   };
 

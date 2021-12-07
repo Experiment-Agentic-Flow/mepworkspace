@@ -80,16 +80,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  deleteEstimateLineItemSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.deleteLineItemSuccess),
-      switchMap((action) => {
-        this.estimateItemService.reloadItems();
-        return of(EstimateTakeoffActions.deleteLineItemReloadSuccess());
-      })
-    )
-  );
-
   calculateAssemblyPriceLabour$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
@@ -114,16 +104,6 @@ export class EstimateTakeoffEffects {
               return of(EstimateTakeoffActions.calculateAssemblyPriceLaborFailed());
             })
           );
-      })
-    )
-  );
-
-  saveLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.saveLineItem),
-      map((action) => {
-        //a line item with wbs will be created
-        return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
       })
     )
   );

@@ -32,7 +32,7 @@ describe('MepCredentialService', () => {
 
   describe('log in via tpass', () => {
     it('should log in', () => {
-      credentialsService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
+      credentialsService.loginAuthViaTpaas('code', 'product').subscribe((_) => {});
 
       const req = httpTestingController.expectOne('http://service/authentications/authentication/code/product');
       expect(req.request.method).toEqual('POST');
@@ -42,7 +42,7 @@ describe('MepCredentialService', () => {
     });
 
     it('should login and error', () => {
-      credentialsService.loginAuthViaTpass('code', 'product').subscribe((_) => {});
+      credentialsService.loginAuthViaTpaas('code', 'product').subscribe((_) => {});
 
       const req = httpTestingController
         .expectOne('http://service/authentications/authentication/code/product')

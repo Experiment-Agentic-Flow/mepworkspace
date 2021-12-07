@@ -1,11 +1,14 @@
-import { Drawing, Scale } from "@hcworkspace/shared/drawings/data-access";
+import { CanvasSettings, Scale } from "@hcworkspace/data-models/estimate-models";
+import { Drawing } from "@hcworkspace/shared/drawings/data-access";
+import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
-import { CanvasSettings, FeatureToggleData } from "@hcworkspace/data-models/estimate-models";
 
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract allDrawings$: Observable<Drawing[]>;
     abstract allScales$: Observable<Scale[]>;
+    abstract allLayers$: Observable<LayerNode[]>;
     abstract allNewScales$: Observable<Scale[]>;
     abstract allCalibratedScales$: Observable<Scale[]>;
     abstract selectedDrawing$: Observable<Drawing>;
@@ -17,12 +20,15 @@ export abstract class StateService {
     abstract featureFlagData$: Observable<FeatureToggleData>;
     abstract activeDrawingScale$: Observable<Scale>;
     abstract currentDrawingScale$:Observable<any>;
-    abstract enableNewScales$: Observable<boolean>;
+    abstract enableAddersElevation$: Observable<boolean>;
+    abstract enableUnlinkedFeature$ : Observable<boolean>;
     abstract featureAnnotationProperties$: Observable<boolean>;
     abstract featureLayers$: Observable<boolean>;
     abstract featureStyles$: Observable<boolean>;
     abstract activeStyleId$: Observable<string>;
     abstract canvasSettings$: Observable<CanvasSettings>;
+    abstract activeLayerId$: Observable<string>;
+    abstract selectedOrDefaultStyle$: Observable<any>;
 
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
@@ -33,4 +39,5 @@ export abstract class StateService {
     abstract setScaleOnDrawing(scale, activeDrawing): void;
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
+    abstract setActiveLayer(layerId: string);
 }
