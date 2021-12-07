@@ -1,4 +1,5 @@
-import { CanvasSettings, CanvasStyleProperties, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasStyleProperties } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

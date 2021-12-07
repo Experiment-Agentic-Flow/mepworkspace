@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { CanvasSettings, LinePatternType, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { map } from 'rxjs/operators';

@@ -15,6 +15,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -39,7 +40,7 @@ export class SharedAnnotationStateService extends StateService {
   featureLayers$: Observable<boolean>;
   featureStyles$: Observable<boolean>;
   activeStyleId$: Observable<string>;
-  canvasSettings$: Observable<any>;
+  canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<any>;
 
