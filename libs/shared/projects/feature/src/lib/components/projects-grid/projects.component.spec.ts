@@ -222,27 +222,6 @@ describe('ProjectsBaseComponent', () => {
           location: 'after',
         })
       );
-
-      //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
-      // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
-      //   jasmine.objectContaining({
-      //     template: 'dropDownButtonAction',
-      //     location: 'after',
-      //     text: 'projects.create',
-      //   })
-      // );
-      // expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
-      //   jasmine.objectContaining({
-      //     id: 'projectMenuItem',
-      //     text: 'projects.project',
-      //   })
-      // );
-      // expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
-      //   jasmine.objectContaining({
-      //     id: 'estimateMenuItem',
-      //     text: 'projects.estimate',
-      //   })
-      // );
     });
 
     it('should configure the ToolBar on the Grid and add @Input additionalGridToolbarItems', () => {
@@ -299,22 +278,6 @@ describe('ProjectsBaseComponent', () => {
     });
   });
 
-  //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
-  // describe('DropDownButton Toolbar Item', () => {
-  //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
-  //     component.isManageProjectPopUpVisible = false;
-  //     component.isNewProject = false;
-  //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-  //     expect(component.isManageProjectPopUpVisible).toEqual(true);
-  //     expect(component.isNewProject).toEqual(true);
-  //   });
-
-  //   it('Estimate item should throw not implemented error', () => {
-  //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
-  //       'Method not implemented.'
-  //     );
-  //   });
-  // });
   describe('Toolbar Item', () => {
     it('Create Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
       component.isManageProjectPopUpVisible = false;
@@ -331,9 +294,7 @@ describe('ProjectsBaseComponent', () => {
       item.itemClicked('test');
       expect(editSpy).toHaveBeenCalled();
     });
-    // });
 
-    //describe('Delete Toolbar Item', () => {
     it('Delete item should call deleteProject with the selectedProject', () => {
       component.isManageProjectPopUpVisible = false;
       component.selectedProject = <any>'123456';
@@ -480,8 +441,6 @@ describe('ProjectsBaseComponent', () => {
     });
   });
 
-  //});
-
   describe('setToolbarItems', () => {
     it('should configure the ToolBar', () => {
       component.setEmptyGridToolbarItems();
@@ -624,33 +583,6 @@ describe('ProjectsBaseComponent', () => {
     component.ngOnInit();
 
     expect(component.hasProjects).toBeFalsy();
-  });
-
-  describe('delete project is successful', () => {
-    // it('should call deletAllEstimatesForProject if projectIdDeleting is truthy', () => {
-    //   const projectsFacade = TestBed.inject(ProjectsFacade);
-    //   projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-    //   const stateService = TestBed.inject(ProjectSharedFeatureStateServiceInterface);
-    //   const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-    //   component.projectIdDeleting = "56789";
-    //   component.isDataLoaded = false;
-    //   fixture.detectChanges();
-    //   component.ngOnInit();
-    //   expect(deletAllEstimatesSpy).toHaveBeenCalledWith("56789");
-    // });
-    // it('should not call deletAllEstimatesForProject if projectIdDeleting is falsy', () => {
-    //   const projectsFacade = TestBed.inject(ProjectsFacade);
-    //   projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-    //   const stateService = TestBed.inject(ProjectSharedFeatureStateServiceInterface);
-    //   const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-    //   component.projectIdDeleting = undefined;
-    //   component.isDataLoaded = false;
-    //   fixture.detectChanges();
-    //   component.ngOnInit();
-    //   expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
-    //   expect(component.isDataLoaded).toBe(true);
-    //   expect(component.projectIdDeleting).toBeNull();
-    // });
   });
 
   describe('delete project failed', () => {
