@@ -7859,7 +7859,7 @@
       "projectType": "library",
       "root": "libs/shared/projects/model",
       "sourceRoot": "libs/shared/projects/model/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",

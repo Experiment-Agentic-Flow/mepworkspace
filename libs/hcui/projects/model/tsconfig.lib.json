@@ -15,5 +15,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts", "../../../shared/projects/model/src/lib/models/project.ts", "../../../shared/projects/model/src/lib/project-user.ts"]
+  "include": ["**/*.ts"]
 }
