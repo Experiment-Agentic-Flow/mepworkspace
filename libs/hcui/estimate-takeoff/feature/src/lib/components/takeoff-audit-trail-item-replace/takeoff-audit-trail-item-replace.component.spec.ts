@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, ContentChildren, forwardRef, QueryList, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { StateService } from '../../application-services/state.service';
-import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentProvider, EstimateLineItem, Origin } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { CustomItemGridComponent } from '../custom-item-grid/custom-item-grid.component';
@@ -15,6 +15,7 @@ import { ContentSearchComponent } from '@hcworkspace/shared/content-search/featu
 import DataSource from 'devextreme/data/data_source';
 import { TakeoffReplaceItemComponent } from './takeoff-audit-trail-item-replace.component';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-slider-panel',
@@ -53,6 +54,7 @@ describe('TakeoffReplaceItemComponent', () => {
     const estimateLineItemServiceStub: EstimateLineItemService = <any>{
       getDataSourceConfiguration() { },
       addAssemblyItem() { },
+      replaceEstimateLineItem() {},
     };
 
     const estimateTakeoffFacadeStub: EstimateTakeoffFacade = <any> {
@@ -259,6 +261,33 @@ describe('TakeoffReplaceItemComponent', () => {
     expect(component.contentSearchOptions.actions.addSearchItem.isVisible).toEqual(false);
   });
 
+  it('should set selectedItemData on ngOnInit', () => {
+   const selectedLineItem = <any>{
+      id: '345667',
+      catalog: Catalog.Luckins,
+      catalogNumber: '12345',
+      discountMultiplier: 1,
+      estimateId: '1',
+      itemId: '1',
+      itemDescription: 'Test description',
+      itemType: 'itemType',
+      manufacturer: 'test manufacturer',
+      material: ' ',
+      netPrice: 0,
+      origin: Origin.Manual,
+      priceTotal: 0,
+      priceLaborUnit: 100,
+      priceLaborUnitDisplayValue: '100',
+      sizeString: 'No Size'
+    };
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
+    component.ngOnInit();
+
+    expect(component.selectedItemData).toEqual(selectedLineItem);
+  });
+
   describe('onContentSearchReady', () => {
     it('should enable replace item button when a search result item is selected', () => {
       const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
@@ -300,6 +329,141 @@ describe('TakeoffReplaceItemComponent', () => {
       const replaceItem = fixture.debugElement.query(By.css('.replace-item')).nativeElement;
 
       expect(replaceItem.disabled).toEqual(true);
+    });
+  });
+
+  describe('OnReplaceItemClicked', () => {
+    it('should call replaceEstimateLineItem when replace line item', () => {
+      component.itemToReplace = <any>{
+        id: '1234'
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
+      fixture.detectChanges();
+
+      fixture.componentInstance.onReplaceItemClicked();
+
+      expect(replaceLineItemSpy).toHaveBeenCalled();
+      expect(component.showBusy).toBeTruthy();
+    });
+
+    it('should show translated message when replace line item is successfully', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      
+      const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.itemToReplace = <any>{
+        id: '1234'
+      };
+
+      component.selectedItemData = <any>{
+        id: '345667',
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: 'No Size'
+      };
+    
+      const replaceLineItemSpy = spyOn(estimateItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
+      spyOn(translocoService, 'translate').and.returnValue('Error');
+
+      const toatServiceSpy = spyOn(toastService, 'success');
+      fixture.detectChanges();
+
+      fixture.componentInstance.onReplaceItemClicked();
+
+      expect(replaceLineItemSpy).toHaveBeenCalled();
+      expect(toatServiceSpy).toHaveBeenCalledWith('Replaced');
+    });
+
+    it('should emit replacementSuccess and close the panel when replace line item is successfully', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      component.itemToReplace = <any>{
+        id: '1234'
+      };
+
+      component.selectedItemData = <any>{
+        id: '345667',
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: 'No Size'
+      };
+      spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(of({}));
+      const replacementSuccessSpy = spyOn(component.replacementSuccess, 'emit');
+      const sliderOpenSpy = spyOn(component.isOpenChange, 'emit');
+
+      component.onReplaceItemClicked();
+      fixture.detectChanges();
+
+      expect(replacementSuccessSpy).toHaveBeenCalled();
+      expect(sliderOpenSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('should show a translated error message and hide the spinner when item replcement fails', () => {
+      const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+      const translocoService = TestBed.inject(TranslocoService);
+      const toastService = TestBed.inject(ToastService);
+
+      component.itemToReplace = <any>{
+        id: '1234'
+      };
+      component.selectedItemData = <any>{
+        id: '345667',
+        catalog: Catalog.Luckins,
+        catalogNumber: '12345',
+        discountMultiplier: 1,
+        estimateId: '1',
+        itemId: '1',
+        itemDescription: 'Test description',
+        itemType: 'itemType',
+        manufacturer: 'test manufacturer',
+        material: ' ',
+        netPrice: 0,
+        origin: Origin.Manual,
+        priceTotal: 0,
+        priceLaborUnit: 100,
+        priceLaborUnitDisplayValue: '100',
+        sizeString: 'No Size'
+      };
+
+      spyOn(estimateLineItemService, 'replaceEstimateLineItem').and.returnValue(throwError('Error'));
+      spyOn(translocoService, 'translate').and.returnValue('Error');
+
+      const toatServiceSpy = spyOn(toastService, 'error');
+
+      component.onReplaceItemClicked();
+      fixture.detectChanges();
+
+      expect(toatServiceSpy).toHaveBeenCalledWith('Error');
+      expect(component.showBusy).toBeFalsy();
     });
   });
 });

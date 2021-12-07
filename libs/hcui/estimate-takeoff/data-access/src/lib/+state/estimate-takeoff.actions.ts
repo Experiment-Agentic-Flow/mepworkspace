@@ -138,8 +138,8 @@ const estimateTakeoffActions = union({
   setIsLineItemDescriptionUniqueError,
   updateAssemblyItem,
   setIsAuditTrailLoaded: resetIsAuditTrailLoaded,
-  setIsAutoFittingsToggled,
-  auditTrailLoadedSuccess
+  auditTrailLoadedSuccess,
+  setIsAutoFittingsToggled
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
