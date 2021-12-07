@@ -88,4 +88,20 @@ describe('ProjectsResolverService', () => {
     // Assert
     expect(emits[0]).toEqual(false);
   });
+
+  it('null license', () => {
+    const projectsFacade = TestBed.inject(ProjectsFacade);
+    const stateServiceStub = TestBed.inject(HcuiStateService);
+    stateServiceStub.license$ = of(null);
+
+    const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
+    const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
+
+    const emits = [];
+    const service = TestBed.inject(ProjectsResolverService);
+    service.resolve().subscribe((projects) => emits.push(projects));
+
+    expect(setCustomersSpy).toHaveBeenCalled();
+    expect(loadCustomerSpy).toHaveBeenCalled();
+  });
 });
