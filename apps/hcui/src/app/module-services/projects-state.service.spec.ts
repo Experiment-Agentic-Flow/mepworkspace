@@ -90,6 +90,7 @@ describe('ProjectsFeatureStateService', () => {
       expect(emits[0]).toEqual(true);
     });
   });
+  
   describe('userId$', () => {
     it('should provide the userId$', () => {
       const subject = TestBed.inject(ProjectsFeatureStateService);

@@ -71,11 +71,13 @@ describe('ProjectsBaseComponent', () => {
       modifiedBy: 'Ken Adams',
     },
   ];
+
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
     @Input() mepBusySize;
   }
+
   const projectsGridConfigStub = {
     getGridOptions() {
       return {
@@ -307,10 +309,12 @@ describe('ProjectsBaseComponent', () => {
     });
   });
 
-  it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
-    component.isManageProjectPopUpVisible = true;
-    component.onCloseManageProjectPopup();
-    expect(component.isManageProjectPopUpVisible).toEqual(false);
+  describe('Toolbar Item', () => {
+    it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
+      component.isManageProjectPopUpVisible = true;
+      component.onCloseManageProjectPopup();
+      expect(component.isManageProjectPopUpVisible).toEqual(false);
+    });
   });
 
   describe('editProject', () => {
@@ -559,30 +563,30 @@ describe('ProjectsBaseComponent', () => {
 
       expect(component.hasProjects).toBeTruthy();
     });
-  });
 
-  it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of([]));
-    const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
-    component.hasProjects = false;
+    it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of([]));
+      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
+      component.hasProjects = false;
 
-    fixture.detectChanges();
-    component.ngOnInit();
+      fixture.detectChanges();
+      component.ngOnInit();
 
-    expect(clearSpy).toHaveBeenCalled();
-    expect(component.hasProjects).toBeFalsy();
-  });
+      expect(clearSpy).toHaveBeenCalled();
+      expect(component.hasProjects).toBeFalsy();
+    });
 
-  it('should not set hasProjects to true if projects is null', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of(null));
-    component.hasProjects = false;
+    it('should not set hasProjects to true if projects is null', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of(null));
+      component.hasProjects = false;
 
-    fixture.detectChanges();
-    component.ngOnInit();
+      fixture.detectChanges();
+      component.ngOnInit();
 
-    expect(component.hasProjects).toBeFalsy();
+      expect(component.hasProjects).toBeFalsy();
+    });
   });
 
   describe('delete project failed', () => {
