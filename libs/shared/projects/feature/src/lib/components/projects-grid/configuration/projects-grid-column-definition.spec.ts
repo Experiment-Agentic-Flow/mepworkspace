@@ -9,19 +9,69 @@ describe('ProjectsGridColumnDefinition', () => {
       providers: [ProjectsGridColumnDefinition],
     });
   });
- 
+
   describe('configure project columns', () => {
     const cases = [
-      {propertyName: 'name',  expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: "20%" } },
-      {propertyName: 'startDate', expected: { dataField: 'startDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: "20%" }},
-      {propertyName: 'endDate', expected: { dataField: 'endDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
-      {propertyName: 'lastVisited', expected: { dataField: 'lastVisited', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
-      {propertyName: 'modifiedOn', expected: { dataField: 'modifiedOn', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100,width: "20%"  }},
-      {propertyName: 'modifiedBy',  expected: { dataField: 'modifiedBy',  alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: "20%" }},   
-      {propertyName: 'createdOn', expected: { dataField: 'createdOn', alignment: 'left', cssClass: 'read-only-cell', visible: false, sortOrder: 'desc' }},
-    
+      {
+        propertyName: 'name',
+        expected: { dataField: 'name', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: '20%' },
+      },
+      {
+        propertyName: 'startDate',
+        expected: {
+          dataField: 'startDate',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          minWidth: 100,
+          width: '20%',
+        },
+      },
+      {
+        propertyName: 'endDate',
+        expected: { dataField: 'endDate', alignment: 'left', cssClass: 'read-only-cell', minWidth: 100, width: '20%' },
+      },
+      {
+        propertyName: 'lastVisited',
+        expected: {
+          dataField: 'lastVisited',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          minWidth: 100,
+          width: '20%',
+        },
+      },
+      {
+        propertyName: 'modifiedOn',
+        expected: {
+          dataField: 'modifiedOn',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          minWidth: 100,
+          width: '20%',
+        },
+      },
+      {
+        propertyName: 'modifiedBy',
+        expected: {
+          dataField: 'modifiedBy',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          minWidth: 100,
+          width: '20%',
+        },
+      },
+      {
+        propertyName: 'createdOn',
+        expected: {
+          dataField: 'createdOn',
+          alignment: 'left',
+          cssClass: 'read-only-cell',
+          visible: false,
+          sortOrder: 'desc',
+        },
+      },
     ];
-    cases.forEach(testData => {
+    cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
         transloco.translate = <T>() => {
