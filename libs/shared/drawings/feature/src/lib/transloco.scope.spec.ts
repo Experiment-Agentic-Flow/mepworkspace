@@ -8,7 +8,7 @@ describe('Shared drawing feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const drawingsKeys = ["dragAndDrop", "browseFiles", "searchByDrawingName", "uploaded", "takeOffWithDrawings", "takeOffWithoutDrawings", "continue", "selectSystems", "nextTakeOff"];
+    const drawingsKeys = ["deleteDrawing","cannotDeleteMessage","cannotDeleteHeader","sureToDelete","dragAndDrop", "browseFiles", "searchByDrawingName", "uploaded", "takeOffWithDrawings", "takeOffWithoutDrawings", "continue", "selectSystems", "nextTakeOff"];
     const takeoffKeys =  ["uploadNewDrawing", "drawingScaleMessage", "canBeginTakeoff", "manageDrawingList", "annotateOnDrawingMessage", "customDrawingNotification", "footer", "drawingPopup", "drawingScale"];
     const footerKeys = ["unableToRotate", "rotateLeft", "rotateRight"];
     const drawingPopupKeys = ["uploadYourDrawings", "addDrawing", "drawingName", "drawingCode", "drawingNameRequired", "deleteDrawing", "noDrawing", "uniqueDrawingName", "removeDrawing", "removeInUseDrawing", "removeSavedDrawingFirstPart", "removeSavedDrawingSecondPart"];

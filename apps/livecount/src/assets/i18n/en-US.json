@@ -28,24 +28,7 @@
     "takeoff": "Takeoff"
   },
   "drawings": {
-    "title": "Upload your drawings",
-    "dragAndDrop": "Drag and drop your files here OR",
-    "browseFiles": "Browse files",
-    "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded",
-    "editDrawingName": "Failed to update the drawing name to ",
-    "deleteDrawing": "Delete drawing",
-    "cannotDeleteHeader": "Unable to delete drawing",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "calibrate": {
-      "title": "Calibrate Drawing",
-      "titleWorkspace": "Calibrate Workspace",
-      "message": "Click on the drawing to draw the distance between two known points.",
-      "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Meters",
-      "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
-    }
+    "editDrawingName": "Failed to update the drawing name to "
   },
   "ticksheet": {
     "noDrawing": "No drawing"
@@ -215,7 +198,7 @@
     "takeoff": "Takeoff",
     "settings": "Settings"
   },
-  "settingsMenu": {  
+  "settingsMenu": {
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
     "signOutConfirm": "Are you sure you want to sign out?",

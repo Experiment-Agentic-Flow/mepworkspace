@@ -3,6 +3,10 @@
   "create": "Créer",
   "cancel": "Annuler",
   "drawings": {
+    "deleteDrawing": "Supprimer le dessin",
+    "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
+    "cannotDeleteHeader": "Impossible de supprimer le dessin",
+    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
     "browseFiles": "Parcourer les fichiers",
     "searchByDrawingName": "Chercher par nom de dessin",

@@ -299,33 +299,13 @@
     "errorPageButtonText": "Log Out"
   },
   "drawings": {
-    "title": "Upload your drawings",
-    "dragAndDrop": "Drag and drop your files here OR",
-    "browseFiles": "Browse files",
-    "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded",
-    "continueWithoutDrawings": "Continue without drawings",
-    "deleteDrawing": "Delete drawing",
-    "delete": "Delete",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "cannotDeleteHeader": "Unable to delete drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "calibrate": {
-      "title": "Calibrate Drawing",
-      "titleWorkspace": "Calibrate Workspace",
-      "message": "Click on the drawing to draw the distance between two known points.",
-      "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Metres",
-      "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
-    }
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
