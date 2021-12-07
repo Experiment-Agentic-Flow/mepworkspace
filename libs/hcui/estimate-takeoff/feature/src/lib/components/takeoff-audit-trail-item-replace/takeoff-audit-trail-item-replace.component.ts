@@ -36,7 +36,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
-  showBusy = false;
   selectedItemData: EstimateLineItem;
 
   constructor(
@@ -111,7 +110,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onReplaceItemClicked() {
-    this.showBusy = true;
     this.estimateItemService.replaceEstimateLineItem(this.itemToReplace.id, this.selectedItemData).subscribe(
       () => {
         this.toastService.success('Replaced');
@@ -119,7 +117,6 @@ export class TakeoffReplaceItemComponent implements OnInit {
         this.replacementSuccess.emit();
       },
       () => {
-        this.showBusy = false;
         this.toastService.error('Error');
         this.changeDetectorRef.markForCheck();
       }
