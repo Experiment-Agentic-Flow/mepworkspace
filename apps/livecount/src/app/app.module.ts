@@ -56,7 +56,7 @@ import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
-import { SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
+import { GainsightConfigService, SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
@@ -114,6 +114,7 @@ import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { SharedLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/login-orchestration/data-access';
 import { estimateTranslations } from './override-translations/estimates/estimate-translations';
+import { gainsightConfig } from './module-configs/gainsight.config';
 
 @NgModule({
   declarations: [AppComponent, NavHeaderComponent, CurentUserComponent],
@@ -206,6 +207,10 @@ import { estimateTranslations } from './override-translations/estimates/estimate
     {
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig as HcuiEstimatesConfig,
+    },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
     },
     NotificationsFacade,
     OrchestrationFacade,
