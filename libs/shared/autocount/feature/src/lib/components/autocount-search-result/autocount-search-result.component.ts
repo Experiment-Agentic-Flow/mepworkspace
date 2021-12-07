@@ -64,10 +64,10 @@ export class AutoCountSearchResultComponent {
   }
 
   onReviewOnDrawing() {
-    const drawReviewResults: ReviewResults = {
+    const reviewResults: ReviewResults = {
       searchId: this.searchId,
       matches: this.filteredMatches,
     };
-    this.reviewOnDrawing.emit(drawReviewResults);
+    this.reviewOnDrawing.emit(reviewResults);
   }
 }

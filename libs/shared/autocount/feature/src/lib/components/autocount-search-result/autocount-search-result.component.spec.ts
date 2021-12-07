@@ -304,4 +304,91 @@ describe('AutoCountSearchResultComponent', () => {
       })
     );
   });
+
+  describe('onReviewOnDrawing', () => {
+    it('should emit onReviewOnDrawing', () => {
+      const searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+        ],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
+
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+      
+      const reviewResult = {
+        searchId: searchResult.searchId,
+        matches: searchResult.matches,
+      };
+
+      const reviewOnDrawingSpy = spyOn(component.reviewOnDrawing, 'emit');
+
+      component.onReviewOnDrawing();
+
+      expect(reviewOnDrawingSpy).toHaveBeenCalledWith(reviewResult);
+    });
+  });
 });

@@ -10,7 +10,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService, TOOLS, SaveType } from '@hcworkspace/shared/canvas-framework/util';
+import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService, TOOLS, SaveType, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
 import { TranslocoService } from '@ngneat/transloco';
@@ -134,7 +134,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private scalesService: ScalesService,
     private toolsProvider: ToolsProvider,
-    private activeCanvasService: ActiveCanvasService
+    private activeCanvasService: ActiveCanvasService,
+    private canvasManager: CanvasManager
   ) {
     this.activeCommand$ = this.annotationsFacade.activeCanvasCommand$;
   }
@@ -311,12 +312,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest([
-      this.activeCanvasService.activeTool$,
-      this.activeCanvasService.reviewOnDrawingInProgress$,
-    ])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([activeTool, isReviewOnDrawingInProgress]) => {
+
+      this.activeCanvasService.activeTool$.pipe(takeWhile(() => this.alive)).subscribe((activeTool) => {
         this.activeTool = activeTool;
 
         if (this.activeTool !== 'connectedLine') {
@@ -325,11 +322,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
 
         const isAutoCountTool = activeTool === TOOLS.autoCount;
-        this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
+        this.configAutoCountToaster(isAutoCountTool, this.activeCanvasService.isReviewOnDrawingInProgress);
         if (isAutoCountTool) {
           this.isAutoCountSearchResultVisibleSubject.next(false);
         }
       });
+
+      this.activeCanvasService.reviewOnDrawingInProgress$
+        .pipe(takeWhile(() => this.alive))
+        .subscribe((isReviewOnDrawingInProgress) => {
+          const isAutoCountTool = this.activeTool === TOOLS.autoCount;
+          this.configAutoCountToaster(isAutoCountTool, isReviewOnDrawingInProgress);
+        });
 
       this.isAutoCountSearchPatternVisible$
         .pipe(takeWhile(() => this.alive))
@@ -1101,8 +1105,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   private removeReviewAnnotations(searchId: string) {
-    const command = this.toolsService.buildSimpleCommand(COMMAND.removeReviewAnnotations, searchId);
-    this.setActiveCommand(command);
+    this.canvasManager.removeReviewAnnotations(searchId);
   }
 
   onCloseAutoCountSearchResult(): void {
