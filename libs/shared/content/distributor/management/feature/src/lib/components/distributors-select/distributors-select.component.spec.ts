@@ -8,6 +8,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { DistributorsSelectComponent } from './distributors-select.component';
 import { DistributorsSelectGridConfig } from './configuration/distributors-select-grid.config';
+import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('DistributorsSelectComponent', () => {
   let component: DistributorsSelectComponent;
@@ -54,26 +55,6 @@ describe('DistributorsSelectComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all MyDistributors', () => {
-    const distributors = <any>[
-      {
-        distributorId: '1',
-        distributorName: 'Distributor one',
-      },
-      {
-        distributorId: '2',
-        distributorName: 'Distributor two',
-      },
-    ];
-    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-    distributorManagementFacade.myDistributors$ = of(distributors);
-
-    const fixture = TestBed.createComponent(DistributorsSelectComponent);
-    fixture.detectChanges();
-
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-    expect(mepGrid.gridOptions.dataSource).toEqual(distributors);
-  });
 
   describe('distributorsGrid', () => {
     it('grid selection should emit selected distributors', () => {
@@ -84,6 +65,23 @@ describe('DistributorsSelectComponent', () => {
       mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
 
       expect(emitSpy).toHaveBeenCalledWith(distributorsMock);
+    });
+
+    it('should filter approved distributor connections', () => {
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.myDistributors$ = of(<any>[
+        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
+        { distributorId: '2', name: 'example2', status: DistributorStatus.Rejected },
+        { distributorId: '3', name: 'example3', status: DistributorStatus.Submitted },
+        { distributorId: '4', name: 'example4', status: DistributorStatus.Available },
+      ]);
+
+      component.ngOnInit();
+      fixture.detectChanges();
+
+      expect(component.gridOptions.dataSource).toEqual([
+        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved }
+      ]);
     });
 
     describe('configuration', () => {

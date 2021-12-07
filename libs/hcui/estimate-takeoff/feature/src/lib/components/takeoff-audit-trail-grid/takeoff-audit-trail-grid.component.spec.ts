@@ -67,7 +67,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get featureReplaceLineItem$() {
         return of();
-      }
+      },
+      get selectedEstimate$() {
+       return of();
+      },
     };
 
     const toastServiceStub = MockService(ToastService);

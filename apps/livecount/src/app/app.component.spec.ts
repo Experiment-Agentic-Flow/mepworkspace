@@ -12,6 +12,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
+import { LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 const notificationsFacadeStub: NotificationsFacade = <any>{
   notificationsStatus$: of(),
@@ -35,6 +36,13 @@ describe('AppComponent', () => {
         { provide: NotificationsFacade, useFactory: () => notificationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket(): void {},
+            }),
+        },
       ],
     }).compileComponents();
   });
@@ -50,7 +58,7 @@ describe('AppComponent', () => {
     const app = fixture.componentInstance;
     expect(app.title).toEqual('livecount');
   });
- 
+
 
   it('it should set title as estimate name if the menu type is Jobs', () => {
     const fixture = TestBed.createComponent(AppComponent);
@@ -89,5 +97,14 @@ describe('AppComponent', () => {
 
       expect(navigationFacadeSpy).toHaveBeenCalledWith(undefined);
     });
+  });
+
+  it('should call initLogRocket', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    const logRocketService = TestBed.inject(LogRocketService);
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    app.ngOnInit();
+    expect(initLogRocketSpy).toHaveBeenCalled();
   });
 });

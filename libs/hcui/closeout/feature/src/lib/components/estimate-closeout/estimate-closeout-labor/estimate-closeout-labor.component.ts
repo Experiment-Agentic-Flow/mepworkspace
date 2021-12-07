@@ -5,9 +5,10 @@ import { Observable } from 'rxjs';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import * as _ from 'lodash';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-estimate-closeout-labor',
@@ -79,11 +80,11 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
             }
             bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeBurden, {
-            [this.aptrinsic.TableType]: tableType,
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
-            [this.aptrinsic.AreBothPopulated]: bothPopulated,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeBurden, {
+            [aptrinsicEvents.TableType]: tableType,
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
+            [aptrinsicEvents.AreBothPopulated]: bothPopulated,
           });
         }
 
@@ -100,18 +101,18 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
             }
             bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeFringe, {
-            [this.aptrinsic.TableType]: tableType,
-            [this.aptrinsic.IsChange]: changed,
-            [this.aptrinsic.Value]: this.value,
-            [this.aptrinsic.AreBothPopulated]: bothPopulated,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeFringe, {
+            [aptrinsicEvents.TableType]: tableType,
+            [aptrinsicEvents.IsChange]: changed,
+            [aptrinsicEvents.Value]: this.value,
+            [aptrinsicEvents.AreBothPopulated]: bothPopulated,
           });
         }
 
         if (this.key === 'description') {
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, {
-            [this.aptrinsic.RowNum]: this.index,
-            [this.aptrinsic.NewName]: this.value,
+          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeCalcLaborName, {
+            [aptrinsicEvents.RowNum]: this.index,
+            [aptrinsicEvents.NewName]: this.value,
           });
         }
       }
