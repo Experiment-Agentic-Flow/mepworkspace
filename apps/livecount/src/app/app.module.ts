@@ -56,7 +56,7 @@ import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/drawings/feature';
-import { GainsightModule } from '@hcworkspace/gainsight';
+import { SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/autocount/feature';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/annotations/feature';
@@ -144,7 +144,7 @@ import { estimateTranslations } from './override-translations/estimates/estimate
     HotkeyModule.forRoot(),
     HcuiEstimatesDataAccessModule, // will need to use the shared data-access module once the feature part is shared as well
     // LivecountGraphicalTakeoffFeatureModule,
-    GainsightModule.forRoot({} as any), // TODO: add config
+    SharedGainsightDataAccessModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
     LoggerModule.forRoot({} as any), //TODO: add config
     TranslocoModule,

@@ -1407,4 +1407,31 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
   });
+
+  describe('updateObjectStyle', () => {
+    it('should update styles with given opacity', () => {
+      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string, opacity: number };
+      groupObj1 = {
+        groupId: 'gid1',
+        id: 'go1',
+        text: 'text',
+        set: jasmine.createSpy('set'),
+        dirty: true,
+        type: 'circle',
+        opacity: 0,
+      };
+      spyResults.Selector.getObjectGroup = [groupObj1];      
+      const properties = { groupId: 'gid1', text: 'text', opacity: 0.5 };
+      spyOn(canvasManager, 'saveObjects');
+      
+      canvasManager.updateObjectStyle(properties);   
+      
+      const callArgs = (groupObj1.set as jasmine.Spy).calls.first().args[0];
+
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(Selector.getObjectGroup).toHaveBeenCalled();
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();      
+      expect(callArgs.opacity).toEqual(0.5);
+    });
+  });
 });
