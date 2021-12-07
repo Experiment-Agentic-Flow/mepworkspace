@@ -66,7 +66,7 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
     this.applyPerformanceLevel(this.performanceSettingsViewModel.performanceLevel);
   }
 
-  onPerformanceLevelChange(e) {
+  onPerformanceLevelChange(e: { target: { value: PerformanceLevels } }) {
     this.applyPerformanceLevel(e.target.value);
   }
 
