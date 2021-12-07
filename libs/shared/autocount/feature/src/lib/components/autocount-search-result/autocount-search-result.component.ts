@@ -17,6 +17,7 @@ export class AutoCountSearchResultComponent {
   dateTimeFormat: string;
   remainingSelectionCount = 0;
   ignoreCounted = false;
+  allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
 
   constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
@@ -35,14 +36,23 @@ export class AutoCountSearchResultComponent {
       if (!searchResult) {
         return;
       }
+
       searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
+
       searchResult.matches.forEach((match) => (match.selected = true));
+      this.allResultsSelected = true;
 
       this.remainingSelectionCount = searchResult.matches.length; // TODO: will be updated in a future story
 
       this.filteredMatches = searchResult.matches.filter(
         (match) => !(searchResult.matches && this.ignoreCounted && match.counted)
       );
+    });
+  }
+
+  selectAll(state: boolean) {
+    this.filteredMatches.forEach((match) => {
+      match.selected = state;
     });
   }
 

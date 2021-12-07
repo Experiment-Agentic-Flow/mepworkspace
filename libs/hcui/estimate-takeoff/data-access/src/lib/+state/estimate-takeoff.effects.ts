@@ -108,16 +108,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  saveLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.saveLineItem),
-      map((action) => {
-        //a line item with wbs will be created
-        return EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: action.estimateItem, node: action.node });
-      })
-    )
-  );
-
   buildLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.buildLineItem),

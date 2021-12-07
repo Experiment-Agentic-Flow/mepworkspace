@@ -129,6 +129,7 @@ export class CanvasManager {
       } else {
         elevationChanged = false;
       }
+      const previousElevation = currentElevation;
       currentElevation = objects[obj].elevation;
       if (elevationChanged) {
         var crossPoint: any = {};
@@ -146,19 +147,17 @@ export class CanvasManager {
         bindInfo.radius = objects[obj].radius;
         bindInfo.bindObj = objects[obj];
 
-        if (objects[obj].elevation !== 0) {
-          var indicatorStyle =
-            objects[obj].elevation > 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-          crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
-          _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
-          _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
-          var elevationText = Decoration.drawElevationText(
-            objects[obj].elevation,
-            Config.DRAWINGSCALE.drawingUoM.abbreviation,
-            null
-          );
-          _this.decoration.attach(bindInfo.bindObj, elevationText, true);
-        }
+        var indicatorStyle =
+          previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+        crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+        _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
+        _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
+        var elevationText = Decoration.drawElevationText(
+          objects[obj].elevation,
+          Config.DRAWINGSCALE.drawingUoM.abbreviation,
+          null
+        );
+        _this.decoration.attach(bindInfo.bindObj, elevationText, true);
 
         if (bindInfo.bindObj.decorations) {
           bindInfo.bindObj.updateDecorations(false);
@@ -171,6 +170,14 @@ export class CanvasManager {
       if (object.type === 'circle' && object.adder && object.adder > 0) {
         var adderText = Decoration.drawAdderText(object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
         _this.decoration.attach(object, adderText, true);
+        object.updateDecorations(false);
+        object.showDecorations(true);
+      }
+
+
+      if (object.type === 'circle' && object.pointText) {
+        const pointText = Decoration.drawText(object.pointText, <any>{ "position": (object.adder && object.adder > 0) ? "bottom-right" : "top-right" });
+        _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
       }
@@ -319,7 +326,7 @@ export class CanvasManager {
       new DimensionLineTool(this.connection, this.dataSerializer, this.decoration, this.workspaceUtil),
       new HighlighterLineTool(this.connection, this.dataSerializer),
       new RectangleWorkspaceTool(),
-      new PointGroupTool(this.dataSerializer, this.utilities),
+      new PointGroupTool(this.dataSerializer, this.utilities, this.decoration),
       new ConnectedLineTool(
         this.connection,
         this.cursorEventsProcessor,
@@ -544,7 +551,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -872,8 +879,10 @@ export class CanvasManager {
           strokeWidth:
             objectGroup[obj].groupType === 'stickyNote' ? objectGroup[obj].strokeWidth : properties.strokeWidth,
           styleId: properties.styleId,
+          pointText: properties.pointText,
           circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
           radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
+          opacity: properties.opacity,
         });
 
         this.utilities.setObjectSpecialStyle(objectGroup[obj]);
@@ -1079,7 +1088,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => {},
+          cancelCallback: () => { },
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {

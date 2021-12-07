@@ -22,7 +22,6 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureProWBS$: EMPTY,
       featureTruEstCXSupplierPricing$: EMPTY,
     };
 
@@ -364,17 +363,6 @@ describe('SummaryFeatureStateService', () => {
     subject.estimateWbsTrees$.subscribe((e) => emits.push(e));
 
     expect(emits[0]).toEqual(wbsTreeList);
-  });
-
-  it('should set "isFeatureProWbsEnabled$" to value of "featureProWBS$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProWBS$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isFeatureProWbsEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
   });
 
   it('should call the checkForPriceUpdate within the luckins facade', () => {

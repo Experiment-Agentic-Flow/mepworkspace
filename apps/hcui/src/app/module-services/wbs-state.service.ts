@@ -13,7 +13,6 @@ export class WbsStateApiService extends WbsStateService {
   companySettings$: Observable<CompanySettings>;
   estimateRegion$: Observable<Region>;
   estimateIndustry$: Observable<DiscriminatorIndustry>;
-  featureProWBS$: Observable<boolean>;
   featureProFixedWBS$: Observable<boolean>;
   estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
 
@@ -28,7 +27,6 @@ export class WbsStateApiService extends WbsStateService {
     this.companySettings$ = this.appSettingsFacade.companySettings$;
     this.estimateIndustry$ = this.hcuiEstimatesFacade.selectedEstimateIndustry$;
     this.estimateRegion$ = this.hcuiEstimatesFacade.selectedEstimateRegion$;
-    this.featureProWBS$ = this.licenseFacade.featureProWBS$;
     this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;
     this.estimateWbsTreeList$ = this.hcuiEstimatesFacade.wbsTreeList$;
   }

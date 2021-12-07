@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { linePatternMap, Scale, ScaleType} from '@hcworkspace/data-models/estimate-models';
+import { linePatternMap, Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { StateService } from '@hcworkspace/shared/annotations/feature';
 import { Drawing, DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
@@ -14,13 +14,14 @@ import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
+  allLayers$: Observable<LayerNode[]>;
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
@@ -69,6 +70,7 @@ export class SharedAnnotationStateService extends StateService {
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.lcFeatures$ = of(true);
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.allLayers$ = this.layersFacade.layers$;
     this.allScales$ = this.drawingsFacade.allScales$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
@@ -103,20 +105,26 @@ export class SharedAnnotationStateService extends StateService {
     );
     this.canvasSettings$ = this.userSettingsFacade.canvasSettings$;
     this.activeLayerId$ = this.layersFacade.activeLayerId$;
-    this.selectedOrDefaultStyle$ = this.stylesFacade.activeStyle$.pipe(map(style => {
-      return  {
-        fill: style.fillColor,
-        stroke: style.lineColor,
-        strokeWidth: style.strokeWidth,
-        vertexStroke: style.pointColor,
-        highlighterColor: style.highlighterColor,
-        highlighterWidth: style.highlighterWidth,
-        linePattern: linePatternMap[style.linePattern],
-        styleId: style.id,
-        circleStyle: style.pointStyle,
-        radius: style.pointSize
-      };
-    }));
+
+    this.selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
+      map(([style, layerId]) => {
+        return {
+          fill: style.fillColor,
+          stroke: style.lineColor,
+          strokeWidth: style.strokeWidth,
+          vertexStroke: style.pointColor,
+          highlighterColor: style.highlighterColor,
+          highlighterWidth: style.highlighterWidth,
+          linePattern: style.linePattern,
+          styleId: style.id,
+          circleStyle: style.pointStyle,
+          radius: style.pointSize,
+          layerId: layerId,
+          transparency: style.transparency,
+          pointText: style.pointText,
+          opacity: style.opacity
+        };
+      }));
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {
