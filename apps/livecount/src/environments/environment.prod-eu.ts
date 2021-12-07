@@ -37,7 +37,7 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
-  symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
+  symbolPointsURI: 'https://livecount.trimble.co.uk/symbolpoint',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {

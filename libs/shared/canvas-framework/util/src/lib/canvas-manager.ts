@@ -129,6 +129,7 @@ export class CanvasManager {
       } else {
         elevationChanged = false;
       }
+      const previousElevation = currentElevation;
       currentElevation = objects[obj].elevation;
       if (elevationChanged) {
         var crossPoint: any = {};
@@ -147,7 +148,7 @@ export class CanvasManager {
         bindInfo.bindObj = objects[obj];
 
         var indicatorStyle =
-          objects[obj].elevation >= 0 ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
+          previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
         crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
         _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
         _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
@@ -881,6 +882,7 @@ export class CanvasManager {
           pointText: properties.pointText,
           circleStyle: objectGroup[obj].groupType !== 'circle' ? properties.circleStyle : objectGroup[obj].circleStyle,
           radius: objectGroup[obj].groupType !== 'circle' ? properties.radius : objectGroup[obj].radius,
+          opacity: properties.opacity,
         });
 
         this.utilities.setObjectSpecialStyle(objectGroup[obj]);

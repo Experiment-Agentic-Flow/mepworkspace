@@ -2,28 +2,38 @@ import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { diff } from 'deep-object-diff';
-import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  MaterialPricingModel,
+  LaborPricingModel,
+  RentalEquipmentPricingModel,
+  GeneralExpensePricingModel,
+  SubContractorsPricingModel,
+} from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',
-  styleUrls: ['./finalmaster.component.scss']
+  styleUrls: ['./finalmaster.component.scss'],
 })
 export class FinalmasterComponent implements OnInit, OnDestroy {
-
   @Input() currencySymbol$: Observable<string>;
   isV2Estimate: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService, private estimatesFacade: HcuiEstimatesFacade) { }
-  alive= true;
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private aptrinsic: AptrinsicService,
+    private estimatesFacade: HcuiEstimatesFacade
+  ) {}
+  alive = true;
   materialPricingModel: MaterialPricingModel;
   materialPricingState: MaterialPricingModel;
 
-  laborPricingModel: LaborPricingModel
+  laborPricingModel: LaborPricingModel;
   laborPricingState: LaborPricingModel;
 
   rentalEquipmentPricingModel: RentalEquipmentPricingModel;
@@ -71,135 +81,180 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
     });
   }
 
-  onMaterialChanged(e){
+  onMaterialChanged(e) {
     this.aptriniscHandleMaterialChange(e);
     this.isV2Estimate ? this.closeoutFacade.updateMaterialUsingLineItemData(e) : this.closeoutFacade.updateMaterial(e);
   }
 
-  onLaborChanged(e){
+  onLaborChanged(e) {
     this.aptriniscHandleLaborChange(e);
     this.isV2Estimate ? this.closeoutFacade.updateLaborUsingLineItemData(e) : this.closeoutFacade.updateLabor(e);
   }
 
-  onRentalEquipmentChanged(e: RentalEquipmentPricingModel){
+  onRentalEquipmentChanged(e: RentalEquipmentPricingModel) {
     this.aptrinsicHandleRentalEquipmentChange(e);
-    this.isV2Estimate ? this.closeoutFacade.updateRentalEquipmentUsingLineItemData(e) : this.closeoutFacade.updateRentalEquipment(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateRentalEquipmentUsingLineItemData(e)
+      : this.closeoutFacade.updateRentalEquipment(e);
   }
 
-  onGeneralExpenseChanged(e){
+  onGeneralExpenseChanged(e) {
     this.aptriniscHandleGeneralExpenseChange(e);
-    this.isV2Estimate ? this.closeoutFacade.updateGeneralExpenseUsingLineItemData(e) : this.closeoutFacade.updateGeneralExpense(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateGeneralExpenseUsingLineItemData(e)
+      : this.closeoutFacade.updateGeneralExpense(e);
   }
 
-
-  onSubContractorsChanged(e){
+  onSubContractorsChanged(e) {
     this.aptrinsicHandleContractorChange(e);
-    this.isV2Estimate ? this.closeoutFacade.updateSubContractorsUsingLineItemData(e) : this.closeoutFacade.updateSubContractors(e);
+    this.isV2Estimate
+      ? this.closeoutFacade.updateSubContractorsUsingLineItemData(e)
+      : this.closeoutFacade.updateSubContractors(e);
   }
 
   //  ** begin aptrinsic
 
   iterate(obj) {
     if (obj) {
-      Object.keys(obj).forEach(key => {
-
+      Object.keys(obj).forEach((key) => {
         const parse = Number(key);
 
-        if( !isNaN(parse)) {
+        if (!isNaN(parse)) {
           this.index = parse;
         }
         if (typeof obj[key] === 'object') {
-          this.iterate(obj[key])
-        }
-        else {
+          this.iterate(obj[key]);
+        } else {
           this.key = key;
           this.value = obj[key];
         }
-      })
+      });
     }
   }
-
 
   aptriniscHandleMaterialChange(e) {
     var ekp = diff(this.materialPricingState, e);
     this.iterate(ekp);
-    if (this.key === "tax") {
+    if (this.key === 'tax') {
       let changed = true;
-      if(this.materialPricingState.tax === 0) {
+      if (this.materialPricingState.tax === 0) {
         changed = false;
       }
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Material", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+        [aptrinsicEvents.Activity]: 'Material',
+        [aptrinsicEvents.Level]: 'Item',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: this.value,
+      });
     }
-    if (this.key === "overhead") {
+    if (this.key === 'overhead') {
       let changed = true;
-      if( this.materialPricingState.overhead === 0 ) {
+      if (this.materialPricingState.overhead === 0) {
         changed = false;
       }
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Material", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+        [aptrinsicEvents.Activity]: 'Material',
+        [aptrinsicEvents.Level]: 'Item',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: this.value,
+      });
     }
-    if (this.key === "markup") {
+    if (this.key === 'markup') {
       let changed = true;
-      if( this.materialPricingState.markup === 0) {
+      if (this.materialPricingState.markup === 0) {
         changed = false;
       }
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Material", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+        [aptrinsicEvents.Activity]: 'Material',
+        [aptrinsicEvents.Level]: 'Item',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: this.value,
+      });
     }
   }
 
   aptriniscHandleLaborChange(e) {
     var ekp = diff(this.laborPricingState, e);
     this.iterate(ekp);
-    if (this.key === "tax") {
+    if (this.key === 'tax') {
       let changed = true;
-      if(this.laborPricingState.tax === 0) {
+      if (this.laborPricingState.tax === 0) {
         changed = false;
       }
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Labor", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
-
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+        [aptrinsicEvents.Activity]: 'Labor',
+        [aptrinsicEvents.Level]: 'Item',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: this.value,
+      });
     }
-    if (this.key === "overhead") {
+    if (this.key === 'overhead') {
       let changed = true;
-      if( this.laborPricingState.overhead === 0 ) {
+      if (this.laborPricingState.overhead === 0) {
         changed = false;
       }
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Labor", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+        [aptrinsicEvents.Activity]: 'Labor',
+        [aptrinsicEvents.Level]: 'Item',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: this.value,
+      });
     }
-    if (this.key === "markup") {
+    if (this.key === 'markup') {
       let changed = true;
-      if( this.laborPricingState.markup === 0) {
+      if (this.laborPricingState.markup === 0) {
         changed = false;
       }
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Labor", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+        [aptrinsicEvents.Activity]: 'Labor',
+        [aptrinsicEvents.Level]: 'Item',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: this.value,
+      });
     }
   }
-
 
   aptrinsicHandleRentalEquipmentChange(e) {
     let changed = true;
     if (this.reModelState.adjustment === 0) {
       changed = false;
-    };
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });
+    }
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
+      [aptrinsicEvents.Activity]: 'Rental Equipment',
+      [aptrinsicEvents.Level]: 'Category',
+      [aptrinsicEvents.IsChange]: changed,
+      [aptrinsicEvents.Value]: e.adjustment,
+    });
   }
 
   aptriniscHandleGeneralExpenseChange(e) {
     let changed = true;
     if (this.geModelState.adjustment === 0) {
       changed = false;
-    };
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });
+    }
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
+      [aptrinsicEvents.Activity]: 'General Expenses',
+      [aptrinsicEvents.Level]: 'Category',
+      [aptrinsicEvents.IsChange]: changed,
+      [aptrinsicEvents.Value]: e.adjustment,
+    });
   }
 
   aptrinsicHandleContractorChange(e) {
     let changed = true;
     if (this.subModelState.adjustment === 0) {
       changed = false;
-    };
-    this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeAdjustment, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Category", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.adjustment });
+    }
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeAdjustment, {
+      [aptrinsicEvents.Activity]: 'Subcontractors',
+      [aptrinsicEvents.Level]: 'Category',
+      [aptrinsicEvents.IsChange]: changed,
+      [aptrinsicEvents.Value]: e.adjustment,
+    });
   }
   //  ** end aptrinsic
 
-  ngOnDestroy(){
+  ngOnDestroy() {
     this.alive = false;
   }
 }

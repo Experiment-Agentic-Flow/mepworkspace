@@ -3,8 +3,9 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-directlabor',
@@ -75,11 +76,11 @@ export class DirectlaborComponent implements OnInit {
       oldFilledIn = this.isCalculatedFilledIn();
     }
 
-    this.aptrinsicService.aptrinsicTrack( this.aptrinsicService.CL_ChangeDirectLaborType,
+    this.aptrinsicService.aptrinsicTrack(aptrinsicEvents.CL_ChangeDirectLaborType,
       {
-         [this.aptrinsicService.NewType] : newType,
-         [this.aptrinsicService.WasOldFilledIn]: oldFilledIn,
-         [this.aptrinsicService.IsNewFilledIn]: newFilledIn
+         [aptrinsicEvents.NewType] : newType,
+         [aptrinsicEvents.WasOldFilledIn]: oldFilledIn,
+         [aptrinsicEvents.IsNewFilledIn]: newFilledIn
       } );
   }
 

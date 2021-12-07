@@ -8,7 +8,8 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import * as _ from 'lodash';
 import { diff } from 'deep-object-diff';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -146,29 +147,29 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     const keys = Object.keys(ekp);
 
     if (keys[0] === 'footerTax') {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
-        [this.aptrinsic.Activity]: 'Final Pricing',
-        [this.aptrinsic.Level]: 'Estimate',
-        [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value,
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeTax, {
+        [aptrinsicEvents.Activity]: 'Final Pricing',
+        [aptrinsicEvents.Level]: 'Estimate',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: e.value,
       });
     }
 
     if (keys[0] === 'footerOverhead') {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
-        [this.aptrinsic.Activity]: 'Final Pricing',
-        [this.aptrinsic.Level]: 'Estimate',
-        [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value,
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeOverhead, {
+        [aptrinsicEvents.Activity]: 'Final Pricing',
+        [aptrinsicEvents.Level]: 'Estimate',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: e.value,
       });
     }
 
     if (keys[0] === 'footerMarkup') {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
-        [this.aptrinsic.Activity]: 'Final Pricing',
-        [this.aptrinsic.Level]: 'Estimate',
-        [this.aptrinsic.IsChange]: changed,
-        [this.aptrinsic.Value]: e.value,
+      this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeMarkup, {
+        [aptrinsicEvents.Activity]: 'Final Pricing',
+        [aptrinsicEvents.Level]: 'Estimate',
+        [aptrinsicEvents.IsChange]: changed,
+        [aptrinsicEvents.Value]: e.value,
       });
     }
   }
