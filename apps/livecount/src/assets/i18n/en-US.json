@@ -57,54 +57,11 @@
     "won": "Won"
   },
   "graphicalTakeoff": {
-    "contextMenu": {
-      "split": "Split",
-      "commit": "Commit",
-      "cancel": "Cancel",
-      "bringToFront": "Bring to Front",
-      "bringForward": "Bring Forward",
-      "sendBackward": "Send Backward",
-      "sendToBack": "Send to Back",
-      "lock": "Lock",
-      "unlock": "Unlock",
-      "addToRun": "Add to Run",
-      "undoInRun": "Undo",
-      "deleteAnnotation": "Delete",
-      "copy": "Copy",
-      "paste": "Paste",
-      "adder": {
-        "enable": "Enable Adders",
-        "disable": "Disable Adders"
-      }
-    },
-    "upload": "Upload",
-    "deleteTakeoff": {
-      "title": "Delete Takeoff",
-      "deleteButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
-    },
-    "footer": {
-      "scale": "Scale"
-    },
     "drawingScale": {
-      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
-    },
-    "filterList": "Filter list",
-    "uploadYourDrawingsModalTitle": "Upload your drawings",
-    "workspaceProperties": {
-      "createWorkspace": "Create Workspace",
-      "cancelButton": "Cancel",
-      "saveButton": "Save",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "nameRequired": "Name is required",
-      "scaleLabel": "Scale",
-      "doNotAskAgainThisSession": "Don't ask me again this session"
     },
     "autoCountPanel": {
       "autoCount": "Auto Count",
