@@ -110,7 +110,7 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onReplaceItemClicked() {
-    this.estimateItemService.replaceEstimateLineItem(this.itemToReplace.id, this.selectedItemData).subscribe(
+    this.estimateItemService.replaceEstimateLineItem(this.itemToReplace.id, this.selectedItemData).pipe(takeUntil(this.unsubscribe$)).subscribe(
       () => {
         this.toastService.success('Replaced');
         this.closePanel();

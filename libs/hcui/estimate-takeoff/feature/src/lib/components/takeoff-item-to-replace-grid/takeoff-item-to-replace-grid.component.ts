@@ -17,7 +17,7 @@ import ArrayStore from 'devextreme/data/array_store';
 export class TakeoffItemToReplaceGridComponent implements OnInit {
   gridOptions: MEPGridOptions;
   dataSource: DataSource;
-  @Input() replaceSelectedRowClicked: EstimateLineItem;
+  @Input() itemToReplace: EstimateLineItem;
 
   constructor(private gridConfig: TakeoffItemToReplaceGridConfig) {
     this.gridOptions = this.gridConfig.options;
@@ -27,7 +27,7 @@ export class TakeoffItemToReplaceGridComponent implements OnInit {
     this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: [this.replaceSelectedRowClicked],
+        data: [this.itemToReplace],
       }),
     });
     this.gridOptions.dataSource = this.dataSource;

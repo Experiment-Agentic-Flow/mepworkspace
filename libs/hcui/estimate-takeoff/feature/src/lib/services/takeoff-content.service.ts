@@ -42,7 +42,7 @@ export class TakeoffContentService {
       });
   }
 
-  mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
+  private mapToEstimateLine(contentItem: ContentItem, estimateId, drawingId = null, drawingName = null) {
     const estimateLineItem: EstimateLineItem = {
       id: Guid.create().toString(),
       itemId: contentItem.itemId,
