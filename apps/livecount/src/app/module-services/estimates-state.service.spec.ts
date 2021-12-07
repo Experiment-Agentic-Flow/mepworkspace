@@ -8,7 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 
 describe('EstimatesStateService', () => {
