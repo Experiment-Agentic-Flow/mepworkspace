@@ -4,6 +4,7 @@ import {
   deletePatternSearchFailure,
   loadSearches,
   loadSearchesSuccess,
+  setSelectedSearchId,
 } from './autocount.actions';
 import { autocountReducer, AutocountState, initialState } from './autocount.reducer';
 
@@ -142,4 +143,17 @@ describe('Autocount Reducer', () => {
       expect(result.deletedSearchIds.includes('search-Id2')).toBeTruthy();
     });
   });
+
+  describe('on setSelectedSearchId', () => {
+    it('should set selected search id', () => {
+      const state = {
+        selectedSearchId: 'search-Id1'
+      } as AutocountState;
+
+      const result = autocountReducer(state, setSelectedSearchId('search-Id2'));
+
+      expect(result.selectedSearchId).toEqual('search-Id2');
+    });
+  });
+
 });

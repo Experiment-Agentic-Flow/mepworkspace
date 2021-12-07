@@ -40,4 +40,7 @@ export abstract class StateService {
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
+
+    abstract setSelectedSearchId(searchId:string);
+    abstract selectedSearchId$: Observable<string>; 
 }
