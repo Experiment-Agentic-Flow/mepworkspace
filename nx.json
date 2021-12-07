@@ -152,7 +152,7 @@
       "tags": ["scope:shared", "type:data-access"]
     },
     "hcui-estimates-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-estimates-feature": {
       "tags": ["scope:hcui", "type:feature"]
