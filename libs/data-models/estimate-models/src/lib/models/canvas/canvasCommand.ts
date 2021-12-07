@@ -107,8 +107,7 @@ export enum COMMAND {
   resetActiveTool = 'resetActiveTool',
   updateObjectCountById = "updateObjectCountById",
   updateObjectLayer = "updateObjectLayer",
-  drawReviewResults = "drawReviewResults",
-  removeReviewAnnotations = "removeReviewAnnotations"
+  drawReviewResults = "drawReviewResults",  
 }
 
 export enum KEY_BINDING_ACTION {
