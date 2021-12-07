@@ -14,6 +14,7 @@ import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { StateService } from '../../application-services/state.service';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
 import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-canvas-context-menu',
@@ -30,6 +31,7 @@ export class ContextMenuComponent implements OnDestroy {
   private isAlive = true;
   private useCopyPasteAnnotationsFeature = false;
   private useMergeSplitAnnotationsFeature = false;
+  private useInsertPointAnnotationsFeature = false;
   private isAddersAndElevationsEnabled = false;
   private canvasSettings: CanvasSettings;
 
@@ -45,27 +47,22 @@ export class ContextMenuComponent implements OnDestroy {
     private stateService: StateService,
     private annotationSplitProcessor: AnnotationSplitProcessor
   ) {
-    this.stateService.enableCopyPasteAnnotations$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((enableCopyPasteAnnotations) => {
-        this.useCopyPasteAnnotationsFeature = enableCopyPasteAnnotations;
-      });
 
-    this.stateService.enableAddersElevation$
-      .pipe(
-        takeWhile(() => this.isAlive),
-        withLatestFrom(this.stateService.canvasSettings$)
-      )
-      .subscribe(([enableAddersElevation, canvasSettings]) => {
-        this.isAddersAndElevationsEnabled = enableAddersElevation;
-        this.canvasSettings = canvasSettings;
-      });
-
-    this.stateService.enableMergeSplitAnnotations$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((enableMergeSplitAnnotations) => {
-        this.useMergeSplitAnnotationsFeature = enableMergeSplitAnnotations;
-      });
+    combineLatest([
+      this.stateService.enableCopyPasteAnnotations$,
+      this.stateService.enableMergeSplitAnnotations$,
+      this.stateService.enableInsertPoint$,
+      this.stateService.enableAddersElevation$,
+      this.stateService.canvasSettings$,
+    ])
+    .pipe(takeWhile(() => this.isAlive))
+    .subscribe(([enableCopyPaste, enableMergeSplit, enableInsertPoint, enableAddersElevation, canvasSettings]) => {
+      this.useCopyPasteAnnotationsFeature = enableCopyPaste;
+      this.useMergeSplitAnnotationsFeature = enableMergeSplit;
+      this.useInsertPointAnnotationsFeature = enableInsertPoint;
+      this.isAddersAndElevationsEnabled = enableAddersElevation;
+      this.canvasSettings = canvasSettings;
+    });
   }
 
   readonly items: ContextMenuItem[] = [];
@@ -108,6 +105,17 @@ export class ContextMenuComponent implements OnDestroy {
           },
         });
       }
+    }
+
+    if (this.useInsertPointAnnotationsFeature && this.contextProcessor.canAddPointToLine(contextInfo)) {
+      this.items.push({
+        id: 'addPointMenuItem',
+        text: this.translocoService.translate('graphicalTakeoff.contextMenu.addPoint'),
+        cssStyle: '',
+        callback: () => {
+          // To be implemented in future task
+        },
+      });
     }
 
     if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canSplit(contextInfo)) {

@@ -46,7 +46,7 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   systemURI: 'https://dev-services.trimbleplatform.ninja/estimates/system',
-  symbolPointsURI: 'https://dev-services.trimbleplatform.ninja/symbolpoint',
+  symbolPointsURI: 'https://dev-portal.mepdevelopment.com/symbolpoint',
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
@@ -77,4 +77,5 @@ export const environment: IEnvironment = {
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
+  logRocketKey: 'nrtgow/livecountnextdev',
 };

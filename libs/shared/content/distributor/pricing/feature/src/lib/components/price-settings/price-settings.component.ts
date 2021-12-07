@@ -9,7 +9,7 @@ import { takeUntil, take } from 'rxjs/operators';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { Router } from '@angular/router';
-import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
+import { Distributor, DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 @Component({
   selector: 'mep-price-settings',
@@ -42,7 +42,7 @@ export class PriceSettingsComponent implements OnInit, OnDestroy {
   private setupDataSource() {
     this.stateService.loadMyDistributors();
     this.stateService.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
-      this.gridOptions.dataSource = myDistributors;
+      this.gridOptions.dataSource = myDistributors.filter(distributorConnection => distributorConnection.status === DistributorStatus.Approved);
     });
   }
 
