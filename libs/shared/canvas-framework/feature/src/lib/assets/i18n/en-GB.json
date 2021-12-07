@@ -1,0 +1,22 @@
+{
+  "contextMenu": {
+    "split": "Split",
+    "commit": "Commit here",
+    "cancel": "Cancel",
+    "bringToFront": "Bring to Front",
+    "bringForward": "Bring Forward",
+    "sendBackward": "Send Backward",
+    "sendToBack": "Send to Back",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "addToRun": "Add to Run",
+    "undoInRun": "Undo",
+    "deleteAnnotation": "Delete",
+    "copy": "Copy",
+    "paste": "Paste",
+    "adder": {
+      "enable": "Enable Adders",
+      "disable": "Disable Adders"
+    }
+  }
+}

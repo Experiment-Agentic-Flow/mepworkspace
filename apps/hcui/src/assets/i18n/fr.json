@@ -585,37 +585,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
-    "contextMenu": {
-      "split": "Fractionner",
-      "merge": "Fusionner",
-      "commit": "Valider",
-      "cancel": "Annuler",
-      "bringToFront": "Mettre au premier plan",
-      "bringForward": "Avancer",
-      "sendBackward": "Reculer",
-      "sendToBack": "Mettre en arrière-plan",
-      "lock": "Verrouiller",
-      "unlock": "Déverrouiller",
-      "addToRun": "Ajouter à l'exécution",
-      "undoInRun": "Annuler",
-      "deleteAnnotation": "Supprimer",
-      "copy": "Copier",
-      "paste": "Coller",
-      "adder": {
-        "enable": "Activer les additionneurs",
-        "disable": "Désactiver les additionneurs"
-      }
-    },
     "drawingScale": {
-      "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
       "isometricScaleName": "Pas à l'échelle",
       "meters": "Mètres",
       "feet": "Pieds"
-    },
-    "filterList": "Filtrer la liste",
-    "footer": {
-      "scale": "Échelle"
     },
     "loading": "Chargement",
     "takeoff": {
@@ -625,24 +599,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "upload": "Télécharger",
-    "uploadYourDrawingsModalTitle": "Télécharger vos dessins",
-    "workspaceProperties": {
-      "createWorkspace": "Créer l'espace de travail",
-      "cancelButton": "Annuler",
-      "saveButton": "Enregistrer",
-      "nameLabel": "Nom",
-      "namePlaceholder": "Entrer un nom",
-      "nameRequired": "Le nom est requis",
-      "scaleLabel": "Échelle",
-      "doNotAskAgainThisSession": "Ne plus me poser la question pendant cette session"
-    },
-    "deleteTakeoff": {
-      "title": "Supprimer la sélection",
-      "deleteButton": "Supprimer",
-      "cancelButton": "Annuler",
-      "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
     },
     "autoCountPanel": {
       "autoCount": "Comptage automatique",
