@@ -25,7 +25,8 @@ describe('AnnotationFiltersPanelComponent', () => {
   };
 
   const stateServiceStub = <any>{
-    enableUnlinkedFeature$: of(true)
+    enableUnlinkedFeature$: of(true),
+    featureLayers$: of(true)
   };
 
   beforeEach(async () => {
@@ -64,6 +65,18 @@ describe('AnnotationFiltersPanelComponent', () => {
         fixture.detectChanges();
 
         expect(component.isUnlinkedEnabled).toBe(value);
+      })
+    );
+
+    [true, false].forEach((value) =>
+      it(`should set isLayersEnabled to ${value} from stateService's featureLayers`, () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureLayers$ = of(value);
+        fixture = TestBed.createComponent(AnnotationFiltersPanelComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isLayersEnabled).toBe(value);
       })
     );
   });
