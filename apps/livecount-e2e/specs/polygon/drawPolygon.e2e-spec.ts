@@ -1,7 +1,7 @@
 import { browser } from 'protractor/built';
 import { AnnotationDrawHelper } from '../../helpers/annotationDraw/annotationDraw.helper';
-import { CreateEstimateHelper } from '../../helpers/estimate/createEstimate.helper';
-import { EstimatesHelper } from '../../../hcui-e2e/common/helpers/estimates/estimates.helper';
+import { CreateJobHelper } from '../../helpers/estimate/createJob.helper';
+import { DeleteJobHelper } from '../../helpers/estimate/deleteJob.helper';
 import { StateHandler } from '../../../hcui-e2e/common/handlers/state-handler';
 import * as CoordinatesResources from '../../resources/annotationDraw/DrawCoordinates.resources.json';
 
@@ -9,28 +9,27 @@ describe('Draw Polygon annotation and verify annotation properties', () => {
   const _stateHandler = new StateHandler();
   const drawingId = _stateHandler.GetDrawingPropertyValue('id', 1);
 
-  const projectName = 'LCC Automation'
   const drawingName = 'AutoCountDrawingPDF.pdf';
   const scale = '1/8" = 1\'';
-  const xArray = [CoordinatesResources.XCoord85, CoordinatesResources.XCoord150, CoordinatesResources.XCoord85];
-  const yArray = [CoordinatesResources.YCoord85, CoordinatesResources.YCoord150, CoordinatesResources.YCoord500];
+  const xArray = [CoordinatesResources.XCoord100, CoordinatesResources.XCoord200, CoordinatesResources.XCoord250, CoordinatesResources.XCoord200, CoordinatesResources.XCoord100];
+  const yArray = [CoordinatesResources.YCoord100, CoordinatesResources.YCoord100, CoordinatesResources.YCoord150, CoordinatesResources.YCoord200, CoordinatesResources.YCoord200];
 
   beforeAll(async () => {
-    await new CreateEstimateHelper().CreateNewProjectAndEstimateWithScaledDrawing(projectName, drawingName, scale);
+    await new CreateJobHelper().CreateNewJobWithScaledDrawing(drawingName, scale, 'actualSize');
     await new AnnotationDrawHelper().DrawAnyBasicAnnotation('polygon', 'click', xArray, yArray, true);
     await browser.sleep(500);
   });
 
   afterAll(async () => {
-    await new EstimatesHelper().DeleteAllEstimates();
+    await new DeleteJobHelper().DeleteAllJobs();
   });
 
   it('should verify annotation Area property for placed Polygon annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(15723.6633);
+    expect(await _stateHandler.GetAnnotationPropertyValue('area', 0, 0)).toBe(12500);
   });
 
   it('should verify annotation Length property for placed Polygon annotation', async () => {
-    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(268.9585);
+    expect(await _stateHandler.GetAnnotationPropertyValue('length', 0, 0)).toBe(441.4214);
   });
 
   it('should verify annotation Type property for placed Polygon annotation', async () => {
