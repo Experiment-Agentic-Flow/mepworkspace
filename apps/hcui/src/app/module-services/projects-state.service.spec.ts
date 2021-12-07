@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { ProjectsFeatureStateService } from './projects-feature-state.service';
+import { ProjectsFeatureStateService } from './projects-state.service';
 import { of } from 'rxjs';
 import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';

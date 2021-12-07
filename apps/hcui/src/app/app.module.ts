@@ -2,7 +2,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { navigationConfig } from './module-configs/navigation.config';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
-import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
+import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
@@ -225,7 +225,7 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
-import { ProjectsSharedFeatureStateService } from './module-services/projects-shared-state.service';
+import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],

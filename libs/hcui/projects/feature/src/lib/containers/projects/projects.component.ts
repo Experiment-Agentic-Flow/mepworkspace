@@ -33,8 +33,6 @@ export class ProjectsHcuiComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((hasEstimatesWithoutAProject) => {
         this.hideEstimatesWithoutAProjectLink$.next(!hasEstimatesWithoutAProject);
-
-        // this.clearSelectedItem();
       });
 
     combineLatest([this.projectsFacade.projectStatus$, this.projectsFacade.selectedProjectId$])
