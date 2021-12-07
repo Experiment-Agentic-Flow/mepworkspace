@@ -519,24 +519,24 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should close the adder-elevation panel and disable adder mode when activeTool is not connectedLine', () => {
-        spyOn(component, 'toggleAdderMode');
+        spyOn(component, 'toggleAddersOrElevationsMode');
         spyOn(component, 'toggleAdderElevationPane');
         const canvasService = TestBed.inject(ActiveCanvasService);
 
         canvasService.activeTool$.next('testTool');
 
-        expect(component.toggleAdderMode).toHaveBeenCalledWith(false);
+        expect(component.toggleAddersOrElevationsMode).toHaveBeenCalledWith(false);
         expect(component.toggleAdderElevationPane).toHaveBeenCalledWith(false);
       });
 
       it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
-        spyOn(component, 'toggleAdderMode');
+        spyOn(component, 'toggleAddersOrElevationsMode');
         spyOn(component, 'toggleAdderElevationPane');
         const canvasService = TestBed.inject(ActiveCanvasService);
 
         canvasService.activeTool$.next('connectedLine');
 
-        expect(component.toggleAdderMode).not.toHaveBeenCalled();
+        expect(component.toggleAddersOrElevationsMode).not.toHaveBeenCalled();
         expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
       });
 
@@ -1336,9 +1336,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('endRunCallBack', () => {
-      it('should emit canvas callback and call toggleAdderMode(false)', () => {
+      it('should emit canvas callback and call toggleAddersOrElevationsMode(false)', () => {
         spyOn(component.canvasCallback, 'emit');
-        spyOn(component, 'toggleAdderMode');
+        spyOn(component, 'toggleAddersOrElevationsMode');
         const event = { name: CANVAS_CALLBACK.endRunCallBack, data: { takeoffId: null, groupId: 'groupId_234' } };
 
         component.onNotifyUser(event);
@@ -1349,9 +1349,9 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     describe('cancelRunCallBack', () => {
-      it('should emit canvas callback and call toggleAdderMode(false)', () => {
+      it('should emit canvas callback and call toggleAddersOrElevationsMode(false)', () => {
         spyOn(component.canvasCallback, 'emit');
-        spyOn(component, 'toggleAdderMode');
+        spyOn(component, 'toggleAddersOrElevationsMode');
         const event = { name: CANVAS_CALLBACK.cancelRunCallBack, data: {} };
 
         component.onNotifyUser(event);
@@ -1449,17 +1449,45 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('toggleAdderModeCallBack', () => {
-      it('should call toggleAdderElevationPane and toggleAdderMode on toggleAdderModeCallback', () => {
-        const event = { name: CANVAS_CALLBACK.toggleAdderModeCallback, data: true };
-        const paneSpy = spyOn(component, 'toggleAdderElevationPane');
-        const modeSpy = spyOn(component, 'toggleAdderMode');
-
-        component.onNotifyUser(event);
-
-        expect(paneSpy).toHaveBeenCalledWith(event.data);
-        expect(modeSpy).toHaveBeenCalledWith(event.data);
+    describe('toggleAddersOrElevationsModeCallBack', () => {
+      it(`should toggle the adder-elevation pane visibility`, () => {
+        const event = { name: CANVAS_CALLBACK.toggleAddersAndElevationsModeCallback, data: null };
+        const showPaneSpy = spyOn(component,'toggleAdderElevationPane');
+        component.activeTool = 'connectedLine';
+        component.isAddersAndElevationsEnabled = true;
+        component.showAdderElevationPane = false;
+  
+       component.onNotifyUser(event);
+  
+        expect(showPaneSpy).toHaveBeenCalledWith(true);
       });
+  
+      it('should toggle the adder mode if Adder Mode', () => {
+        const adderModeSpy = spyOn(component,'toggleAddersOrElevationsMode');
+        component.activeTool = 'connectedLine';
+        component.isAddersAndElevationsEnabled = true;
+        component.adderElevationMode = 'Adder';
+        component.isInAddersAndElevationsMode = false;
+   
+        const event = { name: CANVAS_CALLBACK.toggleAddersAndElevationsModeCallback, data: null };
+        component.onNotifyUser(event);
+  
+        expect(adderModeSpy).toHaveBeenCalledWith(true);
+      });
+  
+  
+      it('should set adder mode to false if Elevation Mode', () => {
+        const adderModeSpy = spyOn(component,'toggleAddersOrElevationsMode');
+        component.activeTool = 'connectedLine';
+        component.isAddersAndElevationsEnabled = true;
+        component.adderElevationMode = 'Elevation';
+  
+        const event = { name: CANVAS_CALLBACK.toggleAddersAndElevationsModeCallback, data: null };
+        component.onNotifyUser(event);
+  
+        expect(adderModeSpy).toHaveBeenCalledWith(false);
+      });
+
     });
 
     describe('toggleAutoCountResults', () => {
@@ -1536,7 +1564,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       {keyCode: "Space", activeTool: "connectedLine", addersEnabled: false}
     ].forEach(({keyCode, activeTool, addersEnabled}) => {
       it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
-        const adderModeSpy = spyOn(component,'toggleAdderMode');
+        const adderModeSpy = spyOn(component,'toggleAddersOrElevationsMode');
         const showPaneSpy = spyOn(component,'toggleAdderElevationPane');
         component.activeTool = activeTool;
         component.isAddersAndElevationsEnabled = addersEnabled;
@@ -1560,11 +1588,11 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
     it('should toggle the adder mode if Adder Mode', () => {
-      const adderModeSpy = spyOn(component,'toggleAdderMode');
+      const adderModeSpy = spyOn(component,'toggleAddersOrElevationsMode');
       component.activeTool = 'connectedLine';
       component.isAddersAndElevationsEnabled = true;
       component.adderElevationMode = 'Adder';
-      component.isInAdderMode = false;
+      component.isInAddersAndElevationsMode = false;
 
       window.dispatchEvent(new KeyboardEvent('keyup', {'code': 'Space', cancelable: true}));
 
@@ -1573,7 +1601,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
 
     it('should set adder mode to false if Elevation Mode', () => {
-      const adderModeSpy = spyOn(component,'toggleAdderMode');
+      const adderModeSpy = spyOn(component,'toggleAddersOrElevationsMode');
       component.activeTool = 'connectedLine';
       component.isAddersAndElevationsEnabled = true;
       component.adderElevationMode = 'Elevation';
@@ -1585,18 +1613,18 @@ describe('DrawingsCanvasBaseComponent', () => {
 
   });
 
-  describe('toggleAdderMode', () => {
-    it('should set isInAdderMode to the input value', () => {
-      component.isInAdderMode = false
+  describe('toggleAddersOrElevationsMode', () => {
+    it('should set isInAddersAndElevationsMode to the input value', () => {
+      component.isInAddersAndElevationsMode = false
 
-      component.toggleAdderMode(true);
-      expect(component.isInAdderMode).toEqual(true);
+      component.toggleAddersOrElevationsMode(true);
+      expect(component.isInAddersAndElevationsMode).toEqual(true);
 
-      component.toggleAdderMode(true);
-      expect(component.isInAdderMode).toEqual(true);
+      component.toggleAddersOrElevationsMode(true);
+      expect(component.isInAddersAndElevationsMode).toEqual(true);
 
-      component.toggleAdderMode(false);
-      expect(component.isInAdderMode).toEqual(false);
+      component.toggleAddersOrElevationsMode(false);
+      expect(component.isInAddersAndElevationsMode).toEqual(false);
     });
   });
 
