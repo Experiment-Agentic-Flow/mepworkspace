@@ -28,7 +28,7 @@ describe('DistributorsSelectComponent', () => {
       });
 
       const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-        myDistributors$: EMPTY,
+        approvedDistributors$: EMPTY,
         loadMyDistributors() {}
       });
 
@@ -67,21 +67,20 @@ describe('DistributorsSelectComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(distributorsMock);
     });
 
-    it('should filter approved distributor connections', () => {
-      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-      distributorManagementFacade.myDistributors$ = of(<any>[
+    it('should load approved distributor connections', () => {
+      const approvedDistributors = <any>[
         { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
-        { distributorId: '2', name: 'example2', status: DistributorStatus.Rejected },
-        { distributorId: '3', name: 'example3', status: DistributorStatus.Submitted },
-        { distributorId: '4', name: 'example4', status: DistributorStatus.Available },
-      ]);
+        { distributorId: '2', name: 'example2', status: DistributorStatus.Approved },
+        { distributorId: '3', name: 'example3', status: DistributorStatus.Approved },
+        { distributorId: '4', name: 'example4', status: DistributorStatus.Approved },
+      ];
+      const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
+      distributorManagementFacade.approvedDistributors$ = of(approvedDistributors);
 
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.gridOptions.dataSource).toEqual([
-        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved }
-      ]);
+      expect(component.gridOptions.dataSource).toEqual(approvedDistributors);
     });
 
     describe('configuration', () => {

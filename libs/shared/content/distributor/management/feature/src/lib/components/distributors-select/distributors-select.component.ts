@@ -33,12 +33,11 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
 
   private setupDataSource() {
     this.distributorManagementFacade.loadMyDistributors();
-    this.distributorManagementFacade.myDistributors$.pipe(takeUntil(this.unsubscribe)).subscribe((myDistributors) => {
-      this.gridOptions.dataSource = myDistributors;
-      this.gridOptions.dataSource = myDistributors.filter(
-        (distributorConnection) => distributorConnection.status === DistributorStatus.Approved
-      );
-    });
+    this.distributorManagementFacade.approvedDistributors$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((approvedDistributors) => {
+        this.gridOptions.dataSource = approvedDistributors;
+      });
   }
 
   private setupGridOptions(): MEPGridOptions {
