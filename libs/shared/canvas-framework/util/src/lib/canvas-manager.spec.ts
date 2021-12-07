@@ -265,10 +265,13 @@ describe('CanvasManager', () => {
       };
     });
 
-    it('should bind to document events', () => {
+    it('should bind event handlers', () => {
       canvasManager.init(initOptions);
 
+      expect(objectEventsHandler.bindObjectEvents).toHaveBeenCalled();
       expect(keyboardEventsHandler.bindDocumentEvents).toHaveBeenCalled();
+      expect(cursorEventsHandler.bindCursorEvents).toHaveBeenCalled();
+      expect(panZoomEventsHandler.bindPanZoomEvents).toHaveBeenCalled();
     });
 
     it('should bind tools', () => {
@@ -626,6 +629,34 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('changeZoom', () => {
+    it('should zoom in to center point if given a positive step', () => {
+      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(1.25);
+      ActiveCanvas.backgroundCanvas.width = 800;
+      ActiveCanvas.backgroundCanvas.height = 600;
+
+      canvasManager.changeZoom(1.25);
+
+      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(400, 300), 1.5625);
+    });
+
+    it('should zoom out from center point if given a negative step', () => {
+      (ActiveCanvas.backgroundCanvas.getZoom as jasmine.Spy).and.returnValue(1.5625);
+      ActiveCanvas.backgroundCanvas.width = 800;
+      ActiveCanvas.backgroundCanvas.height = 600;
+
+      canvasManager.changeZoom(-1.25);
+
+      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(400, 300), 1.25);
+    });
+
+    it('should not change zoom if given step is 0', () => {
+      canvasManager.changeZoom(0);
+
+      expect(ActiveCanvas.zoomToPoint).not.toHaveBeenCalled();
+    });
+  });
+
   describe('setViewport', () => {
     beforeEach(() => {
       spyOn(canvasManager, 'fitToViewport');
@@ -887,6 +918,14 @@ describe('CanvasManager', () => {
       canvasManager.teardown();
 
       expect(spyCancelRun).toHaveBeenCalledWith(false);
+    });
+
+    it('should dispose of canvases', () => {
+      canvasManager.teardown();
+
+      expect(ActiveCanvas.backgroundCanvas.dispose).toHaveBeenCalled();
+      expect(ActiveCanvas.canvas.dispose).toHaveBeenCalled();
+      expect(ActiveCanvas.foregroundCanvas.dispose).toHaveBeenCalled();
     });
   });
 
