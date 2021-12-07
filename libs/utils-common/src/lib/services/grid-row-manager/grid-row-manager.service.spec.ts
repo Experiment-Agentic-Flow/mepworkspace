@@ -2,7 +2,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { GridRowManagerService } from './grid-row-manager.service';
 import { ReplaySubject, of } from 'rxjs';
 import { NewRowConfig } from './new-row.config';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 describe('Grid Row Manager Service', () => {
   let dataGridStub: {
@@ -39,8 +39,6 @@ describe('Grid Row Manager Service', () => {
 
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) {},
-    GridSuffix_Added: '',
-    GridSuffix_Changed: ''
   };
 
   beforeEach(() => {
