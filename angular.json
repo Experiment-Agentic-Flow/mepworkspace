@@ -7933,8 +7933,7 @@
               "libs/shared/projects/feature/tsconfig.spec.json"
             ],
             "exclude": ["**/node_modules/**", "!libs/shared/projects/feature/**/*"]
-          },
-          "outputs": ["testreports/shared-projects-feature"]
+          }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
@@ -7942,7 +7941,8 @@
             "main": "libs/shared/projects/feature/src/test.ts",
             "tsConfig": "libs/shared/projects/feature/tsconfig.spec.json",
             "karmaConfig": "libs/shared/projects/feature/karma.conf.js"
-          }
+          },
+          "outputs": ["testreports/shared-projects-feature"]
         }
       },
       "schematics": {
