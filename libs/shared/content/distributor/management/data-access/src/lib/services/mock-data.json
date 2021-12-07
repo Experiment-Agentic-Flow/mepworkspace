@@ -333,8 +333,8 @@
           ]
         },
         {
-          "id": "23798",
-          "distributorId": "23798",
+          "id": "201",
+          "distributorId": "201",
           "name": "Associated of Los Angeles",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -360,8 +360,8 @@
           ]
         },
         {
-          "id": "23000",
-          "distributorId": "23798",
+          "id": "202",
+          "distributorId": "202",
           "name": "ALA 2",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -387,8 +387,8 @@
           ]
         },
         {
-          "id": "123421",
-          "distributorId": "23798",
+          "id": "203",
+          "distributorId": "203",
           "name": "ALA 3",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -414,8 +414,8 @@
           ]
         },
         {
-          "id": "123451",
-          "distributorId": "23798",
+          "id": "204",
+          "distributorId": "204",
           "name": "ALA 4",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -441,8 +441,8 @@
           ]
         },
         {
-          "id": "432432",
-          "distributorId": "23798",
+          "id": "205",
+          "distributorId": "205",
           "name": "ALA 5",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -468,8 +468,8 @@
           ]
         },
         {
-          "id": "5434534",
-          "distributorId": "23798",
+          "id": "206",
+          "distributorId": "206",
           "name": "ALA 6",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -495,8 +495,8 @@
           ]
         },
         {
-          "id": "432425",
-          "distributorId": "23798",
+          "id": "207",
+          "distributorId": "207",
           "name": "ALA 7",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -522,8 +522,8 @@
           ]
         },
         {
-          "id": "55555",
-          "distributorId": "23798",
+          "id": "208",
+          "distributorId": "208",
           "name": "ALA 8",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -549,8 +549,8 @@
           ]
         },
         {
-          "id": "33112",
-          "distributorId": "23798",
+          "id": "210",
+          "distributorId": "210",
           "name": "ALA 10",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -576,8 +576,8 @@
           ]
         },
         {
-          "id": "1221221",
-          "distributorId": "23798",
+          "id": "211",
+          "distributorId": "211",
           "name": "ALA 11",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -603,8 +603,8 @@
           ]
         },
         {
-          "id": "433212",
-          "distributorId": "23798",
+          "id": "212",
+          "distributorId": "212",
           "name": "ALA 12",
           "address1": "68 Edgefield St.",
           "city": "Danville",
@@ -630,8 +630,8 @@
           ]
         },
         {
-          "id": "345345",
-          "distributorId": "345345",
+          "id": "213",
+          "distributorId": "213",
           "name": "Average Market Price - Canada",
           "address1": "9979 E. Newbridge St.",
           "address2": "West Fargo, ND 58078",
