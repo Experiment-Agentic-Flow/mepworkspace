@@ -3,6 +3,10 @@
   "create": "Create",
   "cancel": "Cancel",
   "drawings": {
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "cannotDeleteHeader": "Unable to delete drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",

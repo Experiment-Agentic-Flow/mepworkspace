@@ -1038,7 +1038,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('en.drawings.calibrate.title');
+        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.title');
       });
 
       it('should set pane title for workspace calibration if pending', () => {
@@ -1048,7 +1048,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         fixture.detectChanges();
 
         const paneElement = fixture.debugElement.query(By.directive(CalibrateDrawingPaneComponent));
-        expect(paneElement.componentInstance.titleText).toEqual('en.drawings.calibrate.titleWorkspace');
+        expect(paneElement.componentInstance.titleText).toEqual('en.sharedAnnotations.drawings.calibrate.titleWorkspace');
       });
     });
 

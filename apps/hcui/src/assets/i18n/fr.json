@@ -300,33 +300,13 @@
     "errorPageButtonText": "Se déconnecter"
   },
   "drawings": {
-    "title": "Télécharger vos dessins",
-    "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
-    "browseFiles": "Parcourer les fichiers",
-    "searchByDrawingName": "Chercher par nom de dessin",
-    "uploaded": "Téléchargé",
-    "continueWithoutDrawings": "Continuer sans dessin",
-    "deleteDrawing": "Supprimer le dessin",
-    "delete": "Supprimer",
-    "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "cannotDeleteHeader": "Impossible de supprimer le dessin",
-    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
     "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
-    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "calibrate": {
-      "title": "Calibrer le dessin",
-      "titleWorkspace": "Calibrer l'espace de travail",
-      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
-      "labelUS": "Distance en pieds",
-      "labelMetric": "Distance en mètres",
-      "placeholder": "Entrer la distance",
-      "setScale": "Configurer l'échelle"
-    }
+    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en "
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",

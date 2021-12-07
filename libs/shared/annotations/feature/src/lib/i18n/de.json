@@ -57,5 +57,21 @@
   },
   "canvas": {
     "calibratedScaleName": "[Calibrated]"
+  },
+  "drawings": {
+    "deleteDrawing": "Zeichnung löschen",
+    "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
+    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
+    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
+    "delete": "Löschen",
+    "calibrate": {
+      "title": "Zeichnung kalibrieren",
+      "titleWorkspace": "Arbeitsbereich kalibrieren",
+      "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
+      "labelUS": "Entfernung in Fuss",
+      "labelMetric": "Entfernung in Metern",
+      "placeholder": "Entfernung eingeben",
+      "setScale": "Masstab setzen"
+    }
   }
 }
