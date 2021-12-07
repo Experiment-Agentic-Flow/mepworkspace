@@ -758,7 +758,7 @@ describe('EstimateLineItemService', () => {
       isAssembly: false,
     };
 
-    const itemToReplaceId: string = "123456"
+    const itemToReplaceId = '123456';
 
     const config: EstimateTakeoffConfig = TestBed.inject(EstimateTakeoffConfig);
     config.estimateLineItemURI = 'http://estimatelineitem.service';
