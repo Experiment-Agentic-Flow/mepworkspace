@@ -481,19 +481,6 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe('saveLineItem$', () => {
-    it('should dispatch cacheLineItemToCreate action', () => {
-      actions$.next(EstimateTakeoffActions.saveLineItem({ node: <any>{}, estimateItem: <any>{} }));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.saveLineItem$.subscribe((result) => emits.push(result));
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <any>{}, node: <any>{} }));
-    });
-  });
-
   describe('buildLineItem$', () => {
     it('should dispatch createLineItem action with an estimate line item without wbs information', () => {
       const estimateLineItem = <any>{ id: '1234', isAssembly: false };

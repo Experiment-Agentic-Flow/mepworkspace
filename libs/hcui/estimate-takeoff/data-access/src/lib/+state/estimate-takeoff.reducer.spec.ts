@@ -545,24 +545,6 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('cacheLineItemToCreate', () => {
-    it('should set lineItemToCreate when cacheLineItemToCreate is invoked', () => {
-      const estimateItem: EstimateLineItem = <any>{
-        id: 'id',
-        itemDescription: 'itemDescription',
-      };
-      const action = EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: estimateItem, node: <any>{} });
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <any>{},
-      };
-
-      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(updatedState.lineItemToCreate).toBe(estimateItem);
-    });
-  });
-
   describe('AuditTrailLoaded', () => {
     it('resetIsAuditTrailLoaded should reset the audit trail loaded flag when called', () => {
       const payload = { isAuditTrailLoaded: true };
