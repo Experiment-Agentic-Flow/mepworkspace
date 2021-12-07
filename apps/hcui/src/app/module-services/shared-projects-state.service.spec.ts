@@ -13,6 +13,7 @@ describe('Service: ProjectsSharedStateService', () => {
       uuid: '111',
     }),
   };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ProjectsSharedFeatureStateService, { provide: LicenseFacade, useFactory: () => LicenseFacadeStub }],
@@ -36,6 +37,7 @@ describe('Service: ProjectsSharedStateService', () => {
       });
     });
   });
+  
   describe('userId$', () => {
     it('should provide the userId$', () => {
       const subject = TestBed.inject(ProjectsSharedFeatureStateService);

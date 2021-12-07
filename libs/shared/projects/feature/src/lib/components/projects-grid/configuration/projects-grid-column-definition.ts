@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { ModifiedByCellTemplateComponent } from '../../../../../../../../shared/projects/feature/src/lib/components/projects-grid/configuration/grid-templates/modified-by-cell-template.component';
+import { ModifiedByCellTemplateComponent } from './grid-templates/modified-by-cell-template.component';
 
 @Injectable({
   providedIn: 'root',
