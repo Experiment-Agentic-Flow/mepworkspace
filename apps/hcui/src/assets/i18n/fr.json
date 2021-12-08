@@ -677,12 +677,15 @@
       "confidenceLabel": "Confiance",
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats",
-      "selectAllResults": "Sélectionner tous les résultats",
-      "uncountedResults": "résultats de recherche non comptés"
+      "uncountedResults": "résultats de recherche non comptés",
+      "reviewOnDrawingButton":"Révision du dessin",
+      "selectAllResults": "Sélectionner tous les résultats"     
     },
     "autoCountToast": {
       "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
-      "cancelButton": "Annuler"
+      "cancelButton": "Annuler",
+      "contentReviewOnDrawing" : "Révision du dessin en cours",
+      "cancelButtonReviewOnDrawing" : "Finir la révision"
     }
   },
   "autoCount": {

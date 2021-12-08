@@ -29,6 +29,7 @@ export abstract class StateService {
     abstract canvasSettings$: Observable<CanvasSettings>;
     abstract activeLayerId$: Observable<string>;
     abstract selectedOrDefaultStyle$: Observable<any>;
+    abstract selectedSearchId$: Observable<string>; 
     abstract isometricScale$: Observable<boolean>;
     abstract isMetric$: Observable<boolean>;
 
@@ -42,4 +43,5 @@ export abstract class StateService {
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
+    abstract setSelectedSearchId(searchId:string);    
 }

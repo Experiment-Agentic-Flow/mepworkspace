@@ -14,6 +14,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -84,6 +85,11 @@ describe('SharedAnnotationStateService', () => {
     setActiveLayer(){}
   }
 
+  const autocountFacadeStub = {
+    setSelectedSearchId() {},
+    selectedSearchId$: of(),
+  };
+
 
   beforeEach(() => {
 
@@ -107,6 +113,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: StylesFacade, useFactory:() => stylesFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub },
         { provide: LayersFacade, useFactory:() => layersFacadeStub },
+        { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
       ],
     });
   });
@@ -434,6 +441,18 @@ describe('SharedAnnotationStateService', () => {
     expect(emits[0]).toEqual('1');
   });
 
+  describe('AutocountFacade', () => {
+    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setSelectedSearchId('searchId');
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId');
+    });
+  }); 
+  
   describe('isometricScale$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
