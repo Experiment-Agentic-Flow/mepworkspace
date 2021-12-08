@@ -12,7 +12,8 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
-import { LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 const notificationsFacadeStub: NotificationsFacade = <any>{
   notificationsStatus$: of(),
@@ -41,6 +42,24 @@ describe('AppComponent', () => {
           useFactory: () =>
             MockService(LogRocketService, {
               initLogRocket(): void {},
+            }),
+        },
+        {
+          provide: MepAuthenticateFacade,
+          useFactory: () =>
+            MockService(MepAuthenticateFacade, {
+              isLogRocketEnabled$: EMPTY,
+              sessionToken$: EMPTY,
+              logout() {
+                return true;
+              },
+            }),
+        },
+        {
+          provide: AptrinsicService,
+          useFactory: () =>
+            MockService(AptrinsicService, {
+              initializeGainsight() { },
             }),
         },
       ],
@@ -106,5 +125,35 @@ describe('AppComponent', () => {
     const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
+  });
+
+  it('should disable gainsight tracking when logging is disabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
+
+    const aptrinsicService = TestBed.inject(AptrinsicService);
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(initializeGainsightSpy).not.toHaveBeenCalled();
+  });
+
+  it('should enable gainsight tracking when logging is enabled', () => {
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
+    mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
+      name: 'Test-Name',
+      email: 'Test-Email',
+    });
+
+    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
+    const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
+
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+
+    expect(initializeGainsightSpy).toHaveBeenCalled();
   });
 });

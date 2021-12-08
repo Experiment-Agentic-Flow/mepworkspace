@@ -1,27 +1,4 @@
-export enum ProjectUserRole {
-  ADMIN = 'ADMIN',
-  USER = 'USER',
-}
-
-export enum ProjectUserStatus {
-  ACTIVE = 'ACTIVE',
-  PENDING = 'PENDING',
-  REMOVED = 'REMOVED'
-}
-
-export class ProjectUser {
-  email: string;
-  id?: string;
-  role?: ProjectUserRole;
-}
-
-export class UserResponse {
-  id?: string;
-  firstName?: string;
-  lastName?: string;
-  email?: string;
-  status?: ProjectUserStatus
-}
+import { UserResponse } from "./user-response";
 
 export class UserDetailsResponse extends UserResponse {
   company: {
