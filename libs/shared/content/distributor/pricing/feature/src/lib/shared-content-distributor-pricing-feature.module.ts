@@ -13,6 +13,8 @@ import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/cont
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { PricingLoaderComponent } from './components/pricing-loader/pricing-loader.component';
+import { DistributorPriceCellTemplateComponent } from './templates/distributor-price-cell-template.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const distributorsPricingFeatureRoutes: Route[] = [
   {
@@ -39,6 +41,7 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     CommonModule,
     RouterModule.forChild(distributorsPricingFeatureRoutes),
     TranslocoModule,
+    TranslocoLocaleModule,
     SharedUserInterfaceMepGridModule,
     SharedUiModule,
     DxTooltipModule,
@@ -46,7 +49,13 @@ export const distributorsPricingFeatureRoutes: Route[] = [
     SharedContentDistributorManagementFeatureModule,
     UtilsCommonModule,
   ],
-  declarations: [DistributorPricingComponent, PriceSettingsComponent, PricingResultsComponent, PricingLoaderComponent],
+  declarations: [
+    DistributorPricingComponent,
+    PriceSettingsComponent,
+    PricingResultsComponent,
+    PricingLoaderComponent,
+    DistributorPriceCellTemplateComponent,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

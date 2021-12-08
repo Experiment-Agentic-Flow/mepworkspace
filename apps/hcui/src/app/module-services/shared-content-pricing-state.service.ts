@@ -6,13 +6,16 @@ import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentPricingStateService extends StateService {
   startingBreadcrumb$: Observable<Breadcrumb[]>;
+  sessionToken$: Observable<SessionToken>;
+
+  contentPricingSignalrURI = environment.contentPricingSignalrURI;
   pricingRoute = '/summary/pricing';
   priceResultsRoute = '/summary/pricing/pricing-results';
-  sessionToken$: Observable<SessionToken>;
 
   constructor(
     navigationFacade: NavigationFacade,
