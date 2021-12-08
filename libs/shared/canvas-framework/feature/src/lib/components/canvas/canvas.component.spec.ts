@@ -62,6 +62,7 @@ describe('CanvasComponent', () => {
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;
+    @Input() adderElevationPaneOpen;
   }
 
   beforeEach(() => {
@@ -285,7 +286,7 @@ describe('CanvasComponent', () => {
         isInAdderMode: new SimpleChange(null, true, true),
       });
       fixture.detectChanges();
-      expect(component.canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+      expect(component.canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(true);
     });
   });
 
