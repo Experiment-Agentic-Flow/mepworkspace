@@ -15,7 +15,7 @@ describe('TakeoffSelectedReplacementItemGridColumnDefinition', () => {
     });
   });
 
-  describe('configure Takeoff Item To Replace columns', () => {
+  describe('configure Takeoff Selected Replacement columns', () => {
     const cases = [
       {
         propertyName: 'catalogNumber',

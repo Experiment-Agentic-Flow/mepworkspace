@@ -42,7 +42,7 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
     expect(config.options.currencySymbol).toEqual('$m');
   });
 
-  it('should provide the right columns to TakeoffItemToReplace grid', () => {
+  it('should provide the right columns to TakeoffSelectedReplacementItem grid', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
