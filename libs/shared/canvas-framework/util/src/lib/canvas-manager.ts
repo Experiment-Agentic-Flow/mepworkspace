@@ -406,8 +406,8 @@ export class CanvasManager {
     this.sendElevationChange(elevationValue);
   }
 
-  setAddersModeOnCanvas(enabled: boolean){
-    ActiveCanvas.isInAddersMode = enabled;
+  setAdderModeOnCanvas(enabled: boolean){
+    ActiveCanvas.isInAdderMode = enabled;
   }
 
   toggleAddersAndElevationsMode() {
