@@ -26,6 +26,7 @@ export default class FabricCanvasMock {
       getSelectionElement: jasmine.createSpy('canvas.getSelectionElement'),
       getVpCenter: jasmine.createSpy('canvas.getVpCenter'),
       getWidth: jasmine.createSpy('canvas.getWidth'),
+      getZoom: jasmine.createSpy('canvas.getZoom'),
       on: jasmine.createSpy('canvas.on').and.callFake((eventType, handler) => {
         if (!eventHandler.has(eventType)) {
           eventHandler.set(eventType, []);
