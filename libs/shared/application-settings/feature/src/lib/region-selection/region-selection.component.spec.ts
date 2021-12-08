@@ -138,6 +138,16 @@ describe('RegionSelectionComponent', () => {
       expect(component.industries.findIndex(option => option.industry === 'Electrical')).not.toEqual(-1);
     });
 
+    it('should call initRegions() when regions are undefined', () => {
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      spyOn(component, 'initRegions');
+      component.regions= undefined;
+      fixture.detectChanges()
+
+      expect(component.initRegions).toHaveBeenCalled();
+    });
+
     it('should set isIndustryEnabled to true if the selectedRegion is in industryRegions', () => {
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
