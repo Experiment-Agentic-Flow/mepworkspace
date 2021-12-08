@@ -91,6 +91,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
+  private selectedSearchId: string;
 
   public selectedScale$: Observable<Scale>;
   @Input() calculatedScale: any;
@@ -333,6 +334,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       this.configAutoCountToaster(isAutoCountTool, this.activeCanvasService.isReviewOnDrawingInProgress);
       if (isAutoCountTool) {
         this.isAutoCountSearchResultVisibleSubject.next(false);
+        this.isAutoCountSearchPatternVisibleSubject.next(false);     
       }
     });
 
@@ -361,6 +363,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedOrDefaultStyle$.pipe(takeWhile(() => this.alive)).subscribe((style) => {
       this.activeStyle = style;
+    });
+
+    this.stateService.selectedSearchId$.pipe(takeWhile(() => this.alive)).subscribe((selectedSearchId) => {
+      this.selectedSearchId = selectedSearchId;
     });
   }
 
@@ -949,9 +955,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   activateAutoCountTool(): void {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-      this.stateService.selectedSearchId$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
-        this.removeReviewAnnotations(value);
-      });
+      this.removeReviewAnnotations(this.selectedSearchId);
     }
 
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
@@ -961,9 +965,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   onAutoCountToastCancelled(): void {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.isAutoCountSearchResultVisibleSubject.next(true);
-      this.stateService.selectedSearchId$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
-        this.removeReviewAnnotations(value);
-      });
+      this.removeReviewAnnotations(this.selectedSearchId);
     } else {
       this.resetActiveTool();
     }
@@ -1132,17 +1134,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   onShowAutoCountSearchResult(e: SearchResult): void {
     if (e.isDone) {
-      const previousSearchId = this.stateService.selectedSearchId$;
-      this.stateService.setSelectedSearchId(e.searchId);
-      this.autoCountSearchResultComponent.init(e.searchId);
-      this.isAutoCountSearchResultVisibleSubject.next(true);
       if (this.activeCanvasService.isReviewOnDrawingInProgress) {
-        previousSearchId.pipe(takeWhile(() => this.alive)).subscribe((value) => {
-          this.removeReviewAnnotations(value);
-        });
+        this.removeReviewAnnotations(this.selectedSearchId);
       } else {
         this.resetActiveTool();
       }
+      this.stateService.setSelectedSearchId(e.searchId);
+      this.autoCountSearchResultComponent.init(e.searchId);
+      this.isAutoCountSearchResultVisibleSubject.next(true);
     }
   }
 

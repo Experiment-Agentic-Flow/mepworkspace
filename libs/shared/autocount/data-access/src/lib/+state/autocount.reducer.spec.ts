@@ -127,6 +127,38 @@ describe('Autocount Reducer', () => {
       expect(result.activeDrawingSearches).toEqual([{ searchId: 'search-Id2', name: 'new search 2' } as SearchResult]);
       expect(result.deletedSearchIds.includes('search-Id1')).toEqual(true);
     });
+
+    it('should reset selectedSearchId if is deleted', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [
+          { searchId: 'search-Id1', name: 'new search 1' },
+          { searchId: 'search-Id2', name: 'new search 2' },
+        ],
+        deletedSearchIds: [],
+        selectedSearchId: 'search-Id1',
+      } as AutocountState;
+
+      const result = autocountReducer(state, deletePatternSearch('search-Id1'));
+
+      expect(result.selectedSearchId).toEqual(null);
+    });
+
+    it('should keep selectedSearchId if is not deleted', () => {
+      const state = {
+        activeDrawingUrl: 'test-url',
+        activeDrawingSearches: [
+          { searchId: 'search-Id1', name: 'new search 1' },
+          { searchId: 'search-Id2', name: 'new search 2' },
+        ],
+        deletedSearchIds: [],
+        selectedSearchId: 'search-Id2',
+      } as AutocountState;
+
+      const result = autocountReducer(state, deletePatternSearch('search-Id1'));
+
+      expect(result.selectedSearchId).toEqual(state.selectedSearchId);
+    });
   });
 
   describe('on deletePatternSearchFailure', () => {
@@ -147,7 +179,7 @@ describe('Autocount Reducer', () => {
   describe('on setSelectedSearchId', () => {
     it('should set selected search id', () => {
       const state = {
-        selectedSearchId: 'search-Id1'
+        selectedSearchId: 'search-Id1',
       } as AutocountState;
 
       const result = autocountReducer(state, setSelectedSearchId('search-Id2'));
@@ -155,5 +187,4 @@ describe('Autocount Reducer', () => {
       expect(result.selectedSearchId).toEqual('search-Id2');
     });
   });
-
 });

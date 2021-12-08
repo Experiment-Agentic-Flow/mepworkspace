@@ -578,6 +578,18 @@ describe('DrawingsCanvasBaseComponent', () => {
           done();
         });
       });
+
+      it('should hide the AutoCountSearchPattern dialog if AutoCount tool is activated again', (done) => {
+        component.isAutoCountSearchPatternVisibleSubject.next(true);
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        canvasService.activeTool$.next(TOOLS.autoCount);
+
+        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+          expect(value).toEqual(false);
+          done();
+        });
+      });
+
       
     });
 
@@ -2473,6 +2485,9 @@ describe('DrawingsCanvasBaseComponent', () => {
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.selectedSearchId$ = of(searchId);
 
+        component.ngOnInit();
+        fixture.detectChanges();
+
         component.activateAutoCountTool();
 
         expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
@@ -2499,6 +2514,9 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         const stateServiceStub = TestBed.inject(StateService);
         stateServiceStub.selectedSearchId$ = of(searchId);
+
+        component.ngOnInit();
+        fixture.detectChanges();
 
         component.onAutoCountToastCancelled();
 
@@ -3057,7 +3075,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
 
       it('should remove review annotations if review on drawing is in progress', () => {
-        const searchId = '_searchId_'
+        const previousSearchId = '_previousSearchId_'
         searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
@@ -3065,11 +3083,14 @@ describe('DrawingsCanvasBaseComponent', () => {
         spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
 
         const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.selectedSearchId$ = of(searchId);
+        stateServiceStub.selectedSearchId$ = of(previousSearchId);
+
+        component.ngOnInit();
+        fixture.detectChanges();
 
         component.onShowAutoCountSearchResult(searchResult);
 
-        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
+        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(previousSearchId);
       });
 
       it('should reset active tool if not review on drawing is in progress', () => {
@@ -3209,6 +3230,7 @@ describe('DrawingsCanvasBaseComponent', () => {
       canvasService.reviewOnDrawingInProgress$ = of(true);
       
       component.ngOnInit();
+      fixture.detectChanges();
       
       expect(component.isAutoCountToasterShown).toEqual(true);
     });

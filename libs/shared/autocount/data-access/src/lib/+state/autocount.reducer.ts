@@ -51,7 +51,6 @@ const reducer = createReducer(
         ...state,
         activeDrawingSearches: action.searchResults.filter((s) => !state.deletedSearchIds.includes(s.searchId)),
         deletedSearchIds: [...toDeleteIds],
-        selectedSearchId: null,
       };
     }
     return state;
@@ -59,12 +58,15 @@ const reducer = createReducer(
   on(deletePatternSearch, (state, action) => {
     const deletedSearchIdsSet = new Set(state.deletedSearchIds);
     deletedSearchIdsSet.add(action.searchId);
-
+    let searchId = state.selectedSearchId;
+    if (action.searchId === state.selectedSearchId) {
+      searchId = null;
+    }
     state = {
       ...state,
       activeDrawingSearches: state.activeDrawingSearches.filter((s) => s.searchId !== action.searchId),
       deletedSearchIds: [...deletedSearchIdsSet],
-      selectedSearchId: null,
+      selectedSearchId: searchId,
     };
 
     return state;
@@ -73,7 +75,7 @@ const reducer = createReducer(
     const deletedSearchIdsSet = new Set(state.deletedSearchIds);
     deletedSearchIdsSet.delete(action.searchId);
 
-    state = { ...state, deletedSearchIds: [...deletedSearchIdsSet], selectedSearchId: null };
+    state = { ...state, deletedSearchIds: [...deletedSearchIdsSet] };
 
     return state;
   }),
