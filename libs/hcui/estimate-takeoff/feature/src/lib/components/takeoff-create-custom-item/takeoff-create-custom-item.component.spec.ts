@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -248,7 +248,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       quantityComponent.measureTypeChanged.emit('length');
 
-      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith('length');
+      expect(component.measureType).toEqual(ItemMeasureType.Length);
+      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith(component.measureType);
     });
 
     it('should set the measure type title', () => {
