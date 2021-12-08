@@ -23,7 +23,8 @@ describe('SharedAnnotationStateService', () => {
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of()
+    selectedEstimateMeasurementSystem$: of(),
+    isMetric$: of()
   }
   const drawingFacadeStub = {
     loaded$: of(),
@@ -427,5 +428,15 @@ describe('SharedAnnotationStateService', () => {
       expect(facadeSpy).toHaveBeenCalledWith('searchId');
     });
   }); 
+  describe('isometricScale$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 
 });
