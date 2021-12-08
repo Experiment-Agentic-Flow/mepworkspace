@@ -11,7 +11,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Router, Routes } from '@angular/router';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { DxTooltipModule } from 'devextreme-angular';
-import { DistributorsSelectComponent } from 'libs/shared/content/distributor/management/feature/src/lib/components/distributors-select/distributors-select.component';
+import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
 
 class StubComponent {}
 
