@@ -15,6 +15,7 @@
     "size": "Taille",
     "priceUnit": "Prix à l'unit",
     "quantity": "Quantité",
-    "acceptedPrice": "Prix accepté"
+    "acceptedPrice": "Prix accepté",
+    "budget": "Budget"
   }
 }
