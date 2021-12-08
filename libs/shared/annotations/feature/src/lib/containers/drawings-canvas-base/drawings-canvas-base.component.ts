@@ -77,7 +77,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountPanelOpen = false;
   isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
-  isInAddersMode = false;
+  isInAdderMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
   showAdderElevationPane = false;
@@ -147,10 +147,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private handleAddersAndElevations(){
     this.toggleAdderElevationPane(!this.showAdderElevationPane);
     if (this.adderElevationMode === 'Adder') {
-      this.toggleAddersMode(!this.isInAddersMode);
+      this.toggleAdderMode(!this.isInAdderMode);
     }
     if (this.adderElevationMode === 'Elevation') {
-      this.toggleAddersMode(false);
+      this.toggleAdderMode(false);
     }
   }
 
@@ -323,7 +323,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       if (this.activeTool !== 'connectedLine') {
         this.toggleAdderElevationPane(false);
-        this.toggleAddersMode(false);
+        this.toggleAdderMode(false);
       }
 
       this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
@@ -918,8 +918,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  toggleAddersMode(state: boolean): void {
-    this.isInAddersMode = state;
+  toggleAdderMode(state: boolean): void {
+    this.isInAdderMode = state;
   }
 
   toggleAdderElevationPane(state: boolean): void {

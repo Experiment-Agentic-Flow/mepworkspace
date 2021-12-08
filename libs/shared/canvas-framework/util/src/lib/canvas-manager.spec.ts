@@ -1032,10 +1032,10 @@ describe('CanvasManager', () => {
 
   describe('setAddersAndElevationModeOnCanvas', () => {
     it(`should set ActiveCanvas addersAndElevationsMode`, () => {
-      ActiveCanvas.isInAddersMode = false;
+      ActiveCanvas.isInAdderMode = false;
 
-      canvasManager.setAddersModeOnCanvas(true);
-      expect(ActiveCanvas.isInAddersMode).toEqual(true);
+      canvasManager.setAdderModeOnCanvas(true);
+      expect(ActiveCanvas.isInAdderMode).toEqual(true);
     });
   });
 

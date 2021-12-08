@@ -283,10 +283,10 @@ describe('CanvasComponent', () => {
       component.appSettings = {};
 
       component.ngOnChanges({
-        isInAddersMode: new SimpleChange(null, true, true),
+        isInAdderMode: new SimpleChange(null, true, true),
       });
       fixture.detectChanges();
-      expect(component.canvasManager.setAddersModeOnCanvas).toHaveBeenCalledWith(true);
+      expect(component.canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(true);
     });
   });
 
