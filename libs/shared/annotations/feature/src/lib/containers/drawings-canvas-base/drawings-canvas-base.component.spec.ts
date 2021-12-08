@@ -37,6 +37,7 @@ import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSe
 import { SearchResult } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
 
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -323,6 +324,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AdderElevationPaneComponent),
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountToastComponent),
+        MockComponent(AnnotationMergeToastComponent),
       ],
       imports: [
         TranslocoTestingModule],
@@ -1522,6 +1524,17 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(adderModeSpy).toHaveBeenCalledWith(false);
       });
 
+    });
+
+    describe('activateMergeModeCallback', () => {
+      it('should call onMergeModeActivated', () => {
+        const event = { name: CANVAS_CALLBACK.activateMergeModeCallback };
+        const activateSpy = spyOn(component, 'onMergeModeActivated');
+
+        component.onNotifyUser(event);
+
+        expect(activateSpy).toHaveBeenCalled();
+      });
     });
 
     describe('toggleAutoCountResults', () => {
@@ -3286,7 +3299,26 @@ describe('DrawingsCanvasBaseComponent', () => {
         done();
       });
     });
+  });  
+
+  describe('onMergeModeActivated', () => {
+    it('should set isMergeToastShown to true', () => {
+      component.isMergeToastShown = false;
+
+      component.onMergeModeActivated();
+
+      expect(component.isMergeToastShown).toBe(true);
+    });
   });
 
-  
+  describe('onMergeModeCancelled', () => {
+    it('should set isMergeToastShown to false', () => {
+      component.isMergeToastShown = true;
+
+      component.onMergeModeCancelled();
+      
+      expect(component.isMergeToastShown).toBe(false);
+    });
+  });
+
 });
