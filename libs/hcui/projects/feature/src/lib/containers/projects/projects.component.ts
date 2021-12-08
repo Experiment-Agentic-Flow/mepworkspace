@@ -10,7 +10,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { HcuiStateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'hcui-projects',
+  selector: 'mep-estimation-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
