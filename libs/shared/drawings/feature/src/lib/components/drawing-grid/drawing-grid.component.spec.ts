@@ -1,9 +1,9 @@
 import { ComponentFixture, fakeAsync, flush, TestBed, waitForAsync } from '@angular/core/testing';
 import { DxContextMenuDoubleComponent, DxPopupTestDoubleComponent, DxTemplateTestDoubleDirective } from '@hcworkspace/devextreme-test-doubles';
 import { FileUploadComponent } from '@hcworkspace/shared/drawings/feature';
-import { NewDrawingListComponent } from './new-drawing-list.component';
+import { DrawingGridComponent } from './drawing-grid.component';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
-import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
+import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { Router } from '@angular/router';
@@ -33,9 +33,9 @@ class DevExtremeFileUploaderStubComponent {
   @Output() onUploadError = new EventEmitter<Event>();
 }
 
-describe('NewDrawingListComponent', () => {
-  let component: NewDrawingListComponent;
-  let fixture: ComponentFixture<NewDrawingListComponent>;
+describe('DrawingGridComponent', () => {
+  let component: DrawingGridComponent;
+  let fixture: ComponentFixture<DrawingGridComponent>;
   const drawingsFacadeStub = {
     allDrawings$: of(),
     allScales$: of(),
@@ -152,10 +152,10 @@ describe('NewDrawingListComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, RouterTestingModule],
-      declarations: [NewDrawingListComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective],
+      declarations: [DrawingGridComponent, MockComponent(MEPGridComponent), MockComponent(FileUploadComponent), DxPopupTestDoubleComponent, DevExtremeFileUploaderStubComponent, DxContextMenuDoubleComponent, DxTemplateTestDoubleDirective],
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: NewDrawingListGridConfig, useFactory: () => scalesGridConfigMock },
+        { provide: DrawingGridConfig, useFactory: () => scalesGridConfigMock },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: TranslocoService },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -169,7 +169,7 @@ describe('NewDrawingListComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NewDrawingListComponent);
+    fixture = TestBed.createComponent(DrawingGridComponent);
     component = fixture.componentInstance;
     component.mepGrid = <any>{
       dxGrid: {
@@ -231,7 +231,7 @@ describe('NewDrawingListComponent', () => {
   });
   describe('onMenuItemClick', () => {
     it('menu type \'all\' should call grid\'s selectAll method', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
@@ -252,7 +252,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('menu type \'has annotations\' should call grid\'s selectRows method', fakeAsync(() => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const mockEventData = <any>{ itemData: { menuType: 'hasAnnotations' } };
@@ -278,7 +278,7 @@ describe('NewDrawingListComponent', () => {
 
   describe('onHeaderCheckboxSelectionValueChanged', () => {
     it('should call grid\'s selectAll when checkbox is checked', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const mockEventData = <any>{ value: true };
@@ -295,7 +295,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('should call grid\'s deselectAll when checkbox is unchecked', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const mockEventData = <any>{ value: false };
@@ -353,7 +353,7 @@ describe('NewDrawingListComponent', () => {
         of([{ id: 'drawing-id-2', scaleId: scaleId, hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       const stateService = TestBed.inject(StateService);
@@ -385,7 +385,7 @@ describe('NewDrawingListComponent', () => {
         of([{ id: 'drawing-id-2', scaleId: 'Not Set', hasAnnotations: false, isConverting: true, isDigitalDrawing: true }])
       );
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       const emissions = [];
@@ -404,7 +404,7 @@ describe('NewDrawingListComponent', () => {
       drawingsFacade.allDrawings$ = <any>of([]);
       drawingsFacade.convertingDrawings$ = <any>of([]);
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       const drawingsA = fixture.componentInstance.drawings$;
@@ -416,7 +416,7 @@ describe('NewDrawingListComponent', () => {
 
   describe('onToolbarPreparing', () => {
     it('should add the search panel to the beginning of the toolbar', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       component.gridOptions.dataSource = new DataSource({
@@ -439,7 +439,7 @@ describe('NewDrawingListComponent', () => {
 
   describe('onRowUpdating & onRowUpdated', () => {
     it('should save the drawing name edit', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       component.newDrawingName = "drawing name"
       fixture.detectChanges();
@@ -460,7 +460,7 @@ describe('NewDrawingListComponent', () => {
 
 
     it('should NOT call editDrawingName on the facade', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
       const facadeStub = TestBed.inject(DrawingsFacade)
@@ -474,7 +474,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('should call the drawing facade on status change', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
@@ -494,7 +494,7 @@ describe('NewDrawingListComponent', () => {
   it('should call the drawing facade on scale change', () => {
     const scalesService = TestBed.inject(ScalesService) as ScalesService;
     scalesService.scales$ = of(<Scale[]>[{ id: "drawing name" }]);
-    const fixture = TestBed.createComponent(NewDrawingListComponent);
+    const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
     component.scalesData = <any>[{ id: "drawing name" }]
 
@@ -525,7 +525,7 @@ describe('NewDrawingListComponent', () => {
     const stateservice = TestBed.inject(StateService);
     const updateannotationService = spyOn(stateservice, 'updateAnnotationsScale');
     const updateEstimateItemService = spyOn(stateservice, 'updateEstimateItemsScale');
-    const fixture = TestBed.createComponent(NewDrawingListComponent);
+    const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     const scaleMultiplier = 1;
@@ -553,7 +553,7 @@ describe('NewDrawingListComponent', () => {
   it('should assign previous scale value if current scale is null', () => {
     const scalesService = TestBed.inject(ScalesService) as ScalesService;
     scalesService.scales$ = of(<Scale[]>[{ id: "testId" }]);
-    const fixture = TestBed.createComponent(NewDrawingListComponent);
+    const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
     component.scalesData = <any>[{ name: "test123", id: "testId" }]
 
@@ -575,7 +575,7 @@ describe('NewDrawingListComponent', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.userId$ = of('user-id-1');
 
-    const fixture = TestBed.createComponent(NewDrawingListComponent);
+    const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
     component.gridOptions.dataSource = <any>{};
 
@@ -636,7 +636,7 @@ describe('NewDrawingListComponent', () => {
 
   describe('onEditorPreparing', () => {
     it('should disable search for status dataField when row editing ', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -653,7 +653,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('should disable search for scaleId dataField when row editing ', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -670,7 +670,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('should assign calibrated scale for scaleId dataField when row editing ', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
@@ -696,7 +696,7 @@ describe('NewDrawingListComponent', () => {
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allDrawings$ = of([<any>{ id: '1', name: 'drawingId', scale: { id: "test123" }, scaleId: null, isDigitalDrawing: true }, { id: '1', name: 'drawingId', scale: null, scaleId: 'Not Set', isDigitalDrawing: true }]);
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
@@ -722,7 +722,7 @@ describe('NewDrawingListComponent', () => {
       drawingsFacade.convertingDrawings$ = of([]);
       drawingsFacade.allDrawings$ = of([<any>[]]);
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
 
       component.scalesData = <any>[{ scaleType: ScaleType.Calibrated, id: "test123" }];
@@ -740,7 +740,7 @@ describe('NewDrawingListComponent', () => {
 
 
     it('should check searchEnabled when dataField is other than status ', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -759,7 +759,7 @@ describe('NewDrawingListComponent', () => {
 
   describe('onCellClick', () => {
     it('should call onCellClick event when click on thumbnailPath dataField ', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       const event = <any>{
@@ -802,7 +802,7 @@ describe('NewDrawingListComponent', () => {
 
   describe('deleteDrawings', () => {
     it('should display an info dialog informing the user when the drawings can\'t be deleted', () => {
-      fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
@@ -828,7 +828,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('should dismiss custom dialog when click on ok button', () => {
-      fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: true }];
@@ -855,7 +855,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('should call drawingsFacade.deleteDrawings if dialogResult is true', () => {
-      fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false }];
@@ -877,7 +877,7 @@ describe('NewDrawingListComponent', () => {
     });
 
     it('should NOT call drawingsFacade.deleteDrawings if dialogResult is false', () => {
-      fixture = TestBed.createComponent(NewDrawingListComponent);
+      fixture = TestBed.createComponent(DrawingGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
       component.drawings = <any>[{ id: 'drawing-id-1', isConverting: false, isDigitalDrawing: true, hasAnnotations: false }];
@@ -943,7 +943,7 @@ describe('NewDrawingListComponent', () => {
       const accessToken = 'testAccessToken';
       stateService.accessToken$ = of(accessToken);
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -958,7 +958,7 @@ describe('NewDrawingListComponent', () => {
       const drawingsConvertURI = 'www.convert.com';
       stateService.drawingsConvertURI = drawingsConvertURI;
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -983,7 +983,7 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -1015,7 +1015,7 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -1047,7 +1047,7 @@ describe('NewDrawingListComponent', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
 
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -1075,7 +1075,7 @@ describe('NewDrawingListComponent', () => {
 
   describe('Toolbar', () => {
     it('should be configured as visible to show the configured buttons', () => {
-      const fixture = TestBed.createComponent(NewDrawingListComponent);
+      const fixture = TestBed.createComponent(DrawingGridComponent);
       fixture.detectChanges();
 
       expect(fixture.componentInstance.gridOptions.toolbarOptions.visible).toBeTruthy();
@@ -1083,7 +1083,7 @@ describe('NewDrawingListComponent', () => {
 
     describe('Upload button', () => {
       it('should always show the button', () => {
-        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const fixture = TestBed.createComponent(DrawingGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -1097,7 +1097,7 @@ describe('NewDrawingListComponent', () => {
 
     describe('Delete button', () => {
       it('should disable the button when no drawings are selected', () => {
-        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const fixture = TestBed.createComponent(DrawingGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -1113,7 +1113,7 @@ describe('NewDrawingListComponent', () => {
       });
 
       it('should enable the button when drawings are selected', () => {
-        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const fixture = TestBed.createComponent(DrawingGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -1131,7 +1131,7 @@ describe('NewDrawingListComponent', () => {
 
     describe('Scale button', () => {
       it('should disable the button when no drawings are selected', () => {
-        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const fixture = TestBed.createComponent(DrawingGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
@@ -1147,7 +1147,7 @@ describe('NewDrawingListComponent', () => {
       });
 
       it('should enable the button when drawings are selected', () => {
-        const fixture = TestBed.createComponent(NewDrawingListComponent);
+        const fixture = TestBed.createComponent(DrawingGridComponent);
         const component = fixture.componentInstance;
         fixture.detectChanges();
         const setScalebutton = component.gridOptions.toolbarOptions.items.find(

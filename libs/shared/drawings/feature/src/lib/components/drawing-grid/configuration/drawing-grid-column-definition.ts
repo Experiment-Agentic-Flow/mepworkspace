@@ -10,7 +10,7 @@ import { ScalesService } from '../../../services/scales.service';
   providedIn: 'root'
 })
 
-export class NewDrawingListGridColumnDefinition {
+export class DrawingGridColumnDefinition {
   statusItems = [
     { 'id': 0, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
     { 'id': 1, 'value': this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
