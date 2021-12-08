@@ -30,3 +30,37 @@
     flex-grow: 1;
   }
 }
+
+:host ::ng-deep #searchConfidence {
+  .dx-field .dx-slider {
+    flex: 1;
+    margin-top: 18px;
+  }
+
+  .dx-field > .dx-rangeslider {
+    flex: 1;
+  }
+
+  .dx-slider-bar {
+    margin: 14px 0;
+  }
+
+  .dx-overlay-content.dx-popup-normal[role='tooltip'] {
+    background-color: transparent !important;
+    color: black !important;
+    transform: translate(-7px, -10px) !important;
+    box-shadow: none;
+
+    & .dx-popover-arrow {
+      display: none !important;
+    }
+    & .dx-popup-content {
+      font-size: 10px !important;
+      display: contents !important;
+    }
+  }
+
+  .dx-slider-label {
+    top: -27px;
+  }
+}

@@ -15,7 +15,24 @@
       {{ t('reviewOnDrawingButton') }}
     </button>
   </div>
-  <div>
+
+  <label id="confidenceLabel" class="theme-input-label">
+    {{ t('confidenceLabel') }}
+  </label>
+
+  <div class="row">
+    <div id="searchConfidence" class="col-4">
+      <dx-slider
+        id="searchConfidenceSlider"
+        [(min)]="currentSearchConfidence"
+        [max]="100"
+        [(value)]="currentConfidence"
+        [rtlEnabled]="false"
+        (onValueChanged)="onChangedSearchConfidence($event.value)"
+      >
+        <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
+      </dx-slider>
+    </div>
     <div class="theme-checkbox-input">
       <input
         id="autoCountSelectAllResultsInput"
