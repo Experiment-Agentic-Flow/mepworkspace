@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import {
   EstimateLineItemService,
@@ -10,8 +10,9 @@ import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
-import { filter, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { ToastService } from '@hcworkspace/utils-common';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 
 @Component({
@@ -21,12 +22,12 @@ import { TakeoffContentService } from '../../services/takeoff-content.service';
 })
 export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
-  @Input() replaceItem: EstimateLineItem;
+  @Input() itemToReplace: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
-  @Output() replicationSuccess = new EventEmitter();
+  @Output() replacementSuccess = new EventEmitter();
 
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
@@ -41,10 +42,13 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
+  selectedItemData: EstimateLineItem;
 
   constructor(
     private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
+    private changeDetectorRef: ChangeDetectorRef,
+    private toastService: ToastService,
     private contentService: TakeoffContentService,
     private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {
@@ -72,6 +76,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
+      this.selectedItemData = selectedLineItem;
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
         this.enableReplaceItemButton.next(true);
@@ -134,7 +139,20 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onReplaceItemClicked() {
-    this.isSpinnerVisible = true;
+    this.estimateItemService
+      .replaceEstimateLineItem(this.itemToReplace.id, this.selectedItemData)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(
+        () => {
+          this.toastService.success('Replaced');
+          this.closePanel();
+          this.replacementSuccess.emit();
+        },
+        () => {
+          this.toastService.error('Error');
+          this.changeDetectorRef.markForCheck();
+        }
+      );
   }
 
   private closePanel() {

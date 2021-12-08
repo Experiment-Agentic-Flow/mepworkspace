@@ -585,6 +585,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
     "contextMenu": {
+      "addPoint": "Add Point",
       "split": "Split",
       "merge": "Merge",
       "commit": "Commit",
@@ -672,14 +673,18 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Auto Count",
       "primarySearchLabel": "Primary Search:",
+      "confidenceLabel": "Confidence",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
-      "selectAllResults": "Select All Results",
-      "uncountedResults": "uncounted search results"
+      "uncountedResults": "uncounted search results",
+      "reviewOnDrawingButton":"Review on Drawing",
+      "selectAllResults": "Select All Results"      
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
-      "cancelButton": "Cancel"
+      "cancelButton": "Cancel",
+      "contentReviewOnDrawing" : "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing" : "End Review"
     }
   },
   "autoCount": {
@@ -839,7 +844,8 @@
   },
   "origin": {
     "Manual": "Manual",
-    "Model3D": "3D Model"
+    "Model3D": "3D Model",
+    "Automatic": "Automatic"
   },
   "source": {
     "ItemLibrary": "Item Library",

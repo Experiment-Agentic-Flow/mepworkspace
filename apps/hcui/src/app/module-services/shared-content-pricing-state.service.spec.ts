@@ -5,7 +5,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
-import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('SharedContentPricingStateService', () => {
@@ -28,13 +27,6 @@ describe('SharedContentPricingStateService', () => {
           useFactory: () =>
             MockService(NavigationFacade, {
               title$: of('estimate-name'),
-            }),
-        },
-        {
-          provide: DistributorManagementFacade,
-          useFactory: () =>
-            MockService(DistributorManagementFacade, {
-              loadMyDistributors() {},
             }),
         },
         {
@@ -62,16 +54,6 @@ describe('SharedContentPricingStateService', () => {
     expect(emits[0].length).toEqual(2);
     expect(emits[0][0]).toEqual({ name: 'estimate-name', path: '/summary' });
     expect(emits[0][1]).toEqual({ name: 'Summary', path: '/summary' });
-  });
-
-  it('should call distributor management to load my distributors', () => {
-    const subject = TestBed.inject(SharedContentPricingStateService);
-    const distributorManagementFacade = TestBed.inject(DistributorManagementFacade);
-    const loadMyDistributorsSpy = spyOn(distributorManagementFacade, 'loadMyDistributors');
-
-    subject.loadMyDistributors();
-
-    expect(loadMyDistributorsSpy).toHaveBeenCalled();
   });
 
   it('should set "sessionToken$" to value of "sessionToken$" observable from the mep authenticate facade', () => {

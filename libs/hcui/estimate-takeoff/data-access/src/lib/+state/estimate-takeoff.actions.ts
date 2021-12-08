@@ -8,11 +8,6 @@ export const addAssemblyItem = createAction(
   props<{ assemblyItem: EstimateLineItem }>()
 );
 
-export const cacheLineItemToCreate = createAction(
-  '[EstimateTakeoff] Cache Line Item To Create',
-  props<{ lineItem: EstimateLineItem; node: WbsNode }>()
-);
-
 export const calculateAssemblyPriceLaborSuccess = createAction(
   '[EstimateTakeoff] Assembly Quantity Changed Calculation Success',
   props<{ calculated: AssemblyPriceLabor }>()
@@ -45,11 +40,6 @@ export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 export const graphicalQuantityChanged = createAction(
   '[EstimateTakeoff] Graphical Quantity Changed',
   props<{ priceLaborQuantity: PriceLaborTotalResponse }>()
-);
-
-export const saveLineItem = createAction(
-  '[EstimateTakeoff] Save Line Item',
-  props<{ estimateItem: EstimateLineItem; node: WbsNode }>()
 );
 
 export const setSelectedLineItem = createAction(
@@ -115,7 +105,6 @@ export const setIsAutoFittingsToggled = createAction(
 
 const estimateTakeoffActions = union({
   addAssemblyItem,
-  cacheLineItemToCreate,
   calculateAssemblyPriceLaborSuccess,
   calculateAssemblyPriceLaborFailed,
   clearSelectedLineItem,
@@ -126,7 +115,6 @@ const estimateTakeoffActions = union({
   deleteLineItemSuccess,
   estimateTakeoffError,
   graphicalQuantityChanged,
-  saveLineItem,
   setSelectedLineItem,
   setSelectedLineItemMeasureType,
   updateSelectedLineItemDescription,

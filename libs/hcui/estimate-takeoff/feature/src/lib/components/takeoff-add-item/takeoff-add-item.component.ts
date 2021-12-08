@@ -50,7 +50,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   isAssemblyItemSearchVisible = false;
   isManageWbsVisible = false;
   wbsNodes$: Observable<WbsNode[]>;
-  selectedWbsNode$: Observable<WbsNode>;
   isFormInvalid$;
   private unsubscribe = new Subject();
   private formReady$ = new BehaviorSubject(false);
@@ -123,7 +122,6 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       // Remove below wbs specific state as part of https://jira.trimble.tools/browse/HON-10808
       this.isManageWbsVisible = isManageWbsSliderOpen;
       this.wbsNodes$ = this.stateService.customerWbsNodes$;
-      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
     });
 
     if (this.isCustomizeAssemblyEnabled) {
