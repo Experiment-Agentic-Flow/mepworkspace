@@ -15,6 +15,7 @@
     "size": "Abmessung",
     "priceUnit": "Preiseinheit",
     "quantity": "Menge",
-    "acceptedPrice": "Akzeptierter Preis"
+    "acceptedPrice": "Akzeptierter Preis",
+    "budget": "Budget"
   }
 }
