@@ -14,6 +14,7 @@ import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -86,6 +87,11 @@ describe('SharedAnnotationStateService', () => {
     setActiveLayer(){}
   }
 
+  const autocountFacadeStub = {
+    setSelectedSearchId() {},
+    selectedSearchId$: of(),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -102,7 +108,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         { provide: StylesFacade, useFactory:() => stylesFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacade },
-        { provide: LayersFacade, useFactory:() => layersFacadeStub }
+        { provide: LayersFacade, useFactory:() => layersFacadeStub },
+        { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
       ],
     });
   });
@@ -410,6 +417,17 @@ describe('SharedAnnotationStateService', () => {
     expect(emits[0]).toEqual('1');
   });
 
+  describe('AutocountFacade', () => {
+    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setSelectedSearchId('searchId');
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId');
+    });
+  }); 
   describe('isometricScale$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
