@@ -1,18 +1,18 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import {
   ProjectModel,
+  ProjectStatus,
   ProjectUser,
   ProjectUserRole,
-  ProjectStatus,
   ProjectUserStatus,
   SaveProjectConfig,
   UserDetailsResponse,
-} from '@hcworkspace/hcui/projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { takeUntil } from 'rxjs/operators';
+} from '@hcworkspace/shared/projects/model';
 import { EmailInputComponent } from '@hcworkspace/shared/ui';
 import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-manage-project',

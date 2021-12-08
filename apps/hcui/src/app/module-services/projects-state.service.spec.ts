@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ProjectsFeatureStateService } from './projects-state.service';
 import { of } from 'rxjs';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('ProjectsFeatureStateService', () => {
   const LicenseFacadeStub = <any>{
@@ -15,7 +15,7 @@ describe('ProjectsFeatureStateService', () => {
   };
 
   const estimatesFacadeStub = <any>{
-    estimatesForProjectStatus$: of(ProjectStatus.DeleteAllEstimatesForProjectSuccess),
+    estimatesForProjectStatus$: of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess),
     deleteAllEstimatesForProject() {},
     clearSelectedEstimate() {},
   };
@@ -61,7 +61,7 @@ describe('ProjectsFeatureStateService', () => {
       const subject = TestBed.inject(ProjectsFeatureStateService);
       const emits = [];
       subject.estimatesForProjectStatus$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
+      expect(emits[0]).toEqual(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
     });
   });
 
@@ -90,7 +90,7 @@ describe('ProjectsFeatureStateService', () => {
       expect(emits[0]).toEqual(true);
     });
   });
-  
+
   describe('userId$', () => {
     it('should provide the userId$', () => {
       const subject = TestBed.inject(ProjectsFeatureStateService);
