@@ -67,7 +67,6 @@ const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded)
 const getActiveNodes = createSelector(getWbsState, (state) => (state.activeNodes ? state.activeNodes : []));
 
 const getLastCreatedNode = createSelector(getWbsState, (state) => state.lastCreatedNode);
-const getLastUsedNode = createSelector(getWbsState, (state) => state.lastUsedNode);
 const getDeletedNodes = createSelector(getWbsState, (state) => state.deletedNodes);
 const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
   state.defaultNodeCopies ? state.defaultNodeCopies : []
@@ -97,7 +96,6 @@ export const wbsQuery = {
   getNodesLoaded,
   getActiveNodes,
   getLastCreatedNode,
-  getLastUsedNode,
   getDeletedNodes,
   getDefaultNodeCopies,
   getFilteredActiveNodes,

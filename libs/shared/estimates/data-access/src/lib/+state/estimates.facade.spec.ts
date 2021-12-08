@@ -386,4 +386,22 @@ describe('EstimatesFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(EstimateActions.clearSelectedEstimate());
   });
+
+  it('isMetric$ should return the false if selected estimate is not metric scale', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === estimatesQuery.getIsMetric) {
+        return of(false);
+      }
+      return EMPTY;
+    });
+
+    const subject = new EstimatesFacade(store);
+
+    const emits = [];
+    subject.isMetric$.subscribe((val) => {
+      emits.push(val);
+    });
+
+    expect(emits).toEqual([false]);
+  });
 });
