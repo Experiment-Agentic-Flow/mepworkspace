@@ -1,15 +1,16 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Catalog, ContentProvider, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import {
-  Catalog,
-  ContentProvider,
-  EstimateLineItem,
-} from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+  EstimateLineItemService,
+  EstimateTakeoffFacade,
+  FilterOptions,
+  RequestOptions,
+} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
-import { switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 
@@ -22,27 +23,34 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Input() isOpen = false;
   @Input() replaceItem: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
+
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
   @Output() replicationSuccess = new EventEmitter();
+
   FAVORITES_PROVIDER_KEY = 'favorites';
+  contentSearchOptions = new ContentSearchOptions();
   itemsDataSource: DataSource;
+  isSpinnerVisible = false;
   selectedCustomItems: EstimateLineItem[] = [];
+  selectedLineItem$: Observable<EstimateLineItem>;
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
-  contentSearchOptions = new ContentSearchOptions();
-  isSpinnerVisible = false;
-  private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
+  private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
+  isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(
     private stateService: StateService,
-    private estimateItemService: EstimateLineItemService,    
+    private estimateItemService: EstimateLineItemService,
     private contentService: TakeoffContentService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade ) {
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
+
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([selectedEstimateId, accessToken]) => {
@@ -61,7 +69,15 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnInit(): void {}
+  ngOnInit() {
+    this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
+      if (selectedLineItem != null) {
+        this.showMepBusyForSelection.next(false);
+        this.enableReplaceItemButton.next(true);
+      }
+    });
+  }
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -79,25 +95,29 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.selectedItem$.pipe(withLatestFrom(this.stateService.contentProviders$)).subscribe(([selectedItemEvent, contentProviders]) => {
-      if (selectedItemEvent.data == null) {
-        this.estimateTakeoffFacade.setSelectedLineItem(<EstimateLineItem>{ id: null });
-        this.enableReplaceItemButton.next(false);
-        return;
-      }
-      let itemId;
-      let itemProviderKey;
-      if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-        itemId = (selectedItemEvent.data as any).sourceId;
-        itemProviderKey = this.getContentProviderKey(selectedItemEvent, contentProviders);
-      } else {
-        itemId = selectedItemEvent.data.id;
-        itemProviderKey = selectedItemEvent.providerKey;
-      }
-      this.estimateTakeoffFacade.setSelectedLineItem(null);
-      this.contentService.prepareContentForTakeoff(itemId, itemProviderKey);
-      this.enableReplaceItemButton.next(true);
-    });
+    options.api.events.selectedItem$
+      .pipe(withLatestFrom(this.stateService.contentProviders$))
+      .subscribe(([selectedItemEvent, contentProviders]) => {
+        if (selectedItemEvent.data == null) {
+          this.estimateTakeoffFacade.setSelectedLineItem(null);
+          this.enableReplaceItemButton.next(false);
+          return;
+        }
+
+        let itemId: string;
+        let itemProviderKey: string;
+        if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
+          itemId = (selectedItemEvent.data as any).sourceId;
+          itemProviderKey = this.getContentProviderKey(selectedItemEvent, contentProviders);
+        } else {
+          itemId = selectedItemEvent.data.id;
+          itemProviderKey = selectedItemEvent.providerKey;
+        }
+
+        this.estimateTakeoffFacade.setSelectedLineItem(null);
+        this.showMepBusyForSelection.next(true);
+        this.contentService.prepareContentForTakeoff(itemId, itemProviderKey);
+      });
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
@@ -148,7 +168,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
     switch (addedItem.data.source) {
       case Catalog.Assemblies:
-       return 'assemblies';
+        return 'assemblies';
       case Catalog.BuildingData:
         return 'building-data';
       case Catalog.ItemLibrary:
