@@ -26,7 +26,6 @@ describe('CustomItemsOverviewComponent', () => {
         selectedEstimateId$: EMPTY,
         accessToken$: EMPTY,
         wbsLastCreatedNode$: EMPTY,
-        lastUsedNode$: EMPTY,
         currencySymbol$: EMPTY,
         isEUContent$: EMPTY,
         estimateIndustry$: EMPTY,

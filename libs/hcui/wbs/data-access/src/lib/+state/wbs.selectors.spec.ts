@@ -48,7 +48,6 @@ describe('Wbs Selectors', () => {
         customerTrees: [],
         nodesLoaded: true,
         additionalTreesToCreate: [],
-        lastUsedNode: <any>{ nodeName: 'testNode' },
         isManageWbsSliderOpened: false,
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
@@ -216,11 +215,6 @@ describe('Wbs Selectors', () => {
   it('getAdditionalTreesToCreate should return the additional trees to create', () => {
     const result = wbsQuery.getAdditionalTreesToCreate(storeState);
     expect(result).toEqual([]);
-  });
-
-  it('getLastUsedNode should return the last used node from state', () => {
-    const result = wbsQuery.getLastUsedNode(storeState);
-    expect(result).toEqual(<any>{ nodeName: 'testNode' });
   });
 
   it("getIsManageWbsSliderOpened() should return the current 'isManageWbsSliderOpened' status", () => {
