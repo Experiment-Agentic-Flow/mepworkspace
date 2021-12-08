@@ -1,16 +1,18 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import {
   Catalog,
   ContentProvider,
   EstimateLineItem,
 } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, EstimateTakeoffFacade, FilterOptions, RequestOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
 import { switchMap, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TakeoffContentService } from '../../services/takeoff-content.service';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -19,11 +21,11 @@ import { StateService } from '../../application-services/state.service';
 })
 export class TakeoffReplaceItemComponent implements OnInit {
   @Input() isOpen = false;
-  @Input() replaceItem: EstimateLineItem;
+  @Input() itemToReplace: EstimateLineItem;
   @Input() hasGraphicalTakeoff: boolean;
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
-  @Output() replicationSuccess = new EventEmitter();
+  @Output() replacementSuccess = new EventEmitter();
 
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
@@ -34,10 +36,16 @@ export class TakeoffReplaceItemComponent implements OnInit {
   private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
+  selectedItemData: EstimateLineItem;
 
   constructor(
     private stateService: StateService,
-    private estimateItemService: EstimateLineItemService  ) {
+    private estimateItemService: EstimateLineItemService,
+    private changeDetectorRef: ChangeDetectorRef,
+    private toastService: ToastService,
+    private contentService: TakeoffContentService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.configureSearchProviders();
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -58,7 +66,11 @@ export class TakeoffReplaceItemComponent implements OnInit {
       });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
+      this.selectedItemData = selectedLineItem;
+    });
+  }
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -76,12 +88,12 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.selectedItem$.subscribe((selectedItem: { data: any }) => {
-      const selecteItemData = selectedItem.data;
-      if (selecteItemData == null) {
+    options.api.events.selectedItem$.subscribe((selectedItemEvent) => {
+      if (selectedItemEvent.data == null) {
         this.enableReplaceItemButton.next(false);
         return;
       }
+      this.contentService.prepareContentForTakeoff(selectedItemEvent.data.id, selectedItemEvent.providerKey);
       this.enableReplaceItemButton.next(true);
     });
   }
@@ -98,7 +110,17 @@ export class TakeoffReplaceItemComponent implements OnInit {
   }
 
   onReplaceItemClicked() {
-    this.isSpinnerVisible = true;
+    this.estimateItemService.replaceEstimateLineItem(this.itemToReplace.id, this.selectedItemData).pipe(takeUntil(this.unsubscribe$)).subscribe(
+      () => {
+        this.toastService.success('Replaced');
+        this.closePanel();
+        this.replacementSuccess.emit();
+      },
+      () => {
+        this.toastService.error('Error');
+        this.changeDetectorRef.markForCheck();
+      }
+    );
   }
 
   private closePanel() {

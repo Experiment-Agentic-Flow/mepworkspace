@@ -5,3 +5,4 @@ const getAutocountState = createFeatureSelector<AutocountPartialState, Autocount
 
 export const getActiveDrawingSearches = createSelector(getAutocountState, (state) => state.activeDrawingSearches);
 export const getActiveDrawingUrl = createSelector(getAutocountState, (state) => state.activeDrawingUrl);
+export const getSelectedSearchId = createSelector(getAutocountState, (state) => state.selectedSearchId);
