@@ -69,4 +69,5 @@ export const environment: IEnvironment = {
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
   logRocketKey: 'nrtgow/livecountnextprod',
+  aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
 };
