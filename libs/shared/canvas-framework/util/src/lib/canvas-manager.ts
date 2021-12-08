@@ -408,12 +408,14 @@ export class CanvasManager {
     this.sendElevationChange(elevationValue);
   }
 
-  toggleAdderMode(state: boolean) {
-    ActiveCanvas.adderMode = state;
+  setAdderModeOnCanvas(enabled: boolean){
+    ActiveCanvas.isInAdderMode = enabled;
+  }
+
+  toggleAddersAndElevationsMode() {
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.toggleAdderModeCallback,
-      type: 'notify',
-      data: state,
+      name: Constants.CALLBACK.addersOrElevationsModeCallback,
+      type: 'notify'
     });
   }
 

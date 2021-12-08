@@ -605,6 +605,10 @@
       "adder": {
         "enable": "Addierer aktivieren",
         "disable": "Addierer deaktivieren"
+      },
+      "elevation": {
+        "enable": "Höhe aktivieren",
+        "disable": "Höhe deaktivieren"
       }
     },
     "drawingScale": {
