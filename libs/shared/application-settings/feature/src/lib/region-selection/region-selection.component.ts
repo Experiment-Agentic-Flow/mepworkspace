@@ -4,8 +4,16 @@ import { Observable } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
-import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, DiscriminatorIndustry, RegionRecord } from '@hcworkspace/shared/application-settings/model';
+import {
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService,
+  ApplicationSettingsFacade,
+} from '@hcworkspace/shared/application-settings/data-access';
+import {
+  ApplicationSettings,
+  DiscriminatorIndustry,
+  RegionRecord,
+} from '@hcworkspace/shared/application-settings/model';
 import { Customer } from '@hcworkspace/shared/mep-license-v3/model';
 
 import { StateService } from '../application-services/state.service';
@@ -14,7 +22,7 @@ import { scopeName } from '../transloco.scope';
 @Component({
   selector: 'mep-region-selection',
   templateUrl: './region-selection.component.html',
-  styleUrls: ['./region-selection.component.scss']
+  styleUrls: ['./region-selection.component.scss'],
 })
 export class RegionSelectionComponent implements OnInit {
   applicationSettingsModel: ApplicationSettings = {
@@ -37,8 +45,7 @@ export class RegionSelectionComponent implements OnInit {
   isApplicationSettingsPending$: Observable<boolean> = this.appSettingsFacade.isApplicationSettingsPending$;
   productSKU: string;
   allowedRegions: string[] = null;
-  regions: { region: string; localisedRegion: string; }[];
-  translationsLoaded$: any;
+  regions: { region: string; localisedRegion: string }[];
 
   constructor(
     @Inject(ApplicationSettingsConfigService) private settingsConfig: ApplicationSettingsConfig,
@@ -47,38 +54,33 @@ export class RegionSelectionComponent implements OnInit {
     private router: Router,
     private translocoService: TranslocoService
   ) {
-
     this.isEditOrReset = this.router.url === '/companysettings';
 
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
-        take(1))
+        take(1)
+      )
       .subscribe((_) => this.initRegions());
   }
 
   ngOnInit() {
-    this.appSettingsStateService.selectedCustomer$
-      .pipe(
-        take(1)
-      )
-      .subscribe((customer: Customer) => {
-        if (customer && customer.id) {
-          this.applicationSettingsModel.tenant = customer.id;
-        }
-      });
+    this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
+      if (customer && customer.id) {
+        this.applicationSettingsModel.tenant = customer.id;
+      }
+    });
 
-    this.appSettingsFacade.applicationSettings$
-      .pipe(
-        take(1)
-      )
-      .subscribe((applicationSettings: ApplicationSettings) => {
-        this.applicationSettingsModel.industry = applicationSettings.industry;
-        this.applicationSettingsModel.region = applicationSettings.region;
-        this.isRegionSaved = !!applicationSettings.region;
-        this.isIndustrySaved = !!applicationSettings.industry;
-      });
+    this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
+      this.applicationSettingsModel.industry = applicationSettings.industry;
+      this.applicationSettingsModel.region = applicationSettings.region;
+      this.isRegionSaved = !!applicationSettings.region;
+      this.isIndustrySaved = !!applicationSettings.industry;
+    });
 
+    if (this.regions === undefined) {
+      this.initRegions();
+    }
   }
 
   initRegions() {
@@ -93,12 +95,16 @@ export class RegionSelectionComponent implements OnInit {
       return { region: regionKey, localisedRegion: regionValue };
     });
 
+    const industriesRecord: Record<string, string> = {};
     // tslint:disable-next-line: forin
     for (const industry in DiscriminatorIndustry) {
       const localised = this.translocoService.translate(`${scopeName}.${industry.toLowerCase()}`);
-
-      this.industries.push({ industry: industry, localisedIndustry: localised });
+      industriesRecord[industry] = localised;
     }
+
+    this.industries = Object.entries(industriesRecord).map(([key, value]) => {
+      return { industry: key, localisedIndustry: value };
+    });
   }
 
   // Added to simplify testing by providing a means of opening the select elements
