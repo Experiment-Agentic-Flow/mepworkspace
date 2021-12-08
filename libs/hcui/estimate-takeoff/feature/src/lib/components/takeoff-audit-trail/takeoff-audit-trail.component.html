@@ -23,9 +23,9 @@
 
   <mep-takeoff-replace-item
     *ngIf="isReplaceTakeoffPanelOpen"
-	  [replaceItem]="replaceItem"
+	  [itemToReplace]="itemToReplace"
     [(isOpen)]="isReplaceTakeoffPanelOpen"
-    (closeAuditTrailItemReplace)="onAuditTrailItemReplaceClosed()"
+    (replacementSuccess)="onReplacementSuccess()"
   ></mep-takeoff-replace-item>
 
   <mep-takeoff-audit-trail-attachments
