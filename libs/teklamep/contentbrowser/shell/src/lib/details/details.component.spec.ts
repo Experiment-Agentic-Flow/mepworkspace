@@ -97,6 +97,26 @@ describe('DetailsComponent', () => {
     expect(spy).toHaveBeenCalledTimes(expectedFiltersLength);
   });
 
+  it('initializeFilters with data', () => {
+    const expectedFiltersLength = 3;
+    const manufacturers = ['manufacturer1', 'manufacturer2'];
+    const productSeries = ['productSeries1', 'productSeries2'];
+    const diameters = ['diameter1', '2DN', "1''"];
+    component.filterProperties = { ...mockedFilterProperties, manufacturers: [] };
+    spyOn((component as any).dataService, 'getAllManufacturersForFilters').and.returnValue(of(manufacturers));
+    spyOn((component as any).dataService, 'getAllProductSeries').and.returnValue(of(productSeries));
+    spyOn((component as any).dataService, 'getAllDiameters').and.returnValue(of(diameters));
+    spyOn(component as any, 'createDropdownFilter').and.callThrough();
+
+    component.initializeFilters();
+
+    expect(component.filterData.dataSource.length).toEqual(expectedFiltersLength);
+    expect((component as any).createDropdownFilter).toHaveBeenCalledTimes(expectedFiltersLength);
+    expect((component as any).dataService.getAllManufacturersForFilters).toHaveBeenCalledTimes(1);
+    expect((component as any).dataService.getAllProductSeries).toHaveBeenCalledTimes(1);
+    expect((component as any).dataService.getAllDiameters).toHaveBeenCalledTimes(1);
+  });
+
   it('initializeFilters with manufacturers', () => {
     const expectedFiltersLength = 2;
     component.filterProperties = mockedFilterProperties;
