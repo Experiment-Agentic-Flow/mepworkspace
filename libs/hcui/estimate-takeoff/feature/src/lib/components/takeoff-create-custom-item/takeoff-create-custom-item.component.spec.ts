@@ -720,4 +720,17 @@ describe('TakeoffCreateCustomItemComponent', () => {
       });
     });
   });
+
+  it('setIsAutoFittingsToggled() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const setIsAutomaticFittingsSpy = spyOn(estimateTakeoffFacade, 'setIsAutoFittingsToggled');
+
+    const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.setIsAutoFittingsToggled(true);
+
+    expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
+  });
 });

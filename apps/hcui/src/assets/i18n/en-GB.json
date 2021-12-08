@@ -709,6 +709,7 @@
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "enabledReplaceButtonTooltip": "Replace Item",
     "disabledReplaceButtonTooltip": "To replace an item, select a row first",
+    "automaticFittingsLabel": "Automatically Generate Fittings",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",
@@ -777,8 +778,7 @@
       "assemblyDescriptionNotUnique": "Assembly Description must be unique",
       "assemblyAddItemSuccess": "Successfully added item to the assembly",
       "assemblyAddItemFailure": "Failed to add item to the assembly",
-      "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated",
-      "automaticFittingsHeader": "Automatically Generate Fittings"
+      "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
     },
     "auditTrailAttachments": {
       "title": "Attachments"
