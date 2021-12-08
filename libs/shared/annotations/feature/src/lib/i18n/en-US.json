@@ -69,7 +69,7 @@
     "doNotAskAgainThisSession": "Don't ask me again this session"
   },
   "deleteTakeoff": {
-    "title": "Delete Takeoff kkkk",
+    "title": "Delete Takeoff",
     "deleteButton": "Delete",
     "cancelButton": "Cancel",
     "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
