@@ -2,7 +2,7 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';

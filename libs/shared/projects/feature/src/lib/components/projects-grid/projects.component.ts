@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
