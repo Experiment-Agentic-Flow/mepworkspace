@@ -54,7 +54,7 @@ export class AnnotationObjectStyler {
       {
         renderShadows: false,
       },
-      options || {}
+      options
     );
 
     const objectStyles = this.readObjectStyles(obj);
