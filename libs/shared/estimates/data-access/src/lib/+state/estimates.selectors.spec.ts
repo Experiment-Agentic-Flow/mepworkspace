@@ -288,5 +288,11 @@ describe('Estimates Selectors', () => {
 
       expect(result).toBe(false);
     });
+    it('getIsMetric() should return the true if selected estimate is metric scale', () => {
+      storeState.estimates.selectedId = 'PRODUCT-AAA';
+      const result = estimatesQuery.getIsMetric(storeState);
+
+      expect(result).toBeTruthy();
+    });
   });
 });

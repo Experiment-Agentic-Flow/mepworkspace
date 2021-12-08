@@ -16,6 +16,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -44,6 +45,8 @@ export class SharedAnnotationStateService extends StateService {
   canvasSettings$: Observable<CanvasSettings>;
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<any>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
@@ -55,6 +58,11 @@ export class SharedAnnotationStateService extends StateService {
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
 
+  setSelectedSearchId(searchId: string) {
+    this.autocountFacade.setSelectedSearchId(searchId);
+  }
+  selectedSearchId$: Observable<string>;
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: HcuiEstimatesFacade,
@@ -65,7 +73,8 @@ export class SharedAnnotationStateService extends StateService {
     private scalesFacade: ScalesFacade,
     private stylesFacade: StylesFacade,
     private userSettingsFacade: SharedUserSettingsFacade,
-    private layersFacade: LayersFacade
+    private layersFacade: LayersFacade,
+    private autocountFacade: AutocountFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -126,6 +135,9 @@ export class SharedAnnotationStateService extends StateService {
           opacity: style.opacity
         };
       }));
+    this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+      this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+      this.isMetric$ = this.estimatesFacade.isMetric$;
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

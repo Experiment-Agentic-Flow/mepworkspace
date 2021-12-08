@@ -52,6 +52,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
+import { ReviewResults } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({
   providedIn: 'root',
@@ -1270,7 +1271,7 @@ export class CanvasManager {
   }
 
   showAnnotations() {
-    if (!ActiveRun.reviewOnDrawingInProgress) {
+    if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
       var objects = ActiveCanvas.canvas.getObjects() as any;
       for (var obj in objects) {
         if (objects.hasOwnProperty(obj)) {
@@ -1456,7 +1457,7 @@ export class CanvasManager {
   }
 
   removeReviewAnnotations(reviewGroupId: string) {
-    ActiveRun.reviewOnDrawingInProgress = false;
+    this.activeCanvasService.setReviewOnDrawingInProgress(false);
     DataSerializer.deleteTemporaryObjects(reviewGroupId);
     ActiveCanvas.canvas.requestRenderAll();
   }
@@ -1665,8 +1666,13 @@ export class CanvasManager {
     }
   }
 
-  drawReviewResults(results: any, shape: any, options: any, searchId: string) {
-    ActiveRun.reviewOnDrawingInProgress = true;
+  drawReviewResults(resultsBySearchId: ReviewResults) {
+    this.activeCanvasService.setReviewOnDrawingInProgress(true);
+
+    const results = resultsBySearchId.matches;
+    const searchId = resultsBySearchId.searchId;
+    const options: any = {};
+
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
     options.groupType = 'searchResults';
@@ -1680,7 +1686,7 @@ export class CanvasManager {
     var reviewAnnotations = [];
     for (var obj in results) {
       if (results.hasOwnProperty(obj)) {
-        if (options.ignoreCounted && results[obj].hasExisting) {
+        if (results[obj].counted) {
           options.baseFill = 'rgba(255,255,0,0.4)'; //yellow
           options.selected = false;
         } else if (results[obj].selected === true) {
