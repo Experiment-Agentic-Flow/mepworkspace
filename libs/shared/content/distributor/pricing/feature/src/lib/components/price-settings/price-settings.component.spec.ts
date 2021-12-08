@@ -3,7 +3,6 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 
 import { PriceSettingsComponent } from './price-settings.component';
 import { By } from '@angular/platform-browser';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -12,7 +11,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Router, Routes } from '@angular/router';
 import { BusyDirective } from '@hcworkspace/utils-common';
 import { DxTooltipModule } from 'devextreme-angular';
-import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
 
 class StubComponent {}
 
@@ -29,10 +28,8 @@ describe('PriceSettingsComponent', () => {
       });
 
       const stateServiceStub = MockService(StateService, {
-        myDistributors$: of([]),
         startingBreadcrumb$: of([]),
-        loadMyDistributors() {},
-        priceResultsRoute: 'pricing-results'
+        priceResultsRoute: 'pricing-results',
       });
 
       const routes: Routes = [
@@ -48,7 +45,11 @@ describe('PriceSettingsComponent', () => {
 
       TestBed.configureTestingModule({
         imports: [TranslocoTestingModule, RouterTestingModule.withRoutes(routes), MockModule(DxTooltipModule)],
-        declarations: [PriceSettingsComponent, MockComponent(MEPGridComponent), MockDirective(BusyDirective)],
+        declarations: [
+          PriceSettingsComponent,
+          MockComponent(DistributorsSelectComponent),
+          MockDirective(BusyDirective),
+        ],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
           { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
@@ -85,84 +86,16 @@ describe('PriceSettingsComponent', () => {
     expect(panelTitle.textContent).toContain('translated-title');
   });
 
-  describe('distributorsGrid', () => {
-    it('grid selection should update the selected distributors array', () => {
-      spyOn(component, 'onPickDistributors');
-      const distributorsMock = <any>[{ distributorId: 'id', name: 'example' }];
+  it('onDistributorsSelectionChanged should assign selected distributors for pricing', () => {
+    const distributors = <any>[
+      { distributorId: '1', distributorName: 'abc' },
+      { distributorId: '2', distributorName: 'def' },
+    ];
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      mepGrid.gridOptions.onSelectionChanged({ selectedRowsData: distributorsMock });
+    component.onDistributorsSelectionChanged(distributors);
+    fixture.detectChanges();
 
-      expect(component.selectedDistributors).toEqual(distributorsMock);
-    });
-
-    it('should filter approved distributor connections', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.myDistributors$ = of(<any>[
-        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved },
-        { distributorId: '2', name: 'example2', status: DistributorStatus.Rejected },
-        { distributorId: '3', name: 'example3', status: DistributorStatus.Submitted },
-        { distributorId: '4', name: 'example4', status: DistributorStatus.Available },
-      ]);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.gridOptions.dataSource).toEqual([
-        { distributorId: '1', name: 'example1', status: DistributorStatus.Approved }
-      ]);
-    });
-
-    describe('configuration', () => {
-      it('should not allow grid editing', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
-      });
-
-      it('should allow multiple selection', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
-        expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
-        expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
-      });
-    });
-
-    describe('noDataInfographics', () => {
-      it('should set a translate no data infographics title', () => {
-        const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('en.distributorPricing.distributorsGrid.noDataInfographicTitle', undefined, 'en')
-          .and.returnValue('translated-title');
-
-        const fixture = TestBed.createComponent(PriceSettingsComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual('translated-title');
-      });
-
-      it('should set a translate no data infographics message', () => {
-        const translocoService = TestBed.inject(TranslocoService);
-        translocoService.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('en.distributorPricing.distributorsGrid.noDataInfographicMessage', undefined, 'en')
-          .and.returnValue('translated-message');
-
-        const fixture = TestBed.createComponent(PriceSettingsComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual('translated-message');
-      });
-
-      it('should configure no data infographics to show always', () => {
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
-      });
-    });
+    expect(component.selectedDistributors).toEqual(distributors);
   });
 
   describe('getPricesButton', () => {

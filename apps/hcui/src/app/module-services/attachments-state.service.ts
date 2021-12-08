@@ -4,7 +4,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
-import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 @Injectable({
   providedIn: 'root',
