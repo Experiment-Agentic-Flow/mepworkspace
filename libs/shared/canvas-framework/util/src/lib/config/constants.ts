@@ -92,7 +92,8 @@ export default class Constants {
     copyAnnotationsCallback: 'copyAnnotationsCallback',
     pasteAnnotationsCallback: 'pasteAnnotationsCallback',
     toggleAutoCountResultsCallback: 'toggleAutoCountResultsCallback',
-    addersOrElevationsModeCallback: 'addersOrElevationsModeCallback'
+    addersOrElevationsModeCallback: 'addersOrElevationsModeCallback',
+    activateMergeModeCallback: 'activateMergeModeCallback',
   };
 
   static EVENTS = {

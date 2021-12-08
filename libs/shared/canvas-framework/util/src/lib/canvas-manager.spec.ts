@@ -1030,6 +1030,20 @@ describe('CanvasManager', () => {
     });
   });
 
+  describe('activateMergeMode', () => {
+    it('should invoke CallbackHandler with activateMergeModeCallback', () => {
+      const invocation = {
+        name: Constants.CALLBACK.activateMergeModeCallback,
+        type: 'notify',
+      };
+      const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+      canvasManager.activateMergeMode();
+
+      expect(invokeSpy).toHaveBeenCalledWith(invocation);
+    });
+  });
+
   describe('setAddersAndElevationModeOnCanvas', () => {
     it(`should set ActiveCanvas adderElevationMode`, () => {
       ActiveCanvas.isInAdderMode = false;

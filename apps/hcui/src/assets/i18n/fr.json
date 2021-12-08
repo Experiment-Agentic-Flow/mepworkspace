@@ -690,6 +690,10 @@
       "cancelButton": "Annuler",
       "contentReviewOnDrawing" : "Révision du dessin en cours",
       "cancelButtonReviewOnDrawing" : "Finir la révision"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Sélectionner l'annotation à fusionner",
+      "cancelButton": "Annuler"
     }
   },
   "autoCount": {
