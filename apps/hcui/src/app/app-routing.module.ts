@@ -178,8 +178,7 @@ const appRoutes: Routes = [
   },
   {
     path: 'projects',
-    loadChildren: () => import('@hcworkspace/hcui/projects/feature').then((m) => m.HcuiProjectsFeatureModule),
-    //component: ProjectsHcuiComponent,
+    component: ProjectsHcuiComponent,
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     resolve: { ProjectsResolverService, EstimatesResolverService },

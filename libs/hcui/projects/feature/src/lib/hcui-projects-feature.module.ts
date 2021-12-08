@@ -4,15 +4,8 @@ import { SharedProjectsFeatureModule } from '@hcworkspace/shared/projects/featur
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { ProjectsHcuiComponent } from './containers/projects/projects.component';
 
-export const hcuiProjectsRoutes: Route[] = [
-  {
-    path: '',
-    component: ProjectsHcuiComponent,
-  },
-];
-
 @NgModule({
-  imports: [SharedProjectsFeatureModule, SharedUiModule, RouterModule.forChild(hcuiProjectsRoutes)],
+  imports: [SharedProjectsFeatureModule, SharedUiModule],
   declarations: [ProjectsHcuiComponent],
 })
 export class HcuiProjectsFeatureModule {}
