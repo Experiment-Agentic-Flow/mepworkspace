@@ -207,6 +207,7 @@
       "@hcworkspace/shared/user-interface/mep-toast": ["libs/shared/user-interface/mep-toast/src/index.ts"],
       "@hcworkspace/shared/content/distributor/shared/ui": ["libs/shared/content/distributor/shared/ui/src/index.ts"],
       "@hcworkspace/shared/projects/data-access": ["libs/shared/projects/data-access/src/index.ts"],
+      "@hcworkspace/shared/projects/model": ["libs/shared/projects/model/src/index.ts"],
       "@hcworkspace/shared/canvas-framework/model": ["libs/shared/canvas-framework/model/src/index.ts"],
       "@hcworkspace/hcui/content-providers/model": ["libs/hcui/content-providers/model/src/index.ts"],
       "@hcworkspace/shared/contacts/model": ["libs/shared/contacts/model/src/index.ts"],

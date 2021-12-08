@@ -428,5 +428,5 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

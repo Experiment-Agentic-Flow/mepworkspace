@@ -152,7 +152,7 @@
       "tags": ["scope:shared", "type:data-access"]
     },
     "hcui-estimates-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-estimates-feature": {
       "tags": ["scope:hcui", "type:feature"]
@@ -577,6 +577,9 @@
       "tags": ["scope:shared", "type:data-access"]
     },
     "shared-gainsight-model": {
+      "tags": ["scope:shared", "type:model"]
+    },
+    "shared-projects-model": {
       "tags": ["scope:shared", "type:model"]
     }
   }

@@ -1,16 +1,16 @@
 import { getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ManageProjectComponent } from './manage-project.component';
 import { By } from '@angular/platform-browser';
-import { of } from 'rxjs';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
-import { MockDirective, MockComponent } from 'ng-mocks';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { of } from 'rxjs';
+import { ManageProjectComponent } from './manage-project.component';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -255,12 +255,12 @@ describe('ManageProjectComponent', () => {
         const mockControl = <any>{ invalid: invalid };
         const getSpy = spyOn(component.projectForm, 'get').and.returnValue(mockControl);
 
-        const result = component.invalidProjectName();
+          const result = component.invalidProjectName();
 
-        expect(result).toBe(expected);
-        expect(getSpy).toHaveBeenCalledWith('projectName');
+          expect(result).toBe(expected);
+          expect(getSpy).toHaveBeenCalledWith('projectName');
+        });
       });
-    });
   });
 
   describe('whitespaceValidator()', () => {
@@ -275,7 +275,6 @@ describe('ManageProjectComponent', () => {
         const result = component.whitespaceValidator(mockControl);
         expect(result).toEqual(expected);
       });
-    });
 
     [
       { control: { value: 'asdf' }, expected: null },
@@ -286,7 +285,6 @@ describe('ManageProjectComponent', () => {
         const result = component.whitespaceValidator(mockControl);
         expect(result).toBe(expected);
       });
-    });
   });
 
   describe('onSubmit()', () => {

@@ -1,8 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ProjectsBaseComponent } from '@hcworkspace/shared/projects/feature';
+import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { defaultLinkToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -127,169 +128,171 @@ describe('ProjectsComponent', () => {
 
       expect(stateService.clearSelectedEstimate).toHaveBeenCalled();
     });
-  });
 
-  describe('delete project is successful', () => {
-    it('should call deleteAllEstimatesForProject if selectedProjectId is truthy', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      projectsFacade.selectedProjectId$ = of('56789');
-      const stateService = TestBed.inject(HcuiStateService);
-      const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.isDataLoaded = false;
+    describe('delete project is successful', () => {
+      it('should call deleteAllEstimatesForProject if selectedProjectId is truthy', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
+        projectsFacade.selectedProjectId$ = of('56789');
+        const stateService = TestBed.inject(HcuiStateService);
+        const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
+        component.isDataLoaded = false;
 
-      fixture.detectChanges();
-      component.ngOnInit();
+        fixture.detectChanges();
+        component.ngOnInit();
 
-      expect(deletAllEstimatesSpy).toHaveBeenCalledWith('56789');
+        expect(deletAllEstimatesSpy).toHaveBeenCalledWith('56789');
+      });
+
+      it('should not call deleteAllEstimatesForProject if selectedProjectId is falsy', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
+        projectsFacade.selectedProjectId$ = of(undefined);
+        const stateService = TestBed.inject(HcuiStateService);
+        const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
+        component.isDataLoaded = false;
+
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
+        expect(component.isDataLoaded).toBe(false);
+      });
     });
 
-    it('should not call deleteAllEstimatesForProject if selectedProjectId is falsy', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-      projectsFacade.selectedProjectId$ = of(undefined);
-      const stateService = TestBed.inject(HcuiStateService);
-      const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
-      component.isDataLoaded = false;
+    describe('delete estimates for project is successful', () => {
+      it('should set isDataLoaded to true if component is done loading', () => {
+        const stateService = TestBed.inject(HcuiStateService);
+        stateService.estimatesForProjectStatus$ = of(
+          DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess
+        );
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.selectedProjectId$ = of('1234569');
 
-      fixture.detectChanges();
-      component.ngOnInit();
+        component.isDataLoaded = false;
 
-      expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
-      expect(component.isDataLoaded).toBe(false);
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(component.isDataLoaded).toEqual(true);
+      });
     });
-  });
 
-  describe('delete estimates for project is successful', () => {
-    it('should set isDataLoaded to true if component is done loading', () => {
-      const stateService = TestBed.inject(HcuiStateService);
-      stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectedProjectId$ = of('1234569');
+    describe('onRowDblClick', () => {
+      it('should call selectProject on the projectsFacade and navigate to estimates/{projectId}', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        projectsFacade.selectProject = jasmine.createSpy('selectProject');
 
-      component.isDataLoaded = false;
+        const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+        const component = fixture.componentInstance;
+        const routerStub = <Router>TestBed.inject(Router);
+        const routeSpy = spyOn(routerStub, 'navigateByUrl');
+        const expected = 'test';
+        const fakeEvent = { data: { id: expected } };
 
-      fixture.detectChanges();
-      component.ngOnInit();
+        component.onChildGridRowDblClick(fakeEvent);
 
-      expect(component.isDataLoaded).toEqual(true);
+        expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
+        expect(routeSpy).toHaveBeenCalledWith(`/estimates/${expected}`);
+      });
     });
-  });
 
-  describe('onRowDblClick', () => {
-    it('should call selectProject on the projectsFacade and navigate to estimates/{projectId}', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      projectsFacade.selectProject = jasmine.createSpy('selectProject');
+    describe('setHcuiToolbarItems', () => {
+      it('should set the toolbat items', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate').and.returnValue('No projects link');
 
-      const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-      const component = fixture.componentInstance;
-      const routerStub = <Router>TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigateByUrl');
-      const expected = 'test';
-      const fakeEvent = { data: { id: expected } };
+        const expectedToolbarItems = [
+          {
+            ...defaultLinkToolbarItem,
+            text: 'No projects link',
+            id: 'estimatesWithoutProjectsLink',
+            url: '/estimates/noproject',
+            location: 'after',
+            hideItem$: new BehaviorSubject(false),
+          },
+        ];
 
-      component.onChildGridRowDblClick(fakeEvent);
+        //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
+        // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
+        //   jasmine.objectContaining({
+        //     template: 'dropDownButtonAction',
+        //     location: 'after',
+        //     text: 'projects.create',
+        //   })
+        // );
+        // expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
+        //   jasmine.objectContaining({
+        //     id: 'projectMenuItem',
+        //     text: 'projects.project',
+        //   })
+        // );
+        // expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
+        //   jasmine.objectContaining({
+        //     id: 'estimateMenuItem',
+        //     text: 'projects.estimate',
+        //   })
+        // );
 
-      expect(projectsFacade.selectProject).toHaveBeenCalledWith(expected);
-      expect(routeSpy).toHaveBeenCalledWith(`/estimates/${expected}`);
-    });
-  });
+        component.setHcuiToolbarItems();
+        const result = component.toolbarItems;
 
-  describe('setHcuiToolbarItems', () => {
-    it('should set the toolbat items', () => {
-      const translocoService = TestBed.inject(TranslocoService);
-      const translationSpy = spyOn(translocoService, 'translate').and.returnValue('No projects link');
-
-      const expectedToolbarItems = [
-        {
-          ...defaultLinkToolbarItem,
-          text: 'No projects link',
-          id: 'estimatesWithoutProjectsLink',
-          url: '/estimates/noproject',
-          location: 'after',
-          hideItem$: new BehaviorSubject(false),
-        },
-      ];
+        expect(result).toEqual(expectedToolbarItems);
+        expect(translationSpy).toHaveBeenCalled();
+      });
 
       //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
-      // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
-      //   jasmine.objectContaining({
-      //     template: 'dropDownButtonAction',
-      //     location: 'after',
-      //     text: 'projects.create',
-      //   })
-      // );
-      // expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
-      //   jasmine.objectContaining({
-      //     id: 'projectMenuItem',
-      //     text: 'projects.project',
-      //   })
-      // );
-      // expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
-      //   jasmine.objectContaining({
-      //     id: 'estimateMenuItem',
-      //     text: 'projects.estimate',
-      //   })
-      // );
+      // describe('DropDownButton Toolbar Item', () => {
+      //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
+      //     component.isManageProjectPopUpVisible = false;
+      //     component.isNewProject = false;
+      //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
+      //     expect(component.isManageProjectPopUpVisible).toEqual(true);
+      //     expect(component.isNewProject).toEqual(true);
+      //   });
 
-      component.setHcuiToolbarItems();
-      const result = component.toolbarItems;
+      //   it('Estimate item should throw not implemented error', () => {
+      //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
+      //       'Method not implemented.'
+      //     );
+      //   });
+      // });
 
-      expect(result).toEqual(expectedToolbarItems);
-      expect(translationSpy).toHaveBeenCalled();
+      it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
+        component.hideEstimatesWithoutAProjectLink$.next(false);
+        component.setHcuiToolbarItems();
+        fixture.detectChanges();
+
+        let expected;
+        component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+        component.hideEstimatesWithoutAProjectLink$.next(true);
+
+        expect(expected).toEqual(true);
+      });
+
+      it('should set hideItem$ to false if hideEstimatesWithoutAProjectLink$ emits false', () => {
+        component.hideEstimatesWithoutAProjectLink$.next(true);
+        component.setHcuiToolbarItems();
+        fixture.detectChanges();
+
+        let expected;
+        component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+        component.hideEstimatesWithoutAProjectLink$.next(false);
+
+        expect(expected).toEqual(false);
+      });
     });
 
-    //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
-    // describe('DropDownButton Toolbar Item', () => {
-    //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
-    //     component.isManageProjectPopUpVisible = false;
-    //     component.isNewProject = false;
-    //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-    //     expect(component.isManageProjectPopUpVisible).toEqual(true);
-    //     expect(component.isNewProject).toEqual(true);
-    //   });
+    describe('NgOnDestroy', () => {
+      it('should call next on unsubscribe to terminate subscriptions', () => {
+        const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+        const component = fixture.componentInstance;
+        const subSpy = spyOn(component.unsubscribe, 'next');
 
-    //   it('Estimate item should throw not implemented error', () => {
-    //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
-    //       'Method not implemented.'
-    //     );
-    //   });
-    // });
+        component.ngOnDestroy();
 
-    it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
-      component.hideEstimatesWithoutAProjectLink$.next(false);
-      component.setHcuiToolbarItems();
-      fixture.detectChanges();
-
-      let expected;
-      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
-      component.hideEstimatesWithoutAProjectLink$.next(true);
-
-      expect(expected).toEqual(true);
-    });
-
-    it('should set hideItem$ to false if hideEstimatesWithoutAProjectLink$ emits false', () => {
-      component.hideEstimatesWithoutAProjectLink$.next(true);
-      component.setHcuiToolbarItems();
-      fixture.detectChanges();
-
-      let expected;
-      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
-      component.hideEstimatesWithoutAProjectLink$.next(false);
-
-      expect(expected).toEqual(false);
-    });
-  });
-
-  describe('NgOnDestroy', () => {
-    it('should call next on unsubscribe to terminate subscriptions', () => {
-      const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-      const component = fixture.componentInstance;
-      const subSpy = spyOn(component.unsubscribe, 'next');
-
-      component.ngOnDestroy();
-
-      expect(subSpy).toHaveBeenCalled();
+        expect(subSpy).toHaveBeenCalled();
+      });
     });
   });
 });

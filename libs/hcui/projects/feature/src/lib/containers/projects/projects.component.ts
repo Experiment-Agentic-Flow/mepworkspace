@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { defaultLinkToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
@@ -53,8 +54,8 @@ export class ProjectsHcuiComponent implements OnInit, OnDestroy {
         filter(
           (status) =>
             status &&
-            (status === ProjectStatus.DeleteAllEstimatesForProjectSuccess ||
-              status === ProjectStatus.DeleteAllEstimatesForProjectFailed)
+            (status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess ||
+              status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed)
         ),
         takeUntil(this.unsubscribe)
       )
