@@ -1159,7 +1159,7 @@ describe('ConnectedLineTool', () => {
       }
     });
 
-    it('should reset addersAndElevationsMode', () => {
+    it('should reset adderElevationMode', () => {
       ActiveCanvas.isInAdderMode = true;
 
       connectedLineTool.cancelRun();

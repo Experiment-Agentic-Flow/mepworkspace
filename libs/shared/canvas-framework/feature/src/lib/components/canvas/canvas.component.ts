@@ -64,7 +64,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   @Input() runValid: boolean;
   @Input() isCanvasRefreshEnabled: boolean;
   @Input() isInAdderMode: boolean;
-  @Input() addersAndElevationsPaneOpen: boolean;
+  @Input() adderElevationPaneOpen: boolean;
   @Input() adderValue: number;
 
   @Input() canvasCommand: CanvasCommand;
