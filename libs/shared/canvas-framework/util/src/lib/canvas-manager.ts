@@ -149,7 +149,7 @@ export class CanvasManager {
         bindInfo.bindObj = objects[obj];
 
         if(objects[obj].ordinal !== 1) {
-          var indicatorStyle =
+          const indicatorStyle =
             previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
           crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
           _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
