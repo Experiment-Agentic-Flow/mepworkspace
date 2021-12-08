@@ -62,6 +62,7 @@ describe('CanvasComponent', () => {
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;
+    @Input() addersAndElevationsPaneOpen;
   }
 
   beforeEach(() => {
@@ -282,10 +283,10 @@ describe('CanvasComponent', () => {
       component.appSettings = {};
 
       component.ngOnChanges({
-        isInAddersAndElevationsMode: new SimpleChange(null, true, true),
+        isInAddersMode: new SimpleChange(null, true, true),
       });
       fixture.detectChanges();
-      expect(component.canvasManager.setAddersAndElevationModeOnCanvas).toHaveBeenCalledWith(true);
+      expect(component.canvasManager.setAddersModeOnCanvas).toHaveBeenCalledWith(true);
     });
   });
 

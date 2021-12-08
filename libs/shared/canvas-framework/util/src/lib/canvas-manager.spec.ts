@@ -1032,17 +1032,17 @@ describe('CanvasManager', () => {
 
   describe('setAddersAndElevationModeOnCanvas', () => {
     it(`should set ActiveCanvas addersAndElevationsMode`, () => {
-      ActiveCanvas.addersAndElevationsMode = false;
+      ActiveCanvas.isInAddersMode = false;
 
-      canvasManager.setAddersAndElevationModeOnCanvas(true);
-      expect(ActiveCanvas.addersAndElevationsMode).toEqual(true);
+      canvasManager.setAddersModeOnCanvas(true);
+      expect(ActiveCanvas.isInAddersMode).toEqual(true);
     });
   });
 
   describe('toggleAddersAndElevationsMode', () => {
-    it(`should invoke CallbackHandler with toggleAddersAndElevationsModeCallback`, () => {
+    it(`should invoke CallbackHandler with addersOrElevationsModeCallback`, () => {
       const invocation = {
-        name: Constants.CALLBACK.toggleAddersAndElevationsModeCallback,
+        name: Constants.CALLBACK.addersOrElevationsModeCallback,
         type: 'notify'
       };
       const invokeSpy = spyOn(CallbackHandler, 'invoke');

@@ -9,7 +9,7 @@ import {
   AnnotationDeleteProcessor,
   AnnotationSplitProcessor,
 } from '@hcworkspace/shared/canvas-framework/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
@@ -72,42 +72,16 @@ describe('ContextMenuComponent', () => {
       ],
       imports: [TranslocoTestingModule],
       providers: [
-        {
-          provide: AnnotationDeleteProcessor,
-          useValue: annotationDeleteProcessor,
-        },
-        {
-          provide: CanvasManager,
-          useValue: canvasManager,
-        },
-        {
-          provide: ContextProcessor,
-          useValue: contextProcessor,
-        },
-        {
-          provide: CursorEventsProcessor,
-          useValue: cursorProcessor,
-        },
-        {
-          provide: KeyboardEventsHandler,
-          useValue: keyboardEventsHandler,
-        },
-        {
-          provide: ToolsService,
-          useValue: toolsService,
-        },
-        {
-          provide: AnnotationClipboard,
-          useValue: annotationClipboard,
-        },
-        {
-          provide: StateService,
-          useValue: stateServiceStub
-        },
-        {
-          provide: AnnotationSplitProcessor,
-          useValue: annotationSplitProcessor
-        }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
+        { provide: CanvasManager, useValue: canvasManager },
+        { provide: ContextProcessor, useValue: contextProcessor },
+        { provide: CursorEventsProcessor, useValue: cursorProcessor },
+        { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
+        { provide: ToolsService, useValue: toolsService },
+        { provide: AnnotationClipboard, useValue: annotationClipboard },
+        { provide: StateService, useValue: stateServiceStub },
+        { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor}
       ],
     }).compileComponents();
 
@@ -245,7 +219,7 @@ describe('ContextMenuComponent', () => {
               fixture.detectChanges();
             });
           
-            it('should show enable Elevations item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is false', () => {
+            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
     
               component.addersAndElevationsPaneOpen = false;
@@ -259,7 +233,7 @@ describe('ContextMenuComponent', () => {
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
             });
     
-            it('should not show adders item if canToggleAddersAndElevations is false', () => {
+            it('should not show elevations menu-item if canToggleAddersAndElevations is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(false);
     
               component.onShowing(e);
@@ -270,7 +244,7 @@ describe('ContextMenuComponent', () => {
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
     
-            it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
+            it('should not show elevations menu-item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
               component['isAddersAndElevationsEnabled'] = false;
     
@@ -282,7 +256,7 @@ describe('ContextMenuComponent', () => {
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
     
-            it('should show disable elevations item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is true', () => {
+            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
     
               component.addersAndElevationsPaneOpen = true;
