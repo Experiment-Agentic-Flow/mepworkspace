@@ -41,8 +41,7 @@
       <h2>{{ t('selectedReplacementItemTitle') }}</h2>
       <div class="selected-replacement-item-grid">
         <mep-takeoff-selected-replacement-item-grid
-          [selectedReplacementItem$]="this.estimateTakeoffFacade.selectedLineItem$"
-          [showMepBusy]="isSpinnerVisible$ | async">
+          [selectedReplacementItem$]="this.estimateTakeoffFacade.selectedLineItem$">
         </mep-takeoff-selected-replacement-item-grid>
       </div>
       <h2>{{ t('findAMatchTitle') }}</h2>
