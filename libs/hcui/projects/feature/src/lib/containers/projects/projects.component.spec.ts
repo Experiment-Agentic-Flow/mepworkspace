@@ -1,4 +1,4 @@
-import { Component, Directive, Input } from '@angular/core';
+import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
 import { BusyDirective } from '@hcworkspace/utils-common';
@@ -8,14 +8,15 @@ import { ManageProjectComponent } from '../../components/manage-project/manage-p
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { ProjectsFacade, ProjectsStateService } from '@hcworkspace/shared/projects/data-access';
+import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { StateService } from '../../application-services/state.service';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -28,47 +29,47 @@ describe('ProjectsComponent', () => {
   const allUserProjects = [
     {
       name: "Westminster Building",
-      startDate: new Date(2021,6,4),
-      endDate: new Date(2021,7,4),
-      lastVisited: new Date(2021,6,25),
-      modifiedOn: new Date(2021,6,20),
-      createdOn: new Date(2021,6,20),
+      startDate: new Date(2021, 6, 4),
+      endDate: new Date(2021, 7, 4),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 20),
+      createdOn: new Date(2021, 6, 20),
       modifiedBy: "Ken Adams"
     },
     {
       name: "Project 1",
-      startDate: new Date(2021,4,3),
-      endDate: new Date(2021,7,4),
-      lastVisited: new Date(2021,6,25),
-      modifiedOn: new Date(2021,6,21),
-      createdOn: new Date(2021,6,21),
+      startDate: new Date(2021, 4, 3),
+      endDate: new Date(2021, 7, 4),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 21),
+      createdOn: new Date(2021, 6, 21),
       modifiedBy: "Ken Adams"
     },
     {
       name: "Project 2",
-      startDate: new Date(2020,11,4),
-      endDate: new Date(2021,3,31),
-      lastVisited: new Date(2021,6,25),
-      modifiedOn: new Date(2021,6,22),
-      createdOn: new Date(2021,6,22),
+      startDate: new Date(2020, 11, 4),
+      endDate: new Date(2021, 3, 31),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 22),
+      createdOn: new Date(2021, 6, 22),
       modifiedBy: "Ken Adams"
     },
     {
       name: "Project 3",
-      startDate: new Date(2021,2,28),
-      endDate: new Date(2021,7,4),
-      lastVisited: new Date(2021,6,25),
-      modifiedOn: new Date(2021,6,23),
-      createdOn: new Date(2021,6,23),
+      startDate: new Date(2021, 2, 28),
+      endDate: new Date(2021, 7, 4),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 23),
+      createdOn: new Date(2021, 6, 23),
       modifiedBy: "Ken Adams"
     },
     {
       name: "Project 4",
-      startDate: new Date(2021,5,19),
-      endDate: new Date(2021,7,4),
-      lastVisited: new Date(2021,6,25),
-      modifiedOn: new Date(2021,6,24),
-      createdOn: new Date(2021,6,24),
+      startDate: new Date(2021, 5, 19),
+      endDate: new Date(2021, 7, 4),
+      lastVisited: new Date(2021, 6, 25),
+      modifiedOn: new Date(2021, 6, 24),
+      createdOn: new Date(2021, 6, 24),
       modifiedBy: "Ken Adams"
     }
   ];
@@ -126,22 +127,22 @@ describe('ProjectsComponent', () => {
       accountId$: of("ACC_123456"),
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       userId$: of('asdf42'),
-      deleteAllEstimatesForProject(projectId){},
-      clearSelectedEstimate() {},
+      deleteAllEstimatesForProject(projectId) { },
+      clearSelectedEstimate() { },
       hasEstimatesWithoutAProject$: of(true)
-     }
+    }
 
     const projectsFacadeStub = <any>{
-     loadCustomerProjects() {},
-     setCustomersConnectLicenseId() {},
-     get allUserProjects$() {
-      return of(allUserProjects);
-     },
-     projectStatus$: of(ProjectStatus.Undefined),
-     deleteProject(){},
-     selectProject(){},
-     loadUsersForProject(){},
-     clearSelectedProjectUsers(){},
+      loadCustomerProjects() { },
+      setCustomersConnectLicenseId() { },
+      get allUserProjects$() {
+        return of(allUserProjects);
+      },
+      projectStatus$: of(ProjectStatus.Undefined),
+      deleteProject() { },
+      selectProject() { },
+      loadUsersForProject() { },
+      clearSelectedProjectUsers() { },
     }
 
     await TestBed.configureTestingModule({
@@ -161,7 +162,7 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
-        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() {} }) },
+        { provide: ConfirmationDialog, useFactory: () => MockService(ConfirmationDialog, { deleteConfirmation() { } }) },
       ],
     }).compileComponents();
   });
@@ -232,7 +233,7 @@ describe('ProjectsComponent', () => {
         })
       );
 
-        //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
+      //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
       // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
       //   jasmine.objectContaining({
       //     template: 'dropDownButtonAction',
@@ -262,328 +263,328 @@ describe('ProjectsComponent', () => {
       expect(component.gridOptions.dataSource[4].name).toEqual('Project 4');
     });
 
-  //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
-  // describe('DropDownButton Toolbar Item', () => {
-  //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
-  //     component.isManageProjectPopUpVisible = false;
-  //     component.isNewProject = false;
-  //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-  //     expect(component.isManageProjectPopUpVisible).toEqual(true);
-  //     expect(component.isNewProject).toEqual(true);
+    //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
+    // describe('DropDownButton Toolbar Item', () => {
+    //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
+    //     component.isManageProjectPopUpVisible = false;
+    //     component.isNewProject = false;
+    //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
+    //     expect(component.isManageProjectPopUpVisible).toEqual(true);
+    //     expect(component.isNewProject).toEqual(true);
     //   });
 
-  //   it('Estimate item should throw not implemented error', () => {
-  //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
-  //       'Method not implemented.'
-  //     );
-  //   });
-  // });
+    //   it('Estimate item should throw not implemented error', () => {
+    //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
+    //       'Method not implemented.'
+    //     );
+    //   });
+    // });
 
-  it('Create Project toolbar item should set isManageProjectPopUpVisible and isNewProject to true', () => {
-    component.isManageProjectPopUpVisible = false;
-    component.isNewProject = false;
-    component.gridOptions.toolbarOptions.items[3].itemClicked('test');
-    expect(component.isManageProjectPopUpVisible).toEqual(true);
-    expect(component.isNewProject).toEqual(true);
-  });
-
-  describe('Edit Toolbar Item', () => {
-    it('Edit item should call editProject to true', () => {
+    it('Create Project toolbar item should set isManageProjectPopUpVisible and isNewProject to true', () => {
       component.isManageProjectPopUpVisible = false;
-      const editSpy = spyOn(component, 'editProject');
-      const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'editAction');
-      item.itemClicked('test');
-      expect(editSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('Delete Toolbar Item', () => {
-    it('Delete item should call deleteProject with the selectedProject', () => {
-      component.isManageProjectPopUpVisible = false;
-      component.selectedProject = <any>"123456";
-      const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
-
-      const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'deleteAction');
-      item.itemClicked('test');
-
-      expect(deleteSpy).toHaveBeenCalledWith("123456");
-    });
-  });
-
-  it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
-    component.isManageProjectPopUpVisible = true;
-    component.onCloseManageProjectPopup();
-    expect(component.isManageProjectPopUpVisible).toEqual(false);
-  });
-
-  describe('editProject', () => {
-    it('should set isNewProject to false and isManageProjectPopUpVisible to true', () => {
-      component.isManageProjectPopUpVisible = false;
-      component.isNewProject = true;
-
-      component.editProject();
-
-      expect(component.isManageProjectPopUpVisible).toBe(true);
-      expect(component.isNewProject).toBe(false);
-    });
-  });
-
-  describe('deleteProject', () => {
-    it('should call deleteConfirmation', async () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
-
-      component.deleteProject(<any>"123456");
-
-      await fixture.whenStable();
-
-      expect(deleteSpy).toHaveBeenCalled();
+      component.isNewProject = false;
+      component.gridOptions.toolbarOptions.items[3].itemClicked('test');
+      expect(component.isManageProjectPopUpVisible).toEqual(true);
+      expect(component.isNewProject).toEqual(true);
     });
 
-    it('should call deleteProject on the facade paasing the project id if confirmation is true and set isDataLoaded to false and projectIdDeleting to the project id', async () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(true)});
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, "deleteProject");
-      component.isDataLoaded = true;
-
-      component.deleteProject(<any>{id: "123456"});
-      await fixture.whenStable();
-
-      expect(projectsFacadeSpy).toHaveBeenCalledWith("123456");
-      expect(component.isDataLoaded).toEqual(false);
-      expect(component.projectIdDeleting).toEqual("123456");
+    describe('Edit Toolbar Item', () => {
+      it('Edit item should call editProject to true', () => {
+        component.isManageProjectPopUpVisible = false;
+        const editSpy = spyOn(component, 'editProject');
+        const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'editAction');
+        item.itemClicked('test');
+        expect(editSpy).toHaveBeenCalled();
+      });
     });
 
-    it('should not call deleteProject on the facade or set isDataLoaded to false if confirmation is false ', async () => {
-      const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
-      spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({afterClosed$: of(false)});
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      const projectsFacadeSpy = spyOn(projectsFacade, "deleteProject");
-      component.isDataLoaded = true;
+    describe('Delete Toolbar Item', () => {
+      it('Delete item should call deleteProject with the selectedProject', () => {
+        component.isManageProjectPopUpVisible = false;
+        component.selectedProject = <any>"123456";
+        const deleteSpy = spyOn(component, 'deleteProject').and.returnValue();
 
-      component.deleteProject(<any>{id: "123456"});
+        const item = component.gridOptions.toolbarOptions.items.find(x => x.template === 'deleteAction');
+        item.itemClicked('test');
 
-      await fixture.whenStable();
-
-      expect(projectsFacadeSpy).not.toHaveBeenCalled();
-      expect(component.isDataLoaded).toEqual(true);
+        expect(deleteSpy).toHaveBeenCalledWith("123456");
+      });
     });
 
-  });
-
-
-  describe('onProjectSelected', () => {
-    it('should do nothing if project is null', () => {
-      component.selectedProject = null;
-      component.onProjectSelected(null);
-
-      expect(component.selectedProject).toBe(null);
+    it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
+      component.isManageProjectPopUpVisible = true;
+      component.onCloseManageProjectPopup();
+      expect(component.isManageProjectPopUpVisible).toEqual(false);
     });
 
-    it('should do nothing if project length is 0', () => {
-      component.selectedProject = null;
-      const testProjectArray = [] as ProjectModel[];
-      component.onProjectSelected(testProjectArray);
+    describe('editProject', () => {
+      it('should set isNewProject to false and isManageProjectPopUpVisible to true', () => {
+        component.isManageProjectPopUpVisible = false;
+        component.isNewProject = true;
 
-      expect(component.selectedProject).toBe(null);
+        component.editProject();
+
+        expect(component.isManageProjectPopUpVisible).toBe(true);
+        expect(component.isNewProject).toBe(false);
+      });
     });
 
-    it('should set selected project if project is not 0', () => {
-      component.selectedProject = null;
-      const testProjectArray = [{
-        id: 'testId'
-      }] as ProjectModel[];
-      component.onProjectSelected(testProjectArray);
+    describe('deleteProject', () => {
+      it('should call deleteConfirmation', async () => {
+        const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+        const deleteSpy = spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
 
-      expect(component.selectedProject.id).toEqual('testId');
+        component.deleteProject(<any>"123456");
+
+        await fixture.whenStable();
+
+        expect(deleteSpy).toHaveBeenCalled();
+      });
+
+      it('should call deleteProject on the facade paasing the project id if confirmation is true and set isDataLoaded to false and projectIdDeleting to the project id', async () => {
+        const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+        spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        const projectsFacadeSpy = spyOn(projectsFacade, "deleteProject");
+        component.isDataLoaded = true;
+
+        component.deleteProject(<any>{ id: "123456" });
+        await fixture.whenStable();
+
+        expect(projectsFacadeSpy).toHaveBeenCalledWith("123456");
+        expect(component.isDataLoaded).toEqual(false);
+        expect(component.projectIdDeleting).toEqual("123456");
+      });
+
+      it('should not call deleteProject on the facade or set isDataLoaded to false if confirmation is false ', async () => {
+        const confirmationDialogStub = TestBed.inject(ConfirmationDialog);
+        spyOn(confirmationDialogStub, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        const projectsFacadeSpy = spyOn(projectsFacade, "deleteProject");
+        component.isDataLoaded = true;
+
+        component.deleteProject(<any>{ id: "123456" });
+
+        await fixture.whenStable();
+
+        expect(projectsFacadeSpy).not.toHaveBeenCalled();
+        expect(component.isDataLoaded).toEqual(true);
+      });
+
     });
 
-    describe('current user rights on current Selected Project',() => {
-      it('ADMIN - should enable the delete and edit buttons and set the tooltip on the delete and edit buttons to blank', () => {
+
+    describe('onProjectSelected', () => {
+      it('should do nothing if project is null', () => {
+        component.selectedProject = null;
+        component.onProjectSelected(null);
+
+        expect(component.selectedProject).toBe(null);
+      });
+
+      it('should do nothing if project length is 0', () => {
+        component.selectedProject = null;
+        const testProjectArray = [] as ProjectModel[];
+        component.onProjectSelected(testProjectArray);
+
+        expect(component.selectedProject).toBe(null);
+      });
+
+      it('should set selected project if project is not 0', () => {
         component.selectedProject = null;
         const testProjectArray = [{
-          id: 'testId',
-          currentUserRole: "ADMIN"
+          id: 'testId'
         }] as ProjectModel[];
-        component.toolbarItemDisabled$.next(true);
-        component.deleteTooltipText$.next("test delete");
-        component.editTooltipText$.next("test edit");
-
         component.onProjectSelected(testProjectArray);
 
         expect(component.selectedProject.id).toEqual('testId');
-        expect(component.toolbarItemDisabled$.value).toEqual(false);
-        expect(component.deleteTooltipText$.value).toEqual("");
-        expect(component.editTooltipText$.value).toEqual("");
       });
 
-      it('USER - should disable the delete and edit buttons and set the tooltip on the delete and edit buttons', () => {
-        component.selectedProject = null;
-        const testProjectArray = [{
-          id: 'testId',
-          currentUserRole: "USER"
-        }] as ProjectModel[];
-        component.toolbarItemDisabled$.next(false);
-        component.deleteTooltipText$.next("");
-        component.editTooltipText$.next("");
+      describe('current user rights on current Selected Project', () => {
+        it('ADMIN - should enable the delete and edit buttons and set the tooltip on the delete and edit buttons to blank', () => {
+          component.selectedProject = null;
+          const testProjectArray = [{
+            id: 'testId',
+            currentUserRole: "ADMIN"
+          }] as ProjectModel[];
+          component.toolbarItemDisabled$.next(true);
+          component.deleteTooltipText$.next("test delete");
+          component.editTooltipText$.next("test edit");
 
-        component.onProjectSelected(testProjectArray);
+          component.onProjectSelected(testProjectArray);
 
-        expect(component.selectedProject.id).toEqual('testId');
-        expect(component.toolbarItemDisabled$.value).toEqual(true);
-        expect(component.deleteTooltipText$.value).toEqual("projects.dontHavePermissionToDeleteTheProject");
-        expect(component.editTooltipText$.value).toEqual("projects.dontHavePermissionToEditTheProject");
+          expect(component.selectedProject.id).toEqual('testId');
+          expect(component.toolbarItemDisabled$.value).toEqual(false);
+          expect(component.deleteTooltipText$.value).toEqual("");
+          expect(component.editTooltipText$.value).toEqual("");
+        });
+
+        it('USER - should disable the delete and edit buttons and set the tooltip on the delete and edit buttons', () => {
+          component.selectedProject = null;
+          const testProjectArray = [{
+            id: 'testId',
+            currentUserRole: "USER"
+          }] as ProjectModel[];
+          component.toolbarItemDisabled$.next(false);
+          component.deleteTooltipText$.next("");
+          component.editTooltipText$.next("");
+
+          component.onProjectSelected(testProjectArray);
+
+          expect(component.selectedProject.id).toEqual('testId');
+          expect(component.toolbarItemDisabled$.value).toEqual(true);
+          expect(component.deleteTooltipText$.value).toEqual("projects.dontHavePermissionToDeleteTheProject");
+          expect(component.editTooltipText$.value).toEqual("projects.dontHavePermissionToEditTheProject");
+        });
+      })
+
+    });
+
+    describe('setToolbarItems', () => {
+
+      it('should configure the ToolBar', () => {
+
+        component.setToolbarItems();
+        expect(component.toolbarItems[0]).toEqual(
+          jasmine.objectContaining({
+            template: 'linkAction',
+            location: 'after',
+            url: '/estimates/noproject',
+            id: 'estimatesWithoutProjectsLink'
+          })
+        );
+
+        expect(component.toolbarItems[1]).toEqual(
+          jasmine.objectContaining({
+            template: 'createAction',
+            location: 'after',
+          })
+        );
       });
-    })
 
-  });
+      it('should call translate for create', () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate');
 
-  describe('setToolbarItems', () => {
+        component.setToolbarItems();
 
-    it('should configure the ToolBar', () => {
+        expect(translateSpy).toHaveBeenCalledWith('projects.createProject');
+      });
 
-      component.setToolbarItems();
-      expect(component.toolbarItems[0]).toEqual(
-        jasmine.objectContaining({
-          template: 'linkAction',
-          location: 'after',
-          url: '/estimates/noproject',
-          id: 'estimatesWithoutProjectsLink'
-        })
-      );
+      it('should call getCreateText on setToolbarItems call', () => {
+        const getSpy = spyOn(component, 'getCreateText');
 
-      expect(component.toolbarItems[1]).toEqual(
-        jasmine.objectContaining({
-          template: 'createAction',
-          location: 'after',
-        })
-      );
+        component.setToolbarItems();
+
+        expect(getSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should call createProject on itemClicked', () => {
+        const getSpy = spyOn(component, 'createProject');
+
+        component.setToolbarItems();
+        component.toolbarItems[1].itemClicked('test');
+
+        expect(getSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
+        component.hideEstimatesWithoutAProjectLink$.next(false);
+        component.setToolbarItems();
+        fixture.detectChanges();
+
+        let expected;
+        component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+        component.hideEstimatesWithoutAProjectLink$.next(true);
+
+        expect(expected).toEqual(true);
+      });
+
+      it('should set hideItem$ to false if hideEstimatesWithoutAProjectLink$ emits false', () => {
+        component.hideEstimatesWithoutAProjectLink$.next(true);
+        component.setToolbarItems();
+        fixture.detectChanges();
+
+        let expected;
+        component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
+        component.hideEstimatesWithoutAProjectLink$.next(false);
+
+        expect(expected).toEqual(false);
+      });
     });
 
-    it('should call translate for create', () => {
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
+    describe('NgOnDestroy', () => {
+      it('should call next on unsubscribe to terminate subscriptions', () => {
+        const fixture = TestBed.createComponent(ProjectsComponent);
+        const component = fixture.componentInstance;
+        const subSpy = spyOn(component.unsubscribe, 'next');
 
-      component.setToolbarItems();
+        component.ngOnDestroy();
 
-      expect(translateSpy).toHaveBeenCalledWith('projects.createProject');
+        expect(subSpy).toHaveBeenCalled();
+      });
     });
 
-    it('should call getCreateText on setToolbarItems call', () => {
-      const getSpy = spyOn(component, 'getCreateText');
+    describe('NgOninit', () => {
+      it('should get the current user\'s userId (uuid) from the users license', () => {
+        const fixture = TestBed.createComponent(ProjectsComponent);
 
-      component.setToolbarItems();
+        fixture.detectChanges();
 
-      expect(getSpy).toHaveBeenCalledTimes(1);
+        expect(component.currentUserId).toBe('asdf42');
+      });
+
+      it('should call setLoadingDone() if there are no projects', () => {
+        const projectsFacade = TestBed.inject(ProjectsFacade);
+        spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
+        spyOn(component, 'clearSelectedItem');
+        const setSpy = spyOn(component, 'setLoadingDone');
+
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(setSpy).toHaveBeenCalled();
+      });
+
+      it('should NOT call setLoadingDone() if there are projects', () => {
+        spyOn(component, 'clearSelectedItem');
+        const setSpy = spyOn(component, 'setLoadingDone');
+
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(setSpy).not.toHaveBeenCalled();
+      });
+
+      it('should set hasProjects to true if projects has a length greater than 0', () => {
+        component.hasProjects = false;
+
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(component.hasProjects).toBeTruthy();
+      });
+
+      it('should set hideEstimatesWithoutAProjectLink$ to true when stateService.hasEstimatesWithoutAProject$ emits false', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.hasEstimatesWithoutAProject$ = of(false);
+
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(true);
+      });
+
+      it('should set hideEstimatesWithoutAProjectLink$ to false when stateService.hasEstimatesWithoutAProject$ emits true', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.hasEstimatesWithoutAProject$ = of(true);
+
+        fixture.detectChanges();
+        component.ngOnInit();
+
+        expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(false);
+      });
     });
-
-    it('should call createProject on itemClicked', () => {
-      const getSpy = spyOn(component, 'createProject');
-
-      component.setToolbarItems();
-      component.toolbarItems[1].itemClicked('test');
-
-      expect(getSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should set hideItem$ to true if hideEstimatesWithoutAProjectLink$ emits true', () => {
-      component.hideEstimatesWithoutAProjectLink$.next(false);
-      component.setToolbarItems();
-      fixture.detectChanges();
-
-      let expected;
-      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
-      component.hideEstimatesWithoutAProjectLink$.next(true);
-
-      expect(expected).toEqual(true);
-    });
-
-    it('should set hideItem$ to false if hideEstimatesWithoutAProjectLink$ emits false', () => {
-      component.hideEstimatesWithoutAProjectLink$.next(true);
-      component.setToolbarItems();
-      fixture.detectChanges();
-
-      let expected;
-      component.toolbarItems[0].hideItem$.subscribe((disabled) => (expected = disabled));
-      component.hideEstimatesWithoutAProjectLink$.next(false);
-
-      expect(expected).toEqual(false);
-    });
-  });
-
-  describe('NgOnDestroy', () => {
-    it('should call next on unsubscribe to terminate subscriptions', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
-      const component = fixture.componentInstance;
-      const subSpy = spyOn(component.unsubscribe, 'next');
-
-      component.ngOnDestroy();
-
-      expect(subSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('NgOninit', () => {
-    it('should get the current user\'s userId (uuid) from the users license', () => {
-      const fixture = TestBed.createComponent(ProjectsComponent);
-
-      fixture.detectChanges();
-
-      expect(component.currentUserId).toBe('asdf42');
-    });
-
-    it('should call setLoadingDone() if there are no projects', () => {
-      const projectsFacade = TestBed.inject(ProjectsFacade);
-      spyOnProperty(projectsFacade, "allUserProjects$").and.returnValue(of([]));
-      spyOn(component, 'clearSelectedItem');
-      const setSpy = spyOn(component, 'setLoadingDone');
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(setSpy).toHaveBeenCalled();
-    });
-
-    it('should NOT call setLoadingDone() if there are projects', () => {
-      spyOn(component, 'clearSelectedItem');
-      const setSpy = spyOn(component, 'setLoadingDone');
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(setSpy).not.toHaveBeenCalled();
-    });
-
-    it('should set hasProjects to true if projects has a length greater than 0', () => {
-      component.hasProjects = false;
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.hasProjects).toBeTruthy();
-    });
-
-    it('should set hideEstimatesWithoutAProjectLink$ to true when stateService.hasEstimatesWithoutAProject$ emits false', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.hasEstimatesWithoutAProject$ = of(false);
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(true);
-    });
-
-    it('should set hideEstimatesWithoutAProjectLink$ to false when stateService.hasEstimatesWithoutAProject$ emits true', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.hasEstimatesWithoutAProject$ = of(true);
-
-      fixture.detectChanges();
-      component.ngOnInit();
-
-      expect(component.hideEstimatesWithoutAProjectLink$.value).toEqual(false);
-    });
-  });
 
     it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -609,12 +610,12 @@ describe('ProjectsComponent', () => {
       expect(component.hasProjects).toBeFalsy();
     });
 
-    describe('delete project is successful', ()=>{
+    describe('delete project is successful', () => {
       it('should call deletAllEstimatesForProject if projectIdDeleting is truthy', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
         const stateService = TestBed.inject(StateService);
-        const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
+        const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
         component.projectIdDeleting = "56789";
         component.isDataLoaded = false;
 
@@ -628,7 +629,7 @@ describe('ProjectsComponent', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
         const stateService = TestBed.inject(StateService);
-        const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
+        const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
         component.projectIdDeleting = undefined;
         component.isDataLoaded = false;
 
@@ -641,7 +642,7 @@ describe('ProjectsComponent', () => {
       });
     });
 
-    describe('delete project failed', ()=>{
+    describe('delete project failed', () => {
       it('should set isDataLoaded to true and projectIdDeleting to null ', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectFailed);
@@ -656,10 +657,10 @@ describe('ProjectsComponent', () => {
       });
     });
 
-    describe('delete estimates for project is successful', ()=>{
+    describe('delete estimates for project is successful', () => {
       it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
+        stateService.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess)
 
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = true;
@@ -674,7 +675,7 @@ describe('ProjectsComponent', () => {
 
       it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectSuccess)
+        stateService.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess)
 
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = false;
@@ -689,10 +690,10 @@ describe('ProjectsComponent', () => {
 
     });
 
-    describe('delete estimates for project failed', ()=>{
+    describe('delete estimates for project failed', () => {
       it('should set isDataLoaded to true if component is done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
+        stateService.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed)
 
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = true;
@@ -707,7 +708,7 @@ describe('ProjectsComponent', () => {
 
       it('should not modify isDataLoaded if component is NOT done loading, and setprojectIdDeleting to null', () => {
         const stateService = TestBed.inject(StateService);
-        stateService.estimatesForProjectStatus$ = of(ProjectStatus.DeleteAllEstimatesForProjectFailed)
+        stateService.estimatesForProjectStatus$ = of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed)
 
         component.projectIdDeleting = "1234569";
         component.initialLoadDone = false;
@@ -765,12 +766,12 @@ describe('ProjectsComponent', () => {
       component.mepGrid = <any>{
         dxGrid: {
           instance: {
-            deselectAll(){}
+            deselectAll() { }
           }
         }
       }
       const gridSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
-      component.selectedProject = <any>{id: "test"};
+      component.selectedProject = <any>{ id: "test" };
       component.toolbarItemDisabled$.next(false);
 
       component.clearSelectedItem();
