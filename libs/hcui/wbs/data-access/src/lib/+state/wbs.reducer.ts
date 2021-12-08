@@ -18,7 +18,6 @@ export interface WbsState {
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
-  lastUsedNode: WbsNode;
   isManageWbsSliderOpened: boolean;
   isWbsUpdateInProgress: boolean;
   defaultNodeCopies: WbsNode[]; //this list contains both deleted and active default node copies
@@ -38,7 +37,6 @@ export const initialState: WbsState = {
   nodesLoaded: false,
   lastCreatedNode: null,
   additionalTreesToCreate: [],
-  lastUsedNode: null,
   isManageWbsSliderOpened: false,
   isWbsUpdateInProgress: false,
   defaultNodeCopies: [],
@@ -101,7 +99,6 @@ export const reducer = createReducer(
       activeNodes: [...state.activeNodes, action.node],
       deletedNodes: state.deletedNodes.filter((node) => node.id !== reactivatedNodeByCategory?.id),
       lastCreatedNode: action.node,
-      lastUsedNode: action.node,
     };
   }),
   on(WbsActions.wbsError, (state) => ({
@@ -125,14 +122,6 @@ export const reducer = createReducer(
     customerForest: null,
     customerTrees: [],
     additionalTreesToCreate: [],
-  })),
-  on(WbsActions.setLastUserWbsNode, (state, action) => ({
-    ...state,
-    lastUsedNode: action.node,
-  })),
-  on(WbsActions.resetLastUserWbsNode, (state) => ({
-    ...state,
-    lastUsedNode: null,
   })),
   on(WbsActions.toggleManageWbsSlider, (state, action) => ({
     ...state,

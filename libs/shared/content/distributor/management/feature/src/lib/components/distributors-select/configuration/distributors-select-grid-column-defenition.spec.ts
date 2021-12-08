@@ -1,14 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { PriceSettingsDistributorsGridColumnDefinition } from './price-settings-distributors-grid-column-defenition';
+import { DistributorsSelectGridColumnDefinition } from './distributors-select-grid-column-defenition';
 
-describe('PriceSettingsDistributorsGridColumnDefinition', () => {
+describe('DistributorsSelectGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        PriceSettingsDistributorsGridColumnDefinition,
+        DistributorsSelectGridColumnDefinition,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     });
@@ -47,7 +47,7 @@ describe('PriceSettingsDistributorsGridColumnDefinition', () => {
           return <any>'caption';
         };
 
-        const definitions = TestBed.inject(PriceSettingsDistributorsGridColumnDefinition);
+        const definitions = TestBed.inject(DistributorsSelectGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
@@ -56,7 +56,7 @@ describe('PriceSettingsDistributorsGridColumnDefinition', () => {
     });
 
     it('should use the addressTemplate as customCellTemplate for distributorAddress column', () => {
-      const definitions = TestBed.inject(PriceSettingsDistributorsGridColumnDefinition);
+      const definitions = TestBed.inject(DistributorsSelectGridColumnDefinition);
 
       expect(definitions.distributorAddress.customCellTemplate.templateName).toEqual('addressTemplate');
     });

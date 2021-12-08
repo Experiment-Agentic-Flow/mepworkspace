@@ -190,7 +190,6 @@ describe('Wbs Reducer', () => {
     expect(newState.activeNodes.length).toBe(expectedActiveNodes.length);
     expect(newState.activeNodes).toEqual(expectedActiveNodes);
     expect(newState.lastCreatedNode).toEqual(node);
-    expect(newState.lastUsedNode).toEqual(node);
     expect(newState.deletedNodes.length).toBe(expectedDeletedNodes.length);
     expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
   });
@@ -246,7 +245,6 @@ describe('Wbs Reducer', () => {
     expect(newState.activeNodes.length).toBe(expectedActiveNodes.length);
     expect(newState.activeNodes).toEqual(expectedActiveNodes);
     expect(newState.lastCreatedNode).toEqual(node);
-    expect(newState.lastUsedNode).toEqual(node);
     expect(newState.deletedNodes.length).toBe(expectedDeletedNodes.length);
     expect(newState.deletedNodes).toEqual(expectedDeletedNodes);
   });
@@ -300,29 +298,6 @@ describe('Wbs Reducer', () => {
     expect(newState.customerForest).toBeNull();
     expect(newState.customerTrees).toEqual([]);
     expect(newState.additionalTreesToCreate).toEqual([]);
-  });
-
-  it('setLastUsedNode action should set lastUsedNode in state', () => {
-    const initialState: WbsState = <any>{
-      lastUsedNode: null,
-    };
-    const expectedNode: WbsNode = <any>{ nodeName: 'testNode' };
-    const action = WbsActions.setLastUserWbsNode({ node: expectedNode });
-
-    const newState = wbsReducer(initialState, action);
-
-    expect(newState.lastUsedNode).toEqual(expectedNode);
-  });
-
-  it('resetLastUsedNode action should set lastUsedNode in state', () => {
-    const initialState: WbsState = <any>{
-      lastUsedNode: <any>{ nodeName: 'testNode' },
-    };
-    const action = WbsActions.resetLastUserWbsNode();
-
-    const newState = wbsReducer(initialState, action);
-
-    expect(newState.lastUsedNode).toEqual(null);
   });
 
   using
