@@ -20,7 +20,7 @@ import { ProjectsGridConfig } from './configuration/projects-grid.config';
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
-export class ProjectsBaseComponent implements OnInit {
+export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() additionalGridToolbarItems: MEPToolbarItem[];
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];

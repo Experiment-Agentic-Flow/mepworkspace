@@ -11,7 +11,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { ManageProjectComponent } from './components/manage-project/manage-project.component';
 import { ModifiedByCellTemplateComponent } from './components/projects-grid/configuration/grid-templates/modified-by-cell-template.component';
-import { ProjectsBaseComponent } from './components/projects-grid/projects.component';
+import { ProjectsComponent } from './components/projects-grid/projects.component';
 
 @NgModule({
   imports: [
@@ -29,7 +29,7 @@ import { ProjectsBaseComponent } from './components/projects-grid/projects.compo
     NgSelectModule,
     SharedUiModule,
   ],
-  declarations: [ProjectsBaseComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
-  exports: [ModifiedByCellTemplateComponent, ProjectsBaseComponent, ManageProjectComponent],
+  declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
+  exports: [ModifiedByCellTemplateComponent, ProjectsComponent, ManageProjectComponent],
 })
 export class SharedProjectsFeatureModule {}

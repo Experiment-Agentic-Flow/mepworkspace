@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectsBaseComponent } from '@hcworkspace/shared/projects/feature';
+import { ProjectsComponent } from '@hcworkspace/shared/projects/feature';
 import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { defaultLinkToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -55,7 +55,7 @@ describe('ProjectsComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [ProjectsHcuiComponent, MockComponent(ProjectsBaseComponent), MockComponent(SpinnerDirective)],
+      declarations: [ProjectsHcuiComponent, MockComponent(ProjectsComponent), MockComponent(SpinnerDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
