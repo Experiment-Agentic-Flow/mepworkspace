@@ -50,7 +50,10 @@
       "drawScale": "Dessiner une échelle",
       "dimension": "Dimension",
       "noScale": "Aucune échelle",
-      "unitOfMeasurement": "Unité de mesure"
+      "unitOfMeasurement": "Unité de mesure",
+      "isometricScaleName": "Pas à l'échelle / Isométrique",
+      "meters": "Mètres",
+      "feet": "Pieds"
     }
   },
   "newDrawingList": {

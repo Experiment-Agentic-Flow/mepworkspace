@@ -1,9 +1,13 @@
+import { DistributorStatus } from '@hcworkspace/shared/content/distributor/management/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { DISTRIBUTOR_MANAGEMENT_FEATURE_KEY, MyDistributorsState } from './distributor-management.reducer';
 
 const getMyDistributorsState = createFeatureSelector<MyDistributorsState>(DISTRIBUTOR_MANAGEMENT_FEATURE_KEY);
 
 const getMyDistributors = createSelector(getMyDistributorsState, (state) => state.myDistributors);
+const getApprovedDistributors = createSelector(getMyDistributors, (distributors) =>
+  distributors.filter(distributor => distributor.status === DistributorStatus.Approved)
+);
 
 const getSearchedDistributors = createSelector(getMyDistributorsState, (state) => state.searchedDistributors);
 const getIsSearchDistributorSuccess = createSelector(
@@ -23,6 +27,7 @@ const getIsDeleteDistributorFailed = createSelector(getMyDistributorsState, (sta
 
 export const myDistributorsQuery = {
   getMyDistributors,
+  getApprovedDistributors,
   getSearchedDistributors,
   getIsSearchDistributorSuccess,
   getIsSearchDistributorFailed,

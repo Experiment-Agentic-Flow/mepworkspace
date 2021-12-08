@@ -6,10 +6,11 @@ import { NotificationsFacade } from './+state/notifications/notifications.facade
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { createSignalRHub, ISignalRHub } from 'ngrx-signalr';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { MepAuthenticateFacade, LogRocketService } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -26,7 +27,9 @@ export class AppComponent implements OnInit,OnDestroy {
     private navigationFacade : NavigationFacade,
     private estimatesFacade: EstimatesFacade,
     private notificationHubFacade: NotificationsFacade,
-    private logRocketService: LogRocketService  ) {
+    private logRocketService: LogRocketService,
+    private aptrinsicService: AptrinsicService,
+    private mepAuthenticateFacade: MepAuthenticateFacade  ) {
     this.notificationHubStatus$ = this.notificationHubFacade.notificationsStatus$;
 
     const hub = {
@@ -59,6 +62,18 @@ export class AppComponent implements OnInit,OnDestroy {
     this.renderer.listen('window', 'storage', (event) => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    this.mepAuthenticateFacade.sessionToken$
+      .pipe(
+        filter((token) => token !== null),
+        withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([x, lr]) => {
+        if (lr) {
+          this.aptrinsicService.initializeGainsight();
+        }
+      });
 
     this.logRocketService.initLogRocket();
   }

@@ -654,14 +654,18 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Automatische Zählung",
       "primarySearchLabel": "Primärsuche:",
+      "confidenceLabel": "Konfidenz",
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen",
-      "selectAllResults": "Alle Ergebnisse auswählen",
-      "uncountedResults": "ungezählte Suchergebnisse"
+      "uncountedResults": "ungezählte Suchergebnisse",
+      "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
+      "selectAllResults": "Alle Ergebnisse auswählen"      
     },
     "autoCountToast": {
       "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
-      "cancelButton": "Abbrechen"
+      "cancelButton": "Abbrechen",
+      "contentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
+      "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
     }
   },
   "autoCount": {
