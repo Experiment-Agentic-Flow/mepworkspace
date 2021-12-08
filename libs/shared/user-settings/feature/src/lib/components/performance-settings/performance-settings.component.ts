@@ -13,6 +13,9 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
   @Input() performanceSettingsViewModel: PerformanceSettings;
   @Output() performanceSettingsChanged = new EventEmitter<{ value: { performanceSettings: PerformanceSettings } }>();
 
+  private get performanceLevelControl() {
+    return this.performanceSettingsForm.get('performanceLevel');
+  }
   private get isSkipControl() {
     return this.performanceSettingsForm.get('isSkip');
   }
@@ -40,13 +43,17 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
         return;
       }
 
+      const performanceLevel = this.performanceLevelControl.value;
       const performanceSettings: PerformanceSettings = {
-        ...this.performanceSettingsForm.value,
+        performanceLevel,
+        useCaching: performanceLevel !== 'Default',
+        isSkip: this.isSkipControl.value,
+        isKeepCaching: this.isKeepCachingControl.value,
+        cacheDuration: this.cacheDurationControl.value,
       };
-      performanceSettings.useCaching = performanceSettings.performanceLevel !== 'Default';
 
       this.performanceSettingsChanged.emit({ value: { performanceSettings } });
-      });
+    });
   }
 
   createFormObject() {
