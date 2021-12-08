@@ -1,5 +1,5 @@
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DeleteEstimateForProjectStatus, HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import {
   reducer as sharedEstimatesReducer,
   EstimatesState,
@@ -11,7 +11,7 @@ import * as HcuiEstimateActions from './estimates.actions';
 export const ESTIMATES_FEATURE_KEY = 'estimates';
 
 export interface HcuiEstimatesState extends EstimatesState {
-  estimatesForProjectStatus?: ProjectStatus;
+  estimatesForProjectStatus?: HcuiProjectStatus;
 }
 
 export interface EstimatesPartialState {
@@ -27,18 +27,18 @@ const estimatesReducer = createReducer(
   hcuiInitialState,
   on(HcuiEstimateActions.deleteAllEstimatesForProject, (state) => ({
     ...state,
-    estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectPending,
+    estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectPending,
   })),
   on(HcuiEstimateActions.deleteAllEstimatesForProjectSuccess, (state, action) => ({
     ...state,
     estimateList: [
       ...state.estimateList.filter((estimate) => (estimate as HcuiEstimate).projectId !== action.projectId),
     ],
-    estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess,
+    estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
   })),
   on(HcuiEstimateActions.deleteAllEstimatesForProjectFailure, (state) => ({
     ...state,
-    estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectFailed,
+    estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed,
   }))
 );
 

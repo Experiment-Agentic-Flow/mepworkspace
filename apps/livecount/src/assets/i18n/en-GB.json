@@ -58,7 +58,9 @@
   },
   "graphicalTakeoff": {
     "contextMenu": {
+      "addPoint": "Add Point",
       "split": "Split",
+      "merge": "Merge",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
@@ -135,6 +137,7 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Auto Count",
       "primarySearchLabel": "Primary Search:",
+      "confidenceLabel": "Confidence",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
       "selectAllResults": "Select All Results",
