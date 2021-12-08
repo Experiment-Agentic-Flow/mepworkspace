@@ -1,45 +1,40 @@
 <div class="contacts-view-container" fxFlexFill fxLayout="column" *transloco="let t; read: 'contacts'">
+  <div>
+    <mep-contacts-panel
+      #contactsPanel
+      id="contactsPanel"
+      [width]="320"
+      [isPanelOpen]="isPanelOpen$ | async"
+      [isSpinnerVisible]="isSpinnerVisible$ | async"
+      [selectedContact]="selectedContact"
+      (closeContactsPanel)="onCloseContactsPanel()"
+      (saveContact)="onSaveContact($event)"
+      (deleteContact)="onDeleteContact($event)"
+      (contactChanged)="onFormContactChanged($event)"
+    >
+    </mep-contacts-panel>
+  </div>
 
-    <div fxFlexFill id="contactscomponent" *ngIf="hasContacts; else showNoItems">
-      <div class="contacts-container mep-grid mep-grid-list">
-        <mep-grid id="gridContacts"  [gridOptions]="gridOptions"></mep-grid>
-      </div>
+  <div fxFlexFill id="contactsComponent" *ngIf="hasContacts; else showNoItems">
+    <div class="contacts-container mep-grid mep-grid-list">
+      <mep-grid id="gridContacts" [gridOptions]="gridOptions"></mep-grid>
+    </div>
+  </div>
 
-      <div>
-        <mep-contacts-panel
-          #contactsPanel
-          id="contactsPanel"
-          [width]="320"
-          [isPanelOpen]="isPanelOpen$ | async"
-          [isSpinnerVisible]="isSpinnerVisible$ | async"
-          [selectedContact]="selectedContact"
-          (closeContactsPanel)="onCloseContactsPanel()"
-          (saveContact)="onSaveContact($event)"
-          (deleteContact)="onDeleteContact($event)"
-          (contactChanged)="onFormContactChanged($event)"
-        >
-        </mep-contacts-panel>
-      </div>
-
-      <ng-template #showNoItems>
-        <mep-toolbar
-        id="contactsActionToolBar"
-        [toolbarItems]="toolbarItems"
-        [toolbarHeight]="50"
-        (actionItemClicked)="onActionItemClicked($event)"
-        >
-        </mep-toolbar>
-        <div *ngIf="!hasContacts" id="noItemsCardContainer">
-          <div id="noItemsCard">
-            <div id="noItemsMessage">
-              {{ t('grid.noDataText') }}
-            </div>
-          </div>
+  <ng-template #showNoItems>
+    <mep-toolbar
+      id="contactsActionToolBar"
+      [toolbarItems]="toolbarItems"
+      [toolbarHeight]="50"
+      (actionItemClicked)="onActionItemClicked($event)"
+    >
+    </mep-toolbar>
+    <div *ngIf="!hasContacts" id="noItemsCardContainer">
+      <div id="noItemsCard">
+        <div id="noItemsMessage">
+          {{ t('noContact') }}
         </div>
-      </ng-template>
-
-      <div fxFlex="1px" fxLayoutAlign="end center">
       </div>
     </div>
-
+  </ng-template>
 </div>
