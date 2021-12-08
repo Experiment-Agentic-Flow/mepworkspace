@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
+import { ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { defaultLinkToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
@@ -9,7 +10,7 @@ import { filter, takeUntil } from 'rxjs/operators';
 import { HcuiStateService } from '../../application-services/state.service';
 
 @Component({
-  selector: 'hcui-projects',
+  selector: 'mep-estimation-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
@@ -33,8 +34,6 @@ export class ProjectsHcuiComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((hasEstimatesWithoutAProject) => {
         this.hideEstimatesWithoutAProjectLink$.next(!hasEstimatesWithoutAProject);
-
-        // this.clearSelectedItem();
       });
 
     combineLatest([this.projectsFacade.projectStatus$, this.projectsFacade.selectedProjectId$])
@@ -55,8 +54,8 @@ export class ProjectsHcuiComponent implements OnInit, OnDestroy {
         filter(
           (status) =>
             status &&
-            (status === ProjectStatus.DeleteAllEstimatesForProjectSuccess ||
-              status === ProjectStatus.DeleteAllEstimatesForProjectFailed)
+            (status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess ||
+              status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed)
         ),
         takeUntil(this.unsubscribe)
       )
@@ -82,8 +81,44 @@ export class ProjectsHcuiComponent implements OnInit, OnDestroy {
         location: 'after',
         hideItem$: this.hideEstimatesWithoutAProjectLink$,
       },
+      ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
+      //This will be reimplemented when creating an estimate from the project page is reintroduced
+      // {
+      //   ...defaultDropDownButtonItem,
+      //   text: this.getCreateText(),
+      //   id: "createDropDownButton",
+      //   items: [
+      //     {
+      //       id: "projectMenuItem",
+      //       text: this.getProjectText(),
+      //       itemClicked: (e) => {
+      //         this.isNewProject = true;
+      //         this.isManageProjectPopUpVisible = true;
+      //       }
+      //     },
+      //     {
+      //       id: "estimateMenuItem",
+      //       text: this.getEstimateText(),
+      //       itemClicked: (e) => {
+      //        //e = {id: "estimate", text: "estimate"}
+      //        throw new Error('Method not implemented.');
+      //       }
+      //     }
+
+      //   ]
+      // }
     ];
   }
+
+  ///////////////////////DO NOT DELETE /////////////////////////////////////////////////////////////
+  //This will be reimplemented when creating an estimate from the project page is reintroduced
+  // getProjectText(): string {
+  //   return this.translocoService.translate('projects.project');
+  // }
+
+  // getEstimateText(): string {
+  //   return this.translocoService.translate('projects.estimate');
+  // }
 
   ngOnDestroy() {
     this.unsubscribe.next();

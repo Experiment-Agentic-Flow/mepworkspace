@@ -10,7 +10,35 @@
     <mep-autocount-result-matches [matches]="filteredMatches"></mep-autocount-result-matches>
   </div>
   <div class="uncounted-results">
-    <h4>{{ remainingSelectionCount }} {{t('uncountedResults')}}</h4>
+    <h4>{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+  </div>
+
+  <label id="confidenceLabel" class="theme-input-label">
+    {{ t('confidenceLabel') }}
+  </label>
+
+  <div class="row">
+    <div id="searchConfidence" class="col-4">
+      <dx-slider
+        id="searchConfidenceSlider"
+        [(min)]="currentSearchConfidence"
+        [max]="100"
+        [(value)]="currentConfidence"
+        [rtlEnabled]="false"
+        (onValueChanged)="onChangedSearchConfidence($event.value)"
+      >
+        <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
+      </dx-slider>
+    </div>
+    <div class="theme-checkbox-input">
+      <input
+        id="autoCountSelectAllResultsInput"
+        type="checkbox"
+        [(ngModel)]="allResultsSelected"
+        (change)="selectAll($event.target.checked)"
+      />
+      <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
+    </div>
   </div>
   <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">

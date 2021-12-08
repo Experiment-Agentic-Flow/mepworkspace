@@ -6,6 +6,8 @@ import { takeUntil } from 'rxjs/operators';
 import { CropImageService } from '../../application-services/crop-image.service';
 import { StateService } from '../../application-services/state.service';
 
+export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
+
 @Component({
   selector: 'mep-autocount-side-panel',
   templateUrl: './autocount-side-panel.component.html',
@@ -88,7 +90,7 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
       }
 
       this.autocountFacade.loadSearchResults(url);
-    }, 4000);
+    }, AUTOCOUNT_POLL_INTERVAL_MS);
   }
 
   onPanelClosed() {

@@ -59,9 +59,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get currencySymbol$() {
         return of('US');
       },
-      get isFeatureProWbsEnabled$() {
-        return of(false);
-      },
       get estimateWbsTrees$() {
         return of(<any>[]);
       },
@@ -70,7 +67,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       get featureReplaceLineItem$() {
         return of();
-      }
+      },
+      get selectedEstimate$() {
+       return of();
+      },
     };
 
     const toastServiceStub = MockService(ToastService);

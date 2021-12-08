@@ -77,7 +77,6 @@ describe('Orchestration effects', () => {
       license$: EMPTY,
       loaded$: EMPTY,
       featureDrawingList$: of(false),
-      featureProWBS$: of(false),
     };
 
     const priceLaborServiceStub = <any>{
@@ -569,89 +568,6 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch [Wbs] Set Or Create WorkBreakdown action on [EstimateTakeoff] Cache Line Item To Create action', () => {
-    const node: WbsNode = <any>{};
-    const estimateLineItem: EstimateLineItem = <any>{ estimateId: '123', wbsMetadata: {} };
-
-    actions$ = hot('a', {
-      a: EstimateTakeoffActions.cacheLineItemToCreate({
-        lineItem: estimateLineItem,
-        node: node,
-      }),
-    });
-
-    const effect = TestBed.inject(OrchestrationEffects);
-
-    expect(effect.cacheLineItemToCreate$).toBeObservable(
-      hot('a', { a: WbsActions.setOrCreateWorkBreakdown({ node: node }) })
-    );
-  });
-
-  describe('populateAndCreateLineItem$', () => {
-    it('should dispatch [EstimateTakeoff] Create Line Item action on [Wbs] Set Last User Wbs Node action', () => {
-      const estimateLineItem: EstimateLineItem = <any>{};
-
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      spyOnProperty(estimateTakeoffFacade, 'estimateItemToCreate$').and.returnValue(of(estimateLineItem));
-
-      actions$ = hot('a', {
-        a: WbsActions.setLastUserWbsNode({
-          node: null,
-        }),
-      });
-
-      const effect = TestBed.inject(OrchestrationEffects);
-
-      expect(effect.populateAndCreateLineItem$).toBeObservable(
-        hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem }) })
-      );
-    });
-
-    using
-      .cases(
-        [
-          true,
-          [
-            { id: '123', quantity: 3 },
-            { id: '1234', quantity: 5 },
-          ],
-        ],
-        [false, null]
-      )
-      .it(
-        'should dispatch [EstimateTakeoff] Create Line Item action on [Wbs] Create Node Success action',
-        (isAssembly, children) => {
-          const node: WbsNode = { id: 'node123', nodeName: 'Level x', treeId: 'tree11', forestId: 'forest22' };
-          const estimateLineItem: EstimateLineItem = <any>{
-            isAssembly: isAssembly,
-            children: children,
-            wbsMetadata: {},
-          };
-
-          const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-          spyOnProperty(estimateTakeoffFacade, 'estimateItemToCreate$').and.returnValue(of(estimateLineItem));
-
-          actions$ = hot('a', {
-            a: WbsActions.createNodeSuccess({
-              node: node,
-            }),
-          });
-
-          const effect = TestBed.inject(OrchestrationEffects);
-
-          expect(effect.populateAndCreateLineItem$).toBeObservable(
-            hot('a', { a: EstimateTakeoffActions.createLineItem({ item: estimateLineItem }) })
-          );
-          expect(estimateLineItem.wbsMetadata).not.toBeNull();
-          expect(estimateLineItem.wbsMetadata['workBreakdown1']).toEqual({
-            nodeId: node.id,
-            forestId: node.forestId,
-            treeId: node.treeId,
-          });
-        }
-      );
-  });
-
   describe('updateLicenseAccessToken$', () => {
     it('should update the license access token when a token refresh occurs', () => {
       const licenseService = TestBed.inject(RestLicenseService);
@@ -814,7 +730,7 @@ describe('Orchestration effects', () => {
     expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
   });
 
-  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success when featureProWbs is true', () => {
+  it('should dispatch [Wbs] Set Last Used WorkBreakdowns on [EstimateTakeoff] Create Line Item Success', () => {
     const estimateLineItem: EstimateLineItem = <any>{
       estimateId: '123',
       wbsMetadata: {
@@ -825,9 +741,6 @@ describe('Orchestration effects', () => {
         },
       },
     };
-
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProWBS$ = of(true);
 
     actions$ = hot('a', {
       a: EstimateTakeoffActions.createLineItemSuccess({

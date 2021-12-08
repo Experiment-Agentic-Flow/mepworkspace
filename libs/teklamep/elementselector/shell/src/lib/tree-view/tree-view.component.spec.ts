@@ -34,7 +34,6 @@ import {
 } from '../+state/elementselector-shell.reducer';
 import { Property } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { By } from '@angular/platform-browser';
-import { DxTreeViewComponent } from 'devextreme-angular';
 
 describe('TreeViewComponent', () => {
   let store: MockStore<{

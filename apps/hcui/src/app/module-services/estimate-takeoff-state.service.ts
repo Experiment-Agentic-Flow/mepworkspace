@@ -17,6 +17,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -50,9 +51,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isDuplicateRowAuditTrailEnabled$: Observable<boolean>;
   featureLineItemAttachments$: Observable<boolean>;
   featureReplaceLineItem$: Observable<boolean>;
-  isFeatureProWbsEnabled$: Observable<boolean>;
   estimateWbsTrees$: Observable<WorkBreakdownTree[]>;
   isAutomaticFittingsEnabled$: Observable<boolean>;
+  selectedEstimate$: Observable<Estimate>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -116,9 +117,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
     this.featureReplaceLineItem$ = this.licenseFacade.featureReplaceLineItem$;
 
-    this.isFeatureProWbsEnabled$ = this.licenseFacade.featureProWBS$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
+    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {

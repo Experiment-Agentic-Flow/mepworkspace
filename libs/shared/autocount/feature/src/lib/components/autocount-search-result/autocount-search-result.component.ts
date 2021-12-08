@@ -17,7 +17,11 @@ export class AutoCountSearchResultComponent {
   dateTimeFormat: string;
   remainingSelectionCount = 0;
   ignoreCounted = false;
+  allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
+  private searchResult: SearchResult;
+  private currentSearchConfidence = 1;
+  private currentConfidence = 1;
 
   constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
@@ -35,18 +39,44 @@ export class AutoCountSearchResultComponent {
       if (!searchResult) {
         return;
       }
+
+      this.searchResult = searchResult;
+
+      this.currentSearchConfidence = searchResult.confidence * 100;
+
       searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
+
       searchResult.matches.forEach((match) => (match.selected = true));
+      this.allResultsSelected = true;
 
       this.remainingSelectionCount = searchResult.matches.length; // TODO: will be updated in a future story
 
-      this.filteredMatches = searchResult.matches.filter(
-        (match) => !(searchResult.matches && this.ignoreCounted && match.counted)
-      );
+      this.filteredMatches = searchResult.matches.filter((match) => !(this.ignoreCounted && match.counted));
+
+      if (this.currentSearchConfidence !== this.currentConfidence) {
+        this.onChangedSearchConfidence(this.currentConfidence);
+      }
+    });
+  }
+
+  selectAll(state: boolean) {
+    this.filteredMatches.forEach((match) => {
+      match.selected = state;
     });
   }
 
   isValidDate(date: string): boolean {
     return date && !isNaN(new Date(date).getDate());
+  }
+
+  formatConfidence(value: number) {
+    return value + '%';
+  }
+
+  onChangedSearchConfidence(confidence: number) {
+    this.filteredMatches = this.searchResult.matches.filter((match) => {
+      const matchConfidence = match.confidence * 100;
+      return !(this.ignoreCounted && match.counted) && matchConfidence >= confidence;
+    });
   }
 }

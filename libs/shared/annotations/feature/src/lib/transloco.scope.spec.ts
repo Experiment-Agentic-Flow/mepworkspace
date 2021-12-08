@@ -9,7 +9,7 @@ describe('Shared annotations feature transloco scope', () => {
 
   describe('Each language translation strings', () => {
 
-    const filters = ["annotationFilters", "users", "annotationType", "nonTakeoff", "linked", "unlinked"];
+    const filters = ["annotationFilters", "users", "layers", "layerDefault", "annotationType", "nonTakeoff", "linked", "unlinked"];
     const annotationDetails = [
       "annotationProperties",
       "style",

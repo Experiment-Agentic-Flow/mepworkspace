@@ -2,7 +2,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { navigationConfig } from './module-configs/navigation.config';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
-import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
+import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
@@ -53,7 +53,7 @@ import {
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
 import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
-import { GainsightModule } from '@hcworkspace/gainsight';
+import { SharedGainsightDataAccessModule } from '@hcworkspace/shared/gainsight/data-access';
 import { gainsightConfig } from './module-configs/gainsight.config';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
@@ -225,7 +225,8 @@ import { SharedContentPricingStateService } from './module-services/shared-conte
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
-import { ProjectsSharedFeatureStateService } from './module-services/projects-shared-state.service';
+import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
+import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-access';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -329,6 +330,10 @@ import { ProjectsSharedFeatureStateService } from './module-services/projects-sh
       provide: HcuiEstimatesConfig,
       useValue: estimatesConfig,
     },
+    {
+      provide: GainsightConfigService,
+      useValue: gainsightConfig,
+    },
     OrchestrationFacade,
     MenuConfigFactory,
   ],
@@ -375,7 +380,7 @@ import { ProjectsSharedFeatureStateService } from './module-services/projects-sh
       },
     }),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects]),
-    GainsightModule.forRoot(gainsightConfig),
+    SharedGainsightDataAccessModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
@@ -424,5 +429,5 @@ import { ProjectsSharedFeatureStateService } from './module-services/projects-sh
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

@@ -5,7 +5,6 @@ import { DomSanitizer, By } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule, DxTextBoxTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
@@ -41,11 +40,6 @@ class MeppicklisteditJobItemDoubleComponent {
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
-  let mockAptrinsic: AptrinsicService;
-
-  mockAptrinsic = <AptrinsicService>{
-    aptrinsicTrack(event, params) {}
-  };
 
   beforeEach(waitForAsync(() => {
     (dialog as any).custom = originalCustomDialog;
@@ -61,7 +55,6 @@ describe('SystemUpdateComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: AptrinsicService, useFactory: () => mockAptrinsic },
         {
           provide: DomSanitizer,
           useValue: {

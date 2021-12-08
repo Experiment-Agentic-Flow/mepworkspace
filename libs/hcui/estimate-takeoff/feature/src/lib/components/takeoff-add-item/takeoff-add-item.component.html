@@ -123,7 +123,7 @@
           <div class="col-12 col-md-12">
             <mep-toggle-button
               id="automaticFittingsToggle"
-              *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async)"
+              *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async) && estimateLineItem?.measureType !== 'count'"
               [isDisabled]="estimateLineItem?.measureType === 'count'"
               [value]="isAutoFittingsToggled$ | async"
               [labelValue]="t('automaticFittingsHeader')"
@@ -131,18 +131,7 @@
             </mep-toggle-button>
           </div>
         </div>
-        <mep-work-breakdown-selection
-          *ngIf="!(isFeatureProWbsEnabled$ | async)"
-          #workBreakdownSelection
-          [form]="addTakeoffForm"
-          [items]="wbsNodes$ | async"
-          [selectedItem]="selectedWbsNode$ | async"
-          (onManageWbsOptionClicked)="onManageWbsClicked()"
-        >
-        </mep-work-breakdown-selection>
-
         <mep-wbs-extended-selection
-          *ngIf="isFeatureProWbsEnabled$ | async"
           #wbsSelectionPro
           [form]="addTakeoffForm"
           (manageWbsOptionClicked)="onManageWbsClicked()"
@@ -206,21 +195,13 @@
     </ng-template>
   </mep-slider-panel>
 
-  <mep-manage-work-breakdowns
-    *ngIf="isManageWbsVisible && !(isFeatureProWbsEnabled$ | async)"
-    [isSliderOpened]="isManageWbsVisible"
-    [panelHeight]="panelHeight"
-    [panelTopPosition]="panelTopPosition"
-  >
-  </mep-manage-work-breakdowns>
-
   <mep-takeoff-assembly-item-search
     *ngIf="isAssemblyItemSearchVisible"
     (closeAssemblyItemSearch)="onAssemblyItemSearchClosed()"
   ></mep-takeoff-assembly-item-search>
 
   <mep-manage-extended-wbs
-    *ngIf="isManageWbsVisible && (isFeatureProWbsEnabled$ | async)"
+    *ngIf="isManageWbsVisible"
     [isSliderOpened]="isManageWbsVisible"
     [panelHeight]="panelHeight + '40px'"
     [panelTopPosition]="panelTopPosition"
