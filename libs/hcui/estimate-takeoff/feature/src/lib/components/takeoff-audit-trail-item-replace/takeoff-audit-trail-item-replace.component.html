@@ -34,7 +34,7 @@
       <h2>{{ t('itemToReplaceTitle') }}</h2>
       <div class="item-to-replace-grid">
           <mep-takeoff-item-to-replace-grid
-            [itemToReplace]="replaceItem"
+            [itemToReplace]="itemToReplace"
           >
           </mep-takeoff-item-to-replace-grid>
         </div>
@@ -51,6 +51,7 @@
           >
           </mep-takeoff-toolbar>
         </div>
+
         <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
           <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
           <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
