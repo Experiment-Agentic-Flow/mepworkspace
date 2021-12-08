@@ -1,6 +1,6 @@
 import { SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PerformanceSettings } from '@hcworkspace/shared/user-settings/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxTabPanelModule } from 'devextreme-angular';
@@ -85,6 +85,37 @@ describe('PerformanceSettingsComponent', () => {
     );
   });
 
+  describe('formValuesChanges()', () => {
+    it('should save form value including disabled fields', fakeAsync(() => {
+      spyOn(component.performanceSettingsChanged, 'emit');
+      component.performanceSettingsForm = component.formBuilder.group({
+        performanceLevel: ['Faster'],
+        isSkip: [true],
+        isKeepCaching: [true],
+        cacheDuration: [750],
+      });
+
+      component.formValuesChanges();
+      component.performanceSettingsForm.get('performanceLevel').setValue('Fastest');
+      component.performanceSettingsForm.get('isSkip').disable();
+      component.performanceSettingsForm.get('isKeepCaching').disable();
+      component.performanceSettingsForm.get('cacheDuration').disable();
+      tick(1001);
+
+      expect(component.performanceSettingsChanged.emit).toHaveBeenCalledWith({
+        value: {
+          performanceSettings: {
+            performanceLevel: 'Fastest',
+            useCaching: true,
+            isSkip: true,
+            isKeepCaching: true,
+            cacheDuration: 750,
+          },
+        },
+      });
+    }));
+  });
+
   describe('onPerformanceLevelChange()', () => {
     describe('if performance level is Custom', () => {
       it('should enable custom controls', () => {
@@ -121,9 +152,9 @@ describe('PerformanceSettingsComponent', () => {
 
       it('should set the appropriate control values', () => {
         component.createFormObject();
-        component.performanceSettingsForm.get('isSkip').setValue(null)
-        component.performanceSettingsForm.get('isKeepCaching').setValue(null)
-        component.performanceSettingsForm.get('cacheDuration').setValue(null)
+        component.performanceSettingsForm.get('isSkip').setValue(null);
+        component.performanceSettingsForm.get('isKeepCaching').setValue(null);
+        component.performanceSettingsForm.get('cacheDuration').setValue(null);
 
         component.onPerformanceLevelChange({
           target: { value: 'Faster' },
@@ -153,9 +184,9 @@ describe('PerformanceSettingsComponent', () => {
 
       it('should set the appropriate control values', () => {
         component.createFormObject();
-        component.performanceSettingsForm.get('isSkip').setValue(null)
-        component.performanceSettingsForm.get('isKeepCaching').setValue(null)
-        component.performanceSettingsForm.get('cacheDuration').setValue(null)
+        component.performanceSettingsForm.get('isSkip').setValue(null);
+        component.performanceSettingsForm.get('isKeepCaching').setValue(null);
+        component.performanceSettingsForm.get('cacheDuration').setValue(null);
 
         component.onPerformanceLevelChange({
           target: { value: 'Fastest' },
@@ -185,9 +216,9 @@ describe('PerformanceSettingsComponent', () => {
 
       it('should set the appropriate control values', () => {
         component.createFormObject();
-        component.performanceSettingsForm.get('isSkip').setValue(null)
-        component.performanceSettingsForm.get('isKeepCaching').setValue(null)
-        component.performanceSettingsForm.get('cacheDuration').setValue(null)
+        component.performanceSettingsForm.get('isSkip').setValue(null);
+        component.performanceSettingsForm.get('isKeepCaching').setValue(null);
+        component.performanceSettingsForm.get('cacheDuration').setValue(null);
 
         component.onPerformanceLevelChange({
           target: { value: 'Default' },
