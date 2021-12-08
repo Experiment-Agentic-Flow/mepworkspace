@@ -77,7 +77,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   isAutoCountPanelOpen = false;
   isAutoCountToasterShown = false;
   annotationFilterState: AnnotationFilterState;
-  isInAddersAndElevationsMode = false;
+  isInAddersMode = false;
   isAddersAndElevationsEnabled = false;
   annotationFiltersInUse = false;
   showAdderElevationPane = false;
@@ -147,10 +147,10 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private handleAddersAndElevations(){
     this.toggleAdderElevationPane(!this.showAdderElevationPane);
     if (this.adderElevationMode === 'Adder') {
-      this.toggleAddersOrElevationsMode(!this.isInAddersAndElevationsMode);
+      this.toggleAddersMode(!this.isInAddersMode);
     }
     if (this.adderElevationMode === 'Elevation') {
-      this.toggleAddersOrElevationsMode(false);
+      this.toggleAddersMode(false);
     }
   }
 
@@ -323,7 +323,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
       if (this.activeTool !== 'connectedLine') {
         this.toggleAdderElevationPane(false);
-        this.toggleAddersOrElevationsMode(false);
+        this.toggleAddersMode(false);
       }
 
       this.isAutoCountToasterShown = this.activeTool === TOOLS.autoCount;
@@ -674,7 +674,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAutoCountSearchPatternVisible = true;
         this.isAutoCountToasterShown = !this.isAutoCountToasterShown;
         break;
-      case CANVAS_CALLBACK.toggleAddersAndElevationsModeCallback:
+      case CANVAS_CALLBACK.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
         break;
     }
@@ -918,8 +918,8 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  toggleAddersOrElevationsMode(state: boolean): void {
-    this.isInAddersAndElevationsMode = state;
+  toggleAddersMode(state: boolean): void {
+    this.isInAddersMode = state;
   }
 
   toggleAdderElevationPane(state: boolean): void {

@@ -188,7 +188,7 @@ describe('ConnectedLineTool', () => {
     ActiveTool.setDefaultTool();
     ActiveRun.run = [];
 
-    ActiveCanvas.addersAndElevationsMode = false;
+    ActiveCanvas.isInAddersMode = false;
     ActiveCanvas.adderValue = 0;
     ActiveTool.properties.elevation = 0;
     ActiveRun.valid = false;
@@ -564,7 +564,7 @@ describe('ConnectedLineTool', () => {
       });
 
       it('should build circles and lines with adder value', () => {
-        ActiveCanvas.addersAndElevationsMode = true;
+        ActiveCanvas.isInAddersMode = true;
         ActiveCanvas.adderValue = 45;
 
         connectedLineTool.onMouseUp({ e: event });
@@ -592,7 +592,7 @@ describe('ConnectedLineTool', () => {
 
       describe('pointText', () => {
         it('should build circles and add pointText', () => {
-          ActiveCanvas.addersAndElevationsMode = true;
+          ActiveCanvas.isInAddersMode = true;
           const pointText = 'sample text';
           ActiveTool.properties.pointText = pointText;
   
@@ -620,7 +620,7 @@ describe('ConnectedLineTool', () => {
         });
 
         it('should set position of point text to top-right if not in addersAndElevationMode', () => {
-          ActiveCanvas.addersAndElevationsMode = false;
+          ActiveCanvas.isInAddersMode = false;
           const pointText = 'sample text';
           ActiveTool.properties.pointText = pointText;
   
@@ -965,11 +965,11 @@ describe('ConnectedLineTool', () => {
     });
 
     it('should reset the adder mode', () => {
-      ActiveCanvas.addersAndElevationsMode = true;
+      ActiveCanvas.isInAddersMode = true;
 
       connectedLineTool.endRun({});
 
-      expect(ActiveCanvas.addersAndElevationsMode).toBeFalsy();
+      expect(ActiveCanvas.isInAddersMode).toBeFalsy();
     });
 
     it('should save annotations with the "multiDrawingLink" property on ActiveTool.tool.continuedRun = true', () => {
@@ -1160,11 +1160,11 @@ describe('ConnectedLineTool', () => {
     });
 
     it('should reset addersAndElevationsMode', () => {
-      ActiveCanvas.addersAndElevationsMode = true;
+      ActiveCanvas.isInAddersMode = true;
 
       connectedLineTool.cancelRun();
 
-      expect(ActiveCanvas.addersAndElevationsMode).toBeFalsy();
+      expect(ActiveCanvas.isInAddersMode).toBeFalsy();
     });
   });
 
