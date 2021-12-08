@@ -1,6 +1,5 @@
 {
   "distributorsGrid": {
-    "listTitle": "Pick Distributors",
     "noDataInfographicTitle": "No Distributor Connections",
     "noDataInfographicMessage": "Please setup new distributor connections in<br>&quot;My Distributors&quot; to get started",
     "distributorId": "Distributor ID",
