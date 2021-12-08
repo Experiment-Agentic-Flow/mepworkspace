@@ -7,7 +7,7 @@ import { ManageProjectComponent } from './manage-project.component';
 import { By } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MockDirective, MockComponent } from 'ng-mocks';
 import { EmailInputComponent } from 'libs/shared/ui/src/lib/components/email-input/email-input.component';
@@ -22,14 +22,14 @@ describe('ManageProjectComponent', () => {
       connectLicenseId$: of("LIC_123456"),
       projectStatus$: of(),
       selectedProjectUsers$: of([]),
-      createProject(){},
-      editProject(){},
-      loadUsersForProject(){}
+      createProject() { },
+      editProject() { },
+      loadUsersForProject() { }
     };
 
     await TestBed.configureTestingModule({
       imports: [DevExtremeModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-      declarations: [ ManageProjectComponent, MockDirective(SpinnerDirective), MockComponent(EmailInputComponent)],
+      declarations: [ManageProjectComponent, MockDirective(SpinnerDirective), MockComponent(EmailInputComponent)],
       providers: [
         {
           provide: TRANSLOCO_CONFIG,
@@ -39,14 +39,14 @@ describe('ManageProjectComponent', () => {
         { provide: FormBuilder, useFactory: () => formBuilder }
       ],
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(ManageProjectComponent);
     component = fixture.componentInstance;
     component.projectData = <any>{ id: 'asdf1' };
-    component.projectForm = <any>{reset(){}};
+    component.projectForm = <any>{ reset() { } };
     fixture.detectChanges();
   });
 
@@ -56,7 +56,7 @@ describe('ManageProjectComponent', () => {
 
   describe('onShown()', () => {
     it('should (re)set project form submitted status to false', () => {
-      component.projectNameInput = { nativeElement: { focus(){} } };
+      component.projectNameInput = { nativeElement: { focus() { } } };
       component.isFormSubmitted = true;
 
       component.onShown();
@@ -179,7 +179,7 @@ describe('ManageProjectComponent', () => {
         { email: 'scoobydoo@aol.com', tiduuid: 'asdf1' },
         { email: 'willywonka@gmail.com', tiduuid: 'qwerty1' }
       ];
-      const expectedEmails = ['scoobydoo@gmail.com','willywonka@gmail.com'];
+      const expectedEmails = ['scoobydoo@gmail.com', 'willywonka@gmail.com'];
       const projectsFacadeStub = TestBed.inject(ProjectsFacade);
       projectsFacadeStub.selectedProjectUsers$ = of(expectedProjectUsers);
       fixture.detectChanges();
@@ -251,19 +251,19 @@ describe('ManageProjectComponent', () => {
       { invalid: false, formSubmitted: true, expected: false },
       { invalid: false, formSubmitted: false, expected: false }
     ]
-    .forEach(({ invalid, formSubmitted, expected }) => {
-      it(`should return ${expected} when 'invalid' is ${invalid} and 'isFormSubmitted' is ${formSubmitted}`, () => {
-        component.isFormSubmitted = formSubmitted;
-        component.projectForm = <any>{ get(){} };
-        const mockControl = <any>{ invalid: invalid };
-        const getSpy = spyOn(component.projectForm, 'get').and.returnValue(mockControl);
+      .forEach(({ invalid, formSubmitted, expected }) => {
+        it(`should return ${expected} when 'invalid' is ${invalid} and 'isFormSubmitted' is ${formSubmitted}`, () => {
+          component.isFormSubmitted = formSubmitted;
+          component.projectForm = <any>{ get() { } };
+          const mockControl = <any>{ invalid: invalid };
+          const getSpy = spyOn(component.projectForm, 'get').and.returnValue(mockControl);
 
-        const result = component.invalidProjectName();
+          const result = component.invalidProjectName();
 
-        expect(result).toBe(expected);
-        expect(getSpy).toHaveBeenCalledWith('projectName');
+          expect(result).toBe(expected);
+          expect(getSpy).toHaveBeenCalledWith('projectName');
+        });
       });
-    });
   });
 
   describe('whitespaceValidator()', () => {
@@ -273,25 +273,25 @@ describe('ManageProjectComponent', () => {
       { control: { value: '   ' }, expected: { whitespace: true } },
       { control: { value: '' }, expected: { whitespace: true } }
     ]
-    .forEach(({ control, expected }) => {
-      it(`should return an error when project name is falsy or whitespace`, () => {
-        const mockControl = <any>control;
-        const result = component.whitespaceValidator(mockControl);
-        expect(result).toEqual(expected);
+      .forEach(({ control, expected }) => {
+        it(`should return an error when project name is falsy or whitespace`, () => {
+          const mockControl = <any>control;
+          const result = component.whitespaceValidator(mockControl);
+          expect(result).toEqual(expected);
+        });
       });
-    });
 
     [
       { control: { value: 'asdf' }, expected: null },
       { control: { value: '   asdf    qwerty    ' }, expected: null }
     ]
-    .forEach(({ control, expected }) => {
-      it(`should return null when project name is valid`, () => {
-        const mockControl = <any>control;
-        const result = component.whitespaceValidator(mockControl);
-        expect(result).toBe(expected);
+      .forEach(({ control, expected }) => {
+        it(`should return null when project name is valid`, () => {
+          const mockControl = <any>control;
+          const result = component.whitespaceValidator(mockControl);
+          expect(result).toBe(expected);
+        });
       });
-    });
   });
 
   describe('onSubmit()', () => {
@@ -343,9 +343,9 @@ describe('ManageProjectComponent', () => {
           licenseId: "LIC_123456",
           currentUserRole: ""
         };
-        const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
+        const mockUsersToAdd = <any>[{ email: "test@com", role: "ADMIN" }];
         component.isNewProject = true;
-        component.emailInput = <any>{reset(){}}
+        component.emailInput = <any>{ reset() { } }
 
         const getProjectSpy = spyOn(component, 'getProject').and.returnValue(mockProject);
         const addUserSpy = spyOn(component, 'getUsersToAdd').and.returnValue(mockUsersToAdd);
@@ -363,7 +363,7 @@ describe('ManageProjectComponent', () => {
 
         component.projectForm = <any>{
           invalid: false,
-          reset(){}
+          reset() { }
         };
 
         component.onSubmit({});
@@ -393,8 +393,8 @@ describe('ManageProjectComponent', () => {
           endDate: 'testEndDate',
           licenseId: null
         };
-        const mockUsersToAdd = <any>[{email:"test@com", role: "ADMIN" }];
-        const mockUsersToRemove = <any>[{email:"test2@com", role: "ADMIN" }];
+        const mockUsersToAdd = <any>[{ email: "test@com", role: "ADMIN" }];
+        const mockUsersToRemove = <any>[{ email: "test2@com", role: "ADMIN" }];
         component.isNewProject = false;
 
         const getProjectSpy = spyOn(component, 'getProject').and.returnValue(mockProject);
@@ -415,7 +415,7 @@ describe('ManageProjectComponent', () => {
 
         component.projectForm = <any>{
           invalid: false,
-          reset(){}
+          reset() { }
         };
 
         component.onSubmit({});
@@ -441,7 +441,7 @@ describe('ManageProjectComponent', () => {
           projectsFacade.projectStatus$ = of(projStatus);
           fixture.detectChanges();
 
-          component.projectForm = <any>{ invalid: false, reset(){} };
+          component.projectForm = <any>{ invalid: false, reset() { } };
           component.isFormSubmitted = true;
           component.showSpinner = true;
 
@@ -466,7 +466,7 @@ describe('ManageProjectComponent', () => {
           projectsFacade.projectStatus$ = of(projStatus);
           fixture.detectChanges();
 
-          component.projectForm = <any>{ invalid: false, reset(){} };
+          component.projectForm = <any>{ invalid: false, reset() { } };
           component.isFormSubmitted = true;
           component.showSpinner = true;
 
@@ -490,7 +490,7 @@ describe('ManageProjectComponent', () => {
         projectsFacade.projectStatus$ = of(null);
         fixture.detectChanges();
 
-        component.projectForm = <any>{ invalid: false, reset(){} };
+        component.projectForm = <any>{ invalid: false, reset() { } };
         component.isFormSubmitted = true;
         component.showSpinner = true;
 
@@ -505,11 +505,11 @@ describe('ManageProjectComponent', () => {
 
   describe('closePopUp()', () => {
     it('closePopup should emit and reset form', () => {
-      component.projectForm = <any>{reset: function(){}};
-      component.emailInput = <any>{reset(){}};
+      component.projectForm = <any>{ reset: function () { } };
+      component.emailInput = <any>{ reset() { } };
       component.selectedProjectUsers = <any>['blah@aol.com'];
 
-      spyOn(component.emailInput,'reset');
+      spyOn(component.emailInput, 'reset');
       spyOn(component.close, 'emit');
       spyOn(component.projectForm, 'reset');
 
@@ -522,11 +522,11 @@ describe('ManageProjectComponent', () => {
     });
 
     it('should be called when the popup is hidden', () => {
-      component.projectForm = <any>{reset: function(){}};
-      component.emailInput = <any>{reset(){}};
+      component.projectForm = <any>{ reset: function () { } };
+      component.emailInput = <any>{ reset() { } };
       component.selectedProjectUsers = <any>['blah@aol.com'];
 
-      spyOn(component.emailInput,'reset');
+      spyOn(component.emailInput, 'reset');
       spyOn(component.close, 'emit');
       spyOn(component, 'closePopUp');
       spyOn(component, 'onShown');
@@ -549,7 +549,7 @@ describe('ManageProjectComponent', () => {
   describe('getProject()', () => {
     it('should return a project based on the project form values and the licenseId passed in', () => {
       component.projectForm = <any>{
-        reset(){},
+        reset() { },
         value: {
           id: "123456",
           projectName: "Test Project",
@@ -582,7 +582,7 @@ describe('ManageProjectComponent', () => {
       } as ProjectModel;
 
       component.projectForm = <any>{
-        reset(){},
+        reset() { },
         value: {
           id: "123456",
           projectName: "Test Project",
@@ -646,7 +646,7 @@ describe('ManageProjectComponent', () => {
         projectDescription: [],
         startDate: [],
         endDate: [],
-        projectUsers: { emails: ['number5@aol.com','sonny@aol.com'] }
+        projectUsers: { emails: ['number5@aol.com', 'sonny@aol.com'] }
       }
       component.projectForm.setValue(mockFormData);
 

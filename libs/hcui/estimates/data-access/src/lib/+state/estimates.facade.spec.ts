@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { LaborUnits, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT } from '@hcworkspace/shared/estimates/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -86,7 +86,7 @@ describe('HcuiEstimatesFacade', () => {
 
       spyOn(store, 'select').and.callFake((selector) => {
         if (selector === hcuiEstimatesQuery.getEstimatesForProjectStatus) {
-          return of(ProjectStatus.DeleteAllEstimatesForProjectFailed);
+          return of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed);
         }
         return EMPTY;
       });
@@ -98,7 +98,7 @@ describe('HcuiEstimatesFacade', () => {
         emits.push(result);
       });
 
-      expect(emits[0]).toEqual(ProjectStatus.DeleteAllEstimatesForProjectFailed);
+      expect(emits[0]).toEqual(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed);
     });
   });
 
