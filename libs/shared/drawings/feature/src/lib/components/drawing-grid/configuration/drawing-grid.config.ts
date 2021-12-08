@@ -1,4 +1,4 @@
-import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
+import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 import { Injectable } from '@angular/core';
 import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
@@ -8,9 +8,9 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
 @Injectable({
   providedIn: 'root'
 })
-export class NewDrawingListGridConfig {
+export class DrawingGridConfig {
   options: MEPGridOptions;
-  constructor(private columnDefinitions: NewDrawingListGridColumnDefinition) {
+  constructor(private columnDefinitions: DrawingGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions()

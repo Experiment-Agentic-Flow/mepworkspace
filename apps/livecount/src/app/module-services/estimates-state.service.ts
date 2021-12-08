@@ -59,8 +59,6 @@ export class EstimatesStateService extends StateService {
     this.applicationId$ = of(environment.applicationId);
   }
 
-  resetLastUserWbsNode() {}
-
   setProjectId(projectId: string) {}
 
   resetUsedWorkBreakdowns() {}

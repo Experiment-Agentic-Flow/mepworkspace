@@ -16,6 +16,7 @@ import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -32,7 +33,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
-  addCanvasCommand$: Observable<any>
+  addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI = this.config.drawingsConvertURI;
   enableAddersElevation$: Observable<boolean>;
@@ -45,16 +46,25 @@ export class SharedAnnotationStateService extends StateService {
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<any>;
   enableLayers$: Observable<boolean>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
-  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
+  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) =>
+    this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  saveCalibratedDrawingScale = (calibratedScale: Scale) =>
+    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
+
+  setSelectedSearchId(searchId: string) {
+    this.autocountFacade.setSelectedSearchId(searchId);
+  }
+  selectedSearchId$: Observable<string>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -67,7 +77,8 @@ export class SharedAnnotationStateService extends StateService {
     private stylesFacade: StylesFacade,
 
     private userSettingsFacade: SharedUserSettingsFacade,
-    private layersFacade: LayersFacade
+    private layersFacade: LayersFacade,
+    private autocountFacade: AutocountFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
@@ -132,6 +143,9 @@ export class SharedAnnotationStateService extends StateService {
               };
             }
         ));
+  this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

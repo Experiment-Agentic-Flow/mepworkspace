@@ -20,7 +20,6 @@ export class WbsFacade {
   isManageWbsSliderOpened$ = this.store.select(wbsQuery.getIsManageWbsSliderOpened);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
-  lastUsedNode$ = this.store.select(wbsQuery.getLastUsedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
   lastUsedWorkBreakdowns$ = this.store.select(wbsQuery.getLastUsedWorkBreakdowns);
@@ -59,12 +58,6 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.loadNodes({ treesInformation: treesInformation }));
   }
 
-  setLastUserWbsNode(lastUsedNode: WbsNode) {
-    this.store.dispatch(WbsActions.setLastUserWbsNode({ node: lastUsedNode }));
-  }
-  resetLastUserWbsNode() {
-    this.store.dispatch(WbsActions.resetLastUserWbsNode());
-  }
 
   toggleManageWbsSlider(opened: boolean) {
     this.store.dispatch(WbsActions.toggleManageWbsSlider({ isOpened: opened }));
