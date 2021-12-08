@@ -41,6 +41,7 @@ describe('ContextMenuComponent', () => {
       enableCopyPasteAnnotations$: of(true),
       enableMergeSplitAnnotations$: of(true),
       enableAddersElevation$: of(true),
+      enableInsertPoint$: of(true),
       canvasSettings$: of({ verticalLength: 'Adder'}),
     };
 
@@ -414,6 +415,40 @@ describe('ContextMenuComponent', () => {
 
           });
 
+          describe('Add Point To Line', () => {
+            it('should show the "Add Point" item if the selected object supports add point', () => {
+              selectedObject.groupType = 'groupType';
+              selectedObject.groupId = 'test-group-Id';
+              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              const item = component.items.find((x) => x.id === 'addPointMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addPoint');
+            });
+    
+            it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
+              (contextProcessor.canAddPointToLine as any).and.returnValue(false);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
+            });
+  
+            it('should NOT show the "Add Point" item if the feature flag is not enabled', () => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.enableInsertPoint$ = of(false);
+              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const component = fixture.componentInstance;
+              (contextProcessor.canAddPointToLine as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'addPointMenuItem')).toBe(false);
+            });
+          });
+
           describe('Split Annotations', () => {
             it('should show the "Split" item if the selected object supports split', () => {
               selectedObject.groupType = 'groupType';
@@ -458,6 +493,38 @@ describe('ContextMenuComponent', () => {
               item.callback();
     
               expect(annotationSplitProcessor.splitAnnotationGroup).toHaveBeenCalledWith({ objects: [{id:'test'}], selectedObject: selectedObject });
+            });
+          });
+
+          describe('Merge Annotations', () => {
+            it('should show the "Merge" item if the selected object supports merge', () => {
+              (contextProcessor.canMerge as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              const item = component.items.find((x) => x.id === 'mergeMenuItem');
+              expect(item).toBeDefined();
+              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.merge');
+            });
+    
+            it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
+              (contextProcessor.canMerge as any).and.returnValue(false);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
+            });
+  
+            it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
+              const stateServiceStub = TestBed.inject(StateService);
+              stateServiceStub.enableMergeSplitAnnotations$ = of(false);
+              const fixture = TestBed.createComponent(ContextMenuComponent);
+              const component = fixture.componentInstance;
+              (contextProcessor.canMerge as any).and.returnValue(true);
+  
+              component.onShowing(e);
+  
+              expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
             });
           });
 

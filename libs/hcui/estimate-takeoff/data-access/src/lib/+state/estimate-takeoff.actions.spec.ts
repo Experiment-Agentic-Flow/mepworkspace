@@ -40,18 +40,6 @@ describe('EstimateTakeoff Actions', () => {
     );
   });
 
-  it('should return cacheLineItemToCreate action', () => {
-    expect(
-      EstimateTakeoffActions.cacheLineItemToCreate({ lineItem: <EstimateLineItem>{}, node: <WbsNode>{} }).type
-    ).toBe('[EstimateTakeoff] Cache Line Item To Create');
-  });
-
-  it('should return saveLineItem action', () => {
-    expect(EstimateTakeoffActions.saveLineItem({ node: <WbsNode>{}, estimateItem: <EstimateLineItem>{} }).type).toBe(
-      '[EstimateTakeoff] Save Line Item'
-    );
-  });
-
   it('should return addAssemblyItem action', () => {
     expect(EstimateTakeoffActions.addAssemblyItem({ assemblyItem: <EstimateLineItem>{} }).type).toBe(
       '[EstimateTakeoff]  Add an Assembly Item'

@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { ProjectsPartialState } from './projects.reducer';
 import * as ProjectsActions from './projects.actions';
 import { projectsQuery } from './projects.selectors';
-import { SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
+import { SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 
 @Injectable({
   providedIn: 'root',

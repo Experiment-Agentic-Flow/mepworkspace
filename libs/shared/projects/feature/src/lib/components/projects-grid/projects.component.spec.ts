@@ -2,7 +2,7 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -14,11 +14,11 @@ import { of } from 'rxjs';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '../../application-services/state.service';
 import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
-import { ProjectsBaseComponent } from './projects.component';
+import { ProjectsComponent } from './projects.component';
 
-describe('ProjectsBaseComponent', () => {
-  let component: ProjectsBaseComponent;
-  let fixture: ComponentFixture<ProjectsBaseComponent>;
+describe('ProjectsComponent', () => {
+  let component: ProjectsComponent;
+  let fixture: ComponentFixture<ProjectsComponent>;
 
   const router: Router = <any>{
     navigateByUrl() {},
@@ -71,11 +71,13 @@ describe('ProjectsBaseComponent', () => {
       modifiedBy: 'Ken Adams',
     },
   ];
+
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
     @Input() mepBusySize;
   }
+
   const projectsGridConfigStub = {
     getGridOptions() {
       return {
@@ -146,7 +148,7 @@ describe('ProjectsBaseComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        ProjectsBaseComponent,
+        ProjectsComponent,
         MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
@@ -166,7 +168,7 @@ describe('ProjectsBaseComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProjectsBaseComponent);
+    fixture = TestBed.createComponent(ProjectsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -222,27 +224,6 @@ describe('ProjectsBaseComponent', () => {
           location: 'after',
         })
       );
-
-      //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
-      // expect(component.gridOptions.toolbarOptions.items[2]).toEqual(
-      //   jasmine.objectContaining({
-      //     template: 'dropDownButtonAction',
-      //     location: 'after',
-      //     text: 'projects.create',
-      //   })
-      // );
-      // expect(component.gridOptions.toolbarOptions.items[2].items[0]).toEqual(
-      //   jasmine.objectContaining({
-      //     id: 'projectMenuItem',
-      //     text: 'projects.project',
-      //   })
-      // );
-      // expect(component.gridOptions.toolbarOptions.items[2].items[1]).toEqual(
-      //   jasmine.objectContaining({
-      //     id: 'estimateMenuItem',
-      //     text: 'projects.estimate',
-      //   })
-      // );
     });
 
     it('should configure the ToolBar on the Grid and add @Input additionalGridToolbarItems', () => {
@@ -299,22 +280,6 @@ describe('ProjectsBaseComponent', () => {
     });
   });
 
-  //DO NOT DELETE - to be reinstated when creating estimates from the project page is implemented
-  // describe('DropDownButton Toolbar Item', () => {
-  //   it('Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
-  //     component.isManageProjectPopUpVisible = false;
-  //     component.isNewProject = false;
-  //     component.gridOptions.toolbarOptions.items[2].items[0].itemClicked('test');
-  //     expect(component.isManageProjectPopUpVisible).toEqual(true);
-  //     expect(component.isNewProject).toEqual(true);
-  //   });
-
-  //   it('Estimate item should throw not implemented error', () => {
-  //     expect(component.gridOptions.toolbarOptions.items[2].items[1].itemClicked).toThrowError(
-  //       'Method not implemented.'
-  //     );
-  //   });
-  // });
   describe('Toolbar Item', () => {
     it('Create Project item should set isManageProjectPopUpVisible and isNewProject to true', () => {
       component.isManageProjectPopUpVisible = false;
@@ -331,9 +296,7 @@ describe('ProjectsBaseComponent', () => {
       item.itemClicked('test');
       expect(editSpy).toHaveBeenCalled();
     });
-    // });
 
-    //describe('Delete Toolbar Item', () => {
     it('Delete item should call deleteProject with the selectedProject', () => {
       component.isManageProjectPopUpVisible = false;
       component.selectedProject = <any>'123456';
@@ -346,10 +309,12 @@ describe('ProjectsBaseComponent', () => {
     });
   });
 
-  it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
-    component.isManageProjectPopUpVisible = true;
-    component.onCloseManageProjectPopup();
-    expect(component.isManageProjectPopUpVisible).toEqual(false);
+  describe('Toolbar Item', () => {
+    it('onCloseManageProjectPopup sets isManageProjectPopupVisible to false', () => {
+      component.isManageProjectPopUpVisible = true;
+      component.onCloseManageProjectPopup();
+      expect(component.isManageProjectPopUpVisible).toEqual(false);
+    });
   });
 
   describe('editProject', () => {
@@ -480,8 +445,6 @@ describe('ProjectsBaseComponent', () => {
     });
   });
 
-  //});
-
   describe('setToolbarItems', () => {
     it('should configure the ToolBar', () => {
       component.setEmptyGridToolbarItems();
@@ -551,7 +514,7 @@ describe('ProjectsBaseComponent', () => {
 
   describe('NgOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
-      const fixture = TestBed.createComponent(ProjectsBaseComponent);
+      const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       const subSpy = spyOn(component.unsubscribe, 'next');
 
@@ -563,7 +526,7 @@ describe('ProjectsBaseComponent', () => {
 
   describe('NgOninit', () => {
     it("should get the current user's userId (uuid) from the users license", () => {
-      const fixture = TestBed.createComponent(ProjectsBaseComponent);
+      const fixture = TestBed.createComponent(ProjectsComponent);
 
       fixture.detectChanges();
 
@@ -600,57 +563,30 @@ describe('ProjectsBaseComponent', () => {
 
       expect(component.hasProjects).toBeTruthy();
     });
-  });
 
-  it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of([]));
-    const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
-    component.hasProjects = false;
+    it('should not set hasProjects to true if projects does not have a length greater than 0 and call clear selectedItem', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of([]));
+      const clearSpy = spyOn(component, 'clearSelectedItem').and.returnValue();
+      component.hasProjects = false;
 
-    fixture.detectChanges();
-    component.ngOnInit();
+      fixture.detectChanges();
+      component.ngOnInit();
 
-    expect(clearSpy).toHaveBeenCalled();
-    expect(component.hasProjects).toBeFalsy();
-  });
+      expect(clearSpy).toHaveBeenCalled();
+      expect(component.hasProjects).toBeFalsy();
+    });
 
-  it('should not set hasProjects to true if projects is null', () => {
-    const projectsFacade = TestBed.inject(ProjectsFacade);
-    spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of(null));
-    component.hasProjects = false;
+    it('should not set hasProjects to true if projects is null', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      spyOnProperty(projectsFacade, 'allUserProjects$').and.returnValue(of(null));
+      component.hasProjects = false;
 
-    fixture.detectChanges();
-    component.ngOnInit();
+      fixture.detectChanges();
+      component.ngOnInit();
 
-    expect(component.hasProjects).toBeFalsy();
-  });
-
-  describe('delete project is successful', () => {
-    // it('should call deletAllEstimatesForProject if projectIdDeleting is truthy', () => {
-    //   const projectsFacade = TestBed.inject(ProjectsFacade);
-    //   projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-    //   const stateService = TestBed.inject(ProjectSharedFeatureStateServiceInterface);
-    //   const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-    //   component.projectIdDeleting = "56789";
-    //   component.isDataLoaded = false;
-    //   fixture.detectChanges();
-    //   component.ngOnInit();
-    //   expect(deletAllEstimatesSpy).toHaveBeenCalledWith("56789");
-    // });
-    // it('should not call deletAllEstimatesForProject if projectIdDeleting is falsy', () => {
-    //   const projectsFacade = TestBed.inject(ProjectsFacade);
-    //   projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
-    //   const stateService = TestBed.inject(ProjectSharedFeatureStateServiceInterface);
-    //   const deletAllEstimatesSpy =  spyOn(stateService, 'deleteAllEstimatesForProject');
-    //   component.projectIdDeleting = undefined;
-    //   component.isDataLoaded = false;
-    //   fixture.detectChanges();
-    //   component.ngOnInit();
-    //   expect(deletAllEstimatesSpy).not.toHaveBeenCalled();
-    //   expect(component.isDataLoaded).toBe(true);
-    //   expect(component.projectIdDeleting).toBeNull();
-    // });
+      expect(component.hasProjects).toBeFalsy();
+    });
   });
 
   describe('delete project failed', () => {

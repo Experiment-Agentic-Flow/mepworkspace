@@ -1,12 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountResultMatchesComponent } from '../autocount-result-matches/autocount-result-matches.component';
 import { AutoCountSearchResultComponent } from './autocount-search-result.component';
-
 
 describe('AutoCountSearchResultComponent', () => {
   let component: AutoCountSearchResultComponent;
@@ -18,8 +19,13 @@ describe('AutoCountSearchResultComponent', () => {
     spyOnAllFunctions(autocountFacade);
 
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [AutoCountSearchResultComponent, MockComponent(AutocountResultMatchesComponent)],
+      imports: [TranslocoTestingModule, FormsModule],
+      declarations: [
+        AutoCountSearchResultComponent,
+        MockComponent(AutocountResultMatchesComponent),
+        DxSliderTestDoubleComponent,
+        DxoTooltipTestDoubleComponent,
+      ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
@@ -52,7 +58,100 @@ describe('AutoCountSearchResultComponent', () => {
 
   describe('init', () => {
     let searchResult: SearchResult;
+    let matches: Match[];
+
     beforeEach(() => {
+      matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.95,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 1.0,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.84,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+      ];
+
       searchResult = {
         searchId: '_searchId_',
         userId: '_userId_',
@@ -62,101 +161,12 @@ describe('AutoCountSearchResultComponent', () => {
         isAbandoned: false,
         isDone: true,
         isRepeatable: true,
-        startDate: '08.11.2021',
+        startDate: '11/02/2021 07:20',
         confidence: 0.8,
         delta: 1,
         height: 1,
         width: 1,
-        matches: [
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.8,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.95,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 1.0,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-          {
-            innerX: 20,
-            innerY: 20,
-            levelName: '',
-            className: '',
-            centerX: 10,
-            centerY: 10,
-            parentCenterX: 10,
-            parentCenterY: 10,
-            hasSubMatch: false,
-            minX: 10,
-            minY: 10,
-            maxX: 10,
-            maxY: 10,
-            confidence: 0.84,
-            orientation: 10,
-            height: 10,
-            width: 10,
-            counted: true,
-            selected: true,
-            imgDataURL: '',
-          },
-        ],
+        matches: matches,
         rotations: [],
         styleId: '_styleId_',
         subSearches: [],
@@ -233,21 +243,237 @@ describe('AutoCountSearchResultComponent', () => {
       });
       expect(emits[0]).toEqual(searchResult);
     });
-  });
 
-  describe('isValidDate', () => {
-    it('should be a valid date', () => {
-      const searchResult = {
-        startDate: '08.11.2021',
-      } as SearchResult;
+    it('should not filter primary search matches if primary search has confidence = 0.01', () => {
+      searchResult.confidence = 0.01;
 
-      expect(component.isValidDate(searchResult.startDate)).toEqual(true);
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      expect(component.filteredMatches).toEqual(searchResult.matches);
     });
 
-    [null, undefined, '', '_test_'].forEach((value) =>
-      it('should be an invalid date', () => {
-        expect(component.isValidDate(value)).toBeFalsy();
-      })
-    );
+    describe('selectAll', () => {
+      it('should select all filtered matches if given state is true', () => {
+        component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+        component.selectAll(true);
+        expect(component.filteredMatches.every((m) => m.selected)).toBe(true);
+      });
+
+      it('should deselect all filtered matches if given state is false', () => {
+        component.filteredMatches = [{ selected: false }, { selected: true }, { selected: false }] as Match[];
+        component.selectAll(false);
+        expect(component.filteredMatches.every((m) => m.selected)).toBe(false);
+      });
+    });
+
+    describe('autoCountSelectAllResultsInput', () => {
+      const getInput = () => fixture.nativeElement.querySelector('#autoCountSelectAllResultsInput') as HTMLInputElement;
+
+      beforeEach(() => {
+        spyOn(component, 'selectAll');
+      });
+
+      it('should be checked by default', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            searchId: 'test-search-id',
+            matches: [{}, {}],
+          },
+        ] as SearchResult[]);
+        fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.init('test-search-id');
+        fixture.detectChanges();
+        tick();
+
+        expect(getInput().checked).toBe(true);
+      }));
+
+      it('unchecking should deselect all', () => {
+        const input = getInput();
+        input.checked = true;
+
+        input.click(); // uncheck
+
+        expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(false);
+      });
+
+      it('checking should select all', () => {
+        const input = getInput();
+        input.checked = false;
+
+        input.click(); // check
+
+        expect((component.selectAll as jasmine.Spy).calls.mostRecent().args[0]).toBe(true);
+      });
+    });
+
+    describe('isValidDate', () => {
+      it('should be a valid date', () => {
+        expect(component.isValidDate('11/02/2021 07:20')).toEqual(true);
+      });
+
+      [null, undefined, '', '_test_'].forEach((value) =>
+        it('should be an invalid date', () => {
+          expect(component.isValidDate(value)).toBeFalsy();
+        })
+      );
+    });
+
+    describe('formatConfidence()', () => {
+      it('result should contain %', () => {
+        expect(component.formatConfidence(80)).toEqual('80%');
+      });
+    });
+
+    describe('onChangedSearchConfidence()', () => {
+      let searchResult: SearchResult;
+      let matches: Match[];
+
+      beforeEach(() => {
+        matches = [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: false,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 1.0,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.84,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+        ];
+        searchResult = {
+          searchId: '_searchId_',
+          userId: '_userId_',
+          url: '_url_',
+          name: '_name_',
+          workspaceName: '_workspaceName_',
+          isAbandoned: false,
+          isDone: true,
+          isRepeatable: true,
+          startDate: '11/02/2021 07:20',
+          confidence: 0.8,
+          delta: 1,
+          height: 1,
+          width: 1,
+          matches: matches,
+          rotations: [],
+          styleId: '_styleId_',
+          subSearches: [],
+        };
+      });
+
+      it('should filter primary search matches by confidence', () => {
+        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.init(searchResult.searchId);
+
+        component.onChangedSearchConfidence(90);
+        const filteredMatches = matches.filter((match) => match.confidence * 100 > 90);
+        expect(component.filteredMatches).toEqual(filteredMatches);
+      });
+
+      it('filtered matches should be empty collection when ignoreCounted = true', () => {
+        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+        component = fixture.componentInstance;
+        component.ignoreCounted = true;
+        fixture.detectChanges();
+
+        component.init(searchResult.searchId);
+
+        component.onChangedSearchConfidence(90);
+        expect(component.filteredMatches).toEqual([]);
+      });
+    });
   });
 });
