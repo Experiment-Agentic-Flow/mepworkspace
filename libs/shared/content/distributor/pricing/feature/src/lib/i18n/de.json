@@ -1,11 +1,4 @@
 {
-  "distributorsGrid": {
-    "noDataInfographicTitle": "Keine Lieferantenbeziehungen",
-    "noDataInfographicMessage": "Bitte richten Sie neue Lieferantenbeziehungen in &quot;Meine Lieferanten&quot; um zu beginnen",
-    "distributorId": "Lieferant-ID",
-    "distributorName": "Name des Lieferanten",
-    "distributorAddress": "Adresse des Lieferanten"
-  },
   "priceSettingsPage": {
     "priceSettings": "Einstellungen zur Preisgestaltung",
     "getPrices": "Preise erhalten",

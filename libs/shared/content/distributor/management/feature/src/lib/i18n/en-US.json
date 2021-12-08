@@ -11,7 +11,9 @@
     "distributorName": "Distributor Name",
     "distributorAddress": "Distributor Address",
     "statusChangeDate": "Status Change Date",
-    "status": "Status"
+    "status": "Status",
+    "noDataInfographicTitle": "No Distributor Connections",
+    "noDataInfographicMessage": "Please setup new distributor connections in<br>&quot;My Distributors&quot; to get started"
   },
   "addDistributors": {
     "searchCriteria": "Search Criteria",
