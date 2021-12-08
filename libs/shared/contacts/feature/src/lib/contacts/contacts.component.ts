@@ -1,22 +1,22 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
-import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
-import { map, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   createToolbarItem,
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPToolbarItem,
+  MEPToolbarItem
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ContactsConfig } from './configuration/contacts-config';
-import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
+import { map, takeWhile } from 'rxjs/operators';
+import { ContactsConfig } from './configuration/contacts-config';
 
 @Component({
   selector: 'mep-contacts',
@@ -24,14 +24,12 @@ import ArrayStore from 'devextreme/data/array_store';
   styleUrls: ['./contacts.component.scss'],
 })
 export class ContactsComponent implements OnInit, CanComponentDeactivate {
-  
+  alive = true;
+
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-  
   @ViewChild('contactsPanel') contactsPanel;
 
-
   gridOptions: MEPGridOptions;
-  alive = true;
   contacts$: Observable<Contact[]>;
   toolbarItems = [];
   user: string;
@@ -55,11 +53,11 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     private translocoService: TranslocoService,
     private router: Router,
     private route: ActivatedRoute,
-    private confirmationDialog: ConfirmationDialog,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.configureGridOptions();
     this.setToolbarItems();
-   }
+  }
 
   ngOnInit(): void {
     this.isCreateContactPopUpVisible = false;
@@ -71,17 +69,16 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       }
     });
 
-    this.contactsFacade.contacts$
-    .subscribe((contacts) => {
+    this.contactsFacade.contacts$.subscribe((contacts) => {
       this.hasContacts = contacts.length !== 0 ? true : false;
-      this.allContacts =  new DataSource({
+      this.allContacts = new DataSource({
         store: new ArrayStore({
           key: 'id',
           data: contacts,
         }),
       });
       this.gridOptions.dataSource = this.allContacts;
-    })
+    });
     this.user = this.route.snapshot.data['user'];
   }
 
@@ -101,16 +98,16 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     this.gridOptions.showBorders = true;
     this.gridOptions.hoverStateEnabled = true;
     this.gridOptions.toolbarOptions.visible = true;
-    
+
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
   }
   //
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
-    if(this.isCreateContactPopUpVisible) {
+    if (this.isCreateContactPopUpVisible) {
       this.editContact();
-    } 
+    }
   }
   //
   setToolbarItems() {
@@ -197,7 +194,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     this.contactsFacade.openPanel();
     this.isCreateContactPopUpVisible = true;
   }
-  
+
   calculateName(contact: Contact) {
     return [contact.firstName, contact.lastName].join(' ').trim();
   }

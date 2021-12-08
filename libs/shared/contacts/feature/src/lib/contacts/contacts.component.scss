@@ -1,7 +1,7 @@
 @import 'trimbleThemes/hcui/theme.scss';
 
- .contacts-view-container {
-  height:  calc(100% - 1px);
+.contacts-view-container {
+  height: 100%;
 
   #mepGrid {
     margin-right: 2px;
@@ -12,7 +12,7 @@
   }
 }
 
-.contacts-container{
+.contacts-container {
   height: 100%;
 
   ::ng-deep.dx-datagrid-nodata {
@@ -52,7 +52,6 @@
       }
     }
   }
-
 }
 
 #noItemsCardContainer {
