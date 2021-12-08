@@ -2,7 +2,8 @@
   "contextMenu": {
     "addPoint": "Add Point",
     "split": "Split",
-    "commit": "Commit here",
+    "merge": "Merge",
+    "commit": "Commit",
     "cancel": "Cancel",
     "bringToFront": "Bring to Front",
     "bringForward": "Bring Forward",
