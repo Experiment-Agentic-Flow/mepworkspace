@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
@@ -15,7 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import { ContactsConfig } from './configuration/contacts-config';
 
 @Component({
@@ -23,11 +23,16 @@ import { ContactsConfig } from './configuration/contacts-config';
   templateUrl: './contacts.component.html',
   styleUrls: ['./contacts.component.scss'],
 })
-export class ContactsComponent implements OnInit, CanComponentDeactivate {
-  alive = true;
+export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDestroy {
+  private readonly unsubscribe$ = new Subject<void>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('contactsPanel') contactsPanel;
+
+  isPanelOpen$: Observable<boolean>;
+  isSpinnerVisible$: Observable<boolean>;
+  navigateAway$: Subject<boolean> = new Subject<boolean>();
+  hideCreateContactButton$ = new BehaviorSubject(false);
 
   gridOptions: MEPGridOptions;
   contacts$: Observable<Contact[]>;
@@ -36,24 +41,20 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   hasContacts: boolean;
   isEdit = false;
   isFormChanged = false;
-  isPanelOpen$: Observable<boolean>;
-  isSpinnerVisible$: Observable<boolean>;
-  navigateAway$: Subject<boolean> = new Subject<boolean>();
   selectedContact: Contact;
-  private selectedRows = new BehaviorSubject<Contact[]>([]);
-  hideCreateContactButton$ = new BehaviorSubject(false);
   allContacts: DataSource;
   isNewContact: boolean;
   contactViewModel: Contact;
   isCreateContactPopUpVisible: boolean;
 
+  private selectedRows = new BehaviorSubject<Contact[]>([]);
+
   constructor(
     private gridConfig: ContactsConfig,
     private contactsFacade: ContactsFacade,
     private translocoService: TranslocoService,
-    private router: Router,
     private route: ActivatedRoute,
-    private confirmationDialog: ConfirmationDialog
+    private confirmationDialog: ConfirmationDialog,
   ) {
     this.configureGridOptions();
     this.setToolbarItems();
@@ -63,13 +64,17 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
     this.isCreateContactPopUpVisible = false;
     this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
-    this.contactsFacade.alterActionContactStatus$.pipe(takeWhile(() => this.alive)).subscribe((submitContactStatus) => {
-      if (submitContactStatus) {
-        this.contactsPanel.reset();
-      }
-    });
 
-    this.contactsFacade.contacts$.subscribe((contacts) => {
+    this.contactsFacade.alterActionContactStatus$.pipe(
+      takeUntil(this.unsubscribe$)
+    )
+      .subscribe((submitContactStatus) => {
+        if (submitContactStatus) {
+          this.contactsPanel.reset();
+        }
+      });
+
+    this.contactsFacade.contacts$.pipe(takeUntil(this.unsubscribe$)).subscribe((contacts) => {
       this.hasContacts = contacts.length !== 0 ? true : false;
       this.allContacts = new DataSource({
         store: new ArrayStore({
@@ -83,33 +88,18 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   }
 
   ngOnDestroy(): void {
-    this.alive = false;
+    this.unsubscribe$.next();
   }
 
-  //
-  private configureGridOptions() {
-    this.gridOptions = this.gridConfig.options;
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.remoteOperations = false;
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.paging.pageSize = 100;
-    this.gridOptions.showColumnLines = false;
-    this.gridOptions.showRowLines = true;
-    this.gridOptions.showBorders = true;
-    this.gridOptions.hoverStateEnabled = true;
-    this.gridOptions.toolbarOptions.visible = true;
 
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
-  }
-  //
+
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
     if (this.isCreateContactPopUpVisible) {
       this.editContact();
     }
   }
-  //
+
   setToolbarItems() {
     this.toolbarItems = [
       createToolbarItem({
@@ -120,7 +110,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       }),
     ] as MEPToolbarItem[];
   }
-  //
+
   onToolbarPreparing(event) {
     event.toolbarOptions.elementAttr = { id: 'contactsGridToolbar' };
 
@@ -153,7 +143,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       }
     );
   }
-  //
+
   deleteSelectedContact(contact: Contact) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
@@ -164,7 +154,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       }
     });
   }
-  //
+
   onActionItemClicked(action: string) {
     switch (action) {
       case 'create': {
@@ -176,14 +166,14 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       }
     }
   }
-  //
+
   createContact() {
     this.isNewContact = true;
     this.onOpenContactsPanel();
     this.contactsFacade.openPanel();
     this.isCreateContactPopUpVisible = true;
   }
-  //
+
   editContact() {
     this.isNewContact = false;
     this.selectedRows.next(this.mepGrid.dxGrid.instance.getSelectedRowsData());
@@ -212,12 +202,6 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
       navigateAway$.next(dialogResult);
     });
     return navigateAway$;
-  }
-
-  private quitDialog() {
-    return this.isEdit
-      ? this.confirmationDialog.quitEditConfirmation()
-      : this.confirmationDialog.quitCreateConfirmation();
   }
 
   onOpenContactsPanel() {
@@ -255,5 +239,27 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate {
   onFormContactChanged(formChanged: any) {
     this.isFormChanged = formChanged.isChangedForm;
     this.isEdit = formChanged.isEdit;
+  }
+
+  private configureGridOptions() {
+    this.gridOptions = this.gridConfig.options;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.remoteOperations = false;
+    this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.showColumnLines = false;
+    this.gridOptions.showRowLines = true;
+    this.gridOptions.showBorders = true;
+    this.gridOptions.hoverStateEnabled = true;
+    this.gridOptions.toolbarOptions.visible = true;
+
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+  }
+
+  private quitDialog() {
+    return this.isEdit
+      ? this.confirmationDialog.quitEditConfirmation()
+      : this.confirmationDialog.quitCreateConfirmation();
   }
 }
