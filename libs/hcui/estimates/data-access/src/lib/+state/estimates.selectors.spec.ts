@@ -1,6 +1,6 @@
 import { DiscriminatorIndustry, PhysicalDrawing, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { DRAFT, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { Currency } from '@hcworkspace/utils-common';
 import { hcuiEstimatesQuery } from './estimates.selectors';
@@ -101,7 +101,7 @@ describe('Hcui Estimates Selectors', () => {
         errorOnEstimateTransfer: false,
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
-        estimatesForProjectStatus: ProjectStatus.DeleteAllEstimatesForProjectSuccess,
+        estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess,
       },
     };
   });
@@ -110,7 +110,7 @@ describe('Hcui Estimates Selectors', () => {
     it('getEstimatesForProjectStatus() should return the action estimates for project status', () => {
       const result = hcuiEstimatesQuery.getEstimatesForProjectStatus(storeState);
 
-      expect(result).toBe(ProjectStatus.DeleteAllEstimatesForProjectSuccess);
+      expect(result).toBe(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess);
     });
 
     describe('getHasEstimatesWithoutAProject()', () => {
