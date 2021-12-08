@@ -12,7 +12,7 @@ import { Routes } from '@angular/router';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { DrawingsFacade, Drawing, DrawingsDataAccessConfig, ConversionResult } from '@hcworkspace/shared/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 
 @Directive({
   // tslint:disable-next-line: directive-selector
@@ -77,8 +77,6 @@ describe('DrawingComponent', () => {
 
   const aptrinsicStub = <any>{
     aptrinsicTrack(e, o) { },
-    DU_FileType: '',
-    DU_InvalidFileType: ''
   };
 
   const routes: Routes = [

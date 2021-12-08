@@ -11,8 +11,9 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
-import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { ProjectModel, ProjectStatus } from '@hcworkspace/hcui/projects/model';
+import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
+import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/projects/model';
+import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { StateService } from '../../application-services/state.service';
 import { ConfirmationDialog } from '@hcworkspace/shared/ui';
 import { filter, take, takeUntil } from 'rxjs/operators';
@@ -61,7 +62,7 @@ export class ProjectsComponent implements OnInit {
   ngOnInit(): void {
     combineLatest([this.projectsFacade.allUserProjects$, this.stateService.hasEstimatesWithoutAProject$]).pipe(
       takeUntil(this.unsubscribe))
-      .subscribe(([projects,hasEstimatesWithoutAProject]) => {
+      .subscribe(([projects, hasEstimatesWithoutAProject]) => {
         this.hideEstimatesWithoutAProjectLink$.next(!hasEstimatesWithoutAProject);
         this.configureGridOptions();
         this.gridOptions.dataSource = projects;
@@ -73,29 +74,29 @@ export class ProjectsComponent implements OnInit {
       });
 
     this.projectsFacade.projectStatus$
-    .pipe(
-      filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess),
-      takeUntil(this.unsubscribe))
-    .subscribe((status) => {
-      if (status === ProjectStatus.DeleteProjectSuccess){
-        //delete all estimates associated with the project
-        if (this.projectIdDeleting){
-          this.stateService.deleteAllEstimatesForProject(this.projectIdDeleting);
+      .pipe(
+        filter((status) => status === ProjectStatus.DeleteProjectFailed || status === ProjectStatus.DeleteProjectSuccess),
+        takeUntil(this.unsubscribe))
+      .subscribe((status) => {
+        if (status === ProjectStatus.DeleteProjectSuccess) {
+          //delete all estimates associated with the project
+          if (this.projectIdDeleting) {
+            this.stateService.deleteAllEstimatesForProject(this.projectIdDeleting);
+          }
+          else {
+            this.isDataLoaded = true;
+            this.projectIdDeleting = null;
+          }
         }
-        else{
+        else {
           this.isDataLoaded = true;
           this.projectIdDeleting = null;
         }
-      }
-      else {
-        this.isDataLoaded = true;
-        this.projectIdDeleting = null;
-      }
-    });
+      });
 
     this.stateService.estimatesForProjectStatus$
-      .pipe(filter((status) => status && (status ===  ProjectStatus.DeleteAllEstimatesForProjectSuccess || status === ProjectStatus.DeleteAllEstimatesForProjectFailed)),
-      takeUntil(this.unsubscribe))
+      .pipe(filter((status) => status && (status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess || status === DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed)),
+        takeUntil(this.unsubscribe))
       .subscribe(_ => {
         if (this.initialLoadDone) {
           this.isDataLoaded = true;
@@ -250,25 +251,25 @@ export class ProjectsComponent implements OnInit {
   deleteProject(project: ProjectModel) {
     const deleteDialog = this.confirmationDialog.deleteConfirmation();
 
-      deleteDialog.afterClosed$.subscribe(dialogResult => {
-        if (dialogResult) {
-          this.projectIdDeleting = project.id;
-          this.projectsFacade.deleteProject(project.id);
-          this.isDataLoaded = false;
-        }
-      });
+    deleteDialog.afterClosed$.subscribe(dialogResult => {
+      if (dialogResult) {
+        this.projectIdDeleting = project.id;
+        this.projectsFacade.deleteProject(project.id);
+        this.isDataLoaded = false;
+      }
+    });
   }
 
   onProjectSelected(project: ProjectModel[]) {
     if (project?.length > 0) {
       this.selectedProject = project[0];
 
-      if (this.selectedProject.currentUserRole === "ADMIN"){
+      if (this.selectedProject.currentUserRole === "ADMIN") {
         this.toolbarItemDisabled$.next(false);
         this.deleteTooltipText$.next("");
         this.editTooltipText$.next("");
       }
-      else{
+      else {
         this.toolbarItemDisabled$.next(true);
         this.deleteTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToDeleteTheProject'));
         this.editTooltipText$.next(this.translocoService.translate('projects.dontHavePermissionToEditTheProject'));

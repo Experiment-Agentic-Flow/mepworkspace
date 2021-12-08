@@ -28,7 +28,7 @@ export class AutoCountHelper {
     switch (sidePanelOption) {
       case 'newSearch':
         await this.CanvasAnnotationToolbarPage.ClickAnnotationIconDrawToolbar(annotationType);
-        await browser.sleep(1000);
+        await browser.sleep(1500);
         await this.AutoCountPage.ClickNewSearchSidePanelButton();
         await this.AnnotationHelper.clickAndDragMouseFromOneLocationToAnother(
           xArray[0],

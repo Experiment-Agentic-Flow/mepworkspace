@@ -14,13 +14,15 @@ import { combineLatest, Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { LayerNode, LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
   activeDrawingScale$: Observable<Scale>;
   allDrawings$: Observable<Drawing[]>;
   allScales$: Observable<Scale[]>;
+  allLayers$: Observable<LayerNode[]>;
   allNewScales$: Observable<Scale[]>;
   allCalibratedScales$: Observable<Scale[]>;
   selectedDrawing$: Observable<Drawing>;
@@ -30,7 +32,7 @@ export class SharedAnnotationStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   featureFlagData$: Observable<FeatureToggleData>;
-  addCanvasCommand$: Observable<any>
+  addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingsConvertURI = this.config.drawingsConvertURI;
   enableAddersElevation$: Observable<boolean>;
@@ -43,16 +45,25 @@ export class SharedAnnotationStateService extends StateService {
   activeLayerId$: Observable<string>;
   selectedOrDefaultStyle$: Observable<any>;
   enableLayers$: Observable<boolean>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
 
   clearSession = () => this.mepAuthenticationFacade.clearSession();
-  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
+  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) =>
+    this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   loadAllScales = () => this.drawingsFacade.loadAllScales();
   canDeleteDrawing = (id: string) => this.sharedDrawingsStateService.canDeleteDrawing(id);
   deleteDrawing = (drawingId: string) => this.drawingsFacade.deleteDrawing(drawingId);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-  saveCalibratedDrawingScale = (calibratedScale: Scale) => this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  saveCalibratedDrawingScale = (calibratedScale: Scale) =>
+    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
+
+  setSelectedSearchId(searchId: string) {
+    this.autocountFacade.setSelectedSearchId(searchId);
+  }
+  selectedSearchId$: Observable<string>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -65,13 +76,15 @@ export class SharedAnnotationStateService extends StateService {
     private stylesFacade: StylesFacade,
 
     private userSettingsFacade: SharedUserSettingsFacade,
-    private layersFacade: LayersFacade
+    private layersFacade: LayersFacade,
+    private autocountFacade: AutocountFacade
   ) {
     super();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.lcFeatures$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_Features));
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
     this.allScales$ = this.drawingsFacade.allScales$;
+    this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
     this.allNewScales$ = combineLatest([this.scalesFacade.scales$, this.estimatesFacade.selectedEstimateMeasurementSystem$]).pipe(
       map(([scales, measurementSystem]) => {
@@ -123,10 +136,15 @@ export class SharedAnnotationStateService extends StateService {
                 circleStyle: style.pointStyle,
                 radius: style.pointSize,
                 layerId: layersEnabled ? layerId : 'default',
-                pointText: style.pointText
+                transparency: style.transparency,
+                pointText: style.pointText,
+                opacity: style.opacity
               };
             }
         ));
+  this.selectedSearchId$ = this.autocountFacade.selectedSearchId$;
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
   }
   public setScaleOnDrawing(scale, activeDrawing): void {
     if (scale && activeDrawing) {

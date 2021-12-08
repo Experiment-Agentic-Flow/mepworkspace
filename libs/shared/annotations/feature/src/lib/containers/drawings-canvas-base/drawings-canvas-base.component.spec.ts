@@ -3,7 +3,7 @@ import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
-import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -12,6 +12,7 @@ import { StateService } from '../../application-services/state.service';
 import { DrawingListModel } from '@hcworkspace/shared/drawings/feature';
 import { DrawingsCanvasBaseComponent } from './drawings-canvas-base.component';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import {
   CANVAS_CALLBACK, CANVAS_CALLBACK_TYPE,
   CanvasCommand,
@@ -25,7 +26,7 @@ import { CanvasComponent, ToolsProvider, ToolsService } from '@hcworkspace/share
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { Guid } from 'guid-typescript';
-import { ActiveCanvasService, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData } from '@hcworkspace/shared/canvas-framework/util';
+import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { ScalesService } from '../../services/scales.service';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { DrawingViewToolbarComponent } from '../../components/drawing-view-toolbar/drawing-view-toolbar.component';
@@ -46,6 +47,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   let scalesService: ScalesService;
   let toolsProvider: ToolsProvider;
   let activeCanvasService: ActiveCanvasService;
+  let canvasManager: CanvasManager; 
 
   @Directive({ selector: '[dxTemplate]' })
   class DxTemplateStubDirective {
@@ -199,6 +201,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         },
       ]),
       allScales$: of([]),
+      allLayers$: of([]),
       allNewScales$: of([]),
       allCalibratedScales$: of([]),
       selectedDrawing$: of({
@@ -255,7 +258,9 @@ describe('DrawingsCanvasBaseComponent', () => {
       canvasSettings$: of({
         verticalLength: "Adder",
         adderValue: 15
-      })
+      }),
+      selectedSearchId$: of(),
+      setSelectedSearchId() {},
     };
 
     scalesService = <any>{
@@ -284,7 +289,11 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     activeCanvasService.activeTool$ = new BehaviorSubject("");
+    activeCanvasService.reviewOnDrawingInProgress$ = of(false);
 
+    canvasManager = MockService(CanvasManager);
+    spyOnAllFunctions(canvasManager);
+        
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.annotationGroups$ = of([]);
     annotationsFacade.takeoffActive$ = of();
@@ -325,7 +334,8 @@ describe('DrawingsCanvasBaseComponent', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: ScalesService, useFactory: () => scalesService },
-        { provide: ActiveCanvasService, useFactory: () => activeCanvasService }
+        { provide: ActiveCanvasService, useFactory: () => activeCanvasService },
+        { provide: CanvasManager, useValue: canvasManager }
       ]
     }).compileComponents();
 
@@ -544,7 +554,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.isAutoCountToasterShown = false;
         const canvasService = TestBed.inject(ActiveCanvasService);
 
-        canvasService.activeTool$.next('Auto Count');
+        canvasService.activeTool$.next(TOOLS.autoCount);
 
         expect(component.isAutoCountToasterShown).toBeTruthy();
       });
@@ -557,6 +567,30 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(component.isAutoCountToasterShown).toBeFalsy();
       });
+
+      it('should hide the auto count search result if the active tool is AutoCount', (done) => {
+        component.isAutoCountSearchResultVisibleSubject.next(true);
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        canvasService.activeTool$.next(TOOLS.autoCount);
+
+        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+          expect(value).toEqual(false);
+          done();
+        });
+      });
+
+      it('should hide the AutoCountSearchPattern dialog if AutoCount tool is activated again', (done) => {
+        component.isAutoCountSearchPatternVisibleSubject.next(true);
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        canvasService.activeTool$.next(TOOLS.autoCount);
+
+        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+          expect(value).toEqual(false);
+          done();
+        });
+      });
+
+      
     });
 
     it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
@@ -983,7 +1017,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should call cancel run command on onScaleChanged', () => {
       const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
-      const toolsService = TestBed.inject(ToolsService);      
+      const toolsService = TestBed.inject(ToolsService);
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
       component.activeDrawing = <any>{ id: 'drawing1' };
@@ -1496,10 +1530,10 @@ describe('DrawingsCanvasBaseComponent', () => {
           data: { ...area },
         });
 
-        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });        
+        expect(popup.init).toHaveBeenCalledWith('test-url', { ...area });
       });
 
-      it('should display autocount search popup for the active drawing', () => {
+      it('should display autocount search popup for the active drawing', (done) => {
         const area: PatternSearchArea = {
           patternHeight: 5,
           patternWidth: 6,
@@ -1512,19 +1546,12 @@ describe('DrawingsCanvasBaseComponent', () => {
           data: { ...area },
         });
 
-        expect(component.isAutoCountSearchPatternVisible).toEqual(true);
+        component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+          expect(value).toEqual(true);
+          done();
+        });        
       });
 
-      it('should toggle isAutoCountToasterShown on patternSearchAreaCallBack', () => {
-        const event = { name: CANVAS_CALLBACK.patternSearchAreaCallBack };
-        component.isAutoCountToasterShown = true;
-
-        component.onNotifyUser(event);
-        expect(component.isAutoCountToasterShown).toBeFalsy();
-
-        component.onNotifyUser(event);
-        expect(component.isAutoCountToasterShown).toBeTruthy();
-      });
     });
   });
 
@@ -1722,7 +1749,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               options: { saveType: SaveType.split }
             }
           };
-           
+
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
           (annotationSerializer.groupObjects as jasmine.Spy<AnnotationSerializer['groupObjects']>).and.returnValue({
             annotations: mockCanvasObjects
@@ -1752,7 +1779,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           const mockCanvasObjects = [mockObject, { ...mockObject, id: 'annotation1' }];
           const mockObject2 = <any>{ groupType: 'shapeName', groupId: 'a2', id: 'test2', takeoffId };
           const mockCanvasObjects2 = [mockObject2, { ...mockObject2, id: 'annotation1' }];
-          
+
           const fakeEvent = {
             action: 'save',
             data: {
@@ -1808,7 +1835,7 @@ describe('DrawingsCanvasBaseComponent', () => {
               options: { saveType: SaveType.split }
             }
           };
-          
+
           const annotationsFacadeStub = TestBed.inject(AnnotationsFacade);
 
           component.selectedEstimateId = 'b2';
@@ -2109,6 +2136,54 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
   });
 
+  describe('allLayers$ subscribe in ngOnInit', () => {
+    it('should set value for layers when alive is true', () => {
+      const stateService = TestBed.inject(StateService);
+      const layers = new Object as LayerNode[];
+      stateService.allLayers$ = of(layers);
+      component.alive = true;
+
+      component.ngOnInit();
+
+      expect(component.layers).toBe(layers);
+    });
+
+    it('should not set value for layers when alive is false', () => {
+      const stateService = TestBed.inject(StateService);
+      const layers = new Object as LayerNode[];
+      stateService.allLayers$ = of(layers);
+      component.alive = false;
+
+      component.ngOnInit();
+
+      expect(component.layers.length).toBe(0);
+    });
+
+    it('should call updateAnnotationFilterCategories when alive is true', () => {
+      const stateService = TestBed.inject(StateService);
+      const layers = new Object as LayerNode[];
+      stateService.allLayers$ = of(layers);
+      const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
+      component.alive = true;
+
+      component.ngOnInit();
+
+      expect(updateSpy).toHaveBeenCalled();
+    });
+
+    it('should not call updateAnnotationFilterCategories when alive is false', () => {
+      const stateService = TestBed.inject(StateService);
+      const layers = new Object as LayerNode[];
+      stateService.allLayers$ = of(layers);
+      const updateSpy = spyOn(component, 'updateAnnotationFilterCategories');
+      component.alive = false;
+
+      component.ngOnInit();
+
+      expect(updateSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('annotationGroups$ subscribe in ngOnInit', () => {
     it('should set value for annotationGroups, update the annotation filter categories, and run filtering on the annotation groups', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -2402,7 +2477,22 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
-    })
+
+      it('should remove review annotations if review on drawing is in progress', () => {
+        const searchId = '_searchId_';
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.selectedSearchId$ = of(searchId);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        component.activateAutoCountTool();
+
+        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
+      });
+    });
 
     describe('onAutCountToastCancelled', () => {
       it('should call setActiveCommand with resetActiveTool', () => {
@@ -2416,21 +2506,58 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
         expect(setActiveCommandSpy).toHaveBeenCalledWith(expectedValue);
       });
+
+      it('should remove review annotations if review on drawing is in progress', () => {
+        const searchId ='_searchId_'
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.selectedSearchId$ = of(searchId);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        component.onAutoCountToastCancelled();
+
+        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(searchId);
+   
+      });
+
+      it('should make AutoCountSearchResult dialog visible if review on drawing is in progress', (done) => {
+        component.isAutoCountSearchResultVisibleSubject.next(false);
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+
+        component.onAutoCountToastCancelled();
+
+        component.isAutoCountSearchResultVisible$.subscribe((value) => {
+          expect(value).toEqual(true);
+          done();
+        });
+      });
+
     })
 
     describe('checkFiltersInUse', () => {
       [
-        { userChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: false },
-        { userChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, othersChecked: true, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
-        { userChecked: false, othersChecked: false, groups: <any>[], expected: false },
-        { userChecked: false, othersChecked: false, groups: undefined, expected: false },
+        { userChecked: true, layerChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: false },
+        { userChecked: true, layerChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: true, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: false, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, layerChecked: true, othersChecked: false, groups: <any>[], expected: false },
+        { userChecked: false, layerChecked: true, othersChecked: false, groups: undefined, expected: false },
+        { userChecked: true, layerChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: true, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: false, groups: <any>[{}, {}], expected: true },
+        { userChecked: false, layerChecked: false, othersChecked: false, groups: <any>[], expected: false },
+        { userChecked: false, layerChecked: false, othersChecked: false, groups: undefined, expected: false },
       ]
-        .forEach(({ userChecked, othersChecked, groups, expected }) => {
-          it(`should return ${expected} if user checked is ${userChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, () => {
+        .forEach(({ userChecked, layerChecked, othersChecked, groups, expected }) => {
+          it(`should return ${expected} if user checked is ${userChecked}, layer checked is ${layerChecked}, other options are ${othersChecked}, and annotations count is ${groups?.length ?? 'falsy'}`, () => {
             component.annotationFilterState = {
               users: { 'abc123': userChecked },
+              layers: { 'def456': layerChecked },
               showNonTakeoff: othersChecked,
               showUnlinked: othersChecked,
               showLinked: othersChecked
@@ -2469,6 +2596,23 @@ describe('DrawingsCanvasBaseComponent', () => {
         component.setDefaultAnnotationFilterState();
 
         expect(component.annotationFilterState.users).toEqual({});
+      });
+
+      it('should populate and enable the filter state layers if there are known annotation layers', () => {
+        component.annotationLayers = [{ id: 'a1', nodeName: 'foo' }, { id: 'b2', nodeName: 'bar' }] as any;
+        const expected = { 'a1': true, 'b2': true };
+
+        component.setDefaultAnnotationFilterState();
+
+        expect(component.annotationFilterState.layers).toEqual(expected);
+      });
+
+      it('should NOT populate the filter state layers if there are no known annotation layers', () => {
+        component.annotationLayers = [];
+
+        component.setDefaultAnnotationFilterState();
+
+        expect(component.annotationFilterState.layers).toEqual({});
       });
 
       it('should set value to indicate filters are not in use', () => {
@@ -2578,6 +2722,59 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.annotationFilterState.users).toEqual(expected);
       });
 
+      it('should use the current list of annotation groups to populate the list of annotation layers', () => {
+        component.annotationGroups = [
+          { id: '1', annotations: [{ layerId: 'a1' }]},
+          { id: '2', annotations: [{ layerId: 'a1' }]},
+          { id: '3', annotations: [{ layerId: 'b2' }] },
+          { id: '4', annotations: [{ layerId: 'b2' }] },
+          { id: '5'},
+          { id: '6'}
+        ] as AnnotationGroup[];
+
+        component.layers = [
+          {id: 'a1'},
+          {id: 'b2'},
+          {id: 'default'}
+        ] as any;
+
+        const expected = [
+          { id: 'a1' },
+          { id: 'b2' },
+          { id: 'default' }
+        ] as any;
+
+        component.updateAnnotationFilterCategories();
+
+        expect(component.annotationLayers).toEqual(expected);
+      });
+
+      it('should update the annotation filter state users with new users enabled, but preserve any existing state values', () => {
+        component.annotationGroups = [
+          { id: '3', annotations: [{ layerId: 'b2' }]},
+          { id: '5' },
+          { id: '7', annotations: [{ layerId: 'c3' }]}, // new layer
+          { id: '8', annotations: [{ layerId: 'd4' }]} // new layer
+        ] as AnnotationGroup[];
+
+        component.annotationFilterState = new AnnotationFilterState();
+        component.annotationFilterState.layers = {
+          'b2': true,
+          'default': false
+        }
+
+        const expected = {
+          'b2': true,
+          'default': false,
+          'c3': true,
+          'd4': true
+        }
+
+        component.updateAnnotationFilterCategories();
+
+        expect(component.annotationFilterState.layers).toEqual(expected);
+      });
+
       it('should do nothing if annotation groups is falsy', () => {
         component.annotationGroups = null;
         component.annotationUsers = <any>[{}];
@@ -2595,13 +2792,14 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       beforeEach(() => {
         component.annotationGroups = [
-          { id: '1', user: { id: 'a1', name: 'Binky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
-          { id: '2', user: { id: 'b2', name: 'Pinky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
+          { id: '1', user: { id: 'a1', name: 'Binky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test', layerId: 'x1' }] },
+          { id: '2', user: { id: 'b2', name: 'Pinky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test', layerId: 'y2' }] },
           { id: '3', user: { id: 'c3', name: 'Inky' }, annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] },
-          { id: '4', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }] } // Unknown user
+          { id: '4', annotations: [{ groupType: 'connectedLine', takeoffId: 'test', layerId: 'z3' }] } // Unknown user
         ] as AnnotationGroup[];
         state = {
           users: { 'a1': true, 'b2': true, 'c3': true, 'Unknown': true },
+          layers: { 'x1': true, 'y2': true, 'z3': true, 'default': true },
           showNonTakeoff: true,
           showUnlinked: true,
           showLinked: true
@@ -2617,7 +2815,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result[3].id).toBe('4');
       });
 
-      it('should filter out annotations for users that that are deselected in the filter options', () => {
+      it('should filter out annotations for users that are deselected in the filter options', () => {
         state.users['b2'] = false;
         const event = { state: state } as AnnotationFilterChangeEvent;
 
@@ -2627,7 +2825,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(result.some(g => g?.user?.name === 'Pinky')).toBe(false);
       });
 
-      it('should filter out annotations for "Unknown" users that that are deselected in the filter options', () => {
+      it('should filter out annotations for "Unknown" users that are deselected in the filter options', () => {
         state.users['Unknown'] = false;
         const event = { state: state } as AnnotationFilterChangeEvent;
 
@@ -2639,6 +2837,44 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should filter out all annotations when all users are deselected in the filter options', () => {
         Object.keys(state.users).forEach(k => state.users[k] = false);
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(0);
+      });
+
+      it('should show all annotations when all layers are selected in the filter options', () => {
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(4);
+        expect(result[3].id).toBe('4');
+      });
+
+      it('should filter out annotations for layers that are deselected in the filter options', () => {
+        state.layers['y2'] = false;
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(3);
+        expect(result.some(g => g.annotations[0].layerId === 'y2')).toBe(false);
+      });
+
+      it('should filter out annotations for "default" layers that are deselected in the filter options', () => {
+        state.layers['default'] = false;
+        const event = { state: state } as AnnotationFilterChangeEvent;
+
+        const result = component.doAnnotationFiltering(event);
+
+        expect(result.length).toBe(3);
+        expect(result.some(g => !g.annotations[0].layerId)).toBe(false);
+      });
+
+      it('should filter out all annotations when all layers are deselected in the filter options', () => {
+        Object.keys(state.layers).forEach(k => state.layers[k] = false);
         const event = { state: state } as AnnotationFilterChangeEvent;
 
         const result = component.doAnnotationFiltering(event);
@@ -2703,11 +2939,12 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       it('should not show Unlinked annotations if creating user is filtered but Unlinked annotations are not', () => {
         component.annotationGroups = [
-          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test' }], user: { name: 'dayminustwo', id: 'Ereyesterday' } },
-          { id: '2', annotations: [{ groupType: 'connectedLine' }], user: { name: 'dayplustwo', id: 'Overmorrow' }, }
+          { id: '1', annotations: [{ groupType: 'connectedLine', takeoffId: 'test'}], user: { name: 'dayminustwo', id: 'Ereyesterday' } },
+          { id: '2', annotations: [{ groupType: 'connectedLine'}], user: { name: 'dayplustwo', id: 'Overmorrow' }, }
         ] as AnnotationGroup[];
         state = {
           users: { 'Overmorrow': false, 'Ereyesterday': true },
+          layers: { 'default': true },
           showNonTakeoff: true,
           showUnlinked: true,
           showLinked: true
@@ -2756,12 +2993,18 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('AutoCountSearchResult', () => {
-    it('should close search result dialog', () => {
-      component.isAutoCountSearchResultVisible = true;
 
-      component.onCloseAutoCountSearchResult();
+    describe('onCloseAutoCountSearchResult', () => {
+      it('should close search result dialog', (done) => {
+        component.isAutoCountSearchResultVisibleSubject.next(true);
 
-      expect(component.isAutoCountSearchResultVisible).toEqual(false);
+        component.onCloseAutoCountSearchResult();
+
+        component.isAutoCountSearchResultVisible$.subscribe((value) => {
+          expect(value).toEqual(false);
+          done();
+        });
+      });
     });
 
     describe('onShowAutoCountSearchResult', () => {
@@ -2785,15 +3028,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         subSearches: [],
       };
 
-      it('should open search result dialog if search is done', () => {
-        component.isAutoCountSearchResultVisible = false;
+      it('should open search result dialog if search is done', (done) => {
+        component.isAutoCountSearchResultVisibleSubject.next(false);
         searchResult.isDone = true;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
 
         component.onShowAutoCountSearchResult(searchResult);
 
-        expect(component.isAutoCountSearchResultVisible).toEqual(true);
+        component.isAutoCountSearchResultVisible$.subscribe((value) => {
+          expect(value).toEqual(true);
+          done();
+        });
       });
 
       it('should initialize search result dialog if search is done', () => {
@@ -2805,15 +3051,18 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.autoCountSearchResultComponent.init).toHaveBeenCalledWith(searchResult.searchId);
       });
 
-      it('should not open search result dialog if search is not done', () => {
-        component.isAutoCountSearchResultVisible = false;
+      it('should not open search result dialog if search is not done', (done) => {
+        component.isAutoCountSearchResultVisibleSubject.next(false);
         searchResult.isDone = false;
 
         spyOn(component.autoCountSearchResultComponent, 'init');
 
         component.onShowAutoCountSearchResult(searchResult);
 
-        expect(component.isAutoCountSearchResultVisible).toEqual(false);
+        component.isAutoCountSearchResultVisible$.subscribe((value) => {
+          expect(value).toEqual(false);
+          done();
+        });
       });
 
       it('should not initialize search result dialog if search is not done', () => {
@@ -2825,21 +3074,54 @@ describe('DrawingsCanvasBaseComponent', () => {
         expect(component.autoCountSearchResultComponent.init).not.toHaveBeenCalledWith(searchResult);
       });
 
-    });
-  });
-  
-  describe('AutoCountSearchResult', () => {
-    describe('onCloseAutoCountSearchPattern', () => {
-      it('should close search result dialog', () => {
-        component.isAutoCountSearchPatternVisible = true;
-  
-        component.onCloseAutoCountSearchPattern();
-  
-        expect(component.isAutoCountSearchPatternVisible).toEqual(false);
+      it('should remove review annotations if review on drawing is in progress', () => {
+        const previousSearchId = '_previousSearchId_'
+        searchResult.isDone = true;
+
+        spyOn(component.autoCountSearchResultComponent, 'init');
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(true);
+
+        const stateServiceStub = TestBed.inject(StateService);
+        stateServiceStub.selectedSearchId$ = of(previousSearchId);
+
+        component.ngOnInit();
+        fixture.detectChanges();
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalledWith(previousSearchId);
       });
+
+      it('should reset active tool if not review on drawing is in progress', () => {
+        searchResult.isDone = true;
+
+        spyOn(component.autoCountSearchResultComponent, 'init');
+        const canvasService = TestBed.inject(ActiveCanvasService);
+        spyOnProperty(canvasService, 'isReviewOnDrawingInProgress', 'get').and.returnValue(false);
+        const toolsService = TestBed.inject(ToolsService);
+        const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+        component.onShowAutoCountSearchResult(searchResult);
+
+        expect(toolSpy).toHaveBeenCalledWith(COMMAND.resetActiveTool, null);
+      });
+
     });
   });
 
+  describe('onCloseAutoCountSearchPattern', () => {
+    it('should close search pattern dialog', () => {
+      component.isAutoCountSearchPatternVisibleSubject.next(true);
+
+      component.onCloseAutoCountSearchPattern();
+
+      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+        expect(value).toEqual(false);
+      });
+    });
+  });
+  
   describe('onContentReady', () => {
     const parameters = [
       { input: 'autoCountSearchResultPopup', result: '0 16px' },
@@ -2864,4 +3146,119 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
   });
+
+  describe('onReviewOnDrawing', () => {
+    let reviewResult;
+    beforeEach(()=> {
+      const matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.95,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        }]
+
+        reviewResult = {
+          searchId: '_searchId_',
+          matches: matches,
+        };  
+    }); 
+
+    it('should hide auto count search result dialog', (done) => {
+      component.isAutoCountSearchResultVisibleSubject.next(true);
+      component.onReviewOnDrawing(reviewResult);
+
+      component.isAutoCountSearchResultVisible$.subscribe((value) => {
+        expect(value).toEqual(false);
+        done();
+      });
+    });
+
+    it('should call drawReviewResults command', () => {            
+      const toolsService = TestBed.inject(ToolsService);
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+      component.onReviewOnDrawing(reviewResult);
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, reviewResult);
+    }); 
+  });
+
+  describe('reviewOnDrawingInProgress$', () => {
+    it('should show toaster when review on drawing is in progress', () => {
+      component.activeTool = '_test_';
+      component.isAutoCountToasterShown = false;
+      const canvasService = TestBed.inject(ActiveCanvasService);
+      canvasService.reviewOnDrawingInProgress$ = of(true);
+      
+      component.ngOnInit();
+      fixture.detectChanges();
+      
+      expect(component.isAutoCountToasterShown).toEqual(true);
+    });
+  });
+
+  describe('isAutoCountSearchPatternVisible$', () => {
+    it('should hide AutoCountSearchResult dialog when AutoCountSearchPattern gets visible', (done) => {
+      component.isAutoCountSearchResultVisibleSubject.next(true);
+      component.isAutoCountSearchPatternVisibleSubject.next(true);
+
+      component.isAutoCountSearchResultVisible$.subscribe((value) => {
+        expect(value).toEqual(false);
+        done();
+      });
+    });
+  });
+
+  describe('isAutoCountSearchResultVisible$', () => {
+    it('should hide AutoCountSearchPattern dialog when AutoCountSearchResult gets visible', (done) => {
+      component.isAutoCountSearchPatternVisibleSubject.next(true);
+      component.isAutoCountSearchResultVisibleSubject.next(true);
+
+      component.isAutoCountSearchPatternVisible$.subscribe((value) => {
+        expect(value).toEqual(false);
+        done();
+      });
+    });
+  });
+
+  
 });
