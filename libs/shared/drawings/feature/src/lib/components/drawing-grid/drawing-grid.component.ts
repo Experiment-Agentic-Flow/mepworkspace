@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { map, take, takeWhile, tap } from 'rxjs/operators';
-import { NewDrawingListGridConfig } from './configuration/new-drawing-list-grid.config';
+import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsFacade, Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,11 +16,11 @@ import { Scale, ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { defaultCreateToolbarItem, defaultCustomButtonToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
-  selector: 'mep-new-drawing-list',
-  templateUrl: './new-drawing-list.component.html',
-  styleUrls: ['./new-drawing-list.component.scss']
+  selector: 'mep-drawing-grid',
+  templateUrl: './drawing-grid.component.html',
+  styleUrls: ['./drawing-grid.component.scss']
 })
-export class NewDrawingListComponent implements OnInit, OnDestroy {
+export class DrawingGridComponent implements OnInit, OnDestroy {
  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
  
   alive = true;
@@ -44,7 +44,7 @@ export class NewDrawingListComponent implements OnInit, OnDestroy {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private newDrawingsListGridConfig: NewDrawingListGridConfig,
+    private newDrawingsListGridConfig: DrawingGridConfig,
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private stateService: StateService,

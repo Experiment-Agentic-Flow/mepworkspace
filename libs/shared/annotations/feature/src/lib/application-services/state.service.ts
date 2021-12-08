@@ -29,6 +29,8 @@ export abstract class StateService {
     abstract canvasSettings$: Observable<CanvasSettings>;
     abstract activeLayerId$: Observable<string>;
     abstract selectedOrDefaultStyle$: Observable<any>;
+    abstract isometricScale$: Observable<boolean>;
+    abstract isMetric$: Observable<boolean>;
 
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
