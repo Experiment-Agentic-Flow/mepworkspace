@@ -195,7 +195,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.startTakeoffCommitFailureStream();
   }
 
-  setIsAutoFittingsToggled(event: boolean) {
+  setAutoFittingsToggleValue(event: boolean) {
     this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
   }
 
