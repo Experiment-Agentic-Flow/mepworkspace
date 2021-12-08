@@ -3,23 +3,23 @@ import { createGridOptions, createToolbarOptions, MEPGridOptions } from '@hcwork
 import { ContactsColumnDefinition } from './contacts-column-definition';
 
 @Injectable({
-    providedIn: 'root',
-  })
+  providedIn: 'root',
+})
 export class ContactsConfig {
-    options: MEPGridOptions;
+  options: MEPGridOptions;
 
-    constructor(private columnDefinitions: ContactsColumnDefinition) {
-        this.options = createGridOptions({
-          columns: this.getGridColumns(),
-          toolbarOptions: createToolbarOptions(),
-        });
-      }
+  constructor(private columnDefinitions: ContactsColumnDefinition) {
+    this.options = createGridOptions({
+      columns: this.getGridColumns(),
+      toolbarOptions: createToolbarOptions(),
+    });
+  }
 
-      private getGridColumns() {
-        return [
-          this.columnDefinitions.name,
-          this.columnDefinitions.email,
-          this.columnDefinitions.company,
-        ];
-      }
+  private getGridColumns() {
+    return [
+      this.columnDefinitions.name,
+      this.columnDefinitions.email,
+      this.columnDefinitions.company,
+    ];
+  }
 }
