@@ -19,33 +19,10 @@
       margin-left: 6px;
     }
   }
-  .price-setting-distributors-grid-container {
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - 200px);
-    border-top: 1px solid $col_gray_2;
-    border-bottom: 1px solid $col_gray_2;
-    margin: 0 14px 20px 14px;
-  }
 }
 
 .btn-disabled {
   pointer-events: none;
   background-color: $tb_button_primary_disabled_background_color;
   opacity: 1;
-}
-
-:host ::ng-deep .price-setting-distributors-grid-container mep-grid {
-  height: 100%;
-  .dx-datagrid-header-panel {
-    padding: 0 8px 5px 8px;
-  }
-  .dx-sort {
-    display: none !important;
-  }
-  .dx-datagrid-headers .dx-header-row {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
-    border-bottom: 1px solid $col_gray_2;
-  }
 }
