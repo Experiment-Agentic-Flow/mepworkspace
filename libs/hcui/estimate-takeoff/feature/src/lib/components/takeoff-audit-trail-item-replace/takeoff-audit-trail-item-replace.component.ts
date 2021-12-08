@@ -9,7 +9,7 @@ import { ToolbarOptions } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, combineLatest, EMPTY, Observable, Subject } from 'rxjs';
-import { switchMap, takeUntil } from 'rxjs/operators';
+import { switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 
@@ -25,7 +25,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   @Output() isOpenChange = new EventEmitter<boolean>();
   @Output() closeReplaceItemSlider = new EventEmitter();
   @Output() replicationSuccess = new EventEmitter();
-
+  FAVORITES_PROVIDER_KEY = 'favorites';
   itemsDataSource: DataSource;
   selectedCustomItems: EstimateLineItem[] = [];
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
@@ -35,8 +35,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
   isReplaceItemButtonEnabled$ = this.enableReplaceItemButton.asObservable();
-  private spinnerSubject = new BehaviorSubject<boolean>(false);
-  isSpinnerVisible$ = this.spinnerSubject.asObservable();
 
   constructor(
     private stateService: StateService,
@@ -81,14 +79,23 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
-    options.api.events.selectedItem$.subscribe((selectedItemEvent) => {
+    options.api.events.selectedItem$.pipe(withLatestFrom(this.stateService.contentProviders$)).subscribe(([selectedItemEvent, contentProviders]) => {
       if (selectedItemEvent.data == null) {
-        this.estimateTakeoffFacade.setSelectedLineItem(null);
+        this.estimateTakeoffFacade.setSelectedLineItem(<EstimateLineItem>{ id: null });
         this.enableReplaceItemButton.next(false);
         return;
       }
-      this.spinnerSubject.next(true);
-      this.contentService.prepareContentForTakeoff(selectedItemEvent.data.id, selectedItemEvent.providerKey);
+      let itemId;
+      let itemProviderKey;
+      if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
+        itemId = (selectedItemEvent.data as any).sourceId;
+        itemProviderKey = this.getContentProviderKey(selectedItemEvent, contentProviders);
+      } else {
+        itemId = selectedItemEvent.data.id;
+        itemProviderKey = selectedItemEvent.providerKey;
+      }
+      this.estimateTakeoffFacade.setSelectedLineItem(null);
+      this.contentService.prepareContentForTakeoff(itemId, itemProviderKey);
       this.enableReplaceItemButton.next(true);
     });
   }
@@ -102,7 +109,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
     this.activeToolbarItemSubject.next(toolbarItem);
     this.selectedCustomItems = [];
-    this.spinnerSubject.next(true);
     this.estimateTakeoffFacade.setSelectedLineItem(null);
     this.enableReplaceItemButton.next(false);
   }
@@ -137,6 +143,28 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       .subscribe((providers) => {
         this.contentSearchOptions.providers = providers.map((provider) => provider.contentSearchConfig);
       });
+  }
+
+  private getContentProviderKey(addedItem: any, contentProviders: ContentProvider[]): string {
+    switch (addedItem.data.source) {
+      case Catalog.Assemblies:
+       return 'assemblies';
+      case Catalog.BuildingData:
+        return 'building-data';
+      case Catalog.ItemLibrary:
+        return 'item-library';
+      case Catalog.Luckins:
+        return 'luckins-uk';
+      case Catalog.LuckinsIGH:
+        return 'luckins-igh';
+      case Catalog.TopazNaElectrical:
+        return contentProviders.find(
+          (provider) =>
+            provider.providerKey === 'topaz-electrical-us' ||
+            provider.providerKey === 'topaz-electrical-ca' ||
+            provider.providerKey === 'discovery-na-electrical'
+        ).providerKey;
+    }
   }
 
   ngOnDestroy(): void {
