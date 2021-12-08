@@ -157,10 +157,10 @@ describe('ContextMenuComponent', () => {
 
         describe('AddersAndElevations', () => {
           describe('Adders (vertical length is type Adder)', () => {
-            it('should show enable adders item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is false', () => {
+            it('should show enable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
     
-              component.addersAndElevationsPaneOpen = false;
+              component.adderElevationPaneOpen = false;
               component.onShowing(e);
     
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
@@ -194,10 +194,10 @@ describe('ContextMenuComponent', () => {
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
     
-            it('should show disable adders item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is true', () => {
+            it('should show disable adders item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
     
-              component.addersAndElevationsPaneOpen = true;
+              component.adderElevationPaneOpen = true;
               component.onShowing(e);
     
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
@@ -219,10 +219,10 @@ describe('ContextMenuComponent', () => {
               fixture.detectChanges();
             });
           
-            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is false', () => {
+            it('should show enable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
     
-              component.addersAndElevationsPaneOpen = false;
+              component.adderElevationPaneOpen = false;
               component.onShowing(e);
     
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
@@ -256,10 +256,10 @@ describe('ContextMenuComponent', () => {
               expect(canvasManager.toggleAddersAndElevationsMode).not.toHaveBeenCalled();
             });
     
-            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and addersAndElevationsPaneOpen is true', () => {
+            it('should show disable elevations menu-item if canToggleAddersAndElevations is true and adderElevationPaneOpen is true', () => {
               (contextProcessor.canToggleAddersAndElevations as any).and.returnValue(true);
     
-              component.addersAndElevationsPaneOpen = true;
+              component.adderElevationPaneOpen = true;
               component.onShowing(e);
     
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');

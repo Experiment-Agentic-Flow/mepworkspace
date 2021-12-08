@@ -1031,7 +1031,7 @@ describe('CanvasManager', () => {
   });
 
   describe('setAddersAndElevationModeOnCanvas', () => {
-    it(`should set ActiveCanvas addersAndElevationsMode`, () => {
+    it(`should set ActiveCanvas adderElevationMode`, () => {
       ActiveCanvas.isInAdderMode = false;
 
       canvasManager.setAdderModeOnCanvas(true);

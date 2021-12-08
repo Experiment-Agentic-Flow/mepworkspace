@@ -24,7 +24,7 @@ import { combineLatest } from 'rxjs';
 export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;  
-  @Input() addersAndElevationsPaneOpen: boolean;
+  @Input() adderElevationPaneOpen: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
@@ -238,14 +238,14 @@ export class ContextMenuComponent implements OnDestroy {
   }
 
   private getAdderMenuItemText() {
-    if(!this.addersAndElevationsPaneOpen) {
+    if(!this.adderElevationPaneOpen) {
       return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.enable');
     }
     return this.translocoService.translate('graphicalTakeoff.contextMenu.adder.disable');
   }
 
   private getElevationMenuItemText() {
-    if(!this.addersAndElevationsPaneOpen) {
+    if(!this.adderElevationPaneOpen) {
       return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.enable');
     }
     return this.translocoService.translate('graphicalTakeoff.contextMenu.elevation.disable');
