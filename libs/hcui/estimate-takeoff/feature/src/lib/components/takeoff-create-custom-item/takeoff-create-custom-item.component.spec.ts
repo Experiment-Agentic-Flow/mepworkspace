@@ -210,6 +210,18 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       expect(component.quantityCleared.emit).toHaveBeenCalled();
     });
+
+    it('should set the measureType with the value from Form when the quantity is cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      spyOn(component.quantityCleared, 'emit');
+      component.onQuantityCleared();
+      fixture.detectChanges();
+      expect(component.measureType).toEqual(component.itemForm.value.measureType);
+      expect(component.quantityCleared.emit).toHaveBeenCalled();
+    });
   });
 
   describe('Measure type', () => {
@@ -722,7 +734,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     });
   });
 
-  it('setIsAutoFittingsToggled() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
+  it('setAutoFittingsToggleValue() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const setIsAutomaticFittingsSpy = spyOn(estimateTakeoffFacade, 'setIsAutoFittingsToggled');
 
@@ -730,7 +742,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.setIsAutoFittingsToggled(true);
+    component.setAutoFittingsToggleValue(true);
 
     expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
