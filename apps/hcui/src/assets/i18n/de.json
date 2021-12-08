@@ -674,6 +674,7 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Automatische Zählung",
       "primarySearchLabel": "Primärsuche:",
+      "confidenceLabel": "Konfidenz",
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen",
       "uncountedResults": "ungezählte Suchergebnisse",
