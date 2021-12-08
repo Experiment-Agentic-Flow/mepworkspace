@@ -1,13 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { TakeoffSelectedReplacementItemGridConfig } from './configuration/takeoff-selected-replacement-item-grid.config';
-
 import { TakeoffSelectedReplacementItemGridComponent } from './takeoff-selected-replacement-item-grid.component';
 
 describe('TakeoffSelectedReplacementItemGridComponent', () => {
@@ -15,28 +11,39 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
   let fixture: ComponentFixture<TakeoffSelectedReplacementItemGridComponent>;
 
   beforeEach(() => {
-    const stateServiceStub = <any>{
-      get currencySymbol$ (){
-        return of();
-      },
-      get isAutomaticFittingsEnabled$ (){
-        return of();
-      },
+    const getMockGridOptions = () => {
+      return {
+        editing: {
+          mode: undefined,
+          allowUpdating: false,
+        },
+        columns: [
+          {
+            dataField: 'catalogNumber',
+          },
+          {
+            dataField: 'itemDescription',
+          },
+        ],
+      };
+    };
+
+    const gridConfigStub = {
+      options: getMockGridOptions(),
     };
 
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
       declarations: [
         TakeoffSelectedReplacementItemGridComponent,
         MockComponent(MEPGridComponent),
         MockDirective(MEPTemplateDirective),
       ],
-      providers: [
-        TakeoffSelectedReplacementItemGridConfig,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: StateService, useFactory: () => stateServiceStub },
-      ],
-    }).compileComponents();
+      providers: [{ provide: TakeoffSelectedReplacementItemGridConfig, useFactory: () => gridConfigStub }],
+    })
+      .overrideComponent(TakeoffSelectedReplacementItemGridComponent, {
+        set: { providers: [{ provide: TakeoffSelectedReplacementItemGridConfig, useValue: gridConfigStub }] },
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
     component = fixture.componentInstance;
@@ -56,11 +63,7 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
         store: {
           type: 'array',
           key: 'id',
-          data: [
-            <any>{ sizes: '1', quantity: 10 },
-            <any>{ sizes: '1', quantity: 20 },
-            <any>{ sizes: '2', quantity: 10 },
-          ],
+          data: [],
         },
       });
       fixture.detectChanges();
@@ -70,5 +73,34 @@ describe('TakeoffSelectedReplacementItemGridComponent', () => {
       expect(mepGrid.gridOptions).toBeDefined();
       expect(mepGrid.gridOptions.editing.allowUpdating).toEqual(false);
     });
+  });
+
+  it('ngOnChanges() should call updateDataSource', () => {
+    const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+    component.ngOnChanges();
+    expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('updateDataSource() should set gridOptions.dataSource and store with the defined selectedReplacementItem input', () => {
+    const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+    const component = fixture.componentInstance;
+    const selectedReplacementItem = <any>{ id: '1' };
+    component.selectedReplacementItem = selectedReplacementItem;
+    fixture.detectChanges();
+
+    component.updateDataSource();
+
+    expect(component.dataSource.store()).toBeDefined();
+  });
+
+  it('updateDataSource() should set gridOptions.dataSource and store when selectedReplacementItem input is undefined ', () => {
+    const fixture = TestBed.createComponent(TakeoffSelectedReplacementItemGridComponent);
+    const component = fixture.componentInstance;
+    component.selectedReplacementItem = undefined;
+    fixture.detectChanges();
+
+    component.updateDataSource();
+
+    expect(component.dataSource.store()).toBeDefined();
   });
 });

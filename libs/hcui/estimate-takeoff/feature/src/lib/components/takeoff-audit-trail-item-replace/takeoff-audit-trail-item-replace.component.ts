@@ -33,7 +33,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();
   itemsDataSource: DataSource;
   isSpinnerVisible = false;
-  selectedCustomItems: EstimateLineItem[] = [];
   selectedLineItem$: Observable<EstimateLineItem>;
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
@@ -126,14 +125,12 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   onCustomItemSelectionChanged(selectedItems: EstimateLineItem[]) {
-    this.selectedCustomItems = selectedItems;
     this.estimateTakeoffFacade.setSelectedLineItem(selectedItems[0]);
     this.enableReplaceItemButton.next(true);
   }
 
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
     this.activeToolbarItemSubject.next(toolbarItem);
-    this.selectedCustomItems = [];
     this.estimateTakeoffFacade.setSelectedLineItem(null);
     this.enableReplaceItemButton.next(false);
   }
