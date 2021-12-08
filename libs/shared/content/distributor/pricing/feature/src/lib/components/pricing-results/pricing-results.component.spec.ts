@@ -10,6 +10,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of, EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { PricingLoaderComponent } from '../pricing-loader/pricing-loader.component';
 import { PricingResultsComponent } from './pricing-results.component';
 
 describe('PriceResultsComponent', () => {
@@ -29,7 +30,7 @@ describe('PriceResultsComponent', () => {
     });
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-      declarations: [PricingResultsComponent, MockComponent(MEPGridComponent)],
+      declarations: [PricingResultsComponent, MockComponent(MEPGridComponent), MockComponent(PricingLoaderComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
@@ -37,29 +38,33 @@ describe('PriceResultsComponent', () => {
         { provide: DistributorPricingService, useFactory: () => distributorPricingService },
       ],
     }).compileComponents();
-
-    fixture = TestBed.createComponent(PricingResultsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    fixture = TestBed.createComponent(PricingResultsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
   describe('pricingResultsGrid', () => {
+    let mepGrid: MEPGridComponent;
+    beforeEach(() => {
+      fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+    });
+
     it('should not allow grid editing', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.editing.allowUpdating).toBeFalsy();
     });
 
     it('should enable remoteOperations', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
     });
 
     it('should set pagesize to 100', () => {
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
     });
 
@@ -79,6 +84,51 @@ describe('PriceResultsComponent', () => {
       fixture.detectChanges();
 
       expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
+    });
+  });
+
+  describe('Pricing Loader Component', () => {
+    let pricingLoaderComponent: PricingLoaderComponent;
+    beforeEach(() => {
+      const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
+      distributorPricingFacade.correlationId$ = of('correlation-id-1');
+      fixture = TestBed.createComponent(PricingResultsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: {
+            refresh() {},
+          },
+        },
+      };
+      pricingLoaderComponent = fixture.debugElement
+        .query(By.directive(PricingLoaderComponent))
+        .injector.get(PricingLoaderComponent);
+    });
+    it('should set correlation id as group id', () => {
+      expect(pricingLoaderComponent.groupId).toEqual('correlation-id-1');
+    });
+
+    it('should should set method name to stop loader', () => {
+      expect(pricingLoaderComponent.methodName).toEqual('DistributorPricesReceived');
+    });
+
+    it('should not show loader if close loader emitted', () => {
+      pricingLoaderComponent.close.emit(false);
+      fixture.detectChanges();
+
+      const loaderComponent = fixture.debugElement.query(By.directive(PricingLoaderComponent));
+      expect(loaderComponent).toBeNull();
+    });
+
+    it('should refresh grid when loader is stopped', () => {
+      spyOn(component.mepGrid.dxGrid.instance, 'refresh');
+
+      pricingLoaderComponent.close.emit(true);
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
   });
 });

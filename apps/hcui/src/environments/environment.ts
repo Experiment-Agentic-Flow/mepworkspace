@@ -123,6 +123,10 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/contacts/contact';
     //return "http://localhost:49791/contacts/contact";
   },
+  get contentPricingSignalrURI() {
+    //return 'http://localhost:50015/ContentPricingSignalRHub';
+    return 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/ContentPricingSignalRHub';
+  },
   get distributorManagementURI() {
     return 'https://cloud.dev.api.trimblecloud.com/topaz/distributor-relationship';
   },
