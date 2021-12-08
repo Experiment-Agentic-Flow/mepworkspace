@@ -14,11 +14,11 @@ import { of } from 'rxjs';
 import { StateService as ProjectSharedFeatureStateServiceInterface } from '../../application-services/state.service';
 import { ManageProjectComponent } from '../../components/manage-project/manage-project.component';
 import { ProjectsGridConfig } from './configuration/projects-grid.config';
-import { ProjectsBaseComponent } from './projects.component';
+import { ProjectsComponent } from './projects.component';
 
-describe('ProjectsBaseComponent', () => {
-  let component: ProjectsBaseComponent;
-  let fixture: ComponentFixture<ProjectsBaseComponent>;
+describe('ProjectsComponent', () => {
+  let component: ProjectsComponent;
+  let fixture: ComponentFixture<ProjectsComponent>;
 
   const router: Router = <any>{
     navigateByUrl() {},
@@ -148,7 +148,7 @@ describe('ProjectsBaseComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [
-        ProjectsBaseComponent,
+        ProjectsComponent,
         MockComponent(ManageProjectComponent),
         MockComponent(BusyDirective),
         MockComponent(MEPGridComponent),
@@ -168,7 +168,7 @@ describe('ProjectsBaseComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProjectsBaseComponent);
+    fixture = TestBed.createComponent(ProjectsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -514,7 +514,7 @@ describe('ProjectsBaseComponent', () => {
 
   describe('NgOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
-      const fixture = TestBed.createComponent(ProjectsBaseComponent);
+      const fixture = TestBed.createComponent(ProjectsComponent);
       const component = fixture.componentInstance;
       const subSpy = spyOn(component.unsubscribe, 'next');
 
@@ -526,7 +526,7 @@ describe('ProjectsBaseComponent', () => {
 
   describe('NgOninit', () => {
     it("should get the current user's userId (uuid) from the users license", () => {
-      const fixture = TestBed.createComponent(ProjectsBaseComponent);
+      const fixture = TestBed.createComponent(ProjectsComponent);
 
       fixture.detectChanges();
 
