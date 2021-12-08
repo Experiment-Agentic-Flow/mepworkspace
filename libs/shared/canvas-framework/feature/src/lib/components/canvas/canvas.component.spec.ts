@@ -62,7 +62,7 @@ describe('CanvasComponent', () => {
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;
-    @Input() addersAndElevationsPaneOpen;
+    @Input() adderElevationPaneOpen;
   }
 
   beforeEach(() => {
