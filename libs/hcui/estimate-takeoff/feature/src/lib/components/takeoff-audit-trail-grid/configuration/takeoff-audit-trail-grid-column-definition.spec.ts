@@ -10,7 +10,7 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
@@ -30,6 +30,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
+      imports: [ TranslocoTestingModule ],
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },

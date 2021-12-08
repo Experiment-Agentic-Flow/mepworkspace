@@ -20,8 +20,14 @@
   color: $col_trimble_gray;
 }
 
-.uncounted-results {
-  margin-top: 10px;
+#autoCountSearchResultUncountedResults {
+  display: flex;
+  padding: $spacing-03 0 0 0;
+
+  .uncounted-results {
+    justify-content: flex-start;    
+    flex-grow: 1;
+  }
 }
 
 :host ::ng-deep #searchConfidence {
