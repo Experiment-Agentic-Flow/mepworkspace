@@ -318,7 +318,7 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     },
     {
       provide: EstimatesConfig,
-      useValue: estimatesConfig as EstimatesConfig ,
+      useValue: estimatesConfig as EstimatesConfig,
     },
     {
       provide: HcuiEstimatesConfig,
@@ -422,5 +422,5 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

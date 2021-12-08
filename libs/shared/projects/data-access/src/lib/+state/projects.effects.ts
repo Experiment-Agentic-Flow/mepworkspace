@@ -6,7 +6,7 @@ import * as ProjectsActions from './projects.actions';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { ProjectsService } from '../services/projects.service';
-import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse, UserDetailsResponse } from '@hcworkspace/shared/projects/model';
 
 @Injectable()
 export class ProjectsEffects {
@@ -16,7 +16,7 @@ export class ProjectsEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private projectsService: ProjectsService
-  ) {}
+  ) { }
 
   loadProjects$ = createEffect(() =>
     this.actions$.pipe(
@@ -26,7 +26,7 @@ export class ProjectsEffects {
           this.projectsService.getAllProjects(),
           this.projectsService.getCurrentUserRoleForAllProjects(),
         ]).pipe(
-          map(([projects,roles]) => {
+          map(([projects, roles]) => {
             const filteredProjects: ProjectResponse[] = projects.filter(proj => {
               return proj.license?.accounts.some(a => a.accountId === action.accountId);
             });
@@ -80,16 +80,16 @@ export class ProjectsEffects {
             let licenseId = "";
             result.forEach(license => {
               license.accounts.forEach(account => {
-                if (account.accountId === action.accountId && license.sku === action.productSku){
+                if (account.accountId === action.accountId && license.sku === action.productSku) {
                   licenseId = license.id;
                 }
               });
             });
 
-            if (licenseId){
-              return ProjectsActions.setCustomersConnectLicenseIdSuccess({licenseId});
+            if (licenseId) {
+              return ProjectsActions.setCustomersConnectLicenseIdSuccess({ licenseId });
             }
-            else{
+            else {
               return ProjectsActions.setCustomersConnectLicenseIdFailure({
                 errorMessage: "Unable to find license Id"
               })
@@ -112,10 +112,10 @@ export class ProjectsEffects {
     concatMap((action) => {
       return this.projectsService.createProject(action.payload.project).pipe(
         concatMap((project: ProjectResponse) => {
-          if(!action.payload.usersToAdd || action.payload.usersToAdd.length < 1){
+          if (!action.payload.usersToAdd || action.payload.usersToAdd.length < 1) {
             return of(ProjectsActions.createProjectSuccess(project));
           }
-          else{
+          else {
             const users$: Observable<any>[] = [];
             action.payload.usersToAdd.forEach(user => {
               const user$ = this.projectsService.addUsersToProject(project.id, user).pipe(
@@ -131,84 +131,83 @@ export class ProjectsEffects {
               map((failedUsers) => {
                 const filteredUsers = failedUsers.filter((a) => a);
 
-                if(filteredUsers.length > 0){
-                  const errorMessage = this.translocoService.translate('projects.failedToInvitePeopleToProject') +  filteredUsers.join(', ');
-                  this.toastService.error(errorMessage,"",5000);
+                if (filteredUsers.length > 0) {
+                  const errorMessage = this.translocoService.translate('projects.failedToInvitePeopleToProject') + filteredUsers.join(', ');
+                  this.toastService.error(errorMessage, "", 5000);
                 }
                 return ProjectsActions.createProjectSuccess(project);
-              }),            
+              }),
             );
           }
         }),
         catchError(() => {
           this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
-          return  of(ProjectsActions.createProjectError());
+          return of(ProjectsActions.createProjectError());
         }))
     }),
   ));
-  
+
   editProject$ = createEffect(() => this.actions$.pipe(
-      ofType(ProjectsActions.editProject),
-      concatMap(action => {
+    ofType(ProjectsActions.editProject),
+    concatMap(action => {
 
-        const usersToAdd = action.payload.usersToAdd;
-        const usersToRemove = action.payload.usersToRemove;
+      const usersToAdd = action.payload.usersToAdd;
+      const usersToRemove = action.payload.usersToRemove;
 
-        return this.projectsService.editProject(action.payload.project).pipe(
-          concatMap((project: ProjectResponse) => {
-            //Set the current user role as this isnt returned in the project response. 
-            project.currentUserRole = action.payload.currentUserRole
-            
-            if (usersToAdd.length === 0 && usersToRemove.length === 0) {
-              return of(ProjectsActions.editProjectSuccess(project));
-            }
+      return this.projectsService.editProject(action.payload.project).pipe(
+        concatMap((project: ProjectResponse) => {
+          //Set the current user role as this isnt returned in the project response.
+          project.currentUserRole = action.payload.currentUserRole
 
-            const addUsers$ = usersToAdd.map(user => this.projectsService.addUsersToProject(project.id, user).pipe(
-              catchError(() => of({ addFail: user.email }))
-            ));
-    
-            const removeUsers$ = usersToRemove.map(user => this.projectsService.removeUserFromProject(project.id, user.id).pipe(
-              catchError(() => of({ removeFail: user.email }))
-            ));
+          if (usersToAdd.length === 0 && usersToRemove.length === 0) {
+            return of(ProjectsActions.editProjectSuccess(project));
+          }
 
-            const combinedRequests = [...removeUsers$, ...addUsers$];
+          const addUsers$ = usersToAdd.map(user => this.projectsService.addUsersToProject(project.id, user).pipe(
+            catchError(() => of({ addFail: user.email }))
+          ));
 
-            return forkJoin(combinedRequests).pipe(
-              map((combinedResponses) => {
-                // Remove nulls in the array (comes from the delete requests)
-                combinedResponses = combinedResponses.filter(response => !!response);
-                const failedToAdd = combinedResponses.filter(response => !!response?.addFail).map(response => response.addFail);
-                const failedToRemove = combinedResponses.filter(response => !!response?.removeFail).map(response => response.removeFail);;
-    
-                const combinedErrorMessages: string[] = [];
-                if (failedToAdd.length > 0) {
-                  const failedToAddMsg = this.translocoService.translate('projects.failedToInvitePeopleToProject') +  failedToAdd.join(', ');
-                  combinedErrorMessages.push(failedToAddMsg);
-                }
+          const removeUsers$ = usersToRemove.map(user => this.projectsService.removeUserFromProject(project.id, user.id).pipe(
+            catchError(() => of({ removeFail: user.email }))
+          ));
 
-                if (failedToRemove.length > 0) {
-                  const failedToRemoveMsg = this.translocoService.translate('projects.failedToRemovePeopleFromProject') +  failedToRemove.join(', '); 
-                  combinedErrorMessages.push(failedToRemoveMsg);
-                }
+          const combinedRequests = [...removeUsers$, ...addUsers$];
 
-                if (combinedErrorMessages.length > 0) {
-                  this.toastService.error('','',5000,combinedErrorMessages);
-                }
+          return forkJoin(combinedRequests).pipe(
+            map((combinedResponses) => {
+              // Remove nulls in the array (comes from the delete requests)
+              combinedResponses = combinedResponses.filter(response => !!response);
+              const failedToAdd = combinedResponses.filter(response => !!response?.addFail).map(response => response.addFail);
+              const failedToRemove = combinedResponses.filter(response => !!response?.removeFail).map(response => response.removeFail);;
 
-                return ProjectsActions.editProjectSuccess(project);
-              }),
-            );
+              const combinedErrorMessages: string[] = [];
+              if (failedToAdd.length > 0) {
+                const failedToAddMsg = this.translocoService.translate('projects.failedToInvitePeopleToProject') + failedToAdd.join(', ');
+                combinedErrorMessages.push(failedToAddMsg);
+              }
 
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
-            return of(ProjectsActions.editProjectError());
-          })
-        );
+              if (failedToRemove.length > 0) {
+                const failedToRemoveMsg = this.translocoService.translate('projects.failedToRemovePeopleFromProject') + failedToRemove.join(', ');
+                combinedErrorMessages.push(failedToRemoveMsg);
+              }
 
-      })
-    )
-  );
+              if (combinedErrorMessages.length > 0) {
+                this.toastService.error('', '', 5000, combinedErrorMessages);
+              }
+
+              return ProjectsActions.editProjectSuccess(project);
+            }),
+          );
+
+        }),
+        catchError(() => {
+          this.toastService.error(this.translocoService.translate('projects.saveProjectFailed'));
+          return of(ProjectsActions.editProjectError());
+        })
+      );
+
+    })
+  ));
 
   deleteProject$ = createEffect(() =>
     this.actions$.pipe(

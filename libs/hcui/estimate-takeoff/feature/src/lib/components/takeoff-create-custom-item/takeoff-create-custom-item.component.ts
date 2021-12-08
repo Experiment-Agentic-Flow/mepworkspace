@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, QueryList, ViewChild, ViewChildren } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   Catalog,
   DiscriminatorIndustry,
@@ -71,7 +71,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   itemForm: FormGroup;
   priceLaborQuantity: PriceLaborQuantity;
   isManageWbsVisible = false;
-  selectedWbsNode$: Observable<any>;
   wbsNodes$: Observable<WbsNode[]>;
   isFeatureServerSideCalculations$: Observable<boolean>;
   isSubmitted = false;
@@ -105,7 +104,6 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.stateService.isManageWbsSliderOpened$.pipe(takeUntil(this.unsubscribe)).subscribe((isManageWbsSliderOpen) => {
       this.isManageWbsVisible = isManageWbsSliderOpen;
       this.wbsNodes$ = this.stateService.customerWbsNodes$;
-      this.selectedWbsNode$ = this.stateService.lastUsedNode$;
     });
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$])
