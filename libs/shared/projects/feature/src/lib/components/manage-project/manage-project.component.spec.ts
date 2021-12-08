@@ -255,12 +255,12 @@ describe('ManageProjectComponent', () => {
         const mockControl = <any>{ invalid: invalid };
         const getSpy = spyOn(component.projectForm, 'get').and.returnValue(mockControl);
 
-          const result = component.invalidProjectName();
+        const result = component.invalidProjectName();
 
-          expect(result).toBe(expected);
-          expect(getSpy).toHaveBeenCalledWith('projectName');
-        });
+        expect(result).toBe(expected);
+        expect(getSpy).toHaveBeenCalledWith('projectName');
       });
+    });
   });
 
   describe('whitespaceValidator()', () => {
@@ -275,6 +275,7 @@ describe('ManageProjectComponent', () => {
         const result = component.whitespaceValidator(mockControl);
         expect(result).toEqual(expected);
       });
+    });
 
     [
       { control: { value: 'asdf' }, expected: null },
@@ -285,8 +286,8 @@ describe('ManageProjectComponent', () => {
         const result = component.whitespaceValidator(mockControl);
         expect(result).toBe(expected);
       });
+    });
   });
-
   describe('onSubmit()', () => {
     it('should be called when create button is clicked', () => {
       const submitSpy = spyOn(component, 'onSubmit');
@@ -325,8 +326,8 @@ describe('ManageProjectComponent', () => {
       expect(component.isFormSubmitted).toEqual(true);
     });
 
-    describe('isNewProject is true', () => {
-      it('should combine the project form data with the trimble connect license id and and then call createProject', () => {
+    describe('isNewProject', () => {
+      it('should combine the project form data with the trimble connect license id and and then call createProject. isNewProject=true', () => {
         const mockProject = {
           id: 'id',
           name: 'new project',
@@ -365,10 +366,8 @@ describe('ManageProjectComponent', () => {
         expect(addUserSpy).toHaveBeenCalledWith(true);
         expect(createProjectSpy).toHaveBeenCalledWith(expectedSaveConfig);
       });
-    });
 
-    describe('isNewProject is false', () => {
-      it('should get the data from the project form then call editProject', () => {
+      it('should get the data from the project form then call editProject. isNewProject=false', () => {
         component.projectData = {
           id: 'testId',
           name: 'testName',
@@ -417,36 +416,59 @@ describe('ManageProjectComponent', () => {
         expect(removeUserSpy).toHaveBeenCalled();
         expect(editProjectSpy).toHaveBeenCalledWith(expectedSaveConfig);
       });
-    });
 
-    describe('handle submit result: project status success or error', () => {
-      [ProjectStatus.CreateProjectSuccess, ProjectStatus.EditProjectSuccess].forEach((projStatus) => {
-        it(`should hide spinner, close popup, and set form submitted to true if project status is ${ProjectStatus[projStatus]}`, () => {
-          spyOn(component, 'getProject');
-          spyOn(component, 'getUsersToAdd');
-          spyOn(component, 'getUsersToRemove');
-          const closeSpy = spyOn(component, 'closePopUp');
-          component.isNewProject = false;
+      describe('handle submit result: project status success or error', () => {
+        [ProjectStatus.CreateProjectSuccess, ProjectStatus.EditProjectSuccess].forEach((projStatus) => {
+          it(`should hide spinner, close popup, and set form submitted to true if project status is ${ProjectStatus[projStatus]}`, () => {
+            spyOn(component, 'getProject');
+            spyOn(component, 'getUsersToAdd');
+            spyOn(component, 'getUsersToRemove');
+            const closeSpy = spyOn(component, 'closePopUp');
+            component.isNewProject = false;
 
-          const projectsFacade = TestBed.inject(ProjectsFacade);
-          spyOn(projectsFacade, 'editProject');
-          projectsFacade.projectStatus$ = of(projStatus);
-          fixture.detectChanges();
+            const projectsFacade = TestBed.inject(ProjectsFacade);
+            spyOn(projectsFacade, 'editProject');
+            projectsFacade.projectStatus$ = of(projStatus);
+            fixture.detectChanges();
 
-          component.projectForm = <any>{ invalid: false, reset() {} };
-          component.isFormSubmitted = true;
-          component.showSpinner = true;
+            component.projectForm = <any>{ invalid: false, reset() {} };
+            component.isFormSubmitted = true;
+            component.showSpinner = true;
 
-          component.onSubmit({});
+            component.onSubmit({});
 
-          expect(component.showSpinner).toEqual(false);
-          expect(component.isFormSubmitted).toEqual(false);
-          expect(closeSpy).toHaveBeenCalled();
+            expect(component.showSpinner).toEqual(false);
+            expect(component.isFormSubmitted).toEqual(false);
+            expect(closeSpy).toHaveBeenCalled();
+          });
         });
-      });
 
-      [ProjectStatus.CreateProjectFailed, ProjectStatus.EditProjectFailed].forEach((projStatus) => {
-        it(`should hide spinner but leave popup open and form status unsubmitted if project status is ${ProjectStatus[projStatus]}`, () => {
+        [ProjectStatus.CreateProjectFailed, ProjectStatus.EditProjectFailed].forEach((projStatus) => {
+          it(`should hide spinner but leave popup open and form status unsubmitted if project status is ${ProjectStatus[projStatus]}`, () => {
+            spyOn(component, 'getProject');
+            spyOn(component, 'getUsersToAdd');
+            spyOn(component, 'getUsersToRemove');
+            const closeSpy = spyOn(component, 'closePopUp');
+            component.isNewProject = false;
+
+            const projectsFacade = TestBed.inject(ProjectsFacade);
+            spyOn(projectsFacade, 'editProject');
+            projectsFacade.projectStatus$ = of(projStatus);
+            fixture.detectChanges();
+
+            component.projectForm = <any>{ invalid: false, reset() {} };
+            component.isFormSubmitted = true;
+            component.showSpinner = true;
+
+            component.onSubmit({});
+
+            expect(component.showSpinner).toEqual(false);
+            expect(component.isFormSubmitted).toEqual(true);
+            expect(closeSpy).not.toHaveBeenCalled();
+          });
+        });
+
+        it(`should NOT hide spinner or close popup or set form submitted value if project status is not a sucess or failed status`, () => {
           spyOn(component, 'getProject');
           spyOn(component, 'getUsersToAdd');
           spyOn(component, 'getUsersToRemove');
@@ -455,7 +477,7 @@ describe('ManageProjectComponent', () => {
 
           const projectsFacade = TestBed.inject(ProjectsFacade);
           spyOn(projectsFacade, 'editProject');
-          projectsFacade.projectStatus$ = of(projStatus);
+          projectsFacade.projectStatus$ = of(null);
           fixture.detectChanges();
 
           component.projectForm = <any>{ invalid: false, reset() {} };
@@ -464,33 +486,10 @@ describe('ManageProjectComponent', () => {
 
           component.onSubmit({});
 
-          expect(component.showSpinner).toEqual(false);
+          expect(component.showSpinner).toEqual(true);
           expect(component.isFormSubmitted).toEqual(true);
           expect(closeSpy).not.toHaveBeenCalled();
         });
-      });
-
-      it(`should NOT hide spinner or close popup or set form submitted value if project status is not a sucess or failed status`, () => {
-        spyOn(component, 'getProject');
-        spyOn(component, 'getUsersToAdd');
-        spyOn(component, 'getUsersToRemove');
-        const closeSpy = spyOn(component, 'closePopUp');
-        component.isNewProject = false;
-
-        const projectsFacade = TestBed.inject(ProjectsFacade);
-        spyOn(projectsFacade, 'editProject');
-        projectsFacade.projectStatus$ = of(null);
-        fixture.detectChanges();
-
-        component.projectForm = <any>{ invalid: false, reset() {} };
-        component.isFormSubmitted = true;
-        component.showSpinner = true;
-
-        component.onSubmit({});
-
-        expect(component.showSpinner).toEqual(true);
-        expect(component.isFormSubmitted).toEqual(true);
-        expect(closeSpy).not.toHaveBeenCalled();
       });
     });
   });
