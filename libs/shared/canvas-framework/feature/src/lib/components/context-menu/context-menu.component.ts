@@ -135,7 +135,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('graphicalTakeoff.contextMenu.merge'),
         cssStyle: '',
         callback: () => {
-          // TODO: implement this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+          this.canvasManager.activateMergeMode();
         },
       });
     }

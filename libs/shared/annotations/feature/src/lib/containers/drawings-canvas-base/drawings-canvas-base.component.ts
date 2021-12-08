@@ -88,6 +88,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   SPACE_BAR: string = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
+  isMergeToastShown = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -731,6 +732,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.addersOrElevationsModeCallback:
         this.handleAddersAndElevations();
         break;
+      case CANVAS_CALLBACK.activateMergeModeCallback:
+        this.onMergeModeActivated();
+        break;
     }
   }
 
@@ -977,6 +981,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private resetActiveTool() {
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.setActiveCommand(command);
+  }
+
+  onMergeModeActivated(): void {
+    this.isMergeToastShown = true;
+  }
+
+  onMergeModeCancelled(): void {
+    this.isMergeToastShown = false;
   }
 
   toggleAdderMode(state: boolean): void {

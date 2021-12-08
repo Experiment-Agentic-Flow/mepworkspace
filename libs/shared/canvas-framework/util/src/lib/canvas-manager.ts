@@ -419,6 +419,17 @@ export class CanvasManager {
     });
   }
 
+  activateMergeMode() {
+    // Show the merge toast message, etc
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.activateMergeModeCallback,
+      type: 'notify'
+    });
+
+    // Call the merge processor (to be implemented)
+    // this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+  }
+
   extractBackground() {
     let canvasData = ActiveCanvas.canvas.toSVG({
       viewBox: {

@@ -567,6 +567,16 @@ describe('ContextMenuComponent', () => {
   
               expect(component.items.some((x) => x.id === 'mergeMenuItem')).toBe(false);
             });
+
+            it('should call activateMergeMode when merge is chosen', () => {
+              (contextProcessor.canMerge as any).and.returnValue(true);
+    
+              component.onShowing(e);
+              const item = component.items.find((x) => x.id === 'mergeMenuItem');
+              item.callback();
+    
+              expect(canvasManager.activateMergeMode).toHaveBeenCalled();
+            });
           });
 
           describe('Delete', () => {
