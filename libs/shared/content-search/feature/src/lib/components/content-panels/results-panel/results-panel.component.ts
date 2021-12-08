@@ -69,12 +69,14 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     this.searchFacade.selectedSearchResults$
-      .pipe(takeUntil(this.componentSubscriptionActive))
-      .subscribe((selectedSearchResults) => {
+      .pipe(takeUntil(this.componentSubscriptionActive),
+      withLatestFrom(this.searchProviderFacade.selectedSearchProvider$))
+      .subscribe(([selectedSearchResults, provider]) => {
         component.selectedItems = selectedSearchResults.map((result) => result.id);
+        const providerKey = provider?.key;
         this.itemSelected.emit({
           actionKey: ContentSearchEventKeys.actions.selectedItem,
-          args: { data: selectedSearchResults[0] },
+          args: { data: selectedSearchResults[0], providerKey: providerKey },
         });
       });
 
