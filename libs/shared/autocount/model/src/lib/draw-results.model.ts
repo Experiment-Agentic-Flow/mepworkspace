@@ -1,6 +1,7 @@
 import { Match } from './match.model';
 
-export interface ReviewResults {
+export interface DrawResults {
   searchId: string;
   matches: Match[];
+  ignoreCounted: boolean;
 }

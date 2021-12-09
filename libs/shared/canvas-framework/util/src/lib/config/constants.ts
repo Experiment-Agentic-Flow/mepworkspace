@@ -1,5 +1,11 @@
 import { CIRCLE_STYLES } from '@hcworkspace/data-models/estimate-models';
 
+
+export enum SHAPE {
+  Circle = 'Circle',
+  Rectangle = 'Rectangle'
+}
+
 export enum MODES {
   crosshair = 'crosshair',
   pan = 'pan',

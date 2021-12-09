@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, ReviewResults } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, DrawResults } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -12,7 +12,8 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
-  @Output() reviewOnDrawing: EventEmitter<ReviewResults> = new EventEmitter<ReviewResults>();
+  @Output() reviewOnDrawing: EventEmitter<DrawResults> = new EventEmitter<DrawResults>();
+  @Output() drawAutoCountResults: EventEmitter<DrawResults> = new EventEmitter<DrawResults>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -71,9 +72,10 @@ export class AutoCountSearchResultComponent {
   }
 
   onReviewOnDrawing() {
-    const reviewResults: ReviewResults = {
+    const reviewResults: DrawResults = {
       searchId: this.searchResult.searchId,
       matches: this.filteredMatches,
+      ignoreCounted: this.ignoreCounted
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -87,5 +89,18 @@ export class AutoCountSearchResultComponent {
       const matchConfidence = match.confidence * 100;
       return !(this.ignoreCounted && match.counted) && matchConfidence >= confidence;
     });
+  }
+
+  onDrawSearchResults() {
+    const selectedMatches = this.filteredMatches.filter((match) => match.selected === true);
+    if (Array.isArray(selectedMatches) && selectedMatches.length) {
+      const drawResults: DrawResults = {
+        searchId: this.searchResult.searchId,
+        matches: selectedMatches,
+        ignoreCounted: this.ignoreCounted
+      }
+      this.drawAutoCountResults.emit(drawResults);
+      this.close.emit();
+    }
   }
 }
