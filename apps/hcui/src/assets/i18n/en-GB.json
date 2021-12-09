@@ -604,6 +604,10 @@
       "adder": {
         "enable": "Enable Adders",
         "disable": "Disable Adders"
+      },
+      "elevation": {
+        "enable": "Enable Elevation",
+        "disable": "Disable Elevation"
       }
     },
     "drawingScale": {
@@ -685,6 +689,10 @@
       "cancelButton": "Cancel",
       "contentReviewOnDrawing" : "Review on drawing in progress",
       "cancelButtonReviewOnDrawing" : "End Review"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
+      "cancelButton": "Cancel"
     }
   },
   "autoCount": {

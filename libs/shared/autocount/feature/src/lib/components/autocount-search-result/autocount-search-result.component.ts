@@ -85,9 +85,9 @@ export class AutoCountSearchResultComponent {
   }
 
   onChangedSearchConfidence(confidence: number) {
-    this.filteredMatches = this.searchResult.matches.filter((match) => {
+    this.filteredMatches.forEach((match) => {
       const matchConfidence = match.confidence * 100;
-      return !(this.ignoreCounted && match.counted) && matchConfidence >= confidence;
+      match.selected = matchConfidence >= confidence;
     });
   }
 

@@ -244,7 +244,7 @@ describe('AutoCountSearchResultComponent', () => {
       expect(emits[0]).toEqual(searchResult);
     });
 
-    it('should not filter primary search matches if primary search has confidence = 0.01', () => {
+    it('should not select primary search matches if primary search has confidence = 0.01', () => {
       searchResult.confidence = 0.01;
 
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
@@ -449,30 +449,20 @@ describe('AutoCountSearchResultComponent', () => {
         };
       });
 
-      it('should filter primary search matches by confidence', () => {
+      it('should select primary search matches by confidence', () => {
         autocountFacade.activeDrawingSearches$ = of([searchResult]);
         fixture = TestBed.createComponent(AutoCountSearchResultComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.init(searchResult.searchId);
-
-        component.onChangedSearchConfidence(90);
-        const filteredMatches = matches.filter((match) => match.confidence * 100 > 90);
-        expect(component.filteredMatches).toEqual(filteredMatches);
-      });
-
-      it('filtered matches should be empty collection when ignoreCounted = true', () => {
-        autocountFacade.activeDrawingSearches$ = of([searchResult]);
-        fixture = TestBed.createComponent(AutoCountSearchResultComponent);
-        component = fixture.componentInstance;
-        component.ignoreCounted = true;
-        fixture.detectChanges();
+        const selectedMatches = matches.map((match) => ({ ...match })).sort((a, b) => b.confidence - a.confidence);
+        selectedMatches.forEach((match) => (match.selected = match.confidence * 100 >= 90));
 
         component.init(searchResult.searchId);
 
         component.onChangedSearchConfidence(90);
-        expect(component.filteredMatches).toEqual([]);
+
+        expect(component.filteredMatches).toEqual(selectedMatches);
       });
     });
   });

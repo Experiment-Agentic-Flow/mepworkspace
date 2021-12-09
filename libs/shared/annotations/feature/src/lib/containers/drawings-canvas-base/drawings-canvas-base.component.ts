@@ -88,6 +88,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   SPACE_BAR: string = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
+  isMergeToastShown = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -148,13 +149,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
     if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
-      this.toggleAdderElevationPane(!this.showAdderElevationPane);
-      if (this.adderElevationMode === 'Adder') {
-        this.toggleAdderMode(!this.isInAdderMode);
-      }
-      if (this.adderElevationMode === 'Elevation') {
-        this.toggleAdderMode(false);
-      }
+     this.handleAddersAndElevations();
+    }
+  }
+
+  private handleAddersAndElevations(){
+    this.toggleAdderElevationPane(!this.showAdderElevationPane);
+    if (this.adderElevationMode === 'Adder') {
+      this.toggleAdderMode(!this.isInAdderMode);
+    }
+    if (this.adderElevationMode === 'Elevation') {
+      this.toggleAdderMode(false);
     }
   }
 
@@ -724,9 +729,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.autoCountSearchPopupComponent.init(url, event.data);
         this.isAutoCountSearchPatternVisibleSubject.next(true);
         break;
-      case CANVAS_CALLBACK.toggleAdderModeCallback:
-        this.toggleAdderElevationPane(event.data);
-        this.toggleAdderMode(event.data);
+      case CANVAS_CALLBACK.addersOrElevationsModeCallback:
+        this.handleAddersAndElevations();
+        break;
+      case CANVAS_CALLBACK.activateMergeModeCallback:
+        this.onMergeModeActivated();
         break;
     }
   }
@@ -974,6 +981,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   private resetActiveTool() {
     const command = this.toolsService.buildSimpleCommand(COMMAND.resetActiveTool, null);
     this.setActiveCommand(command);
+  }
+
+  onMergeModeActivated(): void {
+    this.isMergeToastShown = true;
+  }
+
+  onMergeModeCancelled(): void {
+    this.isMergeToastShown = false;
   }
 
   toggleAdderMode(state: boolean): void {
