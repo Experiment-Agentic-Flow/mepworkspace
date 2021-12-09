@@ -26,8 +26,6 @@ export class AppComponent implements OnInit,OnDestroy {
   title = 'livecount';
   notificationHubStatus$: Observable<string>;
   _jwt_decode = jwt_decode;
-  userFields: GainsightUser;
-  accountFields: GainsightAccount;
 
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
@@ -88,16 +86,15 @@ export class AppComponent implements OnInit,OnDestroy {
       .subscribe(([x, lr, sessionToken, license, customer, companySettings]) => {
         if (lr) {
           this.aptrinsicService.initializeGainsight();
-          this.getUserAndAccountFields(sessionToken, license, customer, companySettings);
-          this.aptrinsicService.aptrinsicIdentify(this.userFields, this.accountFields);
+          this.initAptrinsicIdentify(sessionToken, license, customer, companySettings);
         }
       });
 
     this.logRocketService.initLogRocket();
   }
 
-  getUserAndAccountFields(sessionToken, license, customer, companySettings) {
-    this.userFields = new GainsightUser();
+  initAptrinsicIdentify(sessionToken, license, customer, companySettings) {
+    const userFields = new GainsightUser();
     let userDetails;
 
     try {
@@ -114,19 +111,20 @@ export class AppComponent implements OnInit,OnDestroy {
       };
     }
 
-    this.userFields.id = sessionToken.uuid;
-    this.userFields.email = sessionToken.email;
-    this.userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
-    this.userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
-    this.userFields.subscriptionId = license.productSku;
-    this.userFields.RegionNameCustom = companySettings.region;
-    this.userFields.IndustrySettingCustom = companySettings.industry;
-    this.userFields.BrowserLanguage = getBrowserCultureLang();
+    userFields.id = sessionToken.uuid;
+    userFields.email = sessionToken.email;
+    userFields.lastName = userDetails.family_name ?? userDetails['http://wso2.org/claims/lastname'];
+    userFields.firstName = userDetails.given_name ?? userDetails['http://wso2.org/claims/firstname'];
+    userFields.subscriptionId = license.productSku;
+    userFields.RegionNameCustom = companySettings.region;
+    userFields.IndustrySettingCustom = companySettings.industry;
+    userFields.BrowserLanguage = getBrowserCultureLang();
 
-    this.accountFields = new GainsightAccount();
-    this.accountFields.id = customer.accountId;
-    this.accountFields.name = customer.accountName;
-    this.accountFields.Program = customer.sku;
+    const accountFields = new GainsightAccount();
+    accountFields.id = customer.accountId;
+    accountFields.name = customer.accountName;
+    accountFields.Program = customer.sku;
+    this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
   }
   
   ngOnDestroy(): void {
