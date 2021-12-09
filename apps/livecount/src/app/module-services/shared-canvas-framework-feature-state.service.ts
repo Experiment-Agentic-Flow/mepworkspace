@@ -5,7 +5,8 @@ import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
-import { CanvasSettings, LinePatternType, PolarSettings} from '@hcworkspace/data-models/estimate-models';
+import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
 
@@ -30,6 +31,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enablePolarModeTool$: Observable<boolean>;
   selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
+  enableInsertPoint$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade) {
@@ -42,6 +44,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableMergeSplitAnnotations$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_MergeSplitAnnotations || environmentFeatures.mergeSplit)
+    );
+    this.enableInsertPoint$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)
@@ -90,7 +95,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
             circleStyle: style.pointStyle,
             radius: style.pointSize,
             layerId: layersEnabled ? layerId : 'default',
-            pointText: style.pointText
+            transparency: style.transparency,
+            pointText: style.pointText,
+            opacity: style.opacity
           };
         }
         return  {

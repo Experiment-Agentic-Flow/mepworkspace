@@ -1,0 +1,16 @@
+@import 'theme.scss';
+
+:host ::ng-deep .selected-replaced-item-grid-container {
+  height: 100%;
+  position: relative;
+
+  #selectedReplacedItemGrid {
+    .dx-toolbar {
+      padding-right: 8px !important;
+    }
+  }
+}
+
+.mep-busy-background {
+  position: absolute;
+}

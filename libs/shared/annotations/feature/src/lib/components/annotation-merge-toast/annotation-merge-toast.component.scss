@@ -1,0 +1,9 @@
+:host #annotationMergeToast {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+}
+
+:host ::ng-deep #annotationMergeToast .toast-primary {
+  left: unset;
+}

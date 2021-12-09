@@ -9,10 +9,30 @@
   <div id="autoCountSearchResults">
     <mep-autocount-result-matches [matches]="filteredMatches"></mep-autocount-result-matches>
   </div>
-  <div class="uncounted-results">
-    <h4>{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+  <div id="autoCountSearchResultUncountedResults">
+    <h4 class="uncounted-results">{{ remainingSelectionCount }} {{ t('uncountedResults') }}</h4>
+    <button id="autoCountSearchResultReviewOnDrawing" class="theme-button-outline" (click)="onReviewOnDrawing()">
+      {{ t('reviewOnDrawingButton') }}
+    </button>
   </div>
-  <div>
+
+  <label id="confidenceLabel" class="theme-input-label">
+    {{ t('confidenceLabel') }}
+  </label>
+
+  <div class="row">
+    <div id="searchConfidence" class="col-4">
+      <dx-slider
+        id="searchConfidenceSlider"
+        [(min)]="currentSearchConfidence"
+        [max]="100"
+        [(value)]="currentConfidence"
+        [rtlEnabled]="false"
+        (onValueChanged)="onChangedSearchConfidence($event.value)"
+      >
+        <dxo-tooltip [enabled]="true" [format]="formatConfidence" showMode="always" position="top"></dxo-tooltip>
+      </dx-slider>
+    </div>
     <div class="theme-checkbox-input">
       <input
         id="autoCountSelectAllResultsInput"
@@ -23,11 +43,12 @@
       <label for="autoCountSelectAllResultsInput" class="theme-checkbox-label">{{ t('selectAllResults') }}</label>
     </div>
   </div>
+
   <div id="autoCountSearchResultButtons">
     <button id="autoCountSearchResultCloseButton" type="button" class="theme-button-secondary" (click)="onClose()">
       {{ t('closeButton') }}
     </button>
-    <button id="autoCountSearchDrawResultsButton" type="submit" class="theme-button-primary">
+    <button id="autoCountSearchDrawResultsButton" type="submit" class="theme-button-primary" (click)="onDrawSearchResults()">
       {{ t('drawResultsButton') }}
     </button>
   </div>
