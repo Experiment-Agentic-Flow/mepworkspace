@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
-import { UserAppData, CanvasSettings, PerformanceSettings } from '@hcworkspace/data-models/estimate-models';
+import { UserAppData, CanvasSettings, PerformanceSettings } from '@hcworkspace/shared/user-settings/model';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
