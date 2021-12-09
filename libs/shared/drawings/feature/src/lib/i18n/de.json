@@ -82,5 +82,16 @@
       "message": "Sie können den Massstab für die ausgewählte(n ) Zeichnung(en) nicht einstellen, weil es bereits Abnahmen oder Anmerkungen gibt, die eine oder mehreren der ausgewählten Zeichnungen zugeordnet sind. Bitte deselektiren Sie die Zeichnungen, die Anmerkungen enthalten, um den Massstab für mehrere Zeichnungen festzulegen",
       "OkButtonText": "OK"
     }
+  },
+  "graphicalTakeoff": {
+    "filterList": "Liste filtern",
+    "footer": {
+      "scale": "Massstab"
+    },
+    "drawingScale": {
+      "noScale": "Kein Masstab"
+    },
+    "upload": "Hochladen",
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   }
 }
