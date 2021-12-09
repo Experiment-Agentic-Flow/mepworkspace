@@ -4877,7 +4877,7 @@
                   "with": "apps/livecount/src/environments/environment.dev.ts"
                 }
               ],
-              "index": "apps/elementselector/src/index/dev/index.html",
+              "index": "apps/livecount/src/index/dev/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4901,7 +4901,7 @@
                   "with": "apps/livecount/src/environments/environment.stg.ts"
                 }
               ],
-              "index": "apps/elementselector/src/index/stg/index.html",
+              "index": "apps/livecount/src/index/stg/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4925,7 +4925,7 @@
                   "with": "apps/livecount/src/environments/environment.prod.ts"
                 }
               ],
-              "index": "apps/elementselector/src/index/prod/index.html",
+              "index": "apps/livecount/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4949,7 +4949,7 @@
                   "with": "apps/livecount/src/environments/environment.prod-eu.ts"
                 }
               ],
-              "index": "apps/elementselector/src/index/prod/index.html",
+              "index": "apps/livecount/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
