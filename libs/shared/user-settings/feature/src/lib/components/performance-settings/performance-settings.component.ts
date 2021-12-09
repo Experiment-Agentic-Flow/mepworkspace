@@ -1,22 +1,34 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { PerformanceSettings } from '@hcworkspace/data-models/estimate-models';
+import { PerformanceLevels, PerformanceSettings } from '@hcworkspace/shared/user-settings/model';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-performance-settings',
   templateUrl: './performance-settings.component.html',
-  styleUrls: ['./performance-settings.component.scss']
+  styleUrls: ['./performance-settings.component.scss'],
 })
 export class PerformanceSettingsComponent implements OnInit, OnChanges {
   performanceSettingsForm: FormGroup;
   @Input() performanceSettingsViewModel: PerformanceSettings;
-  @Output() performanceSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() performanceSettingsChanged = new EventEmitter<{ value: { performanceSettings: PerformanceSettings } }>();
 
-  constructor(public formBuilder: FormBuilder) { }
-
-  ngOnInit(): void {
+  private get performanceLevelControl() {
+    return this.performanceSettingsForm.get('performanceLevel');
   }
+  private get isSkipControl() {
+    return this.performanceSettingsForm.get('isSkip');
+  }
+  private get isKeepCachingControl() {
+    return this.performanceSettingsForm.get('isKeepCaching');
+  }
+  private get cacheDurationControl() {
+    return this.performanceSettingsForm.get('cacheDuration');
+  }
+
+  constructor(public formBuilder: FormBuilder) {}
+
+  ngOnInit(): void {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.performanceSettingsViewModel?.currentValue) {
@@ -26,12 +38,22 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
   }
 
   formValuesChanges() {
-    this.performanceSettingsForm.valueChanges
-      .pipe(distinctUntilChanged(), debounceTime(1000))
-      .subscribe(data => {
-        if (this.performanceSettingsForm.invalid) { return; }
-        this.performanceSettingsChanged.emit({ value: { performanceSettings: this.performanceSettingsForm.value } })
-      });
+    this.performanceSettingsForm.valueChanges.pipe(distinctUntilChanged(), debounceTime(1000)).subscribe((data) => {
+      if (this.performanceSettingsForm.invalid) {
+        return;
+      }
+
+      const performanceLevel = this.performanceLevelControl.value;
+      const performanceSettings: PerformanceSettings = {
+        performanceLevel,
+        useCaching: performanceLevel !== 'Default',
+        isSkip: this.isSkipControl.value,
+        isKeepCaching: this.isKeepCachingControl.value,
+        cacheDuration: this.cacheDurationControl.value,
+      };
+
+      this.performanceSettingsChanged.emit({ value: { performanceSettings } });
+    });
   }
 
   createFormObject() {
@@ -48,29 +70,44 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
         Validators.max(5000)
       ]]
     });
-    this.initControlStatus(this.performanceSettingsViewModel.performanceLevel);
+    this.applyPerformanceLevel(this.performanceSettingsViewModel.performanceLevel);
   }
 
-  onPerformanceLevelChange(e) {
-    this.initControlStatus(e.target.value);
+  onPerformanceLevelChange(e: { target: { value: PerformanceLevels } }) {
+    this.applyPerformanceLevel(e.target.value);
   }
 
-  private initControlStatus(perfLevel: string) {
+  private applyPerformanceLevel(perfLevel: PerformanceLevels) {
     if (perfLevel === 'Custom') {
       this.enableCustomControls();
     } else {
       this.disableCustomControls();
+
+      if (perfLevel === 'Faster') {
+        this.isSkipControl.setValue(false);
+        this.isKeepCachingControl.setValue(false);
+        this.cacheDurationControl.setValue(750);
+      } else if (perfLevel === 'Fastest') {
+        this.isSkipControl.setValue(true);
+        this.isKeepCachingControl.setValue(true);
+        this.cacheDurationControl.setValue(750);
+      } else {
+        this.isSkipControl.setValue(false);
+        this.isKeepCachingControl.setValue(false);
+        this.cacheDurationControl.setValue(500);
+      }
     }
   }
 
   private enableCustomControls() {
-    this.performanceSettingsForm.get('isSkip').enable();
-    this.performanceSettingsForm.get('isKeepCaching').enable();
-    this.performanceSettingsForm.get('cacheDuration').enable();
+    this.isSkipControl.enable();
+    this.isKeepCachingControl.enable();
+    this.cacheDurationControl.enable();
   }
+
   private disableCustomControls() {
-    this.performanceSettingsForm.get('isSkip').disable({ onlySelf: true });
-    this.performanceSettingsForm.get('isKeepCaching').disable({ onlySelf: true });
-    this.performanceSettingsForm.get('cacheDuration').disable({ onlySelf: true });
+    this.isSkipControl.disable({ onlySelf: true });
+    this.isKeepCachingControl.disable({ onlySelf: true });
+    this.cacheDurationControl.disable({ onlySelf: true });
   }
 }

@@ -1,5 +1,5 @@
 import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -13,7 +13,6 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonWorkspaceTool } from './polygon-workspace';
 
@@ -59,7 +58,6 @@ describe('PolygonWorkspaceTool', () => {
 
     event = { e: new MouseEvent('test') };
 
-    FabricExtensionsAnnotationCanvas.initialize(true);
     FabricExtensionsPolyVertex.initialize();
 
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();

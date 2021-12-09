@@ -2,7 +2,8 @@ import { TestBed, inject } from '@angular/core/testing';
 import { EstimatesProjectGuard } from './estimates-project.guard';
 import { of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { readFirst, hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
+import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { StateService } from '../..';
 
 describe('Estimates Project Guard', () => {
