@@ -9,7 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold, hot } from 'jasmine-marbles';
 
 import { LogsEffects } from './logs.effects';
 import { AddLog, AddLogError, LoadLogs, LogAdded, LogsLoaded, LogsLoadError } from './logs.actions';

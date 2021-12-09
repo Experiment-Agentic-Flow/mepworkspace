@@ -158,9 +158,9 @@ describe('ContextProcessor', () => {
     });
   });
 
-  describe('canToggleAdders', () => {
+  describe('canToggleAddersAndElevations', () => {
     it('should return false if run is not active', () => {
-      const result = contextProcessor.canToggleAdders({
+      const result = contextProcessor.canToggleAddersAndElevations({
         activeRun: false,
         runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
       } as ContextInfo);
@@ -169,7 +169,7 @@ describe('ContextProcessor', () => {
 
     describe('if run is active', () => {
       it(`should return true if run type is connectedLine`, () => {
-        const result = contextProcessor.canToggleAdders({
+        const result = contextProcessor.canToggleAddersAndElevations({
           activeRun: true,
           runType: AnnotationsConstants.GROUP_TYPE.connectedLine,
         } as ContextInfo);
@@ -194,7 +194,7 @@ describe('ContextProcessor', () => {
         AnnotationsConstants.GROUP_TYPE.polygonWorkspace,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
-          const result = contextProcessor.canToggleAdders({
+          const result = contextProcessor.canToggleAddersAndElevations({
             activeRun: true,
             runType: groupType,
           } as ContextInfo);

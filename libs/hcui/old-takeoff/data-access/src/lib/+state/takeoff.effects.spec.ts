@@ -5,7 +5,7 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold, getTestScheduler } from '@nrwl/angular/testing';
+import { hot, cold, getTestScheduler } from 'jasmine-marbles';
 import { TakeoffEffects } from './takeoff.effects';
 import {
   LoadTakeoff,

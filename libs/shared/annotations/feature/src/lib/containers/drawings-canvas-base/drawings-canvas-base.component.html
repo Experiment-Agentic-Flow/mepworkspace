@@ -233,6 +233,7 @@
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
     [isInAdderMode]="isInAdderMode"
     [adderValue]="adderCanvasValue"
+    [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
 </div>
@@ -258,3 +259,9 @@
   [cancelButton] = "autoCountToastCancelButton"
 >
 </mep-autocount-toast-component>
+
+<mep-annotation-merge-toast-component 
+  [isShown]="isMergeToastShown"
+  (mergeToastCancelled)="onMergeModeCancelled()"
+>
+</mep-annotation-merge-toast-component>
