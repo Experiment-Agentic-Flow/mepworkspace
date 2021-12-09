@@ -219,6 +219,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
       spyOn(component.quantityCleared, 'emit');
       component.onQuantityCleared();
       fixture.detectChanges();
+      
       expect(component.measureType).toEqual(component.itemForm.value.measureType);
       expect(component.quantityCleared.emit).toHaveBeenCalled();
     });
