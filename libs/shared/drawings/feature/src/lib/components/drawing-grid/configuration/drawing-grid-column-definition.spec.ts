@@ -4,9 +4,9 @@ import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngn
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { MockModule } from 'ng-mocks';
-import { NewDrawingListGridColumnDefinition } from './new-drawing-list-grid-column-definition';
+import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 
-describe('NewDrawingListGridColumnDefinition', () =>
+describe('DrawingGridColumnDefinition', () =>
 {
   beforeEach(() => {
     const scalesServiceStub = {
@@ -14,7 +14,7 @@ describe('NewDrawingListGridColumnDefinition', () =>
     };
     TestBed.configureTestingModule({
       imports: [MockModule(NgSelectModule), TranslocoTestingModule],
-      providers: [NewDrawingListGridColumnDefinition,
+      providers: [DrawingGridColumnDefinition,
         { provide: ScalesService, useFactory: () => scalesServiceStub },
       { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },],
     });
@@ -37,7 +37,7 @@ describe('NewDrawingListGridColumnDefinition', () =>
           return <any>'caption';
         };
 
-        const definitions = TestBed.inject(NewDrawingListGridColumnDefinition);
+        const definitions = TestBed.inject(DrawingGridColumnDefinition);
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });

@@ -1,3 +1,4 @@
+export * from './lib/application-services/state.service';
 export { ObjectConnection, ObjectConnectionIds } from './lib/core/connection';
 export * from './lib/canvas-manager';
 export * from './lib/core/annotation-delete.processor';

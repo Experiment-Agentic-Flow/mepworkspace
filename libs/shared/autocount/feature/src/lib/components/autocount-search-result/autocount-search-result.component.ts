@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -12,6 +12,8 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
+  @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -69,14 +71,34 @@ export class AutoCountSearchResultComponent {
     return date && !isNaN(new Date(date).getDate());
   }
 
+  onReviewOnDrawing() {
+    const reviewResults: ResultsToDraw = {
+      searchId: this.searchResult.searchId,
+      matches: this.filteredMatches
+    };
+    this.reviewOnDrawing.emit(reviewResults);
+  }
+
   formatConfidence(value: number) {
     return value + '%';
   }
 
   onChangedSearchConfidence(confidence: number) {
-    this.filteredMatches = this.searchResult.matches.filter((match) => {
+    this.filteredMatches.forEach((match) => {
       const matchConfidence = match.confidence * 100;
-      return !(this.ignoreCounted && match.counted) && matchConfidence >= confidence;
+      match.selected = matchConfidence >= confidence;
     });
+  }
+
+  onDrawSearchResults() {
+    const selectedMatches = this.filteredMatches.filter((match) => match.selected === true);
+    if (Array.isArray(selectedMatches) && selectedMatches.length) {
+      const resultsToDraw: ResultsToDraw = {
+        searchId: this.searchResult.searchId,
+        matches: selectedMatches
+      }
+      this.drawAutoCountResults.emit(resultsToDraw);
+      this.close.emit();
+    }
   }
 }

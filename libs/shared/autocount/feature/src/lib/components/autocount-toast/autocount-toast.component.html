@@ -1,15 +1,13 @@
-<div class="autoCountToastContainer" *transloco="let t; read: 'graphicalTakeoff.autoCountToast'">
+<div class="autoCountToastContainer">
   <mep-toast-notification id="autoCountToast" [isShown]="isShown">
-
     <ng-template #toastContent>
-      <div>{{ t('toastContent') }}</div>
+      <div>{{ content }}</div>
     </ng-template>
 
     <ng-template #toastButtons>
       <button id="cancelSearchButton" type="button" (click)="onToastClosed()">
-        {{ t('cancelButton') }}
+        {{ cancelButton }}
       </button>
     </ng-template>
-
   </mep-toast-notification>
 </div>

@@ -18,6 +18,7 @@ import { DistributorStatusCellTemplateComponent } from './components/distributor
 import { DistributorDistanceCellTemplateComponent } from './components/add-distributor/templates/distributor-distance-cell-template.component';
 import { RequestConnectionDialogComponent } from './components/request-connection-dialog/request-connection-dialog.component';
 import { SharedContentDistributorSharedUiModule } from '@hcworkspace/shared/content/distributor/shared/ui';
+import { DistributorsSelectComponent } from './components/distributors-select/distributors-select.component';
 
 export const distributorsFeatureRoutes: Route[] = [
   {
@@ -61,11 +62,13 @@ export const distributorsFeatureRoutes: Route[] = [
   declarations: [
     DistributorManagementComponent,
     DistributorsGridComponent,
+    DistributorsSelectComponent,
     DistributorStatusCellTemplateComponent,
     DistributorDistanceCellTemplateComponent,
     AddDistributorComponent,
     RequestConnectionDialogComponent,
   ],
+  exports: [DistributorsSelectComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiStateService } from '@hcworkspace/hcui/projects/feature';
+import { StateService as HcuiStateService} from '@hcworkspace/hcui/projects/feature';
 import { HcuiProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Observable } from 'rxjs';

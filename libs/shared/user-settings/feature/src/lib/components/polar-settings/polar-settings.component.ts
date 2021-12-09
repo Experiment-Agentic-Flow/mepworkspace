@@ -1,6 +1,6 @@
 import { Component, Input, OnChanges, EventEmitter, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';

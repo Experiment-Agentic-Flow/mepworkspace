@@ -7,7 +7,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsDataAccessConfig } from '@hcworkspace/shared/drawings/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
-import { hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
 
 describe('SharedDrawingsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -19,6 +19,7 @@ describe('SharedDrawingsStateService', () => {
 
   const estimatesFacadeStub = <any>{
     selectedEstimateId$: of(),
+    isMetric$: of(),
     editEstimate() {},
     loadEstimate() {},
     selectPhysicalDrawing() {}
@@ -223,6 +224,17 @@ describe('SharedDrawingsStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingList: value } });
         const subject = TestBed.inject(SharedDrawingsStateService);
         expect(subject.enableNewDrawingList$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+
+  describe('isometricScale$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
       })
     );
   });

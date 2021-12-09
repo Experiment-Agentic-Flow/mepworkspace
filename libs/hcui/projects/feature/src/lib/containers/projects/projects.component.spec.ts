@@ -9,8 +9,8 @@ import { defaultLinkToolbarItem } from '@hcworkspace/shared/user-interface/mep-t
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
-import { HcuiStateService } from '../../application-services/state.service';
-import { ProjectsHcuiComponent } from './projects.component';
+import { StateService } from '../../application-services/state.service';
+import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;
@@ -60,7 +60,7 @@ describe('ProjectsComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: HcuiStateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
       ],
     }).compileComponents();
@@ -100,7 +100,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should set hideEstimatesWithoutAProjectLink$ to true when stateService.hasEstimatesWithoutAProject$ emits false', () => {
-      const stateService = TestBed.inject(HcuiStateService);
+      const stateService = TestBed.inject(StateService);
       stateService.hasEstimatesWithoutAProject$ = of(false);
 
       fixture.detectChanges();
@@ -110,7 +110,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should set hideEstimatesWithoutAProjectLink$ to false when stateService.hasEstimatesWithoutAProject$ emits true', () => {
-      const stateService = TestBed.inject(HcuiStateService);
+      const stateService = TestBed.inject(StateService);
       stateService.hasEstimatesWithoutAProject$ = of(true);
 
       fixture.detectChanges();
@@ -120,7 +120,7 @@ describe('ProjectsComponent', () => {
     });
 
     it('should clear the selected estimate', () => {
-      const stateService = TestBed.inject(HcuiStateService);
+      const stateService = TestBed.inject(StateService);
       spyOn(stateService, 'clearSelectedEstimate');
 
       fixture.detectChanges();
@@ -134,7 +134,7 @@ describe('ProjectsComponent', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
         projectsFacade.selectedProjectId$ = of('56789');
-        const stateService = TestBed.inject(HcuiStateService);
+        const stateService = TestBed.inject(StateService);
         const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
         component.isDataLoaded = false;
 
@@ -148,7 +148,7 @@ describe('ProjectsComponent', () => {
         const projectsFacade = TestBed.inject(ProjectsFacade);
         projectsFacade.projectStatus$ = of(ProjectStatus.DeleteProjectSuccess);
         projectsFacade.selectedProjectId$ = of(undefined);
-        const stateService = TestBed.inject(HcuiStateService);
+        const stateService = TestBed.inject(StateService);
         const deletAllEstimatesSpy = spyOn(stateService, 'deleteAllEstimatesForProject');
         component.isDataLoaded = false;
 
@@ -162,7 +162,7 @@ describe('ProjectsComponent', () => {
 
     describe('delete estimates for project is successful', () => {
       it('should set isDataLoaded to true if component is done loading', () => {
-        const stateService = TestBed.inject(HcuiStateService);
+        const stateService = TestBed.inject(StateService);
         stateService.estimatesForProjectStatus$ = of(
           DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess
         );
