@@ -54,7 +54,7 @@ describe('AdderElevationPaneComponent', () => {
     });
 
     ['foo', false, {}, null, undefined, []].forEach(inputValue => {
-      it(`should do nothing if the incoming value is non-numeric such as: ${inputValue}`, () => {
+      it(`should do nothing if the incoming value is non-numeric such as: ${JSON.stringify(inputValue)}`, () => {
         spyOn(component.adderElevationForm,'setErrors');
         spyOn(component,'disableCommitButton');
         component.adderElevationControl.setValue(-1.11);

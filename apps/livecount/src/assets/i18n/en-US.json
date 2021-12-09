@@ -58,7 +58,9 @@
   },
   "graphicalTakeoff": {
     "contextMenu": {
+      "addPoint": "Add Point",
       "split": "Split",
+      "merge": "Merge",
       "commit": "Commit",
       "cancel": "Cancel",
       "bringToFront": "Bring to Front",
@@ -75,6 +77,10 @@
       "adder": {
         "enable": "Enable Adders",
         "disable": "Disable Adders"
+      },
+      "elevation": {
+        "enable": "Enable Elevation",
+        "disable": "Disable Elevation"
       }
     },
     "upload": "Upload",
@@ -135,13 +141,21 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Auto Count",
       "primarySearchLabel": "Primary Search:",
+      "confidenceLabel": "Confidence",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
-      "selectAllResults": "Select All Results",
-      "uncountedResults": "uncounted search results"
+      "uncountedResults": "uncounted search results",
+      "reviewOnDrawingButton":"Review on Drawing",
+      "selectAllResults": "Select All Results"      
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel",
+      "contentReviewOnDrawing" : "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing" : "End Review"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     }
   },

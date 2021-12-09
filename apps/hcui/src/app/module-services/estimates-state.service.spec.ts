@@ -43,7 +43,6 @@ describe('EstimatesStateService', () => {
 
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry(){},
-      resetLastUserWbsNode(){},
       resetUsedWorkBreakdowns(){}
     };
 
@@ -62,16 +61,6 @@ describe('EstimatesStateService', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     });
-  });
-
-  it('should reset last user wbs node', () => {
-    const wbsFacade = TestBed.inject(WbsFacade);
-    const stateService = TestBed.inject(EstimatesStateService);
-    spyOn(wbsFacade, 'resetLastUserWbsNode');
-
-    stateService.resetLastUserWbsNode();
-
-    expect(wbsFacade.resetLastUserWbsNode).toHaveBeenCalled();
   });
 
   it('should select project', () => {

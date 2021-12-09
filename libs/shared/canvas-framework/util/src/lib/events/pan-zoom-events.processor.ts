@@ -1,0 +1,98 @@
+import { Injectable } from '@angular/core';
+import { Point } from 'fabric/fabric-impl';
+import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import Config from '../config/config';
+import { CURSORS, MODES, MOUSE_EVENT_BUTTONS } from '../config/constants';
+import Utilities from '../core/utilities';
+
+@Injectable({
+  providedIn: 'root',
+})
+export default class PanZoomEventsProcessor {
+  private mouseDown = false;
+
+  private canPan(e: MouseEvent) {
+    return e?.button === MOUSE_EVENT_BUTTONS.middle || ActiveMode.mode.name === MODES.pan;
+  }
+
+  private panKey(key: number) {
+    const panKeys = [37, 38, 39, 40];
+    const allowed = panKeys.includes(key);
+    return allowed;
+  }
+
+  onMouseDownBefore(e: MouseEvent) {
+    if (this.canPan(e) && !this.mouseDown) {
+      Utilities.setCursors(CURSORS.panning, CURSORS.panning);
+      this.mouseDown = true;
+      ActiveCanvas.canvas.requestRenderAll();
+    }
+  }
+
+  onMouseMove(e: MouseEvent) {
+    if (this.mouseDown) {
+      const delta = new fabric.Point(e.movementX, e.movementY);
+      ActiveCanvas.relativePan(delta);
+    }
+  }
+
+  onKeyDown(e: KeyboardEvent) {
+    if (this.panKey(e.keyCode)) {
+      let delta: Point;
+
+      const step = Config.PANSTEP * ActiveCanvas.backgroundCanvas.getZoom();
+
+      switch (e.keyCode) {
+        case 39: //pan left on right arrow
+          delta = new fabric.Point(-step, 0);
+          break;
+        case 40: //pan up on down arrow
+          delta = new fabric.Point(0, -step);
+          break;
+
+        case 37: //pan right on left arrow
+          delta = new fabric.Point(step, 0);
+          break;
+
+        case 38: //pan down on up arrow
+          delta = new fabric.Point(0, step);
+          break;
+
+        default:
+          return;
+      }
+
+      ActiveCanvas.relativePan(delta);
+    }
+  }
+
+  onMouseUp(e: MouseEvent) {
+    if (this.mouseDown) {
+      if (e.button === MOUSE_EVENT_BUTTONS.right) {
+        Utilities.setCursors(CURSORS.panning, CURSORS.panning);
+      } else {
+        Utilities.resetCursorForActiveMode();
+        this.mouseDown = false;
+      }
+    }
+  }
+
+  onPanCancelled() {
+    this.mouseDown = false;
+    Utilities.resetCursorForActiveMode();
+  }
+
+  onMouseWheel(e: WheelEvent) {
+    const delta = e['wheelDelta'] ? e['wheelDelta'] / 10 : e.detail ? -e.detail : 0;
+
+    let zoom = ActiveCanvas.backgroundCanvas.getZoom() + delta / 100;
+
+    if (zoom > 5) zoom = 5;
+    if (zoom < 0.1) zoom = 0.1;
+    const point = new fabric.Point(e.offsetX, e.offsetY);
+    ActiveCanvas.zoomToPoint(point, zoom);
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}
