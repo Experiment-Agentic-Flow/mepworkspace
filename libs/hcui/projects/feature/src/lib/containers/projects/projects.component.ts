@@ -7,14 +7,14 @@ import { defaultLinkToolbarItem } from '@hcworkspace/shared/user-interface/mep-t
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
-import { HcuiStateService } from '../../application-services/state.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimation-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
 })
-export class ProjectsHcuiComponent implements OnInit, OnDestroy {
+export class ProjectsComponent implements OnInit, OnDestroy {
   unsubscribe = new Subject();
   toolbarItems = [];
   hideEstimatesWithoutAProjectLink$ = new BehaviorSubject(false);
@@ -23,7 +23,7 @@ export class ProjectsHcuiComponent implements OnInit, OnDestroy {
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: ProjectsFacade,
-    private stateService: HcuiStateService,
+    private stateService: StateService,
     private router: Router
   ) {
     this.setHcuiToolbarItems();

@@ -1,13 +1,12 @@
-import { TestBed, inject } from '@angular/core/testing';
-
-import { ProjectsResolverService } from './projects-resolver.service';
-import { of, Subject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { loadProjectsFailure, loadProjectsSuccess, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import { HcuiStateService } from '../application-services/state.service';
 import { Store } from '@ngrx/store';
-import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/shared/projects/data-access';
+import { MockService } from 'ng-mocks';
+import { of, Subject } from 'rxjs';
+import { StateService } from '../application-services/state.service';
+import { ProjectsResolverService } from './projects-resolver.service';
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -33,7 +32,7 @@ describe('ProjectsResolverService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         ProjectsResolverService,
-        { provide: HcuiStateService, useFactory: () => MockService(HcuiStateService, stateServiceStub) },
+        { provide: StateService, useFactory: () => MockService(StateService, stateServiceStub) },
         { provide: Store, useFactory: () => storeStub },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$),
@@ -91,7 +90,7 @@ describe('ProjectsResolverService', () => {
 
   it('null license', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
-    const stateServiceStub = TestBed.inject(HcuiStateService);
+    const stateServiceStub = TestBed.inject(StateService);
     stateServiceStub.license$ = of(null);
 
     const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
