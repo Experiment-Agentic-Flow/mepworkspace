@@ -3268,7 +3268,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
       component.onDrawAutoCountResults(resultsToDraw);
 
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
     }); 
   });
 
