@@ -298,10 +298,12 @@ describe('ResultsPanelComponent', () => {
     });
 
     it('should emit an event with the selected search result item', () => {
+      const providerKey = 'key';
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { paginationMode: 'client' },
+        key: providerKey
       });
 
       const selectedSearchItem = { id: '1' }
@@ -319,7 +321,7 @@ describe('ResultsPanelComponent', () => {
 
       expect(component.itemSelected.emit).toHaveBeenCalledWith({
         actionKey: 'selectedItem',
-        args: { data: selectedSearchItem },
+        args: { data: selectedSearchItem, providerKey: providerKey },
       });
     });
 

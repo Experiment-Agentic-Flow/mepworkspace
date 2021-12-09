@@ -12,7 +12,7 @@ import { of, EMPTY } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import { ApplicationSettingsFacade, ApplicationSettingsConfigService, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -21,7 +21,7 @@ import { LayoutComponent } from '@hcworkspace/shared/navigation/feature';
 import { LocalesRecord, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
-import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 
 import { AppComponent } from './app.component';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
@@ -99,7 +99,7 @@ describe('AppComponent', () => {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket(): void {},
+              initLogRocket(): void { },
             }),
         },
       ],
@@ -264,7 +264,7 @@ describe('AppComponent', () => {
       const fixture = TestBed.createComponent(AppComponent);
       const app = fixture.componentInstance;
       const logRocketService = TestBed.inject(LogRocketService);
-      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+      const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
     });

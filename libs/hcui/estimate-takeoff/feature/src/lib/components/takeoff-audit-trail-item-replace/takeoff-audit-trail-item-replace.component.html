@@ -13,7 +13,7 @@
     [panelWidth]="'100%'"
     [showCloseBtn]="true"
     [isHeaderHidden]="false"
-    [showMepBusy]="isSpinnerVisible"
+    [showMepBusy]="false"
     [mepBusySize]="'medium'"
   >
     <ng-template #headerTitleTemplate>
@@ -34,10 +34,18 @@
       <h2>{{ t('itemToReplaceTitle') }}</h2>
       <div class="item-to-replace-grid">
           <mep-takeoff-item-to-replace-grid
-            [itemToReplace]="replaceItem"
+            [itemToReplace]="itemToReplace"
           >
           </mep-takeoff-item-to-replace-grid>
-        </div>
+      </div>
+      <h2>{{ t('selectedReplacementItemTitle') }}</h2>
+      <div class="selected-replacement-item-grid">
+        <mep-takeoff-selected-replacement-item-grid
+          [selectedReplacementItem]="selectedLineItem$ | async"
+          [showMepBusy]="isMepBusyShownForSelection$ | async"
+          >
+        </mep-takeoff-selected-replacement-item-grid>
+      </div>
       <h2>{{ t('findAMatchTitle') }}</h2>
       <div class="audittrail-item-replace-panel">
         <div class="audittrail-item-replace-toolbar">
@@ -51,6 +59,7 @@
           >
           </mep-takeoff-toolbar>
         </div>
+
         <div class="replace-item-search-grid" [ngSwitch]="activeToolbarItem$ | async">
           <ng-container *ngSwitchCase="toolbarOptions.Favorites" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
           <ng-container *ngSwitchCase="toolbarOptions.Search" [ngTemplateOutlet]="replaceItemSearch"></ng-container>
