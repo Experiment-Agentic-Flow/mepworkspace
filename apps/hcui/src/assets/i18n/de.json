@@ -723,6 +723,7 @@
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -791,8 +792,7 @@
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
       "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
       "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
-      "automaticFittingsHeader": "Automatisch generierte Formteile"
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "auditTrailAttachments": {
       "title": "Anhänge"
