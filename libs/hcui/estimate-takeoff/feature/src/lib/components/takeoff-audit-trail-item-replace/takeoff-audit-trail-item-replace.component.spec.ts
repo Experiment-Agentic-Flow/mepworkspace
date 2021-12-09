@@ -447,7 +447,7 @@ describe('TakeoffReplaceItemComponent', () => {
       estimateTakeoffFacade.selectedLineItem$ = of(selectedLineItem);
       component.ngOnInit();
 
-      expect(component.selectedItemData).toEqual(selectedLineItem);
+      expect(component.selectedReplacementItem).toEqual(selectedLineItem);
     });
 
     it('should enable replace item button when selectedLineItem$ is defined', () => {
@@ -533,7 +533,7 @@ describe('TakeoffReplaceItemComponent', () => {
         id: '1234',
       };
 
-      component.selectedItemData = <any>{
+      component.selectedReplacementItem = <any>{
         id: '345667',
         catalog: Catalog.Luckins,
         catalogNumber: '12345',
@@ -570,7 +570,7 @@ describe('TakeoffReplaceItemComponent', () => {
         id: '1234',
       };
 
-      component.selectedItemData = <any>{
+      component.selectedReplacementItem = <any>{
         id: '345667',
         catalog: Catalog.Luckins,
         catalogNumber: '12345',
@@ -607,7 +607,7 @@ describe('TakeoffReplaceItemComponent', () => {
       component.itemToReplace = <any>{
         id: '1234',
       };
-      component.selectedItemData = <any>{
+      component.selectedReplacementItem = <any>{
         id: '345667',
         catalog: Catalog.Luckins,
         catalogNumber: '12345',
