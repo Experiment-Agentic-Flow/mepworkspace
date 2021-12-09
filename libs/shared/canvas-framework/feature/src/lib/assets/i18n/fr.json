@@ -19,6 +19,10 @@
     "adder": {
       "enable": "Activer les additionneurs",
       "disable": "Désactiver les additionneurs"
+    },
+    "elevation": {
+      "enable": "Activer l'élévation",
+      "disable": "Désactiver l'élévation"
     }
   }
 }

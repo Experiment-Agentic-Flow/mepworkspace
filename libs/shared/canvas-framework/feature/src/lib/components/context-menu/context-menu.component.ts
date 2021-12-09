@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { StateService } from '../../application-services/state.service';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { combineLatest } from 'rxjs';
 
 @Component({
@@ -23,8 +23,8 @@ import { combineLatest } from 'rxjs';
 })
 export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
-  @Input() target: string;
-  @Input() isInAdderMode: boolean;
+  @Input() target: string;  
+  @Input() adderElevationPaneOpen: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
@@ -135,7 +135,7 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.merge'),
         cssStyle: '',
         callback: () => {
-          // TODO: implement this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+          this.canvasManager.activateMergeMode();
         },
       });
     }
@@ -199,16 +199,22 @@ export class ContextMenuComponent implements OnDestroy {
     }
 
     //adders and elevation
-    if (this.isAddersAndElevationsEnabled) {
+    if (this.isAddersAndElevationsEnabled && this.contextProcessor.canToggleAddersAndElevations(contextInfo)) {
       if(this.canvasSettings.verticalLength === "Adder") {
-        if (this.contextProcessor.canToggleAdders(contextInfo)) {
-          this.items.push({
-            id: 'toggleAddersMenuItem',
-            text: this.getAdderMenuItemText(),
-            cssStyle: '',
-            callback: () => this.canvasManager.toggleAdderMode(!this.isInAdderMode),
-          });
-        }
+        this.items.push({
+          id: 'toggleAddersMenuItem',
+          text: this.getAdderMenuItemText(),
+          cssStyle: '',
+          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+        });
+      }
+      else if(this.canvasSettings.verticalLength === "Elevation") {
+        this.items.push({
+          id: 'toggleElevationMenuItem',
+          text: this.getElevationMenuItemText(),
+          cssStyle: '',
+          callback: () => this.canvasManager.toggleAddersAndElevationsMode(),
+        });
       }
     }
 
@@ -232,11 +238,19 @@ export class ContextMenuComponent implements OnDestroy {
   }
 
   private getAdderMenuItemText() {
-    if(!this.isInAdderMode) {
+    if(!this.adderElevationPaneOpen) {
       return this.translocoService.translate('canvas.contextMenu.adder.enable');
     }
     return this.translocoService.translate('canvas.contextMenu.adder.disable');
   }
+
+  private getElevationMenuItemText() {
+    if(!this.adderElevationPaneOpen) {
+      return this.translocoService.translate('canvas.contextMenu.elevation.enable');
+    }
+    return this.translocoService.translate('canvas.contextMenu.elevation.disable');
+  }
+
 
   private addMenuItemsForAnnotationOrder(contextInfo: ContextInfo) {
     if (!this.contextProcessor.canChangeZOrder(contextInfo)) {
