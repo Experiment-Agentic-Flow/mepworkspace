@@ -57,5 +57,21 @@
   },
   "canvas": {
     "calibratedScaleName": "[Calibrated]"
+  },
+  "workspaceProperties": {
+    "createWorkspace": "Créer l'espace de travail",
+    "cancelButton": "Annuler",
+    "saveButton": "Enregistrer",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Entrer un nom",
+    "nameRequired": "Le nom est requis",
+    "scaleLabel": "Échelle",
+    "doNotAskAgainThisSession": "Ne plus me poser la question pendant cette session"
+  },
+  "deleteTakeoff": {
+    "title": "Supprimer la sélection",
+    "deleteButton": "Supprimer",
+    "cancelButton": "Annuler",
+    "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
   }
 }
