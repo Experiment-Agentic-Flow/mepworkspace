@@ -1,5 +1,6 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -1067,7 +1068,7 @@ describe('CanvasManager', () => {
     it(`should invoke CallbackHandler with addersOrElevationsModeCallback`, () => {
       const invocation = {
         name: Constants.CALLBACK.addersOrElevationsModeCallback,
-        type: 'notify'
+        type: 'notify',
       };
       const invokeSpy = spyOn(CallbackHandler, 'invoke');
 
@@ -1461,6 +1462,8 @@ describe('CanvasManager', () => {
     let resultsToDraw: ResultsToDraw;
     let fabricCircle;
     beforeEach(() => {
+      spyOn(ObjectUtils, 'generateGuid');
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('aaa');
       fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
       spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
       const backgroundImage = {
@@ -1471,7 +1474,7 @@ describe('CanvasManager', () => {
         originX: 'center',
         originY: 'center',
       } as fabric.Image;
-      ActiveCanvas.canvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const matches = [
         {
@@ -1567,28 +1570,10 @@ describe('CanvasManager', () => {
       resultsToDraw = {
         matches,
         searchId: 'aaa',
-        ignoreCounted: false,
       };
     });
 
-    it('drawSearchResults: should not draw search results if matches are counted', () => {
-      resultsToDraw.matches.forEach((result) => {
-        result.counted = true;
-      });
-
-      resultsToDraw.ignoreCounted = true;
-
-      canvasManager.drawSearchResults(resultsToDraw);
-
-      resultsToDraw.matches.forEach(() => {
-        expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
-
-        expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
-      });
-    });
-
     it('drawSearchResults: should draw search results for the given matches', () => {
-
       canvasManager.drawSearchResults(resultsToDraw);
 
       resultsToDraw.matches.forEach((result) => {
@@ -1597,12 +1582,7 @@ describe('CanvasManager', () => {
         const options = {
           searchId: resultsToDraw.searchId,
           groupId: resultsToDraw.searchId,
-          ignoreCounted: resultsToDraw.ignoreCounted,
           groupType: 'searchResults',
-          baseFill: undefined,
-          baseStroke: undefined,
-          baseVertexStroke: undefined,
-          vertexStroke: undefined,
           ordinal: 4,
           version: 1,
           left: positionCoords.x,
@@ -1616,7 +1596,6 @@ describe('CanvasManager', () => {
     });
 
     it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
-
       resultsToDraw.matches.forEach((result) => {
         result.parentCenterX = 0;
         result.parentCenterY = 0;
@@ -1630,12 +1609,7 @@ describe('CanvasManager', () => {
         const options = {
           searchId: resultsToDraw.searchId,
           groupId: resultsToDraw.searchId,
-          ignoreCounted: resultsToDraw.ignoreCounted,
           groupType: 'searchResults',
-          baseFill: undefined,
-          baseStroke: undefined,
-          baseVertexStroke: undefined,
-          vertexStroke: undefined,
           ordinal: 4,
           version: 1,
           left: positionCoords.x,
@@ -1663,7 +1637,7 @@ describe('CanvasManager', () => {
         originX: 'left',
         originY: 'left',
       } as fabric.Image;
-      ActiveCanvas.canvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
 
       const result = canvasManager.calculateTopLeftForMatch(10, 10);
 
