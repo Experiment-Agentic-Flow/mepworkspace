@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
@@ -14,7 +14,7 @@ import ActiveTool, { CanvasTool } from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES, SHAPE } from './config/constants';
+import Constants, { MODES } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Calculate from './core/calculate';
 import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
@@ -406,14 +406,14 @@ export class CanvasManager {
     this.sendElevationChange(elevationValue);
   }
 
-  setAdderModeOnCanvas(enabled: boolean){
+  setAdderModeOnCanvas(enabled: boolean) {
     ActiveCanvas.isInAdderMode = enabled;
   }
 
   toggleAddersAndElevationsMode() {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.addersOrElevationsModeCallback,
-      type: 'notify'
+      type: 'notify',
     });
   }
 
@@ -421,7 +421,7 @@ export class CanvasManager {
     // Show the merge toast message, etc
     CallbackHandler.invoke({
       name: Constants.CALLBACK.activateMergeModeCallback,
-      type: 'notify'
+      type: 'notify',
     });
 
     // Call the merge processor (to be implemented)
@@ -1613,79 +1613,57 @@ export class CanvasManager {
   }
 
   drawSearchResults(results: ResultsToDraw) {
-
     const matches = results.matches;
 
     const options: any = {};
     options.searchId = results.searchId;
-    options.groupId = results.searchId;
-    options.ignoreCounted = results.ignoreCounted;
+    options.groupId = ObjectUtils.generateGuid();
     options.groupType = 'searchResults';
-    options.baseFill = options.fill;
-    options.baseStroke = options.stroke;
-    options.baseVertexStroke = options.stroke;
-    options.vertexStroke = options.stroke;
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
-    var resultsToSave = [];
+    let resultsToSave = [];
 
-    for (var obj in matches) {
+    for (let obj in matches) {
       if (matches.hasOwnProperty(obj)) {
         // compute x and y from results x and y offset
+        let x, y;
 
-        if (options.ignoreCounted && matches[obj].counted) {
-          //do nothing
-        } else if (matches[obj].selected === true) {
-          var x, y;
-
-          //if this is a secondary change x and y to parent
-          if (matches[obj].parentCenterX !== 0.0 && matches[obj].parentCenterY !== 0.0) {
-            x = matches[obj].parentCenterX;
-            y = matches[obj].parentCenterY;
-          } else {
-            x = matches[obj].centerX;
-            y = matches[obj].centerY;
-          }
-
-          // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
-          const coords = this.calculateTopLeftForMatch(x, y);
-
-          options.left = coords.x;
-          options.top = coords.y;
-          options.ordinal += 1;
-          // build a new shape and add to canvas for each object in results
-          let newShape = getShape(SHAPE.Circle, options);
-          this.utilities.setObjectSpecialStyle(newShape);
-          Utilities.setObjectSelectionBehavior(newShape);
-
-          ActiveCanvas.canvas.add(newShape);
-          resultsToSave.push(newShape);
+        //if this is a secondary change x and y to parent
+        if (matches[obj].parentCenterX !== 0.0 && matches[obj].parentCenterY !== 0.0) {
+          x = matches[obj].parentCenterX;
+          y = matches[obj].parentCenterY;
+        } else {
+          x = matches[obj].centerX;
+          y = matches[obj].centerY;
         }
+
+        // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
+        const coords = this.calculateTopLeftForMatch(x, y);
+
+        options.left = coords.x;
+        options.top = coords.y;
+        options.ordinal += 1;
+        // build a new shape and add to canvas for each object in results
+        let newShape = ObjectFactory.buildCircle(options, options.left, options.top);
+        this.utilities.setObjectSpecialStyle(newShape);
+        Utilities.setObjectSelectionBehavior(newShape);
+
+        ActiveCanvas.canvas.add(newShape);
+        resultsToSave.push(newShape);
+
         //add them to an array and save it up, clear the array after save
       }
     }
 
-    this.changeReviewAnnotationZOrder(resultsToSave);
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
 
     resultsToSave.length = 0;
-
-    function getShape(shape: SHAPE, options: any) {
-      switch (shape) {
-        case SHAPE.Circle:
-          return ObjectFactory.buildCircle(options, options.left, options.top);
-        case SHAPE.Rectangle:
-          return ObjectFactory.buildRectangle(options, options.top, options.left, options.width, options.height);
-        default:
-          return ObjectFactory.buildCircle(options, options.left, options.top);
-      }
-    }
   }
 
   calculateTopLeftForMatch(patternX: number, patternY: number) {
-    const img = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
     const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;
@@ -1723,8 +1701,8 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
 
-    var reviewAnnotations = [];
-    for (var obj in results) {
+    let reviewAnnotations = [];
+    for (let obj in results) {
       if (results.hasOwnProperty(obj)) {
         if (results[obj].counted) {
           options.baseFill = 'rgba(255,255,0,0.4)'; //yellow
@@ -1737,7 +1715,7 @@ export class CanvasManager {
           options.baseFill = 'rgba(255,0,0,0.4)'; //red
           options.selected = false;
         }
-        var x, y;
+        let x, y;
 
         //if this is a secondary change x and y to parent
         if (results[obj].parentCenterX !== 0.0 && results[obj].parentCenterY !== 0.0) {
@@ -1756,7 +1734,7 @@ export class CanvasManager {
         options.radius = options.height > options.width ? options.height : options.width;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        var newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
+        let newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
         newShape.reviewCircle = true;
         this.utilities.setObjectSpecialStyle(newShape);
         Utilities.setObjectSelectionBehavior(newShape);

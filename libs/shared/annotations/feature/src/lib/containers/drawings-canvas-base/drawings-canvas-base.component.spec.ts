@@ -3239,8 +3239,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         resultsToDraw = {
           searchId: '_searchId_',
-          matches: matches,
-          ignoreCounted: false
+          matches: matches
         };  
     }); 
 

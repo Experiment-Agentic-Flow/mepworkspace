@@ -74,8 +74,7 @@ export class AutoCountSearchResultComponent {
   onReviewOnDrawing() {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.filteredMatches,
-      ignoreCounted: this.ignoreCounted
+      matches: this.filteredMatches
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -96,8 +95,7 @@ export class AutoCountSearchResultComponent {
     if (Array.isArray(selectedMatches) && selectedMatches.length) {
       const resultsToDraw: ResultsToDraw = {
         searchId: this.searchResult.searchId,
-        matches: selectedMatches,
-        ignoreCounted: this.ignoreCounted
+        matches: selectedMatches
       }
       this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
