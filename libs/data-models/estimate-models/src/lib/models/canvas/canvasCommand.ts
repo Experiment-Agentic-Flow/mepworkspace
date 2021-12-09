@@ -106,7 +106,8 @@ export enum COMMAND {
   svgExport = 'svgExport',
   resetActiveTool = 'resetActiveTool',
   updateObjectCountById = "updateObjectCountById",
-  updateObjectLayer = "updateObjectLayer"
+  updateObjectLayer = "updateObjectLayer",
+  drawReviewResults = "drawReviewResults",  
 }
 
 export enum KEY_BINDING_ACTION {
@@ -157,8 +158,9 @@ export enum CANVAS_CALLBACK {
   pasteAnnotationsCallback = 'pasteAnnotationsCallback',
   foregroundCanvasCallback = 'foregroundCanvasCallback',
   toggleAutoCountResultsCallback = 'toggleAutoCountResultsCallback',
-  toggleAdderModeCallback = 'toggleAdderModeCallback',
-  patternSearchAreaCallBack = 'patternSearchAreaCallBack'
+  addersOrElevationsModeCallback = 'addersOrElevationsModeCallback',
+  patternSearchAreaCallBack = 'patternSearchAreaCallBack',
+  activateMergeModeCallback = 'activateMergeModeCallback'
 }
 
 export enum CANVAS_CALLBACK_TYPE {
