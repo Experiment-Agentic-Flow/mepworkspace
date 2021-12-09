@@ -30,6 +30,7 @@ export class AnnotationsFacade {
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
+  selectedAnnotationAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationAdderElevation);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
 
@@ -125,8 +126,8 @@ export class AnnotationsFacade {
   includeInCount(counted: boolean){
     this.store.dispatch(AnnotationActions.includeInCount(counted));
   }
-  
-  
+
+
   selectedAnnotationNoteTextChanged(text: string) {
     this.store.dispatch(AnnotationActions.annotationNoteTextChanged(text));
   }
