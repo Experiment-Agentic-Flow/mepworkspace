@@ -34,7 +34,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
-import { DrawResults, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
@@ -3189,7 +3189,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onReviewOnDrawing', () => {
-    let drawResults: DrawResults;
+    let resultsToDraw: ResultsToDraw;
     beforeEach(()=> {
       const matches = [
         {
@@ -3237,7 +3237,7 @@ describe('DrawingsCanvasBaseComponent', () => {
           imgDataURL: '',
         }]
 
-        drawResults = {
+        resultsToDraw = {
           searchId: '_searchId_',
           matches: matches,
           ignoreCounted: false
@@ -3246,7 +3246,7 @@ describe('DrawingsCanvasBaseComponent', () => {
 
     it('should hide auto count search result dialog', (done) => {
       component.isAutoCountSearchResultVisibleSubject.next(true);
-      component.onReviewOnDrawing(drawResults);
+      component.onReviewOnDrawing(resultsToDraw);
 
       component.isAutoCountSearchResultVisible$.subscribe((value) => {
         expect(value).toEqual(false);
@@ -3258,18 +3258,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       const toolsService = TestBed.inject(ToolsService);
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
-      component.onReviewOnDrawing(drawResults);
+      component.onReviewOnDrawing(resultsToDraw);
 
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, drawResults);
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
     }); 
 
     it('should call drawSearchResults command', () => {            
       const toolsService = TestBed.inject(ToolsService);
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
-      component.onDrawAutoCountResults(drawResults);
+      component.onDrawAutoCountResults(resultsToDraw);
 
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, drawResults);
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
     }); 
   });
 

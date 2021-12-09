@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
-import { DrawResults } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -1612,7 +1612,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  drawSearchResults(results: DrawResults) {
+  drawSearchResults(results: ResultsToDraw) {
 
     const matches = results.matches;
 
@@ -1706,7 +1706,7 @@ export class CanvasManager {
     return { x, y };
   }
 
-  drawReviewResults(resultsBySearchId: DrawResults) {
+  drawReviewResults(resultsBySearchId: ResultsToDraw) {
     this.activeCanvasService.setReviewOnDrawingInProgress(true);
 
     const results = resultsBySearchId.matches;
