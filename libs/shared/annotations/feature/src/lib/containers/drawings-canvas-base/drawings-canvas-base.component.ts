@@ -1,5 +1,4 @@
 import { Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { ToolsService, ToolsProvider } from '@hcworkspace/shared/canvas-framework/feature';
 import {
   CanvasCallback,
   CanvasCommand, CANVAS_CALLBACK, COMMAND,
@@ -10,9 +9,12 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { DeletePreventedCallbackData, SaveWorkspaceCallbackData, ActiveCanvasService, TOOLS, SaveType, CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
+import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
+import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/shared/drawings/feature';
+import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import * as _ from 'lodash';
@@ -23,8 +25,6 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { ReviewResults, SearchResult } from '@hcworkspace/shared/autocount/model';
-import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 @Component({
   selector: 'mep-drawings-canvas-base',
@@ -88,6 +88,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   SPACE_BAR: string = 'Space';
   readonly autoCountSearchResultPopupId = 'autoCountSearchResultPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
+  isMergeToastShown = false;
 
   autoCountToastContent: string;
   autoCountToastCancelButton: string;
@@ -148,13 +149,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   @HostListener('window:keyup', ['$event'])
   handleKeyUp(event: KeyboardEvent) {
     if (event.code === this.SPACE_BAR && this.activeTool === 'connectedLine' && this.isAddersAndElevationsEnabled) {
-      this.toggleAdderElevationPane(!this.showAdderElevationPane);
-      if (this.adderElevationMode === 'Adder') {
-        this.toggleAdderMode(!this.isInAdderMode);
-      }
-      if (this.adderElevationMode === 'Elevation') {
-        this.toggleAdderMode(false);
-      }
+     this.handleAddersAndElevations();
+    }
+  }
+
+  private handleAddersAndElevations(){
+    this.toggleAdderElevationPane(!this.showAdderElevationPane);
+    if (this.adderElevationMode === 'Adder') {
+      this.toggleAdderMode(!this.isInAdderMode);
+    }
+    if (this.adderElevationMode === 'Elevation') {
+      this.toggleAdderMode(false);
     }
   }
 
@@ -724,9 +729,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.autoCountSearchPopupComponent.init(url, event.data);
         this.isAutoCountSearchPatternVisibleSubject.next(true);
         break;
-      case CANVAS_CALLBACK.toggleAdderModeCallback:
-        this.toggleAdderElevationPane(event.data);
-        this.toggleAdderMode(event.data);
+      case CANVAS_CALLBACK.addersOrElevationsModeCallback:
+        this.handleAddersAndElevations();
+        break;
+      case CANVAS_CALLBACK.activateMergeModeCallback:
+        this.onMergeModeActivated();
         break;
     }
   }
@@ -976,6 +983,14 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
+  onMergeModeActivated(): void {
+    this.isMergeToastShown = true;
+  }
+
+  onMergeModeCancelled(): void {
+    this.isMergeToastShown = false;
+  }
+
   toggleAdderMode(state: boolean): void {
     this.isInAdderMode = state;
   }
@@ -1162,7 +1177,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.adderCanvasValue = this.canvasSettingsAdderValue;
   }
 
-  onReviewOnDrawing(e: ReviewResults): void {
+  onReviewOnDrawing(e: ResultsToDraw): void {
     this.isAutoCountSearchResultVisibleSubject.next(false);
     const command = this.toolsService.buildSimpleCommand(COMMAND.drawReviewResults, e);
     this.setActiveCommand(command);
@@ -1170,6 +1185,11 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
   private cancelRun(): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.cancelRun, null);
+    this.setActiveCommand(command);
+  }
+
+  onDrawAutoCountResults(e: ResultsToDraw): void {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
     this.setActiveCommand(command);
   }
 }

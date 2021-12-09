@@ -641,6 +641,10 @@
       "cancelButton": "Annuler",
       "contentReviewOnDrawing" : "Révision du dessin en cours",
       "cancelButtonReviewOnDrawing" : "Finir la révision"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Sélectionner l'annotation à fusionner",
+      "cancelButton": "Annuler"
     }
   },
   "autoCount": {
@@ -781,7 +785,8 @@
     "replaceItem": {
       "title": "Remplacer l'article",
       "findAMatchTitle": "[Find A Match]",
-      "itemToReplaceTitle": "Article à remplacer"
+      "itemToReplaceTitle": "Article à remplacer",
+      "selectedReplacementItemTitle": "[Selected Replacement]"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"

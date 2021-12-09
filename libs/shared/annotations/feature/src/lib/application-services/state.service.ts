@@ -1,4 +1,5 @@
-import { CanvasSettings, Scale } from "@hcworkspace/data-models/estimate-models";
+import { Scale } from "@hcworkspace/data-models/estimate-models";
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { LayerNode } from "@hcworkspace/shared/layers/data-access";
