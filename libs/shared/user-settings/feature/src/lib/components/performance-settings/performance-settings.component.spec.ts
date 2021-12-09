@@ -1,6 +1,8 @@
 import { SimpleChange } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { PerformanceSettings } from '@hcworkspace/shared/user-settings/model';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxTabPanelModule } from 'devextreme-angular';
 
 import { PerformanceSettingsComponent } from './performance-settings.component';
@@ -10,23 +12,25 @@ describe('PerformanceSettingsComponent', () => {
   let fixture: ComponentFixture<PerformanceSettingsComponent>;
   const formBuilder: FormBuilder = new FormBuilder();
 
-  const perfData = <any>{
-    performanceLevel: 'Default',
-    useCaching: false,
-    isSkip: false,
-    isKeepCaching: false,
-    cacheDuration: 500
-  }
+  let perfData: PerformanceSettings;
 
   beforeEach(async () => {
+    perfData = {
+      performanceLevel: 'Default',
+      useCaching: false,
+      isSkip: false,
+      isKeepCaching: false,
+      cacheDuration: 500,
+    };
+
     await TestBed.configureTestingModule({
-      imports: [FormsModule, ReactiveFormsModule, DxTabPanelModule],
+      imports: [TranslocoTestingModule, FormsModule, ReactiveFormsModule, DxTabPanelModule],
       declarations: [PerformanceSettingsComponent],
       providers: [
-        { provide: FormBuilder, useFactory: () => formBuilder }
-      ]
-    })
-      .compileComponents();
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: FormBuilder, useFactory: () => formBuilder },
+      ],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -55,62 +59,175 @@ describe('PerformanceSettingsComponent', () => {
       expect(component.createFormObject).not.toHaveBeenCalled();
     });
 
-    it('should call formValuesChanges when form is not valid', waitForAsync(() => {
-      spyOn(component, 'formValuesChanges').and.callThrough();
-      component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
-      fixture.detectChanges();
-      component.performanceSettingsForm.controls['performanceLevel'].setValue('Custom');
-      component.performanceSettingsForm.controls['cacheDuration'].setValue(10);
-      expect(component.formValuesChanges).toHaveBeenCalled();
-    }));
+    it(
+      'should call formValuesChanges when form is not valid',
+      waitForAsync(() => {
+        spyOn(component, 'formValuesChanges').and.callThrough();
+        component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
+        fixture.detectChanges();
+        component.performanceSettingsForm.controls['performanceLevel'].setValue('Custom');
+        component.performanceSettingsForm.controls['cacheDuration'].setValue(10);
+        expect(component.formValuesChanges).toHaveBeenCalled();
+      })
+    );
 
-    it('should call formValuesChanges when form is valid', waitForAsync(() => {
-      spyOn(component, 'formValuesChanges').and.callThrough();
-      component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
-      fixture.detectChanges();
-      component.performanceSettingsForm.controls['performanceLevel'].setValue('Custom');
-      component.performanceSettingsForm.controls['isSkip'].setValue(true);
-      component.performanceSettingsForm.controls['cacheDuration'].setValue(600);
-      expect(component.formValuesChanges).toHaveBeenCalled();
+    it(
+      'should call formValuesChanges when form is valid',
+      waitForAsync(() => {
+        spyOn(component, 'formValuesChanges').and.callThrough();
+        component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
+        fixture.detectChanges();
+        component.performanceSettingsForm.controls['performanceLevel'].setValue('Custom');
+        component.performanceSettingsForm.controls['isSkip'].setValue(true);
+        component.performanceSettingsForm.controls['cacheDuration'].setValue(600);
+        expect(component.formValuesChanges).toHaveBeenCalled();
+      })
+    );
+  });
+
+  describe('formValuesChanges()', () => {
+    it('should save form value including disabled fields', fakeAsync(() => {
+      spyOn(component.performanceSettingsChanged, 'emit');
+      component.performanceSettingsForm = component.formBuilder.group({
+        performanceLevel: ['Faster'],
+        isSkip: [true],
+        isKeepCaching: [true],
+        cacheDuration: [750],
+      });
+
+      component.formValuesChanges();
+      component.performanceSettingsForm.get('performanceLevel').setValue('Fastest');
+      component.performanceSettingsForm.get('isSkip').disable();
+      component.performanceSettingsForm.get('isKeepCaching').disable();
+      component.performanceSettingsForm.get('cacheDuration').disable();
+      tick(1001);
+
+      expect(component.performanceSettingsChanged.emit).toHaveBeenCalledWith({
+        value: {
+          performanceSettings: {
+            performanceLevel: 'Fastest',
+            useCaching: true,
+            isSkip: true,
+            isKeepCaching: true,
+            cacheDuration: 750,
+          },
+        },
+      });
     }));
   });
 
   describe('onPerformanceLevelChange()', () => {
+    describe('if performance level is Custom', () => {
+      it('should enable custom controls', () => {
+        component.createFormObject();
+        component.performanceSettingsForm.get('isSkip').disable();
+        component.performanceSettingsForm.get('isKeepCaching').disable();
+        component.performanceSettingsForm.get('cacheDuration').disable();
 
-    it('should call onPerformanceLevelChange when Faster is selected', () => {
-      component.performanceSettingsViewModel = perfData;
-      component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, undefined) });
-      component.performanceSettingsForm.controls['performanceLevel'].setValue('Faster');
+        component.onPerformanceLevelChange({
+          target: { value: 'Custom' },
+        });
 
-      component.onPerformanceLevelChange({ target: { value: 'Faster' } });
-      expect(component.performanceSettingsForm.get('performanceLevel').value).toEqual('Faster');
+        expect(component.performanceSettingsForm.get('isSkip').enabled).toBe(true);
+        expect(component.performanceSettingsForm.get('isKeepCaching').enabled).toBe(true);
+        expect(component.performanceSettingsForm.get('cacheDuration').enabled).toBe(true);
+      });
     });
 
-    it('should call onPerformanceLevelChange when Fastest is selected', () => {
-      const updatedPerfData = <any>{
-        performanceLevel: 'Fastest',
-        useCaching: false,
-        isSkip: false,
-        isKeepCaching: false,
-        cacheDuration: 500
-      }
-      component.performanceSettingsViewModel = updatedPerfData;
-      component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, updatedPerfData, undefined) });
-      
-      component.onPerformanceLevelChange({ target: { value: 'Fastest' } });
-      expect(component.performanceSettingsForm.value.performanceLevel).toEqual('Fastest');
+    describe('if performance level is Faster', () => {
+      it('should disable custom controls', () => {
+        component.createFormObject();
+        component.performanceSettingsForm.get('isSkip').enable();
+        component.performanceSettingsForm.get('isKeepCaching').enable();
+        component.performanceSettingsForm.get('cacheDuration').enable();
+
+        component.onPerformanceLevelChange({
+          target: { value: 'Faster' },
+        });
+
+        expect(component.performanceSettingsForm.get('isSkip').enabled).toBe(false);
+        expect(component.performanceSettingsForm.get('isKeepCaching').enabled).toBe(false);
+        expect(component.performanceSettingsForm.get('cacheDuration').enabled).toBe(false);
+      });
+
+      it('should set the appropriate control values', () => {
+        component.createFormObject();
+        component.performanceSettingsForm.get('isSkip').setValue(null);
+        component.performanceSettingsForm.get('isKeepCaching').setValue(null);
+        component.performanceSettingsForm.get('cacheDuration').setValue(null);
+
+        component.onPerformanceLevelChange({
+          target: { value: 'Faster' },
+        });
+
+        expect(component.performanceSettingsForm.get('isSkip').value).toBe(false);
+        expect(component.performanceSettingsForm.get('isKeepCaching').value).toBe(false);
+        expect(component.performanceSettingsForm.get('cacheDuration').value).toBe(750);
+      });
     });
 
-    it('should call onPerformanceLevelChange, When the performance level Value is empty and the user changes to Custom then assign Custom to performance level', () => {
-      component.ngOnChanges({ performanceSettingsViewModel: new SimpleChange(true, perfData, null) });
-      component.performanceSettingsForm.value.adderValue = null;
-      component.performanceSettingsForm.controls['performanceLevel'].setValue('Custom');
-     
-      component.onPerformanceLevelChange({ target: { value: 'Custom' } });
-      expect(component.performanceSettingsForm.value.performanceLevel).toEqual('Custom');
+    describe('if performance level is Fastest', () => {
+      it('should disable custom controls', () => {
+        component.createFormObject();
+        component.performanceSettingsForm.get('isSkip').enable();
+        component.performanceSettingsForm.get('isKeepCaching').enable();
+        component.performanceSettingsForm.get('cacheDuration').enable();
+
+        component.onPerformanceLevelChange({
+          target: { value: 'Fastest' },
+        });
+
+        expect(component.performanceSettingsForm.get('isSkip').enabled).toBe(false);
+        expect(component.performanceSettingsForm.get('isKeepCaching').enabled).toBe(false);
+        expect(component.performanceSettingsForm.get('cacheDuration').enabled).toBe(false);
+      });
+
+      it('should set the appropriate control values', () => {
+        component.createFormObject();
+        component.performanceSettingsForm.get('isSkip').setValue(null);
+        component.performanceSettingsForm.get('isKeepCaching').setValue(null);
+        component.performanceSettingsForm.get('cacheDuration').setValue(null);
+
+        component.onPerformanceLevelChange({
+          target: { value: 'Fastest' },
+        });
+
+        expect(component.performanceSettingsForm.get('isSkip').value).toBe(true);
+        expect(component.performanceSettingsForm.get('isKeepCaching').value).toBe(true);
+        expect(component.performanceSettingsForm.get('cacheDuration').value).toBe(750);
+      });
+    });
+
+    describe('if performance level is Default', () => {
+      it('should disable custom controls', () => {
+        component.createFormObject();
+        component.performanceSettingsForm.get('isSkip').enable();
+        component.performanceSettingsForm.get('isKeepCaching').enable();
+        component.performanceSettingsForm.get('cacheDuration').enable();
+
+        component.onPerformanceLevelChange({
+          target: { value: 'Default' },
+        });
+
+        expect(component.performanceSettingsForm.get('isSkip').enabled).toBe(false);
+        expect(component.performanceSettingsForm.get('isKeepCaching').enabled).toBe(false);
+        expect(component.performanceSettingsForm.get('cacheDuration').enabled).toBe(false);
+      });
+
+      it('should set the appropriate control values', () => {
+        component.createFormObject();
+        component.performanceSettingsForm.get('isSkip').setValue(null);
+        component.performanceSettingsForm.get('isKeepCaching').setValue(null);
+        component.performanceSettingsForm.get('cacheDuration').setValue(null);
+
+        component.onPerformanceLevelChange({
+          target: { value: 'Default' },
+        });
+
+        expect(component.performanceSettingsForm.get('isSkip').value).toBe(false);
+        expect(component.performanceSettingsForm.get('isKeepCaching').value).toBe(false);
+        expect(component.performanceSettingsForm.get('cacheDuration').value).toBe(500);
+      });
     });
   });
-
- 
-
 });

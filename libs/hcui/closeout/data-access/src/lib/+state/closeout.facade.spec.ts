@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst, hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
+import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
