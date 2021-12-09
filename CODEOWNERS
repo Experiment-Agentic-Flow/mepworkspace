@@ -98,6 +98,9 @@ libs/shared/layers/	                                              @@Panthers @@P
 libs/takeoff/	                                                    @@EstimationGroup
 libs/ui-common/	                                                  @@EstimationGroup
 libs/utils-common/	                                              @@EstimationGroup
+libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-audit-trail-item-replace/	@@Quantum
+libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-selected-replacement-item-grid/	@@Quantum
+libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-item-to-replace-grid/	@@Quantum
 
 apps/hangers/			  	   @@Pulsar
 apps/hangers-e2e/		       @@Pulsar

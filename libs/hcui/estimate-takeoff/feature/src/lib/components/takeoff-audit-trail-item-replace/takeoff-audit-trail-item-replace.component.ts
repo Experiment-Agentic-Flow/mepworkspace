@@ -32,8 +32,8 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   FAVORITES_PROVIDER_KEY = 'favorites';
   contentSearchOptions = new ContentSearchOptions();
   itemsDataSource: DataSource;
-  isSpinnerVisible = false;
   selectedLineItem$: Observable<EstimateLineItem>;
+  selectedReplacementItem: EstimateLineItem;
   private activeToolbarItemSubject = new BehaviorSubject(ToolbarOptions.Search);
   activeToolbarItem$ = this.activeToolbarItemSubject.asObservable();
   private enableReplaceItemButton = new BehaviorSubject<boolean>(false);
@@ -41,7 +41,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
-  selectedItemData: EstimateLineItem;
 
   constructor(
     private stateService: StateService,
@@ -75,7 +74,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.selectedLineItem$ = this.estimateTakeoffFacade.selectedLineItem$;
     this.estimateTakeoffFacade.selectedLineItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedLineItem) => {
-      this.selectedItemData = selectedLineItem;
+      this.selectedReplacementItem = selectedLineItem;
       if (selectedLineItem != null) {
         this.showMepBusyForSelection.next(false);
         this.enableReplaceItemButton.next(true);
@@ -137,7 +136,7 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
   onReplaceItemClicked() {
     this.estimateItemService
-      .replaceEstimateLineItem(this.itemToReplace.id, this.selectedItemData)
+      .replaceEstimateLineItem(this.itemToReplace.id, this.selectedReplacementItem)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(
         () => {
