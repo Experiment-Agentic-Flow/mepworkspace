@@ -1,5 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { hot, readFirst } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
+import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { MepAuthenticateGuard } from '../guards/mep-authenticate.guard';

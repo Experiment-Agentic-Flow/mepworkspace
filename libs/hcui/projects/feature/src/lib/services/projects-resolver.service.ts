@@ -1,20 +1,16 @@
-import { Resolve } from '@angular/router';
-import { merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { mapTo, take } from 'rxjs/operators';
+import { Resolve } from '@angular/router';
+import { loadProjectsFailure, loadProjectsSuccess, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/shared/projects/data-access';
-import { HcuiStateService } from '../application-services/state.service';
+import { merge } from 'rxjs';
+import { mapTo, take } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProjectsResolverService implements Resolve<boolean> {
-  constructor(
-    private actions$: Actions,
-    private projectsFacade: ProjectsFacade,
-    private stateService: HcuiStateService
-  ) {}
+  constructor(private actions$: Actions, private projectsFacade: ProjectsFacade, private stateService: StateService) {}
 
   resolve() {
     this.stateService.license$.subscribe((license) => {

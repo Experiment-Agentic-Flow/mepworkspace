@@ -577,6 +577,10 @@
       "adder": {
         "enable": "Addierer aktivieren",
         "disable": "Addierer deaktivieren"
+      },
+      "elevation": {
+        "enable": "Höhe aktivieren",
+        "disable": "Höhe deaktivieren"
       }
     },
     "drawingScale": {
@@ -649,11 +653,18 @@
       "confidenceLabel": "Konfidenz",
       "closeButton": "Schliessen",
       "drawResultsButton": "Ergebnisse zeichnen",
-      "selectAllResults": "Alle Ergebnisse auswählen",
-      "uncountedResults": "ungezählte Suchergebnisse"
+      "uncountedResults": "ungezählte Suchergebnisse",
+      "reviewOnDrawingButton":"Überprüfung auf Zeichnung",
+      "selectAllResults": "Alle Ergebnisse auswählen"      
     },
     "autoCountToast": {
       "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
+      "cancelButton": "Abbrechen",
+      "contentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
+      "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Zusammenzuführende Anmerkung auswählen",
       "cancelButton": "Abbrechen"
     }
   },
@@ -796,7 +807,8 @@
     "replaceItem": {
       "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]",
-      "itemToReplaceTitle": "Zu ersetzender Artikel"
+      "itemToReplaceTitle": "Zu ersetzender Artikel",
+      "selectedReplacementItemTitle": "[Selected Replacement]"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"

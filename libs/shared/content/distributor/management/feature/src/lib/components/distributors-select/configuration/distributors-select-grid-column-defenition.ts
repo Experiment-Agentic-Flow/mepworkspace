@@ -4,13 +4,13 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
 
 @Injectable()
-export class PriceSettingsDistributorsGridColumnDefinition {
+export class DistributorsSelectGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',
-      caption: this.translocoService.translate('distributorPricing.distributorsGrid.distributorName'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorName'),
       sortIndex: 0,
       sortOrder: 'asc',
     });
@@ -19,14 +19,14 @@ export class PriceSettingsDistributorsGridColumnDefinition {
   get distributorId(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorId',
-      caption: this.translocoService.translate('distributorPricing.distributorsGrid.distributorId'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorId'),
     });
   }
 
   get distributorAddress(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'distributorAddress',
-      caption: this.translocoService.translate('distributorPricing.distributorsGrid.distributorAddress'),
+      caption: this.translocoService.translate('distributorManagement.distributorsGrid.distributorAddress'),
       customCellTemplate: {
         templateName: 'addressTemplate',
         component: DistributorAddressCellTemplateComponent,

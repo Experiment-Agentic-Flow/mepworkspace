@@ -1,5 +1,5 @@
 <div class="new-drawings-container" *ngIf="enableNewDrawingList$ | async">
-  <mep-new-drawing-list></mep-new-drawing-list>
+  <mep-drawing-grid></mep-drawing-grid>
 </div>
 
 <div class="row" id="select-drawings-row" *ngIf="!(enableNewDrawingList$ | async) "  [ngClass]="{ 'drawing-large': !(showSelectSystems$ | async) }">
