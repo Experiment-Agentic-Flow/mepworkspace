@@ -46,7 +46,10 @@
       "drawScale": "Draw Scale",
       "dimension": "Dimension",
       "noScale": "No Scale",
-      "unitOfMeasurement": "Unit of Measurement"
+      "unitOfMeasurement": "Unit of Measurement",
+      "isometricScaleName": "Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
     }
   },
   "newDrawingList": {

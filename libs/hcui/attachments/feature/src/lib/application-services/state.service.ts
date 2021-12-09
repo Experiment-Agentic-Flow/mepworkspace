@@ -1,4 +1,4 @@
-import { ProjectResponse } from '@hcworkspace/hcui/projects/model';
+import { ProjectResponse } from '@hcworkspace/shared/projects/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {

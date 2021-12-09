@@ -1,10 +1,57 @@
 import { fabric } from 'fabric';
 import { AnnotationCanvas } from 'fabric/fabric-impl';
 import { CalibrationKnownLength } from '@hcworkspace/shared/annotations/model';
+import { PositionSettings } from '../extensions/fabric.extensions.annotation-canvas';
 
 export default class ActiveCanvas {
+  static backgroundCanvas: AnnotationCanvas;
   static canvas: AnnotationCanvas;
   static foregroundCanvas: AnnotationCanvas;
+
+  static setPosition(settings: PositionSettings) {
+    ActiveCanvas.backgroundCanvas.setPosition(settings);
+    ActiveCanvas.canvas.requestSetPosition(settings);
+    ActiveCanvas.foregroundCanvas.setPosition(settings);
+  }
+
+  private static setPositionFromBackground() {
+    const vpt = ActiveCanvas.backgroundCanvas.viewportTransform;
+    const backgroundPosition: PositionSettings = {
+      scale: vpt[0],
+      x: vpt[4],
+      y: vpt[5],
+    };
+    ActiveCanvas.canvas.requestSetPosition(backgroundPosition);
+    ActiveCanvas.foregroundCanvas.setPosition(backgroundPosition);
+
+    ActiveCanvas.requestRenderAll();
+  }
+
+  static absolutePan(point: fabric.IPoint) {
+    ActiveCanvas.backgroundCanvas.absolutePan(point);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static relativePan(point: fabric.IPoint) {
+    ActiveCanvas.backgroundCanvas.relativePan(point);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static setZoom(zoom: number) {
+    ActiveCanvas.backgroundCanvas.setZoom(zoom);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static zoomToPoint(point: fabric.IPoint, zoom: number) {
+    ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
+    ActiveCanvas.setPositionFromBackground();
+  }
+
+  static requestRenderAll() {
+    ActiveCanvas.backgroundCanvas.requestRenderAll();
+    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.foregroundCanvas.requestRenderAll();
+  }
 
   static locked = false;
 
@@ -43,7 +90,7 @@ export default class ActiveCanvas {
 
   static calibratingScale = false;
   static adderValue = 0;
-  static adderMode = false;
+  static isInAdderMode = false;
 
   static groupMode = true;
   static nextLinkedView: any = null;

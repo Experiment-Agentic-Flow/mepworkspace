@@ -130,7 +130,7 @@ export default class PatternSearchTool extends AnnotationTool {
   }
 
   private calculatePatternArea(object: fabric.Rect) {
-    const img = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
 
     const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
     const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;

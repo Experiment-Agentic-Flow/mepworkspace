@@ -1,5 +1,5 @@
 
-import { CanvasSettings, PerformanceSettings, UserAppData, UserData } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PerformanceSettings } from '@hcworkspace/shared/user-settings/model';
 import * as UserSettingsActions from '../+state/user-settings.actions';
 
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';

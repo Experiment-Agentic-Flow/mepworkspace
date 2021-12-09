@@ -1,17 +1,39 @@
+import { Injectable, OnDestroy } from '@angular/core';
+import { CanvasRenderSettings } from '@hcworkspace/shared/user-settings/model';
 import { fabric } from 'fabric';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
-export const renderSettings = {
-  useCaching: false,
-  skipCache: false,
-  keepCaching: false,
-  cacheMs: 500,
-};
+@Injectable({
+  providedIn: 'root',
+})
+export class FabricExtensionsAnnotationCanvas implements OnDestroy {
+  private renderSettings: CanvasRenderSettings = {
+    useCaching: false,
+    isSkip: false,
+    isKeepCaching: false,
+    cacheDuration: 500,
+  };
 
-export class FabricExtensionsAnnotationCanvas {
-  static initialize(force = false) {
+  private readonly unsubscribe = new Subject();
+
+  constructor(stateService: StateService) {
+    stateService.renderSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((renderSettings) => {
+      Object.assign(this.renderSettings, renderSettings);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+  }
+
+  initialize(force = false) {
     if (!force && fabric.AnnotationCanvas) {
       return;
     }
+
+    const renderSettings = this.renderSettings;
 
     const extension: Partial<fabric.AnnotationCanvas> = {
       searchPossibleTarget(possibleTarget: fabric.Object, pointer: { x: number; y: number }): boolean {
@@ -120,7 +142,7 @@ export class FabricExtensionsAnnotationCanvas {
         }
 
         this.isRendering = fabric.util.requestAnimFrame(() => {
-          if (renderSettings.skipCache) {
+          if (renderSettings.isSkip) {
             const ctx = this.contextContainer;
             this.clearContext(ctx);
           } else {
@@ -137,7 +159,7 @@ export class FabricExtensionsAnnotationCanvas {
         this.skipTargetFind = true;
 
         if (this.isUpdatingRenderAllCache) {
-          if (renderSettings.keepCaching) {
+          if (renderSettings.isKeepCaching) {
             clearTimeout(this.isUpdatingRenderAllCache);
           } else {
             return;
@@ -166,7 +188,7 @@ export class FabricExtensionsAnnotationCanvas {
             clearTimeout(this.isUpdatingRenderAllCache);
             this.isUpdatingRenderAllCache = 0;
           });
-        }, renderSettings.cacheMs || 500) as any) as number;
+        }, renderSettings.cacheDuration || 500) as any) as number;
       },
 
       _shouldClearSelection(e: Event, target: fabric.Object) {
@@ -224,13 +246,19 @@ declare global {
        * @note This is possibly an expensive call: setting the viewport transform will update coordinates for all canvas objects.
        */
       setCanvasPanZoom(this: AnnotationCanvas, absolutePanX: number, absolutePanY: number, zoomValue: number);
-      getCanvasPanZoom(this: AnnotationCanvas);
-      setPosition(this: AnnotationCanvas, settings: PositionSettings);
-      requestSetPosition(this: AnnotationCanvas, settings: PositionSettings);
-      renderAllFromCache(this: AnnotationCanvas);
+      getCanvasPanZoom(
+        this: AnnotationCanvas
+      ): {
+        zoomValue: number;
+        absolutePanX: number;
+        absolutePanY: number;
+      };
       buildAllCache(this: AnnotationCanvas);
+      renderAllFromCache(this: AnnotationCanvas);
       requestRenderAllFromCache(this: AnnotationCanvas);
+      requestSetPosition(this: AnnotationCanvas, settings: PositionSettings);
       requestUpdatePanZoomAndRenderAllCache(this: AnnotationCanvas);
+      setPosition(this: AnnotationCanvas, settings: PositionSettings);
       _shouldClearSelection(this: AnnotationCanvas, e: Event, target: fabric.Object);
       callSuper(method: string);
       callSuper(method: string, e: Event, target: fabric.Object);

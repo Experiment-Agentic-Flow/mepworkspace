@@ -1,5 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { readFirst, hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
+import { readFirst } from '@nrwl/angular/testing/src/testing-utils';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { EMPTY, Observable, of } from 'rxjs';
 import { AntiFeatureFlagGuard } from './anti-feature-flag.guard';
