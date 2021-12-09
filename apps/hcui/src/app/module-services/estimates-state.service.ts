@@ -105,10 +105,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.applicationId$ = of(environment.applicationId);
   }
 
-  resetLastUserWbsNode() {
-    this.wbsFacade.resetLastUserWbsNode();
-  }
-
   setProjectId(projectId: string) {
     this.projectsFacade.selectProject(projectId);
   }

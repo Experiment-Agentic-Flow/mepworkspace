@@ -4,10 +4,9 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsPartialState, ProjectsState } from './projects.reducer';
 import { ProjectsFacade } from './projects.facade';
-import { ProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { projectsQuery } from './projects.selectors';
 import { of } from 'rxjs';
-import { SaveProjectConfig } from '@hcworkspace/hcui/projects/model';
+import { ProjectStatus, SaveProjectConfig } from '@hcworkspace/shared/projects/model';
 
 describe('ProjectsFacade', () => {
   const initialState: ProjectsState = {
@@ -48,7 +47,7 @@ describe('ProjectsFacade', () => {
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(ProjectsFacade);
 
-    subject.setCustomersConnectLicenseId('ACC_123','SKU_TEST');
+    subject.setCustomersConnectLicenseId('ACC_123', 'SKU_TEST');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'SKU_TEST' })
@@ -104,7 +103,7 @@ describe('ProjectsFacade', () => {
 
     subject.loadUsersForProject("123456");
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUsersForProject({projectId: "123456"}));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.loadUsersForProject({ projectId: "123456" }));
   });
 
   it('clearSelectedProjectUsers should dispatch a clearSelectedProjectUsers action', () => {

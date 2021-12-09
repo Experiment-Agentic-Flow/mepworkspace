@@ -1,7 +1,7 @@
 import { combineLatest } from 'rxjs';
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { EstimateLineItem, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffItemBasicDetail } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -252,6 +252,7 @@ export class TakeoffDuplicateItemComponent implements OnInit, OnChanges, OnDestr
   private updateDuplicateLineItem(estimateLineItem: EstimateLineItem) {
     estimateLineItem.id = Guid.create().toString();
     estimateLineItem.annotationGroupId = null;
+    estimateLineItem.origin = Origin.Manual;
     let wbsNodes: WbsNodeExtended[] = [];
     if (this.duplicateAuditTrailForm.value.workBreakdowns != null) {
       wbsNodes = Object.values(this.duplicateAuditTrailForm.value.workBreakdowns);

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -12,6 +12,8 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
+  @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -19,6 +21,9 @@ export class AutoCountSearchResultComponent {
   ignoreCounted = false;
   allResultsSelected = false;
   private searchResults$: Observable<SearchResult[]>;
+  private searchResult: SearchResult;
+  private currentSearchConfidence = 1;
+  private currentConfidence = 1;
 
   constructor(private autocountFacade: AutocountFacade, private translocoService: TranslocoService) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
@@ -37,6 +42,10 @@ export class AutoCountSearchResultComponent {
         return;
       }
 
+      this.searchResult = searchResult;
+
+      this.currentSearchConfidence = searchResult.confidence * 100;
+
       searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
 
       searchResult.matches.forEach((match) => (match.selected = true));
@@ -44,9 +53,11 @@ export class AutoCountSearchResultComponent {
 
       this.remainingSelectionCount = searchResult.matches.length; // TODO: will be updated in a future story
 
-      this.filteredMatches = searchResult.matches.filter(
-        (match) => !(searchResult.matches && this.ignoreCounted && match.counted)
-      );
+      this.filteredMatches = searchResult.matches.filter((match) => !(this.ignoreCounted && match.counted));
+
+      if (this.currentSearchConfidence !== this.currentConfidence) {
+        this.onChangedSearchConfidence(this.currentConfidence);
+      }
     });
   }
 
@@ -58,5 +69,36 @@ export class AutoCountSearchResultComponent {
 
   isValidDate(date: string): boolean {
     return date && !isNaN(new Date(date).getDate());
+  }
+
+  onReviewOnDrawing() {
+    const reviewResults: ResultsToDraw = {
+      searchId: this.searchResult.searchId,
+      matches: this.filteredMatches
+    };
+    this.reviewOnDrawing.emit(reviewResults);
+  }
+
+  formatConfidence(value: number) {
+    return value + '%';
+  }
+
+  onChangedSearchConfidence(confidence: number) {
+    this.filteredMatches.forEach((match) => {
+      const matchConfidence = match.confidence * 100;
+      match.selected = matchConfidence >= confidence;
+    });
+  }
+
+  onDrawSearchResults() {
+    const selectedMatches = this.filteredMatches.filter((match) => match.selected === true);
+    if (Array.isArray(selectedMatches) && selectedMatches.length) {
+      const resultsToDraw: ResultsToDraw = {
+        searchId: this.searchResult.searchId,
+        matches: selectedMatches
+      }
+      this.drawAutoCountResults.emit(resultsToDraw);
+      this.close.emit();
+    }
   }
 }

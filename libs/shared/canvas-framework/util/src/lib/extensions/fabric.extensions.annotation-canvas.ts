@@ -11,9 +11,9 @@ import { StateService } from '../application-services/state.service';
 export class FabricExtensionsAnnotationCanvas implements OnDestroy {
   private renderSettings: CanvasRenderSettings = {
     useCaching: false,
-    skipCache: false,
-    keepCaching: false,
-    cacheMs: 500,
+    isSkip: false,
+    isKeepCaching: false,
+    cacheDuration: 500,
   };
 
   private readonly unsubscribe = new Subject();
@@ -142,7 +142,7 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
         }
 
         this.isRendering = fabric.util.requestAnimFrame(() => {
-          if (renderSettings.skipCache) {
+          if (renderSettings.isSkip) {
             const ctx = this.contextContainer;
             this.clearContext(ctx);
           } else {
@@ -159,7 +159,7 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
         this.skipTargetFind = true;
 
         if (this.isUpdatingRenderAllCache) {
-          if (renderSettings.keepCaching) {
+          if (renderSettings.isKeepCaching) {
             clearTimeout(this.isUpdatingRenderAllCache);
           } else {
             return;
@@ -188,7 +188,7 @@ export class FabricExtensionsAnnotationCanvas implements OnDestroy {
             clearTimeout(this.isUpdatingRenderAllCache);
             this.isUpdatingRenderAllCache = 0;
           });
-        }, renderSettings.cacheMs || 500) as any) as number;
+        }, renderSettings.cacheDuration || 500) as any) as number;
       },
 
       _shouldClearSelection(e: Event, target: fabric.Object) {

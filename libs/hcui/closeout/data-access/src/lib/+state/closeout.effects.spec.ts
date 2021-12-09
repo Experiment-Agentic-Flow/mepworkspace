@@ -9,7 +9,7 @@ import { NxModule } from '@nrwl/angular';
 import { Observable, of, throwError } from 'rxjs';
 import { StoreModule } from '@ngrx/store';
 import { TestBed } from '@angular/core/testing';
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold, hot } from 'jasmine-marbles';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 

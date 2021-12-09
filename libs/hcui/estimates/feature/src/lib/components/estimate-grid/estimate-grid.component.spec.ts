@@ -95,7 +95,6 @@ describe('EstimateGridComponent', () => {
       selectedProjectId$: of(''),
       applicationId$: of(ApplicationType.Mep),
       featureCreateJobs$: of(),
-      resetLastUserWbsNode: () => {},
       resetUsedWorkBreakdowns:() => {}
     };
 
@@ -141,9 +140,6 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
 
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
       component.onSelectionChanged(of([]));
@@ -161,9 +157,6 @@ describe('EstimateGridComponent', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
-
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
 
       const fixture = TestBed.createComponent(EstimateGridComponent);
       const component = fixture.componentInstance;
@@ -185,9 +178,6 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
 
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
-
       const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
@@ -207,9 +197,6 @@ describe('EstimateGridComponent', () => {
       spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([]));
       spyOnProperty(estimatesFacade, 'loaded$').and.returnValue(of(true));
       const deleteEstimateSpy = spyOn(estimatesFacade, 'deleteEstimate').and.callFake(() => {});
-
-      const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'resetLastUserWbsNode').and.callFake(() => {});
 
       const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
       spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });

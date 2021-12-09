@@ -27,12 +27,12 @@ export default class ActiveCanvas {
     ActiveCanvas.requestRenderAll();
   }
 
-  static absolutePan(point: fabric.Point) {
+  static absolutePan(point: fabric.IPoint) {
     ActiveCanvas.backgroundCanvas.absolutePan(point);
     ActiveCanvas.setPositionFromBackground();
   }
 
-  static relativePan(point: fabric.Point) {
+  static relativePan(point: fabric.IPoint) {
     ActiveCanvas.backgroundCanvas.relativePan(point);
     ActiveCanvas.setPositionFromBackground();
   }
@@ -42,7 +42,7 @@ export default class ActiveCanvas {
     ActiveCanvas.setPositionFromBackground();
   }
 
-  static zoomToPoint(point: fabric.Point, zoom: number) {
+  static zoomToPoint(point: fabric.IPoint, zoom: number) {
     ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
     ActiveCanvas.setPositionFromBackground();
   }
@@ -90,7 +90,7 @@ export default class ActiveCanvas {
 
   static calibratingScale = false;
   static adderValue = 0;
-  static adderMode = false;
+  static isInAdderMode = false;
 
   static groupMode = true;
   static nextLinkedView: any = null;

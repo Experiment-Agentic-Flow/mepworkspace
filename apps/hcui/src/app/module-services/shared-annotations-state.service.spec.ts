@@ -14,6 +14,7 @@ import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimates/model';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
 
 describe('SharedAnnotationStateService', () => {
   const mockDrawingConfig = <any>{
@@ -26,7 +27,8 @@ describe('SharedAnnotationStateService', () => {
 
   const estimatesFacadeStub = {
     selectedEstimateId$: of('id'),
-    selectedEstimateMeasurementSystem$: of()
+    selectedEstimateMeasurementSystem$: of(),
+    isMetric$: of()
   }
 
   const drawingFacadeStub = {
@@ -43,6 +45,7 @@ describe('SharedAnnotationStateService', () => {
     suggestedScale$: of(),
     allDrawings$: of(),
     allScales$: of(),
+    allLayers$: of(),
     convertingDrawings$: of(),
     selectedDrawingIds$: of(),
     pendingConversions$: of(),
@@ -82,6 +85,11 @@ describe('SharedAnnotationStateService', () => {
     setActiveLayer(){}
   }
 
+  const autocountFacadeStub = {
+    setSelectedSearchId() {},
+    selectedSearchId$: of(),
+  };
+
 
   beforeEach(() => {
 
@@ -105,6 +113,7 @@ describe('SharedAnnotationStateService', () => {
         { provide: StylesFacade, useFactory:() => stylesFacadeStub },
         { provide: SharedUserSettingsFacade, useFactory:() => userSettingsFacadeStub },
         { provide: LayersFacade, useFactory:() => layersFacadeStub },
+        { provide: AutocountFacade, useFactory:() => autocountFacadeStub },
       ],
     });
   });
@@ -430,5 +439,28 @@ describe('SharedAnnotationStateService', () => {
     subject.activeLayerId$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual('1');
+  });
+
+  describe('AutocountFacade', () => {
+    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
+      const autocountFacadeStub = TestBed.inject(AutocountFacade);
+      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
+      const subject = TestBed.inject(SharedAnnotationStateService);
+
+      subject.setSelectedSearchId('searchId');
+
+      expect(facadeSpy).toHaveBeenCalledWith('searchId');
+    });
+  }); 
+  
+  describe('isometricScale$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_IsometricScale: value } });
+        const subject = TestBed.inject(SharedAnnotationStateService);
+        expect(subject.isometricScale$).toBeObservable(hot('a', { a: value }));
+      })
+    );
   });
 });

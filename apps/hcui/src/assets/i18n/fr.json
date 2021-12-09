@@ -586,6 +586,7 @@
   "graphicalTakeoff": {
     "addTakeoffButton": "Ajouter",
     "contextMenu": {
+      "addPoint": "Ajouter un point",
       "split": "Fractionner",
       "merge": "Fusionner",
       "commit": "Valider",
@@ -604,6 +605,10 @@
       "adder": {
         "enable": "Activer les additionneurs",
         "disable": "Désactiver les additionneurs"
+      },
+      "elevation": {
+        "enable": "Activer l'élévation",
+        "disable": "Désactiver l'élévation"
       }
     },
     "drawingScale": {
@@ -673,13 +678,21 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Comptage automatique",
       "primarySearchLabel": "Recherche primaire:",
+      "confidenceLabel": "Confiance",
       "closeButton": "Fermer",
       "drawResultsButton": "Dessiner les résultats",
-      "selectAllResults": "Sélectionner tous les résultats",
-      "uncountedResults": "résultats de recherche non comptés"
+      "uncountedResults": "résultats de recherche non comptés",
+      "reviewOnDrawingButton":"Révision du dessin",
+      "selectAllResults": "Sélectionner tous les résultats"     
     },
     "autoCountToast": {
       "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
+      "cancelButton": "Annuler",
+      "contentReviewOnDrawing" : "Révision du dessin en cours",
+      "cancelButtonReviewOnDrawing" : "Finir la révision"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
     }
   },
@@ -821,7 +834,8 @@
     "replaceItem": {
       "title": "Remplacer l'article",
       "findAMatchTitle": "[Find A Match]",
-      "itemToReplaceTitle": "Article à remplacer"
+      "itemToReplaceTitle": "Article à remplacer",
+      "selectedReplacementItemTitle": "[Selected Replacement]"
     },
     "footer": {
       "nextSummary": "Suivant: Aperçu"
@@ -839,7 +853,8 @@
   },
   "origin": {
     "Manual": "Manuel",
-    "Model3D": "Modèle 3D"
+    "Model3D": "Modèle 3D",
+    "Automatic": "Automatique"
   },
   "source": {
     "ItemLibrary": "Bibliothèque d'articles",

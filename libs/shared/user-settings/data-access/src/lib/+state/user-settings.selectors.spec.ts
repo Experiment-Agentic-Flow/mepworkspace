@@ -141,12 +141,12 @@ describe('SharedUserSettingsDataAccess Selectors', () => {
         cacheDuration: 1234,
       };
       const result = userSettingsQuery.getRenderSettings(storeState);
-      expect(result).toEqual({
+      expect(result).toEqual(jasmine.objectContaining({
         useCaching: true,
-        skipCache: true,
-        keepCaching: true,
-        cacheMs: 1234,
-      });
+        isSkip: true,
+        isKeepCaching: true,
+        cacheDuration: 1234,
+      }));
     });
   });
 });

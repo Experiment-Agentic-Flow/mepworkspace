@@ -186,7 +186,7 @@ describe('ConnectedLineTool', () => {
     ActiveTool.setDefaultTool();
     ActiveRun.run = [];
 
-    ActiveCanvas.adderMode = false;
+    ActiveCanvas.isInAdderMode = false;
     ActiveCanvas.adderValue = 0;
     ActiveTool.properties.elevation = 0;
     ActiveRun.valid = false;
@@ -562,7 +562,7 @@ describe('ConnectedLineTool', () => {
       });
 
       it('should build circles and lines with adder value', () => {
-        ActiveCanvas.adderMode = true;
+        ActiveCanvas.isInAdderMode = true;
         ActiveCanvas.adderValue = 45;
 
         connectedLineTool.onMouseUp({ e: event });
@@ -588,30 +588,62 @@ describe('ConnectedLineTool', () => {
         expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
       });
 
-      it('should build circles and add pointText', () => {
-        const pointText = 'sample text';
-        ActiveTool.properties.pointText = pointText;
+      describe('pointText', () => {
+        it('should build circles and add pointText', () => {
+          ActiveCanvas.isInAdderMode = true;
+          const pointText = 'sample text';
+          ActiveTool.properties.pointText = pointText;
+  
+          connectedLineTool.onMouseUp({ e: event });
+  
+          const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+  
+          expect(addedCircle.pointText).toEqual(pointText);
+  
+          const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
+  
+          expect(decorationAttachArgs[0]).toEqual(addedCircle);
+          expect(decoration.attach).toHaveBeenCalledWith(
+            addedCircle,
+            jasmine.objectContaining({
+              specialType: 'textDecoration',
+              text: pointText,
+              position: 'bottom-right'
+            }),
+            true
+          );
+          expect(decorationAttachArgs[2]).toEqual(true);
+  
+          expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+        });
 
-        connectedLineTool.onMouseUp({ e: event });
-
-        const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
-
-        expect(addedCircle.pointText).toEqual(pointText);
-
-        const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
-
-        expect(decorationAttachArgs[0]).toEqual(addedCircle);
-        expect(decoration.attach).toHaveBeenCalledWith(
-          addedCircle,
-          jasmine.objectContaining({
-            specialType: 'textDecoration',
-            text: pointText,
-          }),
-          true
-        );
-        expect(decorationAttachArgs[2]).toEqual(true);
-
-        expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+        it('should set position of point text to top-right if not in addersAndElevationMode', () => {
+          ActiveCanvas.isInAdderMode = false;
+          const pointText = 'sample text';
+          ActiveTool.properties.pointText = pointText;
+  
+          connectedLineTool.onMouseUp({ e: event });
+  
+          const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
+  
+          expect(addedCircle.pointText).toEqual(pointText);
+  
+          const decorationAttachArgs = (decoration.attach as jasmine.Spy).calls.mostRecent().args;
+  
+          expect(decorationAttachArgs[0]).toEqual(addedCircle);
+          expect(decoration.attach).toHaveBeenCalledWith(
+            addedCircle,
+            jasmine.objectContaining({
+              specialType: 'textDecoration',
+              text: pointText,
+              position: 'top-right'
+            }),
+            true
+          );
+          expect(decorationAttachArgs[2]).toEqual(true);
+  
+          expect(addedCircle.showDecorations).toHaveBeenCalledWith(true);
+        });
       });
 
       it('should build multipage circle on continuedRun', () => {
@@ -628,6 +660,7 @@ describe('ConnectedLineTool', () => {
           baseStroke: 'baseStroke',
           baseVertexStroke: 'baseVertexStroke',
           strokeWidth: 'strokeWidth',
+          opacity: 1,
         };
         const mockDrawingCounts = { id: 'mockDrawingCounts' };
         ActiveTool.tool.continuedRun = true;
@@ -653,6 +686,7 @@ describe('ConnectedLineTool', () => {
           detailScaleMultiplier: undefined,
           workspaceId: '',
           elevation: 0,
+          opacity: mockRunInfo.opacity,
         });
 
         const addedCircle = (ActiveCanvas.foregroundCanvas.add as jasmine.Spy).calls.first().args[0];
@@ -929,11 +963,11 @@ describe('ConnectedLineTool', () => {
     });
 
     it('should reset the adder mode', () => {
-      ActiveCanvas.adderMode = true;
+      ActiveCanvas.isInAdderMode = true;
 
       connectedLineTool.endRun({});
 
-      expect(ActiveCanvas.adderMode).toBeFalsy();
+      expect(ActiveCanvas.isInAdderMode).toBeFalsy();
     });
 
     it('should save annotations with the "multiDrawingLink" property on ActiveTool.tool.continuedRun = true', () => {
@@ -950,6 +984,7 @@ describe('ConnectedLineTool', () => {
         baseStroke: 'baseStroke',
         baseVertexStroke: 'baseVertexStroke',
         strokeWidth: 'strokeWidth',
+        opacity: 1,
       };
       ActiveTool.tool.runInfo = mockRunInfo;
       ActiveTool.tool.continuedRun = true;
@@ -1007,6 +1042,7 @@ describe('ConnectedLineTool', () => {
             takeoffId: undefined,
             takeoffItem: undefined,
             vertexStroke: undefined,
+            opacity: undefined,
           },
         },
       });
@@ -1121,12 +1157,12 @@ describe('ConnectedLineTool', () => {
       }
     });
 
-    it('should reset adderMode', () => {
-      ActiveCanvas.adderMode = true;
+    it('should reset adderElevationMode', () => {
+      ActiveCanvas.isInAdderMode = true;
 
       connectedLineTool.cancelRun();
 
-      expect(ActiveCanvas.adderMode).toBeFalsy();
+      expect(ActiveCanvas.isInAdderMode).toBeFalsy();
     });
   });
 

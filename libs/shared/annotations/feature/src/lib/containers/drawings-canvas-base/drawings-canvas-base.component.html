@@ -162,7 +162,7 @@
     [shading]="true"
     [closeOnOutsideClick]="false"
     [showCloseButton]="false"
-    [(visible)]="isAutoCountSearchPatternVisible"
+    [visible]="isAutoCountSearchPatternVisible$ | async"
     (onContentReady)="onContentReady($event)">
     <mep-autocount-search-popup 
       (editSearchArea)="activateAutoCountTool()"
@@ -170,13 +170,16 @@
     </mep-autocount-search-popup>
   </dx-popup>
   <dx-popup id="{{autoCountSearchResultPopupId}}"
-    [(visible)]="isAutoCountSearchResultVisible" 
+    [visible]="isAutoCountSearchResultVisible$ | async" 
     [width]="'1088px'"
     [height]="'532px'" 
     [showTitle]="false" 
     [closeOnOutsideClick]="false" 
     (onContentReady)="onContentReady($event)">
-    <mep-autocount-search-result (close)="onCloseAutoCountSearchResult()">       
+    <mep-autocount-search-result 
+      (close)="onCloseAutoCountSearchResult()" 
+      (reviewOnDrawing)="onReviewOnDrawing($event)"       
+      (drawAutoCountResults)="onDrawAutoCountResults($event)">       
     </mep-autocount-search-result>
   </dx-popup>
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
@@ -198,6 +201,7 @@
       <mep-annotation-filters-panel
         [users]="annotationUsers"
         [filterState]="annotationFilterState"
+        [layers]="annotationLayers"
         (annotationFilterChange)="onAnnotationFilterChange($event)"
       >
       </mep-annotation-filters-panel>
@@ -230,6 +234,7 @@
     (toggleCanvasRefresh)="toggleCanvasRefresh()"
     [isInAdderMode]="isInAdderMode"
     [adderValue]="adderCanvasValue"
+    [adderElevationPaneOpen]="showAdderElevationPane"
   >
   </mep-canvas>
 </div>
@@ -251,5 +256,13 @@
 <mep-autocount-toast-component 
   [isShown]="isAutoCountToasterShown"
   (autoCountToastCancelled)="onAutoCountToastCancelled()"
+  [content]="autoCountToastContent"  
+  [cancelButton] = "autoCountToastCancelButton"
 >
 </mep-autocount-toast-component>
+
+<mep-annotation-merge-toast-component 
+  [isShown]="isMergeToastShown"
+  (mergeToastCancelled)="onMergeModeCancelled()"
+>
+</mep-annotation-merge-toast-component>

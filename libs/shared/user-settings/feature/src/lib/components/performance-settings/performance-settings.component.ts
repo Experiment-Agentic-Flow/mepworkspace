@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { PerformanceLevels, PerformanceSettings } from '@hcworkspace/data-models/estimate-models';
+import { PerformanceLevels, PerformanceSettings } from '@hcworkspace/shared/user-settings/model';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
@@ -13,6 +13,9 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
   @Input() performanceSettingsViewModel: PerformanceSettings;
   @Output() performanceSettingsChanged = new EventEmitter<{ value: { performanceSettings: PerformanceSettings } }>();
 
+  private get performanceLevelControl() {
+    return this.performanceSettingsForm.get('performanceLevel');
+  }
   private get isSkipControl() {
     return this.performanceSettingsForm.get('isSkip');
   }
@@ -40,13 +43,17 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
         return;
       }
 
+      const performanceLevel = this.performanceLevelControl.value;
       const performanceSettings: PerformanceSettings = {
-        ...this.performanceSettingsForm.value,
+        performanceLevel,
+        useCaching: performanceLevel !== 'Default',
+        isSkip: this.isSkipControl.value,
+        isKeepCaching: this.isKeepCachingControl.value,
+        cacheDuration: this.cacheDurationControl.value,
       };
-      performanceSettings.useCaching = performanceSettings.performanceLevel !== 'Default';
 
       this.performanceSettingsChanged.emit({ value: { performanceSettings } });
-      });
+    });
   }
 
   createFormObject() {
@@ -66,7 +73,7 @@ export class PerformanceSettingsComponent implements OnInit, OnChanges {
     this.applyPerformanceLevel(this.performanceSettingsViewModel.performanceLevel);
   }
 
-  onPerformanceLevelChange(e) {
+  onPerformanceLevelChange(e: { target: { value: PerformanceLevels } }) {
     this.applyPerformanceLevel(e.target.value);
   }
 

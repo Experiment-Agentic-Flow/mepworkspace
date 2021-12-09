@@ -45,9 +45,9 @@ describe('SharedUserSettingsDataAccessFacade', () => {
 
   it('renderSettings$ should return selected from store', (done) => {
     const renderSettings: CanvasRenderSettings = {
-      cacheMs: 123,
-      keepCaching: false,
-      skipCache: false,
+      cacheDuration: 123,
+      isKeepCaching: false,
+      isSkip: false,
       useCaching: true,
     };
 
