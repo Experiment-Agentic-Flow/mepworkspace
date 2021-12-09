@@ -52,7 +52,7 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { ReviewResults } from '@hcworkspace/shared/autocount/model';
+import { ReviewResults, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({
   providedIn: 'root',
@@ -108,10 +108,10 @@ export class CanvasManager {
         }
 
         if (
-          objects[obj].elevation !== null
-          && objects[obj].elevation !== undefined
-          && objects[obj].type === 'circle'
-          && !objects[obj].hidden
+          objects[obj].elevation !== null &&
+          objects[obj].elevation !== undefined &&
+          objects[obj].type === 'circle' &&
+          !objects[obj].hidden
         ) {
           bindElevationIndicator(objects, obj); //bind elevation indicator, x goes on point prior to change, number label goes on change point
         }
@@ -149,7 +149,7 @@ export class CanvasManager {
         bindInfo.radius = objects[obj].radius;
         bindInfo.bindObj = objects[obj];
 
-        if(objects[obj].ordinal !== 1) {
+        if (objects[obj].ordinal !== 1) {
           const indicatorStyle =
             previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
           crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
@@ -408,14 +408,14 @@ export class CanvasManager {
     this.sendElevationChange(elevationValue);
   }
 
-  setAdderModeOnCanvas(enabled: boolean){
+  setAdderModeOnCanvas(enabled: boolean) {
     ActiveCanvas.isInAdderMode = enabled;
   }
 
   toggleAddersAndElevationsMode() {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.addersOrElevationsModeCallback,
-      type: 'notify'
+      type: 'notify',
     });
   }
 
@@ -423,7 +423,7 @@ export class CanvasManager {
     // Show the merge toast message, etc
     CallbackHandler.invoke({
       name: Constants.CALLBACK.activateMergeModeCallback,
-      type: 'notify'
+      type: 'notify',
     });
 
     // Call the merge processor (to be implemented)
@@ -686,6 +686,31 @@ export class CanvasManager {
 
     if (tool.style) {
       this.changeToolProperties(tool.style);
+    }
+
+    if (tool.secondarySearchArea) {
+      const secondarySearchArea = tool.secondarySearchArea as SecondarySearchArea;
+      const options = {
+        groupId: secondarySearchArea.searchId,
+        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+        stroke: '#ffa500',
+        vertexStroke: '#ffa500',
+      };
+      const rectangle = ObjectFactory.buildRectangle(
+        options,
+        secondarySearchArea.minY,
+        secondarySearchArea.minX,
+        secondarySearchArea.width,
+        secondarySearchArea.height
+      );
+
+      this.utilities.setObjectSpecialStyle(rectangle);
+      rectangle.setCoords();
+
+      // TODO calculate coords
+
+      ActiveCanvas.canvas.add(rectangle);
+      ActiveCanvas.canvas.requestRenderAll();
     }
 
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {

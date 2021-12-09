@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, ReviewResults } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ReviewResults, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -13,6 +13,7 @@ import { map, take } from 'rxjs/operators';
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
   @Output() reviewOnDrawing: EventEmitter<ReviewResults> = new EventEmitter<ReviewResults>();
+  @Output() defineSecondarySearchArea: EventEmitter<SecondarySearchArea> = new EventEmitter<SecondarySearchArea>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -87,5 +88,21 @@ export class AutoCountSearchResultComponent {
       const matchConfidence = match.confidence * 100;
       match.selected = matchConfidence >= confidence;
     });
+  }
+
+  onDefineSecondarySearchArea(match: Match) {
+    this.defineSecondarySearchArea.emit({
+      centerX: match.centerX,
+      centerY: match.centerY,
+      height: match.height,
+      maxX: match.maxX,
+      maxY: match.maxY,
+      minX: match.minX,
+      minY: match.minY,
+      searchId: this.searchResult.searchId,
+      width: match.width,
+    });
+
+    this.onClose();
   }
 }

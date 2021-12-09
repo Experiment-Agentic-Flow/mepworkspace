@@ -154,7 +154,8 @@
     </dx-popup>
   </div>
   <mep-create-workspace-popup></mep-create-workspace-popup>
-  <dx-popup id="{{autoCountSearchPatternPopupId}}"
+  <dx-popup
+    id="{{ autoCountSearchPatternPopupId }}"
     [height]="'auto'"
     [width]="'800px'"
     [showTitle]="false"
@@ -178,10 +179,12 @@
     (onContentReady)="onContentReady($event)">
     <mep-autocount-search-result 
       (close)="onCloseAutoCountSearchResult()" 
-      (reviewOnDrawing)="onReviewOnDrawing($event)">       
+      (reviewOnDrawing)="onReviewOnDrawing($event)"       
+      (defineSecondarySearchArea)="activateAutoCountTool($event)">
     </mep-autocount-search-result>
   </dx-popup>
-  <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
+  <mep-slider-panel
+    *transloco="let t; read: 'sharedAnnotations.filters'"
     id="filterAnnotationsPanel"
     direction="left"
     [canTrapFocus]="true"
@@ -194,7 +197,7 @@
     [showCloseBtn]="false"
   >
     <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">  {{ t('annotationFilters') }}</h2>
+      <h2 class="title" id="headerTitle">{{ t('annotationFilters') }}</h2>
     </ng-template>
     <ng-template #panelContent>
       <mep-annotation-filters-panel
@@ -246,13 +249,13 @@
 
 <mep-autocount-side-panel
   [isOpen]="isAutoCountPanelOpen"
-  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"  
+  (autoCountPanelCancelled)="onAutoCountPanelCancelled()"
   (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
   (newSearchClicked)="activateAutoCountTool()"
-  >
+>
 </mep-autocount-side-panel>
 
-<mep-autocount-toast-component 
+<mep-autocount-toast-component
   [isShown]="isAutoCountToasterShown"
   (autoCountToastCancelled)="onAutoCountToastCancelled()"
   [content]="autoCountToastContent"  

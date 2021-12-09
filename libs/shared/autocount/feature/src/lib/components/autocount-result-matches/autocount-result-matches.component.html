@@ -8,8 +8,8 @@
         (click)="toggleSelected($event, i)"
       >
         <header>
-          <div class="col-md-8">
-            <div class="checkbox" >
+          <div>
+            <div class="checkbox">
               <label id="pattern-match-modal-select-match-{{ i }}">
                 <input [(ngModel)]="match.selected" type="checkbox" />
                 <span class="check"></span>
@@ -18,6 +18,15 @@
             <div id="pattern-match-modal-match-confidence-{{ i }}" class="pattern-result-confidence">
               {{ match.confidence.toFixed(3) }}
             </div>
+          </div>
+          <div>
+            <button
+              id="pattern-match-modal-secondary-search-{{ i }}"
+              class="btn"
+              (click)="onDefineSecondarySearchArea(match); $event.stopPropagation()"
+            >
+              <img src="/assets/estimation/images/icon-search-small.svg" />
+            </button>
           </div>
         </header>
         <main>
