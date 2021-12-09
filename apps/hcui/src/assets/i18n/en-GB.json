@@ -833,7 +833,8 @@
     "replaceItem": {
       "title": "Replace Item",
       "findAMatchTitle": "Find A Match",
-      "itemToReplaceTitle": "Item To Replace"
+      "itemToReplaceTitle": "Item To Replace",
+      "selectedReplacementItemTitle": "Selected Replacement"
     },
     "footer": {
       "nextSummary": "Next: Summary"

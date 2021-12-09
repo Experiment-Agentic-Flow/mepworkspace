@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { AnnotationClipboard } from '../../services/annotation.clipboard';
 import { StateService } from '../../application-services/state.service';
 import { takeWhile, withLatestFrom } from 'rxjs/operators';
-import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { combineLatest } from 'rxjs';
 
 @Component({

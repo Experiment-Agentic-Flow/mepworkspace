@@ -835,7 +835,8 @@
     "replaceItem": {
       "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]",
-      "itemToReplaceTitle": "Zu ersetzender Artikel"
+      "itemToReplaceTitle": "Zu ersetzender Artikel",
+      "selectedReplacementItemTitle": "[Selected Replacement]"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
