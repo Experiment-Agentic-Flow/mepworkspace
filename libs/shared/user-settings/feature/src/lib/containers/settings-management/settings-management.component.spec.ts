@@ -1,4 +1,3 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -8,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { SettingsManagementComponent } from './settings-management.component';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 
@@ -278,4 +277,3 @@ describe('SettingsManagementComponent', () => {
   });
 
 });
-
