@@ -29,7 +29,6 @@ describe('ManageEstimateComponent', () => {
     mcaaAuthDetails$: of({}),
     defaultMeasurementUnits$: of(),
     applicationId$: of(),
-    resetLastUserWbsNode() {},
     resetUsedWorkBreakdowns() {}
   };
 

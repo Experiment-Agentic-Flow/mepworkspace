@@ -8,7 +8,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
-import { hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 
 describe('EstimatesStateService', () => {
@@ -41,29 +41,17 @@ describe('EstimatesStateService', () => {
       selectedProjectId$: of("123456")
     }
 
-    const wbsFacadeStub: WbsFacade = <any>{
-      resetLastUserWbsNode() { }
-    };
-
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade) },
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade) },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
       ],
     });
-  });
-
-  it('should call resetLastUserWbsNode()', () => {
-    const stateService = TestBed.inject(EstimatesStateService);
-    stateService.resetLastUserWbsNode();
-
-    expect(stateService).toBeTruthy();
   });
 
   it('should call selectProject()', () => {

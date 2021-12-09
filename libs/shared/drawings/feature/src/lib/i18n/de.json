@@ -46,7 +46,10 @@
       "drawScale": "Manuelle Masstabs-Eingabe",
       "dimension": "Abmessung",
       "noScale": "Kein Masstab",
-      "unitOfMeasurement": "Masseinheit"
+      "unitOfMeasurement": "Masseinheit",
+      "isometricScaleName": "Nicht massstabsgetreu / Isometrisch",
+      "meters": "Meter",
+      "feet": "Füße"
     }
   },
   "newDrawingList": {
