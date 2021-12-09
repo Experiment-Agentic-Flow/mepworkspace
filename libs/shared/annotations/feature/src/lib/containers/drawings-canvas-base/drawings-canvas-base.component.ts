@@ -23,7 +23,7 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { CreateWorkspacePopupComponent } from '../../components/create-workspace-popup/create-workspace-popup.component';
 import { ScalesService } from '../../services/scales.service';
 import { getDefaultScale } from '../../utils/constants/default-scale.model';
-import { ReviewResults, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ReviewResults, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { LayerNode } from '@hcworkspace/shared/layers/data-access';
 
 @Component({
@@ -960,12 +960,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 
-  activateAutoCountTool(): void {
+  activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.removeReviewAnnotations(this.selectedSearchId);
     }
 
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
+
+    if(secondarySearchArea){
+      autoCountTool.tool.secondarySearchArea = secondarySearchArea;
+    }
     this.setActiveCommand(autoCountTool);
   }
 
