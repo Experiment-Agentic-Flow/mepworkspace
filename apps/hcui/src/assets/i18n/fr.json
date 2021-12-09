@@ -722,6 +722,7 @@
     "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "automaticFittingsLabel": "Raccords générés automatiquement",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Référence catalogue",
@@ -790,8 +791,7 @@
       "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique",
       "assemblyAddItemSuccess": "Article ajouté avec succès dans l'assemblage",
       "assemblyAddItemFailure": "Erreur lors de l'ajout de l'article dans l'assemblage",
-      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées.",
-      "automaticFittingsHeader": "Raccords générés automatiquement"
+      "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées."
     },
     "auditTrailAttachments": {
       "title": "Pièces jointes"
