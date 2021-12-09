@@ -4837,7 +4837,7 @@
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
             "outputPath": "dist/apps/livecount",
-            "index": "apps/livecount/src/index.html",
+            "index": "apps/livecount/src/index/index.html",
             "main": "apps/livecount/src/main.ts",
             "polyfills": "apps/livecount/src/polyfills.ts",
             "tsConfig": "apps/livecount/tsconfig.app.json",
@@ -4877,6 +4877,7 @@
                   "with": "apps/livecount/src/environments/environment.dev.ts"
                 }
               ],
+              "index": "apps/elementselector/src/index/dev/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4900,6 +4901,7 @@
                   "with": "apps/livecount/src/environments/environment.stg.ts"
                 }
               ],
+              "index": "apps/elementselector/src/index/stg/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4923,6 +4925,7 @@
                   "with": "apps/livecount/src/environments/environment.prod.ts"
                 }
               ],
+              "index": "apps/elementselector/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -4946,6 +4949,7 @@
                   "with": "apps/livecount/src/environments/environment.prod-eu.ts"
                 }
               ],
+              "index": "apps/elementselector/src/index/prod/index.html",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
