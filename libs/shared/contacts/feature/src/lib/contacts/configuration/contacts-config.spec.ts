@@ -7,12 +7,12 @@ import { ContactsConfig } from './contacts-config';
 describe('ContactsConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {},
+      translate() { },
     };
     const stateServiceStub = <any>{
-      applicationId$: of('')   
+      applicationId$: of('')
     };
-    
+
     TestBed.configureTestingModule({
       providers: [ContactsConfig, { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },],

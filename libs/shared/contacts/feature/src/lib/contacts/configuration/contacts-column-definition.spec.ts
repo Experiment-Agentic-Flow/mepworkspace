@@ -70,21 +70,14 @@ describe('ContactsColumnDefinition', () => {
     });
 
     it(`should return the right value for calculateCellValue`, () => {
-      const expectedText = 'calculateCellValue';
-  
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'calculateCellValue';
-      };
-  
       const definitions = TestBed.inject(ContactsColumnDefinition);
-  
-      expect(definitions['name'].calculateCellValue({ status: 'foo' })).toEqual(expectedText);
+
+      expect(definitions['name'].calculateCellValue({firstName: 'test', lastName: 'test'})).toEqual('test test');
     });
-  
+
     it(`calculateCellValue should not throw for undefined rowData property value`, () => {
       const definition = TestBed.inject(ContactsColumnDefinition);
-  
+
       expect(() => {
         definition.name.calculateCellValue({});
       }).not.toThrow();
