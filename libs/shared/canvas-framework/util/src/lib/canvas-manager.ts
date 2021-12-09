@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
-import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { DrawResults } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -13,7 +14,7 @@ import ActiveTool, { CanvasTool } from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES } from './config/constants';
+import Constants, { MODES, SHAPE } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Calculate from './core/calculate';
 import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
@@ -52,7 +53,6 @@ import RectangleWorkspaceTool from './tools/rectangle-workspace';
 import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
-import { ReviewResults } from '@hcworkspace/shared/autocount/model';
 
 @Injectable({
   providedIn: 'root',
@@ -108,10 +108,10 @@ export class CanvasManager {
         }
 
         if (
-          objects[obj].elevation !== null
-          && objects[obj].elevation !== undefined
-          && objects[obj].type === 'circle'
-          && !objects[obj].hidden
+          objects[obj].elevation !== null &&
+          objects[obj].elevation !== undefined &&
+          objects[obj].type === 'circle' &&
+          !objects[obj].hidden
         ) {
           bindElevationIndicator(objects, obj); //bind elevation indicator, x goes on point prior to change, number label goes on change point
         }
@@ -149,7 +149,7 @@ export class CanvasManager {
         bindInfo.radius = objects[obj].radius;
         bindInfo.bindObj = objects[obj];
 
-        if(objects[obj].ordinal !== 1) {
+        if (objects[obj].ordinal !== 1) {
           const indicatorStyle =
             previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
           crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
@@ -1624,9 +1624,14 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  drawSearchResults(results: any, shape: any, options: any, searchId: string) {
-    options.searchId = searchId;
-    options.groupId = ObjectUtils.generateGuid();
+  drawSearchResults(results: DrawResults) {
+
+    const matches = results.matches;
+
+    const options: any = {};
+    options.searchId = results.searchId;
+    options.groupId = results.searchId;
+    options.ignoreCounted = results.ignoreCounted;
     options.groupType = 'searchResults';
     options.baseFill = options.fill;
     options.baseStroke = options.stroke;
@@ -1636,54 +1641,54 @@ export class CanvasManager {
     options.version = ActiveCanvas.annotationVersion;
     var resultsToSave = [];
 
-    for (var obj in results) {
-      if (results.hasOwnProperty(obj)) {
+    for (var obj in matches) {
+      if (matches.hasOwnProperty(obj)) {
         // compute x and y from results x and y offset
 
-        if (options.ignoreCounted && results[obj].hasExisting) {
+        if (options.ignoreCounted && matches[obj].counted) {
           //do nothing
-        } else if (results[obj].selected === true) {
+        } else if (matches[obj].selected === true) {
           var x, y;
 
           //if this is a secondary change x and y to parent
-          if (results[obj].parentCenterX !== 0.0 && results[obj].parentCenterY !== 0.0) {
-            x = results[obj].parentCenterX;
-            y = results[obj].parentCenterY;
+          if (matches[obj].parentCenterX !== 0.0 && matches[obj].parentCenterY !== 0.0) {
+            x = matches[obj].parentCenterX;
+            y = matches[obj].parentCenterY;
           } else {
-            x = results[obj].centerX;
-            y = results[obj].centerY;
+            x = matches[obj].centerX;
+            y = matches[obj].centerY;
           }
 
-          const coord = Calculate.getOriginOffsetFlipY(x, y);
-          options.left = coord.x;
-          options.top = coord.y;
-          options.width = 15;
-          options.height = 15;
-          options.radius = 3;
+          // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
+          const coords = this.calculateTopLeftForMatch(x, y);
+
+          options.left = coords.x;
+          options.top = coords.y;
           options.ordinal += 1;
           // build a new shape and add to canvas for each object in results
-          var newShape = getShape(shape, options);
+          let newShape = getShape(SHAPE.Circle, options);
           this.utilities.setObjectSpecialStyle(newShape);
+          Utilities.setObjectSelectionBehavior(newShape);
+
           ActiveCanvas.canvas.add(newShape);
           resultsToSave.push(newShape);
         }
+        //add them to an array and save it up, clear the array after save
       }
     }
 
+    this.changeReviewAnnotationZOrder(resultsToSave);
     ActiveCanvas.canvas.requestRenderAll();
 
-    if (resultsToSave.length > 0)
-      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
+    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
 
     resultsToSave.length = 0;
 
-    function getShape(shape: any, options: any) {
-      switch (shape.name) {
-        case 'circle':
-        case 'Circle':
+    function getShape(shape: SHAPE, options: any) {
+      switch (shape) {
+        case SHAPE.Circle:
           return ObjectFactory.buildCircle(options, options.left, options.top);
-        case 'rectangle':
-        case 'Rectangle':
+        case SHAPE.Rectangle:
           return ObjectFactory.buildRectangle(options, options.top, options.left, options.width, options.height);
         default:
           return ObjectFactory.buildCircle(options, options.left, options.top);
@@ -1691,7 +1696,29 @@ export class CanvasManager {
     }
   }
 
-  drawReviewResults(resultsBySearchId: ReviewResults) {
+  calculateTopLeftForMatch(patternX: number, patternY: number) {
+    const img = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+
+    const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
+    const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+
+    let x = patternX / vectorRasterDpiRatio;
+
+    if (img.originX === 'center') {
+      x -= img.width / 2;
+    }
+    x += img.left;
+
+    let y = img.height - patternY / vectorRasterDpiRatio;
+    if (img.originY === 'center') {
+      y -= img.height / 2;
+    }
+    y += img.top;
+
+    return { x, y };
+  }
+
+  drawReviewResults(resultsBySearchId: DrawResults) {
     this.activeCanvasService.setReviewOnDrawingInProgress(true);
 
     const results = resultsBySearchId.matches;

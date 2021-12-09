@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule } from '@angular/forms';
 import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { DrawResults, Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -550,10 +550,11 @@ describe('AutoCountSearchResultComponent', () => {
       fixture.detectChanges();
 
       component.init(searchResult.searchId);
-      
-      const reviewResult = {
+
+      const reviewResult: DrawResults = {
         searchId: searchResult.searchId,
         matches: searchResult.matches,
+        ignoreCounted: false,
       };
 
       const reviewOnDrawingSpy = spyOn(component.reviewOnDrawing, 'emit');
@@ -561,6 +562,131 @@ describe('AutoCountSearchResultComponent', () => {
       component.onReviewOnDrawing();
 
       expect(reviewOnDrawingSpy).toHaveBeenCalledWith(reviewResult);
+    });
+  });
+
+  describe('onDrawSearchResults', () => {
+    let searchResult: SearchResult;
+    beforeEach(() => {
+      searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: [
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.8,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+          {
+            innerX: 20,
+            innerY: 20,
+            levelName: '',
+            className: '',
+            centerX: 10,
+            centerY: 10,
+            parentCenterX: 10,
+            parentCenterY: 10,
+            hasSubMatch: false,
+            minX: 10,
+            minY: 10,
+            maxX: 10,
+            maxY: 10,
+            confidence: 0.95,
+            orientation: 10,
+            height: 10,
+            width: 10,
+            counted: true,
+            selected: true,
+            imgDataURL: '',
+          },
+        ],
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
+    });
+
+    it('should emit onDrawSearchResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const drawResults: DrawResults = {
+        searchId: searchResult.searchId,
+        matches: searchResult.matches,
+        ignoreCounted: false,
+      };
+
+      const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
+
+
+      component.onDrawSearchResults();
+
+      expect(drawAutoCountResultsSpy).toHaveBeenCalledWith(drawResults);
+    });
+
+    it('should emit close search results modal on drawSearchResults', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const closedSpy = spyOn(component.close, 'emit');
+
+      component.onDrawSearchResults();
+
+      expect(closedSpy).toHaveBeenCalled();
+    });
+
+    it('should not emit onDrawSearchResults if no matches are selected', () => {
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.init(searchResult.searchId);
+
+      const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
+      component.filteredMatches.forEach((match) => {
+        match.selected = false;
+      });
+
+      component.onDrawSearchResults();
+
+      expect(drawAutoCountResultsSpy).not.toHaveBeenCalled();
     });
   });
 });
