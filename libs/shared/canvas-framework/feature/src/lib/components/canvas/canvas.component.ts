@@ -17,8 +17,10 @@ import {
   COMMAND,
   CANVAS_CALLBACK_TYPE,
   linePatternMap,
-  PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
+import {
+  PolarSettings,
+} from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -104,9 +106,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       adderValue: this.adderValue,
       showAdderAndElevation: true,
       canvasLock: false,
-      enableDevMode: true,
       allowCanvasEdits: false,
-      showStaticContextMenu: false,
       // one callback to rule them all
       callback: this.callbackDelegate,
       perimeter: this.translocoService.translate('canvas.perimeter'),
