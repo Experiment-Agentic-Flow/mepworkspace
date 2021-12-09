@@ -2,7 +2,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { navigationConfig } from './module-configs/navigation.config';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
-import { ProjectsFeatureStateService } from './module-services/projects-feature-state.service';
+import { ProjectsFeatureStateService } from './module-services/projects-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
@@ -164,7 +164,7 @@ import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 import { ProjectsStateService as ProjectsDataAccessStateServiceInterface } from '@hcworkspace/shared/projects/data-access';
-import { StateService as ProjectsFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
+import { StateService as ProjectsHcuiFeatureStateServiceInterface } from '@hcworkspace/hcui/projects/feature';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
@@ -226,6 +226,8 @@ import { assembliesDataAccessConfig } from './module-configs/assemblies-data-acc
 import { SharedContentPricingStateService } from './module-services/shared-content-pricing-state.service';
 import { StateService as SharedContentPricingStateServiceInterface } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { SharedContentDistributorPricingFeatureModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { StateService as ProjectSharedFeatureStateServiceInterface } from '@hcworkspace/shared/projects/feature';
+import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-access';
 
 @NgModule({
@@ -299,7 +301,7 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
       useExisting: ProjectsDataAccessStateService,
     },
     {
-      provide: ProjectsFeatureStateServiceInterface,
+      provide: ProjectsHcuiFeatureStateServiceInterface,
       useExisting: ProjectsFeatureStateService,
     },
     {
@@ -317,6 +319,10 @@ import { GainsightConfigService } from '@hcworkspace/shared/gainsight/data-acces
     {
       provide: layersStateServiceInterface,
       useExisting: LayersStateApiService,
+    },
+    {
+      provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsSharedFeatureStateService,
     },
     {
       provide: NAVIGATION_STATE_SERVICE,
