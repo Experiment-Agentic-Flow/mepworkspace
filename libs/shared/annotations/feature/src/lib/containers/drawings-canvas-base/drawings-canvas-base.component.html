@@ -178,7 +178,8 @@
     (onContentReady)="onContentReady($event)">
     <mep-autocount-search-result 
       (close)="onCloseAutoCountSearchResult()" 
-      (reviewOnDrawing)="onReviewOnDrawing($event)">       
+      (reviewOnDrawing)="onReviewOnDrawing($event)"       
+      (drawAutoCountResults)="onDrawAutoCountResults($event)">       
     </mep-autocount-search-result>
   </dx-popup>
   <mep-slider-panel *transloco="let t; read: 'sharedAnnotations.filters'"
