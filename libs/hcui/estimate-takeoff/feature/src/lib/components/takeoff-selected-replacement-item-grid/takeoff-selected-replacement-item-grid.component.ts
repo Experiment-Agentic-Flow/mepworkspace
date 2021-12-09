@@ -24,6 +24,7 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
 
   constructor(private gridConfig: TakeoffSelectedReplacementItemGridConfig) {
     this.gridOptions = this.gridConfig.options;
+    this.gridOptions.editing.mode = 'cell';
   }
 
   ngOnChanges() {

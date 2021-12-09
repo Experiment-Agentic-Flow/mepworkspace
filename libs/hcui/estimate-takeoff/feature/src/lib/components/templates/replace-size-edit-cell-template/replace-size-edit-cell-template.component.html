@@ -1,0 +1,31 @@
+<div
+  id="replaceSizeEditCellTemplate"
+  *dxTemplate="let cell of 'replaceSizeEditCellTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  <div class="size-string" id="sizeString" *transloco="let t; read: 'estimateTakeoff.addItem'">
+    <div *ngIf="selectedItemData && sizes?.length > 1; else nonMultipleSizes">
+      <ng-select
+        id="sizeSelect"
+        class="replace-size-select"
+        [clearable]="false"
+        [searchable]="false"
+        name="sizeString"
+        [(ngModel)]="selectedItemData.sizeString"
+        (change)="onSizeChanged($event)"
+        appendTo="body"
+      >
+        <ng-option *ngFor="let size of sizes" [value]="size">
+          {{ size }}
+        </ng-option>
+      </ng-select>
+    </div>
+    <ng-template #nonMultipleSizes>
+      <div class="takeoff-item-detail-title">{{ t('size') }}</div>
+      <div class="takeoff-item-detail-content">
+        {{ selectedItemData?.sizeString }}
+      </div>
+    </ng-template>
+  </div>
+</div>

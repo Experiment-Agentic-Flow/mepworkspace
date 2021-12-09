@@ -36,6 +36,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
+import { ReplaceSizeEditCellTemplateComponent } from './components/templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -142,6 +143,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffReplaceItemComponent,
     TakeoffItemToReplaceGridComponent,
     TakeoffSelectedReplacementItemGridComponent,
+    ReplaceSizeEditCellTemplateComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [
