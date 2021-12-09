@@ -1,7 +1,94 @@
+import { inject, TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContactsColumnDefinition } from './contacts-column-definition';
 
 describe('ContactsColumnDefinition', () => {
-  it('should create an instance', () => {
-    expect(new ContactsColumnDefinition()).toBeTruthy();
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        ContactsColumnDefinition,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
+    });
   });
+
+  it('should create', inject([ContactsColumnDefinition], (service: ContactsColumnDefinition) => {
+    expect(service).toBeTruthy();
+  }));
+
+  const cases = [
+    {
+      propertyName: 'name',
+      expected: {
+        dataField: 'name',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowSearch: true,
+        allowFiltering: false,
+        width: '33%',
+        calculateCellValue: () => 'calculateCellValue',
+      },
+    },
+    {
+      propertyName: 'email',
+      expected: {
+        dataField: 'email',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowSearch: true,
+        allowFiltering: false,
+        width: '33%',
+      },
+    },
+    {
+      propertyName: 'company',
+      expected: {
+        dataField: 'company',
+        cssClass: 'read-only-cell',
+        allowSorting: false,
+        allowSearch: true,
+        allowFiltering: false,
+        width: '33%',
+      },
+    },
+  ];
+  cases.forEach((testData) => {
+    it(`should provide the ${testData.propertyName} column`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'caption';
+      };
+
+      const definitions = TestBed.inject(ContactsColumnDefinition);
+
+      Object.keys(testData.expected).forEach((key) => {
+        if (key !== 'calculateCellValue') {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        }
+      });
+    });
+
+    it(`should return the right value for calculateCellValue`, () => {
+      const expectedText = 'calculateCellValue';
+  
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => {
+        return <any>'calculateCellValue';
+      };
+  
+      const definitions = TestBed.inject(ContactsColumnDefinition);
+  
+      expect(definitions['name'].calculateCellValue({ status: 'foo' })).toEqual(expectedText);
+    });
+  
+    it(`calculateCellValue should not throw for undefined rowData property value`, () => {
+      const definition = TestBed.inject(ContactsColumnDefinition);
+  
+      expect(() => {
+        definition.name.calculateCellValue({});
+      }).not.toThrow();
+    });
+  });
+
 });
