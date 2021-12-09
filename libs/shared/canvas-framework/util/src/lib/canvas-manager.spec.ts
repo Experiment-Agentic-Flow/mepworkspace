@@ -1,6 +1,6 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
-import { DrawResults, Match } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
@@ -1458,7 +1458,7 @@ describe('CanvasManager', () => {
   });
 
   describe('drawSearchResults', () => {
-    let drawResults: DrawResults;
+    let resultsToDraw: ResultsToDraw;
     let fabricCircle;
     beforeEach(() => {
       fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
@@ -1564,7 +1564,7 @@ describe('CanvasManager', () => {
         },
       ];
 
-      drawResults = {
+      resultsToDraw = {
         matches,
         searchId: 'aaa',
         ignoreCounted: false,
@@ -1572,15 +1572,15 @@ describe('CanvasManager', () => {
     });
 
     it('drawSearchResults: should not draw search results if matches are counted', () => {
-      drawResults.matches.forEach((result) => {
+      resultsToDraw.matches.forEach((result) => {
         result.counted = true;
       });
 
-      drawResults.ignoreCounted = true;
+      resultsToDraw.ignoreCounted = true;
 
-      canvasManager.drawSearchResults(drawResults);
+      canvasManager.drawSearchResults(resultsToDraw);
 
-      drawResults.matches.forEach(() => {
+      resultsToDraw.matches.forEach(() => {
         expect(ObjectFactory.buildCircle).not.toHaveBeenCalled();
 
         expect(ActiveCanvas.canvas.add).not.toHaveBeenCalled();
@@ -1589,15 +1589,15 @@ describe('CanvasManager', () => {
 
     it('drawSearchResults: should draw search results for the given matches', () => {
 
-      canvasManager.drawSearchResults(drawResults);
+      canvasManager.drawSearchResults(resultsToDraw);
 
-      drawResults.matches.forEach((result) => {
+      resultsToDraw.matches.forEach((result) => {
         const positionCoords = canvasManager.calculateTopLeftForMatch(result.parentCenterX, result.parentCenterY);
 
         const options = {
-          searchId: drawResults.searchId,
-          groupId: drawResults.searchId,
-          ignoreCounted: drawResults.ignoreCounted,
+          searchId: resultsToDraw.searchId,
+          groupId: resultsToDraw.searchId,
+          ignoreCounted: resultsToDraw.ignoreCounted,
           groupType: 'searchResults',
           baseFill: undefined,
           baseStroke: undefined,
@@ -1617,20 +1617,20 @@ describe('CanvasManager', () => {
 
     it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
 
-      drawResults.matches.forEach((result) => {
+      resultsToDraw.matches.forEach((result) => {
         result.parentCenterX = 0;
         result.parentCenterY = 0;
       });
 
-      canvasManager.drawSearchResults(drawResults);
+      canvasManager.drawSearchResults(resultsToDraw);
 
-      drawResults.matches.forEach((result) => {
+      resultsToDraw.matches.forEach((result) => {
         const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
 
         const options = {
-          searchId: drawResults.searchId,
-          groupId: drawResults.searchId,
-          ignoreCounted: drawResults.ignoreCounted,
+          searchId: resultsToDraw.searchId,
+          groupId: resultsToDraw.searchId,
+          ignoreCounted: resultsToDraw.ignoreCounted,
           groupType: 'searchResults',
           baseFill: undefined,
           baseStroke: undefined,

@@ -9,7 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { DrawResults, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
@@ -1177,7 +1177,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.adderCanvasValue = this.canvasSettingsAdderValue;
   }
 
-  onReviewOnDrawing(e: DrawResults): void {
+  onReviewOnDrawing(e: ResultsToDraw): void {
     this.isAutoCountSearchResultVisibleSubject.next(false);
     const command = this.toolsService.buildSimpleCommand(COMMAND.drawReviewResults, e);
     this.setActiveCommand(command);
@@ -1188,7 +1188,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.setActiveCommand(command);
   }
 
-  onDrawAutoCountResults(e: DrawResults): void {
+  onDrawAutoCountResults(e: ResultsToDraw): void {
     const command = this.toolsService.buildSimpleCommand(COMMAND.drawSearchResults, e);
     this.setActiveCommand(command);
   }

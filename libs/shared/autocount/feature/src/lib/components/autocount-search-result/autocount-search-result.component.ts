@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, DrawResults } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -12,8 +12,8 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
-  @Output() reviewOnDrawing: EventEmitter<DrawResults> = new EventEmitter<DrawResults>();
-  @Output() drawAutoCountResults: EventEmitter<DrawResults> = new EventEmitter<DrawResults>();
+  @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -72,7 +72,7 @@ export class AutoCountSearchResultComponent {
   }
 
   onReviewOnDrawing() {
-    const reviewResults: DrawResults = {
+    const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
       matches: this.filteredMatches,
       ignoreCounted: this.ignoreCounted
@@ -94,12 +94,12 @@ export class AutoCountSearchResultComponent {
   onDrawSearchResults() {
     const selectedMatches = this.filteredMatches.filter((match) => match.selected === true);
     if (Array.isArray(selectedMatches) && selectedMatches.length) {
-      const drawResults: DrawResults = {
+      const resultsToDraw: ResultsToDraw = {
         searchId: this.searchResult.searchId,
         matches: selectedMatches,
         ignoreCounted: this.ignoreCounted
       }
-      this.drawAutoCountResults.emit(drawResults);
+      this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
     }
   }

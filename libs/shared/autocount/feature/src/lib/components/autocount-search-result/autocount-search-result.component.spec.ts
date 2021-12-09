@@ -2,7 +2,7 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule } from '@angular/forms';
 import { DxoTooltipTestDoubleComponent, DxSliderTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { DrawResults, Match, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, Match, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -541,7 +541,7 @@ describe('AutoCountSearchResultComponent', () => {
 
       component.init(searchResult.searchId);
 
-      const reviewResult: DrawResults = {
+      const reviewResult: ResultsToDraw = {
         searchId: searchResult.searchId,
         matches: searchResult.matches,
         ignoreCounted: false,
@@ -632,7 +632,7 @@ describe('AutoCountSearchResultComponent', () => {
 
       component.init(searchResult.searchId);
 
-      const drawResults: DrawResults = {
+      const resultsToDraw: ResultsToDraw = {
         searchId: searchResult.searchId,
         matches: searchResult.matches,
         ignoreCounted: false,
@@ -643,7 +643,7 @@ describe('AutoCountSearchResultComponent', () => {
 
       component.onDrawSearchResults();
 
-      expect(drawAutoCountResultsSpy).toHaveBeenCalledWith(drawResults);
+      expect(drawAutoCountResultsSpy).toHaveBeenCalledWith(resultsToDraw);
     });
 
     it('should emit close search results modal on drawSearchResults', () => {
