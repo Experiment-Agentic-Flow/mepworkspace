@@ -83,6 +83,7 @@ libs/shared/	                                                    @@EstimationGro
 libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/drawings                                                @@EstimationGroup @@Galaxy
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
+libs/shared/autocount/	                                          @@Panthers @@Phoenix @@Galaxy
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow
