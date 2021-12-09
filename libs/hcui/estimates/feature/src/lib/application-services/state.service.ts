@@ -25,7 +25,6 @@ export abstract class StateService {
   abstract allUserProjects$: Observable<any>;
   abstract featureCreateJobs$: Observable<boolean>;
   abstract applicationId$: Observable<string>;
-  abstract resetLastUserWbsNode();
   abstract setProjectId(projectId: string);
   abstract resetUsedWorkBreakdowns();
 }
