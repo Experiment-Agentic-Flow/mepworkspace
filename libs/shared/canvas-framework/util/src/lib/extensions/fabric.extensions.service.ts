@@ -15,6 +15,7 @@ import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 export class FabricExtensionsService {
   constructor(
     private fabricExtensionsActiveSelection: FabricExtensionsActiveSelection,
+    private fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas,
     private fabricExtensionsCircleStyled: FabricExtensionsCircleStyled
   ) {}
 
@@ -22,7 +23,7 @@ export class FabricExtensionsService {
     this.fabricExtensionsActiveSelection.initializeExtension();
     this.fabricExtensionsCircleStyled.initializeExtension();
     FabricExtensionsAmorphousVertex.initialize();
-    FabricExtensionsAnnotationCanvas.initialize();
+    this.fabricExtensionsAnnotationCanvas.initialize();
     FabricExtensionsObject.initialize();
     FabricExtensionsPolyVertex.initialize();
     FabricExtensionsRectangleWorkspace.initialize();

@@ -605,6 +605,10 @@
       "adder": {
         "enable": "Addierer aktivieren",
         "disable": "Addierer deaktivieren"
+      },
+      "elevation": {
+        "enable": "Höhe aktivieren",
+        "disable": "Höhe deaktivieren"
       }
     },
     "drawingScale": {
@@ -686,6 +690,10 @@
       "cancelButton": "Abbrechen",
       "contentReviewOnDrawing" : "Überprüfung auf Zeichnung läuft",
       "cancelButtonReviewOnDrawing" : "Überprüfung beenden"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Zusammenzuführende Anmerkung auswählen",
+      "cancelButton": "Abbrechen"
     }
   },
   "autoCount": {

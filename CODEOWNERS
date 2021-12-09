@@ -52,6 +52,9 @@ libs/hcui/content-providers/	                                    @@Willow
 libs/hcui/drawings/	                                              @@EstimationGroup
 libs/hcui/estimate-export/	                                      @@Quantum
 libs/hcui/estimate-takeoff/	                                      @@Quantum @@Beethoven
+libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-audit-trail-item-replace/	@@Quantum
+libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-selected-replacement-item-grid/	@@Quantum
+libs/hcui/estimate-takeoff/feature/src/lib/components/takeoff-item-to-replace-grid/	@@Quantum
 libs/hcui/estimates/	                                            @@Beethoven
 libs/hcui/graphical-takeoff/	                                    @@Phoenix
 libs/hcui/item-manager/	                                          @@Phoenix
@@ -83,6 +86,7 @@ libs/shared/	                                                    @@EstimationGro
 libs/shared/annotations/	                                        @@Panthers @@Phoenix @@Galaxy
 libs/shared/drawings                                                @@EstimationGroup @@Galaxy
 libs/shared/canvas-framework/	                                  @@Panthers @@Phoenix william_thomas@trimble.com
+libs/shared/autocount/	                                          @@Panthers @@Phoenix @@Galaxy
 libs/shared/contacts/	                                            @@Bizet
 libs/shared/content-providers/                                    @@Willow
 libs/shared/content-search/	                                      @@Willow

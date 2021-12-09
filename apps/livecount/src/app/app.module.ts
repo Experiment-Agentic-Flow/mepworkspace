@@ -67,6 +67,8 @@ import { annotationsConfig } from './module-configs/annotations.config';
 import { autocountConfig } from './module-configs/autocount.config';
 import { StateService as SharedCanvasFrameworkFeatureStateServiceInterface } from '@hcworkspace/shared/canvas-framework/feature';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
+import { StateService as SharedCanvasFrameworkUtilStateServiceInterface } from '@hcworkspace/shared/canvas-framework/util';
+import { SharedCanvasFrameworkUtilStateService } from './module-services/shared-canvas-framework-util-state.service';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { MepFeatureApiService } from './module-services/mep-feature-api.service';
@@ -187,6 +189,10 @@ import { gainsightConfig } from './module-configs/gainsight.config';
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,
+    },
+    {
+      provide: SharedCanvasFrameworkUtilStateServiceInterface,
+      useExisting: SharedCanvasFrameworkUtilStateService,
     },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },

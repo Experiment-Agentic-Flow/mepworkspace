@@ -34,9 +34,10 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
-import { SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
+import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
 
 
 describe('DrawingsCanvasBaseComponent', () => {
@@ -323,6 +324,7 @@ describe('DrawingsCanvasBaseComponent', () => {
         MockComponent(AdderElevationPaneComponent),
         MockComponent(AutoCountSearchResultComponent),
         MockComponent(AutoCountToastComponent),
+        MockComponent(AnnotationMergeToastComponent),
       ],
       imports: [
         TranslocoTestingModule],
@@ -1483,16 +1485,55 @@ describe('DrawingsCanvasBaseComponent', () => {
       });
     });
 
-    describe('toggleAdderModeCallBack', () => {
-      it('should call toggleAdderElevationPane and toggleAdderMode on toggleAdderModeCallback', () => {
-        const event = { name: CANVAS_CALLBACK.toggleAdderModeCallback, data: true };
-        const paneSpy = spyOn(component, 'toggleAdderElevationPane');
-        const modeSpy = spyOn(component, 'toggleAdderMode');
+    describe('addersOrElevationsModeCallback', () => {
+      it(`should toggle the adder-elevation pane visibility`, () => {
+        const event = { name: CANVAS_CALLBACK.addersOrElevationsModeCallback, data: null };
+        const showPaneSpy = spyOn(component,'toggleAdderElevationPane');
+        component.activeTool = 'connectedLine';
+        component.isAddersAndElevationsEnabled = true;
+        component.showAdderElevationPane = false;
+  
+       component.onNotifyUser(event);
+  
+        expect(showPaneSpy).toHaveBeenCalledWith(true);
+      });
+  
+      it('should toggle the adder mode if Adder Mode', () => {
+        const adderModeSpy = spyOn(component,'toggleAdderMode');
+        component.activeTool = 'connectedLine';
+        component.isAddersAndElevationsEnabled = true;
+        component.adderElevationMode = 'Adder';
+        component.isInAdderMode = false;
+   
+        const event = { name: CANVAS_CALLBACK.addersOrElevationsModeCallback, data: null };
+        component.onNotifyUser(event);
+  
+        expect(adderModeSpy).toHaveBeenCalledWith(true);
+      });
+  
+  
+      it('should set adder mode to false if in Elevation Mode', () => {
+        const adderModeSpy = spyOn(component,'toggleAdderMode');
+        component.activeTool = 'connectedLine';
+        component.isAddersAndElevationsEnabled = true;
+        component.adderElevationMode = 'Elevation';
+  
+        const event = { name: CANVAS_CALLBACK.addersOrElevationsModeCallback, data: null };
+        component.onNotifyUser(event);
+  
+        expect(adderModeSpy).toHaveBeenCalledWith(false);
+      });
+
+    });
+
+    describe('activateMergeModeCallback', () => {
+      it('should call onMergeModeActivated', () => {
+        const event = { name: CANVAS_CALLBACK.activateMergeModeCallback };
+        const activateSpy = spyOn(component, 'onMergeModeActivated');
 
         component.onNotifyUser(event);
 
-        expect(paneSpy).toHaveBeenCalledWith(event.data);
-        expect(modeSpy).toHaveBeenCalledWith(event.data);
+        expect(activateSpy).toHaveBeenCalled();
       });
     });
 
@@ -1599,7 +1640,7 @@ describe('DrawingsCanvasBaseComponent', () => {
     });
 
 
-    it('should set adder mode to false if Elevation Mode', () => {
+    it('should set adder mode to false if in Elevation Mode', () => {
       const adderModeSpy = spyOn(component,'toggleAdderMode');
       component.activeTool = 'connectedLine';
       component.isAddersAndElevationsEnabled = true;
@@ -3148,7 +3189,7 @@ describe('DrawingsCanvasBaseComponent', () => {
   });
 
   describe('onReviewOnDrawing', () => {
-    let reviewResult;
+    let resultsToDraw: ResultsToDraw;
     beforeEach(()=> {
       const matches = [
         {
@@ -3196,15 +3237,15 @@ describe('DrawingsCanvasBaseComponent', () => {
           imgDataURL: '',
         }]
 
-        reviewResult = {
+        resultsToDraw = {
           searchId: '_searchId_',
-          matches: matches,
+          matches: matches
         };  
     }); 
 
     it('should hide auto count search result dialog', (done) => {
       component.isAutoCountSearchResultVisibleSubject.next(true);
-      component.onReviewOnDrawing(reviewResult);
+      component.onReviewOnDrawing(resultsToDraw);
 
       component.isAutoCountSearchResultVisible$.subscribe((value) => {
         expect(value).toEqual(false);
@@ -3216,9 +3257,18 @@ describe('DrawingsCanvasBaseComponent', () => {
       const toolsService = TestBed.inject(ToolsService);
       const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
 
-      component.onReviewOnDrawing(reviewResult);
+      component.onReviewOnDrawing(resultsToDraw);
 
-      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, reviewResult);
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawReviewResults, resultsToDraw);
+    }); 
+
+    it('should call drawSearchResults command', () => {            
+      const toolsService = TestBed.inject(ToolsService);
+      const toolSpy = spyOn(toolsService, 'buildSimpleCommand');
+
+      component.onDrawAutoCountResults(resultsToDraw);
+
+      expect(toolSpy).toHaveBeenCalledWith(COMMAND.drawSearchResults, resultsToDraw);
     }); 
   });
 
@@ -3258,7 +3308,26 @@ describe('DrawingsCanvasBaseComponent', () => {
         done();
       });
     });
+  });  
+
+  describe('onMergeModeActivated', () => {
+    it('should set isMergeToastShown to true', () => {
+      component.isMergeToastShown = false;
+
+      component.onMergeModeActivated();
+
+      expect(component.isMergeToastShown).toBe(true);
+    });
   });
 
-  
+  describe('onMergeModeCancelled', () => {
+    it('should set isMergeToastShown to false', () => {
+      component.isMergeToastShown = true;
+
+      component.onMergeModeCancelled();
+      
+      expect(component.isMergeToastShown).toBe(false);
+    });
+  });
+
 });

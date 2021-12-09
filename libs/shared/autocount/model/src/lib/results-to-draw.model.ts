@@ -1,6 +1,6 @@
 import { Match } from './match.model';
 
-export interface ReviewResults {
+export interface ResultsToDraw {
   searchId: string;
   matches: Match[];
 }
