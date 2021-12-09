@@ -46,14 +46,14 @@
       width: 15px;
       height: 15px;
     }
-    
+
     .include-in-count-text {
       margin-left: 10px;
       vertical-align: top;
       color: $col_trimble_gray;
     }
   }
-  #updatNoteForm {
+  #updatNoteForm, #updateAdderElevationForm {
     min-width: 264px;
     .form-group {
       margin: 16px;

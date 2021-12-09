@@ -24,6 +24,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationLengthUom: string;
   annotationType: string;
   updateNoteform: FormGroup;
+  updateAdderElevationForm: FormGroup;
   annotationCount: {counted:number, totalCount:number};
   previouseText:boolean = false;
   annotationSegmentsCount: {countedSegments:number, totalCount:number};
@@ -31,6 +32,13 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   scales$: Observable<Scale[]>;
   form: FormGroup;
   unsubscribe = new Subject();
+  previouseNoteTextValue: string;
+  updateNotetextValue: Subject<string> = new Subject();
+  updateNotetextValue$ = this.updateNotetextValue.asObservable();
+
+  previouseAdderElevationValue: number;
+  updateAdderElevationValue: Subject<number> = new Subject();
+  updateAdderElevationValue$ = this.updateAdderElevationValue.asObservable();
 
   get label() {
     return this.form.get('label');
@@ -39,19 +47,25 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   get detailScale() {
     return this.form.get('detailScale');
   }
-  previouseNoteTextValue: string;
-   updateNotetextValue: Subject<string> = new Subject();
-   updateNotetextValue$ = this.updateNotetextValue.asObservable();
+
   get text() {
     return this.updateNoteform.get('text');
   }
+
+  get adder() {
+    return this.updateAdderElevationForm.get('adder');
+  }
+
   constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, formBuilder: FormBuilder, translocoService: TranslocoService, private scalesService: ScalesService) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
       detailScale: [null, [Validators.required]],
     });
     this.updateNoteform = formBuilder.group({
-      text: [''],    
+      text: [''],
+    });
+    this.updateAdderElevationForm = formBuilder.group({
+      adder: [''],
     });
     this.enableAnnotationPropertiesFeature$ = this.stateService.featureAnnotationProperties$;
     this.annotationLength$ = this.annotationsFacade.annotationLength$;
@@ -93,15 +107,26 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe(annotationType => {
       this.annotationType = annotationType;
     });
-    
+
     this.updateNotetextValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
       this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
+    });
+
+    this.updateAdderElevationValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedAdderElevationValue => {
+      //this.annotationsFacade.selectedAnnotationAdderElevationChanged(selectedAdderElevationValue);
     });
 
     this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(annotationId => {
       if (annotationId) {
         this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(counted => {
           this.includeInCount = this.annotationCount?.counted === 0 ? false  : counted;
+        });
+
+        this.annotationsFacade.selectedAnnotationAdderElevation$.pipe(takeWhile(() => this.alive)).subscribe(adder => {
+          if (adder) {
+            this.previouseAdderElevationValue = adder;
+            this.adder.setValue(adder);
+          }
         });
       }
     });
@@ -123,14 +148,20 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     this.alive = false;
     this.unsubscribe.next();
   }
-  
+
   onIncludeInCountChange(e) {
     this.annotationsFacade.includeInCount(e.target.checked);
   }
-  
+
   onChangeNoteText(event: string) {
     if (event && this.previouseNoteTextValue != event) {
     this.updateNotetextValue.next(event);
+    }
+  }
+
+  onChangeAdderElevation(event: number) {
+    if (event && this.previouseAdderElevationValue != event) {
+    this.updateAdderElevationValue.next(event);
     }
   }
 }
