@@ -4,7 +4,7 @@ import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { Component, Input } from '@angular/core';
-import { AptrinsicService } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { using } from 'jasmine-test-cases';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
@@ -77,31 +77,6 @@ describe('FinalmasterComponent', () => {
 
   const aptrinsicStub = <any> {
     aptrinsicTrack(e, o) {},
-
-    CL_ChangeDirectLaborType:  "Closeout - Change Direct Labor Type",
-    NewType: "NewType",
-    WasOldFilledIn: "Was Old Filled In",
-    IsNewFilledIn: "Is New Filled In",
-
-    CL_ChangeTax: "Closeout - Change Tax",
-    CL_ChangeOverhead: "Closeout - Change Overhead",
-    CL_ChangeMarkup: "Closeout - Change Markup",
-    CL_ChangeAdjustment:"Closeout - Change Adjustment",
-
-    Activity: "Activity",
-    Level: "Level",
-    IsChange: "Is Change",
-    Value: "Value",
-
-    CL_ChangeBurden: "Closeout - Change Burden",
-    CL_ChangeFringe: "Closeout - Change Fringe",
-    TableType: "Table Type",
-    AreBothPopulated: "Are Both Populated",
-
-    CL_ChangeCalcLaborName: "Closeout - Change Calculated Labor Name",
-    RowNum: "Row #",
-    NewName: "New Name"
-
   }
 
   const dummyEstimate = <any>{

@@ -8,6 +8,11 @@ module.exports = function (config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: '../../../../testreports/shared-mep-license-v3-model',
+      outputFile: 'shared-mep-license-v3-model.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../../testreports/shared-mep-license-v3-model/coverage'),

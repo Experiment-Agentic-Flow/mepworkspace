@@ -160,4 +160,14 @@ describe('SharedCanvasFrameworkFeatureStateService', () => {
       })
     );
   });
+
+  describe('enableInsertPoint$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_InsertPoint: value } });
+        const subject = TestBed.inject(SharedCanvasFrameworkFeatureStateService);
+        expect(subject.enableInsertPoint$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });

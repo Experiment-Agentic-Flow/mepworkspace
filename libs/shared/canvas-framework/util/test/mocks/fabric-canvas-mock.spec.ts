@@ -33,6 +33,7 @@ export default class FabricCanvasMock {
         }
         eventHandler.get(eventType).push(handler);
       }),
+      relativePan: jasmine.createSpy('canvas.relativePan'),
       remove: jasmine.createSpy('canvas.remove'),
       requestRenderAll: jasmine.createSpy('canvas.requestRenderAll'),
       requestSetPosition: jasmine.createSpy('canvas.requestSetPosition'),
@@ -46,6 +47,7 @@ export default class FabricCanvasMock {
       setPosition: jasmine.createSpy('canvas.setPosition'),
       setWidth: jasmine.createSpy('canvas.setWidth'),
       setZoom: jasmine.createSpy('canvas.setZoom'),
+      zoomToPoint: jasmine.createSpy('canvas.zoomToPoint'),
       Canvas: function () {},
     };
     canvas.clear.and.callFake(() => {

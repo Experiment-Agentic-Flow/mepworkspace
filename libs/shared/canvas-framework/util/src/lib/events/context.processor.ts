@@ -73,7 +73,7 @@ export class ContextProcessor {
     }
   }
 
-  canToggleAdders(contextInfo: ContextInfo) {
+  canToggleAddersAndElevations(contextInfo: ContextInfo) {
     if(!contextInfo.activeRun) {
       return false;
     }
@@ -130,6 +130,12 @@ export class ContextProcessor {
     const { selectedObject } = contextInfo;
 
     return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddToRun(selectedObject));
+  }
+
+  canAddPointToLine(contextInfo: ContextInfo) {
+    const { selectedObject } = contextInfo;
+
+    return !contextInfo.activeRun && Boolean(selectedObject && AnnotationObjectInfo.supportAddPointToLine(selectedObject));
   }
 
   canSplit(contextInfo: ContextInfo) {
