@@ -1,6 +1,6 @@
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { cold, getTestScheduler, hot } from '@nrwl/angular/testing';
+import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';

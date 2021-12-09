@@ -43,4 +43,15 @@ describe('ActiveCanvasService', () => {
       });
     });
   });
+
+  describe('reviewOnDrawingInProgress()', () => {
+    [true, false].forEach((value) => {
+      it(`should set review on drawing in progress to ${value}`, () => {
+        activeCanvasService.setReviewOnDrawingInProgress(value);
+
+        expect(activeCanvasService.isReviewOnDrawingInProgress).toEqual(value); 
+      });
+    });
+  });
+
 });

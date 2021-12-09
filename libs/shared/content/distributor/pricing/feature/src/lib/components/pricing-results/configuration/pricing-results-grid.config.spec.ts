@@ -18,7 +18,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add base columns by default', () => {
-    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', 'acceptedPrice'];
+    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', 'acceptedPrice','budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
@@ -28,7 +28,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add distributor columns into columns of configuration option between quantity and accepted price', () => {
-    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', '1', '2', 'acceptedPrice'];
+    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', '1', '2', 'acceptedPrice','budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     config.getGridOptions([
@@ -52,7 +52,7 @@ describe('PricingResultsGridConfig', () => {
   });
 
   it('should add distributor column in alphabatical order', () => {
-    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', '4', '1', '3', '2', 'acceptedPrice'];
+    const dataFields = ['itemDescription', 'size', 'priceLaborUnit', 'quantity', '4', '1', '3', '2', 'acceptedPrice','budget'];
     const config = TestBed.inject(PricingResultsGridConfig);
 
     config.getGridOptions([
@@ -67,7 +67,7 @@ describe('PricingResultsGridConfig', () => {
     });
   });
 
-  it('should add accepted price as last column', () => {
+  it('should add accepted price as second last column', () => {
     const config = TestBed.inject(PricingResultsGridConfig);
 
     config.getGridOptions([
@@ -77,6 +77,19 @@ describe('PricingResultsGridConfig', () => {
       { distributorId: '1', name: 'distributor1' },
     ] as any);
 
-    expect(config.options.columns[config.options.columns.length - 1].dataField).toEqual('acceptedPrice');
+    expect(config.options.columns[config.options.columns.length - 2].dataField).toEqual('acceptedPrice');
+  });
+
+  it('should add budget as last column', () => {
+    const config = TestBed.inject(PricingResultsGridConfig);
+
+    config.getGridOptions([
+      { distributorId: '2', name: 'distributor2' },
+      { distributorId: '4', name: 'distributor4' },
+      { distributorId: '3', name: 'distributor3' },
+      { distributorId: '1', name: 'distributor1' },
+    ] as any);
+
+    expect(config.options.columns[config.options.columns.length - 1].dataField).toEqual('budget');
   });
 });
