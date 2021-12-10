@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/autocount/data-access';
-import { Match, SearchResult, ReviewResults } from '@hcworkspace/shared/autocount/model';
+import { Match, SearchResult, ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -12,7 +12,8 @@ import { map, take } from 'rxjs/operators';
 })
 export class AutoCountSearchResultComponent {
   @Output() close = new EventEmitter();
-  @Output() reviewOnDrawing: EventEmitter<ReviewResults> = new EventEmitter<ReviewResults>();
+  @Output() reviewOnDrawing: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
+  @Output() drawAutoCountResults: EventEmitter<ResultsToDraw> = new EventEmitter<ResultsToDraw>();
   searchResult$: Observable<SearchResult>;
   filteredMatches: Match[] = [];
   dateTimeFormat: string;
@@ -71,9 +72,9 @@ export class AutoCountSearchResultComponent {
   }
 
   onReviewOnDrawing() {
-    const reviewResults: ReviewResults = {
+    const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.filteredMatches,
+      matches: this.filteredMatches
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -87,5 +88,17 @@ export class AutoCountSearchResultComponent {
       const matchConfidence = match.confidence * 100;
       match.selected = matchConfidence >= confidence;
     });
+  }
+
+  onDrawSearchResults() {
+    const selectedMatches = this.filteredMatches.filter((match) => match.selected === true);
+    if (Array.isArray(selectedMatches) && selectedMatches.length) {
+      const resultsToDraw: ResultsToDraw = {
+        searchId: this.searchResult.searchId,
+        matches: selectedMatches
+      }
+      this.drawAutoCountResults.emit(resultsToDraw);
+      this.close.emit();
+    }
   }
 }
