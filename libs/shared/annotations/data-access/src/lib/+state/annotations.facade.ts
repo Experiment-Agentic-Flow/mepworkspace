@@ -4,7 +4,7 @@ import { Store } from "@ngrx/store";
 import { AnnotationsPartialState } from "./annotations.reducer";
 import * as AnnotationActions from './annotations.actions';
 import { annotationsQuery } from "./annotations.selectors";
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import { Guid } from "guid-typescript";
 
 @Injectable()
@@ -29,6 +29,7 @@ export class AnnotationsFacade {
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
+  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
@@ -140,5 +141,12 @@ export class AnnotationsFacade {
 
   selectedAnnotationLayerChanged(layerId: string){
     this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
+  }
+  setSelectedAnnotations(annotations: Annotation[]){
+    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotations));
+  }
+
+  clearSelectedAnnotations(){
+    this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
   }
 }
