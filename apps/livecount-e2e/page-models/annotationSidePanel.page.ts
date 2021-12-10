@@ -12,8 +12,11 @@ export class AnnotationSidePanelPage {
   annotationStyleHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[id="style-title"]'));
   annotationLayerHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[id="layer-title"]'));
   annotationPropertiesHeader = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[id="annotation-title"]'));
-  annotationPropertiesDetailsAnnotation = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="annotation-details"]'));
+  annotationPropertiesDetailsType = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="annotation-details"]'));
   annotationPropertiesDetailsUser = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="user"]'));
+  annotationPropertiesDetailsName = element(by.id('updateWorkspaceNameInput'));
+  annotationPropertiesDetailsScale = element(by.id('updateWorkspaceNameInput')).element(by.css('[class="ng-value-label"]'));
+  annotationPropertiesDetailsTotalLengthAndCount = element(by.id('annotation-content')).element(by.css('ddiv:nth-of-type(3) .annotation-detail-value'));
   closeAnnotationSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
   annotationSidePanelQuantiyByIndex = element.all(by.css('[class="annotation-detail-value"]'));
   annotationSidePanelStyleDropdown = element(by.id('style-section')).element(by.id('style-selector'));
@@ -35,12 +38,24 @@ export class AnnotationSidePanelPage {
     return await this.EventHandler.GetElementText(this.annotationPropertiesHeader);
   };
 
-  public async GetTextAnnotationPropertiesDetailsAnnotation() {
-    return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsAnnotation);
+  public async GetTextAnnotationPropertiesDetailsType() {
+    return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsType);
   };
 
   public async GetTextAnnotationPropertiesDetailsUser() {
     return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsUser);
+  };
+
+  public async GetValueAnnotationPropertiesDetailsName() {
+    return await this.EventHandler.GetElementValue(this.annotationPropertiesDetailsName);
+  };
+
+  public async GetTextAnnotationPropertiesDetailsScale() {
+    return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsScale);
+  };
+
+  public async GetTextAnnotationPropertiesDetailsTotalLengthAndCount() {
+    return await this.EventHandler.GetElementText(this.annotationPropertiesDetailsTotalLengthAndCount);
   };
 
   public async ClickCloseAnnotationSidePanel() {
