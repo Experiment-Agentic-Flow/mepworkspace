@@ -5,7 +5,7 @@ import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { StylesFacade } from '@hcworkspace/shared/styles/data-access';
 import { StateService } from '@hcworkspace/shared/canvas-framework/feature';
-import { map } from 'rxjs/operators';
+import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
 import { LayersFacade } from '@hcworkspace/shared/layers/data-access';
@@ -33,6 +33,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   enableAddersElevation$: Observable<boolean>;
   enableInsertPoint$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
+  showSegmentLength$: Observable<string>;
 
   constructor(
       private licenseFacade: LicenseFacade,
@@ -87,6 +88,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.polarSettings$ = this.sharedUserSettingsFacade.polarSettings$;
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
+    this.showSegmentLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
+      pluck('segmentLength')
+    );
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
       map(([stylesEnabled, layersEnabled, style, layerId]) => {

@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { SettingsManagementComponent } from './settings-management.component';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';
-import { CanvasSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
+import { CanvasSettings, PolarSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 
@@ -30,7 +30,8 @@ describe('SettingsManagementComponent', () => {
     canvasSettings: {
       verticalLength: '',
       adderValue: 0,
-      showOnCanvas: true
+      showOnCanvas: true,
+      segmentLength: SegmentLengths.showWhenSelected
     },
     polarSettings: {
       polarCountEnabled: true,
