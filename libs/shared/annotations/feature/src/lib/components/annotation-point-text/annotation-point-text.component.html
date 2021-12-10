@@ -1,10 +1,9 @@
-<form id="updatePointTextform" [formGroup]="updatePointTextform" *ngIf="selctedAnnotations?.length>0 ">
+<form id="updatePointTextform" [formGroup]="updatePointTextform" *ngIf="selctedCountAnnotations?.length>0 ">
     <div class="form-group"  *transloco="let t; read: 'sharedAnnotations.annotationDetails'">
       <label for="updatePointTextInput" class="theme-input-label">
         {{ t('pointText') }}
       </label>
-      <input #updatePointTextInput id="updatePointTextInput"  class="theme-input" name="workspaceLabel"
+      <input #updatePointTextInput id="updatePointTextInput"  class="theme-input" name="pointText"
         formControlName="pointText" [placeholder]="t('pointTextPlaceholder')" />          
     </div>
-  
   </form>

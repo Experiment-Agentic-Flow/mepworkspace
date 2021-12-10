@@ -14,7 +14,7 @@ import { takeUntil, takeWhile } from 'rxjs/operators';
 export class AnnotationPointTextComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   updatePointTextform: FormGroup;
-  selctedAnnotations : Annotation[];
+  selctedCountAnnotations : Annotation[];
   get pointText() {
     return this.updatePointTextform.get('pointText');
   }
@@ -26,12 +26,9 @@ export class AnnotationPointTextComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.annotationsFacade.selectedAnnotations$.pipe(takeUntil(this.unsubscribe$)).subscribe(selctedAnnotations => {
-      this.selctedAnnotations = selctedAnnotations;
-      console.log("ss",this.selctedAnnotations)
-      if (this.selctedAnnotations?.length === 1) {
-        if (this.selctedAnnotations[0].groupType ===  AnnotationsConstants.GROUP_TYPE.connectedLine|| this.selctedAnnotations[0].groupType ===  AnnotationsConstants.GROUP_TYPE.pointGroup) {         
-          this.pointText.setValue(this.selctedAnnotations[0].pointText);
-         }    
+      this.selctedCountAnnotations = selctedAnnotations;
+      if (this.selctedCountAnnotations?.length === 1) {
+          this.pointText.setValue(this.selctedCountAnnotations[0].pointText);      
       }
      else{
       this.pointText.setValue('');
