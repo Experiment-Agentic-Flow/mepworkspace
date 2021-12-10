@@ -79,15 +79,16 @@ export default class Decoration {
   static drawCrossPoint(x: number, y: number, radius: number, style: any) {
     // given a point x1, y1
     // draw 2 lines that intersect the point and is bigger than the radius
+    const multiplier = 2.5;
     var x1, y1, x2, y2, x3, y3, x4, y4;
-    x1 = x - radius * 1.5;
-    y1 = y + radius * 1.5;
-    x2 = x + radius * 1.5;
-    y2 = y - radius * 1.5;
-    x3 = x + radius * 1.5;
-    y3 = y + radius * 1.5;
-    x4 = x - radius * 1.5;
-    y4 = y - radius * 1.5;
+    x1 = x - radius * multiplier;
+    y1 = y + radius * multiplier;
+    x2 = x + radius * multiplier;
+    y2 = y - radius * multiplier;
+    x3 = x + radius * multiplier;
+    y3 = y + radius * multiplier;
+    x4 = x - radius * multiplier;
+    y4 = y - radius * multiplier;
     const line1 = new fabric.Line([x1, y1, x2, y2], {
       fill: 'rgba(15, 15, 15, 0.77)',
       stroke: 'rgba(15, 15, 15, 0.77)',
@@ -97,7 +98,7 @@ export default class Decoration {
       originY: 'center',
       selectable: false,
       locked: true,
-      isBehind: true,
+      isBehind: false,
       specialType: 'crossPoint',
       position: 'center',
     } as any); //todo remove nasty any by extending lineoptions
@@ -111,7 +112,7 @@ export default class Decoration {
       originY: 'center',
       selectable: false,
       locked: true,
-      isBehind: true,
+      isBehind: false,
       specialType: 'crossPoint',
       position: 'center',
     } as any); //todo remove nasty any by extending lineoptions

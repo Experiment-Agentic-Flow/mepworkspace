@@ -1,5 +1,7 @@
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
+import { ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import AnnotationsHelper from '../../test/annotations/annotations-helper.spec';
@@ -18,6 +20,7 @@ import CallbackHandler from './core/callback-handler';
 import Connection, { ObjectConnection } from './core/connection';
 import DataSerializer from './core/data-serializer';
 import Decoration from './core/decoration';
+import { ObjectFactory } from './core/object-factory';
 import Selector from './core/selector';
 import Utilities from './core/utilities';
 import { PolarUtils } from './core/utilities.polar';
@@ -1065,7 +1068,7 @@ describe('CanvasManager', () => {
     it(`should invoke CallbackHandler with addersOrElevationsModeCallback`, () => {
       const invocation = {
         name: Constants.CALLBACK.addersOrElevationsModeCallback,
-        type: 'notify'
+        type: 'notify',
       };
       const invokeSpy = spyOn(CallbackHandler, 'invoke');
 
@@ -1422,7 +1425,15 @@ describe('CanvasManager', () => {
 
   describe('updateObjectStyle', () => {
     it('should update styles with given opacity', () => {
-      let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string, opacity: number };
+      let groupObj1: {
+        groupId: string;
+        id: string;
+        text: string;
+        set: any;
+        dirty: boolean;
+        type: string;
+        opacity: number;
+      };
       groupObj1 = {
         groupId: 'gid1',
         id: 'go1',
@@ -1432,18 +1443,205 @@ describe('CanvasManager', () => {
         type: 'circle',
         opacity: 0,
       };
-      spyResults.Selector.getObjectGroup = [groupObj1];      
+      spyResults.Selector.getObjectGroup = [groupObj1];
       const properties = { groupId: 'gid1', text: 'text', opacity: 0.5 };
       spyOn(canvasManager, 'saveObjects');
-      
-      canvasManager.updateObjectStyle(properties);   
-      
+
+      canvasManager.updateObjectStyle(properties);
+
       const callArgs = (groupObj1.set as jasmine.Spy).calls.first().args[0];
 
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(Selector.getObjectGroup).toHaveBeenCalled();
-      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();      
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalled();
       expect(callArgs.opacity).toEqual(0.5);
+    });
+  });
+
+  describe('drawSearchResults', () => {
+    let resultsToDraw: ResultsToDraw;
+    let fabricCircle;
+    beforeEach(() => {
+      spyOn(ObjectUtils, 'generateGuid');
+      (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('aaa');
+      fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
+      spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.95,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 1.0,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.84,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+      ];
+
+      resultsToDraw = {
+        matches,
+        searchId: 'aaa',
+      };
+    });
+
+    it('drawSearchResults: should draw search results for the given matches', () => {
+      canvasManager.drawSearchResults(resultsToDraw);
+
+      resultsToDraw.matches.forEach((result) => {
+        const positionCoords = canvasManager.calculateTopLeftForMatch(result.parentCenterX, result.parentCenterY);
+
+        const options = {
+          searchId: resultsToDraw.searchId,
+          groupId: resultsToDraw.searchId,
+          groupType: 'searchResults',
+          ordinal: 4,
+          version: 1,
+          left: positionCoords.x,
+          top: positionCoords.y,
+        };
+
+        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+        expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
+      resultsToDraw.matches.forEach((result) => {
+        result.parentCenterX = 0;
+        result.parentCenterY = 0;
+      });
+
+      canvasManager.drawSearchResults(resultsToDraw);
+
+      resultsToDraw.matches.forEach((result) => {
+        const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
+
+        const options = {
+          searchId: resultsToDraw.searchId,
+          groupId: resultsToDraw.searchId,
+          groupType: 'searchResults',
+          ordinal: 4,
+          version: 1,
+          left: positionCoords.x,
+          top: positionCoords.y,
+        };
+
+        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+        expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+      });
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is center', () => {
+      const result = canvasManager.calculateTopLeftForMatch(10, 10);
+
+      expect(result).toEqual({ x: -1859.6, y: 1508.6 });
+    });
+
+    it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is not center', () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'left',
+        originY: 'left',
+      } as fabric.Image;
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+      const result = canvasManager.calculateTopLeftForMatch(10, 10);
+
+      expect(result).toEqual({ x: 156.4, y: 2948.6 });
     });
   });
 });
