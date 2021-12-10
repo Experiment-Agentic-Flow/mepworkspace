@@ -1,6 +1,6 @@
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, Input, OnDestroy, OnInit, OnChanges } from '@angular/core';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { addOrRemoveReadOnlyCSS, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { TakeoffSelectedReplacementItemGridConfig } from './configuration/takeoff-selected-replacement-item-grid.config';
@@ -40,6 +40,13 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
         data: [this.selectedReplacementItem ? this.selectedReplacementItem : <EstimateLineItem>{ id: null }],
       }),
     });
+    const allowUpdating = this.selectedReplacementItem == null ? false : true;
+    this.gridOptions.editing.allowUpdating = allowUpdating;
+    this.gridOptions.columns
+      .filter((column) => column.allowEditing)
+      .forEach((column) => {
+        column.cssClass = addOrRemoveReadOnlyCSS(allowUpdating, column.cssClass);
+      });
     this.gridOptions.dataSource = this.dataSource;
   }
 
