@@ -53,6 +53,7 @@ import SearchResultsTool from './tools/search-result';
 import StickyNoteTool from './tools/sticky-note';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { ReviewResults } from '@hcworkspace/shared/autocount/model';
+import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 
 @Injectable({
   providedIn: 'root',
@@ -71,7 +72,8 @@ export class CanvasManager {
     private objectEventsHandler: ObjectEventsHandler,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private annotationMergeProcessor: AnnotationMergeProcessor
   ) {
     fabricExtensionsService.initialize();
 
@@ -417,7 +419,7 @@ export class CanvasManager {
     });
   }
 
-  activateMergeMode() {
+  activateMergeMode(contextInfo) {
     // Show the merge toast message, etc
     CallbackHandler.invoke({
       name: Constants.CALLBACK.activateMergeModeCallback,
@@ -425,7 +427,11 @@ export class CanvasManager {
     });
 
     // Call the merge processor (to be implemented)
-    // this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
+    this.annotationMergeProcessor.startMerge(contextInfo.selectedObject);
+  }
+
+  cancelMerge(){
+    this.annotationMergeProcessor.cancelMerge();
   }
 
   extractBackground() {
