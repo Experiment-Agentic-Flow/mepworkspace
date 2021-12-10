@@ -4,6 +4,7 @@ import {
   Catalog,
   DiscriminatorIndustry,
   EstimateLineItem,
+  ItemMeasureType,
   Origin,
   WbsNode,
   WbsNodeExtended,
@@ -45,6 +46,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   @Input() panelHeight: string = null;
   @Input() panelTopPosition: string = null;
   @Input() showBusy = false;
+  @Input() showAutomaticFittings = false;
 
   public get quantityControl() {
     return this.itemQuantity?.quantityForm?.get('quantity') || undefined;
@@ -73,6 +75,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   isFeatureServerSideCalculations$: Observable<boolean>;
   isSubmitted = false;
   isLineItemDescriptionUniqueError$: Observable<any>;
+  isAutomaticFittingsEnabled$: Observable<boolean>;
+  isAutoFittingsToggled$: Observable<boolean>;
+  measureType: ItemMeasureType;
 
   //For graphical takeoff need to create id for annotation mapping
   private estimateLineItemId = Guid.create().toString();
@@ -119,6 +124,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         setQuantity: this.setQuantity.bind(this),
       },
     });
+
+    this.isAutomaticFittingsEnabled$ = this.stateService.isAutomaticFittingsEnabled$;
+    this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
   }
 
   ngAfterViewInit() {
@@ -134,8 +142,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onMeasureTypeChanged(measureType) {
-    this.itemForm.get('measureType').setValue(measureType);
-    this.measureTypeChanged.emit({ estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId }, measureType });
+    this.measureType = measureType;
+    this.itemForm.get('measureType').setValue(this.measureType);
+    this.measureTypeChanged.emit({ estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId}, measureType: this.measureType });
   }
 
   onCancelButtonClicked() {
@@ -151,8 +160,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   onQuantityCleared() {
+    this.measureType = this.itemForm.value.measureType;
     this.quantityCleared.emit({
-      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: this.itemForm.value.measureType },
+      estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId, measureType: this.measureType },
     });
   }
 
@@ -185,6 +195,10 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.startTakeoffCommitFailureStream();
   }
 
+  setAutoFittingsToggleValue(event: boolean) {
+    this.estimateTakeoffFacade.setIsAutoFittingsToggled(event);
+  }
+
   private cancelTakeoff() {
     this.takeoffCancelled.emit();
     this.resetPanel();
@@ -201,6 +215,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   }
 
   private createFormGroup(): FormGroup {
+    this.measureType = ItemMeasureType.Count;
     return this.formBuilder.group(
       {
         description: ['', [Validators.required, Validators.maxLength(100)]],
@@ -211,7 +226,7 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
         itemType: '',
         manufacturer: '',
         material: '',
-        measureType: 'count',
+        measureType: this.measureType,
       },
       { validators: sizeValidator }
     );
