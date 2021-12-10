@@ -13,7 +13,7 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { MODES } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Calculate from './core/calculate';
 import CallbackHandler from './core/callback-handler';
@@ -1458,14 +1458,12 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('drawSearchResults', () => {
+  describe('ResultsToDraw', () => {
     let resultsToDraw: ResultsToDraw;
     let fabricCircle;
     beforeEach(() => {
       spyOn(ObjectUtils, 'generateGuid');
       (ObjectUtils.generateGuid as jasmine.Spy).and.returnValue('aaa');
-      fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
-      spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
       const backgroundImage = {
         left: 150,
         top: 75,
@@ -1573,75 +1571,232 @@ describe('CanvasManager', () => {
       };
     });
 
-    it('drawSearchResults: should draw search results for the given matches', () => {
-      canvasManager.drawSearchResults(resultsToDraw);
+    describe('drawSearchResults', () => {
+      beforeEach(() => {
+        fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
+        spyOn(ObjectFactory, 'buildCircle').and.returnValue(fabricCircle);
+      });
 
-      resultsToDraw.matches.forEach((result) => {
-        const positionCoords = canvasManager.calculateTopLeftForMatch(result.parentCenterX, result.parentCenterY);
+      it('drawSearchResults: should draw search results for the given matches', () => {
+        canvasManager.drawSearchResults(resultsToDraw);
 
-        const options = {
-          searchId: resultsToDraw.searchId,
-          groupId: resultsToDraw.searchId,
-          groupType: 'searchResults',
-          ordinal: 4,
-          version: 1,
-          left: positionCoords.x,
-          top: positionCoords.y,
+        resultsToDraw.matches.forEach((result) => {
+          const positionCoords = canvasManager.calculateTopLeftForMatch(result.parentCenterX, result.parentCenterY);
+
+          const options = {
+            searchId: resultsToDraw.searchId,
+            groupId: resultsToDraw.searchId,
+            groupType: 'searchResults',
+            ordinal: 4,
+            version: 1,
+            left: positionCoords.x,
+            top: positionCoords.y,
+          };
+
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+          expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+        });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
+        resultsToDraw.matches.forEach((result) => {
+          result.parentCenterX = 0;
+          result.parentCenterY = 0;
+        });
+
+        canvasManager.drawSearchResults(resultsToDraw);
+
+        resultsToDraw.matches.forEach((result) => {
+          const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
+
+          const options = {
+            searchId: resultsToDraw.searchId,
+            groupId: resultsToDraw.searchId,
+            groupType: 'searchResults',
+            ordinal: 4,
+            version: 1,
+            left: positionCoords.x,
+            top: positionCoords.y,
+          };
+
+          expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
+          expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+        });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is center', () => {
+        const result = canvasManager.calculateTopLeftForMatch(10, 10);
+
+        expect(result).toEqual({ x: -1859.6, y: 1508.6 });
+      });
+
+      it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is not center', () => {
+        const backgroundImage = {
+          left: 150,
+          top: 75,
+          width: 4032,
+          height: 2880,
+          originX: 'left',
+          originY: 'left',
+        } as fabric.Image;
+        ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+
+        const result = canvasManager.calculateTopLeftForMatch(10, 10);
+
+        expect(result).toEqual({ x: 156.4, y: 2948.6 });
+      });
+    });
+
+    describe('drawReviewResults', () => {
+      beforeEach(() => {
+        fabricCircle = AnnotationsHelper.generateAnnotationObjects_circles(1)[0];
+        spyOn(ObjectFactory, 'buildCircleForReview').and.returnValue(fabricCircle);
+      });
+
+      [
+        { counted: true, selected: true, expectedSelected: false, color: REVIEW_COLOR.yellow, colorText: 'yellow' },
+        { counted: false, selected: true, expectedSelected: true, color: REVIEW_COLOR.green, colorText: 'green' },
+        { counted: false, selected: false, expectedSelected: false, color: REVIEW_COLOR.red, colorText: 'red' },
+      ].forEach((testcase) => {
+        it(`should color matches in ${testcase.colorText} when counted is ${testcase.counted} and selected is ${testcase.selected}`, () => {
+          resultsToDraw.matches.forEach((result) => {
+            result.counted = testcase.counted;
+            result.selected = testcase.selected;
+          });
+
+          canvasManager.drawReviewResults(resultsToDraw);
+          resultsToDraw.matches.forEach((result) => {
+            const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
+            const options = {
+              searchId: resultsToDraw.searchId,
+              groupId: resultsToDraw.searchId,
+              groupType: 'searchResults',
+              baseStroke: null,
+              baseVertexStroke: null,
+              stroke: 'rgba(0,0,0,0.4)',
+              vertexStroke: 'rgba(0,0,0,0.4)',
+              ordinal: 4,
+              version: 1,
+              left: positionCoords.x,
+              top: positionCoords.y,
+              width: result.width,
+              height: result.height,
+              radius: result.width,
+              selected: testcase.expectedSelected,
+              baseFill: testcase.color,
+            };
+
+            expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
+              options,
+              positionCoords.x,
+              positionCoords.y,
+              options.radius
+            );
+          });
+        });
+      });
+
+      it('should use height for radius when height is bigger than width', () => {
+        resultsToDraw.matches.forEach((result) => {
+          result.width = 10;
+          result.height = result.width + 1;
+        });
+
+        canvasManager.drawReviewResults(resultsToDraw);
+        resultsToDraw.matches.forEach((result) => {
+          const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
+          const options = {
+            searchId: resultsToDraw.searchId,
+            groupId: resultsToDraw.searchId,
+            groupType: 'searchResults',
+            baseStroke: null,
+            baseVertexStroke: null,
+            stroke: 'rgba(0,0,0,0.4)',
+            vertexStroke: 'rgba(0,0,0,0.4)',
+            ordinal: 4,
+            version: 1,
+            left: positionCoords.x,
+            top: positionCoords.y,
+            width: result.width,
+            height: result.height,
+            radius: result.height,
+            selected: false,
+            baseFill: REVIEW_COLOR.yellow,
+          };
+
+          expect(ObjectFactory.buildCircleForReview).toHaveBeenCalledWith(
+            options,
+            positionCoords.x,
+            positionCoords.y,
+            options.radius
+          );
+        });
+      });
+
+      it('should call calculateTopLeftForMatch with parent center coords', () => {
+        const positionCoords = { x: 10, y: 10 };
+        const spy = spyOn(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
+        canvasManager.drawReviewResults(resultsToDraw);
+        resultsToDraw.matches.forEach((result) => {
+          expect(spy).toHaveBeenCalledWith(result.parentCenterX, result.parentCenterY);
+        });
+      });
+
+      it('should call calculateTopLeftForMatch with match center coords', () => {
+        const positionCoords = { x: 10, y: 10 };
+        resultsToDraw.matches.forEach((result) => {
+          result.parentCenterX = 0;
+          result.parentCenterY = 0;
+        });
+
+        const spy = spyOn(canvasManager, 'calculateTopLeftForMatch').and.returnValue(positionCoords);
+        canvasManager.drawReviewResults(resultsToDraw);
+        resultsToDraw.matches.forEach((result) => {
+          expect(spy).toHaveBeenCalledWith(result.centerX, result.centerY);
+        });
+      });
+
+      it('should change review annotation Z order', () => {
+        const reviewAnnotations = [];
+        fabricCircle.reviewCircle = true;
+        resultsToDraw.matches.forEach((result) => {
+          fabricCircle.className = result.className;
+          reviewAnnotations.push(fabricCircle);
+        });
+
+        const spy = spyOn<any>(canvasManager, 'changeReviewAnnotationZOrder');
+        canvasManager.drawReviewResults(resultsToDraw);
+
+        expect(spy).toHaveBeenCalledWith(reviewAnnotations);
+      });
+
+      it('should call render all in active canvas', () => {
+        canvasManager.drawReviewResults(resultsToDraw);
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('should invoke CallbackHandler with reviewAnnotationsDrawnCallback', () => {
+        const reviewAnnotations = [];
+        fabricCircle.reviewCircle = true;
+        resultsToDraw.matches.forEach((result) => {
+          fabricCircle.className = result.className;
+          reviewAnnotations.push(fabricCircle);
+        });
+
+        const invocation = {
+          name: Constants.CALLBACK.reviewAnnotationsDrawnCallback,
+          type: 'notify',
+          data: { reviewAnnotations: reviewAnnotations },
         };
 
-        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
-        expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+        const invokeSpy = spyOn(CallbackHandler, 'invoke');
+
+        canvasManager.drawReviewResults(resultsToDraw);
+
+        expect(invokeSpy).toHaveBeenCalledWith(invocation);
       });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
-      resultsToDraw.matches.forEach((result) => {
-        result.parentCenterX = 0;
-        result.parentCenterY = 0;
-      });
-
-      canvasManager.drawSearchResults(resultsToDraw);
-
-      resultsToDraw.matches.forEach((result) => {
-        const positionCoords = canvasManager.calculateTopLeftForMatch(result.centerX, result.centerY);
-
-        const options = {
-          searchId: resultsToDraw.searchId,
-          groupId: resultsToDraw.searchId,
-          groupType: 'searchResults',
-          ordinal: 4,
-          version: 1,
-          left: positionCoords.x,
-          top: positionCoords.y,
-        };
-
-        expect(ObjectFactory.buildCircle).toHaveBeenCalledWith(options, positionCoords.x, positionCoords.y);
-        expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
-      });
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-    });
-
-    it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is center', () => {
-      const result = canvasManager.calculateTopLeftForMatch(10, 10);
-
-      expect(result).toEqual({ x: -1859.6, y: 1508.6 });
-    });
-
-    it('calculateTopLeftForMatch: calculate top and left coordinates for a given match if origin is not center', () => {
-      const backgroundImage = {
-        left: 150,
-        top: 75,
-        width: 4032,
-        height: 2880,
-        originX: 'left',
-        originY: 'left',
-      } as fabric.Image;
-      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
-
-      const result = canvasManager.calculateTopLeftForMatch(10, 10);
-
-      expect(result).toEqual({ x: 156.4, y: 2948.6 });
     });
   });
 });
