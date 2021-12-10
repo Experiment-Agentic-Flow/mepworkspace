@@ -112,14 +112,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.additionalTreesForForestChecked().type).toBe('[Wbs] Additional Trees For Forest Checked');
   });
 
-  it('should return setLastUserWbsNode action', () => {
-    expect(fromWbs.setLastUserWbsNode({ node: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
-  });
-
-  it('should return resetLastUserWbsNode action', () => {
-    expect(fromWbs.resetLastUserWbsNode().type).toBe('[Wbs] Reset Last User Wbs Node');
-  });
-
   it('should return toggleManageWbsSlider action', () => {
     expect(fromWbs.toggleManageWbsSlider({ isOpened: false }).type).toBe('[Wbs] Toggle Manage WBS Slider');
   });

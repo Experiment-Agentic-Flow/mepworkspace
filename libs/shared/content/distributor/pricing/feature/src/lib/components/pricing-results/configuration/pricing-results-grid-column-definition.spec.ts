@@ -48,6 +48,14 @@ describe('PricingResultsGridColumnDefinition', () => {
           dataField: 'acceptedPrice',
         },
       },
+      {
+        propertyName: 'budget',
+        expected: {
+          dataField: 'budget',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
