@@ -40,7 +40,7 @@ exports.config = {
   specs: [
     // './specs/logon/logon.e2e-spec.ts',
     // './specs/createEstimate/createEstimateEn-UsImperial.e2e-spec.ts', 
-     './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
+    // './specs/drawingUpload/uploadSinglePagePDF.e2e-spec.ts',
     // './specs/canvasAnnotationToolbar/verifyCanvasAnnotationToolbar-enUs.e2e-spec.ts',
     // './specs/lineHighlighter/drawLineHighlighter.e2e-spec.ts',
     // './specs/polygon/drawPolygon.e2e-spec.ts',
@@ -53,7 +53,7 @@ exports.config = {
     // './specs/rectangularWorkspace/annotationDrawnInWorkspaceHonorsDetailScale.e2e-spec.ts',
     // './specs/length/drawLengthRun.e2e-spec.ts',
     // './specs/rectangularWorkspace/calibrateRectangularWorkspace.e2e-spec.ts',
-    // './specs/copyPaste/copyPasteRectangleAnnotation.e2e-spec.ts',
+     './specs/copyPaste/copyPasteRectangleAnnotation.e2e-spec.ts',
     // './specs/copyPaste/copyPasteCircleAnnotation.e2e-spec.ts',
     // './specs/polygonWorkspace/calibratePolygonWorkspace.e2e-spec.ts',
     // './specs/freehandHighlighter/drawFreehandHighlighter.e2e-spec.ts',
