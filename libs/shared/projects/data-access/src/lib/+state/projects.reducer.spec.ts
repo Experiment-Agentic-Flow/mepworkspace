@@ -181,6 +181,17 @@ describe('Projects Reducer', () => {
       // Assert
       expect(newState.selectedProjectId).toEqual("123456");
     });
+
+    it('should set the projectStatus to ProjectStatus.Undefined', () => {
+      initialState.selectedProjectId = undefined;
+
+      // Act
+      const action = ProjectsActions.selectProject("123456");
+      const newState = projectsReducer(initialState, action);
+
+      // Assert
+      expect(newState.projectStatus).toEqual(ProjectStatus.Undefined);
+    });
   });
 
   describe('loadUsersForProjectSuccess', () => {
