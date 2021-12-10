@@ -48,7 +48,9 @@
     "nameLabel": "Nom",
     "namePlaceholder": "Entrer un nom",
     "nameRequired": "Le nom est requis",
-    "scaleLabel": "Échelle"
+    "scaleLabel": "Échelle",
+    "pointText": "Texte de puce",
+    "pointTextPlaceholder": "Entrer le texte de puce"
   },
   "sidebar": {
     "annotation": "Annotation",

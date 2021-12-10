@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
 import {
   AnnotationActionsUnion,
   cancelTakeoff,
@@ -21,7 +21,7 @@ import {
   deleteAnnotationGroupByIdSuccess,
   toggleCanvasRefresh,
   setActiveCanvasCommand,
-  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation,  setSelectedAnnotationId, clearSelectedAnnotationId
+  clearActiveCanvasCommand, loadAnnotationsTemplate, updateAnnotationScaleSuccess, updateAnnotationScaleFailure, updateAnnotationScale, clearSelectedAnnotation, setSelectedAnnotation,  setSelectedAnnotationId, clearSelectedAnnotationId, setSelectedAnnotations, clearSelectedAnnotations
 } from './annotations.actions';
 import { Guid } from 'guid-typescript';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
@@ -40,6 +40,7 @@ export interface AnnotationsState {
   isAnnotationScaleUpdated: boolean;
   selectedAnnotationGroupId: string;
   selectedAnnotationId: string;
+  selectedAnnotations: Annotation[];
 }
 
 export const initialState: AnnotationsState = {
@@ -54,7 +55,8 @@ export const initialState: AnnotationsState = {
   activeCommand: null,
   isAnnotationScaleUpdated: false,
   selectedAnnotationGroupId: null,
-  selectedAnnotationId: null
+  selectedAnnotationId: null,
+  selectedAnnotations: []
 };
 
 export interface AnnotationsPartialState {
@@ -276,6 +278,20 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {
         ...state,
         selectedAnnotationId: null
+      };
+      break;
+    }
+    case setSelectedAnnotations.type: {
+      state = {
+        ...state,
+        selectedAnnotations: action.annotations
+      };
+      break;
+    }
+    case clearSelectedAnnotations.type: {
+      state = {
+        ...state,
+        selectedAnnotations: null
       };
       break;
     }
