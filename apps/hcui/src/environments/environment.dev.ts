@@ -89,6 +89,7 @@ export const environment: IEnvironment = {
   distributorPricingURI: 'https://dev-services.trimbleplatform.ninja/contentpricingmanager/distributorpricing',
   drawingConvertServerlessURI: 'https://dev-mepplatform.azure-api.net/conversionserverless',
   drawingConvertURI: 'https://dev-services.trimbleplatform.ninja/conversions',
+  drawingTrimbleConversionURI: 'https://dev-portal.mepdevelopment.com/conversion',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   drawingsURI: 'https://dev-services.trimbleplatform.ninja/drawings',
   estimateDataURI: 'https://dev-services.trimbleplatform.ninja/estimatedata/estimate',
