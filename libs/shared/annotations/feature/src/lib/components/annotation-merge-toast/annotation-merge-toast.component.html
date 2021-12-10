@@ -1,0 +1,15 @@
+<div class="annotationMergeToastContainer" *transloco="let t; read: 'graphicalTakeoff.annotationMergeToast'">
+  <mep-toast-notification id="annotationMergeToast" [isShown]="isShown">
+
+    <ng-template #toastContent>
+      <div>{{ t('toastContent') }}</div>
+    </ng-template>
+
+    <ng-template #toastButtons>
+      <button id="cancelMergeButton" type="button" (click)="onToastCancelled()">
+        {{ t('cancelButton') }}
+      </button>
+    </ng-template>
+
+  </mep-toast-notification>
+</div>

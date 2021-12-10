@@ -3,6 +3,10 @@
   "create": "Create",
   "cancel": "Cancel",
   "drawings": {
+    "deleteDrawing": "Delete drawing",
+    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
+    "cannotDeleteHeader": "Unable to delete drawing",
+    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "dragAndDrop": "Drag and drop your files here OR",
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",
@@ -46,7 +50,10 @@
       "drawScale": "Draw Scale",
       "dimension": "Dimension",
       "noScale": "No Scale",
-      "unitOfMeasurement": "Unit of Measurement"
+      "unitOfMeasurement": "Unit of Measurement",
+      "isometricScaleName": "Not To Scale / Isometric",
+      "meters": "Meter",
+      "feet": "Feet"
     }
   },
   "newDrawingList": {
@@ -79,5 +86,16 @@
       "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
       "OkButtonText": "Ok"
     }
+  },
+  "graphicalTakeoff": {
+    "filterList": "Filter list",
+    "footer": {
+      "scale": "Scale"
+    },
+    "drawingScale": {
+      "noScale": "No Scale"
+    },
+    "upload": "Upload",
+    "uploadYourDrawingsModalTitle": "Upload your drawings"
   }
 }

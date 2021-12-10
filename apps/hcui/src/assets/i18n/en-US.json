@@ -300,33 +300,13 @@
     "errorPageButtonText": "Log Out"
   },
   "drawings": {
-    "title": "Upload your drawings",
-    "dragAndDrop": "Drag and drop your files here OR",
-    "browseFiles": "Browse files",
-    "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded",
-    "continueWithoutDrawings": "Continue without drawings",
-    "deleteDrawing": "Delete drawing",
-    "delete": "Delete",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "cannotDeleteHeader": "Unable to delete drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "calibrate": {
-      "title": "Calibrate Drawing",
-      "titleWorkspace": "Calibrate Workspace",
-      "message": "Click on the drawing to draw the distance between two known points.",
-      "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Meters",
-      "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
-    }
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -585,38 +565,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
-    "contextMenu": {
-      "addPoint": "Add Point",
-      "split": "Split",
-      "merge": "Merge",
-      "commit": "Commit",
-      "cancel": "Cancel",
-      "bringToFront": "Bring to Front",
-      "bringForward": "Bring Forward",
-      "sendBackward": "Send Backward",
-      "sendToBack": "Send to Back",
-      "lock": "Lock",
-      "unlock": "Unlock",
-      "addToRun": "Add to Run",
-      "undoInRun": "Undo",
-      "deleteAnnotation": "Delete",
-      "copy": "Copy",
-      "paste": "Paste",
-      "adder": {
-        "enable": "Enable Adders",
-        "disable": "Disable Adders"
-      }
-    },
     "drawingScale": {
-      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
-    },
-    "filterList": "Filter list",
-    "footer": {
-      "scale": "Scale"
     },
     "loading": "Loading",
     "takeoff": {
@@ -626,24 +579,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings",
-    "workspaceProperties": {
-      "createWorkspace": "Create Workspace",
-      "cancelButton": "Cancel",
-      "saveButton": "Save",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "nameRequired": "Name is required",
-      "scaleLabel": "Scale",
-      "doNotAskAgainThisSession": "Don't ask me again this session"
-    },
-    "deleteTakeoff": {
-      "title": "Delete Takeoff",
-      "deleteButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     },
     "autoCountPanel": {
       "autoCount": "Auto Count",
@@ -677,11 +612,18 @@
       "confidenceLabel": "Confidence",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
-      "selectAllResults": "Select All Results",
-      "uncountedResults": "uncounted search results"
+      "uncountedResults": "uncounted search results",
+      "reviewOnDrawingButton":"Review on Drawing",
+      "selectAllResults": "Select All Results"   
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel",
+      "contentReviewOnDrawing" : "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing" : "End Review"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     }
   },
@@ -711,6 +653,7 @@
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "enabledReplaceButtonTooltip": "Replace Item",
     "disabledReplaceButtonTooltip": "To replace an item, select a row first",
+    "automaticFittingsLabel": "Automatically Generate Fittings",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
@@ -779,8 +722,7 @@
       "assemblyDescriptionNotUnique": "Assembly Description must be unique",
       "assemblyAddItemSuccess": "Successfully added item to the assembly",
       "assemblyAddItemFailure": "Failed to add item to the assembly",
-      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
-      "automaticFittingsHeader": "Automatically Generate Fittings"
+      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
     },
     "auditTrailAttachments": {
       "title": "Attachments"
@@ -823,7 +765,8 @@
     "replaceItem": {
       "title": "Replace Item",
       "findAMatchTitle": "Find A Match",
-      "itemToReplaceTitle": "Item To Replace"
+      "itemToReplaceTitle": "Item To Replace",
+      "selectedReplacementItemTitle": "Selected Replacement"
     },
     "footer": {
       "nextSummary": "Next: Summary"
