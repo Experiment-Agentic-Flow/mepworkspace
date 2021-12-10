@@ -30,6 +30,8 @@ export class SharedDrawingsStateService extends StateService {
   isSelectedEstimateImperial$: Observable<boolean>;
   selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
   selectedPhysicalDrawingId$: Observable<string>;
+  isometricScale$: Observable<boolean>;
+  isMetric$: Observable<boolean>;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -37,7 +39,7 @@ export class SharedDrawingsStateService extends StateService {
     private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private config: DrawingsDataAccessConfig,
-    private licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -53,6 +55,8 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.featureServerlessConversion$ = this.licenseFacade.featureServerlessConversion$;
     this.enableNewDrawingList$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingList || environmentFeatures.drawingList));
+    this.isometricScale$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_IsometricScale));
+    this.isMetric$ = this.estimatesFacade.isMetric$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

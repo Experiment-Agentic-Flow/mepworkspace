@@ -14,7 +14,7 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
@@ -22,7 +22,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Routes, Router } from '@angular/router';
 import { HotkeysService } from 'angular2-hotkeys';
-import { Component, Directive, Input, forwardRef } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 
 import { LogsFacade } from '@hcworkspace/logger';
@@ -45,7 +45,6 @@ import {
   KEY_BINDING_ACTION,
   initialTakeoffState,
   CANVAS_CALLBACK,
-  PolarSettings
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
@@ -60,9 +59,6 @@ import {
 } from '@hcworkspace/shared/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
-import { Canvas } from 'fabric/fabric-impl';
-import { StateService as SharedCanvasFrameworkFeatureStateService } from '@hcworkspace/shared/canvas-framework/feature'
-import { CanvasManager } from '@hcworkspace/shared/canvas-framework/util';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -78,7 +74,6 @@ describe('TakeoffComponent', () => {
   let component: TakeoffComponent;
   let fixture: ComponentFixture<TakeoffComponent>;
 
-  let MEPCanvasStub: CanvasManager;
   let mockDrawings;
   let toolsServiceStub: ToolsService;
   let takeoffFacadeStub: TakeoffFacade;
@@ -88,7 +83,6 @@ describe('TakeoffComponent', () => {
   let ticksheetStub: InstructionsService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
-  let canvasStateServiceStub: SharedCanvasFrameworkFeatureStateService;
 
   const mockCommand: CanvasCommand = {
     type: TOOL_TYPE.annotation,
@@ -186,42 +180,6 @@ describe('TakeoffComponent', () => {
     showScaleInstructions$() {}
   };
 
-  MEPCanvasStub = <any>{
-    clearSelection: () => null,
-    init: () => true,
-    setViewport: () => null,
-    setActiveRevisionId: () => null,
-    setActiveRevisionName: () => null,
-    setDrawingDPI: () => null,
-    setDrawingScale: () => null,
-    setPosition: () => null,
-    changeMode: () => null,
-    changeTool: () => null,
-    drawTestShape: () => null,
-    setBackgroundImage: () => null,
-    loadAnnotations: () => null,
-    loadAnnotationsWithoutRefresh: (
-      annotations: any,
-      defaultSelectedId: string
-    ) => null,
-    toggleShadows: () => null,
-    setPolarMode: () => null,
-    hideAnnotations: () => null,
-    showAnnotations: () => null,
-    cancelRun: () => null,
-    clearAnnotations: () => null,
-    rotateDrawing: () => null,
-    loadDrawing: () => null,
-    endRun: () => null,
-    setRunValid: () => null,
-    svgExport: () => null,
-    bindObjectDecorations: () => null,
-    getActiveCanvas: () => <Canvas>{ },
-    getActiveDrawingScale: () => {},
-    saveObjects: () => null,
-    getLastCanvasPointer: () => {},
-  };
-
   mockDrawings = [
     {
       id: 'mockDrawingId1',
@@ -290,32 +248,6 @@ describe('TakeoffComponent', () => {
     isUkLicense$: of(false),
     isEUContent$: of(false),
   }
-
-  const polarSettings: PolarSettings = {
-    angleInterval: 45,
-    polarCountEnabled: false,
-  };
-
-  canvasStateServiceStub = {
-    enableCopyPasteAnnotations$: of(true),
-    enableMergeSplitAnnotations$: of(true),
-    enableDimensionTool$: of(true),
-    enableHighlighterTool$: of(true),
-    enableRectangularWorkspaceTool$: of(true),
-    enablePolygonWorkspaceTool$: of(true),
-    enableManualCountTool$: of(true),
-    enableLengthTool$: of(true),
-    lcFeatures$: of(true),
-    enableAutoCountTool$: of(true),
-    enableAddersElevation$: of(true),
-    canvasSettings$: of(),
-    polarSettings$: of(polarSettings),
-    enablePolarModeTool$: of(true),
-    enableStyles$: of(),
-    enableLayers$: of(),
-    selectedOrDefaultStyle$: of(),
-    enableInsertPoint$: of()
-  };
 
   beforeEach(waitForAsync(() => {
     const logsFacade: LogsFacade = <any>{
@@ -408,7 +340,6 @@ describe('TakeoffComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: CanvasManager, useValue: MEPCanvasStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
@@ -420,7 +351,6 @@ describe('TakeoffComponent', () => {
         { provide: ToolsService, useFactory: () => toolsService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useValue: takeoffStateServiceStub },
-        { provide: SharedCanvasFrameworkFeatureStateService, useValue: canvasStateServiceStub },
       ]
     }).compileComponents();
   }));

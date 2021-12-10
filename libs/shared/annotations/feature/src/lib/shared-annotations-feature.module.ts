@@ -16,6 +16,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DrawingViewToolbarComponent } from './components/drawing-view-toolbar/drawing-view-toolbar.component';
 import { AnnotationPropertiesComponent } from './components/annotation-properties/annotation-properties.component';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { SharedUserInterfaceMepToastModule } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SharedLayersFeatureModule } from '@hcworkspace/shared/layers/feature';
 import { AnnotationFiltersPanelComponent } from './components/annotation-filters-panel/annotation-filters-panel.component';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
@@ -24,6 +25,7 @@ import { AdderElevationPaneComponent } from './components/adder-elevation-pane/a
 import { AnnotationDetailsComponent } from './components/annotation-details/annotation-details.component';
 import { AnnotationStyleComponent } from './components/annotation-style/annotation-style.component';
 import { AnnotationPointTextComponent } from './components/annotation-point-text/annotation-point-text.component';
+import { AnnotationMergeToastComponent } from './components/annotation-merge-toast/annotation-merge-toast.component';
 
 @NgModule({
   imports: [
@@ -39,6 +41,7 @@ import { AnnotationPointTextComponent } from './components/annotation-point-text
     DxScrollViewModule,
     NgbTooltipModule,
     SharedUserInterfaceMepSliderPanelModule,
+    SharedUserInterfaceMepToastModule,
     SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
     SharedStylesFeatureModule,
@@ -56,7 +59,8 @@ import { AnnotationPointTextComponent } from './components/annotation-point-text
     AnnotationStyleComponent,
     AdderElevationPaneComponent,
     AnnotationDetailsComponent,
-    AnnotationPointTextComponent
+    AnnotationPointTextComponent,
+    AnnotationMergeToastComponent
   ],
   exports: [
     DrawingsCanvasBaseComponent,

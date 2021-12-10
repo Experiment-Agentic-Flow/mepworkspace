@@ -14,6 +14,8 @@ import { Estimate } from '@hcworkspace/shared/estimates/model';
 import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
 import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 const notificationsFacadeStub: NotificationsFacade = <any>{
   notificationsStatus$: of(),
@@ -27,6 +29,18 @@ const estimationsFacadeStub = <EstimatesFacade>{
   selectedEstimate$: of(<Estimate>{})
 }
 
+const licenseFacadeStub: LicenseFacade = <any>{
+  license$: EMPTY,
+};
+
+const customerFacadeStub = <any>{
+  customer$: of()
+};
+
+const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+  companySettings$: of(),
+};
+
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -37,6 +51,9 @@ describe('AppComponent', () => {
         { provide: NotificationsFacade, useFactory: () => notificationsFacadeStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimationsFacadeStub) },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         {
           provide: LogRocketService,
           useFactory: () =>
@@ -60,6 +77,7 @@ describe('AppComponent', () => {
           useFactory: () =>
             MockService(AptrinsicService, {
               initializeGainsight() { },
+              aptrinsicIdentify() { }
             }),
         },
       ],
@@ -140,14 +158,21 @@ describe('AppComponent', () => {
     expect(initializeGainsightSpy).not.toHaveBeenCalled();
   });
 
-  it('should enable gainsight tracking when logging is enabled', () => {
+  it('should enable gainsight tracking when logging is enabled and send user and account details to aptrinsicIdentify ', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(true);
     mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{
       name: 'Test-Name',
       email: 'Test-Email',
     });
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
 
+    const customerFacade = TestBed.inject(CustomerFacade);
+    customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+    
+    const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     const initializeGainsightSpy = spyOn(aptrinsicService, 'initializeGainsight');
 

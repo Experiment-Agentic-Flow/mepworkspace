@@ -10,13 +10,21 @@ import * as fromSharedState from '@hcworkspace/teklamep/shared/state';
 import * as mapper from './entity-mapper';
 import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
 import { Observable, Subject } from 'rxjs';
-import { ContentbrowserPropertiesPipe, ContentDataService } from '@hcworkspace/teklamep/contentbrowser/util';
+import {
+  ContentbrowserPropertiesPipe,
+  ContentDataService,
+  displayDnDiameters,
+  displayInchesDiameters,
+  displayMilimetersDiameters,
+  inchesDataBaseExtension,
+} from '@hcworkspace/teklamep/contentbrowser/util';
 import { DropdownFilter, DropdownFilterItem, FilterData, FilterType } from '@hcworkspace/teklamep/shared/filters';
 import { ContentBrowserFacade } from '../+state/content-browser.facade';
 import { FilterProperties } from '@hcworkspace/teklamep/contentbrowser/util';
 import { Guid } from 'guid-typescript';
 import { first } from 'rxjs/operators';
 import { ComponentPropertyPathConstants } from '@hcworkspace/teklamep/shared/content-service';
+import { diametersSortingFunction, mmUnit, dnUnit, inchUnit } from '@hcworkspace/teklamep/contentbrowser/util';
 import { SelectedPropertyFilter } from '../models/selected-property-filter';
 @Component({
   selector: 'mep-details',
@@ -90,7 +98,16 @@ export class DetailsComponent implements OnInit {
       'Diameters',
       this.dataService.getAllDiameters(this.filterProperties),
       ComponentPropertyPathConstants.diameter1DescriptionPath,
-      true
+      true,
+      true,
+      (item) => (item.includes(dnUnit) ? dnUnit : item.includes(inchesDataBaseExtension) ? inchUnit : mmUnit),
+      (item) =>
+        item.includes(dnUnit)
+          ? displayDnDiameters(item)
+          : item.includes(inchesDataBaseExtension)
+          ? displayInchesDiameters(item)
+          : displayMilimetersDiameters(item),
+      diametersSortingFunction
     );
 
     this.filterData.dataSource.push(productSeriesDropdownFilter);
@@ -295,17 +312,27 @@ export class DetailsComponent implements OnInit {
     filterLabel: string,
     getDataFunction: Observable<any>,
     filterPropertyPath: string,
-    isfilterPropertyStabi: boolean
+    isfilterPropertyStabi: boolean,
+    itemsAreGrouped: boolean = false,
+    getGroupNameFunction: (item: string) => string = () => undefined,
+    getDisplayNameFunction: (item: string) => string = (item) => item,
+    sortFunction: (array: any[]) => any[] = (array) => array.sort()
   ): DropdownFilter {
     const dropdownFilter = new DropdownFilter();
     dropdownFilter.filterType = filterType;
     dropdownFilter.label = filterLabel;
+    dropdownFilter.isGrouped = itemsAreGrouped;
+    dropdownFilter.sortGroupsDescending = true;
 
     getDataFunction.pipe(first()).subscribe(
       (data) =>
-        (dropdownFilter.data = [...new Set(data)].map(
-          (item: any) => new DropdownFilterItem(Guid.create().toString(), item)
-        )),
+        (dropdownFilter.data = sortFunction([...new Set(data)]).map((item: any) => {
+          return new DropdownFilterItem(
+            Guid.create().toString(),
+            getDisplayNameFunction(item),
+            getGroupNameFunction(item)
+          );
+        })),
       (error) => this.contentBrowserFacade.displayError(error)
     );
 
