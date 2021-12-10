@@ -683,28 +683,7 @@ export class CanvasManager {
     }
 
     if (tool.secondarySearchArea) {
-      const secondarySearchArea = tool.secondarySearchArea as SecondarySearchArea;
-      const options = {
-        groupId: secondarySearchArea.searchId,
-        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
-        stroke: '#ffa500',
-        vertexStroke: '#ffa500',
-      };
-      const rectangle = ObjectFactory.buildRectangle(
-        options,
-        secondarySearchArea.minY,
-        secondarySearchArea.minX,
-        secondarySearchArea.width,
-        secondarySearchArea.height
-      );
-
-      this.utilities.setObjectSpecialStyle(rectangle);
-      rectangle.setCoords();
-
-      // TODO calculate coords
-
-      ActiveCanvas.canvas.add(rectangle);
-      ActiveCanvas.canvas.requestRenderAll();
+      this.drawSecondarySearchArea(tool.secondarySearchArea);
     }
 
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
@@ -748,6 +727,41 @@ export class CanvasManager {
 
     ActiveCanvas.foregroundCanvas.clear();
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
+  }
+
+  private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
+    const options = {
+      groupId: secondarySearchArea.searchId,
+      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+      stroke: '#ffa500',
+      vertexStroke: '#ffa500',
+    };
+
+    let left: number, top: number;
+
+    if (secondarySearchArea.parentCenterX !== 0 && secondarySearchArea.parentCenterY !== 0) {
+      left = secondarySearchArea.parentCenterX;
+      top = secondarySearchArea.parentCenterY;
+    } else {
+      left = secondarySearchArea.centerX;
+      top = secondarySearchArea.centerY;
+    }
+
+    const coords = this.calculateTopLeftForMatch(left, top);
+
+    const rectangle = ObjectFactory.buildRectangle(
+      options,
+      coords.y,
+      coords.x,
+      secondarySearchArea.width,
+      secondarySearchArea.height
+    );
+
+    this.utilities.setObjectSpecialStyle(rectangle);
+    rectangle.setCoords();
+
+    ActiveCanvas.canvas.add(rectangle);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   changeMode(mode: CanvasMode) {

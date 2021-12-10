@@ -2,10 +2,8 @@ export interface SecondarySearchArea {
   searchId: string;
   centerX: number;
   centerY: number;
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
+  parentCenterX: number;
+  parentCenterY: number;
   height: number;
   width: number;
 }
