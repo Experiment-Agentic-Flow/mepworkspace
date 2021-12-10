@@ -585,42 +585,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
-    "contextMenu": {
-      "addPoint": "Add Point",
-      "split": "Split",
-      "merge": "Merge",
-      "commit": "Commit",
-      "cancel": "Cancel",
-      "bringToFront": "Bring to Front",
-      "bringForward": "Bring Forward",
-      "sendBackward": "Send Backward",
-      "sendToBack": "Send to Back",
-      "lock": "Lock",
-      "unlock": "Unlock",
-      "addToRun": "Add to Run",
-      "undoInRun": "Undo",
-      "deleteAnnotation": "Delete",
-      "copy": "Copy",
-      "paste": "Paste",
-      "adder": {
-        "enable": "Enable Adders",
-        "disable": "Disable Adders"
-      },
-      "elevation": {
-        "enable": "Enable Elevation",
-        "disable": "Disable Elevation"
-      }
-    },
     "drawingScale": {
-      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale",
       "meters": "Meter",
       "feet": "Feet"
-    },
-    "filterList": "Filter list",
-    "footer": {
-      "scale": "Scale"
     },
     "loading": "Loading",
     "takeoff": {
@@ -630,24 +599,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings",
-    "workspaceProperties": {
-      "createWorkspace": "Create Workspace",
-      "cancelButton": "Cancel",
-      "saveButton": "Save",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "nameRequired": "Name is required",
-      "scaleLabel": "Scale",
-      "doNotAskAgainThisSession": "Don't ask me again this session"
-    },
-    "deleteTakeoff": {
-      "title": "Delete Takeoff",
-      "deleteButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     },
     "autoCountPanel": {
       "autoCount": "Auto Count",
@@ -722,6 +673,7 @@
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "enabledReplaceButtonTooltip": "Replace Item",
     "disabledReplaceButtonTooltip": "To replace an item, select a row first",
+    "automaticFittingsLabel": "Automatically Generate Fittings",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalog Number",
@@ -790,8 +742,7 @@
       "assemblyDescriptionNotUnique": "Assembly Description must be unique",
       "assemblyAddItemSuccess": "Successfully added item to the assembly",
       "assemblyAddItemFailure": "Failed to add item to the assembly",
-      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
-      "automaticFittingsHeader": "Automatically Generate Fittings"
+      "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
     },
     "auditTrailAttachments": {
       "title": "Attachments"
