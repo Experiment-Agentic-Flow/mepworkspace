@@ -59,7 +59,7 @@ export default class DataSerializer {
   
 
   //will send all objects that have changed as one transaction.
-  saveObjectsAsTransaction(objectsToSave: any[], options: SaveOptions) {
+  saveObjectsAsTransaction(transactionsToSave: {group: any[], crudOperator: string}[], options: SaveOptions) {
     const defaultOptions: SaveOptions = {
       isNew: false,
       unCount: false,
@@ -69,26 +69,29 @@ export default class DataSerializer {
       runEnded: false
     };
     options = Object.assign(defaultOptions, options);
+    
+    const transactions = [];
 
-    const groupedObjects = _.groupBy(objectsToSave, 'groupId');
-    const transaction = [];
+    transactionsToSave.forEach(item => {
+      const groupedObjects = _.groupBy(item.group, 'groupId');
 
-    for (let key in groupedObjects) {
-      if (groupedObjects.hasOwnProperty(key)) {
-        const groupedAnnotations = groupedObjects[key];
-        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
-        // prevent null saves
-        if (commandData?.objects.length > 0) {
-          transaction.push(commandData);
+      for (let key in groupedObjects) {
+        if (groupedObjects.hasOwnProperty(key)) {
+          const groupedAnnotations = groupedObjects[key];
+          const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,item.group,options);
+          // prevent null saves
+          if (commandData?.objects.length > 0) {
+            transactions.push({command:commandData,crudOperator:item.crudOperator});
+          }
         }
       }
-    }
+    });
 
     CallbackHandler.invoke({
       name: Constants.CALLBACK.saveAnnotationsCallBack,
       type: 'data',
       action: 'save',
-      data: { objects: transaction, options: {saveType: options.saveType}},
+      data: { objects: transactions, options: {saveType: options.saveType}},
     });
   }
 

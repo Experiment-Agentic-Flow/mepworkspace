@@ -792,26 +792,30 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //Saves multiple annotationGroups in one transaction
-  private saveAnnotationsAsTransaction(transaction, saveType){
-    const annotationGroups = [];
+  private saveAnnotationsAsTransaction(transactions, saveType){
+    const annotationGroupTransactions = [];
 
-    transaction.forEach(command => {
-      const objects = command.objects;
-      if (objects?.length < 1) {
-        return;
-      }
-
-      const isLinked = Boolean(objects[0].takeoffId);
-      const options = command.options;
-      if (!isLinked) {
-        annotationGroups.push(this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects));
-      }
+    transactions.forEach(transaction => {
+      transaction.objects.forEach(command => {
+        const objects = command.objects;
+        if (objects?.length < 1) {
+          return;
+        }
+  
+        const isLinked = Boolean(objects[0].takeoffId);
+        
+        if (!isLinked) {
+          annotationGroupTransactions.push({annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), crudOperator: command.crudOperator});
+        }
+      });
     });
 
-    if (annotationGroups.length > 0){
+    
+
+    if (annotationGroupTransactions.length > 0){
       switch(saveType){
         case SaveType.split:
-          this.annotationsFacade.splitAnnotations(annotationGroups);
+          this.annotationsFacade.splitAnnotations(annotationGroupTransactions);
           break;
       }
     }

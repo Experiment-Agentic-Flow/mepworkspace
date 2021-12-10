@@ -99,9 +99,11 @@ export class AnnotationSplitProcessor {
     //disconnect existing cirlce from line
     Connection.disconnect(circleToSplitFrom,line.id);
 
+    const transactions = [{group: selectedAnnotationGroup, crudOperator: 'save'},{group: newGroup, crudOperator: 'save'}];
+
     //change that lines length to handle the point that was added
     if (newGroup.length > 0){
-      this.dataSerializer.saveObjectsAsTransaction([...selectedAnnotationGroup,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      this.dataSerializer.saveObjectsAsTransaction([...transactions], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
     }
 
   }
