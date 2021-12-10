@@ -26,8 +26,8 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
     if (diameterDescription.toUpperCase().includes(util.dnUnit)) {
       return util.displayDnDiameters(diameterDescription);
     }
-    
-    return diameterDescription + util.mmExtension;
+
+    return util.displayMilimetersDiameters(diameterDescription);
   }
 
   transform(value: any, path: string): any {
@@ -117,7 +117,7 @@ export class ContentbrowserPropertiesPipe implements PipeTransform {
       );
       return maximumDifferentialPressure !== this.noPropValue ? `${maximumDifferentialPressure} bar` : this.unknown;
     }
-    
+
     return value;
   }
 }

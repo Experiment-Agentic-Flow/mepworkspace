@@ -39,6 +39,7 @@ export interface IEnvironment {
   readonly organizerURI: string;
   readonly connectEcomURI: string;
   readonly logRocketKey: string;
+  readonly aptrinsicKey: string;
 }
 
 interface IEnvironmentFeatures {
@@ -105,4 +106,5 @@ export class IEnvironmentTest implements IEnvironment {
   organizerURI = null;
   connectEcomURI = null;
   logRocketKey = null;
+  aptrinsicKey = null;
 }
