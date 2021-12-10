@@ -17,18 +17,40 @@
 
 .form-group {
   position: relative;
-  margin: 8px 0 0 0;
+  margin: 16px 0 0 0;
 
   & .theme-input-label {
-    margin-bottom: 4px;
+    margin-bottom: 5px;
   }
 }
 
 textarea {
-    resize: none;
+  resize: none;
 }
 
 #projectDescription {
-    height: 150px;
+  height: 62px;
+  width: 300px;
 }
 
+::ng-deep.dx-popup-wrapper .dx-overlay-content {
+  padding: 0;
+  .dx-popup-title.dx-toolbar{
+    padding: 16px 16px 0px 16px;
+  }
+  .dx-popup-content {
+    padding: 0;
+  }
+  .dx-popup-bottom.dx-toolbar{
+    padding: 16px;
+  }
+}
+
+#projectPopupContent {
+  .row {
+    margin: 7px 8px 7px 8px;
+  }
+  .col {
+    padding: 7px 8px 7px 8px;
+  }
+}
