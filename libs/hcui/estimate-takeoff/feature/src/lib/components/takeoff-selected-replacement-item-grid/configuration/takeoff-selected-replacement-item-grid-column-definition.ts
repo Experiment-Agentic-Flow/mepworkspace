@@ -12,7 +12,7 @@ export class TakeoffSelectedReplacementItemGridColumnDefinition extends TakeoffI
 
   size = createColumnOptions({
     dataField: 'sizeString',
-    caption: 'Size',
+    caption:  this.translocoService.translate('estimateTakeoff.grid.size'),
     customEditCellTemplate: {
       templateName: 'replaceSizeEditCellTemplate',
       component: ReplaceSizeEditCellTemplateComponent,
