@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, EventEmitter, Output, SimpleChanges } from '@angular/core';
-import { CanvasSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from "rxjs/operators";
 import { Observable } from 'rxjs';
@@ -66,5 +66,3 @@ export class CanvasSettingsComponent implements OnChanges {
   }
 
 }
-
-
