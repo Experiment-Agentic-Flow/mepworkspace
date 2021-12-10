@@ -275,13 +275,13 @@ describe('AddDistributorComponent', () => {
 
       component.zipCodeControl.setValue('12345');
       component.distanceControl.setValue({ description: '5 miles', distance: 5 });
-      component.industryControl.setValue('Electrical');
+      component.industryControl.setValue({ industryKey: 'electrical', industryValue: 'Electrical' });
       fixture.detectChanges();
 
       component.mepGrid = <any>{ dxGrid: <any>{} };
       component.onFormSubmit();
 
-      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, 'Electrical');
+      expect(searchDistributorsSpy).toHaveBeenCalledWith('12345', 5, 'electrical');
     });
 
     it('should show the spinner while submit operation is in progress', () => {
