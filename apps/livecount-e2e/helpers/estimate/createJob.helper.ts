@@ -36,10 +36,11 @@ export class CreateJobHelper {
   };
 
   public async CreateNewJobWithScaledDrawing(drawingName, drawingScale, view) {
-    await this.LoginCreateNewLiveCountJobUploadDrawing(drawingName);
+    const estimate = await this.LoginCreateNewLiveCountJobUploadDrawing(drawingName);
     await new LeftHandMenuPage().ClickTakeoffLink();
     await new NewGraphicalTakeoffPage().ClickItemToSelectInScaleDropdown(drawingScale);
     await new CanvasNavigationToolbarPage().ClickCanvasNavigationToolbarButton(view);
+    return estimate;
   };
 
 } // end CreateJobHelper
