@@ -86,5 +86,16 @@
       "message": "You cannot set the scale for the selected drawing(s) because there are takeoffs or annotations already associated with one or more of the selected drawings. Please unselect the drawings that contain annotations in order to set the scale for multiple drawings",
       "OkButtonText": "Ok"
     }
+  },
+  "graphicalTakeoff": {
+    "filterList": "Filter list",
+    "footer": {
+      "scale": "Scale"
+    },
+    "drawingScale": {
+      "noScale": "No Scale"
+    },
+    "upload": "Upload",
+    "uploadYourDrawingsModalTitle": "Upload your drawings"
   }
 }

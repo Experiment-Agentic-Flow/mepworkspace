@@ -53,8 +53,12 @@
         padding: 12px;
 
         .replace-item-search-grid {
-          height: calc(100% - 48px);
+          height: calc(100% - 303px);
         }
+      }
+
+      .selected-replacement-item-grid{
+        padding: 12px;
       }
 
       h2 {

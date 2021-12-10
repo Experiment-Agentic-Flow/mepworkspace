@@ -570,6 +570,9 @@
     "shared-mep-license-model": {
       "tags": ["scope:shared", "type:model"]
     },
+    "shared-projects-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
     "shared-gainsight-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },

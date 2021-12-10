@@ -119,14 +119,14 @@
             (measureTypeChanged)="onMeasureTypeChanged($event)"
           ></mep-item-quantity>
         </div>
-        <div class="row">
+        <div class="row" *transloco="let tr; read: 'estimateTakeoff'">
           <div class="col-12 col-md-12">
             <mep-toggle-button
               id="automaticFittingsToggle"
               *ngIf="showAutomaticFittings && (isAutomaticFittingsEnabled$ | async) && estimateLineItem?.measureType !== 'count'"
               [isDisabled]="estimateLineItem?.measureType === 'count'"
               [value]="isAutoFittingsToggled$ | async"
-              [labelValue]="t('automaticFittingsHeader')"
+              [labelValue]="tr('automaticFittingsLabel')"
               (toggleClicked)="setIsAutoFittingsToggled($event)">
             </mep-toggle-button>
           </div>

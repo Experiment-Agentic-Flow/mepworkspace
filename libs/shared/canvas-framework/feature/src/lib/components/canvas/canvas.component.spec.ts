@@ -8,8 +8,10 @@ import {
   TOOL_TYPE,
   COMMAND,
   TOOL_CATEGORY,
-  PolarSettings,
 } from '@hcworkspace/data-models/estimate-models';
+import {
+  PolarSettings,
+} from '@hcworkspace/shared/user-settings/model';
 import { Component, Input, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { NEVER, of, Subject } from 'rxjs';
@@ -62,6 +64,7 @@ describe('CanvasComponent', () => {
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;
+    @Input() adderElevationPaneOpen;
   }
 
   beforeEach(() => {
@@ -285,7 +288,7 @@ describe('CanvasComponent', () => {
         isInAdderMode: new SimpleChange(null, true, true),
       });
       fixture.detectChanges();
-      expect(component.canvasManager.toggleAdderMode).toHaveBeenCalledWith(true);
+      expect(component.canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(true);
     });
   });
 
