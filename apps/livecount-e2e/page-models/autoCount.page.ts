@@ -34,7 +34,7 @@ export class AutoCountPage {
   SelectRotationNameHeader = element(by.css('[for="createSearchRotationSelect"]'));
   SlideCustomRotationNameHeader = element(by.xpath("//strong[contains(.,'Custom Rotation:')]"));
   SlideIntervalNameHeader = element(by.css('[for="createSearchCustomRotationInterval"]'));
-  closeAutoCountSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
+  CloseAutoCountSidePanel = element(by.css('[class="side-panel side-panel-right open"]')).element(by.css('[class="ticons ticons-content_close"]'));
   AutoCountSidePanelPrimarySearchName = element.all(by.id('searchItemNameContainer'));
   AutoCountSidePanelPrimarySearchCount = element.all(by.id('searchItemMatches'));
 
@@ -167,7 +167,7 @@ export class AutoCountPage {
   }
 
   public async ClickCloseAutoCountSidePanel() {
-    await this.EventHandler.Click(this.closeAutoCountSidePanel);
+    await this.EventHandler.Click(this.CloseAutoCountSidePanel);
   }
 
   public async WaitForReturnedAutoCountSearchResult(SearchResultIndex) {

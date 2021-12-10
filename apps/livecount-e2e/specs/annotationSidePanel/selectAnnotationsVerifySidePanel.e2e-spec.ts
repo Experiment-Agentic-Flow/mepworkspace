@@ -56,7 +56,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Rectangular Workspace');
     });
 
     it('should draw Rectangular Workspace annotation with DEFAULT annotation properties - verify details user from annotation properties', async () => {
@@ -93,7 +93,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Rectangular Workspace');
     });
 
     it('should draw Rectangular Workspace annotation with CUSTOM annotation properties - verify details user from annotation properties', async () => {
@@ -131,7 +131,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Rectangular Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Rectangular Workspace');
     });
 
     it('should draw Rectangular Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details user from annotation properties', async () => {
@@ -168,7 +168,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon Workspace');
     });
 
     it('should draw Polygon Workspace annotation with DEFAULT annotation properties - verify details user from annotation properties', async () => {
@@ -205,7 +205,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon Workspace');
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties - verify details user from annotation properties', async () => {
@@ -243,7 +243,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Polygon Workspace');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon Workspace');
     });
 
     it('should draw Polygon Workspace annotation with CUSTOM annotation properties and CALIBRATED scale - verify details user from annotation properties', async () => {
@@ -279,7 +279,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Manual Count annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Count');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Count');
     });
 
     it('should draw Manual Count annotation - verify details user from annotation properties', async () => {
@@ -315,7 +315,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Length annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Length');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Length');
     });
 
     it('should draw Length annotation - verify details user from annotation properties', async () => {
@@ -351,7 +351,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Polygon annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Polygon');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Polygon');
     });
 
     it('should draw Polygon annotation - verify details user from annotation properties', async () => {
@@ -387,7 +387,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Rectangle annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Rectangle');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Rectangle');
     });
 
     it('should draw Rectangle annotation - verify details user from annotation properties', async () => {
@@ -423,7 +423,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Circle annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Circle');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Circle');
     });
 
     it('should draw Circle annotation - verify details user from annotation properties', async () => {
@@ -460,7 +460,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Note annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Note');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Note');
     });
 
     it('should draw Note annotation - verify details user from annotation properties', async () => {
@@ -496,7 +496,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Line Highlighter annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Line Highlighter');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Line Highlighter');
     });
 
     it('should draw Line Highlighter annotation - verify details user from annotation properties', async () => {
@@ -532,7 +532,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Freehand Highlighter annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Freehand Highlighter');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Freehand Highlighter');
     });
 
     it('should draw Freehand Highlighter annotation - verify details user from annotation properties', async () => {
@@ -568,7 +568,7 @@ describe('Draw annotations and verify side panel and annotation properties', () 
     });
 
     it('should draw Dimension annotation - verify details annotation from annotation properties', async () => {
-      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsAnnotation()).toBe('Dimension');
+      expect(await _annotationSidePanelPage.GetTextAnnotationPropertiesDetailsType()).toBe('Dimension');
     });
 
     it('should draw Dimension annotation - verify details user from annotation properties', async () => {
