@@ -45,7 +45,7 @@ export class AutoCountSearchResultComponent {
 
       this.searchResult = searchResult;
 
-      this.currentSearchConfidence = searchResult.confidence * 100;
+      this.currentSearchConfidence = Math.trunc(searchResult.confidence * 100);
 
       searchResult.matches.sort((a, b) => (a.confidence < b.confidence ? 1 : a.confidence > b.confidence ? -1 : 0));
 
@@ -75,7 +75,7 @@ export class AutoCountSearchResultComponent {
   onReviewOnDrawing() {
     const reviewResults: ResultsToDraw = {
       searchId: this.searchResult.searchId,
-      matches: this.filteredMatches
+      matches: this.filteredMatches,
     };
     this.reviewOnDrawing.emit(reviewResults);
   }
@@ -96,8 +96,8 @@ export class AutoCountSearchResultComponent {
     if (Array.isArray(selectedMatches) && selectedMatches.length) {
       const resultsToDraw: ResultsToDraw = {
         searchId: this.searchResult.searchId,
-        matches: selectedMatches
-      }
+        matches: selectedMatches,
+      };
       this.drawAutoCountResults.emit(resultsToDraw);
       this.close.emit();
     }
@@ -107,11 +107,9 @@ export class AutoCountSearchResultComponent {
     this.defineSecondarySearchArea.emit({
       centerX: match.centerX,
       centerY: match.centerY,
+      parentCenterX: match.parentCenterX,
+      parentCenterY: match.parentCenterY,
       height: match.height,
-      maxX: match.maxX,
-      maxY: match.maxY,
-      minX: match.minX,
-      minY: match.minY,
       searchId: this.searchResult.searchId,
       width: match.width,
     });
