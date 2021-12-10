@@ -55,6 +55,9 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
   private formReady$ = new BehaviorSubject(false);
   isAutomaticFittingsEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
+  isAutoFittingsToggleVisible$: Observable<boolean>;
+  isCountMeasureType$: Observable<boolean>;
+  generateAutomaticFittings = false;
 
   get assemblyDescriptionControl() {
     return this.addTakeoffForm?.get('assemblyDescriptionFormControl');
@@ -197,9 +200,33 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     );
 
     this.addTakeoffForm.addControl('workBreakdowns', new FormGroup({}));
-    
-    this.isAutomaticFittingsEnabled$ = this.stateService.isAutomaticFittingsEnabled$;
+
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
+    this.isCountMeasureType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
+      filter((lineItem) => lineItem != null),
+      map((lineItem) => {
+        if (lineItem.measureType === 'count') {
+          return true;
+        }
+        return false;
+      })
+    );
+
+    this.isAutoFittingsToggleVisible$ = combineLatest([
+      this.stateService.isAutomaticFittingsEnabled$,
+      this.isCountMeasureType$,
+    ]).pipe(
+      map(
+        ([isAutomaticFittingsEnabled, isCountMeasureType]) =>
+          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && isCountMeasureType === false
+      )
+    );
+
+    combineLatest([this.isAutoFittingsToggleVisible$, this.estimateTakeoffFacade.isAutoFittingsToggled$])
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(([isAutoFittingsToggleVisible, isAutoFittingsToggled]) => {
+        this.generateAutomaticFittings = isAutoFittingsToggleVisible === true && isAutoFittingsToggled === true;
+      });
   }
 
   uniqueAssemblyDescriptionValidatorFn(control: AbstractControl) {
@@ -263,7 +290,11 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
       wbsNodes = Object.values(this.addTakeoffForm.value.workBreakdowns);
     }
 
-    this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
+    if (this.generateAutomaticFittings) {
+      this.estimateTakeoffFacade.buildLineItemWithAutomaticFittings(this.estimateLineItem, wbsNodes);
+    } else {
+      this.estimateTakeoffFacade.buildLineItem(this.estimateLineItem, wbsNodes);
+    }
 
     this.takeoffCommitted.emit();
     this.isFormSubmitted = false;

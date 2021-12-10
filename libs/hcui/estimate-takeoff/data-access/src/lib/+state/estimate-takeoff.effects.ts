@@ -124,6 +124,25 @@ export class EstimateTakeoffEffects {
     )
   );
 
+  createEstimateLineItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.createLineItems),
+      concatMap((action) =>
+        this.estimateItemService.createMultipleEstimateLineItems(action.lineItems).pipe(
+          map((items) => {
+            return EstimateTakeoffActions.createLineItemsSuccess({ lineItems: items });
+          }),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
+            return err.status === 409
+              ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
+              : of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
   //Set the wbs information and wbs metadata to the estimate line item
   private buildWbsMetadataForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     estimateLineItem.wbsMetadata = {};
