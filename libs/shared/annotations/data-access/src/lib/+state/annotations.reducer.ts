@@ -122,11 +122,13 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
-    case splitAnnotationsSuccess.type:{      
-      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  action.payload.findIndex((group) => group.id === item.id) === -1);
+    case splitAnnotationsSuccess.type:{   
+      const annotationGroupsReturned: AnnotationGroup[] = action.payload.map(x => x.annotationGroup);
+     
+      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  annotationGroupsReturned.findIndex((group) => group.id === item.id) === -1);
       state = {
         ...state, 
-        annotationGroups:[ ...updatedGroupsRemoved, ...action.payload], 
+        annotationGroups:[ ...updatedGroupsRemoved, ...annotationGroupsReturned], 
         isCanvasRefreshEnabled: false 
       };
       break;

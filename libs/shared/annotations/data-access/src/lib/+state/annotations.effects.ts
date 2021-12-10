@@ -244,9 +244,9 @@ export class AnnotationsEffects {
     ofType(AnnotationActions.splitAnnotations),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
-      action.payload.forEach((group) => {
-        if (!group.user) {
-          group.user = {
+      action.payload.forEach((saveObject) => {
+        if (!saveObject.annotationGroup.user) {
+          saveObject.annotationGroup.user = {
             id: userId,
             name: userName
           }

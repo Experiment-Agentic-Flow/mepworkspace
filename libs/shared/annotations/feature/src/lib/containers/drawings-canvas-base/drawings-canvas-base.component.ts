@@ -759,7 +759,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         }
 
         if (event.data.options.saveType === SaveType.split) {
-          this.saveAnnotationsAsTransaction(event.data.objects, event.data.options.saveType);
+          this.saveAnnotationGroups(event.data.objects, event.data.options.saveType);
         } else {
           const { objects, groupCount, options } = event.data;
           this.saveAnnotationObjects(objects, groupCount, options);
@@ -792,30 +792,29 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   //Saves multiple annotationGroups in one transaction
-  private saveAnnotationsAsTransaction(transactions, saveType){
-    const annotationGroupTransactions = [];
+  private saveAnnotationGroups(saveObjects, saveType){
+    const annotationGroupSaveObjects = [];
 
-    transactions.forEach(transaction => {
-      transaction.objects.forEach(command => {
-        const objects = command.objects;
-        if (objects?.length < 1) {
-          return;
-        }
-  
-        const isLinked = Boolean(objects[0].takeoffId);
-        
-        if (!isLinked) {
-          annotationGroupTransactions.push({annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), crudOperator: command.crudOperator});
-        }
-      });
+    saveObjects.forEach(saveObject => {     
+      const objects = saveObject.command.objects;
+      if (objects?.length < 1) {
+        return;
+      }
+
+      const isLinked = Boolean(objects[0].takeoffId);
+      
+      if (!isLinked) {
+        annotationGroupSaveObjects.push({annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), crudOperation: saveObject.crudOperation});
+      }
     });
+    
 
     
 
-    if (annotationGroupTransactions.length > 0){
+    if (annotationGroupSaveObjects.length > 0){
       switch(saveType){
         case SaveType.split:
-          this.annotationsFacade.splitAnnotations(annotationGroupTransactions);
+          this.annotationsFacade.splitAnnotations(annotationGroupSaveObjects);
           break;
       }
     }

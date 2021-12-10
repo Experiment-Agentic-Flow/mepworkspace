@@ -16,3 +16,8 @@ export interface AnnotationUser {
   id: string;
   name: string;
 }
+
+export interface AnnotationGroupSaveObject{
+  annotationGroup: AnnotationGroup;
+  crudOperation: string;
+}

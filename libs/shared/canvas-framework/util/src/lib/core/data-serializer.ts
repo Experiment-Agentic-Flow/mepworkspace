@@ -59,7 +59,7 @@ export default class DataSerializer {
   
 
   //will send all objects that have changed as one transaction.
-  saveObjectsAsTransaction(transactionsToSave: {group: any[], crudOperator: string}[], options: SaveOptions) {
+  saveObjectsAsTransaction(transactionsToSave: {group: any[], crudOperation: string}[], options: SaveOptions) {
     const defaultOptions: SaveOptions = {
       isNew: false,
       unCount: false,
@@ -81,7 +81,7 @@ export default class DataSerializer {
           const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,item.group,options);
           // prevent null saves
           if (commandData?.objects.length > 0) {
-            transactions.push({command:commandData,crudOperator:item.crudOperator});
+            transactions.push({command:commandData,crudOperation:item.crudOperation});
           }
         }
       }

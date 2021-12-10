@@ -99,7 +99,7 @@ export class AnnotationSplitProcessor {
     //disconnect existing cirlce from line
     Connection.disconnect(circleToSplitFrom,line.id);
 
-    const transactions = [{group: selectedAnnotationGroup, crudOperator: 'save'},{group: newGroup, crudOperator: 'save'}];
+    const transactions = [{group: selectedAnnotationGroup, crudOperation: 'update'},{group: newGroup, crudOperation: 'create'}];
 
     //change that lines length to handle the point that was added
     if (newGroup.length > 0){

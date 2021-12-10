@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
 import { CanvasCommand, Scale } from '@hcworkspace/data-models/estimate-models';
 
 export const createAnnotationGroup = createAction(
@@ -186,12 +186,12 @@ export const annotationNoteTextChanged = createAction(
 
 export const splitAnnotations = createAction(
   '[Annotations] Split Annotations',
-  (payload: AnnotationGroup[]) => ({payload})
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
 )
 
 export const splitAnnotationsSuccess = createAction(
   '[Annotations] Split Annotations Success',
-  (payload: AnnotationGroup[]) => ({payload})
+  (payload: AnnotationGroupSaveObject[]) => ({payload})
 )
 
 export const splitAnnotationsError = createAction(
