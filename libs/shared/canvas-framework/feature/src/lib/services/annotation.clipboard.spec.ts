@@ -10,7 +10,6 @@ import {
 import {
   CanvasManager,
   CursorEventsProcessor,
-  FabricExtensionsService,
   ObjectConnectionIds,
   ObjectFactory,
   WorkspaceUtil,
@@ -21,6 +20,7 @@ import { fabric } from 'fabric';
 import * as _ from 'lodash';
 import { MockService } from 'ng-mocks';
 import { AnnotationClipboard } from './annotation.clipboard';
+import FabricCanvasMock from '../../../../util/test/mocks/fabric-canvas-mock.spec';
 
 describe('AnnotationClipboard', () => {
   let annotationClipboard: AnnotationClipboard, fabricCanvasMock: fabric.Canvas, ruleResultFactory: RuleResultFactory;
@@ -47,7 +47,6 @@ describe('AnnotationClipboard', () => {
 
   let annotationObjectInfo: AnnotationObjectInfo;
   let cursorEventsProcessor: CursorEventsProcessor;
-  let fabricExtensionsService: FabricExtensionsService;
   let workspaceUtil: WorkspaceUtil;
 
   beforeEach(() => {
@@ -74,9 +73,6 @@ describe('AnnotationClipboard', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
       ],
     });
-
-    fabricExtensionsService = TestBed.inject(FabricExtensionsService);
-    fabricExtensionsService.initialize();
 
     ruleResultFactory = TestBed.inject(RuleResultFactory);
 
@@ -134,17 +130,10 @@ describe('AnnotationClipboard', () => {
       },
     };
 
-    fabricCanvasMock = <any>{
-      add: jasmine.createSpy('fabricCanvas.add'),
-      discardActiveObject: jasmine.createSpy('fabricCanvas.discardActiveObject'),
-      fire: jasmine.createSpy('fabricCanvas.fire'),
-      getActiveObject: jasmine.createSpy('fabricCanvas.getActiveObject').and.callFake(() => spyResult.activeObject),
-      getActiveObjects: jasmine.createSpy('fabricCanvas.getActiveObjects'),
-      requestRenderAll: jasmine.createSpy('fabricCanvas.requestRenderAll'),
-      setActiveObject: jasmine.createSpy('fabricCanvas.setActiveObject'),
-    };
+    fabricCanvasMock = FabricCanvasMock.getCanvas();
+    (fabricCanvasMock.getActiveObject as jasmine.Spy).and.callFake(() => spyResult.activeObject);
 
-    spyOn(fabric, 'Group').and.callFake(function (objects) {
+    const fakeGroupConstructor = function (objects) {
       this.type = 'group';
       this._objects = objects;
       this.clone = function (cloneCallback) {
@@ -158,7 +147,9 @@ describe('AnnotationClipboard', () => {
       };
       this.ungroupOnCanvas = () => {};
       return this as fabric.Group;
-    });
+    };
+    spyOn(fabric, 'ActiveSelection').and.callFake(fakeGroupConstructor as any);
+    spyOn(fabric, 'Group').and.callFake(fakeGroupConstructor);
 
     (annotationObjectInfo.getAbsoluteCoords as jasmine.Spy).and.returnValue({ left: 34, top: 56 });
     (annotationObjectInfo.getAbsoluteCoordsOffset as jasmine.Spy).and.returnValue({ left: 78, top: 91 });
