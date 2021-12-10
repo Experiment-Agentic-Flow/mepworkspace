@@ -1,10 +1,10 @@
-import { Resolve } from '@angular/router';
-import { merge } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { mapTo, take } from 'rxjs/operators';
+import { Resolve } from '@angular/router';
+import { loadProjectsFailure, loadProjectsSuccess, ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
+import { merge } from 'rxjs';
+import { mapTo, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { ProjectsFacade, loadProjectsSuccess, loadProjectsFailure } from '@hcworkspace/shared/projects/data-access';
 
 @Injectable({
   providedIn: 'root',
