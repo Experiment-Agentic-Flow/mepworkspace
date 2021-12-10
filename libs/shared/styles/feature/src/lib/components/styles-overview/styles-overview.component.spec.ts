@@ -7,13 +7,16 @@ import DataSource from 'devextreme/data/data_source';
 import { By } from '@angular/platform-browser';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { ConfirmationDialog, SpinnerDirective } from '@hcworkspace/shared/ui';
+import { FabricExtensionsService } from '@hcworkspace/shared/canvas-framework/util';
 
 describe('StylesOverviewComponent', () => {
   let component: StylesOverviewComponent;
   let fixture: ComponentFixture<StylesOverviewComponent>;
+
+  let fabricExtensionsService: FabricExtensionsService;
 
   const stylesFacadeStub = {
     loadStyles: () => {},
@@ -54,10 +57,13 @@ describe('StylesOverviewComponent', () => {
   };
 
   beforeEach(async () => {
+    fabricExtensionsService = MockService(FabricExtensionsService);
+
     await TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       declarations: [StylesOverviewComponent, MockComponent(MEPGridComponent), MockDirective(SpinnerDirective)],
       providers: [
+        { provide: FabricExtensionsService, useFactory: () => fabricExtensionsService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
         { provide: StylesOverviewGridConfig, useFactory: () => stylesGridConfigMock },
         { provide: TranslocoService },

@@ -33,6 +33,7 @@ export class EstimatesFacade {
 
   isSpinnerVisible$ = this.store.select(estimatesQuery.getSpinnerState);
   isActionResultSuccessfull$ = this.store.select(estimatesQuery.getActionResultState);
+  isMetric$ = this.store.select(estimatesQuery.getIsMetric);
 
   private AttachmentsSliderOpened: BehaviorSubject<boolean> = new BehaviorSubject(false);
   isAttachmentsSliderOpened$ = this.AttachmentsSliderOpened.asObservable();

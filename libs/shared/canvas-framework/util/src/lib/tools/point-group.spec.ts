@@ -1,4 +1,4 @@
-import { AnnotationObjectStyler, AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import ActiveRun from '../+state/active-run';
@@ -13,7 +13,6 @@ import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { PolarUtils } from '../core/utilities.polar';
-import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
 import PointGroupTool from './point-group';
 
 describe('PointGroupTool', () => {
@@ -36,7 +35,6 @@ describe('PointGroupTool', () => {
 
     pointGroupTool = new PointGroupTool(dataSerializer, utilities, decoration);
 
-    FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     pointGroupTool.initialize(ActiveCanvas.canvas);
 
