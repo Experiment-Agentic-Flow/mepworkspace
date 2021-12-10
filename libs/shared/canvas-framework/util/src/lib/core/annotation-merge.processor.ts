@@ -125,10 +125,10 @@ export class AnnotationMergeProcessor {
       mergedObjectGroup.push(endObj);
     });
 
-    const transactions = [{group: mergedObjectGroup, crudOperator: 'save'},{group:[{groupId: secondGroupId}], crudOperator: 'delete'}];
+    const saveObjects = [{group: mergedObjectGroup, crudOperation: 'save'},{group:[{groupId: secondGroupId}], crudOperation: 'delete'}];
    
     if (mergedObjectGroup.length > 0){
-      this.dataSerializer.saveObjectsAsTransaction([...transactions], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
+      this.dataSerializer.saveObjectsAsTransaction([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
     }    
 
     //canvas.requestRenderAll();

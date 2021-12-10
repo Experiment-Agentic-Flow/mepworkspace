@@ -3,7 +3,7 @@ import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Observable, of } from 'rxjs';
 import { AnnotationsConfig } from '../config/annotations.config';
-import { AnnotationGroup, Annotation } from '@hcworkspace/shared/annotations/model';
+import { AnnotationGroup, Annotation, AnnotationGroupSaveObject } from '@hcworkspace/shared/annotations/model';
 
 @Injectable({
   providedIn: 'root'
@@ -105,10 +105,8 @@ export class AnnotationsService {
     return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/nontakeoffannotations', annotationGroup);
   }
 
-  saveAnnotationGroups(annotationGroups: AnnotationGroup[]) {
-    const formData = new FormData();
-    formData.append('values', JSON.stringify(annotationGroups));
-    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroups);
+  saveAnnotationGroups(annotationGroupSaveObjects: AnnotationGroupSaveObject[]) {
+    return this.httpClient.post(this.annotationsConfig.annotationsURI + '/annotations/annotationgroups', annotationGroupSaveObjects);
   }
 
   loadAnnotationsForDrawing(drawingId: string) {
