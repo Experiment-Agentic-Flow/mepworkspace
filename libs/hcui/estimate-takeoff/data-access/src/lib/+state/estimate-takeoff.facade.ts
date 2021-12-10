@@ -89,4 +89,12 @@ export class EstimateTakeoffFacade {
   setIsAutoFittingsToggled(isAutoFittingsToggled: boolean) {
     this.store.dispatch(EstimateTakeoffActions.setIsAutoFittingsToggled({ isAutoFittingsToggled }));
   }
+
+  buildLineItemWithAutomaticFittings(estimateLineItem: EstimateLineItem, wbsNodes: WbsNodeExtended[]) {
+    this.store.dispatch(EstimateTakeoffActions.buildLineItemWithAutomaticFittings({ estimateLineItem, wbsNodes }));
+  }
+
+  createLineItems(lineItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.createLineItems({ lineItems }));
+  }
 }
