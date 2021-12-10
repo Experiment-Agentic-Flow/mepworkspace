@@ -652,10 +652,9 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         break;
       }
       case CANVAS_CALLBACK.objectsSelectedCallBack:
-        console.log("event", event.data?.targetObject?._objects)
         this.annotationsFacade.setSelectedAnnotationGroup(event.data?.targetObject.groupId);
         this.annotationsFacade.setSelectedAnnotationId(event.data?.targetObject.id);  
-        this.annotationsFacade.setSelectedAnnotations(event.data?.targetObject?._objects);
+        this.annotationsFacade.setSelectedCountAnnotations(event.data?.targetObject?._objects);
         this.isAnnotationPropertiesOpen.next(true);
         break;
       case CANVAS_CALLBACK.toggleAutoCountResultsCallback:
@@ -665,7 +664,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
         this.isAnnotationPropertiesOpen.next(false);
         this.annotationsFacade.clearSelectedAnnotationGroup();
         this.annotationsFacade.clearSelectedAnnotationId();
-        this.annotationsFacade.clearSelectedAnnotations();
+        this.annotationsFacade.clearSelectedCountAnnotations();
         break;
       case CANVAS_CALLBACK.patternSearchAreaCallBack:
         const url = this.activeDrawing?.rasterImagePath;

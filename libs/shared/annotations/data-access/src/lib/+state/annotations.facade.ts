@@ -29,7 +29,7 @@ export class AnnotationsFacade {
   selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
   selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
   selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
-  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedAnnotations);
+  selectedAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
   countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
 
   constructor(private store: Store<AnnotationsPartialState>) { }
@@ -142,11 +142,12 @@ export class AnnotationsFacade {
   selectedAnnotationLayerChanged(layerId: string){
     this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
   }
-  setSelectedAnnotations(annotations: Annotation[]){
-    this.store.dispatch(AnnotationActions.setSelectedAnnotations(annotations));
+  
+  setSelectedCountAnnotations(annotations: Annotation[]){
+    this.store.dispatch(AnnotationActions.setSelectedCountAnnotations(annotations));
   }
 
-  clearSelectedAnnotations(){
-    this.store.dispatch(AnnotationActions.clearSelectedAnnotations());
+  clearSelectedCountAnnotations(){
+    this.store.dispatch(AnnotationActions.clearSelectedCountAnnotations());
   }
 }
