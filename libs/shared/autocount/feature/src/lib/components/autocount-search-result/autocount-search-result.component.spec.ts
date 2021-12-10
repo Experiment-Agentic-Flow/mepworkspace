@@ -543,7 +543,7 @@ describe('AutoCountSearchResultComponent', () => {
 
       const reviewResult: ResultsToDraw = {
         searchId: searchResult.searchId,
-        matches: searchResult.matches
+        matches: searchResult.matches,
       };
 
       const reviewOnDrawingSpy = spyOn(component.reviewOnDrawing, 'emit');
@@ -633,11 +633,10 @@ describe('AutoCountSearchResultComponent', () => {
 
       const resultsToDraw: ResultsToDraw = {
         searchId: searchResult.searchId,
-        matches: searchResult.matches
+        matches: searchResult.matches,
       };
 
       const drawAutoCountResultsSpy = spyOn(component.drawAutoCountResults, 'emit');
-
 
       component.onDrawSearchResults();
 
@@ -675,6 +674,84 @@ describe('AutoCountSearchResultComponent', () => {
       component.onDrawSearchResults();
 
       expect(drawAutoCountResultsSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('onDefineSecondarySearchArea()', () => {
+    let searchResult: SearchResult;
+    let matches: Match[];
+
+    beforeEach(() => {
+      matches = [
+        {
+          innerX: 20,
+          innerY: 20,
+          levelName: '',
+          className: '',
+          centerX: 10,
+          centerY: 10,
+          parentCenterX: 10,
+          parentCenterY: 10,
+          hasSubMatch: false,
+          minX: 10,
+          minY: 10,
+          maxX: 10,
+          maxY: 10,
+          confidence: 0.8,
+          orientation: 10,
+          height: 10,
+          width: 10,
+          counted: true,
+          selected: true,
+          imgDataURL: '',
+        },
+      ];
+
+      searchResult = {
+        searchId: '_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '11/02/2021 07:20',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        matches: matches,
+        rotations: [],
+        styleId: '_styleId_',
+        subSearches: [],
+      };
+    });
+
+    it('should emit defineSecondarySearchArea and close modal window', () => {
+      const match = matches[0];
+
+      autocountFacade.activeDrawingSearches$ = of([searchResult]);
+      fixture = TestBed.createComponent(AutoCountSearchResultComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const closedSpy = spyOn(component.close, 'emit');
+      const defineSecondarySearchAreaSpy = spyOn(component.defineSecondarySearchArea, 'emit');
+
+      component.init(searchResult.searchId);
+      component.onDefineSecondarySearchArea(match);
+
+      expect(defineSecondarySearchAreaSpy).toHaveBeenCalledWith({
+        centerX: match.centerX,
+        centerY: match.centerY,
+        parentCenterX: match.parentCenterX,
+        parentCenterY: match.parentCenterY,
+        height: match.height,
+        searchId: searchResult.searchId,
+        width: match.width,
+      });
+      expect(closedSpy).toHaveBeenCalled();
     });
   });
 });

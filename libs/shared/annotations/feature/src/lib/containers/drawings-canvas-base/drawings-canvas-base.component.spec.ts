@@ -34,7 +34,7 @@ import { hot } from 'jasmine-marbles';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { AdderElevationPaneComponent } from '../../components/adder-elevation-pane/adder-elevation-pane.component';
 import { AutoCountSidePanelComponent, AutoCountSearchPopupComponent, AutoCountSearchResultComponent, AutoCountToastComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { DxPopupComponent } from 'devextreme-angular';
 import { PatternSearchArea } from '@hcworkspace/shared/autocount/model';
 import { AnnotationMergeToastComponent } from '../../components/annotation-merge-toast/annotation-merge-toast.component';
@@ -2518,6 +2518,26 @@ describe('DrawingsCanvasBaseComponent', () => {
 
         expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
       });
+
+      it('should set secondarySearchArea property on auto count tool', ()=>{
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        const autoCountSearchTool = toolsProvider.autoCountSearchTool;
+
+        const secondarySearchArea: SecondarySearchArea = {
+          centerX: 10,
+          centerY: 12,
+          parentCenterX: 0,
+          parentCenterY: 0,
+          searchId: 'searchId',
+          width: 100,
+          height: 200,
+        };
+
+        component.activateAutoCountTool(secondarySearchArea);
+        autoCountSearchTool.tool.secondarySearchArea = secondarySearchArea;
+
+        expect(setActiveCommandSpy).toHaveBeenCalledWith(autoCountSearchTool);
+      })
 
       it('should remove review annotations if review on drawing is in progress', () => {
         const searchId = '_searchId_';
