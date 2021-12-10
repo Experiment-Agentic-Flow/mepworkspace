@@ -585,43 +585,12 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Hinzufügen",
-    "contextMenu": {
-      "addPoint": "Punkt hinzufügen",
-      "split": "Teilen",
-      "merge": "Zusammenführen",
-      "commit": "Übernehmen",
-      "cancel": "Abbrechen",
-      "bringToFront": "Nach vorne bringen",
-      "bringForward": "Vorwärts bringen",
-      "sendBackward": "Rückwärts senden",
-      "sendToBack": "Nach hinten senden",
-      "lock": "Sperren",
-      "unlock": "Entriegeln",
-      "addToRun": "Zum Ausführen hinzufügen",
-      "undoInRun": "Rückgängig machen",
-      "deleteAnnotation": "Löschen",
-      "copy": "Kopieren",
-      "paste": "Einfügen",
-      "adder": {
-        "enable": "Addierer aktivieren",
-        "disable": "Addierer deaktivieren"
-      },
-      "elevation": {
-        "enable": "Höhe aktivieren",
-        "disable": "Höhe deaktivieren"
-      }
-    },
     "drawingScale": {
-      "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
       "isometricScaleName": "Nicht massstabsgetreu",
       "meters": "Meter",
       "feet": "Füße"
-    },
-    "filterList": "Liste filtern",
-    "footer": {
-      "scale": "Massstab"
-    },
+    }, 
     "loading": "Laden",
     "takeoff": {
       "failedTakeoff": "Failed to commit annotations and estimate item to takeoff",
@@ -630,24 +599,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "upload": "Hochladen",
-    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen",
-    "workspaceProperties": {
-      "createWorkspace": "Arbeitsbereich erstellen",
-      "cancelButton": "Abbrechen",
-      "saveButton": "Speichern",
-      "nameLabel": "Name",
-      "namePlaceholder": "Name eingeben",
-      "nameRequired": "Name ist erforderlich",
-      "scaleLabel": "Masstab",
-      "doNotAskAgainThisSession": "In dieser Sitzung nicht mehr fragen"
-    },
-    "deleteTakeoff": {
-      "title": "Artikel löschen",
-      "deleteButton": "Löschen",
-      "cancelButton": "Abbrechen",
-      "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
     },
     "autoCountPanel": {
       "autoCount": "Automatische Zählung",
@@ -723,6 +674,7 @@
     "disabledAttachmentsButtonTooltip": "Wählen Sie zum Hinzufügen von Anhängen zuerst eine Zeile aus",
     "enabledReplaceButtonTooltip": "[Replace Item]",
     "disabledReplaceButtonTooltip": "[To replace an item, select a row first]",
+    "automaticFittingsLabel": "Automatisch generierte Formteile",
     "grid": {
       "source": "Quelle",
       "catalogueNumber": "Katalognummer",
@@ -791,8 +743,7 @@
       "assemblyDescriptionNotUnique": "Baugruppenbezeichnung muss eindeutig sein",
       "assemblyAddItemSuccess": "Element erfolgreich zur Baugruppe hinzugefügt",
       "assemblyAddItemFailure": "Element konnte nicht zur Baugruppe hinzugefügt werden",
-      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
-      "automaticFittingsHeader": "Automatisch generierte Formteile"
+      "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
     },
     "auditTrailAttachments": {
       "title": "Anhänge"
@@ -835,7 +786,8 @@
     "replaceItem": {
       "title": "Artikel ersetzen",
       "findAMatchTitle": "[Find A Match]",
-      "itemToReplaceTitle": "Zu ersetzender Artikel"
+      "itemToReplaceTitle": "Zu ersetzender Artikel",
+      "selectedReplacementItemTitle": "[Selected Replacement]"
     },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"

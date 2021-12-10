@@ -136,7 +136,7 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'undoInRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.undoInRun');
+          expect(item.text).toBe('en.canvas.contextMenu.undoInRun');
 
           item.callback();
           expect(canvasManager.undoInRun).toHaveBeenCalledWith();
@@ -149,7 +149,7 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'commitRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.commit');
+          expect(item.text).toBe('en.canvas.contextMenu.commit');
 
           item.callback();
           expect(canvasManager.endRun).toHaveBeenCalledWith(false);
@@ -165,7 +165,7 @@ describe('ContextMenuComponent', () => {
     
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.enable');
+              expect(item.text).toBe('en.canvas.contextMenu.adder.enable');
     
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -202,7 +202,7 @@ describe('ContextMenuComponent', () => {
     
               const item = component.items.find((x) => x.id === 'toggleAddersMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.adder.disable');
+              expect(item.text).toBe('en.canvas.contextMenu.adder.disable');
     
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -227,7 +227,7 @@ describe('ContextMenuComponent', () => {
     
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.elevation.enable');
+              expect(item.text).toBe('en.canvas.contextMenu.elevation.enable');
     
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -264,7 +264,7 @@ describe('ContextMenuComponent', () => {
     
               const item = component.items.find((x) => x.id === 'toggleElevationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.elevation.disable');
+              expect(item.text).toBe('en.canvas.contextMenu.elevation.disable');
     
               item.callback();
               expect(canvasManager.toggleAddersAndElevationsMode).toHaveBeenCalled();
@@ -280,7 +280,7 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'cancelRunMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.cancel');
+          expect(item.text).toBe('en.canvas.contextMenu.cancel');
 
           item.callback();
           expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
@@ -305,7 +305,7 @@ describe('ContextMenuComponent', () => {
 
           const item = component.items.find((x) => x.id === 'pasteMenuItem');
           expect(item).toBeDefined();
-          expect(item.text).toBe('en.graphicalTakeoff.contextMenu.paste');
+          expect(item.text).toBe('en.canvas.contextMenu.paste');
 
           item.callback();
           expect(annotationClipboard.paste).toHaveBeenCalledWith();
@@ -338,7 +338,7 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationBringToFront');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.bringToFront');
+              expect(item.text).toBe('en.canvas.contextMenu.bringToFront');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'front');
@@ -351,7 +351,7 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationBringForward');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.bringForward');
+              expect(item.text).toBe('en.canvas.contextMenu.bringForward');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'forward');
@@ -364,7 +364,7 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationSendBackward');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.sendBackward');
+              expect(item.text).toBe('en.canvas.contextMenu.sendBackward');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'backward');
@@ -377,7 +377,7 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'annotationSendToBack');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.sendToBack');
+              expect(item.text).toBe('en.canvas.contextMenu.sendToBack');
 
               item.callback();
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'back');
@@ -398,7 +398,7 @@ describe('ContextMenuComponent', () => {
 
                 const item = component.items.find((x) => x.id === 'annotationWorkspace' + (locked ? 'Unlock' : 'Lock'));
                 expect(item).toBeDefined();
-                expect(item.text).toBe('en.graphicalTakeoff.contextMenu.' + (locked ? 'unlock' : 'lock'));
+                expect(item.text).toBe('en.canvas.contextMenu.' + (locked ? 'unlock' : 'lock'));
                 expect(item.cssStyle).toEqual(BORDER_TOP_STYLE);
 
                 item.callback();
@@ -425,7 +425,7 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'addToRunMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addToRun');
+              expect(item.text).toBe('en.canvas.contextMenu.addToRun');
 
               item.callback();
               expect(canvasManager.changeTool).toHaveBeenCalledWith(commandTool);
@@ -466,7 +466,7 @@ describe('ContextMenuComponent', () => {
   
               const item = component.items.find((x) => x.id === 'addPointMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.addPoint');
+              expect(item.text).toBe('en.canvas.contextMenu.addPoint');
             });
     
             it('should NOT show the "Add point" item if the selected object doesn\'t support add point', () => {
@@ -500,7 +500,7 @@ describe('ContextMenuComponent', () => {
   
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.split');
+              expect(item.text).toBe('en.canvas.contextMenu.split');
             });
     
             it('should NOT show the "Split" item if the selected object doesn\'t support split', () => {
@@ -529,7 +529,7 @@ describe('ContextMenuComponent', () => {
     
               const item = component.items.find((x) => x.id === 'splitMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.split');
+              expect(item.text).toBe('en.canvas.contextMenu.split');
     
               item.callback();
     
@@ -545,7 +545,7 @@ describe('ContextMenuComponent', () => {
   
               const item = component.items.find((x) => x.id === 'mergeMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.merge');
+              expect(item.text).toBe('en.canvas.contextMenu.merge');
             });
     
             it('should NOT show the "Merge" item if the selected object doesn\'t support merge', () => {
@@ -598,7 +598,7 @@ describe('ContextMenuComponent', () => {
 
               const item = component.items.find((x) => x.id === 'deleteAnnotationMenuItem');
               expect(item).toBeDefined();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.deleteAnnotation');
+              expect(item.text).toBe('en.canvas.contextMenu.deleteAnnotation');
 
               item.callback();
 
@@ -617,7 +617,7 @@ describe('ContextMenuComponent', () => {
               const item = component.items.find((x) => x.id === 'copyMenuItem');
               expect(item).toBeDefined();
               expect(item.disabled).toBeFalsy();
-              expect(item.text).toBe('en.graphicalTakeoff.contextMenu.copy');
+              expect(item.text).toBe('en.canvas.contextMenu.copy');
 
               expect(annotationClipboard.canCopy).toHaveBeenCalled();
 
@@ -637,7 +637,7 @@ describe('ContextMenuComponent', () => {
               expect(copyItem).toBeDefined();
               expect(copyItem.disabled).toBeTruthy();
               expect(copyItem.cssStyle).toEqual('');
-              expect(copyItem.text).toBe('en.graphicalTakeoff.contextMenu.copy');
+              expect(copyItem.text).toBe('en.canvas.contextMenu.copy');
 
               expect(annotationClipboard.canCopy).toHaveBeenCalled();
 

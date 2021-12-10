@@ -57,5 +57,22 @@
   },
   "canvas": {
     "calibratedScaleName": "[Calibrated]"
+  },
+  "workspaceProperties": {
+    "createWorkspace": "Arbeitsbereich erstellen",
+    "cancelButton": "Abbrechen",
+    "saveButton": "Speichern",
+    "nameLabel": "Name",
+    "namePlaceholder": "Name eingeben",
+    "nameRequired": "Name ist erforderlich",
+    "scaleLabel": "Masstab",
+    "doNotAskAgainThisSession": "In dieser Sitzung nicht mehr fragen"
+  },
+  "deleteTakeoff": {
+    "title": "Artikel löschen",
+    "deleteButton": "Löschen",
+    "cancelButton": "Abbrechen",
+    "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
   }
+
 }
