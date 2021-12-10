@@ -1,19 +1,18 @@
-import { Observable } from 'rxjs';
-import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
-
-import { ContactsComponent } from './contacts.component';
+import { Component, Input } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Contact } from '@hcworkspace/data-models/estimate-models';
+import { ContactsConfig, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
+import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
-import { BehaviorSubject, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { DxDataGridModule } from 'devextreme-angular';
-import { Contact } from '@hcworkspace/data-models/estimate-models';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Component, Input } from '@angular/core';
+import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { ConfirmationDialog } from '@hcworkspace/shared/ui';
+import { Observable, of } from 'rxjs';
+import { ContactsComponent } from './contacts.component';
 
 describe('ContactsComponent', () => {
   let component: ContactsComponent;
@@ -93,30 +92,56 @@ describe('ContactsComponent', () => {
   };
 
   const confirmationDialogStub: ConfirmationDialog = <any>{
-    deleteConfirmation()  {
-      return { afterClosed$: of(undefined)}
+    deleteConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
-    quitCreateConfirmation(){
-      return { afterClosed$: of(undefined)}
+    quitCreateConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
-    quitEditConfirmation(){
-      return { afterClosed$: of(undefined)}
+    quitEditConfirmation() {
+      return { afterClosed$: of(undefined) };
     },
   };
 
   beforeEach(
     waitForAsync(() => {
+      const contactsConfigStub = {
+        options: <any>{
+          editing: {
+            mode: undefined,
+          },
+          scrolling: {
+            showScrollbar: undefined,
+          },
+          paging: {
+            pageSize: undefined,
+          },
+          onContentReady: undefined,
+          columns: [
+            {
+              dataField: 'name',
+            },
+          ],
+          stateStoring: { storageKey: '' },
+          toolbarOptions: {
+            elementAttr: '',
+            visible: false,
+            items: [],
+          },
+        },
+      };
+
       TestBed.configureTestingModule({
-        imports: [
-          DxDataGridModule,
-          UiCommonTestDoublesModule,
-          TranslocoTestingModule,
-          RouterTestingModule,
-          FeatureToggleModule,
+        imports: [UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule, FeatureToggleModule],
+        declarations: [
+          ContactsComponent,
+          ContactsPanelComponentStub,
+          MockComponent(MEPGridComponent),
+          MockComponent(MepToolbarComponent),
         ],
-        declarations: [ContactsComponent, ContactsPanelComponentStub],
         providers: [
           { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+          { provide: ContactsConfig, useFactory: () => contactsConfigStub },
           { provide: ContactsFacade, useValue: contactsFacadeStub },
           { provide: ConfirmationDialog, useFactory: () => confirmationDialogStub },
         ],
@@ -136,21 +161,23 @@ describe('ContactsComponent', () => {
     spyOnProperty(contactsFacadeStub, 'isBusy$').and.returnValue(of(false));
     spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(false));
     spyOnProperty(contactsFacadeStub, 'alterActionContactStatus$').and.returnValue(of(false));
-    fixture = TestBed.createComponent(ContactsComponent);
 
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(ContactsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
-  it('should load all contacts', (done) => {
-    fixture.whenStable().then(() => {
-      let emits: Contact[];
-      component.contacts$.subscribe((data) => {
-        emits = data;
-      });
-      expect(emits).toEqual(contacts);
-      done();
-    });
+  it('should load all contacts', () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of(contacts));
+
+    const fixture = TestBed.createComponent(ContactsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.hasContacts).toEqual(true);
   });
 
   it('should reset contact panel when alter action succeed', () => {
@@ -181,9 +208,111 @@ describe('ContactsComponent', () => {
     expect(contactsPanelComponent.reset).not.toHaveBeenCalled();
   });
 
-  using
-    .cases(['Tom', 'Ford'], ['', 'Ford'], [null, 'Ford'])
-    .it('should calculate full name of a contact', (firstName, lastName) => {
+  [{ selectedRowsData: [{ id: '123456' }] }, { selectedRowsData: undefined }].forEach((selectedRows) => {
+    it('should call onSelectionChanged', () => {
+      const contactsFacade = TestBed.inject(ContactsFacade);
+      const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+
+      const fixture = TestBed.createComponent(ContactsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.mepGrid = <any>{
+        dxGrid: {
+          instance: { getSelectedRowsData() {} },
+        },
+      };
+      component.isCreateContactPopUpVisible = true;
+      component.onSelectionChanged(selectedRows);
+      fixture.detectChanges();
+
+      expect(openPanelSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('should not call editContact when popup is not visible and selection was changed', () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(ContactsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: { getSelectedRowsData() {} },
+      },
+    };
+    component.isCreateContactPopUpVisible = false;
+    component.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+    fixture.detectChanges();
+
+    expect(openPanelSpy).not.toHaveBeenCalled();
+  });
+
+  it('should not call editContact when popup is not visible and selection was changed', () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(ContactsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: { getSelectedRowsData() {} },
+      },
+    };
+    component.isCreateContactPopUpVisible = false;
+    component.onSelectionChanged({ selectedRowsData: [{ id: '123456' }] });
+    fixture.detectChanges();
+
+    expect(openPanelSpy).not.toHaveBeenCalled();
+  });
+
+  it('should create a contact', () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    const openPanelSpy = spyOn(contactsFacade, 'openPanel').and.callFake(() => {});
+
+    const fixture = TestBed.createComponent(ContactsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.createContact();
+
+    expect(component.isNewContact).toEqual(true);
+    expect(openPanelSpy).toHaveBeenCalled();
+    expect(component.isCreateContactPopUpVisible).toEqual(true);
+  });
+
+  describe('onActionItemClicked()', () => {
+    it('should call createEstimate() if action is create', () => {
+      const fixture = TestBed.createComponent(ContactsComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'createContact');
+
+      component.onActionItemClicked('create');
+
+      expect(addSpy).toHaveBeenCalled();
+    });
+
+    it('should not call createEstimate() if action is not create', () => {
+      const fixture = TestBed.createComponent(ContactsComponent);
+      const component = fixture.componentInstance;
+      const addSpy = spyOn(component, 'createContact');
+
+      component.onActionItemClicked('other');
+
+      expect(addSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  [
+    { firstName: 'Tom', lastName: 'Form' },
+    { firstName: '', lastName: 'Form' },
+    { firstName: null, lastName: 'Form' },
+  ].forEach(({ firstName, lastName }) => {
+    it('should calculate full name of a contact', () => {
       const contact = { firstName: firstName, lastName: lastName };
       const expectedName = [firstName, lastName].join(' ').trim();
 
@@ -191,6 +320,7 @@ describe('ContactsComponent', () => {
 
       expect(name).toEqual(expectedName);
     });
+  });
 
   it('should open the contacts side panel and set the selected contact to empty values', () => {
     spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(of(true));
@@ -223,38 +353,6 @@ describe('ContactsComponent', () => {
     expect(contactsFacadeStub.openPanel).toHaveBeenCalledTimes(1);
   });
 
-  it('should open the contacts side panel and set the selected contact to the given values', () => {
-    const isPanelOpenSubject = new BehaviorSubject<boolean>(true);
-    spyOnProperty(contactsFacadeStub, 'isPanelOpen$').and.returnValue(isPanelOpenSubject.asObservable());
-
-    fixture = TestBed.createComponent(ContactsComponent);
-    component = fixture.componentInstance;
-
-    const expectedContact: Contact = {
-      id: '123',
-      firstName: 'John',
-      lastName: 'Smith',
-      email: 'email@email.com',
-      phoneNumber: '',
-      company: 'Trimble',
-      addressLine1: '',
-      addressLine2: '',
-      city: '',
-      stateProvince: '',
-      postalCode: '',
-      country: '',
-    };
-    const receivedData = {
-      data: expectedContact,
-    };
-
-    component.openContactPanelForEdit(receivedData);
-    fixture.detectChanges();
-
-    expect(component.isPanelOpen$).toBeTruthy();
-    expect(component.selectedContact).toEqual(expectedContact);
-  });
-
   it('should close the contacts side panel', () => {
     spyOn(contactsFacadeStub, 'closePanel');
     component.onCloseContactsPanel();
@@ -280,6 +378,49 @@ describe('ContactsComponent', () => {
     component.onSaveContact(contact);
     expect(contactsFacadeStub.saveContact).toHaveBeenCalledTimes(1);
     expect(contactsFacadeStub.saveContact).toHaveBeenCalledWith(contact);
+  });
+
+  it('should call contactsFacade.deleteContact if dialogResult is true', async () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => {});
+
+    const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+    spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+
+    const fixture = TestBed.createComponent(ContactsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.deleteSelectedContact(<any>{ id: 'test' });
+
+    await fixture.whenStable();
+
+    expect(deleteContactSpy).toHaveBeenCalledWith('test');
+  });
+
+  it('should not call contactsFacade.deleteContact and deselect all rows if dialogResult is false', async () => {
+    const contactsFacade = TestBed.inject(ContactsFacade);
+    const deleteContactSpy = spyOn(contactsFacade, 'deleteContact').and.callFake(() => {});
+
+    const confirmationDialog: ConfirmationDialog = TestBed.inject(ConfirmationDialog);
+    spyOn(confirmationDialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+
+    const fixture = TestBed.createComponent(ContactsComponent);
+    const component = fixture.componentInstance;
+    component.mepGrid = <any>{
+      dxGrid: {
+        instance: { deselectAll() {} },
+      },
+    };
+    const deselectAllSpy = spyOn(component.mepGrid.dxGrid.instance, 'deselectAll');
+    fixture.detectChanges();
+
+    component.deleteSelectedContact(<any>{ id: 'test' });
+
+    await fixture.whenStable();
+
+    expect(deleteContactSpy).not.toHaveBeenCalledWith('test');
+    expect(deselectAllSpy).not.toHaveBeenCalled();
   });
 
   describe('onDeleteContact', () => {
@@ -328,11 +469,10 @@ describe('ContactsComponent', () => {
         fixture.detectChanges();
 
         let confirmSpy;
-        if (isEdit){
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(true)});
-          }
-          else{
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(true)});
+        if (isEdit) {
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(true) });
+        } else {
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(true) });
         }
 
         const result$ = component.canDeactivate() as Observable<boolean>;
@@ -362,11 +502,10 @@ describe('ContactsComponent', () => {
         fixture.detectChanges();
 
         let confirmSpy;
-        if (isEdit){
-          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({afterClosed$: of(false)});
-          }
-          else{
-          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({afterClosed$: of(false)});
+        if (isEdit) {
+          confirmSpy = spyOn(confirmationDialog, 'quitEditConfirmation').and.returnValue({ afterClosed$: of(false) });
+        } else {
+          confirmSpy = spyOn(confirmationDialog, 'quitCreateConfirmation').and.returnValue({ afterClosed$: of(false) });
         }
 
         const result$ = component.canDeactivate() as Observable<boolean>;
@@ -379,5 +518,47 @@ describe('ContactsComponent', () => {
         });
       })
     );
+  });
+
+  describe('onToolbarPreparing', () => {
+    it('should add id for grid toolbar and set search panel position', () => {
+      const contactsFacade = TestBed.inject(ContactsFacade);
+      spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of(contacts));
+
+      const fixture = TestBed.createComponent(ContactsComponent);
+      const component = fixture.componentInstance;
+      component.onSelectionChanged({ selectedRowsData: [{ id: '1' }] });
+
+      const args = <any>{ toolbarOptions: { items: [] } };
+      component.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      expect(args.toolbarOptions.elementAttr.id).toEqual('contactsGridToolbar');
+    });
+
+    it('should set hasContacts to true if contacts has a length greater than 0', () => {
+      const contactsFacade = TestBed.inject(ContactsFacade);
+      spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of(contacts));
+
+      const testFixture = TestBed.createComponent(ContactsComponent);
+      const component = testFixture.componentInstance;
+      component.hasContacts = false;
+
+      testFixture.detectChanges();
+
+      expect(component.hasContacts).toBeTruthy();
+    });
+
+    it('should not set hasContacts to true if contacts does not have a length greater than 0', () => {
+      const contactsFacade = TestBed.inject(ContactsFacade);
+      spyOnProperty(contactsFacade, 'contacts$').and.returnValue(of([]));
+
+      const testFixture = TestBed.createComponent(ContactsComponent);
+      const component = testFixture.componentInstance;
+
+      testFixture.detectChanges();
+
+      expect(component.hasContacts).toBeFalsy();
+    });
   });
 });

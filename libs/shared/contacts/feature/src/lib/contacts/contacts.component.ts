@@ -1,5 +1,4 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { Contact } from '@hcworkspace/data-models/estimate-models';
 import { ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { CanComponentDeactivate, ConfirmationDialog } from '@hcworkspace/shared/ui';
@@ -9,7 +8,7 @@ import {
   defaultCreateToolbarItem,
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
-  MEPToolbarItem
+  MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
@@ -35,9 +34,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
   hideCreateContactButton$ = new BehaviorSubject(false);
 
   gridOptions: MEPGridOptions;
-  contacts$: Observable<Contact[]>;
   toolbarItems = [];
-  user: string;
   hasContacts: boolean;
   isEdit = false;
   isFormChanged = false;
@@ -53,8 +50,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     private gridConfig: ContactsConfig,
     private contactsFacade: ContactsFacade,
     private translocoService: TranslocoService,
-    private route: ActivatedRoute,
-    private confirmationDialog: ConfirmationDialog,
+    private confirmationDialog: ConfirmationDialog
   ) {
     this.configureGridOptions();
     this.setToolbarItems();
@@ -65,9 +61,8 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     this.isSpinnerVisible$ = this.contactsFacade.isBusy$;
     this.isPanelOpen$ = this.contactsFacade.isPanelOpen$;
 
-    this.contactsFacade.alterActionContactStatus$.pipe(
-      takeUntil(this.unsubscribe$)
-    )
+    this.contactsFacade.alterActionContactStatus$
+      .pipe(takeUntil(this.unsubscribe$))
       .subscribe((submitContactStatus) => {
         if (submitContactStatus) {
           this.contactsPanel.reset();
@@ -84,14 +79,11 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
       });
       this.gridOptions.dataSource = this.allContacts;
     });
-    this.user = this.route.snapshot.data['user'];
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-
-
 
   onSelectionChanged(e) {
     this.selectedRows.next(e.selectedRowsData || []);
@@ -119,6 +111,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
     items.unshift(
       {
         ...defaultDeleteToolbarItem,
+        id: 'deleteContact',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedContact(this.selectedRows?.value[0]);
@@ -126,6 +119,7 @@ export class ContactsComponent implements OnInit, CanComponentDeactivate, OnDest
       },
       {
         ...defaultEditToolbarItem,
+        id: 'editContact',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         itemClicked: (action: MEPToolbarItem) => {
           this.editContact();
