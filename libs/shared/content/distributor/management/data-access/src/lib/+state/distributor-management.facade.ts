@@ -10,6 +10,7 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 @Injectable()
 export class DistributorManagementFacade {
   myDistributors$ = this.store.select(myDistributorsQuery.getMyDistributors);
+  approvedDistributors$ = this.store.select(myDistributorsQuery.getApprovedDistributors);
 
   searchedDistributors$ = this.store.select(myDistributorsQuery.getSearchedDistributors);
   isSearchDistributorSuccess$ = this.store.select(myDistributorsQuery.getIsSearchDistributorSuccess);

@@ -40,4 +40,12 @@ export class PricingResultsGridColumnDefinition {
       caption: this.translocoService.translate('distributorPricing.priceResultsGrid.acceptedPrice'),
     });
   }
+  get budget(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'budget',
+      caption: this.translocoService.translate('distributorPricing.priceResultsGrid.budget'),
+      alignment: 'right',
+      cellTemplate: 'precisionTwoCell',
+    });
+  }
 }

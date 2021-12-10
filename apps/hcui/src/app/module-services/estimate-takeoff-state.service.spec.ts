@@ -7,7 +7,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
-import { DiscriminatorIndustry, WbsNode, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, WorkBreakdownTree } from '@hcworkspace/data-models/estimate-models';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { Currency } from '@ngneat/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
@@ -58,9 +58,6 @@ describe('EstimateTakeoffStateService', () => {
     get nodesLoaded$() {
       return EMPTY;
     },
-    get lastUsedNode$() {
-      return EMPTY;
-    },
     get customerWbsNodes$() {
       return EMPTY;
     },
@@ -71,7 +68,6 @@ describe('EstimateTakeoffStateService', () => {
       return EMPTY;
     },
     getWbsReferenceData() {},
-    setLastUsedNode() {},
     isManageWbsSliderOpened$: of(),
     toggleManageWbsSlider() {},
     loadNodes() {}
@@ -197,18 +193,6 @@ describe('EstimateTakeoffStateService', () => {
     const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
     const result = [];
     service.userId$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual(expected);
-  });
-
-  it('should set lastUsedNode$ with the lastUsedNode$ from WbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const expected: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
-    spyOnProperty(wbsFacade, 'lastUsedNode$').and.returnValue(of(expected));
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.lastUsedNode$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(expected);
   });

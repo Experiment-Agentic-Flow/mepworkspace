@@ -15,3 +15,5 @@ export const mmExtension = ' mm';
 export const displayDnDiameters = (value: string) => value.replace(/[^0-9](?=[0-9])/g, '$& ');
 
 export const displayInchesDiameters = (value: string) => value.replace(inchesDataBaseExtension, ' in');
+
+export const displayMilimetersDiameters = (value: string) => `${value}${mmExtension}`;

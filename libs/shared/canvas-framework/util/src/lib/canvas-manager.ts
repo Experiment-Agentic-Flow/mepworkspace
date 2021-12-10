@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
+import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -30,10 +31,10 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { CursorEventsProcessor } from './events/cursor-events.processor';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
+import PanZoomEventsHandler from './events/pan-zoom-events.handler';
 import { PositionSettings } from './extensions/fabric.extensions.annotation-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import CrosshairMode from './modes/crosshair';
-import PanMode from './modes/pan';
 import ArrowLineTool from './tools/arrow-line';
 import CalibrateScaleTool from './tools/calibrate-scale';
 import CircleTool from './tools/circle';
@@ -68,6 +69,7 @@ export class CanvasManager {
     fabricExtensionsService: FabricExtensionsService,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private objectEventsHandler: ObjectEventsHandler,
+    private panZoomEventsHandler: PanZoomEventsHandler,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil
   ) {
@@ -107,10 +109,10 @@ export class CanvasManager {
         }
 
         if (
-          objects[obj].elevation !== null
-          && objects[obj].elevation !== undefined
-          && objects[obj].type === 'circle'
-          && !objects[obj].hidden
+          objects[obj].elevation !== null &&
+          objects[obj].elevation !== undefined &&
+          objects[obj].type === 'circle' &&
+          !objects[obj].hidden
         ) {
           bindElevationIndicator(objects, obj); //bind elevation indicator, x goes on point prior to change, number label goes on change point
         }
@@ -148,7 +150,7 @@ export class CanvasManager {
         bindInfo.radius = objects[obj].radius;
         bindInfo.bindObj = objects[obj];
 
-        if(objects[obj].ordinal !== 1) {
+        if (objects[obj].ordinal !== 1) {
           const indicatorStyle =
             previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
           crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
@@ -165,7 +167,7 @@ export class CanvasManager {
 
         if (bindInfo.bindObj.decorations) {
           bindInfo.bindObj.updateDecorations(false);
-          bindInfo.bindObj.showDecorations(true, true); //second arg flattens lines behind circle (sendtoback)
+          bindInfo.bindObj.showDecorations(true, false);
         }
       }
     }
@@ -178,9 +180,10 @@ export class CanvasManager {
         object.showDecorations(true);
       }
 
-
       if (object.type === 'circle' && object.pointText) {
-        const pointText = Decoration.drawText(object.pointText, <any>{ "position": (object.adder && object.adder > 0) ? "bottom-right" : "top-right" });
+        const pointText = Decoration.drawText(object.pointText, <any>{
+          position: object.adder && object.adder > 0 ? 'bottom-right' : 'top-right',
+        });
         _this.decoration.attach(object, pointText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
@@ -247,6 +250,8 @@ export class CanvasManager {
       return;
     }
 
+    ActiveCanvas.backgroundCanvas = new fabric.AnnotationCanvas('backgroundCanvas');
+
     const canvasOptions: fabric.ICanvasOptions = {
       renderOnAddRemove: false,
       enableRetinaScaling: false,
@@ -257,14 +262,12 @@ export class CanvasManager {
       selection: true,
       selectionKey: 'ctrlKey',
     };
-
     ActiveCanvas.canvas = new fabric.AnnotationCanvas(options.canvasId, canvasOptions);
 
     const foregroundCanvasOptions = Object.assign({}, canvasOptions, {
       skipTargetFind: true,
       selection: false,
     });
-
     ActiveCanvas.foregroundCanvas = new fabric.AnnotationCanvas('foregroundCanvas', foregroundCanvasOptions);
 
     //moving all these to config
@@ -303,16 +306,13 @@ export class CanvasManager {
     //show edit dialog when annotation is selected
     Config.allowCanvasEdits = options.allowCanvasEdits;
 
-    //show context menus outside of active run
-    //TODO moved to config
-    Config.showStaticContextMenu = options.showStaticContextMenu;
-
     ActiveCanvas.canvas.stateful = false;
 
     //events
     this.objectEventsHandler.bindObjectEvents();
     this.keyboardEventsHandler.bindDocumentEvents();
     this.cursorEventsHandler.bindCursorEvents();
+    this.panZoomEventsHandler.bindPanZoomEvents();
 
     //tools
     PolygonTool.bindTool(this.dataSerializer, this.utilities, this.workspaceUtil);
@@ -345,7 +345,6 @@ export class CanvasManager {
     ]);
 
     //modes
-    PanMode.bindPanMode();
     CrosshairMode.bindCrosshairMode();
 
     Utilities.resetCursorForActiveMode();
@@ -358,6 +357,7 @@ export class CanvasManager {
   teardown() {
     this.cancelRun(false);
 
+    ActiveCanvas.backgroundCanvas?.dispose();
     ActiveCanvas.canvas?.dispose();
     ActiveCanvas.foregroundCanvas?.dispose();
 
@@ -406,13 +406,26 @@ export class CanvasManager {
     this.sendElevationChange(elevationValue);
   }
 
-  toggleAdderMode(state: boolean) {
-    ActiveCanvas.adderMode = state;
+  setAdderModeOnCanvas(enabled: boolean) {
+    ActiveCanvas.isInAdderMode = enabled;
+  }
+
+  toggleAddersAndElevationsMode() {
     CallbackHandler.invoke({
-      name: Constants.CALLBACK.toggleAdderModeCallback,
+      name: Constants.CALLBACK.addersOrElevationsModeCallback,
       type: 'notify',
-      data: state,
     });
+  }
+
+  activateMergeMode() {
+    // Show the merge toast message, etc
+    CallbackHandler.invoke({
+      name: Constants.CALLBACK.activateMergeModeCallback,
+      type: 'notify',
+    });
+
+    // Call the merge processor (to be implemented)
+    // this.annotationMergeProcessor.mergeAnnotationGroups(contextInfo);
   }
 
   extractBackground() {
@@ -441,18 +454,19 @@ export class CanvasManager {
   }
 
   fitToViewport(centerDrawing = true, absoluteOffsetX = 0) {
-    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (!backgroundImage) {
       return;
     }
 
-    const viewport = { width: ActiveCanvas.canvas.getWidth(), height: ActiveCanvas.canvas.getHeight() };
+    const viewport = {
+      width: ActiveCanvas.backgroundCanvas.getWidth(),
+      height: ActiveCanvas.backgroundCanvas.getHeight(),
+    };
 
     // important: each time we setViewport ensure we start out with zoom (re)set to 1
     // otherwise the ActiveCanvas.canvas.calcViewportBoundaries() will use the zoom value that was previously set
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(1);
-    });
+    ActiveCanvas.setZoom(1);
 
     const imgRotation = backgroundImage.angle;
     const imgAbsRotation = Math.abs(imgRotation);
@@ -487,18 +501,14 @@ export class CanvasManager {
       const panToLocation = new fabric.Point(panToLocationX, panToLocationY);
 
       // move the viewport so that top-left of viewport matches the given canvas coordinates
-      this.forEachCanvas((canvas) => {
-        canvas.absolutePan(panToLocation);
-      });
+      ActiveCanvas.absolutePan(panToLocation);
     }
 
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(zoom);
-      canvas.requestRenderAll();
-    });
+    ActiveCanvas.setZoom(zoom);
   }
 
   forEachCanvas(func: (canvas: AnnotationCanvas) => void) {
+    func(ActiveCanvas.backgroundCanvas);
     func(ActiveCanvas.canvas);
     func(ActiveCanvas.foregroundCanvas);
   }
@@ -555,7 +565,7 @@ export class CanvasManager {
   loadAnnotations(annotations: any, drawing: any, defaultSelectedId: any) {
     if (annotations) {
       ActiveCanvas.processEvent.select = false;
-      ActiveCanvas.canvas.loadFromJSON(annotations, () => { }, undefined);
+      ActiveCanvas.canvas.loadFromJSON(annotations, () => {}, undefined);
       this.updateAnnotationVersion();
       ActiveCanvas.processEvent.select = true;
       ActiveCanvas.activeSelectionGroupId = '';
@@ -657,10 +667,9 @@ export class CanvasManager {
     ActiveCanvas.canvas.remove(...ActiveCanvas.canvas.getObjects().concat());
     this.forEachCanvas((canvas) => {
       canvas.clear();
-      canvas.setZoom(1);
       canvas.setDimensions({ width: 300, height: 150 });
     });
-    ActiveCanvas.canvas.requestRenderAll();
+    this.resetZoom();
     ActiveCanvas.processEvent.select = true;
     CallbackHandler.invokeNotify(Constants.CALLBACK.unloadAnnotationsCallback);
   }
@@ -1017,7 +1026,7 @@ export class CanvasManager {
     objectsToSave.length = 0;
   }
 
-  updateObjectLayer(properties: { groupId: string, layerId: string }) {
+  updateObjectLayer(properties: { groupId: string; layerId: string }) {
     let objectGroup: any[];
     const objectsToSave = [];
     if (!properties.groupId) {
@@ -1028,13 +1037,13 @@ export class CanvasManager {
     objectGroup.forEach((obj) => {
       if (obj) {
         obj.set({
-          layerId: properties.layerId
+          layerId: properties.layerId,
         });
 
         obj.dirty = true;
         objectsToSave.push(obj);
       }
-    })
+    });
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
@@ -1092,7 +1101,7 @@ export class CanvasManager {
           saveCallback: () => {
             this.objectDetailScaleToSaveAfterCallback(obj, objectGroup, objectsToSave);
           },
-          cancelCallback: () => { },
+          cancelCallback: () => {},
         };
 
         if (properties.detailScale?.id === SCALE_TO_BE_CALIBRATED_ID) {
@@ -1275,7 +1284,7 @@ export class CanvasManager {
   }
 
   showAnnotations() {
-    if (!ActiveRun.reviewOnDrawingInProgress) {
+    if (!this.activeCanvasService.isReviewOnDrawingInProgress) {
       var objects = ActiveCanvas.canvas.getObjects() as any;
       for (var obj in objects) {
         if (objects.hasOwnProperty(obj)) {
@@ -1386,43 +1395,29 @@ export class CanvasManager {
   }
 
   resetZoom() {
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(1);
-    });
-    ActiveCanvas.canvas.requestRenderAll();
+    ActiveCanvas.setZoom(1);
   }
 
   changeZoom(step: number) {
-    var zoom;
+    if (!step) {
+      return;
+    }
+
+    let zoom = ActiveCanvas.backgroundCanvas.getZoom();
     if (step > 0) {
-      zoom = ActiveCanvas.canvas.getZoom() * step;
+      zoom *= step;
     } else {
-      zoom = ActiveCanvas.canvas.getZoom() / step;
+      zoom /= step;
     }
-
-    if (step == 0) {
-      zoom = 1;
-    }
-
     zoom = Math.abs(zoom);
-
     if (zoom > 5) zoom = 5;
     if (zoom < 0.1) zoom = 0.1;
-    let width = ActiveCanvas.canvas.width ? ActiveCanvas.canvas.width / 2 : 0;
-    let height = ActiveCanvas.canvas.height ? ActiveCanvas.canvas.height / 2 : 0;
-    let point = new fabric.Point(width, height);
 
-    this.forEachCanvas((canvas) => {
-      canvas.zoomToPoint(point, zoom);
-    });
+    const width = (ActiveCanvas.backgroundCanvas.width || 0) / 2;
+    const height = (ActiveCanvas.backgroundCanvas.height || 0) / 2;
+    const point = new fabric.Point(width, height);
 
-    ActiveCanvas.canvas.requestRenderAll();
-  }
-  //todo maybe use the step value?
-  zoomOut(step: number) {
-    this.forEachCanvas((canvas) => {
-      canvas.setZoom(1);
-    });
+    ActiveCanvas.zoomToPoint(point, zoom);
   }
 
   setActualSize() {
@@ -1432,18 +1427,13 @@ export class CanvasManager {
       y: 0,
     };
 
-    const image = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (image) {
       position.x = image.width / 2 - image.left;
       position.y = image.height / 2 - image.top;
     }
 
-    this.setPosition(position);
-  }
-
-  setPosition(settings: PositionSettings) {
-    ActiveCanvas.canvas.requestSetPosition(settings);
-    ActiveCanvas.foregroundCanvas.setPosition(settings);
+    ActiveCanvas.setPosition(position);
   }
 
   setIsoMode(isIsoMode: boolean) {
@@ -1480,7 +1470,7 @@ export class CanvasManager {
   }
 
   removeReviewAnnotations(reviewGroupId: string) {
-    ActiveRun.reviewOnDrawingInProgress = false;
+    this.activeCanvasService.setReviewOnDrawingInProgress(false);
     DataSerializer.deleteTemporaryObjects(reviewGroupId);
     ActiveCanvas.canvas.requestRenderAll();
   }
@@ -1528,7 +1518,7 @@ export class CanvasManager {
   }
 
   setDrawingRotation(rotation: number) {
-    const backgroundImage = ActiveCanvas.canvas.backgroundImage as fabric.Image;
+    const backgroundImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     if (rotation && backgroundImage) {
       backgroundImage.setAngle(rotation);
     }
@@ -1587,9 +1577,9 @@ export class CanvasManager {
   }
 
   setBackgroundImage(imageUrl: string, rotation: number = 0) {
-    const center = ActiveCanvas.canvas.getCenter();
+    const center = ActiveCanvas.backgroundCanvas.getCenter();
 
-    ActiveCanvas.canvas.setBackgroundImage(
+    ActiveCanvas.backgroundCanvas.setBackgroundImage(
       imageUrl,
       () => {
         CallbackHandler.invokeNotify(Constants.CALLBACK.drawingLoadedCallback);
@@ -1622,75 +1612,85 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
   }
 
-  drawSearchResults(results: any, shape: any, options: any, searchId: string) {
-    options.searchId = searchId;
+  drawSearchResults(results: ResultsToDraw) {
+    const matches = results.matches;
+
+    const options: any = {};
+    options.searchId = results.searchId;
     options.groupId = ObjectUtils.generateGuid();
     options.groupType = 'searchResults';
-    options.baseFill = options.fill;
-    options.baseStroke = options.stroke;
-    options.baseVertexStroke = options.stroke;
-    options.vertexStroke = options.stroke;
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
-    var resultsToSave = [];
+    let resultsToSave = [];
 
-    for (var obj in results) {
-      if (results.hasOwnProperty(obj)) {
+    for (let obj in matches) {
+      if (matches.hasOwnProperty(obj)) {
         // compute x and y from results x and y offset
+        let x, y;
 
-        if (options.ignoreCounted && results[obj].hasExisting) {
-          //do nothing
-        } else if (results[obj].selected === true) {
-          var x, y;
-
-          //if this is a secondary change x and y to parent
-          if (results[obj].parentCenterX !== 0.0 && results[obj].parentCenterY !== 0.0) {
-            x = results[obj].parentCenterX;
-            y = results[obj].parentCenterY;
-          } else {
-            x = results[obj].centerX;
-            y = results[obj].centerY;
-          }
-
-          const coord = Calculate.getOriginOffsetFlipY(x, y);
-          options.left = coord.x;
-          options.top = coord.y;
-          options.width = 15;
-          options.height = 15;
-          options.radius = 3;
-          options.ordinal += 1;
-          // build a new shape and add to canvas for each object in results
-          var newShape = getShape(shape, options);
-          this.utilities.setObjectSpecialStyle(newShape);
-          ActiveCanvas.canvas.add(newShape);
-          resultsToSave.push(newShape);
+        //if this is a secondary change x and y to parent
+        if (matches[obj].parentCenterX !== 0.0 && matches[obj].parentCenterY !== 0.0) {
+          x = matches[obj].parentCenterX;
+          y = matches[obj].parentCenterY;
+        } else {
+          x = matches[obj].centerX;
+          y = matches[obj].centerY;
         }
+
+        // this is needed for the calculations done as part of calculatePatternArea in pattern-search.ts
+        const coords = this.calculateTopLeftForMatch(x, y);
+
+        options.left = coords.x;
+        options.top = coords.y;
+        options.ordinal += 1;
+        // build a new shape and add to canvas for each object in results
+        let newShape = ObjectFactory.buildCircle(options, options.left, options.top);
+        this.utilities.setObjectSpecialStyle(newShape);
+        Utilities.setObjectSelectionBehavior(newShape);
+
+        ActiveCanvas.canvas.add(newShape);
+        resultsToSave.push(newShape);
+
+        //add them to an array and save it up, clear the array after save
       }
     }
 
     ActiveCanvas.canvas.requestRenderAll();
 
-    if (resultsToSave.length > 0)
-      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, unCount: false, notify: true, context: null });
+    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
 
     resultsToSave.length = 0;
-
-    function getShape(shape: any, options: any) {
-      switch (shape.name) {
-        case 'circle':
-        case 'Circle':
-          return ObjectFactory.buildCircle(options, options.left, options.top);
-        case 'rectangle':
-        case 'Rectangle':
-          return ObjectFactory.buildRectangle(options, options.top, options.left, options.width, options.height);
-        default:
-          return ObjectFactory.buildCircle(options, options.left, options.top);
-      }
-    }
   }
 
-  drawReviewResults(results: any, shape: any, options: any, searchId: string) {
-    ActiveRun.reviewOnDrawingInProgress = true;
+  calculateTopLeftForMatch(patternX: number, patternY: number) {
+    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+
+    const RASTER_IMAGE_DPI = 150; // assuming PNG image used for pattern search uses this DPI
+    const vectorRasterDpiRatio = RASTER_IMAGE_DPI / Config.DRAWING_DPI;
+
+    let x = patternX / vectorRasterDpiRatio;
+
+    if (img.originX === 'center') {
+      x -= img.width / 2;
+    }
+    x += img.left;
+
+    let y = img.height - patternY / vectorRasterDpiRatio;
+    if (img.originY === 'center') {
+      y -= img.height / 2;
+    }
+    y += img.top;
+
+    return { x, y };
+  }
+
+  drawReviewResults(resultsBySearchId: ResultsToDraw) {
+    this.activeCanvasService.setReviewOnDrawingInProgress(true);
+
+    const results = resultsBySearchId.matches;
+    const searchId = resultsBySearchId.searchId;
+    const options: any = {};
+
     options.searchId = searchId;
     options.groupId = searchId; //for use downstream
     options.groupType = 'searchResults';
@@ -1701,10 +1701,10 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
 
-    var reviewAnnotations = [];
-    for (var obj in results) {
+    let reviewAnnotations = [];
+    for (let obj in results) {
       if (results.hasOwnProperty(obj)) {
-        if (options.ignoreCounted && results[obj].hasExisting) {
+        if (results[obj].counted) {
           options.baseFill = 'rgba(255,255,0,0.4)'; //yellow
           options.selected = false;
         } else if (results[obj].selected === true) {
@@ -1715,7 +1715,7 @@ export class CanvasManager {
           options.baseFill = 'rgba(255,0,0,0.4)'; //red
           options.selected = false;
         }
-        var x, y;
+        let x, y;
 
         //if this is a secondary change x and y to parent
         if (results[obj].parentCenterX !== 0.0 && results[obj].parentCenterY !== 0.0) {
@@ -1734,7 +1734,7 @@ export class CanvasManager {
         options.radius = options.height > options.width ? options.height : options.width;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        var newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
+        let newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
         newShape.reviewCircle = true;
         this.utilities.setObjectSpecialStyle(newShape);
         Utilities.setObjectSelectionBehavior(newShape);
