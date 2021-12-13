@@ -238,4 +238,15 @@ describe('SharedDrawingsStateService', () => {
       })
     );
   });
+
+  describe('trimbleConversionService$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_TrimbleConversionService: value } });
+        const subject = TestBed.inject(SharedDrawingsStateService);
+        expect(subject.useTrimbleConversionService$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
 });
