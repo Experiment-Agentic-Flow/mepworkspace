@@ -14,7 +14,7 @@ export class SummaryWbsGroupingTemplateComponent extends BaseCellTemplateCompone
     super();
   }
 
-  getColor = (rowData) => {
+  getTreeColor = (rowData) => {
     const cellLookupData = super.loadCellLookupData(rowData);
 
     if (!cellLookupData.color || !rowData.displayValue) {
@@ -24,7 +24,7 @@ export class SummaryWbsGroupingTemplateComponent extends BaseCellTemplateCompone
     }
   };
 
-  getWbs = (rowData) => {
+  getTreeName = (rowData) => {
     return rowData.displayValue;
   };
 }
