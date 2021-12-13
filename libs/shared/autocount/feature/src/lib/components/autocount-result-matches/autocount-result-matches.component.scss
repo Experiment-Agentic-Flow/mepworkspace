@@ -35,19 +35,11 @@
     }
 
     > div:nth-child(2) {
-      margin: 12px 10px 0 0;
+      margin: 10px 10px 0 0;
     }
 
-    button {
-      height: auto;
-      padding: 0;
-      font-size: 6px;
-      margin-left: 5px;
-      box-shadow: none;
-
-      img {
-        padding: 0;
-      }
+    i {
+      font-size: 14px;
     }
   }
 }
