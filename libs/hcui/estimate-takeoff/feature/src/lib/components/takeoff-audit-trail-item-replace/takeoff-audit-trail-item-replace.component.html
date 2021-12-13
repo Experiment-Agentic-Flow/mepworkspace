@@ -22,6 +22,7 @@
 
     <ng-template #panelContent>
       <div class="replace-action-items">
+        <div id="replaceItemDiv" #replaceItemDiv>
         <button
           id="replaceItemButton"
           class="theme-button-primary replace-item"
@@ -30,8 +31,11 @@
         >
           {{ t('title') }}
         </button>
-        <dx-tooltip target="#replaceItemButton" showEvent="dxhoverstart" hideEvent="dxhoverend">
-          <p>Tooltip content</p>
+      </div>
+        <dx-tooltip target="#replaceItemDiv" position="left" showEvent="dxhoverstart" hideEvent="dxhoverend">
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ (isReplaceItemButtonEnabled$ | async) ? "Enabled" : "Disabled" }}</p>
+          </div>
         </dx-tooltip>
       </div>
       <h2>{{ t('itemToReplaceTitle') }}</h2>
