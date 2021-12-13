@@ -4,7 +4,7 @@ import { AutomaticFittingsSolverService } from './automatic-fittings-solver.serv
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
-fdescribe('Service: AutomaticFittingsSolver', () => {
+describe('Service: AutomaticFittingsSolver', () => {
   let annotationGroup: any;
   let estimateLineItem: any;
 
