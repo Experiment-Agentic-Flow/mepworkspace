@@ -37,7 +37,7 @@ export const environment: IEnvironment = {
   },
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
-  symbolPointsURI: 'https://euservices.trimbleplatform.com/symbolpoint',
+  symbolPointsURI: 'https://livecount.trimble.co.uk/symbolpoint',
   applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
   features: {
@@ -63,9 +63,12 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    createJobs: false
+    createJobs: false,
+    drawingCompare: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
+  logRocketKey: 'nrtgow/livecountnextprod',
+  aptrinsicKey: 'AP-NVUWBBFGMDCF-2',
 };

@@ -1,3 +1,4 @@
+import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { RouterModule, Route } from '@angular/router';
@@ -34,6 +35,7 @@ import { TakeoffCreateCustomItemComponent } from './components/takeoff-create-cu
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { CustomItemsOverviewComponent } from './components/custom-items-overview/custom-items-overview.component';
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
+import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -138,6 +140,8 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffDuplicateItemComponent,
     TakeoffCreateCustomItemComponent,
     TakeoffReplaceItemComponent,
+    TakeoffItemToReplaceGridComponent,
+    TakeoffSelectedReplacementItemGridComponent,
   ],
   providers: [CustomItemGridConfigFactory, TakeoffAuditTrailGridConfigFactory],
   exports: [

@@ -38,6 +38,8 @@ export interface IEnvironment {
   };
   readonly organizerURI: string;
   readonly connectEcomURI: string;
+  readonly logRocketKey: string;
+  readonly aptrinsicKey: string;
 }
 
 interface IEnvironmentFeatures {
@@ -64,6 +66,7 @@ interface IEnvironmentFeatures {
   canvasRendering: boolean;
   insertPoint: boolean;
   createJobs: boolean;
+  drawingCompare: boolean;
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
@@ -103,4 +106,6 @@ export class IEnvironmentTest implements IEnvironment {
   symbolPointsURI = null;
   organizerURI = null;
   connectEcomURI = null;
+  logRocketKey = null;
+  aptrinsicKey = null;
 }

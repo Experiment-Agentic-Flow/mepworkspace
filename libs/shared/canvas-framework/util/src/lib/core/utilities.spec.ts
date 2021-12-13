@@ -1,22 +1,21 @@
+import { TestBed } from '@angular/core/testing';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
+import ActiveTool from '../+state/active-tool';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
-import CallbackHandler from './callback-handler';
+import { CURSORS, MODES } from '../config/constants';
 import Calculate from './calculate';
+import CallbackHandler from './callback-handler';
 import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
-import WorkspaceUtil from './utilities.workspace';
-import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { CURSORS, MODES } from '../config/constants';
-import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
-import { NgbButtonLabel } from '@ng-bootstrap/ng-bootstrap';
 
 describe('Utilities', () => {
   let decoration: Decoration;
@@ -26,7 +25,6 @@ describe('Utilities', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
@@ -99,7 +97,7 @@ describe('Utilities', () => {
         {groupType: 'connectedLine', type: "testline", length: 100, counted: true},
         {groupType: 'connectedLine', type: "circle", length: 1, counted: true}      
       ]);
-      
+
       expect(groupCount.countedLength).toEqual(100);
     });
   });
@@ -295,6 +293,21 @@ describe('Utilities', () => {
       Utilities.resetActiveTool();
 
       expect(CallbackHandler.invokeToggleForegroundCanvasCallback).toHaveBeenCalledWith(false);
+    });
+
+    it('should remove rectangle  from canvas for secondary search area match', () => {
+      ActiveTool.tool.secondarySearchArea = {} as SecondarySearchArea;
+      const rectangle = {
+        id: 'id',
+        groupId: 'groupId',
+        groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+      } as any;
+
+      spyOn(Selector, 'getObjectGroup').and.returnValue([rectangle]);
+
+      Utilities.resetActiveTool();
+
+      expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(rectangle);
     });
   });
 

@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CanvasSettings, PerformanceSettings, PolarSettings } from '@hcworkspace/data-models/estimate-models';
+import { CanvasSettings, PerformanceSettings, PolarSettings } from '@hcworkspace/shared/user-settings/model';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/user-settings/data-access';

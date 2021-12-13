@@ -38,34 +38,6 @@
   "modifiedOn": "Modified On",
   "modifiedBy": "Modified By",
   "allText": "All",
-  "projects": {
-    "create": "Create",
-    "save": "Save",
-    "project": "Project",
-    "estimate": "Estimate",
-    "createProject": "Create Project",
-    "editProject": "Edit Project",
-    "projectNameLabel": "Name",
-    "projectNamePlaceholder": "Enter name",
-    "projectNameRequired": "Name is required",
-    "projectDescription": "Description",
-    "projectDescriptionPlaceholder": "Enter description",
-    "startDate": "Start Date",
-    "endDate": "End Date",
-    "dateDisplayFormat": "dd/MM/yyyy",
-    "datePlaceholder": "dd/mm/yyyy",
-    "saveProjectFailed": "Failed to save project",
-    "deleteProjectFailed": "Failed to delete project",
-    "noProjects": "There are no Projects yet! Click \"Create Project\" to create your first Project.",
-    "inviteOthersToProject": "Invite Others To This Project",
-    "addPeopleByEmail": "Add people by email address",
-    "invalidEmailValidationError": "One or more email addresses are invalid",
-    "failedToInvitePeopleToProject": "Failed to invite people to project: ",
-    "estimatesWithoutProject": "Estimates Without A Project",
-    "failedToRemovePeopleFromProject": "Failed to remove people from project: ",
-    "dontHavePermissionToDeleteTheProject": "You don't have the permission to delete the project",
-    "dontHavePermissionToEditTheProject": "You don't have the permission to edit the project"
-  },
   "menu": {
     "drawings": "Drawings",
     "systems": "Systems",
@@ -299,33 +271,13 @@
     "errorPageButtonText": "Log Out"
   },
   "drawings": {
-    "title": "Upload your drawings",
-    "dragAndDrop": "Drag and drop your files here OR",
-    "browseFiles": "Browse files",
-    "searchByDrawingName": "Search by drawing name",
-    "uploaded": "Uploaded",
-    "continueWithoutDrawings": "Continue without drawings",
-    "deleteDrawing": "Delete drawing",
-    "delete": "Delete",
-    "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "cannotDeleteHeader": "Unable to delete drawing",
-    "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "calibrate": {
-      "title": "Calibrate Drawing",
-      "titleWorkspace": "Calibrate Workspace",
-      "message": "Click on the drawing to draw the distance between two known points.",
-      "labelUS": "Distance In Feet",
-      "labelMetric": "Distance In Metres",
-      "placeholder": "Enter Distance",
-      "setScale": "Set Scale"
-    }
+    "editDrawingRotation": "Failed to update the drawing rotation to "
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -584,37 +536,11 @@
   },
   "graphicalTakeoff": {
     "addTakeoffButton": "Takeoff",
-    "contextMenu": {
-      "split": "Split",
-      "merge": "Merge",
-      "commit": "Commit",
-      "cancel": "Cancel",
-      "bringToFront": "Bring to Front",
-      "bringForward": "Bring Forward",
-      "sendBackward": "Send Backward",
-      "sendToBack": "Send to Back",
-      "lock": "Lock",
-      "unlock": "Unlock",
-      "addToRun": "Add to Run",
-      "undoInRun": "Undo",
-      "deleteAnnotation": "Delete",
-      "copy": "Copy",
-      "paste": "Paste",
-      "adder": {
-        "enable": "Enable Adders",
-        "disable": "Disable Adders"
-      }
-    },
     "drawingScale": {
-      "noScale": "No Scale",
       "noScaleSet": "No Scale Set",
       "isometricScaleName": "Not To Scale",
       "meters": "Metre",
       "feet": "Feet"
-    },
-    "filterList": "Filter list",
-    "footer": {
-      "scale": "Scale"
     },
     "loading": "Loading",
     "takeoff": {
@@ -624,24 +550,6 @@
       "saveAnnotationsFailed": "Failed to save the annotations",
       "updateAnnotationsFailed": "Failed to update annotations",
       "updateTakeoffSuccess": "Takeoff successfully updated"
-    },
-    "upload": "Upload",
-    "uploadYourDrawingsModalTitle": "Upload your drawings",
-    "workspaceProperties": {
-      "createWorkspace": "Create Workspace",
-      "cancelButton": "Cancel",
-      "saveButton": "Save",
-      "nameLabel": "Name",
-      "namePlaceholder": "Enter name",
-      "nameRequired": "Name is required",
-      "scaleLabel": "Scale",
-      "doNotAskAgainThisSession": "Don't ask me again this session"
-    },
-    "deleteTakeoff": {
-      "title": "Delete Takeoff",
-      "deleteButton": "Delete",
-      "cancelButton": "Cancel",
-      "deleteMessage": "Are you sure you want to delete all of the annotations associated with this takeoff?"
     },
     "autoCountPanel": {
       "autoCount": "Auto Count",
@@ -672,13 +580,21 @@
     "autoCountSearchResult": {
       "autoCountLabel": "Auto Count",
       "primarySearchLabel": "Primary Search:",
+      "confidenceLabel": "Confidence",
       "closeButton": "Close",
       "drawResultsButton": "Draw Results",
-      "selectAllResults": "Select All Results",
-      "uncountedResults": "uncounted search results"
+      "uncountedResults": "uncounted search results",
+      "reviewOnDrawingButton":"Review on Drawing",
+      "selectAllResults": "Select All Results"      
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
+      "cancelButton": "Cancel",
+      "contentReviewOnDrawing" : "Review on drawing in progress",
+      "cancelButtonReviewOnDrawing" : "End Review"
+    },
+    "annotationMergeToast": {
+      "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
     }
   },
@@ -708,11 +624,13 @@
     "disabledAttachmentsButtonTooltip": "To add attachments, select a row first",
     "enabledReplaceButtonTooltip": "Replace Item",
     "disabledReplaceButtonTooltip": "To replace an item, select a row first",
+    "automaticFittingsLabel": "Automatically Generate Fittings",
     "grid": {
       "source": "Source",
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
       "material": "Material",
+      "itemIs": "Item Is",
       "itemType": "Item Type",
       "manufacturer": "Manufacturer",
       "quantityIs": "Quantity Is",
@@ -775,8 +693,7 @@
       "assemblyDescriptionNotUnique": "Assembly Description must be unique",
       "assemblyAddItemSuccess": "Successfully added item to the assembly",
       "assemblyAddItemFailure": "Failed to add item to the assembly",
-      "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated",
-      "automaticFittingsHeader": "Automatically Generate Fittings"
+      "assemblyPriceLaborCalculationError": "Assembly price and labour information could not be calculated"
     },
     "auditTrailAttachments": {
       "title": "Attachments"
@@ -818,7 +735,9 @@
     },
     "replaceItem": {
       "title": "Replace Item",
-      "findAMatchTitle": "Find A Match"
+      "findAMatchTitle": "Find A Match",
+      "itemToReplaceTitle": "Item To Replace",
+      "selectedReplacementItemTitle": "Selected Replacement"
     },
     "footer": {
       "nextSummary": "Next: Summary"
@@ -836,7 +755,8 @@
   },
   "origin": {
     "Manual": "Manual",
-    "Model3D": "3D Model"
+    "Model3D": "3D Model",
+    "Automatic": "Automatic"
   },
   "source": {
     "ItemLibrary": "Item Library",

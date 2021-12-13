@@ -2,6 +2,8 @@
   "filters": {
     "annotationFilters": "Filtres d'annotation",
     "users": "Utilisateurs",
+    "layers": "Calques",
+    "layerDefault": "Par défaut",
     "annotationType": "Type d'annotation",
     "nonTakeoff": "Non saisie",
     "linked": "Associé",
@@ -55,5 +57,37 @@
   },
   "canvas": {
     "calibratedScaleName": "[Calibrated]"
+  },
+  "drawings": {
+    "deleteDrawing": "Supprimer le dessin",
+    "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
+    "cannotDeleteHeader": "Impossible de supprimer le dessin",
+    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
+    "delete": "Supprimer",
+    "calibrate": {
+      "title": "Calibrer le dessin",
+      "titleWorkspace": "Calibrer l'espace de travail",
+      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
+      "labelUS": "Distance en pieds",
+      "labelMetric": "Distance en mètres",
+      "placeholder": "Entrer la distance",
+      "setScale": "Configurer l'échelle"
+    }
+  },
+  "workspaceProperties": {
+    "createWorkspace": "Créer l'espace de travail",
+    "cancelButton": "Annuler",
+    "saveButton": "Enregistrer",
+    "nameLabel": "Nom",
+    "namePlaceholder": "Entrer un nom",
+    "nameRequired": "Le nom est requis",
+    "scaleLabel": "Échelle",
+    "doNotAskAgainThisSession": "Ne plus me poser la question pendant cette session"
+  },
+  "deleteTakeoff": {
+    "title": "Supprimer la sélection",
+    "deleteButton": "Supprimer",
+    "cancelButton": "Annuler",
+    "deleteMessage": "Voulez-vous vraiment supprimer toutes les annotations associées à cette saisie?"
   }
 }

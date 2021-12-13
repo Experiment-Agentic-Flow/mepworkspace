@@ -29,6 +29,7 @@ export class PricingResultsGridConfig {
       this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.quantity,
       this.columnDefinitions.acceptedPrice,
+      this.columnDefinitions.budget,
     ];
   }
 

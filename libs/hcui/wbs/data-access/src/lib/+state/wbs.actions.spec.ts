@@ -56,10 +56,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.loadNodesSuccess({ payload: null }).type).toBe('[Wbs] Load Nodes Success');
   });
 
-  it('should return prepareNodeCreation action', () => {
-    expect(fromWbs.prepareNodeCreation({ nodeName: 'name' }).type).toBe('[Wbs] Prepare Node Creation');
-  });
-
   it('should return createNode action', () => {
     expect(fromWbs.createNode({ node: null }).type).toBe('[Wbs] Create Node');
   });
@@ -114,14 +110,6 @@ describe('Wbs Actions', () => {
 
   it('should return additionalTreesForForestChecked action', () => {
     expect(fromWbs.additionalTreesForForestChecked().type).toBe('[Wbs] Additional Trees For Forest Checked');
-  });
-
-  it('should return setLastUserWbsNode action', () => {
-    expect(fromWbs.setLastUserWbsNode({ node: <any>{} }).type).toBe('[Wbs] Set Last User Wbs Node');
-  });
-
-  it('should return resetLastUserWbsNode action', () => {
-    expect(fromWbs.resetLastUserWbsNode().type).toBe('[Wbs] Reset Last User Wbs Node');
   });
 
   it('should return toggleManageWbsSlider action', () => {
