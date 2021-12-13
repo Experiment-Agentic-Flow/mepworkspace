@@ -13,10 +13,9 @@ import { Scale } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-annotation-details',
   templateUrl: './annotation-details.component.html',
-  styleUrls: ['./annotation-details.component.scss']
+  styleUrls: ['./annotation-details.component.scss'],
 })
 export class AnnotationDetailsComponent implements OnInit, OnDestroy {
-
   alive = true;
   annotationGroupDetails: AnnotationGroup;
   enableAnnotationPropertiesFeature$: Observable<boolean>;
@@ -25,9 +24,9 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   annotationType: string;
   updateNoteform: FormGroup;
   updateAdderElevationForm: FormGroup;
-  annotationCount: {counted:number, totalCount:number};
-  previouseText:boolean = false;
-  annotationSegmentsCount: {countedSegments:number, totalCount:number};
+  annotationCount: { counted: number; totalCount: number };
+  previouseText: boolean = false;
+  annotationSegmentsCount: { countedSegments: number; totalCount: number };
   includeInCount: boolean;
   scales$: Observable<Scale[]>;
   form: FormGroup;
@@ -56,7 +55,13 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
     return this.updateAdderElevationForm.get('adder');
   }
 
-  constructor(private stateService: StateService, private annotationsFacade: AnnotationsFacade, formBuilder: FormBuilder, translocoService: TranslocoService, private scalesService: ScalesService) {
+  constructor(
+    private stateService: StateService,
+    private annotationsFacade: AnnotationsFacade,
+    formBuilder: FormBuilder,
+    translocoService: TranslocoService,
+    private scalesService: ScalesService
+  ) {
     this.form = formBuilder.group({
       label: ['', [Validators.required]],
       detailScale: [null, [Validators.required]],
@@ -79,55 +84,71 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe(annotationGroup => {
+    this.annotationsFacade.selectedAnnotationGroup$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroup) => {
       this.annotationGroupDetails = annotationGroup;
       if (this.annotationGroupDetails?.annotations[0]) {
         const detailScale: Scale = this.annotationGroupDetails.annotations[0].detailScale as any;
         this.detailScale.setValue(detailScale?.name);
         this.label.setValue(this.annotationGroupDetails.annotations[0].label);
-        if (this.annotationGroupDetails.annotations[0].groupType ===  AnnotationsConstants.GROUP_TYPE.stickyNote) {
+        if (this.annotationGroupDetails.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.stickyNote) {
           this.previouseNoteTextValue = this.annotationGroupDetails.annotations[0].text;
           this.text.setValue(this.annotationGroupDetails.annotations[0].text);
         }
       }
     });
 
-    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(activeDrawing => {
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe((activeDrawing) => {
       this.annotationLengthUom = activeDrawing?.scale?.drawingUoM?.abbreviation;
     });
 
-    this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationCount => {
+    this.annotationsFacade.annotationCount$.pipe(takeWhile(() => this.alive)).subscribe((annotationCount) => {
       this.annotationCount = annotationCount;
     });
 
-    this.annotationsFacade.selectedAnnotationSegmentsCount$.pipe(takeWhile(() => this.alive)).subscribe(annotationSegmentsCount => {
-      this.annotationSegmentsCount = annotationSegmentsCount;
-    });
+    this.annotationsFacade.selectedAnnotationSegmentsCount$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((annotationSegmentsCount) => {
+        this.annotationSegmentsCount = annotationSegmentsCount;
+      });
 
-    this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe(annotationType => {
+    this.annotationsFacade.annotationType$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationType) => {
       this.annotationType = annotationType;
     });
 
-    this.updateNotetextValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedNoteTextValue => {
-      this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
-    });
+    this.updateNotetextValue$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged(),
+        debounceTime(1000)
+      )
+      .subscribe((selectedNoteTextValue) => {
+        this.annotationsFacade.selectedAnnotationNoteTextChanged(selectedNoteTextValue);
+      });
 
-    this.updateAdderElevationValue$.pipe(takeWhile(() => this.alive), distinctUntilChanged(), debounceTime(1000)).subscribe(selectedAdderElevationValue => {
-      //this.annotationsFacade.selectedAnnotationAdderElevationChanged(selectedAdderElevationValue);
-    });
+    this.updateAdderElevationValue$
+      .pipe(
+        takeWhile(() => this.alive),
+        distinctUntilChanged(),
+        debounceTime(1000)
+      )
+      .subscribe((selectedAdderElevationValue) => {
+        this.annotationsFacade.selectedAnnotationAdderElevationChanged(selectedAdderElevationValue);
+      });
 
-    this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(annotationId => {
+    this.annotationsFacade.selectedAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((annotationId) => {
       if (annotationId) {
-        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe(counted => {
-          this.includeInCount = this.annotationCount?.counted === 0 ? false  : counted;
+        this.annotationsFacade.countedValueByAnnotationId$.pipe(takeWhile(() => this.alive)).subscribe((counted) => {
+          this.includeInCount = this.annotationCount?.counted === 0 ? false : counted;
         });
 
-        this.annotationsFacade.selectedAnnotationAdderElevation$.pipe(takeWhile(() => this.alive)).subscribe(adder => {
-          if (adder) {
-            this.previouseAdderElevationValue = adder;
-            this.adder.setValue(adder);
-          }
-        });
+        this.annotationsFacade.selectedAnnotationAdderElevation$
+          .pipe(takeWhile(() => this.alive))
+          .subscribe((adder) => {
+            if (adder) {
+              this.previouseAdderElevationValue = adder;
+              this.adder.setValue(adder);
+            }
+          });
       }
     });
   }
@@ -155,13 +176,13 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
 
   onChangeNoteText(event: string) {
     if (event && this.previouseNoteTextValue != event) {
-    this.updateNotetextValue.next(event);
+      this.updateNotetextValue.next(event);
     }
   }
 
-  onChangeAdderElevation(event: number) {
-    if (event && this.previouseAdderElevationValue != event) {
-    this.updateAdderElevationValue.next(event);
+  onChangeAdderElevation(event) {
+    if (event && this.previouseAdderElevationValue !== event) {
+      this.updateAdderElevationValue.next(Number(event));
     }
   }
 }

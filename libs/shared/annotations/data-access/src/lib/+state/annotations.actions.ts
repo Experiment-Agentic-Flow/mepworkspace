@@ -169,7 +169,7 @@ export const includeInCount = createAction(
   '[Annotations] Include In Count',
   (counted: boolean) => ({ counted })
   );
-  
+
 export const annotationWorkspaceLabelChanged = createAction(
   '[Annotations] Workspace label Changed',
   (label: string) => ({ label })
@@ -201,6 +201,11 @@ export const splitAnnotationsError = createAction(
 export const annotationLayerChanged = createAction(
   '[Annotations] Layers Changed',
   (selectedLayerId: string) => ({ selectedLayerId })
+);
+
+export const annotationAdderElevationValueChanged = createAction(
+  '[Annotations] Adder/Elevation value Changed',
+  (value: number) => ({ value })
 );
 
 const allAnnotationActions = union({
@@ -246,7 +251,8 @@ const allAnnotationActions = union({
   splitAnnotations,
   splitAnnotationsSuccess,
   splitAnnotationsError,
-  annotationLayerChanged
+  annotationLayerChanged,
+  annotationAdderElevationValueChanged
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
