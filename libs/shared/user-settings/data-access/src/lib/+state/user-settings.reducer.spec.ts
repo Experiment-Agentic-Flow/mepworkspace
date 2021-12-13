@@ -5,13 +5,13 @@ import * as UserSettingsActions from '../+state/user-settings.actions';
 import { SettingsState, initialState, reducer, defaultPerformanceData } from './user-settings.reducer';
 
 describe('SharedUserSettingsDataAccess Reducer', () => {
-  const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, segmentLength: SegmentLengths.showWhenSelected, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
+  const userData = { 'canvasSettings': { 'verticalLength': 'Elevation', 'adderValue': 5, showSegmentLength: SegmentLengths.showWhenSelected, 'showOnCanvas': true, 'polarSettings': { 'polarCountEnabled': true, 'angleInterval': 45 } } };
   const defaultData: { canvasSettings: CanvasSettings, performanceSettings: PerformanceSettings } = {
     canvasSettings: {
       verticalLength: '',
       adderValue: 0,
       showOnCanvas: true,
-      segmentLength: SegmentLengths.showWhenSelected,
+      showSegmentLength: SegmentLengths.showWhenSelected,
       polarSettings: {
         polarCountEnabled: false,
         angleInterval: 45,
@@ -74,7 +74,7 @@ describe('SharedUserSettingsDataAccess Reducer', () => {
           verticalLength: '',
           adderValue: 0,
           showOnCanvas: true,
-          segmentLength: null,
+          showSegmentLength: null,
           polarSettings: {
             polarCountEnabled: false,
             angleInterval: 45,

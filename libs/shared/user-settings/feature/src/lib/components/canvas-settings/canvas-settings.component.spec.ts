@@ -18,7 +18,7 @@ describe('CanvasSettingsComponent', () => {
     verticalLength: '',
     adderValue: 10,
     showOnCanvas: true,
-    segmentLength: SegmentLengths.showWhenSelected
+    showSegmentLength: SegmentLengths.showWhenSelected
   }
 
   const stateServiceStub = {
@@ -100,7 +100,7 @@ describe('CanvasSettingsComponent', () => {
       verticalLength: 'Elevation',
       adderValue: 0,
       showOnCanvas: true,
-      segmentLength: SegmentLengths.showWhenSelected
+      showSegmentLength: SegmentLengths.showWhenSelected
     }
 
     it('should call onVerticalLengthChange when Elevation is selected', () => {
@@ -117,7 +117,7 @@ describe('CanvasSettingsComponent', () => {
         verticalLength: 'Adder',
         adderValue: 0,
         showOnCanvas: true,
-        segmentLength: SegmentLengths.showWhenSelected
+        showSegmentLength: SegmentLengths.showWhenSelected
       }
       component.canvasSettingsViewModel = canvasSettings;
       component.ngOnChanges({ canvasSettingsViewModel: new SimpleChange(true, canvasSettings, undefined) });

@@ -31,7 +31,7 @@ describe('SettingsManagementComponent', () => {
       verticalLength: '',
       adderValue: 0,
       showOnCanvas: true,
-      segmentLength: SegmentLengths.showWhenSelected
+      showSegmentLength: SegmentLengths.showWhenSelected
     },
     polarSettings: {
       polarCountEnabled: true,
