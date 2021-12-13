@@ -290,6 +290,7 @@ describe('ConnectedLineTool', () => {
     describe('if main button (left click) was pressed', () => {
       beforeEach(() => {
         event = new MouseEvent('test');
+        Config.showSegmentLength = true;
       });
 
       it('should build circle and line as takeoff', () => {
