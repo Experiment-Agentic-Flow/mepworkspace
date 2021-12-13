@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
-import { DiscriminatorIndustry, Region, RegionLanguage} from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 import { Customer, CustomerFacade, LicenseFacade, TrimbleLicense } from '@hcworkspace/shared/mep-license/data-access'
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -15,8 +16,8 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
-  featureProjects$: Observable<boolean>;
-
+  appUserRoutePath$: Observable<string>;
+  
   constructor(
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
@@ -30,7 +31,7 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
-    this.featureProjects$ = this.licenseFacade.featureProjects$;
+    this.appUserRoutePath$ = this.licenseFacade.featureProjects$.pipe(map((isFeatureEnabled) => isFeatureEnabled ? 'projects' : 'estimates'));
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {

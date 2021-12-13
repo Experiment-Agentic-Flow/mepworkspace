@@ -175,6 +175,27 @@
       "help": "Help",
       "profile": "Profile",
       "mcaaTokenExpired": "MCAA token expired"
-    }
+    },
+    "companySettings": "Company Settings"
+  },
+  "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
+    "CH": "Switzerland",
+    "mechanical": "Mechanical",
+    "electrical": "Electrical",
+    "regionSelectBoxTitle": "Select Region",
+    "regionSelectBoxText": "Choose your country",
+    "industrySelectBoxTitle": "Select Industry",
+    "industrySelectBoxText": "Choose your industry",
+    "selectBoxTextReadOnly": "Region already selected as ",
+    "title": "Company Settings",
+    "continue": "Continue",
+    "validationMessage": "You need to select a region before starting!",
+    "cancel": "Cancel",
+    "save": "Save",
+    "industryResetSuccessfully": "Industry successfully reset",
+    "industryResetError": "An error occurred, please try again."
   }
 }
