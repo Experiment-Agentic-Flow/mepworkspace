@@ -25,6 +25,23 @@
   box-sizing: border-box;
   border-radius: 2px;
   cursor: pointer;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+
+    > div:nth-child(1) {
+      padding-left: 10px;
+    }
+
+    > div:nth-child(2) {
+      margin: 10px 10px 0 0;
+    }
+
+    i {
+      font-size: 14px;
+    }
+  }
 }
 
 .grid-item.active {
