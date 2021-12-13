@@ -278,7 +278,7 @@ describe('DataSerializer', () => {
     it('should Invoke a saveAnnotations call containing an array of commands to process.', () => {
       spyOn(dataSerializer, 'getSaveAnnotationsCommandData').and.returnValue(<any>{objects:[{id:"12345"}], options: {test: "test123"} });
 
-      dataSerializer.saveObjectsAsTransaction([{groupId: "test1"}, {groupId: "test1"}],
+      dataSerializer.saveAnnotationGroups([{groupId: "test1"}, {groupId: "test1"}],
       { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
 
       expect(CallbackHandler.invoke).toHaveBeenCalled();

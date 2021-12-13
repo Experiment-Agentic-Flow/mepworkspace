@@ -67,7 +67,7 @@ export class AnnotationSplitProcessor {
 
     //Only save if there is both an original group that was split and a new group that denotes what anootations were split
     if (newGroup.length > 0){
-      this.dataSerializer.saveObjectsAsTransaction([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      this.dataSerializer.saveAnnotationGroups([...objectsToSplit,...newGroup], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
     }
   }
 
@@ -99,11 +99,11 @@ export class AnnotationSplitProcessor {
     //disconnect existing cirlce from line
     Connection.disconnect(circleToSplitFrom,line.id);
 
-    const transactions = [{group: selectedAnnotationGroup, crudOperation: 'update'},{group: newGroup, crudOperation: 'create'}];
+    const saveObjects = [{group: selectedAnnotationGroup, crudOperation: 'save'},{group: newGroup, crudOperation: 'save'}];
 
     //change that lines length to handle the point that was added
     if (newGroup.length > 0){
-      this.dataSerializer.saveObjectsAsTransaction([...transactions], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.split });
     }
 
   }
