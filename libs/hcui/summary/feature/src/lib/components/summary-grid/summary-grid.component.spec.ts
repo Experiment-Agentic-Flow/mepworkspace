@@ -47,6 +47,15 @@ describe('SummaryGridComponent', () => {
         currencySymbol$: of('US'),
         estimateWbsTrees$: of(<any>[]),
         userId$: EMPTY,
+
+        getWorkBreakdownTreeIdColors(){
+          return of([
+            <any>{
+              treeId: 'id1',
+              color: 'yellow',
+            },
+          ]);
+        }
       });
 
       const summaryFacadeStub = MockService(SummaryFacade, {
