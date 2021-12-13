@@ -56,7 +56,7 @@ export default class DataSerializer {
     this.saveObjects(objectsToSave, options);
   }
 
-  
+
 
   //will send all objects that have changed as one transaction.
   saveObjectsAsTransaction(objectsToSave: any[], options: SaveOptions) {
@@ -115,7 +115,7 @@ export default class DataSerializer {
         const groupedAnnotations = groupedObjects[key];
 
        const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,objectsToSave,options);
-       
+
         // prevent null saves
         if (commandData?.objects.length > 0) {
           CallbackHandler.invoke({
@@ -132,7 +132,7 @@ export default class DataSerializer {
   getSaveAnnotationsCommandData(groupedAnnotations, objectsToSave, options){
     let objects = [];
     let groupCount = Utilities.getObjectGroupCounts(groupedAnnotations);
-    
+
     for (let obj in groupedAnnotations) {
       if (objectsToSave.hasOwnProperty(obj)) {
         //TODO rethink adding extra behavior to save functions, it could introduce unexpected results
@@ -242,10 +242,11 @@ interface SaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
-  saveType?: SaveType;  
+  saveType?: SaveType;
 }
 
 export enum SaveType {
   split = "SPLIT",
-  merge = "MERGE"
+  merge = "MERGE",
+  addPoint = "ADD_POINT",
 }
