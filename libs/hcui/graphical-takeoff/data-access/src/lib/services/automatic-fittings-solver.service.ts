@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Catalog, EstimateLineItem, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/annotations/model';
+import { TranslocoService } from '@ngneat/transloco';
 import { Observable, of } from 'rxjs';
 import { Vector } from './vector.model';
 
 @Injectable({ providedIn: 'root' })
 export class AutomaticFittingsSolverService {
-  constructor() {}
+  constructor(private translocoService: TranslocoService,) {}
 
   generateAutomaticFittings(
     annotationGroup: AnnotationGroup,
@@ -43,7 +44,7 @@ export class AutomaticFittingsSolverService {
         estimateId: estimateLineItem.estimateId,
         id: null,
         isAssembly: false,
-        itemDescription: `Bend ${bendAngle} degree ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`,
+        itemDescription: `${this.translocoService.translate('graphicalTakeoff.automaticFittings.bend')} ${bendAngle} ${this.translocoService.translate('graphicalTakeoff.automaticFittings.degree')} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`,
         itemId: null,
         itemType: '',
         labor: 0,

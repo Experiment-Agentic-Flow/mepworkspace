@@ -614,7 +614,7 @@
       "drawResultsButton": "Draw Results",
       "uncountedResults": "uncounted search results",
       "reviewOnDrawingButton":"Review on Drawing",
-      "selectAllResults": "Select All Results"   
+      "selectAllResults": "Select All Results"
     },
     "autoCountToast": {
       "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
@@ -625,6 +625,10 @@
     "annotationMergeToast": {
       "toastContent": "Select annotation to merge",
       "cancelButton": "Cancel"
+    },
+    "automaticFittings": {
+      "bend": "Bend",
+      "degree": "degree"
     }
   },
   "autoCount": {
