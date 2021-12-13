@@ -1,6 +1,8 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { Catalog, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 fdescribe('Service: AutomaticFittingsSolver', () => {
   let annotationGroup: any;
@@ -8,9 +10,26 @@ fdescribe('Service: AutomaticFittingsSolver', () => {
 
   let automaticFittingsSolverService: AutomaticFittingsSolverService;
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate(item) {
+      return item;
+    },
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false,
+    },
+    langChanges$: of(),
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AutomaticFittingsSolverService],
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        AutomaticFittingsSolverService
+      ],
     });
     automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
 
@@ -280,16 +299,19 @@ fdescribe('Service: AutomaticFittingsSolver', () => {
     });
 
     it('should compute the correct bend item description (which includes bends angle) for each solution provided', () => {
+      const bendKey = 'graphicalTakeoff.automaticFittings.bend';
+      const degreeKey = 'graphicalTakeoff.automaticFittings.degree';
+
       let bends = null;
       automaticFittingsSolverService
         .generateAutomaticFittings(annotationGroup, estimateLineItem)
         .subscribe((af) => (bends = af));
 
       expect(bends[0].itemDescription).toEqual(
-        `Bend 45 degree ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 45 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
       );
       expect(bends[1].itemDescription).toEqual(
-        `Bend 135 degree ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+        `${bendKey} 135 ${degreeKey} ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
       );
     });
   });

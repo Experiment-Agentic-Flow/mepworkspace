@@ -614,7 +614,7 @@
       "drawResultsButton": "Dessiner les résultats",
       "uncountedResults": "résultats de recherche non comptés",
       "reviewOnDrawingButton":"Révision du dessin",
-      "selectAllResults": "Sélectionner tous les résultats"     
+      "selectAllResults": "Sélectionner tous les résultats"
     },
     "autoCountToast": {
       "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
@@ -625,6 +625,10 @@
     "annotationMergeToast": {
       "toastContent": "Sélectionner l'annotation à fusionner",
       "cancelButton": "Annuler"
+    },
+    "automaticFittings": {
+      "bend": "Coude à",
+      "degree": "degrés"
     }
   },
   "autoCount": {
