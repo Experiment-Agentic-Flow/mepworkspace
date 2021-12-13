@@ -1,4 +1,7 @@
 <div #canvasContainer id="canvasContainer" (onResize)="handleResize()">
+  <div id="background-canvas-container" style="position: absolute; left: 0px; top: 0px">
+    <canvas id="backgroundCanvas"></canvas>
+  </div>
   <div id="annotation-canvas-container" style="position: absolute; left: 0px; top: 0px">
   <canvas id="annotationCanvas"></canvas>
   </div>
@@ -8,5 +11,7 @@
 </div>
 
 <mep-canvas-context-menu
-  target="#canvasContainer"
-  [isInAdderMode]="isInAdderMode"></mep-canvas-context-menu>
+  target="#canvasContainer"  
+  [adderElevationPaneOpen]="adderElevationPaneOpen"
+  >
+</mep-canvas-context-menu>

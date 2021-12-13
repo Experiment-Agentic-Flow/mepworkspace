@@ -1,22 +1,19 @@
+import { TestBed } from '@angular/core/testing';
+import { ScaleType } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationsConstants } from '@hcworkspace/shared/annotations/util';
+import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
+import ActiveMode from '../+state/active-mode';
+import ActiveRun from '../+state/active-run';
 import AnnotationsHelper from '../../../test/annotations/annotations-helper.spec';
 import FabricCanvasMock from '../../../test/mocks/fabric-canvas-mock.spec';
 import Config from '../config/config';
-import { FabricExtensionsAnnotationCanvas } from '../extensions/fabric.extensions.annotation-canvas';
-import CallbackHandler from './callback-handler';
+import { CURSORS, MODES } from '../config/constants';
 import Calculate from './calculate';
+import CallbackHandler from './callback-handler';
 import Decoration from './decoration';
 import Selector from './selector';
 import Utilities from './utilities';
-import WorkspaceUtil from './utilities.workspace';
-import { TestBed } from '@angular/core/testing';
-import { MockService } from 'ng-mocks';
-import { ScaleType } from '@hcworkspace/data-models/estimate-models';
-import { CURSORS, MODES } from '../config/constants';
-import ActiveMode from '../+state/active-mode';
-import ActiveRun from '../+state/active-run';
-import { NgbButtonLabel } from '@ng-bootstrap/ng-bootstrap';
 
 describe('Utilities', () => {
   let decoration: Decoration;
@@ -26,7 +23,6 @@ describe('Utilities', () => {
     decoration = MockService(Decoration);
     spyOnAllFunctions(decoration);
 
-    FabricExtensionsAnnotationCanvas.initialize(true);
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
     ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
