@@ -111,8 +111,8 @@ export class AutomaticFittingsSolverService {
     }
   }
 
-  private getLength(vector2D: Vector) {
-    return Math.sqrt(vector2D.X * vector2D.X + vector2D.Y * vector2D.Y);
+  private getLength(vector: Vector) {
+    return Math.sqrt(vector.X * vector.X + vector.Y * vector.Y);
   }
 
   private getDegreesFromRadians(angle: number) {
