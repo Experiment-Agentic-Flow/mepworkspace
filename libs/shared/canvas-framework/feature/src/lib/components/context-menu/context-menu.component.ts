@@ -23,7 +23,7 @@ import { combineLatest } from 'rxjs';
 })
 export class ContextMenuComponent implements OnDestroy {
   /** HTML selector for the target element where context menu event should be handled. */
-  @Input() target: string;  
+  @Input() target: string;
   @Input() adderElevationPaneOpen: boolean;
 
   private BORDER_TOP_STYLE = 'border-top: 1px solid #C4C4C4;';
@@ -79,6 +79,9 @@ export class ContextMenuComponent implements OnDestroy {
       return;
     }
 
+    // console.log("contextInfo", contextInfo);
+    // console.log("clickPoint", contextInfo.selectedObject.clickPoint);
+
     this.items.length = 0;
 
     this.addMenuItemsForAnnotations(contextInfo);
@@ -113,7 +116,8 @@ export class ContextMenuComponent implements OnDestroy {
         text: this.translocoService.translate('canvas.contextMenu.addPoint'),
         cssStyle: '',
         callback: () => {
-          // To be implemented in future task
+          console.log(contextInfo);
+          this.annotationSplitProcessor.segmentLineWithPoint(contextInfo);
         },
       });
     }
