@@ -9,7 +9,7 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { FavoritesTakeoffComponent } from './components/favorites-takeoff/favorites-takeoff.component';
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
-import { DxButtonModule, DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxNumberBoxModule, DxTooltipModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -127,6 +127,7 @@ export const estimateTakeoffRoutes: Route[] = [
     DxNumberBoxModule,
     SharedUiModule,
     SharedDrawingsFeatureModule,
+    DxTooltipModule
   ],
   declarations: [
     EstimateTakeoffComponent,

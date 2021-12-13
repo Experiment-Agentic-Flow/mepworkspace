@@ -40,7 +40,7 @@ export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnCh
         data: [this.selectedReplacementItem ? this.selectedReplacementItem : <EstimateLineItem>{ id: null }],
       }),
     });
-    const allowUpdating = this.selectedReplacementItem == null ? false : true;
+    const allowUpdating = this.selectedReplacementItem == null || this.selectedReplacementItem?.sizeString != null  ? false : true;
     this.gridOptions.editing.allowUpdating = allowUpdating;
     this.gridOptions.columns
       .filter((column) => column.allowEditing)
