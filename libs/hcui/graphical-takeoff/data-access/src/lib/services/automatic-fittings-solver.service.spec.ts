@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
 
-fdescribe('Service: AutomaticFittingsSolver', () => {
+describe('Service: AutomaticFittingsSolver', () => {
   let annotationGroup: any;
   let estimateLineItem: any;
 
