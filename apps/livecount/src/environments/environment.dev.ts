@@ -72,7 +72,8 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    createJobs: false
+    createJobs: false,
+    drawingCompare: false
   },
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

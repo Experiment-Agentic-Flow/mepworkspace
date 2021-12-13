@@ -41,6 +41,23 @@ describe('Shared annotations feature transloco scope', () => {
     ];
     const sidebar = ["annotation", "apply", "close"];
     const canvas = ["calibratedScaleName"];
+    const drawings = [
+      "deleteDrawing",
+      "cannotDeleteMessage",
+      "cannotDeleteHeader",
+      "sureToDelete",
+      "delete",
+      "calibrate"
+    ];
+    const calibrate = [
+      "title",
+      "titleWorkspace",
+      "message",
+      "labelUS",
+      "labelMetric",
+      "placeholder",
+      "setScale"
+    ];
     const workspaceProperties = ["createWorkspace", "cancelButton", "saveButton", "nameLabel", "namePlaceholder","nameRequired", "scaleLabel", "doNotAskAgainThisSession"];
     const deleteTakeoff = ["title", "deleteButton", "cancelButton", "deleteMessage"];
 
@@ -50,6 +67,8 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
       expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
+      expect(Object.keys(result.drawings)).toEqual(jasmine.objectContaining(drawings));
+      expect(Object.keys(result.drawings.calibrate)).toEqual(jasmine.objectContaining(calibrate));
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
     })
@@ -59,6 +78,8 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
       expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
+      expect(Object.keys(result.drawings)).toEqual(jasmine.objectContaining(drawings));
+      expect(Object.keys(result.drawings.calibrate)).toEqual(jasmine.objectContaining(calibrate));
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
     })
@@ -68,6 +89,8 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
       expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
+      expect(Object.keys(result.drawings)).toEqual(jasmine.objectContaining(drawings));
+      expect(Object.keys(result.drawings.calibrate)).toEqual(jasmine.objectContaining(calibrate));
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
     })
@@ -77,6 +100,8 @@ describe('Shared annotations feature transloco scope', () => {
       expect(Object.keys(result.annotationDetails)).toEqual(jasmine.objectContaining(annotationDetails));
       expect(Object.keys(result.sidebar)).toEqual(jasmine.objectContaining(sidebar));
       expect(Object.keys(result.canvas)).toEqual(jasmine.objectContaining(canvas));
+      expect(Object.keys(result.drawings)).toEqual(jasmine.objectContaining(drawings));
+      expect(Object.keys(result.drawings.calibrate)).toEqual(jasmine.objectContaining(calibrate));
       expect(Object.keys(result.workspaceProperties)).toEqual(jasmine.objectContaining(workspaceProperties));
       expect(Object.keys(result.deleteTakeoff)).toEqual(jasmine.objectContaining(deleteTakeoff));
     })
