@@ -1,3 +1,4 @@
+import { MenuType } from '@hcworkspace/shared/navigation/model';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule } from 'devextreme-angular';
@@ -9,7 +10,6 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { AddDistributorComponent } from './components/add-distributor/add-distributor.component';
 import { DistributorManagementComponent } from './containers/distributor-management.component';
@@ -25,21 +25,21 @@ export const distributorsFeatureRoutes: Route[] = [
     path: '',
     component: DistributorManagementComponent,
     data: {
-      menuType: HcuiMenuType.Home,
+      menuType: "Home",
     },
     children: [
       {
         path: '',
         component: DistributorsGridComponent,
         data: {
-          menuType: HcuiMenuType.Home,
+          menuType: "Home",
         },
       },
       {
         path: 'add',
         component: AddDistributorComponent,
         data: {
-          menuType: HcuiMenuType.Home,
+          menuType: "Home",
         },
       },
     ],
