@@ -737,17 +737,7 @@ export class CanvasManager {
       vertexStroke: '#ffa500',
     };
 
-    let left: number, top: number;
-
-    if (secondarySearchArea.parentCenterX !== 0 && secondarySearchArea.parentCenterY !== 0) {
-      left = secondarySearchArea.parentCenterX;
-      top = secondarySearchArea.parentCenterY;
-    } else {
-      left = secondarySearchArea.centerX;
-      top = secondarySearchArea.centerY;
-    }
-
-    const coords = this.calculateTopLeftForMatch(left, top);
+    const coords = this.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
 
     const rectangle = ObjectFactory.buildRectangle(
       options,

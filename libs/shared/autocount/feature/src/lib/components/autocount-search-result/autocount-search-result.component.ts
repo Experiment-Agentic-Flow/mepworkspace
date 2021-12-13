@@ -107,8 +107,6 @@ export class AutoCountSearchResultComponent {
     this.defineSecondarySearchArea.emit({
       centerX: match.centerX,
       centerY: match.centerY,
-      parentCenterX: match.parentCenterX,
-      parentCenterY: match.parentCenterY,
       height: match.height,
       searchId: this.searchResult.searchId,
       width: match.width,

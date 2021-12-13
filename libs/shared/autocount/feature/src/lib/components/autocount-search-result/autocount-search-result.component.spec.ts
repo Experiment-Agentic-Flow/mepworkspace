@@ -745,8 +745,6 @@ describe('AutoCountSearchResultComponent', () => {
       expect(defineSecondarySearchAreaSpy).toHaveBeenCalledWith({
         centerX: match.centerX,
         centerY: match.centerY,
-        parentCenterX: match.parentCenterX,
-        parentCenterY: match.parentCenterY,
         height: match.height,
         searchId: searchResult.searchId,
         width: match.width,

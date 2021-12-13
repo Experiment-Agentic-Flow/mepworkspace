@@ -2526,8 +2526,6 @@ describe('DrawingsCanvasBaseComponent', () => {
         const secondarySearchArea: SecondarySearchArea = {
           centerX: 10,
           centerY: 12,
-          parentCenterX: 0,
-          parentCenterY: 0,
           searchId: 'searchId',
           width: 100,
           height: 200,
