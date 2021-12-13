@@ -33,15 +33,17 @@ textarea {
   width: 300px;
 }
 
-::ng-deep.dx-popup-wrapper .dx-overlay-content {
-  padding: 0;
-  .dx-popup-title.dx-toolbar{
-    padding: 16px 16px 0px 16px;
-  }
-  .dx-popup-content {
+::ng-deep .manage-project-dialog{
+  & .dx-overlay-content{
     padding: 0;
   }
-  .dx-popup-bottom.dx-toolbar{
+  & .dx-popup-title.dx-toolbar{
+    padding: 16px 16px 0px 16px;
+  }
+  & .dx-popup-content {
+    padding: 0;
+  }
+  & .dx-popup-bottom.dx-toolbar{
     padding: 16px;
   }
 }
