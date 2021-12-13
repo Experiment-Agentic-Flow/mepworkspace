@@ -753,18 +753,18 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
   }
 
   onDataChanged(event: any) {
+    if (!event.data) {
+      return;
+    }
+
     switch (event?.action) {
       case 'save': {
-        if (!event.data) {
-          return;
-        }
-
-        if (event.data.options.saveType === SaveType.split || event.data.options.saveType === SaveType.merge) {
-          this.saveAnnotationGroups(event.data.objects, event.data.options.saveType);
-        } else {
           const { objects, groupCount, options } = event.data;
           this.saveAnnotationObjects(objects, groupCount, options);
+        break;
         }
+      case 'saveGroups':{
+        this.saveAnnotationGroups(event.data.objects, event.data.options.saveType);
         break;
       }
     }

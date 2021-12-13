@@ -128,7 +128,7 @@ export class AnnotationMergeProcessor {
     const saveObjects = [{group: mergedObjectGroup, crudOperation: 'save'},{group:[{groupId: secondGroupId}], crudOperation: 'delete'}];
    
     if (mergedObjectGroup.length > 0){
-      this.dataSerializer.saveObjectsAsTransaction([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
+      this.dataSerializer.saveAnnotationGroups([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
     }    
   }
 }

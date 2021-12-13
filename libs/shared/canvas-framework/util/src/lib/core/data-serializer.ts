@@ -59,7 +59,7 @@ export default class DataSerializer {
   
 
   //will send all objects that have changed as one transaction.
-  saveObjectsAsTransaction(transactionsToSave: {group: any[], crudOperation: string}[], options: SaveOptions) {
+  saveAnnotationGroups(annotationGroupSaveObjects: {group: any[], crudOperation: string}[], options: SaveOptions) {
     const defaultOptions: SaveOptions = {
       isNew: false,
       unCount: false,
@@ -70,9 +70,9 @@ export default class DataSerializer {
     };
     options = Object.assign(defaultOptions, options);
     
-    const transactions = [];
+    const commandObjects = [];
 
-    transactionsToSave.forEach(item => {
+    annotationGroupSaveObjects.forEach(item => {
       const groupedObjects = _.groupBy(item.group, 'groupId');
 
       for (let key in groupedObjects) {
@@ -81,7 +81,7 @@ export default class DataSerializer {
           const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations,item.group,options);
           // prevent null saves
           if (commandData?.objects.length > 0) {
-            transactions.push({command:commandData,crudOperation:item.crudOperation});
+            commandObjects.push({command:commandData,crudOperation:item.crudOperation});
           }
         }
       }
@@ -90,8 +90,8 @@ export default class DataSerializer {
     CallbackHandler.invoke({
       name: Constants.CALLBACK.saveAnnotationsCallBack,
       type: 'data',
-      action: 'save',
-      data: { objects: transactions, options: {saveType: options.saveType}},
+      action: 'saveGroups',
+      data: { objects: commandObjects, options: {saveType: options.saveType}},
     });
   }
 
