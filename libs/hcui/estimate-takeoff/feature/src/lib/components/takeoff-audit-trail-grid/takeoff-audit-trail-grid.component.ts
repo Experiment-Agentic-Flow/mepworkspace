@@ -26,7 +26,13 @@ import {
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
 import { BehaviorSubject, combineLatest } from 'rxjs';
-import { CatalogTranslated, EstimateLineItem, OriginTranslated, WbsNode } from '@hcworkspace/data-models/estimate-models';
+import {
+  CatalogTranslated,
+  EstimateLineItem,
+  OriginTranslated,
+  WbsNode,
+  WorkBreakdownTree,
+} from '@hcworkspace/data-models/estimate-models';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridSwissConfig } from './configuration/takeoff-audit-trail-grid-swiss.config';
@@ -60,6 +66,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   deletedWbsNodes: WbsNode[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
+  estimateWbsTrees: WorkBreakdownTree[] = [];
 
   isDuplicateRowAuditTrail: boolean;
   isLineItemAttachmentsEnabled: boolean;
@@ -81,7 +88,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
     private toastService: ToastService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -249,6 +256,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           const categoryNodes = customerWbsNodes.filter((node) => node.treeId === tree.id);
           this.wbsTreeActiveNodesDictionary[tree.name] = categoryNodes;
         });
+        this.estimateWbsTrees = estimateTrees;
       });
 
     this.stateService.deletedWbsNodes$.pipe(takeWhile(() => this.isAlive)).subscribe((deletedWbsNodes) => {
@@ -378,9 +386,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     switch (cell.column.dataField) {
       case 'workBreakdown1':
-        return { wbsNodes: activeCategoryNodes, deletedWbsNodes: this.deletedWbsNodes };
+        return {
+          wbsNodes: activeCategoryNodes,
+          deletedWbsNodes: this.deletedWbsNodes,
+          estimateWbsTrees: this.estimateWbsTrees,
+        };
       default:
-        return { wbsNodes: activeCategoryNodes };
+        return { wbsNodes: activeCategoryNodes, estimateWbsTrees: this.estimateWbsTrees };
     }
   };
 

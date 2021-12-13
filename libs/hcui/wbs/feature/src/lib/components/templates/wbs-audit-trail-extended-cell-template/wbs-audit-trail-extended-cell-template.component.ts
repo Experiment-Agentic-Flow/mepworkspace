@@ -11,17 +11,21 @@ export class WbsAuditTrailExtendedCellTemplateComponent extends BaseCellTemplate
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  getWbsItemData(cell: { column: { dataField: any; }; data: EstimateLineItem; }) {
+  getWbsTagData(cell: { column: { dataField: any }; data: EstimateLineItem }) {
+    const { estimateWbsTrees } = super.loadCellLookupData(cell);
+
     const dataFieldName = cell.column.dataField;
-    const lineItem = cell.data;
-    const wbsMetadata = lineItem.wbsMetadata;
-    const treeId = wbsMetadata[dataFieldName].treeId;
-    
-    //get color using getTreeIdColors selector
-    const item = <WbsNodeExtended>{
-      color: 'red',
-      nodeName: cell.data[dataFieldName]
+    const lineItemData = cell.data;
+
+    let wbsNodeData = <WbsNodeExtended>{
+      nodeName: lineItemData[dataFieldName],
     };
-    return item;
+
+    if (lineItemData.wbsMetadata != null) {
+      const categoryId = lineItemData.wbsMetadata[dataFieldName]?.treeId;
+      wbsNodeData.color = estimateWbsTrees.find((tree) => tree.id === categoryId)?.color;
+    }
+
+    return wbsNodeData;
   }
 }

@@ -2,7 +2,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map, takeWhile, filter } from 'rxjs/operators';
+import { map, takeWhile, filter, switchMap } from 'rxjs/operators';
 import {
   ContentProvider,
   DiscriminatorIndustry,
@@ -18,6 +18,7 @@ import { LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/shared/drawings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
+import { cloneDeep } from 'lodash';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -115,11 +116,24 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
     this.featureReplaceLineItem$ = this.licenseFacade.featureReplaceLineItem$;
 
-    this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
+   this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$.pipe(
+     switchMap((estimateWbsTreeList) => {
+       const estimateTrees: WorkBreakdownTree[] = cloneDeep(estimateWbsTreeList);
+       return this.wbsFacade.getTreeIdColors(estimateTrees.map((tree) => tree.id)).pipe(
+         map((data) => {
+           estimateTrees.forEach((wbsTree) => {
+             wbsTree.color = data.find((item) => item.treeId === wbsTree.id)?.color;
+           });
+           return estimateTrees;
+         })
+       );
+     })
+   );
+
     this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   }
-
+  
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
     this.wbsFacade.loadNodes(treesInformation);
   }
@@ -136,3 +150,4 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.alive = false;
   }
 }
+
