@@ -253,6 +253,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       )
       .subscribe((drawing) => {
         this.annotationsFacade.toggleCanvasRefresh(true); // seems unecessary, default state should be true
+        this.removeReviewAnnotations(this.selectedSearchId);
         this.activeDrawing = drawing;
 
         this.resetAnnotations(drawing.id);
