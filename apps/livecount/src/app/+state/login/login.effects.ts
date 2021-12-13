@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { GetSession, LogoutSuccess, MepAuthenticateActionTypes, MepCredentialService } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/utils-common';
 
 // TODO: these libraries shared with hcui are not in a shared scope
@@ -24,6 +24,7 @@ import { DrawingsFacade, SelectDrawing } from '@hcworkspace/shared/drawings/data
 import { RequestLoadUserSettings } from '@hcworkspace/shared/user-settings/data-access';
 import { loadScales } from '@hcworkspace/shared/scales/data-access';
 import * as OrchestrationActions from '../orchestration.actions';
+import { AppSettingsActionTypes, UpdateCompanySettingsLoading } from '@hcworkspace/application-settings';
 
 @Injectable()
 export class LoginEffects {
@@ -59,6 +60,12 @@ export class LoginEffects {
     map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
   ));
 
+
+  applicationSettingsError$ = createEffect(() => this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
+    switchMap(() => [new UpdateCompanySettingsLoading(false)]),
+    tap(() => this.router.navigate(['apiError']))
+  ));
 
   clearCustomerState$ = createEffect(() => this.actions$.pipe(
     ofType(CustomerActionTypes.ClearCustomerState),
@@ -97,6 +104,10 @@ export class LoginEffects {
     tap(() => this.navigateToJobs())
   ), { dispatch: false });
 
+  navigateToRegion$ = createEffect(() => this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToRegion),
+    tap(() => this.navigateToRegion())
+  ), { dispatch: false });
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(() => this.actions$.pipe(
     ofType(EstimateActions.selectEstimate),
@@ -133,5 +144,9 @@ export class LoginEffects {
   private navigateToJobs() {
     this.router.navigate([ROUTE_PATHS.JOBS]);
     this.toastService.info('Welcome to LiveCount!');
+  }
+
+  private navigateToRegion() {
+    this.router.navigate([ROUTE_PATHS.REGION]);
   }
 }

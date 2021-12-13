@@ -14,7 +14,7 @@ import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/gainsight/model';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 import jwt_decode from 'jwt-decode';
 
 @Component({
@@ -22,7 +22,7 @@ import jwt_decode from 'jwt-decode';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent implements OnInit,OnDestroy {
+export class AppComponent implements OnInit, OnDestroy {
   title = 'livecount';
   notificationHubStatus$: Observable<string>;
   _jwt_decode = jwt_decode;
@@ -31,7 +31,7 @@ export class AppComponent implements OnInit,OnDestroy {
   constructor(
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
-    private navigationFacade : NavigationFacade,
+    private navigationFacade: NavigationFacade,
     private estimatesFacade: EstimatesFacade,
     private notificationHubFacade: NotificationsFacade,
     private logRocketService: LogRocketService,
@@ -39,7 +39,9 @@ export class AppComponent implements OnInit,OnDestroy {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private customerFacade: CustomerFacade,
-    private appSettingsFacade: ApplicationSettingsFacade,  ) {
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private translocoService: TranslocoService
+  ) {
     this.notificationHubStatus$ = this.notificationHubFacade.notificationsStatus$;
 
     const hub = {
@@ -90,8 +92,25 @@ export class AppComponent implements OnInit,OnDestroy {
         }
       });
 
+    combineLatest([this.translocoService.events$, this.mepAuthenticateFacade.isTrimbleAdmin$])
+      .pipe(
+        filter(([event, _]) => event.type === 'translationLoadSuccess'),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(([event, _]) => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'companySettingsMenuLink',
+            link: '/companysettings',
+            description: this.translocoService.translate('settingsMenu.companySettings'),
+            isVisible: true,
+          }
+        ]);
+      });
+
     this.logRocketService.initLogRocket();
   }
+
 
   initAptrinsicIdentify(sessionToken, license, customer, companySettings) {
     const userFields = new GainsightUser();
@@ -126,9 +145,9 @@ export class AppComponent implements OnInit,OnDestroy {
     accountFields.Program = customer.sku;
     this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
   }
-  
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
-  
+
 }
