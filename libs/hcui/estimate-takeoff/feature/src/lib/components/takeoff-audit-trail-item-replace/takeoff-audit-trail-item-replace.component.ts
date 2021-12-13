@@ -80,6 +80,9 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         if(selectedLineItem.sizeString) {
           this.enableReplaceItemButton.next(true);
         }
+        else {
+          this.enableReplaceItemButton.next(false);
+        }
       }
     });
   }

@@ -1,7 +1,7 @@
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -11,7 +11,7 @@ import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 })
 export class ReplaceSizeEditCellTemplateComponent implements OnInit, OnDestroy {
   selectedItemData: EstimateLineItem;
-  sizes: string[] = [];
+  availableLineItemSizes$: Observable<string[]>;
   private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {}
@@ -21,9 +21,7 @@ export class ReplaceSizeEditCellTemplateComponent implements OnInit, OnDestroy {
       this.selectedItemData = selectedLineItem;
     });
 
-    this.estimateTakeoffFacade.availableLineItemSizes$.subscribe((sizes) => {
-      this.sizes = sizes;
-    });
+    this.availableLineItemSizes$ = this.estimateTakeoffFacade.availableLineItemSizes$;
   }
 
   onSizeChanged(size: string) {
