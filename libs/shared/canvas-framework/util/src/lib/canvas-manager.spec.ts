@@ -1799,4 +1799,48 @@ describe('CanvasManager', () => {
       });
     });
   });
+
+  describe('removeReviewAnnotations', () => {
+    [undefined, null, '', '  ', '_test_'].forEach((value) =>
+      it('should set review on drawing on false', () => {
+        canvasManager.removeReviewAnnotations(value);
+
+        expect(activeCanvasService.setReviewOnDrawingInProgress as jasmine.Spy).toHaveBeenCalledWith(false);
+      })
+    );
+
+    it('should call deleteTemporaryObjects for valid review group id', () => {
+      const reviewGroupId = '_reviewGroupId_';
+      const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
+
+      canvasManager.removeReviewAnnotations(reviewGroupId);
+
+      expect(spy).toHaveBeenCalledWith(reviewGroupId);
+    });
+
+    [undefined, null, '', '  '].forEach((value) =>
+      it('should not call deleteTemporaryObjects for invalid review group id', () => {
+        const spy = spyOn(DataSerializer, 'deleteTemporaryObjects');
+
+        canvasManager.removeReviewAnnotations(value);
+
+        expect(spy).not.toHaveBeenCalled();
+      })
+    );
+
+    it('should call requestRenderAll for valid review group id', () => {
+      const reviewGroupId = '_reviewGroupId_';
+      canvasManager.removeReviewAnnotations(reviewGroupId);
+
+      expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).toHaveBeenCalled();
+    });
+
+    [undefined, null, '', '  '].forEach((value) =>
+      it('should not call requestRenderAll for invalid review group id', () => {
+        canvasManager.removeReviewAnnotations(value);
+
+        expect(ActiveCanvas.canvas.requestRenderAll as jasmine.Spy).not.toHaveBeenCalled();
+      })
+    );
+  });
 });

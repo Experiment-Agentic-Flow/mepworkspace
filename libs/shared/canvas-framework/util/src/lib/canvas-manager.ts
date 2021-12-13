@@ -1471,8 +1471,11 @@ export class CanvasManager {
 
   removeReviewAnnotations(reviewGroupId: string) {
     this.activeCanvasService.setReviewOnDrawingInProgress(false);
-    DataSerializer.deleteTemporaryObjects(reviewGroupId);
-    ActiveCanvas.canvas.requestRenderAll();
+    const isValid = !(reviewGroupId === null || reviewGroupId === undefined || reviewGroupId.toString().trim() === '');
+    if (isValid) {
+      DataSerializer.deleteTemporaryObjects(reviewGroupId);
+      ActiveCanvas.canvas.requestRenderAll();
+    }
   }
 
   deleteAnnotationById(annotationId: string) {
@@ -1707,11 +1710,11 @@ export class CanvasManager {
         options.baseFill = REVIEW_COLOR.yellow;
         options.selected = false;
       } else if (match.selected === true) {
-        options.baseFill = REVIEW_COLOR.green; 
+        options.baseFill = REVIEW_COLOR.green;
         options.selected = true;
       } else {
         // color red
-        options.baseFill = REVIEW_COLOR.red
+        options.baseFill = REVIEW_COLOR.red;
         options.selected = false;
       }
       let x, y;
