@@ -351,6 +351,7 @@ export class ToolsProvider {
         isAddition: false,
         groupId: '',
         hoverCursor: 'default',
+        secondarySearchArea: null,
       },
       svgIcon: this.assetPath('autoCount.svg'),
       enabled: true,
