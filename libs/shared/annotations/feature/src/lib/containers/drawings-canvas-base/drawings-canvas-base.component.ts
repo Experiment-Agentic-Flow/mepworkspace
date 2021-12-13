@@ -282,6 +282,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
 
     this.annotationsFacade.annotationGroups$.pipe(takeWhile(() => this.alive)).subscribe((annotationGroups) => {
       this.annotationGroups = annotationGroups;
+      this.isMergeToastShown = false;
       this.updateAnnotationFilterCategories();
       if (this.drawingChanged) {
         this.setDefaultAnnotationFilterState();
@@ -758,7 +759,7 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
           return;
         }
 
-        if (event.data.options.saveType === SaveType.split) {
+        if (event.data.options.saveType === SaveType.split || event.data.options.saveType === SaveType.merge) {
           this.saveAnnotationGroups(event.data.objects, event.data.options.saveType);
         } else {
           const { objects, groupCount, options } = event.data;
@@ -804,19 +805,17 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
       const isLinked = Boolean(objects[0].takeoffId);
       
       if (!isLinked) {
-        annotationGroupSaveObjects.push({annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), crudOperation: saveObject.crudOperation});
+        annotationGroupSaveObjects.push(
+          {
+            annotationGroup: this.getUnlinkedAnnotationObjectsAsAnnotationGroup(objects), 
+            crudOperation: saveObject.crudOperation, 
+            actionText: saveType
+          });
       }
     });
-    
-
-    
 
     if (annotationGroupSaveObjects.length > 0){
-      switch(saveType){
-        case SaveType.split:
-          this.annotationsFacade.splitAnnotations(annotationGroupSaveObjects);
-          break;
-      }
+      this.annotationsFacade.saveAnnotationGroups(annotationGroupSaveObjects);
     }
   }
 

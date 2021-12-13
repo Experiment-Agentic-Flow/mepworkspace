@@ -240,8 +240,8 @@ export class AnnotationsEffects {
     })
   ));
 
-  splitAnnotations$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.splitAnnotations),
+  saveAnnotationGroups$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.saveAnnotationGroups),
     withLatestFrom(this.stateService.userId$, this.stateService.userName$),
     concatMap(([action, userId, userName]) => {
       action.payload.forEach((saveObject) => {
@@ -255,10 +255,10 @@ export class AnnotationsEffects {
 
       return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
         map(_ => {
-          return AnnotationActions.splitAnnotationsSuccess(action.payload);
+          return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
         }),
         catchError(_ => {
-          return of(AnnotationActions.splitAnnotationsError());
+          return of(AnnotationActions.saveAnnotationGroupsError());
         })
       )
     })

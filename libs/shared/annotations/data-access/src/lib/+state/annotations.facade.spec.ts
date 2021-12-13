@@ -178,16 +178,16 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('splitAnnotations', () => {
+  describe('saveAnnotationGroups', () => {
     it('should dispatch an action to save a split annotation group', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(AnnotationsFacade);
       const expected = <any>{ id: "test" };
 
-      subject.splitAnnotations(expected);
+      subject.saveAnnotationGroups(expected);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.splitAnnotations(expected));
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.saveAnnotationGroups(expected));
     });
   });
 
