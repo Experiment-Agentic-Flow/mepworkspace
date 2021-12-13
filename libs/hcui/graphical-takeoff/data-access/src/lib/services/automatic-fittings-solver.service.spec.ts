@@ -1,7 +1,8 @@
 import { TestBed, inject } from '@angular/core/testing';
+import { Catalog, ItemMeasureType, Origin } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
 
-describe('Service: AutomaticFittingsSolver', () => {
+fdescribe('Service: AutomaticFittingsSolver', () => {
   let annotationGroup: any;
   let estimateLineItem: any;
 
@@ -115,10 +116,10 @@ describe('Service: AutomaticFittingsSolver', () => {
       material: 'leather',
       sizeString: 'xl',
       wbsMetadata: {},
-      workBreakdown1: null,
-      workBreakdown2: null,
-      workBreakdown3: null,
-      workBreakdown4: null,
+      workBreakdown1: 'workbreakdown1',
+      workBreakdown2: 'workbreakdown2',
+      workBreakdown3: 'workbreakdown3',
+      workBreakdown4: 'workbreakdown4',
     };
   });
 
@@ -126,101 +127,170 @@ describe('Service: AutomaticFittingsSolver', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should return the correct number of bends when there are just counted circles into the annotation group', () => {
-    let bends = null;
-    automaticFittingsSolverService
-      .generateAutomaticFittings(annotationGroup, estimateLineItem)
-      .subscribe((af) => (bends = af));
+  describe('bend detection logic', () => {
+    it('should return the correct number of bends when there are just counted circles into the annotation group', () => {
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
 
-    expect(bends.length).toEqual(2);
-  });
-
-  it('should return the correct number of bends when the annotation group starts with uncounted circles but continues with counted circles', () => {
-    //        .                     .
-    //  .___./|.     ---->     ___./|.
-
-    annotationGroup.annotations[0].counted = false;
-
-    let bends = null;
-    automaticFittingsSolverService
-      .generateAutomaticFittings(annotationGroup, estimateLineItem)
-      .subscribe((af) => (bends = af));
-
-    expect(bends.length).toEqual(2);
-  });
-
-  it('should return the correct number of bends when the user starts with counted circles but finishes with uncounted circles', () => {
-    //        .                       .
-    //  .___./|.     ---->      .___./|
-
-    annotationGroup.annotations[6].counted = false;
-
-    let bends = null;
-    automaticFittingsSolverService
-      .generateAutomaticFittings(annotationGroup, estimateLineItem)
-      .subscribe((af) => (bends = af));
-
-    expect(bends.length).toEqual(2);
-  });
-
-  it('should return the correct number of bends when the user starts with uncounted circles and finishes with uncounted circles', () => {
-    //        .                      .
-    //  .___./|.     ---->      ___./|
-
-    annotationGroup.annotations[0].counted = false;
-    annotationGroup.annotations[6].counted = false;
-
-    let bends = null;
-    automaticFittingsSolverService
-      .generateAutomaticFittings(annotationGroup, estimateLineItem)
-      .subscribe((af) => (bends = af));
-
-    expect(bends.length).toEqual(2);
-  });
-
-  it('should return 0 bends when there are just uncounted circles into the annotation group', () => {
-    //        .
-    //  .___./|.     ---->      ___/|
-
-    annotationGroup.annotations.forEach((annotation) => {
-      if (annotation.type === 'circle') {
-        annotation.counted = false;
-      }
+      expect(bends.length).toEqual(2);
     });
 
-    let bends = null;
-    automaticFittingsSolverService
-      .generateAutomaticFittings(annotationGroup, estimateLineItem)
-      .subscribe((af) => (bends = af));
+    it('should return the correct number of bends when the annotation group starts with uncounted circles but continues with counted circles', () => {
+      //        .                     .
+      //  .___./|.     ---->     ___./|.
 
-    expect(bends.length).toEqual(0);
+      annotationGroup.annotations[0].counted = false;
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(2);
+    });
+
+    it('should return the correct number of bends when the user starts with counted circles but finishes with uncounted circles', () => {
+      //        .                       .
+      //  .___./|.     ---->      .___./|
+
+      annotationGroup.annotations[6].counted = false;
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(2);
+    });
+
+    it('should return the correct number of bends when the user starts with uncounted circles and finishes with uncounted circles', () => {
+      //        .                      .
+      //  .___./|.     ---->      ___./|
+
+      annotationGroup.annotations[0].counted = false;
+      annotationGroup.annotations[6].counted = false;
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(2);
+    });
+
+    it('should return 0 bends when there are just uncounted circles into the annotation group', () => {
+      //        .
+      //  .___./|.     ---->      ___/|
+
+      annotationGroup.annotations.forEach((annotation) => {
+        if (annotation.type === 'circle') {
+          annotation.counted = false;
+        }
+      });
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(0);
+    });
+
+    it('should return the correct number of bends when there are uncounted circles inside the annotation group', () => {
+      //        .                      .
+      //  .___./|.     ---->      .___/|.
+
+      annotationGroup.annotations[2].counted = false;
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends.length).toEqual(1);
+    });
   });
 
-  it('should return the correct number of bends when there are uncounted circles inside the annotation group', () => {
-    //        .                      .
-    //  .___./|.     ---->      .___/|.
+  describe('bend properties assignment logic', () => {
+    it('should assing to the bend solution the correct annotation group identifier', () => {
+      //        .
+      //  .___./|.     ---->      .___./
+      annotationGroup.annotations.slice(0, 4);
 
-    annotationGroup.annotations[2].counted = false;
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
 
-    let bends = null;
-    automaticFittingsSolverService
-      .generateAutomaticFittings(annotationGroup, estimateLineItem)
-      .subscribe((af) => (bends = af));
+      expect(bends[0].annotationGroupId).toEqual(annotationGroup.id);
+    });
 
-    expect(bends.length).toEqual(1);
-  });
+    it('should assign the correct information from the main estimate line item object to the bend solution', () => {
+      //        .
+      //  .___./|.     ---->      .___./
+      annotationGroup.annotations.slice(0, 4);
 
-  it('should compute the correct bend item description (which includes bends angle) for each solution provided', () => {
-    let bends = null;
-    automaticFittingsSolverService
-      .generateAutomaticFittings(annotationGroup, estimateLineItem)
-      .subscribe((af) => (bends = af));
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
 
-    expect(bends[0].itemDescription).toEqual(
-      `Bend 45 degree ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
-    );
-    expect(bends[1].itemDescription).toEqual(
-      `Bend 135 degree ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
-    );
+      expect(bends[0].drawingId).toEqual(estimateLineItem.drawingId);
+      expect(bends[0].drawingName).toEqual(estimateLineItem.drawingName);
+      expect(bends[0].estimateId).toEqual(estimateLineItem.estimateId);
+      expect(bends[0].wbsMetadata).toEqual(estimateLineItem.wbsMetadata);
+      expect(bends[0].workBreakdown1).toEqual(estimateLineItem.workBreakdown1);
+      expect(bends[0].workBreakdown2).toEqual(estimateLineItem.workBreakdown2);
+      expect(bends[0].workBreakdown3).toEqual(estimateLineItem.workBreakdown3);
+      expect(bends[0].workBreakdown4).toEqual(estimateLineItem.workBreakdown4);
+    });
+
+    it('should assign the correct defaults to the bend solution', () => {
+      //        .
+      //  .___./|.     ---->      .___./
+      annotationGroup.annotations.slice(0, 4);
+
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends[0].id).toEqual(null);
+      expect(bends[0].itemId).toEqual(null);
+      expect(bends[0].catalog).toEqual(Catalog.Custom);
+      expect(bends[0].discountMultiplier).toEqual(1);
+      expect(bends[0].isAssembly).toEqual(false);
+      expect(bends[0].itemType).toEqual('');
+      expect(bends[0].labor).toEqual(0);
+      expect(bends[0].laborTotal).toEqual(0);
+      expect(bends[0].manufacturer).toEqual('');
+      expect(bends[0].material).toEqual('');
+      expect(bends[0].measureType).toEqual(ItemMeasureType.Count);
+      expect(bends[0].netPrice).toEqual(0);
+      expect(bends[0].origin).toEqual(Origin.Automatic);
+      expect(bends[0].priceLaborUnit).toEqual(1);
+      expect(bends[0].priceLaborUnitDisplayValue).toEqual('1');
+      expect(bends[0].priceTotal).toEqual(0);
+      expect(bends[0].quantity).toEqual(1);
+      expect(bends[0].sizeString).toEqual(null);
+      expect(bends[0].sizes).toEqual([]);
+      expect(bends[0].unitPrice).toEqual(0);
+    });
+
+    it('should compute the correct bend item description (which includes bends angle) for each solution provided', () => {
+      let bends = null;
+      automaticFittingsSolverService
+        .generateAutomaticFittings(annotationGroup, estimateLineItem)
+        .subscribe((af) => (bends = af));
+
+      expect(bends[0].itemDescription).toEqual(
+        `Bend 45 degree ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+      );
+      expect(bends[1].itemDescription).toEqual(
+        `Bend 135 degree ${estimateLineItem.itemDescription} ${estimateLineItem.sizeString}`
+      );
+    });
   });
 });
