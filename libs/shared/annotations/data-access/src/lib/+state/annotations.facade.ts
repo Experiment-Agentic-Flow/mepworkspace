@@ -142,4 +142,8 @@ export class AnnotationsFacade {
   selectedAnnotationLayerChanged(layerId: string){
     this.store.dispatch(AnnotationActions.annotationLayerChanged(layerId));
   }
+
+  selectedAnnotationAdderElevationChanged(value: number) {
+    this.store.dispatch(AnnotationActions.annotationAdderElevationValueChanged(value));
+  }
 }

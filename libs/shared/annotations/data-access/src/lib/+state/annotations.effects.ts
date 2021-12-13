@@ -399,4 +399,18 @@ export class AnnotationsEffects {
       return of(AnnotationActions.setActiveCanvasCommand(command));
     })
   ));
+
+  annotationAdderElevationValueChanged$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.annotationAdderElevationValueChanged),
+    withLatestFrom(this.annotationsFacade.selectedAnnotationGroup$),
+    concatMap(([action, selectedAnnotation]) => {
+      const commandArgs = {
+        groupId: selectedAnnotation?.id,
+        adderElevationValue: action.value,
+      };
+      const command = this.toolsService.buildSimpleCommand(COMMAND.updateObjectAdderElevationValue, commandArgs);
+      command.executeImmediately = true;
+      return of(AnnotationActions.setActiveCanvasCommand(command));
+    })
+  ));
 }

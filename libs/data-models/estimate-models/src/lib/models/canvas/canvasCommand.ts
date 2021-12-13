@@ -84,6 +84,7 @@ export enum COMMAND {
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
   updateObjectNoteText = 'updateObjectNoteText',
+  updateObjectAdderElevationValue = 'updateObjectAdderElevationValue',
   updateObjectText = 'updateObjectText',
   updateObjectTakeoff = 'updateObjectTakeoff',
   updateObjectLabel = 'updateObjectLabel',
@@ -107,7 +108,7 @@ export enum COMMAND {
   resetActiveTool = 'resetActiveTool',
   updateObjectCountById = "updateObjectCountById",
   updateObjectLayer = "updateObjectLayer",
-  drawReviewResults = "drawReviewResults",  
+  drawReviewResults = "drawReviewResults",
   drawSearchResults = "drawSearchResults"
 }
 
