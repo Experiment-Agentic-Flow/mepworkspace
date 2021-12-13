@@ -18,7 +18,7 @@ export class LeftNavigationComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     @Inject(NavigationConfig) private navigationConfig: NavigationConfig,
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.navigationFacade.menuType$

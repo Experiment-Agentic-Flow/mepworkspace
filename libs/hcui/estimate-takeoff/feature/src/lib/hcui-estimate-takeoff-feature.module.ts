@@ -23,7 +23,7 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffAuditTrailGridConfigFactory } from './components/takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-config-factory';
 import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
 import { HcuiTakeoffUiModule } from '@hcworkspace/hcui/takeoff/ui';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TakeoffAssemblyItemSearchComponent } from './components/takeoff-assembly-item-search/takeoff-assembly-item-search.component';
@@ -52,7 +52,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: hcuiMenuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -66,7 +66,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: hcuiMenuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -80,7 +80,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: hcuiMenuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -94,7 +94,7 @@ export const estimateTakeoffRoutes: Route[] = [
         ],
         data: {
           estimatesGuard: { redirectTo: 'estimates' },
-          menuType: HcuiMenuType.Estimates,
+          menuType: hcuiMenuType.estimates,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },

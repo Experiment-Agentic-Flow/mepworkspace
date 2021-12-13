@@ -8,7 +8,8 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
+import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
+
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -39,7 +40,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
     private logRocketService: LogRocketService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     combineLatest([
@@ -53,9 +54,9 @@ export class AppComponent implements OnInit, OnDestroy {
         filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
       .subscribe(([menuType, selectedEstimate, selectedProject]) => {
-        if (menuType === HcuiMenuType.Projects && selectedProject) {
+        if (menuType === hcuiMenuType.projects && selectedProject) {
           this.navigationFacade.setTitle(selectedProject.name);
-        } else if (selectedEstimate && menuType === HcuiMenuType.Estimates) {
+        } else if (menuType === hcuiMenuType.estimates && selectedEstimate) {
           this.navigationFacade.setTitle(selectedEstimate.name);
         } else {
           this.navigationFacade.setTitle(undefined);

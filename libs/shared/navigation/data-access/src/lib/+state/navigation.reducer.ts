@@ -18,7 +18,7 @@ export interface NavigationState {
   userSettings: UserSetting[];
   isMenuTypeLoaded: boolean;
   isTopbarElementsLoaded: boolean;
-  isSidebarShownLoaded:boolean;
+  isSidebarShownLoaded: boolean;
 }
 
 export interface NavigationPartialState {

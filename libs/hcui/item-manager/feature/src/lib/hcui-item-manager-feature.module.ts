@@ -5,6 +5,9 @@ import { NgSelectModule } from '@ng-select/ng-select';
 
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
+import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
+
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import {
@@ -41,7 +44,6 @@ import { FavoriteItemsComponent } from './components/favorite-items/favorite-ite
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { HcuiMenuType } from '@hcworkspace/shared/navigation/model';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ItemListGridComponent } from './components/item-list-grid/item-list-grid.component';
 import { ItemListQuantityIsCellTemplateComponent } from './components/item-list-grid/templates/item-list-quantity-is-cell-template.component';
@@ -59,7 +61,7 @@ export const itemManagerRoutes: Routes = [
         component: FavoriteItemsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
-          menuType: HcuiMenuType.Home,
+          menuType: hcuiMenuType.home,
         },
       },
       {
@@ -68,7 +70,7 @@ export const itemManagerRoutes: Routes = [
         canActivate: [MepAuthenticateGuard],
         data: {
           itemSelected: 'false',
-          menuType: HcuiMenuType.Home,
+          menuType: hcuiMenuType.home,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -79,7 +81,7 @@ export const itemManagerRoutes: Routes = [
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: HcuiMenuType.Home,
+          menuType: hcuiMenuType.home,
         },
       },
       {
@@ -88,7 +90,7 @@ export const itemManagerRoutes: Routes = [
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: HcuiMenuType.Home,
+          menuType: hcuiMenuType.home,
         },
       },
 
@@ -151,4 +153,4 @@ export const itemManagerRoutes: Routes = [
   ],
   exports: [ItemListQuantityIsCellTemplateComponent],
 })
-export class HcuiItemManagerFeatureModule {}
+export class HcuiItemManagerFeatureModule { }
