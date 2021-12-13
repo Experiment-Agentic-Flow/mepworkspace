@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, OnDestroy } from '@angular/core';
-
-import { Catalog, EstimateLineItem, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem, ItemMeasureType, Origin, WbsNode, WbsNodeExtended } from '@hcworkspace/data-models/estimate-models';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
 import { ContentViewType, ItemQuantityComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
@@ -205,7 +204,7 @@ export class TakeoffAddItemComponent implements OnInit, OnDestroy {
     this.isCountMeasureType$ = this.estimateTakeoffFacade.selectedLineItem$.pipe(
       filter((lineItem) => lineItem != null),
       map((lineItem) => {
-        if (lineItem.measureType === 'count') {
+        if (lineItem.measureType === ItemMeasureType.Count) {
           return true;
         }
         return false;

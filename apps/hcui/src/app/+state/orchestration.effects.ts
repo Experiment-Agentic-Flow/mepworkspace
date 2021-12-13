@@ -319,7 +319,10 @@ export class OrchestrationEffects {
   createLineItemsWithAutomaticFittings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.generateAutomaticFittingsSuccess),
-      map((action) => EstimateTakeoffActions.createLineItems({ lineItems: action.data }))
+      map((action) => {
+        const lineItemsToCreate = [action.estimateLineItem, ...action.automaticFittings];
+        return EstimateTakeoffActions.createLineItems({ lineItems: lineItemsToCreate });
+      })
     )
   );
 
