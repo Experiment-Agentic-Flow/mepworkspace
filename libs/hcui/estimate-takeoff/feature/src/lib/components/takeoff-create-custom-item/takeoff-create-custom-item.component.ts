@@ -13,7 +13,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { ItemQuantityComponent, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
 import { Guid } from 'guid-typescript';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import {
@@ -78,6 +78,8 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
   isAutomaticFittingsEnabled$: Observable<boolean>;
   isAutoFittingsToggled$: Observable<boolean>;
   measureType: ItemMeasureType;
+  measureTypeSubject = new BehaviorSubject<ItemMeasureType>(ItemMeasureType.Count);
+  measureTypeValue$ = this.measureTypeSubject.asObservable();
   isAutoFittingsToggleVisible$: Observable<boolean>;
   generateAutomaticFittings = false;
 
@@ -128,10 +130,16 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     });
 
     this.isAutoFittingsToggled$ = this.estimateTakeoffFacade.isAutoFittingsToggled$;
-    this.isAutoFittingsToggleVisible$ = this.stateService.isAutomaticFittingsEnabled$.pipe(
+
+    this.isAutoFittingsToggleVisible$ = combineLatest([
+      this.stateService.isAutomaticFittingsEnabled$,
+      this.measureTypeValue$,
+    ]).pipe(
       map(
-        (isAutomaticFittingsEnabled) =>
-          this.showAutomaticFittings === true && isAutomaticFittingsEnabled === true && this.measureType !== 'count'
+        ([isAutomaticFittingsEnabled, measureTypeValue]) =>
+          this.showAutomaticFittings === true &&
+          isAutomaticFittingsEnabled === true &&
+          measureTypeValue !== ItemMeasureType.Count
       )
     );
 
@@ -159,8 +167,9 @@ export class TakeoffCreateCustomItemComponent implements OnInit {
     this.itemForm.get('measureType').setValue(this.measureType);
     this.measureTypeChanged.emit({
       estimateLineItem: <EstimateLineItem>{ id: this.estimateLineItemId },
-      measureType: this.measureType
+      measureType: this.measureType,
     });
+    this.measureTypeSubject.next(measureType);
   }
 
   onCancelButtonClicked() {

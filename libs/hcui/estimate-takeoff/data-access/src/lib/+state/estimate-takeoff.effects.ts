@@ -132,11 +132,9 @@ export class EstimateTakeoffEffects {
           map((items) => {
             return EstimateTakeoffActions.createLineItemsSuccess({ lineItems: items });
           }),
-          catchError((err) => {
+          catchError(() => {
             this.toastService.error(this.translocoService.translate('estimateTakeoff.insertItem.failedInsert'));
-            return err.status === 409
-              ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
-              : of(EstimateTakeoffActions.estimateTakeoffError());
+            return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
       )

@@ -71,5 +71,5 @@ export const generateAutomaticFittings = createAction(
 
 export const generateAutomaticFittingsSuccess = createAction(
   '[GraphicalTakeoff] Generate Automatic Fittings Success',
-  props<{ data: EstimateLineItem[] }>()
+  props<{ estimateLineItem: EstimateLineItem, automaticFittings: EstimateLineItem[] }>()
 )

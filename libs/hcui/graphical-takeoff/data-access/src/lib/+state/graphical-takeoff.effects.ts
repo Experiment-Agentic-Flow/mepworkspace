@@ -53,7 +53,7 @@ export class GraphicalTakeoffEffects {
               if (!item.user) {
                 item.user = {
                   id: userId,
-                  name: userName
+                  name: userName,
                 };
               }
               return this.annotationsService.saveAnnotationGroup(item).pipe(
@@ -266,8 +266,10 @@ export class GraphicalTakeoffEffects {
       switchMap(([action, currentAnnotation]) =>
         this.automaticFittingsSolverService.generateAutomaticFittings(currentAnnotation, action.estimateLineItem).pipe(
           map((automaticFittings) => {
-            automaticFittings.push(action.estimateLineItem);
-            return GraphicalTakeoffActions.generateAutomaticFittingsSuccess({ data: automaticFittings });
+            return GraphicalTakeoffActions.generateAutomaticFittingsSuccess({
+              estimateLineItem: action.estimateLineItem,
+              automaticFittings: automaticFittings,
+            });
           })
         )
       )
