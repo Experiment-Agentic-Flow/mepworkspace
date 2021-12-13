@@ -20,4 +20,5 @@ export interface AnnotationUser {
 export interface AnnotationGroupSaveObject{
   annotationGroup: AnnotationGroup;
   crudOperation: string;
+  actionText: string;
 }

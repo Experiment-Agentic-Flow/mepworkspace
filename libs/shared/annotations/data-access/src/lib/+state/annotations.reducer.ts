@@ -13,7 +13,7 @@ import {
   deleteAnnotationGroupByEstimateLineItemIdSuccess,
   updateAnnotationGroupSuccess,
   saveNonTakeoffAnnotationsSuccess,
-  splitAnnotationsSuccess,
+  saveAnnotationGroupsSuccess,
   annotationsError,
   updateAnnotationGroup,
   deleteAnnotationGroupById,
@@ -122,13 +122,14 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       state = {...newState, annotationGroups:[ ...newState.annotationGroups, action.payload], isCanvasRefreshEnabled: false };
       break;
     }
-    case splitAnnotationsSuccess.type:{   
-      const annotationGroupsReturned: AnnotationGroup[] = action.payload.map(x => x.annotationGroup);
-     
-      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  annotationGroupsReturned.findIndex((group) => group.id === item.id) === -1);
+    case saveAnnotationGroupsSuccess.type:{  
+      const allGroupsChanged = action.payload.map(x => x.annotationGroup);
+      const annotationGroupsSaved: AnnotationGroup[] = action.payload.filter(x => x.crudOperation !== "delete").map(x => x.annotationGroup);
+      
+      const updatedGroupsRemoved = state.annotationGroups.filter((item) =>  allGroupsChanged.findIndex((group) => group.id === item.id) === -1);
       state = {
         ...state, 
-        annotationGroups:[ ...updatedGroupsRemoved, ...annotationGroupsReturned], 
+        annotationGroups:[ ...updatedGroupsRemoved, ...annotationGroupsSaved], 
         isCanvasRefreshEnabled: false 
       };
       break;

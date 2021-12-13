@@ -130,9 +130,6 @@ export class AnnotationMergeProcessor {
     if (mergedObjectGroup.length > 0){
       this.dataSerializer.saveObjectsAsTransaction([...saveObjects], { isNew: false, unCount: false, notify: true, context: null, saveType: SaveType.merge });
     }    
-
-    //canvas.requestRenderAll();
-
   }
 }
 

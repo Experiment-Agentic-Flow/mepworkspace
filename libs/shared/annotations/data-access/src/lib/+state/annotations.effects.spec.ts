@@ -276,8 +276,8 @@ const mockStyle = {
     });
   });
 
-  describe('splitAnnotations$', () => {
-    it('should call saveAnnotationGroups() and dispatch splitAnnotationsSuccess action when service result is valid', () => {
+  describe('saveAnnotationGroups$', () => {
+    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action when service result is valid', () => {
 
       const annotationGroups = [
         {
@@ -306,13 +306,13 @@ const mockStyle = {
       ]
 
 
-      actions$ = hot('a', { a: AnnotationsActions.splitAnnotations(annotationGroups) });
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.splitAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.splitAnnotationsSuccess(expected) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(expected) }));
       expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
 
@@ -347,13 +347,13 @@ const mockStyle = {
       stateServiceStub.userId$ = of('abc42');
       stateServiceStub.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.splitAnnotations(annotationGroups) });
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.splitAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.splitAnnotationsSuccess(expected) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(expected) }));
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
@@ -389,16 +389,16 @@ const mockStyle = {
       stateServiceStub.userId$ = of('abc42');
       stateServiceStub.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.splitAnnotations(annotationGroups) });
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.splitAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.splitAnnotationsSuccess(annotationGroups) }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsSuccess(annotationGroups) }));
     });
 
-    it('should call saveAnnotationGroups() and dispatch splitAnnotationsError when the service errors', () => {
+    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError when the service errors', () => {
       const expected = <any> [
         {
           id: 'test',
@@ -410,13 +410,13 @@ const mockStyle = {
         }
       ]
 
-      actions$ = hot('a', { a: AnnotationsActions.splitAnnotations(expected) });
+      actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(expected) });
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(throwError("save error"));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.splitAnnotations$).toBeObservable(hot('a', { a: AnnotationsActions.splitAnnotationsError() }));
+      expect(annotationsEffects.saveAnnotationGroups$).toBeObservable(hot('a', { a: AnnotationsActions.saveAnnotationGroupsError() }));
       expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
   });

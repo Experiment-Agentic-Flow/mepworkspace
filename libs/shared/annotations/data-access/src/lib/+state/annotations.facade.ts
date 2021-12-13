@@ -82,8 +82,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.saveNonTakeoffAnnotations(annotationGroup))
   }
 
-  splitAnnotations(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.store.dispatch(AnnotationActions.splitAnnotations(annotationGroups))
+  saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
+    this.store.dispatch(AnnotationActions.saveAnnotationGroups(annotationGroups))
   }
 
   toggleCanvasRefresh(isCanvasRefreshEnabled: boolean) {

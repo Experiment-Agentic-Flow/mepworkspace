@@ -400,7 +400,7 @@ describe('Annotations Reducer', () => {
 
   });
 
-  describe('splitAnnotationsSuccess', () => {
+  describe('saveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
       const mockNewAnnotationGroups = [
         {
@@ -423,7 +423,7 @@ describe('Annotations Reducer', () => {
       
      
 
-      const action = annotationsActions.splitAnnotationsSuccess(mockNewAnnotationGroups);
+      const action = annotationsActions.saveAnnotationGroupsSuccess(mockNewAnnotationGroups);
       const result: AnnotationsState = annotationsReducer(initialState, action);
 
       expect(result).toBeDefined();
@@ -472,7 +472,7 @@ describe('Annotations Reducer', () => {
         { ...mockNewAnnotationGroups[0], id: 'g3' },
       ]};
 
-      const action = annotationsActions.splitAnnotationsSuccess(mockNewAnnotationGroups);
+      const action = annotationsActions.saveAnnotationGroupsSuccess(mockNewAnnotationGroups);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
