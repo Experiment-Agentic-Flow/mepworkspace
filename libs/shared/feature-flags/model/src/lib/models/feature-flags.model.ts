@@ -99,6 +99,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_CanvasRendering: boolean;
   TruEst_LC_InsertPoint: boolean;
   LC_CreateJobs: boolean;
+  TruEst_LC_TrimbleConversionService: boolean;
   TruEst_LC_DrawingCompare: boolean;
 }
 
@@ -154,5 +155,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_CanvasRendering: false,
   TruEst_LC_InsertPoint: false,
   LC_CreateJobs: false,
+  TruEst_LC_TrimbleConversionService: false,
   TruEst_LC_DrawingCompare: false
 };
