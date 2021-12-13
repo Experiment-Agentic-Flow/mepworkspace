@@ -30,7 +30,7 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
     verticalLength: '',
     adderValue: 0,
     showOnCanvas: true,
-    segmentLength: SegmentLengths.showWhenSelected,
+    showSegmentLength: SegmentLengths.showWhenSelected,
     polarSettings: {
       polarCountEnabled: false,
       angleInterval: 45,
@@ -48,7 +48,7 @@ const sharedSettingsReducer = createReducer(
 
   on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => {
     if (action.payload) {
-      action.payload.canvasSettings.segmentLength = action.payload.canvasSettings.segmentLength ?? SegmentLengths.showWhenSelected;
+      action.payload.canvasSettings.showSegmentLength = action.payload.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength;
     }
     return {
       ...state,

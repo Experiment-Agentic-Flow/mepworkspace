@@ -2,7 +2,7 @@ export interface CanvasSettings {
   verticalLength: string;
   adderValue: number;
   showOnCanvas: boolean;
-  segmentLength: SegmentLengths;
+  showSegmentLength: SegmentLengths;
   polarSettings?: PolarSettings;
 }
 

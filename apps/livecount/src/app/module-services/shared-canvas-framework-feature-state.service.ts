@@ -81,7 +81,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     this.enableAddersElevation$ =  this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation));
     this.canvasSettings$ = this.sharedUserSettingsFacade.canvasSettings$;
     this.showSegmentLength$ = this.sharedUserSettingsFacade.canvasSettings$.pipe(
-      pluck('segmentLength')
+      pluck('showSegmentLength')
     );
 
     this.selectedOrDefaultStyle$ = combineLatest([this.enableStyles$, this.enableLayers$, this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
