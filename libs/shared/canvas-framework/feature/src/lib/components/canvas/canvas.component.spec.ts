@@ -56,6 +56,7 @@ describe('CanvasComponent', () => {
       return of(polarSettings);
     },
     selectedOrDefaultStyle$: of(),
+    showSegmentLength$: of()
   };
 
   let spyResult: any;
