@@ -21,4 +21,5 @@ export abstract class StateService {
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableInsertPoint$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
+  abstract showSegmentLength$: Observable<string>;
 }

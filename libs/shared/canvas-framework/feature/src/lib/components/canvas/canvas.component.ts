@@ -19,7 +19,7 @@ import {
   linePatternMap,
 } from '@hcworkspace/data-models/estimate-models';
 import {
-  PolarSettings,
+  PolarSettings, SegmentLengths,
 } from '@hcworkspace/shared/user-settings/model';
 import { AnnotationReverter } from '@hcworkspace/shared/annotations/util';
 import { CanvasManager, MODES } from '@hcworkspace/shared/canvas-framework/util';
@@ -88,7 +88,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
   // @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
+    let showSegmentLength;
     this.isCanvasRefreshEnabled = true;
+    this.stateService.showSegmentLength$.pipe(takeWhile(_ => this.isAlive)).subscribe(
+      selectedSegmentLength => {
+        showSegmentLength = selectedSegmentLength === SegmentLengths.showWhenSelected ? true : false;
+      });
 
     this.options = {
       canvasId: 'annotationCanvas',
@@ -112,6 +117,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
       perimeter: this.translocoService.translate('canvas.perimeter'),
       area: this.translocoService.translate('canvas.area'),
       stickyNoteText: this.translocoService.translate('canvas.stickyNoteText'),
+      showSegmentLength: showSegmentLength
     };
 
     this.canvasManager.init(this.options);
