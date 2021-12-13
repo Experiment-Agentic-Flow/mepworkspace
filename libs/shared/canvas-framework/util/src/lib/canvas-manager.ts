@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -14,7 +14,7 @@ import ActiveTool, { CanvasTool } from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import Calculate from './core/calculate';
 import CallbackHandler, { SaveWorkspaceCallbackData } from './core/callback-handler';
@@ -682,6 +682,10 @@ export class CanvasManager {
       this.changeToolProperties(tool.style);
     }
 
+    if (tool.secondarySearchArea) {
+      this.drawSecondarySearchArea(tool.secondarySearchArea);
+    }
+
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
     }
@@ -723,6 +727,31 @@ export class CanvasManager {
 
     ActiveCanvas.foregroundCanvas.clear();
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
+  }
+
+  private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
+    const options = {
+      groupId: secondarySearchArea.searchId,
+      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+      stroke: '#ffa500',
+      vertexStroke: '#ffa500',
+    };
+
+    const coords = this.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
+
+    const rectangle = ObjectFactory.buildRectangle(
+      options,
+      coords.y,
+      coords.x,
+      secondarySearchArea.width,
+      secondarySearchArea.height
+    );
+
+    this.utilities.setObjectSpecialStyle(rectangle);
+    rectangle.setCoords();
+
+    ActiveCanvas.canvas.add(rectangle);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   changeMode(mode: CanvasMode) {
@@ -1176,7 +1205,7 @@ export class CanvasManager {
     });
   }
 
-  changeReviewAnnotationZOrder(objects: any) {
+  private changeReviewAnnotationZOrder(objects: any) {
     for (var obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         ActiveCanvas.canvas.bringToFront(objects[obj]);
@@ -1495,8 +1524,11 @@ export class CanvasManager {
 
   removeReviewAnnotations(reviewGroupId: string) {
     this.activeCanvasService.setReviewOnDrawingInProgress(false);
-    DataSerializer.deleteTemporaryObjects(reviewGroupId);
-    ActiveCanvas.canvas.requestRenderAll();
+    const isValid = !(reviewGroupId === null || reviewGroupId === undefined || reviewGroupId.toString().trim() === '');
+    if (isValid) {
+      DataSerializer.deleteTemporaryObjects(reviewGroupId);
+      ActiveCanvas.canvas.requestRenderAll();
+    }
   }
 
   deleteAnnotationById(annotationId: string) {
@@ -1645,9 +1677,9 @@ export class CanvasManager {
     options.groupType = 'searchResults';
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
-    let resultsToSave = [];
+    const resultsToSave = [];
 
-    for (let obj in matches) {
+    for (const obj in matches) {
       if (matches.hasOwnProperty(obj)) {
         // compute x and y from results x and y offset
         let x, y;
@@ -1668,7 +1700,7 @@ export class CanvasManager {
         options.top = coords.y;
         options.ordinal += 1;
         // build a new shape and add to canvas for each object in results
-        let newShape = ObjectFactory.buildCircle(options, options.left, options.top);
+        const newShape = ObjectFactory.buildCircle(options, options.left, options.top);
         this.utilities.setObjectSpecialStyle(newShape);
         Utilities.setObjectSelectionBehavior(newShape);
 
@@ -1708,11 +1740,11 @@ export class CanvasManager {
     return { x, y };
   }
 
-  drawReviewResults(resultsBySearchId: ResultsToDraw) {
+  drawReviewResults(results: ResultsToDraw) {
     this.activeCanvasService.setReviewOnDrawingInProgress(true);
 
-    const results = resultsBySearchId.matches;
-    const searchId = resultsBySearchId.searchId;
+    const matches = results.matches;
+    const searchId = results.searchId;
     const options: any = {};
 
     options.searchId = searchId;
@@ -1725,48 +1757,47 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = ActiveCanvas.annotationVersion;
 
-    let reviewAnnotations = [];
-    for (let obj in results) {
-      if (results.hasOwnProperty(obj)) {
-        if (results[obj].counted) {
-          options.baseFill = 'rgba(255,255,0,0.4)'; //yellow
-          options.selected = false;
-        } else if (results[obj].selected === true) {
-          options.baseFill = 'rgba(0,255,0,0.4)'; //green
-          options.selected = true;
-        } else {
-          // color red
-          options.baseFill = 'rgba(255,0,0,0.4)'; //red
-          options.selected = false;
-        }
-        let x, y;
-
-        //if this is a secondary change x and y to parent
-        if (results[obj].parentCenterX !== 0.0 && results[obj].parentCenterY !== 0.0) {
-          x = results[obj].parentCenterX;
-          y = results[obj].parentCenterY;
-        } else {
-          x = results[obj].centerX;
-          y = results[obj].centerY;
-        }
-
-        const coord = Calculate.getOriginOffsetFlipY(x, y);
-        options.left = coord.x;
-        options.top = coord.y;
-        options.width = results[obj].width;
-        options.height = results[obj].height;
-        options.radius = options.height > options.width ? options.height : options.width;
-        options.ordinal += 1;
-        // build a new shape and add to canvas for each object in results
-        let newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
-        newShape.reviewCircle = true;
-        this.utilities.setObjectSpecialStyle(newShape);
-        Utilities.setObjectSelectionBehavior(newShape);
-        ActiveCanvas.canvas.add(newShape);
-        newShape.className = results[obj].className;
-        reviewAnnotations.push(newShape);
+    const reviewAnnotations = [];
+    matches.forEach((match) => {
+      if (match.counted) {
+        options.baseFill = REVIEW_COLOR.yellow;
+        options.selected = false;
+      } else if (match.selected === true) {
+        options.baseFill = REVIEW_COLOR.green;
+        options.selected = true;
+      } else {
+        // color red
+        options.baseFill = REVIEW_COLOR.red;
+        options.selected = false;
       }
-    }
+      let x, y;
+
+      //if this is a secondary change x and y to parent
+      if (match.parentCenterX !== 0.0 && match.parentCenterY !== 0.0) {
+        x = match.parentCenterX;
+        y = match.parentCenterY;
+      } else {
+        x = match.centerX;
+        y = match.centerY;
+      }
+
+      const coords = this.calculateTopLeftForMatch(x, y);
+      options.left = coords.x;
+      options.top = coords.y;
+      options.width = match.width;
+      options.height = match.height;
+      options.radius = options.height > options.width ? options.height : options.width;
+      options.ordinal += 1;
+      // build a new shape and add to canvas for each object in results
+      const newShape = ObjectFactory.buildCircleForReview(options, options.left, options.top, options.radius) as any;
+      newShape.reviewCircle = true;
+      this.utilities.setObjectSpecialStyle(newShape);
+      Utilities.setObjectSelectionBehavior(newShape);
+      ActiveCanvas.canvas.add(newShape);
+      newShape.className = match.className;
+      reviewAnnotations.push(newShape);
+    });
+
     this.changeReviewAnnotationZOrder(reviewAnnotations);
     ActiveCanvas.canvas.requestRenderAll();
 
