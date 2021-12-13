@@ -1,3 +1,4 @@
 export interface ItemSelectedEvent {
-  data: { id: any }
+  data: { id: any },
+  providerKey?: string
 }
