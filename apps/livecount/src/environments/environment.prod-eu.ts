@@ -63,7 +63,8 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    createJobs: false
+    createJobs: false,
+    drawingCompare: false
   },
   scalesURI: 'https://euservices.trimbleplatform.com/drawings/scales',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

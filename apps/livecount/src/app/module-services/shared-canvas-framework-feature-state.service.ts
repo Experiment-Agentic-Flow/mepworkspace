@@ -32,6 +32,7 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
   selectedOrDefaultStyle$: Observable<any>;
   enableAddersElevation$: Observable<boolean>;
   enableInsertPoint$: Observable<boolean>;
+  enableDrawingCompare$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
 
   constructor(private licenseFacade: LicenseFacade, private sharedUserSettingsFacade: SharedUserSettingsFacade, private stylesFacade: StylesFacade, private layersFacade: LayersFacade) {
@@ -47,6 +48,9 @@ export class SharedCanvasFrameworkFeatureStateService extends StateService {
     );
     this.enableInsertPoint$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_InsertPoint || environmentFeatures.insertPoint)
+    );
+    this.enableDrawingCompare$ = featureFlagData$.pipe(
+      map((data) => data.TruEst_LC_DrawingCompare || environmentFeatures.drawingCompare)
     );
     this.enableDimensionTool$ = featureFlagData$.pipe(
       map((data) => data.TruEst_LC_Dimension || environmentFeatures.dimensionTool)

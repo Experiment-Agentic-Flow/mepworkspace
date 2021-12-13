@@ -3,6 +3,10 @@
   "create": "Créer",
   "cancel": "Annuler",
   "drawings": {
+    "deleteDrawing": "Supprimer le dessin",
+    "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
+    "cannotDeleteHeader": "Impossible de supprimer le dessin",
+    "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "dragAndDrop": "Glisser et déplacer vos fichiers ici OU",
     "browseFiles": "Parcourer les fichiers",
     "searchByDrawingName": "Chercher par nom de dessin",
@@ -82,5 +86,16 @@
       "message": "Vous ne pouvez pas définir l'échelle pour le(s) dessin(s) sélectionné(s) car des annotations sont déjà associées à un ou plusieurs des dessins sélectionnés. Veuillez désélectionner les dessins qui contiennent des annotations afin de définir l'échelle pour plusieurs dessins",
       "OkButtonText": "Ok"
     }
+  },
+  "graphicalTakeoff": {
+    "filterList": "Filtrer la liste",
+    "footer": {
+      "scale": "Échelle"
+    },
+    "drawingScale": {
+      "noScale": "Aucune échelle"
+    },
+    "upload": "Télécharger",
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   }
 }

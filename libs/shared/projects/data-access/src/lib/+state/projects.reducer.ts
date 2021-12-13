@@ -76,7 +76,8 @@ export const reducer = createReducer(
   })),
   on(ProjectsActions.selectProject, (state, action) => ({
     ...state,
-    selectedProjectId: action.projectId
+    selectedProjectId: action.projectId,
+    projectStatus: ProjectStatus.Undefined,
   })),
   on(ProjectsActions.loadUsersForProjectSuccess, (state, action) => ({
     ...state,
