@@ -1,3 +1,5 @@
+import { featureScopeName, featureScopeLoader } from './transloco.scope';
+import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { DxPopupModule, DxDateBoxModule, DxScrollViewModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgModule } from '@angular/core';
@@ -31,5 +33,12 @@ import { ProjectsComponent } from './components/projects-grid/projects.component
   ],
   declarations: [ProjectsComponent, ManageProjectComponent, ModifiedByCellTemplateComponent],
   exports: [ModifiedByCellTemplateComponent, ProjectsComponent, ManageProjectComponent],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: { scope: featureScopeName, loader: featureScopeLoader },
+      multi: true,
+    },
+  ],
 })
 export class SharedProjectsFeatureModule {}
