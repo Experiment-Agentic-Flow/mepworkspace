@@ -9,7 +9,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/annotations/data-access';
 import { Annotation, AnnotationFilterChangeEvent, AnnotationFilterState, AnnotationGroup, AnnotationUser, defaultKnownLength, DEFAULT_LAYER, UNKNOWN_USER } from '@hcworkspace/shared/annotations/model';
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/annotations/util';
 import { AutoCountSearchPopupComponent, AutoCountSearchResultComponent } from '@hcworkspace/shared/autocount/feature';
-import { ResultsToDraw, SearchResult } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SearchResult, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { ToolsProvider, ToolsService } from '@hcworkspace/shared/canvas-framework/feature';
 import { ActiveCanvasService, CanvasManager, DeletePreventedCallbackData, SaveType, SaveWorkspaceCallbackData, TOOLS } from '@hcworkspace/shared/canvas-framework/util';
 import { Drawing } from '@hcworkspace/shared/drawings/data-access';
@@ -960,12 +960,16 @@ export class DrawingsCanvasBaseComponent implements OnInit, OnDestroy {
     this.isAutoCountPanelOpen = !this.isAutoCountPanelOpen;
   }
 
-  activateAutoCountTool(): void {
+  activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
     if (this.activeCanvasService.isReviewOnDrawingInProgress) {
       this.removeReviewAnnotations(this.selectedSearchId);
     }
 
     const autoCountTool = this.toolsProvider.autoCountSearchTool;
+
+    if(secondarySearchArea){
+      autoCountTool.tool.secondarySearchArea = secondarySearchArea;
+    }
     this.setActiveCommand(autoCountTool);
   }
 

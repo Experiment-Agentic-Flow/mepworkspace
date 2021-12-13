@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { CanvasCommand, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { CalibrationKnownLength, SCALE_TO_BE_CALIBRATED_ID } from '@hcworkspace/shared/annotations/model';
 import { AnnotationsConstants, ObjectUtils } from '@hcworkspace/shared/annotations/util';
-import { ResultsToDraw } from '@hcworkspace/shared/autocount/model';
+import { ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/autocount/model';
 import { fabric } from 'fabric';
 import { AnnotationCanvas, Canvas } from 'fabric/fabric-impl';
 import _ from 'lodash';
@@ -682,6 +682,10 @@ export class CanvasManager {
       this.changeToolProperties(tool.style);
     }
 
+    if (tool.secondarySearchArea) {
+      this.drawSecondarySearchArea(tool.secondarySearchArea);
+    }
+
     if (ActiveRun.inProgress && ActiveTool.tool && ActiveTool.tool.name !== tool.name) {
       this.cancelRun(true);
     }
@@ -723,6 +727,31 @@ export class CanvasManager {
 
     ActiveCanvas.foregroundCanvas.clear();
     this.activeCanvasService.setActiveTool(ActiveTool.tool.name);
+  }
+
+  private drawSecondarySearchArea(secondarySearchArea: SecondarySearchArea) {
+    const options = {
+      groupId: secondarySearchArea.searchId,
+      groupType: AnnotationsConstants.GROUP_TYPE.secondarySearchAreaRectangle,
+      stroke: '#ffa500',
+      vertexStroke: '#ffa500',
+    };
+
+    const coords = this.calculateTopLeftForMatch(secondarySearchArea.centerX, secondarySearchArea.centerY);
+
+    const rectangle = ObjectFactory.buildRectangle(
+      options,
+      coords.y,
+      coords.x,
+      secondarySearchArea.width,
+      secondarySearchArea.height
+    );
+
+    this.utilities.setObjectSpecialStyle(rectangle);
+    rectangle.setCoords();
+
+    ActiveCanvas.canvas.add(rectangle);
+    ActiveCanvas.canvas.requestRenderAll();
   }
 
   changeMode(mode: CanvasMode) {
