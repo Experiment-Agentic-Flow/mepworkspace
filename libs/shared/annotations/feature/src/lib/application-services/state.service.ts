@@ -1,12 +1,15 @@
-import { CanvasSettings, Scale } from "@hcworkspace/data-models/estimate-models";
+import { Scale } from "@hcworkspace/data-models/estimate-models";
+import { CanvasSettings } from '@hcworkspace/shared/user-settings/model';
 import { Drawing } from "@hcworkspace/shared/drawings/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
+import { LayerNode } from "@hcworkspace/shared/layers/data-access";
 import { Observable } from "rxjs";
 
 export abstract class StateService {
     abstract lcFeatures$: Observable<boolean>;
     abstract allDrawings$: Observable<Drawing[]>;
     abstract allScales$: Observable<Scale[]>;
+    abstract allLayers$: Observable<LayerNode[]>;
     abstract allNewScales$: Observable<Scale[]>;
     abstract allCalibratedScales$: Observable<Scale[]>;
     abstract selectedDrawing$: Observable<Drawing>;
@@ -27,6 +30,9 @@ export abstract class StateService {
     abstract canvasSettings$: Observable<CanvasSettings>;
     abstract activeLayerId$: Observable<string>;
     abstract selectedOrDefaultStyle$: Observable<any>;
+    abstract selectedSearchId$: Observable<string>; 
+    abstract isometricScale$: Observable<boolean>;
+    abstract isMetric$: Observable<boolean>;
 
     abstract clearSession();
     abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
@@ -38,4 +44,5 @@ export abstract class StateService {
     abstract saveCalibratedDrawingScale(calibratedScale: Scale);
     abstract setActiveStyle(styleId: string);
     abstract setActiveLayer(layerId: string);
+    abstract setSelectedSearchId(searchId:string);    
 }

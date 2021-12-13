@@ -74,10 +74,13 @@ export const environment: IEnvironment = {
     mergeSplit: false,
     canvasRendering: false,
     insertPoint: false,
-    createJobs: false
+    createJobs: false,
+    drawingCompare: false
   },
   applicationSettingsURI: 'https://dev-services.trimbleplatform.ninja/applicationsettings',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
+  logRocketKey: 'nrtgow/livecountnextdev',
+  aptrinsicKey: 'AP-NVUWBBFGMDCF-2-2'
 };

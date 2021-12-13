@@ -8,7 +8,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export class AutoCountToastComponent {
 
   @Input() isShown: boolean;
-
+  @Input() content: string;
+  @Input() cancelButton: string;
   @Output() autoCountToastCancelled = new EventEmitter();
 
   onToastClosed() {
@@ -17,5 +18,6 @@ export class AutoCountToastComponent {
 
   private cancelToast() {
     this.autoCountToastCancelled.emit();
+    
   }
 }

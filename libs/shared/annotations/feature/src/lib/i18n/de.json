@@ -2,6 +2,8 @@
   "filters": {
     "annotationFilters": "Anmerkungsfilter",
     "users": "Benutzer",
+    "layers": "Ebenen",
+    "layerDefault": "Standard",
     "annotationType": "Anmerkungstyp",
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
@@ -55,5 +57,38 @@
   },
   "canvas": {
     "calibratedScaleName": "[Calibrated]"
+  },
+  "drawings": {
+    "deleteDrawing": "Zeichnung löschen",
+    "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
+    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
+    "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
+    "delete": "Löschen",
+    "calibrate": {
+      "title": "Zeichnung kalibrieren",
+      "titleWorkspace": "Arbeitsbereich kalibrieren",
+      "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
+      "labelUS": "Entfernung in Fuss",
+      "labelMetric": "Entfernung in Metern",
+      "placeholder": "Entfernung eingeben",
+      "setScale": "Masstab setzen"
+    }
+  },
+  "workspaceProperties": {
+    "createWorkspace": "Arbeitsbereich erstellen",
+    "cancelButton": "Abbrechen",
+    "saveButton": "Speichern",
+    "nameLabel": "Name",
+    "namePlaceholder": "Name eingeben",
+    "nameRequired": "Name ist erforderlich",
+    "scaleLabel": "Masstab",
+    "doNotAskAgainThisSession": "In dieser Sitzung nicht mehr fragen"
+  },
+  "deleteTakeoff": {
+    "title": "Artikel löschen",
+    "deleteButton": "Löschen",
+    "cancelButton": "Abbrechen",
+    "deleteMessage": "Sollen alle mit dieser Stückliste verbundenen Anmerkungen wirklich gelöscht werden?"
   }
+
 }

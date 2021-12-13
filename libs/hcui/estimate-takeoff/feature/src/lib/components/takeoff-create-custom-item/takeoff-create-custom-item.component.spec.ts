@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Catalog, Origin } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Origin, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { PriceAndLaborComponent } from '@hcworkspace/hcui/shared/feature';
 import {
@@ -9,11 +9,9 @@ import {
   ItemDetailsComponent,
   ItemQuantityComponent,
   PricingLaborComponent,
-  WorkBreakdownSelectionComponent,
 } from '@hcworkspace/hcui/shared/ui';
 import {
   ManageExtendedWbsComponent,
-  ManageWorkBreakdownsComponent,
   WbsExtendedSelectionComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { SliderPanelComponent, SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -58,9 +56,7 @@ describe('TakeoffCreateCustomItemComponent', () => {
           MockComponent(ItemDetailsComponent),
           MockComponent(PriceAndLaborComponent),
           MockComponent(PricingLaborComponent),
-          MockComponent(WorkBreakdownSelectionComponent),
           MockComponent(WbsExtendedSelectionComponent),
-          MockComponent(ManageWorkBreakdownsComponent),
           MockComponent(ManageExtendedWbsComponent),
         ],
         providers: [
@@ -213,6 +209,19 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       expect(component.quantityCleared.emit).toHaveBeenCalled();
     });
+
+    it('should set the measureType with the value from Form when the quantity is cleared', () => {
+      const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      spyOn(component.quantityCleared, 'emit');
+      component.onQuantityCleared();
+      fixture.detectChanges();
+      
+      expect(component.measureType).toEqual(component.itemForm.value.measureType);
+      expect(component.quantityCleared.emit).toHaveBeenCalled();
+    });
   });
 
   describe('Measure type', () => {
@@ -251,7 +260,8 @@ describe('TakeoffCreateCustomItemComponent', () => {
 
       quantityComponent.measureTypeChanged.emit('length');
 
-      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith('length');
+      expect(component.measureType).toEqual(ItemMeasureType.Length);
+      expect(component.itemForm.get('measureType').setValue).toHaveBeenCalledWith(component.measureType);
     });
 
     it('should set the measure type title', () => {
@@ -725,5 +735,18 @@ describe('TakeoffCreateCustomItemComponent', () => {
         });
       });
     });
+  });
+
+  it('setAutoFittingsToggleValue() should call setIsAutoFittingsToggled from EstimateTakeoffFacade', () => {
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const setIsAutomaticFittingsSpy = spyOn(estimateTakeoffFacade, 'setIsAutoFittingsToggled');
+
+    const fixture = TestBed.createComponent(TakeoffCreateCustomItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.setAutoFittingsToggleValue(true);
+
+    expect(setIsAutomaticFittingsSpy).toHaveBeenCalledWith(true);
   });
 });

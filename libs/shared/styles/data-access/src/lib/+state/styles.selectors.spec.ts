@@ -1,9 +1,9 @@
-import {CIRCLE_STYLES, LinePatternType} from '@hcworkspace/data-models/estimate-models';
+import { CIRCLE_STYLES, LinePatternType } from '@hcworkspace/data-models/estimate-models';
 import { stylesQuery } from './styles.selectors';
 
 describe('Styles Selectors', () => {
   let storeState;
-  const defaultStyle =  {
+  const defaultStyle = {
     id: 'default',
     name: 'Default',
     pointStyle: null,
@@ -16,7 +16,8 @@ describe('Styles Selectors', () => {
     lineColor: '#084a91',
     highlighterColor: '#ffff00',
     pointText: '',
-    transparency: 0
+    transparency: 0,
+    opacity: 1
   };
   const mockStyles = [
     {
@@ -65,8 +66,28 @@ describe('Styles Selectors', () => {
           styles: mockStyles,
         },
       };
+
+      const  expectedStyles = [
+        {
+          id: '1',
+          name: 'test',
+          pointStyle: CIRCLE_STYLES.circle,
+          strokeWidth: 12,
+          highlighterWidth: 23,
+          linePattern: LinePatternType.Dashed,
+          pointSize: 11,
+          lineColor: '134',
+          highlighterColor: '213',
+          pointText: 'text',
+          transparency: 23,
+          pointColor: '124',
+          fillColor: '123',
+          opacity: 0.77
+        },
+        defaultStyle
+      ];
       const result = stylesQuery.getStyles(storeState);
-      expect(result).toEqual(mockStyles);
+      expect(result).toEqual(expectedStyles);
     });
 
     it('isStyleSaving() should return true when saving', () => {
@@ -89,7 +110,7 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('getActiveStyleId() should return the selected style id',() => {
+    it('getActiveStyleId() should return the selected style id', () => {
       storeState = {
         styles: {
           styles: [...storeState.styles],
@@ -100,20 +121,20 @@ describe('Styles Selectors', () => {
       expect(result).toEqual('1');
     });
 
-    it('getActiveStyle() should return the default style object',() => {
+    it('getActiveStyle() should return the default style object', () => {
       storeState = {
-       styles: {
-         styles: [...storeState.styles],
-         activeStyleId: '2',
-       }
+        styles: {
+          styles: [...storeState.styles],
+          activeStyleId: '2',
+        }
       };
       const result = stylesQuery.getActiveStyle(storeState);
       expect(result).toEqual(defaultStyle);
     });
 
-    it('getActiveStyle should return the selected style object',() => {
+    it('getActiveStyle should return the selected style object', () => {
       storeState = {
-        styles:{
+        styles: {
           styles: [...storeState.styles],
           activeStyleId: '1',
         }
@@ -122,9 +143,9 @@ describe('Styles Selectors', () => {
       expect(result).toEqual(mockStyles[0]);
     });
 
-    it('getActiveStyle should return null when no styles are present',() => {
+    it('getActiveStyle should return null when no styles are present', () => {
       storeState = {
-        styles:{
+        styles: {
           styles: [],
           activeStyleId: 'default',
         }

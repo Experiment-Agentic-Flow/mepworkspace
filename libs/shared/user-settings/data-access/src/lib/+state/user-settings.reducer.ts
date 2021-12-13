@@ -1,6 +1,6 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import * as SharedSettingsActions from './user-settings.actions';
-import { UserAppData, CanvasSettings, PerformanceSettings } from '@hcworkspace/data-models/estimate-models';
+import { UserAppData, CanvasSettings, PerformanceSettings, SegmentLengths } from '@hcworkspace/shared/user-settings/model';
 
 export const USER_SETTINGS_FEATURE_KEY = 'userSettings';
 
@@ -30,6 +30,7 @@ const defaultData: { canvasSettings: CanvasSettings, performanceSettings: Perfor
     verticalLength: '',
     adderValue: 0,
     showOnCanvas: true,
+    showSegmentLength: SegmentLengths.showWhenSelected,
     polarSettings: {
       polarCountEnabled: false,
       angleInterval: 45,
@@ -45,11 +46,16 @@ const sharedSettingsReducer = createReducer(
     settings: action.payload
   })),
 
-  on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => ({
-    ...state,
-    settings: action.payload ?? defaultData,
-    isUserSettingsLoaded: true
-  })),
+  on(SharedSettingsActions.LoadUserSettingsSuccess, (state: SettingsState, action) => {
+    if (action.payload) {
+      action.payload.canvasSettings.showSegmentLength = action.payload.canvasSettings.showSegmentLength ?? defaultData.canvasSettings.showSegmentLength;
+    }
+    return {
+      ...state,
+      settings: action.payload ?? defaultData,
+      isUserSettingsLoaded: true
+    }
+  }),
 
   on(SharedSettingsActions.LoadUserSettingsFailure, (state: SettingsState, action) => ({
     ...state,

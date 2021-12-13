@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { hot } from '@nrwl/angular/testing';
+import { hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -60,7 +60,18 @@ describe('AnnotationEffects', () => {
     cssIcon: 'icon',
     enabled: true
   };
-
+const mockStyle = {
+  lineColor:'',
+  fillColor:'',
+  strokeWidth:'',
+  pointStyle:'',
+  pointColor:'',
+  pointSize:'',
+  highlighterColor:'',
+  highlighterWidth:'',
+  pointText:'',
+  id:'',
+}
   const mockStartRunCommand = <CanvasCommand> {
     id: 'id', // single use commands need a guid so we can remove them easily after execution
     type: TOOL_TYPE.simple,
@@ -69,7 +80,8 @@ describe('AnnotationEffects', () => {
     category: TOOL_CATEGORY.singleUseCommand,
     name: 'name',
     cssIcon: 'icon',
-    enabled: true
+    enabled: true,
+    tool: { style: mockStyle}
   }
 
   const mockEndRunCommand = <CanvasCommand> {
@@ -84,7 +96,19 @@ describe('AnnotationEffects', () => {
   };
 
   const stylesFacadeStub = {
-    styles$: of()
+    styles$: of(),
+    activeStyle$: of({
+      lineColor: 'linecolor',
+      fillColor: 'fill color',
+      strokeWidth: '1',
+      pointStyle: 'circle',
+      pointColor: 'red',
+      pointSize: '3',
+      highlighterColor: 'yellow',
+      highlighterWidth: '3',
+      pointText: '',
+      id: '123',
+    })
   }
   beforeEach(() => {
     const stateServiceStub = {
@@ -254,7 +278,7 @@ describe('AnnotationEffects', () => {
 
   describe('splitAnnotations$', () => {
     it('should call saveAnnotationGroups() and dispatch splitAnnotationsSuccess action when service result is valid', () => {
-     
+
       const annotationGroups = [
         {
           id: 'id1',
@@ -273,14 +297,14 @@ describe('AnnotationEffects', () => {
           annotations:[<any>{id: "test"}]
         }
       ]
-        
 
-      const expected = 
+
+      const expected =
       [
         {...annotationGroups[0],  user: { id: '', name: '' }},
         {...annotationGroups[1],  user: { id: '', name: '' }},
       ]
-        
+
 
       actions$ = hot('a', { a: AnnotationsActions.splitAnnotations(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -311,9 +335,9 @@ describe('AnnotationEffects', () => {
           annotations:[<any>{id: "test"}]
         }
       ]
-        
 
-      const expected = 
+
+      const expected =
       [
         {...annotationGroups[0],  user: {   id: 'abc42',name: 'weasley' }},
         {...annotationGroups[1],   user: {   id: 'abc42',name: 'weasley' }},
@@ -333,7 +357,7 @@ describe('AnnotationEffects', () => {
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
-      
+
       const annotationGroups = [
         {
           id: 'id1',
@@ -764,7 +788,7 @@ describe('AnnotationEffects', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       const stylesFacade = TestBed.inject(StylesFacade);
-      const mockStyle = <any>{ id: 'style1', lineColor: 'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0 };
+      const mockStyle = <any>{ id: 'style1', lineColor: 'lineColor', fillColor: 'fillColor', strokeWidth: 1, linePattern: 0, transparency: 50 };
       const mockCommand = <any>{
         command: 'updateObjectStyle',
         commandArgs: {
@@ -777,6 +801,7 @@ describe('AnnotationEffects', () => {
           strokeWidth: 1,
           vertexStroke: 'lineColor',
           styleId: 'style1',
+          opacity: 0.5,
         },
         executeImmediately: true
       }
@@ -888,7 +913,7 @@ describe('AnnotationEffects', () => {
       );
     });
   });
-  
+
   describe('includeInCountChanged$', () => {
     it('should dispatch setActiveCanvasCommand action', () => {
       const annotationFacade = TestBed.inject(AnnotationsFacade);
