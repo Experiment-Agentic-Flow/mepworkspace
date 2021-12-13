@@ -3329,5 +3329,15 @@ describe('DrawingsCanvasBaseComponent', () => {
       expect(component.isMergeToastShown).toBe(false);
     });
   });
+  
+  it('should remove review annotations when change drawing', () => { 
+    const stateService = TestBed.inject(StateService);        
+    stateService.selectedDrawing$ = of();
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(canvasManager.removeReviewAnnotations as jasmine.Spy).toHaveBeenCalled();
+  });
 
 });
