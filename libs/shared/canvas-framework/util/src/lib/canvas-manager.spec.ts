@@ -478,8 +478,6 @@ describe('CanvasManager', () => {
             centerY: 2,
             height: 3,
             width: 4,
-            parentCenterX: 0,
-            parentCenterY: 0,
           },
         },
         command: COMMAND.drawAnnotation,
