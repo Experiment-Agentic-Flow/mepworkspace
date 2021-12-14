@@ -39,7 +39,6 @@ describe('MenuProjectsConfig', () => {
           provide: LicenseFacade,
           useFactory: () =>
             MockService(LicenseFacade, {
-              featureProjects$: of(false),
               featureDistributorManagement$: of(false),
             }),
         },
@@ -53,9 +52,8 @@ describe('MenuProjectsConfig', () => {
     expect(config).toBeTruthy();
   });
 
-  it('should get the home menu with projects when featureProjects$ is true', () => {
+  it('should get the home menu with projects', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(true);
     licenseFacade.featureDistributorManagement$ = of(false);
 
     const config = TestBed.inject(MenuProjectsConfig);
@@ -71,29 +69,11 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 
-  it('should get the home menu with estimates when featureProjects$ is false', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(false);
-   licenseFacade.featureDistributorManagement$ = of(false);
-
-    const config = TestBed.inject(MenuProjectsConfig);
-
-    const emissions = [];
-    config.menuOptions$.subscribe((v) => {
-      emissions.push(v);
-    });
-
-    expect(emissions[0].menuTop.length).toEqual(2);
-    expect(emissions[0].menuTop[0].id).toEqual('menuEstimates');
-    expect(emissions[0].menuBottom.length).toEqual(2);
-  });
-
   using
   .cases([true, '123456'],[true, '123456'],[true, undefined], [true, null], [true, ""])
   .it('should include the attachments menu in the following scenarios (hasProjectAttachmentsFeature, projectId)',
   (hasProjectAttachmentsFeature, projectId) => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(false);
     licenseFacade.featureDistributorManagement$ = of(false);
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -106,15 +86,14 @@ describe('MenuProjectsConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(2);
-    expect(emissions[0].menuTop[1].id).toEqual('menuAttachments');
+    expect(emissions[0].menuTop.length).toEqual(4);
+    expect(emissions[0].menuTop[3].id).toEqual('menuAttachments');
     expect(emissions[0].menuBottom.length).toEqual(2);
   });
 
   ["123456", null, ""].forEach((projectId) => {
   it(`should not include the attachments menu when projectId is ${projectId}`,() => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(true);
     licenseFacade.featureDistributorManagement$ = of(false);
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -137,7 +116,6 @@ describe('MenuProjectsConfig', () => {
 
   it(`should not include the attachments menu when projectId is 'noproject'`,() => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(true);
     licenseFacade.featureDistributorManagement$ = of(false);
 
     const projectsFacade = TestBed.inject(ProjectsFacade);
@@ -157,7 +135,6 @@ describe('MenuProjectsConfig', () => {
 
   it('should get the bottom menu with distributor management in the second position when featureDistributorManagement is true', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(false);
     licenseFacade.featureDistributorManagement$ = of(true);
 
     const config = TestBed.inject(MenuProjectsConfig);
@@ -171,10 +148,7 @@ describe('MenuProjectsConfig', () => {
     expect(emissions[0].menuBottom[1].id).toEqual('menuMyDistributors');
   });
 
-  it('should append the projectId to the estimates link if featureProjects$ is true', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureProjects$ = of(true);
-
+  it('should append the projectId to the estimates link', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
     projectsFacade.selectedProjectId$ = of("123456");
 

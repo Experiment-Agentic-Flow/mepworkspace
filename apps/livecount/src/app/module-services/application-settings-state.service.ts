@@ -14,7 +14,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$ = of(false);
-  featureProjects$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,
@@ -27,7 +26,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.license$ = this.licenseFacade.license$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
-    this.featureProjects$ = this.licenseFacade.featureProjects$;
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
