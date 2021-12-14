@@ -48,7 +48,9 @@
     "nameLabel": "Name",
     "namePlaceholder": "Enter name",
     "nameRequired": "Name is required",
-    "scaleLabel": "Scale"
+    "scaleLabel": "Scale",
+    "pointText": "Point Text",
+    "pointTextPlaceholder": "Enter Point Text"
   },
   "sidebar": {
     "annotation": "Annotation",
