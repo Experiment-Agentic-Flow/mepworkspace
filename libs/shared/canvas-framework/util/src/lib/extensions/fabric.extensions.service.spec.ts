@@ -11,17 +11,22 @@ import { FabricExtensionsService } from './fabric.extensions.service';
 import { FabricExtensionsStickyNote } from './fabric.extensions.sticky-note';
 
 describe('FabricExtensionsService', () => {
+  let fabricExtensionsAnnotationCanvas: FabricExtensionsAnnotationCanvas;
   let fabricExtensionsActiveSelection: FabricExtensionsActiveSelection;
-  let fabricExtensionsCircleStyles: FabricExtensionsCircleStyled;
+  let fabricExtensionsCircleStyled: FabricExtensionsCircleStyled;
   let fabricExtensionsService: FabricExtensionsService;
 
   beforeEach(() => {
     fabricExtensionsActiveSelection = MockService(FabricExtensionsActiveSelection);
-    fabricExtensionsCircleStyles = MockService(FabricExtensionsCircleStyled);
     spyOnAllFunctions(fabricExtensionsActiveSelection);
 
+    fabricExtensionsAnnotationCanvas = MockService(FabricExtensionsAnnotationCanvas);
+    spyOnAllFunctions(fabricExtensionsAnnotationCanvas);
+
+    fabricExtensionsCircleStyled = MockService(FabricExtensionsCircleStyled);
+    spyOnAllFunctions(fabricExtensionsCircleStyled);
+
     spyOn(FabricExtensionsAmorphousVertex, 'initialize');
-    spyOn(FabricExtensionsAnnotationCanvas, 'initialize');
     spyOn(FabricExtensionsObject, 'initialize');
     spyOn(FabricExtensionsPolyVertex, 'initialize');
     spyOn(FabricExtensionsRectangleWorkspace, 'initialize');
@@ -30,20 +35,31 @@ describe('FabricExtensionsService', () => {
     fabricExtensionsService = TestBed.configureTestingModule({
       providers: [
         { provide: FabricExtensionsActiveSelection, useValue: fabricExtensionsActiveSelection },
-        { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyles },
+        { provide: FabricExtensionsAnnotationCanvas, useValue: fabricExtensionsAnnotationCanvas },
+        { provide: FabricExtensionsCircleStyled, useValue: fabricExtensionsCircleStyled },
       ],
     }).inject(FabricExtensionsService);
   });
 
   describe('initialize()', () => {
+    it('should initialize FabricExtensionsActiveSelection', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsActiveSelection.initializeExtension).toHaveBeenCalledWith();
+    });
+
     it('should initialize FabricExtensionsAmorphousVertex', () => {
       fabricExtensionsService.initialize();
       expect(FabricExtensionsAmorphousVertex.initialize).toHaveBeenCalledWith();
     });
 
     it('should initialize FabricExtensionsAnnotationCanvas', () => {
-      FabricExtensionsAnnotationCanvas.initialize();
-      expect(FabricExtensionsAnnotationCanvas.initialize).toHaveBeenCalledWith();
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsAnnotationCanvas.initialize).toHaveBeenCalledWith();
+    });
+
+    it('should initialize FabricExtensionsCircleStyled', () => {
+      fabricExtensionsService.initialize();
+      expect(fabricExtensionsCircleStyled.initializeExtension).toHaveBeenCalledWith();
     });
 
     it('should initialize FabricExtensionsObject', () => {
