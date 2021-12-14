@@ -39,6 +39,7 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
   updateAdderElevationValue: Subject<number> = new Subject();
   updateAdderElevationValue$ = this.updateAdderElevationValue.asObservable();
   adderOrElevationValue = 0;
+  showAdderElevationForm: boolean;
 
   get label() {
     return this.form.get('label');
@@ -146,12 +147,14 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
         this.annotationsFacade.selectedAnnotationAdderElevation$
           .pipe(takeWhile(() => this.alive))
           .subscribe((adderElevation) => {
-            if (adderElevation) {
-              this.previouseAdderElevationValue = adderElevation;
-              this.adderElevationControl.setValue(adderElevation);
-            }
+            this.previouseAdderElevationValue = adderElevation;
+            this.adderElevationControl.setValue(adderElevation);
           });
       }
+    });
+
+    this.annotationsFacade.selectedAnnotations$.pipe().subscribe(selectedAnnotations => {
+      this.showAdderElevationForm = selectedAnnotations?.length > 0;
     });
   }
 
@@ -193,5 +196,4 @@ export class AnnotationDetailsComponent implements OnInit, OnDestroy {
       adderOrElevationValue: new FormControl(this.adderOrElevationValue)
     });
   }
-
 }

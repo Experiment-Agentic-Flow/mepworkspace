@@ -29,7 +29,7 @@
         <div class="annotation-details" *ngIf="annotationSegmentsCount.totalCount>0"><label>{{ t('totalSegments') }}: </label>
           <span class="annotation-detail-value"> {{annotationSegmentsCount.countedSegments}} {{ t('of') }}
             {{annotationSegmentsCount.totalCount}} </span></div>
-            <form id="updateAdderElevationForm" [formGroup]="updateAdderElevationForm" *ngIf="annotationGroupDetails?.annotations[0].groupType === 'connectedLine'">
+            <form id="updateAdderElevationForm" [formGroup]="updateAdderElevationForm" *ngIf="showAdderElevationForm">
               <div class="form-group">
                 <label for="updateAdderElevationTextInput" class="theme-input-label">
                   Adder / Elevation
