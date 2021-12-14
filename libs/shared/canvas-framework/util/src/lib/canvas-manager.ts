@@ -995,26 +995,29 @@ export class CanvasManager {
 
   updateObjectAdderElevationValue(properties: any) {
     let objectGroup: any[];
-    const objectsToSave = [];
-    if (!properties.groupId) {
+    let objectsToSave = [];
+
+    if (!properties.groupId && !properties.selectedAnnotationId) {
       return;
     }
+
     objectGroup = Selector.getObjectGroup(properties.groupId);
+
     objectGroup.forEach((obj: any) => {
-      if (obj) {
+      if (obj?.id === properties.selectedAnnotationId) {
         obj.set({
-          adder: properties.adderElevationValue,
+          adder: properties.isAdder ? properties.adderElevationValue : null,
+          elevation: !properties.isAdder ? properties.adderElevationValue : 0,
         });
         this.utilities.setObjectSpecialStyle(obj);
         obj.dirty = true;
-        objectsToSave.push(obj);
-      }
+     }
     });
+    objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
     this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
   }
 
   updateObjectTakeoff(properties: any) {

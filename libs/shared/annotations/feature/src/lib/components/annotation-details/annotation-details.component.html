@@ -34,8 +34,8 @@
                 <label for="updateAdderElevationTextInput" class="theme-input-label">
                   Adder / Elevation
                 </label>
-                <input #updateAdderElevationTextInput id="updateAdderElevationTextInput"  (keyup)="onChangeAdderElevation($event.target.value)" class="theme-input" name="adder"
-                  formControlName="adder" placeholder="Enter your Adder / Elevation" />
+                <input #updateAdderElevationTextInput id="updateAdderElevationTextInput"  (keyup)="onChangeAdderElevation($event.target.value)" class="theme-input" name="adderElevationControl"
+                  formControlName="adderOrElevationValue" placeholder="Enter your Adder / Elevation" />
               </div>
             </form>
             <form id="updatNoteForm" [formGroup]="updateNoteform" *ngIf="annotationType?.includes('Note')">
