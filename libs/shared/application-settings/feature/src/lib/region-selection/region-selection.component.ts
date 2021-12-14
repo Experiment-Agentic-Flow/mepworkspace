@@ -78,9 +78,23 @@ export class RegionSelectionComponent implements OnInit {
       this.isIndustrySaved = !!applicationSettings.industry;
     });
 
-    if (this.regions === undefined) {
+    const isTranslationsLoaded = this.verifyTranslationsLoaded();
+    if (this.regions === undefined && isTranslationsLoaded) {
       this.initRegions();
     }
+  }
+
+  verifyTranslationsLoaded(): boolean {
+    const translations = this.translocoService.getTranslation();
+
+    let translationFound = false;
+
+    for (const item of translations.values()) {
+      if (item['region.UK'] != null) {
+        translationFound = true;
+      }
+    }
+    return translationFound;
   }
 
   initRegions() {
