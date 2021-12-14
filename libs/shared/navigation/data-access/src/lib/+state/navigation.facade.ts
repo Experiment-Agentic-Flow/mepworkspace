@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
 import { Store } from '@ngrx/store';
 import * as NavigationActions from './navigation.actions';
 import { NavigationPartialState } from './navigation.reducer';
@@ -24,7 +24,7 @@ export class NavigationFacade {
 
   constructor(private store: Store<NavigationPartialState>) { }
 
-  setMenuType(menuType: MenuType) {
+  setMenuType(menuType: string) {
     this.store.dispatch(NavigationActions.setMenuType({ menuType }));
   }
 

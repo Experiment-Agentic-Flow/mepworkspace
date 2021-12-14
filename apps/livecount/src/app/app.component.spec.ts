@@ -11,7 +11,7 @@ import { EMPTY, of } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
 import { Estimate } from '@hcworkspace/shared/estimates/model';
-import { LiveCountMenuType } from '@hcworkspace/shared/navigation/model';
+import { menuType } from './menu/menu-type';
 import { LogRocketService, MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -58,7 +58,7 @@ describe('AppComponent', () => {
           provide: LogRocketService,
           useFactory: () =>
             MockService(LogRocketService, {
-              initLogRocket(): void {},
+              initLogRocket(): void { },
             }),
         },
         {
@@ -104,7 +104,7 @@ describe('AppComponent', () => {
     const navigationFacadeSpy = spyOn(navigationFacade, 'setTitle');
 
     navigationFacade.isMenuTypeLoaded$ = of(true);
-    navigationFacade.menuType$ = of(LiveCountMenuType.Jobs);
+    navigationFacade.menuType$ = of(menuType.jobs);
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimate$ = of(<Estimate>{ name: 'test-job' });
@@ -115,8 +115,8 @@ describe('AppComponent', () => {
   });
 
   [
-    { isMenuTypeLoaded: true, menuType: LiveCountMenuType.Jobs, },
-    { isMenuTypeLoaded: true, menuType: LiveCountMenuType.Home },
+    { isMenuTypeLoaded: true, menuType: menuType.jobs },
+    { isMenuTypeLoaded: true, menuType: menuType.home },
   ].forEach(({ isMenuTypeLoaded, menuType }) => {
     it(`it should set title to undefined if the menu type is not set  the estimate is not selected`, () => {
       const fixture = TestBed.createComponent(AppComponent);
@@ -140,7 +140,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const logRocketService = TestBed.inject(LogRocketService);
-    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => {});
+    const initLogRocketSpy = spyOn(logRocketService, 'initLogRocket').and.callFake(() => { });
     app.ngOnInit();
     expect(initLogRocketSpy).toHaveBeenCalled();
   });
@@ -170,7 +170,7 @@ describe('AppComponent', () => {
 
     const customerFacade = TestBed.inject(CustomerFacade);
     customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
-    
+
     const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;

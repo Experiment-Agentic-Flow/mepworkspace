@@ -6,7 +6,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
+import { menuType } from '@hcworkspace/hcui/menu/model';
 
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
@@ -61,7 +61,7 @@ export const itemManagerRoutes: Routes = [
         component: FavoriteItemsComponent,
         canActivate: [MepAuthenticateGuard],
         data: {
-          menuType: hcuiMenuType.home,
+          menuType: menuType.home,
         },
       },
       {
@@ -70,7 +70,7 @@ export const itemManagerRoutes: Routes = [
         canActivate: [MepAuthenticateGuard],
         data: {
           itemSelected: 'false',
-          menuType: hcuiMenuType.home,
+          menuType: menuType.home,
           menuItemIds: ['menuEstimateTakeoff'],
         },
       },
@@ -81,7 +81,7 @@ export const itemManagerRoutes: Routes = [
         component: ItemLibraryComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: hcuiMenuType.home,
+          menuType: menuType.home,
         },
       },
       {
@@ -90,7 +90,7 @@ export const itemManagerRoutes: Routes = [
         component: ItemManagerListComponent,
         canActivate: [MyContentGuard, MepAuthenticateGuard],
         data: {
-          menuType: hcuiMenuType.home,
+          menuType: menuType.home,
         },
       },
 

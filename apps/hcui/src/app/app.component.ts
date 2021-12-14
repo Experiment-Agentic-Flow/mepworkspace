@@ -8,7 +8,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimates/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/gainsight/data-access';
 import { LogRocketService, MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/navigation/data-access';
-import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
+import { menuType } from '@hcworkspace/hcui/menu/model';
 
 import { ProjectsFacade } from '@hcworkspace/shared/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -51,12 +51,12 @@ export class AppComponent implements OnInit, OnDestroy {
     ])
       .pipe(
         takeUntil(this.unsubscribe$),
-        filter(([menuType, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
+        filter(([menu, selectedEstimate, selectedProject, isMenuTypeLoaded]) => isMenuTypeLoaded)
       )
-      .subscribe(([menuType, selectedEstimate, selectedProject]) => {
-        if (menuType === hcuiMenuType.projects && selectedProject) {
+      .subscribe(([menu, selectedEstimate, selectedProject]) => {
+        if (menu === menuType.projects && selectedProject) {
           this.navigationFacade.setTitle(selectedProject.name);
-        } else if (menuType === hcuiMenuType.estimates && selectedEstimate) {
+        } else if (menu === menuType.estimates && selectedEstimate) {
           this.navigationFacade.setTitle(selectedEstimate.name);
         } else {
           this.navigationFacade.setTitle(undefined);

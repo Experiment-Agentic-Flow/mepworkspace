@@ -38,7 +38,7 @@ import {
   SystemSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
 import { ProjectsComponent, ProjectsResolverService } from '@hcworkspace/hcui/projects/feature';
-import { hcuiMenuType } from '@hcworkspace/hcui/menu/model';
+import { menuType } from '@hcworkspace/hcui/menu/model';
 import { contactsFeatureRoutes } from '@hcworkspace/shared/contacts/feature';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
@@ -76,7 +76,7 @@ const estimatesRoutes: Route[] = [
     },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      menuType: hcuiMenuType.projects,
+      menuType: menuType.projects,
       menuItemIds: ['menuEstimates'],
     },
     canActivate: [FeatureFlagGuard, EstimatesProjectGuard],
@@ -150,7 +150,7 @@ const appRoutes: Routes = [
     component: McaaAuthenticationComponent,
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuType: hcuiMenuType.home,
+      menuType: menuType.home,
     },
   },
   { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthenticateGuard, AccessGuard] },
@@ -173,7 +173,7 @@ const appRoutes: Routes = [
     children: [...estimatesRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuType: hcuiMenuType.projects,
+      menuType: menuType.projects,
       menuItemIds: ['menuEstimates'],
     },
   },
@@ -185,7 +185,7 @@ const appRoutes: Routes = [
     resolve: { ProjectsResolverService, EstimatesResolverService },
     data: {
       featureFlagGuard: { name: 'TruEst_Projects', redirectTo: '', useDefaultRedirect: true },
-      menuType: hcuiMenuType.home,
+      menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
   },
@@ -195,7 +195,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },
-      menuType: hcuiMenuType.home,
+      menuType: menuType.home,
       menuItemIds: ['menuMycontent'],
       shouldChangeExpanded: true,
     },
@@ -206,7 +206,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       featureFlagGuard: { name: 'CX_Distributor_Management', redirectTo: '', useDefaultRedirect: true },
-      menuType: hcuiMenuType.home,
+      menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
     },
   },
@@ -231,7 +231,7 @@ const appRoutes: Routes = [
       },
       estimatesGuard: { redirectTo: 'estimates' },
       takeoffGuard: { redirectTo: 'ticksheet' },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
       menuItemIds: ['menuTakeoff'],
     },
   },
@@ -246,7 +246,7 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
       menuItemIds: ['menuTicksheet'],
     },
   },
@@ -262,7 +262,7 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
     },
     resolve: { WbsNodesResolverService },
   },
@@ -279,7 +279,7 @@ const appRoutes: Routes = [
         routeEstimateTakeoff: 'estimate-takeoff/audit-trail',
         routeGraphicalTakeoff: 'graphical-takeoff',
       },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
       menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: { WbsNodesResolverService },
@@ -290,7 +290,7 @@ const appRoutes: Routes = [
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
       menuItemIds: ['menuSummary'],
     },
   },
@@ -301,7 +301,7 @@ const appRoutes: Routes = [
     resolve: [DrawingsResolver],
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
       menuItemIds: ['menuDrawings'],
     },
   },
@@ -312,7 +312,7 @@ const appRoutes: Routes = [
     data: {
       featureFlagGuard: { name: 'TruEst_LC_DrawingList', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
     },
   },
   { path: 'picklist', redirectTo: '/systems' },
@@ -328,7 +328,7 @@ const appRoutes: Routes = [
       context: 'TENANT',
       featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: '', useDefaultRedirect: true },
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
       menuItemIds: ['menuSystems'],
     },
   },
@@ -344,7 +344,7 @@ const appRoutes: Routes = [
     },
     data: {
       estimatesGuard: { redirectTo: 'estimates' },
-      menuType: hcuiMenuType.estimates,
+      menuType: menuType.estimates,
       menuItemIds: ['menuCloseout'],
     },
   },
@@ -352,7 +352,7 @@ const appRoutes: Routes = [
     path: 'estimate-closeout',
     children: [...estimateCloseoutRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard],
-    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: hcuiMenuType.estimates },
+    data: { estimatesGuard: { redirectTo: 'estimates' }, menuType: menuType.estimates },
   },
   {
     path: 'licenseExpired',
@@ -381,7 +381,7 @@ const appRoutes: Routes = [
     children: [...contactsFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuType: hcuiMenuType.home,
+      menuType: menuType.home,
       menuItemIds: ['menuContacts'],
       shouldChangeExpanded: true,
     },
@@ -391,7 +391,7 @@ const appRoutes: Routes = [
     children: [...sharedSitesFeatureRoutes],
     canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      menuType: hcuiMenuType.home,
+      menuType: menuType.home,
       menuItemIds: ['menuSites'],
       shouldChangeExpanded: true,
     },
@@ -417,7 +417,7 @@ const appRoutes: Routes = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesProjectGuard],
     data: {
-      menuType: hcuiMenuType.projects,
+      menuType: menuType.projects,
       menuItemIds: ['menuAttachments'],
     },
   },

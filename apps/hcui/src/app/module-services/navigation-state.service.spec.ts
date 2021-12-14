@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/mep-license/data-access';
@@ -10,7 +9,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
-import { HcuiMenuType } from './../../../../../libs/shared/navigation/model/src/lib/models/application-menu-types/hcui-menu-type';
+import { menuType } from '@hcworkspace/hcui/menu/model';
 import { NavigationStateService } from './navigation-state.service';
 
 describe('NavigationStateService', () => {
@@ -21,7 +20,7 @@ describe('NavigationStateService', () => {
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
-            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout() {} }),
+            MockService(MepAuthenticateFacade, { isAuthenticated$: EMPTY, userName$: EMPTY, logout() { } }),
         },
         { provide: CustomerFacade, useFactory: () => MockService(CustomerFacade, { selectedCustomer$: EMPTY }) },
         {
@@ -125,7 +124,7 @@ describe('NavigationStateService', () => {
     const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of(<any>{}));
 
     const navigationFacade = TestBed.inject(NavigationFacade);
-    navigationFacade.menuType$ = of(HcuiMenuType.Home);
+    navigationFacade.menuType$ = of(menuType.home);
     navigationFacade.isMenuTypeLoaded$ = of(true);
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);

@@ -1,11 +1,11 @@
-import { MenuType, TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
+import { TopBarElements, UserSetting } from '@hcworkspace/shared/navigation/model';
 import { createReducer, on, Action } from '@ngrx/store';
 import * as NavigationActions from './navigation.actions';
 
 export const NAVIGATION_FEATURE_KEY = 'navigation';
 
 export interface NavigationState {
-  menuType: MenuType;
+  menuType: string;
   topbarElements: TopBarElements;
   activeMenu: string[];
   isSidebarExpanded: boolean;
